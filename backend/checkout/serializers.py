@@ -35,5 +35,7 @@ class SellerSettingsSerializer(serializers.ModelSerializer):
             "state_name",
             "state_code",
             "address",
+            "bank_details",
+            "invoice_footer",
             "requires_professional_review",
         ]

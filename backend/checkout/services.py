@@ -37,6 +37,20 @@ def get_seller_settings() -> SellerSettings:
     return obj
 
 
+def get_seller_settings_dict() -> dict[str, Any]:
+    s = get_seller_settings()
+    return {
+        "legal_name": s.legal_name,
+        "gstin": s.gstin,
+        "state_name": s.state_name,
+        "state_code": s.state_code,
+        "address": s.address,
+        "bank_details": s.bank_details,
+        "invoice_footer": s.invoice_footer,
+        "requires_professional_review": s.requires_professional_review,
+    }
+
+
 def _compute_session_totals(
     *,
     cart: Any,

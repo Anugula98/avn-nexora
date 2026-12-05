@@ -79,3 +79,13 @@
 | Shipment creation & idempotent retry from Order Management API | Yes | Yes | - | - |
 | Tracking webhook, polling task & customer tracking timeline | Yes | Yes | - | - |
 | Graceful flat-rate checkout fallback on provider timeout | Yes | Yes | - | - |
+
+## Phase 2F – GST invoices and credit notes
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| Admin-editable `SellerSettings` (marked `requires_professional_review`) | Yes | Yes | - | Tax settings require professional legal/CA validation before launch |
+| Gap-free FY `InvoiceCounter` (April–March) under concurrency | Yes | Yes (100-thread test) | - | - |
+| Immutable `Invoice` & `CreditNote` with PDF generation & private storage | Yes | Yes | - | - |
+| Expiring signed download links with strict owner/Finance RBAC check | Yes | Yes | - | - |
+| Finance GST summary & CSV invoice register export | Yes | Yes | - | - |

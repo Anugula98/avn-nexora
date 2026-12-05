@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = [
     "accounts*", "audit*", "common*", "config*", "catalog*",
-    "inventory*", "cart*", "orders*", "promotions*", "checkout*", "integrations*", "payments*", "shipping*",
+    "inventory*", "cart*", "orders*", "promotions*", "checkout*", "integrations*", "payments*", "shipping*", "invoices*",
 ]
 
 [project]
@@ -72,7 +72,7 @@ addopts = "--strict-markers -q"
 [tool.coverage.run]
 source = [
     "accounts", "audit", "common", "catalog",
-    "inventory", "cart", "orders", "promotions", "checkout", "integrations", "payments", "shipping",
+    "inventory", "cart", "orders", "promotions", "checkout", "integrations", "payments", "shipping", "invoices",
 ]
 omit = ["*/migrations/*", "*/tests/*", "*/admin.py"]
 

@@ -1,0 +1,77 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.http import FileResponse, HttpResponse
+from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.rbac import RBACPermission, has_permission
+from invoices import services
+from invoices.models import Invoice
+
+
+class InvoiceDownloadLinkView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request, invoice_id: int) -> Response:
+        invoice = get_object_or_404(Invoice, pk=invoice_id)
+        is_finance = has_permission(request.user, "accounts.manage_finance")
+        if not is_finance and invoice.user_id != request.user.pk:
+            return Response(
+                {"detail": "You do not have permission to download this invoice."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        token = services.generate_download_token(invoice.pk, request.user.pk)
+        return Response({"download_url": f"/api/v1/invoices/download/?token={token}"})
+
+
+class InvoiceDownloadFileView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> FileResponse | Response:
+        token = str(request.query_params.get("token", "")).strip()
+        try:
+            payload = services.verify_download_token(token)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_403_FORBIDDEN)
+
+        invoice = get_object_or_404(Invoice, pk=payload.get("invoice_id"))
+        is_finance = has_permission(request.user, "accounts.manage_finance")
+        if not is_finance and invoice.user_id != request.user.pk:
+            return Response({"detail": "Access denied."}, status=status.HTTP_403_FORBIDDEN)
+
+        pdf_file = Path(invoice.pdf_path)
+        if not pdf_file.exists():
+            return Response({"detail": "PDF file missing."}, status=status.HTTP_404_NOT_FOUND)
+        return FileResponse(
+            pdf_file.open("rb"),
+            content_type="application/pdf",
+            as_attachment=True,
+            filename=f"{invoice.invoice_number.replace('/', '_')}.pdf",
+        )
+
+
+class AdminGSTSummaryView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_finance"
+
+    def get(self, request: Request) -> Response:
+        fy = request.query_params.get("financial_year")
+        return Response(services.get_gst_summary(financial_year=fy))
+
+
+class AdminInvoiceRegisterCSVView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_finance"
+
+    def get(self, request: Request) -> HttpResponse:
+        csv_text = services.export_invoice_register_csv()
+        res = HttpResponse(csv_text, content_type="text/csv")
+        res["Content-Disposition"] = 'attachment; filename="avn_invoice_register.csv"'
+        return res

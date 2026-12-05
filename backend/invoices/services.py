@@ -1,0 +1,301 @@
+from __future__ import annotations
+
+import csv
+import io
+import threading
+from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+from typing import Any
+
+from django.conf import settings
+from django.core import signing
+from django.core.exceptions import ValidationError
+from django.db import connection, transaction
+from django.utils import timezone
+
+from checkout.services import get_seller_settings_dict
+from checkout.tax import TaxLineInput, calculate_gst_for_lines
+from invoices.models import CreditNote, Invoice, InvoiceCounter
+from invoices.pdf import amount_to_inr_words, render_simple_pdf
+from orders.services import get_order_snapshot_for_invoice
+
+DOWNLOAD_SALT = "invoices.download"
+DOWNLOAD_MAX_AGE_SECONDS = 300
+
+_sqlite_counter_lock = threading.Lock()
+
+
+def get_financial_year(dt: datetime | None = None) -> str:
+    """Return Indian financial year string (April–March), e.g., '2026-27'."""
+    d = dt or timezone.now()
+    if d.month >= 4:
+        return f"{d.year}-{(d.year + 1) % 100:02d}"
+    return f"{d.year - 1}-{d.year % 100:02d}"
+
+
+def next_sequential_number(*, doc_type: str, financial_year: str | None = None) -> str:
+    """Generate gap-free sequential invoice or credit note number under concurrency."""
+    fy = financial_year or get_financial_year()
+    default_prefix = "AVN-INV" if doc_type == InvoiceCounter.DOC_INVOICE else "AVN-CN"
+
+    def _do_next() -> str:
+        with transaction.atomic():
+            counter, _ = InvoiceCounter.objects.select_for_update().get_or_create(
+                financial_year=fy,
+                doc_type=doc_type,
+                defaults={"prefix": default_prefix, "last_number": 0},
+            )
+            counter.last_number += 1
+            counter.save(update_fields=["last_number"])
+            return f"{counter.prefix}/{fy}/{counter.last_number:06d}"
+
+    if connection.vendor == "sqlite":
+        with _sqlite_counter_lock:
+            return _do_next()
+    return _do_next()
+
+
+def _write_private_pdf(rel_name: str, pdf_bytes: bytes) -> str:
+    private_dir = Path(settings.MEDIA_ROOT) / "private_invoices"
+    private_dir.mkdir(parents=True, exist_ok=True)
+    dest = private_dir / rel_name
+    dest.write_bytes(pdf_bytes)
+    return str(dest)
+
+
+def issue_invoice_for_order(
+    *,
+    order_id: int,
+    buyer_gstin: str = "",
+) -> Invoice:
+    """Idempotently issue an immutable GST invoice PDF for a paid order."""
+    existing = Invoice.objects.filter(order_id=order_id).first()
+    if existing is not None:
+        return existing
+
+    order_data = get_order_snapshot_for_invoice(order_id)
+    seller = get_seller_settings_dict()
+    buyer_state = str(order_data["address"].get("state", seller["state_name"]))
+    fy = get_financial_year()
+
+    raw_lines = order_data["lines"]
+    subtotal = Decimal(str(order_data["subtotal_inr"]))
+    discount = Decimal(str(order_data["discount_inr"]))
+    shipping = Decimal(str(order_data["shipping_inr"]))
+
+    tax_inputs: list[TaxLineInput] = []
+    for line in raw_lines:
+        lt = Decimal(str(line["line_total_inr"]))
+        line_disc = (
+            (discount * lt / subtotal).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            if subtotal > 0 and discount > 0
+            else Decimal("0.00")
+        )
+        tax_inputs.append(
+            TaxLineInput(
+                variant_id=0,
+                line_total_inr=lt,
+                discount_inr=line_disc,
+                gst_rate=Decimal(str(line["gst_rate"])),
+            )
+        )
+
+    tax_breakdown = calculate_gst_for_lines(
+        lines=tax_inputs,
+        seller_state=str(seller["state_name"]),
+        buyer_state=buyer_state,
+    )
+    computed_total = subtotal - discount + tax_breakdown.total_tax_inr + shipping
+
+    inv_number = next_sequential_number(doc_type=InvoiceCounter.DOC_INVOICE, financial_year=fy)
+    words = amount_to_inr_words(computed_total)
+
+    pdf_lines = [
+        f"TAX INVOICE: {inv_number}",
+        f"Order Reference: {order_data['order_number']} | FY: {fy}",
+        f"Seller: {seller['legal_name']} | GSTIN: {seller['gstin']}",
+        f"Place of Supply: {buyer_state} | Buyer GSTIN: {buyer_gstin or 'Unregistered'}",
+        f"Buyer: {order_data['address']['recipient_name']} ({order_data['customer_email']})",
+        "--- Line Items ---",
+    ]
+    lines_snapshot: list[dict[str, Any]] = []
+    for idx, line in enumerate(raw_lines):
+        lt = Decimal(str(line["line_total_inr"]))
+        line_disc = tax_inputs[idx].discount_inr
+        taxable = lt - line_disc
+        rate = Decimal(str(line["gst_rate"]))
+        pdf_lines.append(
+            f"{line['sku']} | HSN {line['hsn_code']} | Qty {line['quantity']} | "
+            f"Taxable INR {taxable} | GST {rate}%"
+        )
+        lines_snapshot.append(
+            {
+                "sku": line["sku"],
+                "name": line["name"],
+                "hsn_code": line["hsn_code"],
+                "quantity": line["quantity"],
+                "taxable_value_inr": str(taxable),
+                "gst_rate": str(rate),
+            }
+        )
+
+    pdf_lines.extend(
+        [
+            "--- Totals ---",
+            f"CGST: INR {tax_breakdown.cgst_inr} | SGST: INR {tax_breakdown.sgst_inr} | "
+            f"IGST: INR {tax_breakdown.igst_inr}",
+            f"Shipping: INR {shipping} | Grand Total: INR {computed_total}",
+            f"Total in Words: {words}",
+            f"Note: {seller['invoice_footer']}",
+        ]
+    )
+    pdf_path = _write_private_pdf(
+        f"{inv_number.replace('/', '_')}.pdf",
+        render_simple_pdf(pdf_lines),
+    )
+
+    return Invoice.objects.create(
+        invoice_number=inv_number,
+        financial_year=fy,
+        order_id=order_id,
+        user_id=order_data["user_id"],
+        customer_email=order_data["customer_email"],
+        buyer_gstin=buyer_gstin,
+        place_of_supply=buyer_state,
+        seller_snapshot=seller,
+        buyer_snapshot=order_data["address"],
+        lines_snapshot=lines_snapshot,
+        subtotal_inr=subtotal,
+        discount_inr=discount,
+        cgst_inr=tax_breakdown.cgst_inr,
+        sgst_inr=tax_breakdown.sgst_inr,
+        igst_inr=tax_breakdown.igst_inr,
+        tax_inr=tax_breakdown.total_tax_inr,
+        shipping_inr=shipping,
+        total_inr=computed_total,
+        total_in_words=words,
+        pdf_path=pdf_path,
+    )
+
+
+def issue_credit_note(
+    *,
+    invoice_id: int,
+    amount_inr: Decimal,
+    reason: str,
+) -> CreditNote:
+    """Issue a gap-free credit note linked to an existing invoice."""
+    invoice = Invoice.objects.get(pk=invoice_id)
+    if amount_inr <= Decimal("0.00") or amount_inr > invoice.total_inr:
+        raise ValidationError("Credit note amount must be between 0 and invoice total.")
+
+    ratio = amount_inr / invoice.total_inr if invoice.total_inr > 0 else Decimal("0")
+    cgst = (invoice.cgst_inr * ratio).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    sgst = (invoice.sgst_inr * ratio).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    igst = (invoice.igst_inr * ratio).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    tax = cgst + sgst + igst
+
+    fy = get_financial_year()
+    cn_number = next_sequential_number(doc_type=InvoiceCounter.DOC_CREDIT_NOTE, financial_year=fy)
+    pdf_path = _write_private_pdf(
+        f"{cn_number.replace('/', '_')}.pdf",
+        render_simple_pdf(
+            [
+                f"CREDIT NOTE: {cn_number}",
+                f"Original Invoice: {invoice.invoice_number}",
+                f"Amount: INR {amount_inr} | Tax Reversal: INR {tax}",
+                f"Reason: {reason}",
+            ]
+        ),
+    )
+
+    return CreditNote.objects.create(
+        credit_note_number=cn_number,
+        financial_year=fy,
+        invoice=invoice,
+        order_id=invoice.order_id,
+        amount_inr=amount_inr,
+        cgst_inr=cgst,
+        sgst_inr=sgst,
+        igst_inr=igst,
+        tax_inr=tax,
+        reason=reason[:255],
+        pdf_path=pdf_path,
+    )
+
+
+def generate_download_token(invoice_id: int, user_id: int | None) -> str:
+    return signing.dumps({"invoice_id": invoice_id, "user_id": user_id}, salt=DOWNLOAD_SALT)
+
+
+def verify_download_token(token: str) -> dict[str, Any]:
+    try:
+        return dict(signing.loads(token, salt=DOWNLOAD_SALT, max_age=DOWNLOAD_MAX_AGE_SECONDS))
+    except signing.BadSignature as exc:
+        raise ValidationError("Invalid or expired download link.") from exc
+
+
+def get_gst_summary(*, financial_year: str | None = None) -> dict[str, str]:
+    inv_qs = Invoice.objects.all()
+    cn_qs = CreditNote.objects.all()
+    if financial_year:
+        inv_qs = inv_qs.filter(financial_year=financial_year)
+        cn_qs = cn_qs.filter(financial_year=financial_year)
+
+    inv_total = sum((i.total_inr for i in inv_qs), Decimal("0.00"))
+    inv_cgst = sum((i.cgst_inr for i in inv_qs), Decimal("0.00"))
+    inv_sgst = sum((i.sgst_inr for i in inv_qs), Decimal("0.00"))
+    inv_igst = sum((i.igst_inr for i in inv_qs), Decimal("0.00"))
+
+    cn_total = sum((c.amount_inr for c in cn_qs), Decimal("0.00"))
+    cn_cgst = sum((c.cgst_inr for c in cn_qs), Decimal("0.00"))
+    cn_sgst = sum((c.sgst_inr for c in cn_qs), Decimal("0.00"))
+    cn_igst = sum((c.igst_inr for c in cn_qs), Decimal("0.00"))
+
+    return {
+        "financial_year": financial_year or "ALL",
+        "net_total_inr": str(inv_total - cn_total),
+        "net_cgst_inr": str(inv_cgst - cn_cgst),
+        "net_sgst_inr": str(inv_sgst - cn_sgst),
+        "net_igst_inr": str(inv_igst - cn_igst),
+        "invoice_count": str(inv_qs.count()),
+        "credit_note_count": str(cn_qs.count()),
+    }
+
+
+def export_invoice_register_csv() -> str:
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(
+        [
+            "invoice_number",
+            "financial_year",
+            "order_id",
+            "customer_email",
+            "buyer_gstin",
+            "place_of_supply",
+            "subtotal_inr",
+            "cgst_inr",
+            "sgst_inr",
+            "igst_inr",
+            "total_inr",
+        ]
+    )
+    for inv in Invoice.objects.all():
+        writer.writerow(
+            [
+                inv.invoice_number,
+                inv.financial_year,
+                inv.order_id,
+                inv.customer_email,
+                inv.buyer_gstin,
+                inv.place_of_supply,
+                str(inv.subtotal_inr),
+                str(inv.cgst_inr),
+                str(inv.sgst_inr),
+                str(inv.igst_inr),
+                str(inv.total_inr),
+            ]
+        )
+    return out.getvalue()

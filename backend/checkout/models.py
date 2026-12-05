@@ -18,6 +18,13 @@ class SellerSettings(models.Model):
     state_name = models.CharField(max_length=100, default="Karnataka")
     state_code = models.CharField(max_length=4, default="29")
     address = models.TextField(default="Bengaluru, Karnataka, India")
+    bank_details = models.TextField(
+        blank=True, default="Bank details pending professional review"
+    )
+    invoice_footer = models.CharField(
+        max_length=255,
+        default="Subject to Bengaluru jurisdiction. Tax settings require professional validation.",
+    )
     requires_professional_review = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 

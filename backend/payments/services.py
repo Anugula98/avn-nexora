@@ -85,6 +85,9 @@ def mark_payment_captured(
                     actor=actor,
                     reason=f"Payment captured ({provider_payment_id})",
                 )
+                from invoices.tasks import issue_invoice_for_order_task
+
+                issue_invoice_for_order_task.delay(order.pk)
             return payment
 
     if connection.vendor == "sqlite":

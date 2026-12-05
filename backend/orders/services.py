@@ -219,3 +219,47 @@ def get_order_for_lookup(
         return order
 
     return None
+
+
+def get_order_snapshot_for_invoice(order_id: int) -> dict[str, Any]:
+    """Return full order + lines + address snapshot for invoicing without exposing models."""
+    order = (
+        Order.objects.select_related("shipping_address")
+        .prefetch_related("lines")
+        .get(pk=order_id)
+    )
+    addr = getattr(order, "shipping_address", None)
+    return {
+        "id": order.pk,
+        "order_number": order.order_number,
+        "user_id": order.user_id,
+        "customer_email": order.customer_email,
+        "status": order.status,
+        "subtotal_inr": order.subtotal_inr,
+        "discount_inr": order.discount_inr,
+        "tax_inr": order.tax_inr,
+        "shipping_inr": order.shipping_inr,
+        "total_inr": order.total_inr,
+        "address": {
+            "recipient_name": addr.recipient_name if addr else "",
+            "phone": addr.phone if addr else "",
+            "line1": addr.line1 if addr else "",
+            "line2": addr.line2 if addr else "",
+            "city": addr.city if addr else "",
+            "state": addr.state if addr else "Karnataka",
+            "pin_code": addr.pin_code if addr else "",
+        },
+        "lines": [
+            {
+                "sku": line.sku,
+                "name": line.name,
+                "variant_title": line.variant_title,
+                "quantity": line.quantity,
+                "unit_price_inr": line.unit_price_inr,
+                "gst_rate": line.gst_rate,
+                "hsn_code": line.hsn_code,
+                "line_total_inr": line.line_total_inr,
+            }
+            for line in order.lines.all()
+        ],
+    }

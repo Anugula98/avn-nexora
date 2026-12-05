@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "checkout.apps.CheckoutConfig",
     "payments.apps.PaymentsConfig",
     "shipping.apps.ShippingConfig",
+    "invoices.apps.InvoicesConfig",
 ]
 
 MIDDLEWARE = [
