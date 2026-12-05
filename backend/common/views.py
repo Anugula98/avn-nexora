@@ -10,6 +10,20 @@ from django.http import HttpRequest, JsonResponse
 logger = logging.getLogger(__name__)
 
 
+def root_index(request: HttpRequest) -> JsonResponse:
+    """Root status endpoint for platform health probes and browser visits."""
+    return JsonResponse(
+        {
+            "service": "AVN Nexora API",
+            "status": "ok",
+            "health": "/healthz",
+            "ready": "/readyz",
+            "docs": "/api/docs/",
+        },
+        status=200,
+    )
+
+
 def healthz(request: HttpRequest) -> JsonResponse:
     """Liveness probe: confirms the Django process is up."""
     return JsonResponse({"status": "ok"}, status=200)
