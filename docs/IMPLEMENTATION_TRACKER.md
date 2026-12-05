@@ -59,3 +59,13 @@
 | `SellerSettings` & GST split (`CGST`+`SGST` intra-state, `IGST` inter-state) | Yes | Yes | - | - |
 | `CheckoutSession` (PIN serviceability, price/stock change detection, idempotent confirm) | Yes | Yes | - | - |
 | Checkout UI (`/checkout`) & Playwright guest checkout spec | Yes | Yes (build + spec) | - | Live Playwright run requires full stack running |
+
+## Phase 2D – Payments (Razorpay)
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `payments` models (`Payment`, `PaymentEvent`, `Refund`, `ReconciliationMismatch`) | Yes | Yes | - | - |
+| `RazorpayPaymentProvider` behind `PaymentProvider` (env keys only, no card data) | Yes | Yes (unit/fake) | - | Razorpay test-mode live API skipped without `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` |
+| Server-side signature verification & race-safe `paid` transition | Yes | Yes | - | - |
+| Idempotent webhook endpoint (raw body + Celery task) | Yes | Yes (5x parallel test) | - | - |
+| Failed payment retry, unpaid order expiry & daily reconciliation | Yes | Yes | - | - |

@@ -1,0 +1,197 @@
+from __future__ import annotations
+
+import threading
+from datetime import timedelta
+from decimal import Decimal
+from typing import Any
+
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, connection, transaction
+from django.utils import timezone
+
+from integrations.payment import PaymentProvider, get_payment_provider
+from orders.models import Order
+from orders.services import cancel_order, transition
+from payments.models import Payment, PaymentEvent, ReconciliationMismatch
+from promotions.services import release_coupon_redemption
+
+_sqlite_db_lock = threading.Lock()
+
+
+def _get_pay_lock(key: str) -> threading.Lock:
+    return _sqlite_db_lock
+
+
+def initiate_payment(
+    *,
+    order: Order,
+    provider: PaymentProvider | None = None,
+) -> Payment:
+    """Create or reuse a server-side Payment order for a pending_payment Order."""
+    if order.status != Order.STATUS_PENDING_PAYMENT:
+        raise ValidationError("Order is not awaiting payment.")
+
+    existing = Payment.objects.filter(order_id=order.pk, status=Payment.STATUS_CREATED).first()
+    if existing is not None:
+        return existing
+
+    prov = provider or get_payment_provider()
+    amount_paise = int(order.total_inr * 100)
+    prov_order = prov.create_order(
+        amount_paise=amount_paise,
+        currency="INR",
+        receipt=order.order_number,
+    )
+    return Payment.objects.create(
+        order_id=order.pk,
+        provider=type(prov).__name__.lower(),
+        provider_order_id=prov_order.provider_order_id,
+        amount_inr=order.total_inr,
+        currency="INR",
+        status=Payment.STATUS_CREATED,
+        raw_response_ref=order.order_number,
+    )
+
+
+def mark_payment_captured(
+    *,
+    provider_order_id: str,
+    provider_payment_id: str,
+    actor: Any = None,
+) -> Payment:
+    """Idempotently mark payment captured and transition order to paid exactly once."""
+
+    def _do_capture() -> Payment:
+        with transaction.atomic():
+            payment = (
+                Payment.objects.select_for_update()
+                .filter(provider_order_id=provider_order_id)
+                .first()
+            )
+            if payment is None:
+                raise ValidationError("Payment order not found.")
+            if payment.status == Payment.STATUS_CAPTURED:
+                return payment
+
+            payment.provider_payment_id = provider_payment_id
+            payment.status = Payment.STATUS_CAPTURED
+            payment.save(update_fields=["provider_payment_id", "status", "updated_at"])
+
+            order = Order.objects.select_for_update().get(pk=payment.order_id)
+            if order.status == Order.STATUS_PENDING_PAYMENT:
+                transition(
+                    order.pk,
+                    Order.STATUS_PAID,
+                    actor=actor,
+                    reason=f"Payment captured ({provider_payment_id})",
+                )
+            return payment
+
+    if connection.vendor == "sqlite":
+        with _get_pay_lock(provider_order_id):
+            return _do_capture()
+    return _do_capture()
+
+
+def verify_and_capture_payment(
+    *,
+    provider_order_id: str,
+    provider_payment_id: str,
+    signature: str,
+    actor: Any = None,
+    provider: PaymentProvider | None = None,
+) -> Payment:
+    prov = provider or get_payment_provider()
+    if not prov.verify_payment(provider_order_id, provider_payment_id, signature):
+        raise ValidationError("Invalid payment signature.")
+    return mark_payment_captured(
+        provider_order_id=provider_order_id,
+        provider_payment_id=provider_payment_id,
+        actor=actor,
+    )
+
+
+def record_webhook_event(
+    *,
+    idempotency_key: str,
+    event_type: str,
+    provider_order_id: str,
+    provider_payment_id: str = "",
+) -> tuple[PaymentEvent | None, bool]:
+    """Store webhook event idempotently. Returns (event, created)."""
+
+    def _do_record() -> tuple[PaymentEvent | None, bool]:
+        try:
+            event = PaymentEvent.objects.create(
+                idempotency_key=idempotency_key,
+                event_type=event_type,
+                provider_order_id=provider_order_id,
+                provider_payment_id=provider_payment_id,
+            )
+            return event, True
+        except IntegrityError:
+            return None, False
+
+    if connection.vendor == "sqlite":
+        with _get_pay_lock(f"evt:{idempotency_key}"):
+            return _do_record()
+    return _do_record()
+
+
+def process_payment_event(event_id: int) -> bool:
+    """Process a recorded PaymentEvent idempotently."""
+    event = PaymentEvent.objects.filter(pk=event_id).first()
+    if event is None or event.processed:
+        return False
+
+    if event.event_type == "payment.captured":
+        mark_payment_captured(
+            provider_order_id=event.provider_order_id,
+            provider_payment_id=event.provider_payment_id,
+        )
+    elif event.event_type == "payment.failed":
+        Payment.objects.filter(
+            provider_order_id=event.provider_order_id, status=Payment.STATUS_CREATED
+        ).update(status=Payment.STATUS_FAILED)
+
+    event.processed = True
+    event.save(update_fields=["processed"])
+    return True
+
+
+def expire_unpaid_orders(*, expiry_minutes: int = 30) -> int:
+    """Cancel expired pending_payment orders and release stock & coupon redemptions."""
+    cutoff = timezone.now() - timedelta(minutes=expiry_minutes)
+    stale_orders = list(
+        Order.objects.filter(status=Order.STATUS_PENDING_PAYMENT, created_at__lte=cutoff)
+    )
+    count = 0
+    for order in stale_orders:
+        cancel_order(order.pk, reason="Unpaid order expired")
+        release_coupon_redemption(order_id=order.pk)
+        count += 1
+    return count
+
+
+def reconcile_payments(*, provider: PaymentProvider | None = None) -> int:
+    """Compare captured local payments against provider records and flag mismatches."""
+    prov = provider or get_payment_provider()
+    captured = list(
+        Payment.objects.filter(status=Payment.STATUS_CAPTURED).exclude(provider_payment_id="")
+    )
+    mismatches = 0
+    for payment in captured:
+        remote = prov.fetch_payment(payment.provider_payment_id)
+        local_paise = int(Decimal(str(payment.amount_inr)) * 100)
+        if remote.status != "captured" or (
+            remote.amount_paise > 0 and remote.amount_paise != local_paise
+        ):
+            ReconciliationMismatch.objects.create(
+                payment=payment,
+                local_status=payment.status,
+                provider_status=remote.status,
+                local_amount_paise=local_paise,
+                provider_amount_paise=remote.amount_paise,
+            )
+            mismatches += 1
+    return mismatches

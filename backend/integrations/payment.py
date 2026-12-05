@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
+import json
+import os
+import urllib.request
 import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -92,7 +96,89 @@ class FakePaymentProvider(PaymentProvider):
         )
 
 
+class RazorpayPaymentProvider(PaymentProvider):
+    """Razorpay REST API implementation behind PaymentProvider (no SDK import)."""
+
+    BASE_URL = "https://api.razorpay.com/v1"
+
+    def __init__(
+        self,
+        key_id: str,
+        key_secret: str,
+        webhook_secret: str = "",
+        timeout_seconds: int = 10,
+    ) -> None:
+        self.key_id = key_id
+        self.key_secret = key_secret
+        self.webhook_secret = webhook_secret
+        self.timeout_seconds = timeout_seconds
+
+    def _request(self, method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
+        auth = base64.b64encode(f"{self.key_id}:{self.key_secret}".encode()).decode()
+        data = json.dumps(payload).encode() if payload is not None else None
+        req = urllib.request.Request(  # noqa: S310
+            f"{self.BASE_URL}{path}",
+            data=data,
+            method=method,
+            headers={
+                "Authorization": f"Basic {auth}",
+                "Content-Type": "application/json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:  # noqa: S310
+            return json.loads(resp.read().decode("utf-8"))
+
+    def create_order(self, amount_paise: int, currency: str, receipt: str) -> ProviderOrder:
+        data = self._request(
+            "POST",
+            "/orders",
+            {"amount": amount_paise, "currency": currency, "receipt": receipt},
+        )
+        return ProviderOrder(
+            provider_order_id=str(data["id"]),
+            amount_paise=int(data["amount"]),
+            currency=str(data["currency"]),
+            receipt=str(data["receipt"]),
+        )
+
+    def verify_payment(
+        self, provider_order_id: str, provider_payment_id: str, signature: str
+    ) -> bool:
+        msg = f"{provider_order_id}|{provider_payment_id}".encode()
+        expected = hmac.new(self.key_secret.encode(), msg, hashlib.sha256).hexdigest()
+        return hmac.compare_digest(expected, signature)
+
+    def verify_webhook(self, raw_body: bytes, signature: str) -> bool:
+        secret = self.webhook_secret or self.key_secret
+        expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+        return hmac.compare_digest(expected, signature)
+
+    def refund(self, provider_payment_id: str, amount_paise: int) -> str:
+        data = self._request(
+            "POST",
+            f"/payments/{provider_payment_id}/refund",
+            {"amount": amount_paise},
+        )
+        return str(data["id"])
+
+    def fetch_payment(self, provider_payment_id: str) -> ProviderPaymentStatus:
+        data = self._request("GET", f"/payments/{provider_payment_id}")
+        return ProviderPaymentStatus(
+            provider_payment_id=str(data["id"]),
+            status=str(data["status"]),
+            amount_paise=int(data["amount"]),
+        )
+
+
 def get_payment_provider() -> PaymentProvider:
+    key_id = os.environ.get("RAZORPAY_KEY_ID", "").strip()
+    key_secret = os.environ.get("RAZORPAY_KEY_SECRET", "").strip()
+    if key_id and key_secret:
+        return RazorpayPaymentProvider(
+            key_id=key_id,
+            key_secret=key_secret,
+            webhook_secret=os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip(),
+        )
     return FakePaymentProvider()
 
 

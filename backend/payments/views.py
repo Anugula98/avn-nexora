@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import json
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.rbac import RBACPermission
+from integrations.payment import get_payment_provider
+from orders.models import Order
+from payments import services
+from payments.models import ReconciliationMismatch
+from payments.tasks import process_payment_event_task
+
+
+class InitiatePaymentView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request: Request, order_number: str) -> Response:
+        order = get_object_or_404(Order, order_number=order_number)
+        try:
+            payment = services.initiate_payment(order=order)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {
+                "provider_order_id": payment.provider_order_id,
+                "amount_inr": str(payment.amount_inr),
+                "currency": payment.currency,
+                "status": payment.status,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class VerifyPaymentView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request: Request) -> Response:
+        provider_order_id = str(request.data.get("provider_order_id", "")).strip()
+        provider_payment_id = str(request.data.get("provider_payment_id", "")).strip()
+        signature = str(request.data.get("signature", "")).strip()
+        if not provider_order_id or not provider_payment_id or not signature:
+            return Response(
+                {"detail": ("provider_order_id, provider_payment_id, and signature are required.")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            payment = services.verify_and_capture_payment(
+                provider_order_id=provider_order_id,
+                provider_payment_id=provider_payment_id,
+                signature=signature,
+                actor=request.user,
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {
+                "status": payment.status,
+                "provider_order_id": payment.provider_order_id,
+                "provider_payment_id": payment.provider_payment_id,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+@method_decorator(csrf_exempt, name="dispatch")
+class PaymentWebhookView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request: Request) -> Response:
+        raw_body = request._request.body
+        signature = str(request.META.get("HTTP_X_RAZORPAY_SIGNATURE", ""))
+        prov = get_payment_provider()
+        if not prov.verify_webhook(raw_body, signature):
+            return Response(
+                {"detail": "Invalid webhook signature."}, status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            payload = json.loads(raw_body.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return Response({"detail": "Invalid JSON."}, status=status.HTTP_400_BAD_REQUEST)
+
+        event_type = str(payload.get("event", ""))
+        entity = payload.get("payload", {}).get("payment", {}).get("entity", {})
+        provider_order_id = str(entity.get("order_id", ""))
+        provider_payment_id = str(entity.get("id", ""))
+        idem_key = str(
+            request.META.get("HTTP_X_RAZORPAY_EVENT_ID")
+            or payload.get("event_id")
+            or f"{event_type}:{provider_order_id}:{provider_payment_id}"
+        )
+
+        event, created = services.record_webhook_event(
+            idempotency_key=idem_key,
+            event_type=event_type,
+            provider_order_id=provider_order_id,
+            provider_payment_id=provider_payment_id,
+        )
+        if not created or event is None:
+            return Response({"status": "duplicate_ignored"}, status=status.HTTP_200_OK)
+
+        process_payment_event_task.delay(event.pk)
+        return Response({"status": "accepted"}, status=status.HTTP_200_OK)
+
+
+class AdminReconciliationListView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_finance"
+
+    def get(self, request: Request) -> Response:
+        rows = ReconciliationMismatch.objects.select_related("payment").all()[:100]
+        return Response(
+            [
+                {
+                    "id": r.pk,
+                    "payment_id": r.payment_id,
+                    "provider_payment_id": r.payment.provider_payment_id,
+                    "local_status": r.local_status,
+                    "provider_status": r.provider_status,
+                    "local_amount_paise": r.local_amount_paise,
+                    "provider_amount_paise": r.provider_amount_paise,
+                    "resolved": r.resolved,
+                    "created_at": r.created_at.isoformat(),
+                }
+                for r in rows
+            ]
+        )
