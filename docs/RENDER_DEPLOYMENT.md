@@ -18,22 +18,15 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
 
 ---
 
-## 2. Deploy the Backend (Django + Gunicorn)
+## 2. Deploy the Backend (Django + Gunicorn via `backend/Dockerfile`)
 
-1. Click **New** → **Web Service** → connect `Anugula98/avn-nexora` (`main` branch).
+`backend/Dockerfile` automatically runs `python manage.py migrate --noinput` before starting `gunicorn` on `0.0.0.0:${PORT:-8000}`.
+
+1. Click **New** → **Web Service** → connect `Anugula98/avn-nexora`.
 2. Configure:
    - **Name:** `avn-nexora-backend`
-   - **Runtime:** `Python 3` (or `Docker` using `backend/Dockerfile`)
-   - **Root Directory:** `backend`
-   - **Build Command:**
-     ```bash
-     pip install . && python manage.py migrate --noinput
-     ```
-   - **Start Command:**
-     ```bash
-     gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3
-     ```
-   - **Health Check Path:** `/healthz`
+   - **Runtime:** `Docker` (Dockerfile Path: `backend/Dockerfile`, Docker Build Context: `backend`)
+   - **Health Check Path:** `/healthz` (root `/` also returns `200 OK` JSON)
 
 3. **Environment Variables (Backend):**
    | Variable | Value |
@@ -55,10 +48,16 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
    | `EMAIL_HOST_USER` | *(your SMTP username)* |
    | `EMAIL_HOST_PASSWORD` | *(your SMTP password)* |
    | `DEFAULT_FROM_EMAIL` | `noreply@avnnexora.in` |
-   | `S3_ENDPOINT_URL` | *(S3 / Cloudflare R2 endpoint URL for media)* |
+   | `S3_ENDPOINT_URL` | *(S3 / Cloudflare R2 endpoint URL for media & private invoices)* |
    | `S3_ACCESS_KEY_ID` | *(S3 access key)* |
    | `S3_SECRET_ACCESS_KEY` | *(S3 secret key)* |
    | `S3_BUCKET_NAME` | `avn-nexora-media` |
+   | `RAZORPAY_KEY_ID` | *(Phase 2: Razorpay key ID; leave empty for fake provider)* |
+   | `RAZORPAY_KEY_SECRET` | *(Phase 2: Razorpay key secret)* |
+   | `RAZORPAY_WEBHOOK_SECRET` | *(Phase 2: Razorpay webhook signing secret)* |
+   | `SHIPROCKET_EMAIL` | *(Phase 2: Shiprocket API email; leave empty for fake provider)* |
+   | `SHIPROCKET_PASSWORD` | *(Phase 2: Shiprocket API password)* |
+   | `SHIPROCKET_WEBHOOK_TOKEN` | *(Phase 2: Shiprocket webhook `X-Api-Key` token)* |
 
 ---
 
@@ -68,27 +67,19 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
 2. Configure:
    - **Name:** `avn-nexora-celery`
    - **Root Directory:** `backend`
-   - **Build Command:** `pip install .`
    - **Start Command:** `celery -A config worker -l INFO`
-3. Copy the same `DJANGO_SETTINGS_MODULE`, `DJANGO_SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND`, and `S3_*` environment variables from the backend service.
+3. Copy all backend environment variables (`DJANGO_SETTINGS_MODULE`, `DJANGO_SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `CELERY_*`, `S3_*`, `EMAIL_*`, `RAZORPAY_*`, `SHIPROCKET_*`).
 
 ---
 
-## 4. Deploy the Frontend (Next.js)
+## 4. Deploy the Frontend (Next.js via `frontend/Dockerfile`)
 
-1. Click **New** → **Web Service** → connect `Anugula98/avn-nexora` (`main` branch).
+`frontend/Dockerfile` sets `HOSTNAME=0.0.0.0` so Next.js standalone binds properly behind Render's proxy.
+
+1. Click **New** → **Web Service** → connect `Anugula98/avn-nexora`.
 2. Configure:
    - **Name:** `avn-nexora-frontend`
-   - **Runtime:** `Node` (or `Docker` using `frontend/Dockerfile`)
-   - **Root Directory:** `frontend`
-   - **Build Command:**
-     ```bash
-     npm install && npm run build
-     ```
-   - **Start Command:**
-     ```bash
-     npm start
-     ```
+   - **Runtime:** `Docker` (Dockerfile Path: `frontend/Dockerfile`, Docker Build Context: `frontend`)
 
 3. **Environment Variables (Frontend):**
    | Variable | Value |
@@ -99,12 +90,10 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
 
 ---
 
-## 5. Production Notes
+## 5. Post-Deploy Verification
 
-- **Cross-site session cookies:** Because `SESSION_COOKIE_SAMESITE = "Lax"` is configured in `backend/config/settings/base.py`, session cookies require the frontend and backend to share a top-level domain (e.g., `app.yourdomain.com` and `api.yourdomain.com`) or proxy `/api/*` through Next.js `rewrites()`.
-- **Media persistence:** Render's local disk is ephemeral. Configure `S3_*` with AWS S3 or Cloudflare R2 so uploaded product images persist across deploys.
-- **Verify deployment:**
-  - Backend health: `https://avn-nexora-backend.onrender.com/healthz`
-  - Backend readiness: `https://avn-nexora-backend.onrender.com/readyz`
-  - OpenAPI docs: `https://avn-nexora-backend.onrender.com/api/docs/`
-  - Frontend storefront: `https://avn-nexora-frontend.onrender.com/shop`
+- Backend root status: `https://avn-nexora-backend.onrender.com/` (`200 OK`)
+- Backend health & readiness: `https://avn-nexora-backend.onrender.com/healthz` and `/readyz`
+- OpenAPI docs: `https://avn-nexora-backend.onrender.com/api/docs/`
+- Frontend storefront: `https://avn-nexora-frontend.onrender.com/shop`
+- **Important:** Before accepting real payments or issuing live GST invoices, update `SellerSettings` and `ReturnPolicySettings` via admin and have tax/legal settings reviewed by a qualified professional.
