@@ -75,7 +75,7 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
    - **Name:** `avn-nexora-celery`
    - **Root Directory:** `backend`
    - **Start Command:** `celery -A config worker -Q celery -l INFO`
-3. *(Optional Phase 3)* Add a dedicated **Analysis Worker** using `backend/Dockerfile.analysis` (consumes the `analysis` queue with `--concurrency=1 --max-memory-per-child=524288 --time-limit=90 --soft-time-limit=60`) and a **Celery Beat** scheduler (`celery -A config beat -l INFO`) for `cleanup_abandoned_model_files` and `expire_stale_quotes_task`.
+3. *(Optional Phase 3 & 4)* Add a dedicated **Analysis Worker** using `backend/Dockerfile.analysis` (consumes the `analysis` queue with `--concurrency=1 --max-memory-per-child=524288 --time-limit=90 --soft-time-limit=60`) and a **Celery Beat** scheduler (`celery -A config beat -l INFO`) for `cleanup_abandoned_model_files`, `expire_stale_quotes_task`, and `check_printer_maintenance_reminders_task`.
 4. Copy all backend environment variables (`DJANGO_SETTINGS_MODULE`, `DJANGO_SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `CELERY_*`, `S3_*`, `EMAIL_*`, `RAZORPAY_*`, `SHIPROCKET_*`, `CLAMAV_*`, `ANALYSIS_*`, `MODEL_3MF_*`).
 
 ---
@@ -105,6 +105,8 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
 - OpenAPI docs: `https://avn-nexora-backend.onrender.com/api/docs/`
 - Frontend storefront: `https://avn-nexora-frontend.onrender.com/shop`
 - Phase 3 custom printing & quotes: `/custom-print`, `/personalised`, `/quotes`, and `/admin/quotations`
+- Phase 4 manufacturing console: `/admin/manufacturing` (`Manufacturing Operator` / `Super Admin` RBAC)
 - **Important:**
   - Before accepting real payments or issuing live GST invoices, update `SellerSettings` and `ReturnPolicySettings` via admin and have tax/legal settings reviewed by a qualified professional.
   - Before accepting custom 3D print quotes, configure `PrinterProfile` build volumes (e.g. Bambu Lab H2D), `PrintMaterial` / print options, `PersonalisedProductType`, and publish an initial `PricingConfigVersion` via `/api/v1/pricing/admin/versions/` or Django Admin. (`seed_printing_options` is blocked in production settings.)
+  - Before running manufacturing jobs, enter specifications (build volume, nozzle sizes, supported materials, status) for the seeded `Bambu Lab H2D` `Printer` and register `Spool` inventory via `/api/v1/manufacturing/printers/` and `/api/v1/manufacturing/spools/`. Keep `bambu_lab_connector` disabled by default (`ManualPrinterConnector` is the baseline; see [BAMBU_LAB_INTEGRATION.md](BAMBU_LAB_INTEGRATION.md)).

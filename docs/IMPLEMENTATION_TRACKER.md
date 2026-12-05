@@ -168,3 +168,41 @@
 | Design review & revision history + production blocked before customer approval (`start_personalised_production`) | Yes | Yes | - | - |
 | `image_to_3d` feature flag kept off in backend only with no visible UI | Yes | Yes | - | - |
 | Frontend `/personalised` order & design review page | Yes | Yes (build) | - | Live Playwright run requires running backend + frontend |
+
+## Phase 4A – Printer registry and materials
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `manufacturing` app (`Printer`, `MaintenanceLog`, `Spool`) | Yes | Yes | - | - |
+| Seeded `Bambu Lab H2D` entry with zero assumed specification values | Yes | Yes | - | - |
+| `Spool` inventory link (`consume_spool_from_inventory` → Phase 1 `StockMovement`) | Yes | Yes | - | - |
+| Scheduled maintenance due-date reminder task (`check_printer_maintenance_reminders_task`) | Yes | Yes | - | - |
+| Strict RBAC (`accounts.manage_manufacturing` — Manufacturing Operator & Super Admin only) + AuditLog | Yes | Yes | - | - |
+
+## Phase 4B – Print jobs and scheduling
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `PrintJob` model (`quote_id` & `personalised_order_id` unique constraints) & auto-creation on paid order | Yes | Yes | - | - |
+| Production queue ordered by `priority`, `due_at`, `created_at` + compatible printer suggestion | Yes | Yes | - | - |
+| Material & build-volume compatibility enforcement (rejects incompatible assignments) + human override | Yes | Yes | - | - |
+| Personalised order manufacturing gate (blocked before 3F design approval) | Yes | Yes | - | - |
+
+## Phase 4C – Operator workflow and printer connector
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `PrinterConnector` interface & `ManualPrinterConnector` default (`bambu_lab_connector` flag off + `BAMBU_LAB_INTEGRATION.md`) | Yes | Yes | - | - |
+| Operator actions (`start`, `pause`, `complete`, `fail` with reason & photo, `reprint`) + `PrintJobEvent` history & AuditLog | Yes | Yes | - | - |
+| Spool deduction on completion/failure & low-spool-weight email alert at threshold | Yes | Yes | - | - |
+| Frontend Operator console (`/admin/manufacturing`) | Yes | Yes (build) | - | Live Playwright run requires running backend + frontend |
+
+## Phase 4D – Quality, packing, costing and dashboards
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `QCChecklistTemplate`, `QualityInspection` (pass/fail + photo + rework path), & `PackingChecklist` | Yes | Yes | - | - |
+| Shipping QC gate (`assert_order_ready_to_ship` in `shipping/services.py`) & `handoff_order_to_shipping` | Yes | Yes | - | - |
+| `JobCostRecord` & per-order margin report (`compute_order_margin_report`) | Yes | Yes | - | - |
+| Customer-friendly status mapping (`CUSTOMER_STATUS_MAP`) & milestone notifications | Yes | Yes | - | - |
+| Manufacturing dashboard KPIs (printer utilisation, queue length, failure rate, material usage, OTD) + UI | Yes | Yes (API + build) | - | Live Playwright run (`e2e/phase4d.spec.ts`) requires running stack |

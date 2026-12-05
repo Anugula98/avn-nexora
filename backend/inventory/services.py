@@ -269,6 +269,31 @@ def adjust_stock(
 
 
 @transaction.atomic
+def consume_spool_from_inventory(
+    *,
+    variant_id: int,
+    warehouse_id: int,
+    reason: str,
+    actor: Any = None,
+) -> int:
+    """Deduct 1 spool unit from Phase 1 inventory and return the StockMovement ID."""
+    warehouse = Warehouse.objects.get(pk=warehouse_id)
+    adjust_stock(
+        variant_id=variant_id,
+        warehouse=warehouse,
+        quantity_delta=-1,
+        reason=reason,
+        actor=actor,
+    )
+    movement = (
+        StockMovement.objects.filter(variant_id=variant_id, warehouse=warehouse)
+        .order_by("-id")
+        .first()
+    )
+    return int(movement.pk) if movement is not None else 0
+
+
+@transaction.atomic
 def commit_reservation(
     *,
     owner_key: str,

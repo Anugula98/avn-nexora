@@ -19,7 +19,7 @@ from pricing.services import (
     PricingRateNotFoundError,
     estimate_for_configuration,
 )
-from printing.services import get_configuration_pricing_context
+from printing.services import get_configuration_full_snapshot, get_configuration_pricing_context
 from quotations.models import QuotationSettings, QuoteRequest, QuoteStatusHistory
 
 logger = logging.getLogger(__name__)
@@ -271,9 +271,7 @@ def accept_quote(*, quote: QuoteRequest, user: Any) -> QuoteRequest:
             QuoteRequest.STATUS_QUOTED,
             QuoteRequest.STATUS_REVISION_REQUESTED,
         ):
-            transition_quote(
-                quote, QuoteRequest.STATUS_EXPIRED, actor=user, reason="Quote expired"
-            )
+            transition_quote(quote, QuoteRequest.STATUS_EXPIRED, actor=user, reason="Quote expired")
         raise QuoteTransitionError("This quote has expired and cannot be accepted.")
 
     return transition_quote(
@@ -410,3 +408,38 @@ def expire_stale_quotes() -> int:
         transition_quote(q, QuoteRequest.STATUS_EXPIRED, reason="Expired automatically")
         count += 1
     return count
+
+
+def get_paid_quote_job_context(order_id: int) -> dict[str, Any] | None:
+    """Return manufacturing PrintJob context if order_id belongs to a paid QuoteRequest."""
+    quote = QuoteRequest.objects.filter(order_id=order_id).first()
+    if quote is None:
+        return None
+
+    cfg = get_configuration_full_snapshot(str(quote.configuration_id))
+    est = (quote.auto_estimate_snapshot or {}).get("estimate", {})
+    return {
+        "order_id": order_id,
+        "quote_id": str(quote.id),
+        "quote_number": quote.quote_number,
+        "model_file_id": cfg["model_file_id"],
+        "material_code": cfg["material_code"],
+        "color_name": cfg["color_name"],
+        "settings_snapshot": cfg,
+        "estimated_grams": str(est.get("estimated_grams", "0.0000")),
+        "estimated_time_hours": str(est.get("estimated_hours", "0.0000")),
+        "priority": 2 if cfg.get("delivery_code") == "express" else 3,
+    }
+
+
+def get_quote_financial_summary(order_id: int) -> dict[str, Any] | None:
+    """Return quoted subtotal & customer email for an order_id."""
+    quote = QuoteRequest.objects.filter(order_id=order_id).first()
+    if quote is None:
+        return None
+    return {
+        "quote_id": str(quote.id),
+        "quote_number": quote.quote_number,
+        "customer_email": quote.customer_email,
+        "quoted_subtotal_inr": str(quote.final_subtotal_inr or Decimal("0.00")),
+    }

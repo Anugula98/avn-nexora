@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "printing.apps.PrintingConfig",
     "pricing.apps.PricingConfig",
     "quotations.apps.QuotationsConfig",
+    "manufacturing.apps.ManufacturingConfig",
 ]
 
 MIDDLEWARE = [
@@ -118,6 +119,10 @@ CELERY_BEAT_SCHEDULE = {
     "cleanup-abandoned-model-files": {
         "task": "printing.tasks.cleanup_abandoned_model_files",
         "schedule": 3600.0,
+    },
+    "check-printer-maintenance-reminders": {
+        "task": "manufacturing.tasks.check_printer_maintenance_reminders_task",
+        "schedule": 86400.0,
     },
 }
 CELERY_TASK_ROUTES = {

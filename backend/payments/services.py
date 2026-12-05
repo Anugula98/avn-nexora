@@ -86,10 +86,12 @@ def mark_payment_captured(
                     reason=f"Payment captured ({provider_payment_id})",
                 )
                 from invoices.tasks import issue_invoice_for_order_task
+                from manufacturing.services import create_print_job_for_paid_order
                 from quotations.services import mark_quote_paid_for_order
 
                 issue_invoice_for_order_task.delay(order.pk)
                 mark_quote_paid_for_order(order_id=order.pk, actor=actor)
+                create_print_job_for_paid_order(order_id=order.pk, actor=actor)
             return payment
 
     if connection.vendor == "sqlite":

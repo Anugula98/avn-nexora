@@ -1,0 +1,103 @@
+from django.urls import path
+
+from manufacturing.views import (
+    CustomerOrderManufacturingStatusView,
+    ManufacturingDashboardView,
+    OrderHandoffShippingView,
+    OrderMarginReportView,
+    PrinterDetailView,
+    PrinterListCreateView,
+    PrinterMaintenanceLogView,
+    PrintJobAssignView,
+    PrintJobCompleteView,
+    PrintJobFailView,
+    PrintJobFromPersonalisedView,
+    PrintJobInspectView,
+    PrintJobPackView,
+    PrintJobPauseView,
+    PrintJobQueueView,
+    PrintJobReprintView,
+    PrintJobStartView,
+    SpoolListCreateView,
+)
+
+urlpatterns = [
+    path("manufacturing/printers/", PrinterListCreateView.as_view(), name="manufacturing-printers"),
+    path(
+        "manufacturing/printers/<uuid:printer_id>/",
+        PrinterDetailView.as_view(),
+        name="manufacturing-printer-detail",
+    ),
+    path(
+        "manufacturing/printers/<uuid:printer_id>/maintenance/",
+        PrinterMaintenanceLogView.as_view(),
+        name="manufacturing-printer-maintenance",
+    ),
+    path("manufacturing/spools/", SpoolListCreateView.as_view(), name="manufacturing-spools"),
+    path("manufacturing/jobs/", PrintJobQueueView.as_view(), name="manufacturing-jobs-queue"),
+    path(
+        "manufacturing/jobs/<uuid:job_id>/assign/",
+        PrintJobAssignView.as_view(),
+        name="manufacturing-job-assign",
+    ),
+    path(
+        "manufacturing/jobs/from-personalised/<uuid:order_id>/",
+        PrintJobFromPersonalisedView.as_view(),
+        name="manufacturing-job-from-personalised",
+    ),
+    path(
+        "manufacturing/jobs/<uuid:job_id>/start/",
+        PrintJobStartView.as_view(),
+        name="manufacturing-job-start",
+    ),
+    path(
+        "manufacturing/jobs/<uuid:job_id>/pause/",
+        PrintJobPauseView.as_view(),
+        name="manufacturing-job-pause",
+    ),
+    path(
+        "manufacturing/jobs/<uuid:job_id>/complete/",
+        PrintJobCompleteView.as_view(),
+        name="manufacturing-job-complete",
+    ),
+    path(
+        "manufacturing/jobs/<uuid:job_id>/fail/",
+        PrintJobFailView.as_view(),
+        name="manufacturing-job-fail",
+    ),
+    path(
+        "manufacturing/jobs/<uuid:job_id>/reprint/",
+        PrintJobReprintView.as_view(),
+        name="manufacturing-job-reprint",
+    ),
+    path(
+        "manufacturing/jobs/<uuid:job_id>/inspect/",
+        PrintJobInspectView.as_view(),
+        name="manufacturing-job-inspect",
+    ),
+    path(
+        "manufacturing/jobs/<uuid:job_id>/pack/",
+        PrintJobPackView.as_view(),
+        name="manufacturing-job-pack",
+    ),
+    path(
+        "manufacturing/orders/<int:order_id>/ship/",
+        OrderHandoffShippingView.as_view(),
+        name="manufacturing-order-ship",
+    ),
+    path(
+        "manufacturing/orders/<int:order_id>/margin/",
+        OrderMarginReportView.as_view(),
+        name="manufacturing-order-margin",
+    ),
+    path(
+        "manufacturing/orders/<int:order_id>/customer-status/",
+        CustomerOrderManufacturingStatusView.as_view(),
+        name="manufacturing-customer-status",
+    ),
+    path(
+        "manufacturing/dashboard/",
+        ManufacturingDashboardView.as_view(),
+        name="manufacturing-dashboard",
+    ),
+]

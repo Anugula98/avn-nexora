@@ -201,3 +201,25 @@ def estimate_for_configuration(
     )
     result["configuration_id"] = ctx["configuration_id"]
     return result
+
+
+def get_actual_cost_rates(material_code: str) -> dict[str, Decimal]:
+    """Return active rate_per_gram, machine_rate_per_hour, and labour_per_unit."""
+    try:
+        pv = get_pricing_version()
+    except PricingConfigNotFoundError:
+        return {
+            "rate_per_gram_inr": Decimal("0.00"),
+            "machine_rate_per_hour_inr": Decimal("0.00"),
+            "labour_per_unit_inr": Decimal("0.00"),
+        }
+    mat = next((m for m in pv.material_rates.all() if m.material_code == material_code), None)
+    return {
+        "rate_per_gram_inr": mat.rate_per_gram_inr if mat else Decimal("0.00"),
+        "machine_rate_per_hour_inr": (
+            pv.machine_rate_per_hour_inr
+            + pv.electricity_rate_per_hour_inr
+            + pv.depreciation_rate_per_hour_inr
+        ),
+        "labour_per_unit_inr": pv.labour_per_unit_inr,
+    }

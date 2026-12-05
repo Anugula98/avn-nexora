@@ -13,6 +13,7 @@ DEFAULT_FLAGS: tuple[tuple[str, str], ...] = (
     ("digital_marketplace", "Digital 3D model marketplace"),
     ("multi_vendor", "Multi-vendor marketplace support"),
     ("mfa_required", "Require TOTP MFA for user accounts"),
+    ("bambu_lab_connector", "Optional Bambu Lab printer connector (off by default)"),
 )
 
 

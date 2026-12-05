@@ -962,3 +962,71 @@ def get_personalised_asset_download_url(
         expires_in=storage_settings.signed_url_expiry_seconds,
     )
     return {"download_url": url, "expires_in": storage_settings.signed_url_expiry_seconds}
+
+
+def get_configuration_full_snapshot(configuration_id: str) -> dict[str, Any]:
+    """Return full print configuration snapshot for manufacturing PrintJob creation."""
+    config = (
+        ModelConfiguration.objects.select_related(
+            "model_file",
+            "material",
+            "color",
+            "layer_height",
+            "infill",
+            "finish",
+            "delivery_option",
+        )
+        .filter(id=configuration_id)
+        .first()
+    )
+    if config is None:
+        raise ModelFileStateError("Model configuration not found.")
+
+    return {
+        "configuration_id": str(config.id),
+        "model_file_id": str(config.model_file_id),
+        "material_code": config.material.code,
+        "color_name": config.color.name,
+        "layer_height_mm": str(config.layer_height.height_mm),
+        "infill_percent": config.infill.percentage,
+        "finish_name": config.finish.name,
+        "supports_enabled": config.supports_enabled,
+        "quantity": config.quantity,
+        "scale_percent": str(config.scale_percent),
+        "scaled_dimensions_mm": config.scaled_dimensions_mm,
+        "delivery_code": config.delivery_option.code,
+    }
+
+
+def get_approved_personalised_order_context(personalised_order_id: str) -> dict[str, Any]:
+    """Return context for an approved 3F PersonalisedOrder, or raise if not approved."""
+    p_obj = (
+        PersonalisedOrder.objects.select_related("product_type")
+        .filter(id=personalised_order_id)
+        .first()
+    )
+    if p_obj is None:
+        raise ModelFileStateError("Personalised order not found.")
+    if p_obj.status not in (
+        PersonalisedOrder.STATUS_APPROVED,
+        PersonalisedOrder.STATUS_IN_PRODUCTION,
+    ):
+        raise ModelFileStateError(
+            "Personalised order cannot enter manufacturing queue before design approval."
+        )
+    return {
+        "personalised_order_id": str(p_obj.id),
+        "order_number": p_obj.order_number,
+        "product_type_code": p_obj.product_type.code,
+        "custom_text": p_obj.custom_text,
+        "option_values": p_obj.option_values,
+    }
+
+
+def save_failure_photo_asset(*, job_id: str, original_name: str, payload: bytes) -> str:
+    """Validate and privately store a manufacturing failure photo; return storage key."""
+    mime_type = validate_image_asset(original_name=original_name, payload=payload)
+    _, ext = os.path.splitext(os.path.basename(original_name).lower())
+    storage_key = f"manufacturing/failures/{job_id}/{uuid.uuid4()}{ext}"
+    save_private_object(storage_key, payload, content_type=mime_type)
+    return storage_key

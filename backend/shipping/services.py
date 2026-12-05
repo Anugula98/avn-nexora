@@ -7,6 +7,7 @@ from django.db import IntegrityError, transaction
 
 from audit.services import record_audit_event
 from integrations.shipping import ShippingProvider, get_shipping_provider
+from manufacturing.services import assert_order_ready_to_ship
 from orders.models import Order
 from orders.services import transition
 from shipping.models import Shipment, ShipmentItem, TrackingEvent
@@ -38,6 +39,8 @@ def create_shipment_for_order(
             Order.STATUS_SHIPPED,
         ):
             raise ValidationError("Order must be paid or processing before creating shipment.")
+
+        assert_order_ready_to_ship(order_id=order.pk)
 
         shipment, _ = Shipment.objects.select_for_update().get_or_create(
             order_id=order.pk,
