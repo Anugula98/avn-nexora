@@ -107,3 +107,64 @@
 | Customer `/orders` & Admin `/admin/orders`, `/admin/finance` cockpits | Yes | Yes (build + RBAC) | - | - |
 | Phase 2 Playwright E2E suites (`e2e/phase2.spec.ts`) | Yes | Yes (typecheck + build) | - | Live Playwright + Razorpay test-mode run requires running stack + keys |
 | Updated `API_DOCUMENTATION.md`, `DATABASE_ERD.md`, `SECURITY.md` | Yes | Yes | - | - |
+
+## Phase 3A – Secure upload and storage
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `printing` app (`ModelFile`, `PrintingStorageSettings`) | Yes | Yes | - | - |
+| STL, 3MF, OBJ & STEP (manual-review-only) pre/post-upload validation | Yes | Yes | - | - |
+| Private S3/MinIO presigned upload/download URLs + signed local fallback | Yes | Yes (local + mocked S3) | - | Live MinIO/S3 presigned PUT/GET test requires running object storage |
+| Owner/session authorization (`403` cross-user) & expiring signed URLs | Yes | Yes | - | - |
+| Guest session-bound upload & automatic claim on login | Yes | Yes | - | - |
+| Retention settings (RBAC + AuditLog) & abandoned upload cleanup Celery task | Yes | Yes | - | - |
+
+## Phase 3B – Isolated analysis worker
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| Dedicated `analysis` Celery queue, `Dockerfile.analysis` & `analysis_internal` isolated Docker network | Yes | - | - | Live Docker Compose container build/run blocked by Docker Desktop `auth.docker.io` proxy/CA |
+| ClamAV `zINSTREAM` malware scan & EICAR quarantine (`status=rejected`, `analysis_status=quarantined`) | Yes | Yes (EICAR + mock `clamd` TCP) | - | Live `clamav` container scan requires Docker Compose runtime |
+| 3MF zip-bomb protection (max entries, expanded size, compression ratio, path traversal) | Yes | Yes | - | - |
+| Trimesh analysis (bounding box, volume, surface area, triangles, watertightness, non-manifold edges, safe repair) | Yes | Yes (cube, cylinder, non-manifold, corrupted) | - | - |
+| `PrinterProfile` build-volume fit check & RBAC admin APIs (`manage_quotation` + AuditLog) | Yes | Yes | - | - |
+| Time-limit (`SoftTimeLimitExceeded`) & memory-limit (`MemoryError`) failure reporting | Yes | Yes | - | - |
+
+## Phase 3C – 3D preview and configuration UI
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| Admin-managed print option tables (`PrintMaterial`, `PrintColor`, `PrintLayerHeight`, `PrintInfillOption`, `PrintFinishOption`, `PrintDeliveryOption`, `ModelConfiguration`) + `seed_printing_options` | Yes | Yes | - | - |
+| Material compatibility & rescaled build-volume validation API (`POST /api/v1/printing/files/<id>/configure/`) + RBAC admin options | Yes | Yes | - | - |
+| Three.js + React Three Fiber viewer (`ModelViewer3D`) with orbit, zoom, grid, dimensions, scale, signed-URL load & non-3D WebGL fallback | Yes | Yes (build + unit) | - | Live WebGL canvas interaction requires browser runtime |
+| Accessible mobile-friendly `/custom-print` configurator (`PrintConfigurator`) with mm/% scaling & plain-language warnings | Yes | Yes (unit + build) | - | Live Playwright + Lighthouse (>= 90) run requires full stack running |
+| Playwright E2E spec (`e2e/phase3c.spec.ts`) | Yes | Yes (typecheck + build) | - | Live Playwright run requires running backend + frontend |
+
+## Phase 3D – Pricing engine
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `pricing` app (`PricingConfigVersion`, `MaterialRate`, `FinishRate`, `QuantityBreak`) | Yes | Yes | - | - |
+| Pure `Decimal` rough estimator (`estimate_rough_weight_and_time`) & formula calculator (`calculate_print_price`, `ROUND_HALF_UP` paisa) | Yes | Yes | - | - |
+| Immutable versioned pricing (old versions reproduce exact historical prices) & RBAC admin APIs (`manage_quotation` + AuditLog) | Yes | Yes | - | - |
+| Property test confirming price never decreases when weight, time, or quantity increases | Yes | Yes | - | - |
+
+## Phase 3E – Quotation workflow and checkout
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `quotations` app (`QuotationSettings`, `QuoteRequest`, `QuoteStatusHistory`) & transition state machine + AuditLog | Yes | Yes | - | - |
+| Staff review/editable quote + customer email notification + price-lock after acceptance | Yes | Yes | - | - |
+| Quote expiry enforcement (`accept_quote` + `expire_stale_quotes_task`) & revision requests | Yes | Yes | - | - |
+| Accepted quote → Phase 2 Order + Payment (`create_order_from_quote`, `mark_quote_paid_for_order`) + GST Invoice | Yes | Yes | - | - |
+| Customer `/quotes` & `/quotes/[id]` + Admin `/admin/quotations` cockpit + RBAC | Yes | Yes (build + API) | - | Live Playwright run requires running backend + frontend |
+
+## Phase 3F – Personalised products
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `PersonalisedProductType` (7 seeded types: statues, busts, keychains, nameplates, corporate gifts, miniatures, home décor), `PersonalisedOrder`, `PersonalisedAsset`, `DesignRevision` | Yes | Yes | - | - |
+| Private photo/logo/preview upload validation (`validate_image_asset` + ClamAV/EICAR check) & authorized expiring signed URLs (`403` cross-user) | Yes | Yes | - | - |
+| Design review & revision history + production blocked before customer approval (`start_personalised_production`) | Yes | Yes | - | - |
+| `image_to_3d` feature flag kept off in backend only with no visible UI | Yes | Yes | - | - |
+| Frontend `/personalised` order & design review page | Yes | Yes (build) | - | Live Playwright run requires running backend + frontend |

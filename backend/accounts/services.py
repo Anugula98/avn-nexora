@@ -188,8 +188,10 @@ def authenticate_and_login(
     login(request, user)
     if pre_login_session_key:
         from cart.services import merge_guest_cart
+        from printing.services import claim_guest_model_files
 
         merge_guest_cart(session_key=pre_login_session_key, user_id=user.pk)
+        claim_guest_model_files(session_key=pre_login_session_key, user_id=user.pk)
     record_audit_event(
         action="login",
         model_name="accounts.User",

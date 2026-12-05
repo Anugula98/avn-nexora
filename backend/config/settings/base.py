@@ -40,6 +40,9 @@ INSTALLED_APPS = [
     "invoices.apps.InvoicesConfig",
     "returns.apps.ReturnsConfig",
     "notifications.apps.NotificationsConfig",
+    "printing.apps.PrintingConfig",
+    "pricing.apps.PricingConfig",
+    "quotations.apps.QuotationsConfig",
 ]
 
 MIDDLEWARE = [
@@ -111,6 +114,30 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "Asia/Kolkata"
+CELERY_BEAT_SCHEDULE = {
+    "cleanup-abandoned-model-files": {
+        "task": "printing.tasks.cleanup_abandoned_model_files",
+        "schedule": 3600.0,
+    },
+}
+CELERY_TASK_ROUTES = {
+    "printing.tasks.analyze_model_file": {"queue": "analysis"},
+}
+
+# Isolated 3D model analysis & ClamAV malware scanning
+CLAMAV_ENABLED = os.environ.get("CLAMAV_ENABLED", "False").lower() in ("true", "1")
+CLAMAV_HOST = os.environ.get("CLAMAV_HOST", "clamav")
+CLAMAV_PORT = int(os.environ.get("CLAMAV_PORT", "3310"))
+CLAMAV_TIMEOUT_SECONDS = int(os.environ.get("CLAMAV_TIMEOUT_SECONDS", "15"))
+ANALYSIS_SOFT_TIME_LIMIT_SECONDS = int(os.environ.get("ANALYSIS_SOFT_TIME_LIMIT_SECONDS", "60"))
+ANALYSIS_TIME_LIMIT_SECONDS = int(os.environ.get("ANALYSIS_TIME_LIMIT_SECONDS", "90"))
+MODEL_3MF_MAX_ENTRIES = int(os.environ.get("MODEL_3MF_MAX_ENTRIES", "256"))
+MODEL_3MF_MAX_EXPANDED_BYTES = int(
+    os.environ.get("MODEL_3MF_MAX_EXPANDED_BYTES", str(200 * 1024 * 1024))
+)
+MODEL_3MF_MAX_COMPRESSION_RATIO = float(
+    os.environ.get("MODEL_3MF_MAX_COMPRESSION_RATIO", "100.0")
+)
 
 # Custom User Model
 AUTH_USER_MODEL = "accounts.User"
@@ -143,12 +170,14 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+PRIVATE_STORAGE_ROOT = BASE_DIR / "private_storage"
 
 # S3 / MinIO Media Storage configuration
 S3_ENDPOINT_URL = os.environ.get("S3_ENDPOINT_URL", "")
 S3_ACCESS_KEY_ID = os.environ.get("S3_ACCESS_KEY_ID", "")
 S3_SECRET_ACCESS_KEY = os.environ.get("S3_SECRET_ACCESS_KEY", "")
 S3_BUCKET_NAME = os.environ.get("S3_BUCKET_NAME", "avn-nexora-media")
+S3_PRIVATE_BUCKET_NAME = os.environ.get("S3_PRIVATE_BUCKET_NAME", S3_BUCKET_NAME)
 S3_REGION_NAME = os.environ.get("S3_REGION_NAME", "ap-south-1")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

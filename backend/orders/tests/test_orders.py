@@ -86,9 +86,7 @@ def test_full_transition_table(from_status: str, to_status: str, is_allowed: boo
         assert OrderStatusHistory.objects.filter(
             order=order, from_status=from_status, to_status=to_status
         ).exists()
-        assert AuditLog.objects.filter(
-            model_name="orders.Order", object_id=str(order.pk)
-        ).exists()
+        assert AuditLog.objects.filter(model_name="orders.Order", object_id=str(order.pk)).exists()
     else:
         with pytest.raises(ValidationError):
             transition(order.pk, to_status, actor=actor, reason="Invalid step")
@@ -168,9 +166,7 @@ def test_guest_cannot_view_another_persons_order() -> None:
         == 200
     )
     assert (
-        client.get(
-            f"/api/v1/orders/{order.order_number}/?token={order.lookup_token}"
-        ).status_code
+        client.get(f"/api/v1/orders/{order.order_number}/?token={order.lookup_token}").status_code
         == 200
     )
 

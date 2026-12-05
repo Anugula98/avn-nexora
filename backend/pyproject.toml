@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = [
     "accounts*", "audit*", "common*", "config*", "catalog*",
-    "inventory*", "cart*", "orders*", "promotions*", "checkout*", "integrations*", "payments*", "shipping*", "invoices*", "returns*", "notifications*",
+    "inventory*", "cart*", "orders*", "promotions*", "checkout*", "integrations*", "payments*", "shipping*", "invoices*", "returns*", "notifications*", "printing*", "pricing*", "quotations*",
 ]
 
 [project]
@@ -28,6 +28,9 @@ dependencies = [
     "drf-spectacular==0.28.0",
     "Pillow>=13.0.0,<14.0",
     "boto3==1.37.11",
+    "trimesh>=4.6.0,<5.0",
+    "lxml>=5.3.0,<7.0",
+    "networkx>=3.4.0,<4.0",
 ]
 
 [project.optional-dependencies]
@@ -72,7 +75,7 @@ addopts = "--strict-markers -q"
 [tool.coverage.run]
 source = [
     "accounts", "audit", "common", "catalog",
-    "inventory", "cart", "orders", "promotions", "checkout", "integrations", "payments", "shipping", "invoices", "returns", "notifications",
+    "inventory", "cart", "orders", "promotions", "checkout", "integrations", "payments", "shipping", "invoices", "returns", "notifications", "printing", "pricing", "quotations",
 ]
 omit = ["*/migrations/*", "*/tests/*", "*/admin.py"]
 

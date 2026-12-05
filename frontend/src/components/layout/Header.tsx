@@ -77,6 +77,15 @@ export function Header() {
             <Link href="/compare" className="text-foreground hover:text-primary transition-colors">
               Compare
             </Link>
+            <Link href="/custom-print" className="text-foreground hover:text-primary transition-colors">
+              Custom Print
+            </Link>
+            <Link href="/personalised" className="text-foreground hover:text-primary transition-colors">
+              Personalised
+            </Link>
+            <Link href="/quotes" className="text-foreground hover:text-primary transition-colors">
+              My Quotes
+            </Link>
             <Link href="/search" className="inline-flex items-center gap-1 text-foreground hover:text-primary transition-colors">
               <Search className="h-4 w-4" aria-hidden="true" />
               <span>Search</span>

@@ -18,6 +18,7 @@ coverage.xml
 db.sqlite3
 staticfiles/
 media/
+private_storage/
 
 # Node / Next.js
 frontend/node_modules/

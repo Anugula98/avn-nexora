@@ -1,0 +1,79 @@
+import { apiRequest } from "./api";
+
+export interface PersonalisedProductTypeDto {
+  id: number;
+  code: string;
+  name: string;
+  description: string;
+  option_schema: Array<{ key: string; label: string; required: boolean }>;
+}
+
+export interface PersonalisedOrderDto {
+  id: string;
+  order_number: string;
+  product_type_code: string;
+  product_type_name: string;
+  custom_text: string;
+  option_values: Record<string, string>;
+  status: "submitted" | "preview_uploaded" | "revision_requested" | "approved" | "in_production";
+  approved_at: string | null;
+  assets: Array<{
+    id: string;
+    role: string;
+    original_name: string;
+    mime_type: string;
+    size_bytes: number;
+  }>;
+  revisions: Array<{
+    id: number;
+    revision_number: number;
+    action: string;
+    notes: string;
+    created_at: string;
+  }>;
+}
+
+export async function listPersonalisedTypes(): Promise<PersonalisedProductTypeDto[]> {
+  return apiRequest<PersonalisedProductTypeDto[]>("/printing/personalised/types/");
+}
+
+export async function listPersonalisedOrders(): Promise<PersonalisedOrderDto[]> {
+  return apiRequest<PersonalisedOrderDto[]>("/printing/personalised/orders/");
+}
+
+export async function createPersonalisedOrder(payload: {
+  product_type_code: string;
+  custom_text: string;
+  option_values: Record<string, string>;
+}): Promise<PersonalisedOrderDto> {
+  return apiRequest<PersonalisedOrderDto>("/printing/personalised/orders/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function approvePersonalisedDesign(
+  orderId: string,
+  notes = ""
+): Promise<PersonalisedOrderDto> {
+  return apiRequest<PersonalisedOrderDto>(
+    `/printing/personalised/orders/${orderId}/approve/`,
+    {
+      method: "POST",
+      body: JSON.stringify({ notes }),
+    }
+  );
+}
+
+export async function requestPersonalisedRevision(
+  orderId: string,
+  notes: string
+): Promise<PersonalisedOrderDto> {
+  return apiRequest<PersonalisedOrderDto>(
+    `/printing/personalised/orders/${orderId}/request-revision/`,
+    {
+      method: "POST",
+      body: JSON.stringify({ notes }),
+    }
+  );
+}

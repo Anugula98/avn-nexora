@@ -38,16 +38,12 @@ def transition(
     from_status = order.status
     allowed = ALLOWED_TRANSITIONS.get(from_status, set())
     if to_status not in allowed:
-        raise ValidationError(
-            f"Illegal status transition from '{from_status}' to '{to_status}'."
-        )
+        raise ValidationError(f"Illegal status transition from '{from_status}' to '{to_status}'.")
 
     order.status = to_status
     order.save(update_fields=["status", "updated_at"])
 
-    actor_id = (
-        actor.pk if actor is not None and getattr(actor, "is_authenticated", False) else None
-    )
+    actor_id = actor.pk if actor is not None and getattr(actor, "is_authenticated", False) else None
     actor_email = (
         getattr(actor, "email", "")
         if actor is not None and getattr(actor, "is_authenticated", False)
@@ -170,6 +166,88 @@ def create_order_from_cart(
 
 
 @transaction.atomic
+def create_order_from_quote(
+    *,
+    user_id: int,
+    customer_email: str,
+    address_data: dict[str, str],
+    quote_number: str,
+    item_name: str,
+    variant_title: str,
+    quantity: int,
+    subtotal_inr: Decimal,
+    gst_rate: Decimal,
+    tax_inr: Decimal,
+    shipping_inr: Decimal,
+    total_inr: Decimal,
+    actor: Any = None,
+) -> Order:
+    """Create a pending_payment Order for an accepted custom print quotation."""
+    order = Order.objects.create(
+        user_id=user_id,
+        customer_email=customer_email.strip().lower(),
+        subtotal_inr=subtotal_inr,
+        discount_inr=Decimal("0.00"),
+        tax_inr=tax_inr,
+        shipping_inr=shipping_inr,
+        total_inr=total_inr,
+    )
+    OrderAddress.objects.create(
+        order=order,
+        recipient_name=address_data["recipient_name"],
+        phone=address_data["phone"],
+        line1=address_data["line1"],
+        line2=address_data.get("line2", ""),
+        city=address_data["city"],
+        state=address_data["state"],
+        pin_code=address_data["pin_code"],
+    )
+    unit_price = (subtotal_inr / Decimal(quantity)).quantize(Decimal("0.01"))
+    OrderLine.objects.create(
+        order=order,
+        variant_id=0,
+        sku=f"QUOTE-{quote_number}"[:64],
+        name=item_name[:200],
+        variant_title=variant_title[:150],
+        quantity=quantity,
+        unit_price_inr=unit_price,
+        gst_rate=gst_rate,
+        hsn_code="998899",
+        line_total_inr=subtotal_inr,
+    )
+    OrderStatusHistory.objects.create(
+        order=order,
+        from_status="",
+        to_status=Order.STATUS_PENDING_PAYMENT,
+        actor_id=user_id,
+        actor_email=customer_email.strip().lower(),
+        reason=f"Order created from quote {quote_number}",
+    )
+    record_audit_event(
+        action="create",
+        model_name="orders.Order",
+        object_id=str(order.pk),
+        actor=actor,
+        actor_email=customer_email.strip().lower(),
+        new_values={
+            "order_number": order.order_number,
+            "quote_number": quote_number,
+            "total_inr": str(order.total_inr),
+        },
+    )
+    return order
+
+
+def get_order_basic_by_id(order_id: int) -> dict[str, Any]:
+    order = Order.objects.get(pk=order_id)
+    return {"id": order.pk, "order_number": order.order_number, "status": order.status}
+
+
+def get_order_by_id(order_id: int) -> Order:
+    return Order.objects.get(pk=order_id)
+
+
+@transaction.atomic
 def cancel_order(
     order_id: int,
     *,
@@ -224,9 +302,7 @@ def get_order_for_lookup(
 def get_order_snapshot_for_invoice(order_id: int) -> dict[str, Any]:
     """Return full order + lines + address snapshot for invoicing without exposing models."""
     order = (
-        Order.objects.select_related("shipping_address")
-        .prefetch_related("lines")
-        .get(pk=order_id)
+        Order.objects.select_related("shipping_address").prefetch_related("lines").get(pk=order_id)
     )
     addr = getattr(order, "shipping_address", None)
     return {

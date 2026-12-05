@@ -1,0 +1,127 @@
+from django.urls import path
+
+from printing.views import (
+    AdminPersonalisedPreviewUploadView,
+    AdminPersonalisedStartProductionView,
+    AdminPrinterProfileDetailView,
+    AdminPrinterProfileListCreateView,
+    AdminPrintingStorageSettingsView,
+    AdminPrintOptionView,
+    ClaimGuestUploadsView,
+    CompleteModelUploadView,
+    ConfigureModelFileView,
+    DirectModelUploadView,
+    InitModelUploadView,
+    ModelFileDetailView,
+    ModelFileDownloadUrlView,
+    ModelFileListView,
+    PersonalisedApproveView,
+    PersonalisedAssetDownloadUrlView,
+    PersonalisedAssetUploadView,
+    PersonalisedOrderDetailView,
+    PersonalisedOrderListCreateView,
+    PersonalisedProductTypeListView,
+    PersonalisedRevisionView,
+    PrintOptionsView,
+    SignedModelDownloadView,
+)
+
+urlpatterns = [
+    path("printing/options/", PrintOptionsView.as_view(), name="printing-options"),
+    path("printing/uploads/init/", InitModelUploadView.as_view(), name="printing-upload-init"),
+    path("printing/files/", ModelFileListView.as_view(), name="printing-file-list"),
+    path("printing/files/claim/", ClaimGuestUploadsView.as_view(), name="printing-file-claim"),
+    path(
+        "printing/files/<uuid:file_id>/", ModelFileDetailView.as_view(), name="printing-file-detail"
+    ),
+    path(
+        "printing/files/<uuid:file_id>/direct-upload/",
+        DirectModelUploadView.as_view(),
+        name="printing-file-direct-upload",
+    ),
+    path(
+        "printing/files/<uuid:file_id>/complete/",
+        CompleteModelUploadView.as_view(),
+        name="printing-file-complete",
+    ),
+    path(
+        "printing/files/<uuid:file_id>/download-url/",
+        ModelFileDownloadUrlView.as_view(),
+        name="printing-file-download-url",
+    ),
+    path(
+        "printing/files/<uuid:file_id>/signed-download/",
+        SignedModelDownloadView.as_view(),
+        name="printing-file-signed-download",
+    ),
+    path(
+        "printing/files/<uuid:file_id>/configure/",
+        ConfigureModelFileView.as_view(),
+        name="printing-file-configure",
+    ),
+    path(
+        "printing/admin/options/<str:option_kind>/",
+        AdminPrintOptionView.as_view(),
+        name="printing-admin-option-create",
+    ),
+    path(
+        "printing/admin/settings/",
+        AdminPrintingStorageSettingsView.as_view(),
+        name="printing-admin-settings",
+    ),
+    path(
+        "printing/admin/printers/",
+        AdminPrinterProfileListCreateView.as_view(),
+        name="printing-admin-printers",
+    ),
+    path(
+        "printing/admin/printers/<int:printer_id>/",
+        AdminPrinterProfileDetailView.as_view(),
+        name="printing-admin-printer-detail",
+    ),
+    path(
+        "printing/personalised/types/",
+        PersonalisedProductTypeListView.as_view(),
+        name="printing-personalised-types",
+    ),
+    path(
+        "printing/personalised/orders/",
+        PersonalisedOrderListCreateView.as_view(),
+        name="printing-personalised-orders",
+    ),
+    path(
+        "printing/personalised/orders/<uuid:order_id>/",
+        PersonalisedOrderDetailView.as_view(),
+        name="printing-personalised-order-detail",
+    ),
+    path(
+        "printing/personalised/orders/<uuid:order_id>/assets/",
+        PersonalisedAssetUploadView.as_view(),
+        name="printing-personalised-asset-upload",
+    ),
+    path(
+        "printing/personalised/assets/<uuid:asset_id>/download-url/",
+        PersonalisedAssetDownloadUrlView.as_view(),
+        name="printing-personalised-asset-download-url",
+    ),
+    path(
+        "printing/personalised/orders/<uuid:order_id>/approve/",
+        PersonalisedApproveView.as_view(),
+        name="printing-personalised-approve",
+    ),
+    path(
+        "printing/personalised/orders/<uuid:order_id>/request-revision/",
+        PersonalisedRevisionView.as_view(),
+        name="printing-personalised-revision",
+    ),
+    path(
+        "printing/admin/personalised/orders/<uuid:order_id>/preview/",
+        AdminPersonalisedPreviewUploadView.as_view(),
+        name="printing-admin-personalised-preview",
+    ),
+    path(
+        "printing/admin/personalised/orders/<uuid:order_id>/start-production/",
+        AdminPersonalisedStartProductionView.as_view(),
+        name="printing-admin-personalised-start-production",
+    ),
+]
