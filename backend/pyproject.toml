@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["accounts*", "audit*", "common*", "config*", "catalog*", "inventory*", "cart*"]
+
+[project]
+name = "avn-nexora-backend"
+version = "0.1.0"
+description = "AVN Nexora 3D printing e-commerce and custom manufacturing platform backend"
+requires-python = ">=3.12"
+dependencies = [
+    "Django==5.2.17",
+    "djangorestframework==3.18.2",
+    "django-cors-headers==4.7.0",
+    "psycopg[binary]==3.2.13",
+    "redis==5.2.1",
+    "django-redis==5.4.0",
+    "celery==5.4.0",
+    "gunicorn==23.0.0",
+    "pyotp==2.9.0",
+    "python-json-logger==3.3.0",
+    "dj-database-url==2.3.0",
+    "drf-spectacular==0.28.0",
+    "Pillow>=11.1.0,<13.0",
+    "boto3==1.37.11",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.0.3",
+    "pytest-django==4.10.0",
+    "pytest-cov==6.0.0",
+    "ruff==0.9.9",
+    "mypy==1.15.0",
+    "django-stubs==5.1.3",
+    "djangorestframework-stubs==3.15.2",
+    "pip-audit==2.8.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = ["*/migrations/*", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "B", "UP", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/tests/*" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+strict = false
+ignore_missing_imports = true
+exclude = ["migrations/", ".venv/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.development"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = "--strict-markers -q"
+
+[tool.coverage.run]
+source = ["accounts", "audit", "common", "catalog", "inventory", "cart"]
+omit = ["*/migrations/*", "*/tests/*", "*/admin.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true

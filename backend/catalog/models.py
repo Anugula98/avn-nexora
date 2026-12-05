@@ -1,0 +1,197 @@
+from __future__ import annotations
+
+from decimal import Decimal
+
+from django.contrib.postgres.search import SearchVectorField
+from django.db import models
+
+
+class Brand(models.Model):
+    name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=140, unique=True)
+    description = models.TextField(blank=True, default="")
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Category(models.Model):
+    name = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=140, unique=True)
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="children",
+    )
+    description = models.TextField(blank=True, default="")
+    meta_title = models.CharField(max_length=160, blank=True, default="")
+    meta_description = models.CharField(max_length=320, blank=True, default="")
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name_plural = "categories"
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Product(models.Model):
+    TYPE_PRINTER = "printer"
+    TYPE_SCANNER = "scanner"
+    TYPE_FILAMENT = "filament"
+    TYPE_RESIN = "resin"
+    TYPE_ACCESSORY = "accessory"
+    TYPE_SPARE_PART = "spare_part"
+
+    PRODUCT_TYPES = [
+        (TYPE_PRINTER, "3D Printer"),
+        (TYPE_SCANNER, "3D Scanner"),
+        (TYPE_FILAMENT, "Filament"),
+        (TYPE_RESIN, "Resin"),
+        (TYPE_ACCESSORY, "Accessory"),
+        (TYPE_SPARE_PART, "Spare Part"),
+    ]
+
+    name = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=220, unique=True)
+    product_type = models.CharField(max_length=20, choices=PRODUCT_TYPES, db_index=True)
+    brand = models.ForeignKey(Brand, on_delete=models.PROTECT, related_name="products")
+    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
+    short_description = models.CharField(max_length=320, blank=True, default="")
+    description = models.TextField(blank=True, default="")
+    is_active = models.BooleanField(default=True, db_index=True)
+    is_demo = models.BooleanField(default=False)
+    is_bundle = models.BooleanField(default=False)
+    bundle_discount_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("0.00"),
+    )
+    meta_title = models.CharField(max_length=160, blank=True, default="")
+    meta_description = models.CharField(max_length=320, blank=True, default="")
+    search_vector = SearchVectorField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at", "name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class ProductVariant(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="variants")
+    sku = models.CharField(max_length=64, unique=True, db_index=True)
+    title = models.CharField(max_length=150)
+    price_inr = models.DecimalField(max_digits=12, decimal_places=2)
+    gst_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("18.00"))
+    hsn_code = models.CharField(max_length=16, default="8477")
+    colour = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    colour_hex = models.CharField(max_length=7, blank=True, default="")
+    material = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["price_inr", "sku"]
+
+    def __str__(self) -> str:
+        return f"{self.sku} ({self.title})"
+
+
+class ProductMedia(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="media")
+    variant = models.ForeignKey(
+        ProductVariant,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="media",
+    )
+    image_url = models.CharField(max_length=500)
+    thumb_url = models.CharField(max_length=500, blank=True, default="")
+    medium_url = models.CharField(max_length=500, blank=True, default="")
+    alt_text = models.CharField(max_length=255, blank=True, default="")
+    sort_order = models.PositiveIntegerField(default=0)
+    is_primary = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-is_primary", "sort_order", "id"]
+
+    def __str__(self) -> str:
+        return f"Media for {self.product.slug}"
+
+
+class AttributeDefinition(models.Model):
+    product_type = models.CharField(max_length=20, choices=Product.PRODUCT_TYPES, db_index=True)
+    code = models.SlugField(max_length=64)
+    name = models.CharField(max_length=100)
+    unit = models.CharField(max_length=24, blank=True, default="")
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["product_type", "sort_order", "name"]
+        unique_together = [("product_type", "code")]
+
+    def __str__(self) -> str:
+        return f"{self.product_type}:{self.name}"
+
+
+class AttributeValue(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="attributes")
+    definition = models.ForeignKey(
+        AttributeDefinition,
+        on_delete=models.CASCADE,
+        related_name="values",
+    )
+    value = models.CharField(max_length=255)
+
+    class Meta:
+        unique_together = [("product", "definition")]
+        ordering = ["definition__sort_order", "definition__name"]
+
+    def __str__(self) -> str:
+        return f"{self.product.slug} - {self.definition.name}: {self.value}"
+
+
+class ProductCompatibility(models.Model):
+    source_product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="compatible_with",
+    )
+    target_product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="compatible_sources",
+    )
+    notes = models.CharField(max_length=255, blank=True, default="")
+
+    class Meta:
+        unique_together = [("source_product", "target_product")]
+
+
+class BundleItem(models.Model):
+    bundle_product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="bundle_items",
+    )
+    variant = models.ForeignKey(
+        ProductVariant,
+        on_delete=models.CASCADE,
+        related_name="in_bundles",
+    )
+    quantity = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        unique_together = [("bundle_product", "variant")]

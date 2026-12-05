@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from cart import services
+
+
+class CartView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request) -> Response:
+        cart = services.get_or_create_cart(request._request)
+        return Response(services.get_cart_summary(cart))
+
+
+class CartItemAddUpdateView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request: Request) -> Response:
+        try:
+            variant_id = int(request.data["variant_id"])
+            quantity = int(request.data.get("quantity", 1))
+        except (KeyError, TypeError, ValueError):
+            return Response(
+                {"detail": "variant_id and integer quantity are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        cart = services.get_or_create_cart(request._request)
+        try:
+            services.add_or_update_cart_item(cart=cart, variant_id=variant_id, quantity=quantity)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(services.get_cart_summary(cart), status=status.HTTP_200_OK)
+
+
+class CartItemDeleteView(APIView):
+    permission_classes = [AllowAny]
+
+    def delete(self, request: Request, variant_id: int) -> Response:
+        cart = services.get_or_create_cart(request._request)
+        services.remove_cart_item(cart=cart, variant_id=variant_id)
+        return Response(services.get_cart_summary(cart), status=status.HTTP_200_OK)
+
+
+class WishlistListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        return Response(services.list_wishlist(request.user.pk))
+
+    def post(self, request: Request) -> Response:
+        try:
+            variant_id = int(request.data["variant_id"])
+        except (KeyError, TypeError, ValueError):
+            return Response(
+                {"detail": "variant_id is required."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        try:
+            services.add_to_wishlist(user_id=request.user.pk, variant_id=variant_id)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(services.list_wishlist(request.user.pk), status=status.HTTP_201_CREATED)
+
+
+class WishlistDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request: Request, variant_id: int) -> Response:
+        services.remove_from_wishlist(user_id=request.user.pk, variant_id=variant_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)

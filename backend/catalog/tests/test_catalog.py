@@ -1,0 +1,219 @@
+import ast
+import io
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+from django.conf import settings
+from django.contrib.auth.models import Group
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from PIL import Image
+from rest_framework.test import APIClient
+
+from accounts.models import User
+from accounts.rbac import ROLE_CUSTOMER, ROLE_PRODUCT_MANAGER, ensure_rbac_groups
+from audit.models import AuditLog
+from catalog.models import Brand, Category, Product, ProductVariant
+
+pytestmark = pytest.mark.django_db
+
+
+def _make_user(email: str, role: str) -> User:
+    ensure_rbac_groups()
+    user = User.objects.create_user(
+        email=email, password="StrongPassword!2026", is_email_verified=True
+    )
+    user.groups.add(Group.objects.get(name=role))
+    return user
+
+
+def _make_png_bytes() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), color=(0, 229, 255)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_modular_monolith_no_cross_app_model_imports() -> None:
+    backend_dir = Path(settings.BASE_DIR)
+    apps = ("accounts", "audit", "common", "catalog", "inventory", "cart")
+    for app in apps:
+        for py_file in (backend_dir / app).rglob("*.py"):
+            if (
+                "migrations" in py_file.parts
+                or "tests" in py_file.parts
+                or "management" in py_file.parts
+            ):
+                continue
+            tree = ast.parse(py_file.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module:
+                    parts = node.module.split(".")
+                    if (
+                        len(parts) >= 2
+                        and parts[0] in apps
+                        and parts[0] != app
+                        and parts[1] == "models"
+                    ):
+                        pytest.fail(f"{py_file} directly imports {node.module}")
+
+
+def test_product_manager_creates_printer_with_media_and_customer_denied(tmp_path, settings) -> None:
+    settings.MEDIA_ROOT = tmp_path
+    pm = _make_user("pm@avnnexora.in", ROLE_PRODUCT_MANAGER)
+    customer = _make_user("cust@avnnexora.in", ROLE_CUSTOMER)
+
+    cust_client = APIClient()
+    cust_client.force_authenticate(user=customer)
+    assert (
+        cust_client.post("/api/v1/admin/catalog/brands/", {"name": "X", "slug": "x"}).status_code
+        == 403
+    )
+    assert cust_client.get("/api/v1/admin/catalog/products/").status_code == 403
+
+    pm_client = APIClient()
+    pm_client.force_authenticate(user=pm)
+
+    b_res = pm_client.post(
+        "/api/v1/admin/catalog/brands/", {"name": "Prusa", "slug": "prusa"}, format="json"
+    )
+    assert b_res.status_code == 201
+    c_res = pm_client.post(
+        "/api/v1/admin/catalog/categories/",
+        {"name": "FDM Printers", "slug": "fdm-printers", "meta_title": "FDM"},
+        format="json",
+    )
+    assert c_res.status_code == 201
+
+    p_res = pm_client.post(
+        "/api/v1/admin/catalog/products/",
+        {
+            "name": "Prusa MK4S",
+            "slug": "prusa-mk4s",
+            "product_type": "printer",
+            "brand": b_res.json()["id"],
+            "category": c_res.json()["id"],
+            "short_description": "Reliable open-source 3D printer",
+            "attributes": [
+                {
+                    "code": "build_volume",
+                    "name": "Build Volume",
+                    "value": "250x210x220",
+                    "unit": "mm",
+                }
+            ],
+        },
+        format="json",
+    )
+    assert p_res.status_code == 201
+    pid = p_res.json()["id"]
+
+    v_res = pm_client.post(
+        f"/api/v1/admin/catalog/products/{pid}/variants/",
+        {
+            "sku": "PRU-MK4S-01",
+            "title": "Assembled",
+            "price_inr": "95000.00",
+            "gst_rate": "18.00",
+            "hsn_code": "8477",
+        },
+        format="json",
+    )
+    assert v_res.status_code == 201
+
+    img_file = SimpleUploadedFile("mk4s.png", _make_png_bytes(), content_type="image/png")
+    m_res = pm_client.post(
+        f"/api/v1/admin/catalog/products/{pid}/media/", {"file": img_file, "is_primary": "true"}
+    )
+    assert m_res.status_code == 201
+    assert m_res.json()["thumb_url"] != ""
+
+    pub = APIClient()
+    detail = pub.get("/api/v1/catalog/products/prusa-mk4s/")
+    assert detail.status_code == 200
+    assert detail.json()["variants"][0]["sku"] == "PRU-MK4S-01"
+    assert detail.json()["variants"][0]["gst_rate"] == "18.00"
+    assert AuditLog.objects.filter(model_name="catalog.Product", object_id=str(pid)).exists()
+
+
+def test_search_filters_and_bounded_queries(django_assert_max_num_queries, settings) -> None:
+    settings.DEBUG = True
+    call_command("seed_demo_catalog")
+    client = APIClient()
+
+    # Partial term search + filters
+    res = client.get("/api/v1/catalog/products/?q=PLA&material=PLA%2B&colour=Cyan&in_stock=true")
+    assert res.status_code == 200
+    assert res.json()["count"] >= 1
+
+    # Suggestions
+    sug = client.get("/api/v1/catalog/search/suggestions/?q=Nexora")
+    assert sug.status_code == 200
+    assert any("Nexora" in item["name"] for item in sug.json())
+
+    # Bounded query count (no N+1)
+    with django_assert_max_num_queries(10):
+        list_res = client.get("/api/v1/catalog/products/")
+        assert list_res.status_code == 200
+
+
+def test_product_comparison_and_csv_import_export() -> None:
+    brand = Brand.objects.create(name="CompareBrand", slug="compare-brand")
+    cat = Category.objects.create(name="Printers", slug="compare-printers")
+    p1 = Product.objects.create(
+        name="Printer A", slug="printer-a", product_type="printer", brand=brand, category=cat
+    )
+    p2 = Product.objects.create(
+        name="Printer B", slug="printer-b", product_type="printer", brand=brand, category=cat
+    )
+    p3 = Product.objects.create(
+        name="Filament C", slug="filament-c", product_type="filament", brand=brand, category=cat
+    )
+    ProductVariant.objects.create(
+        product=p1, sku="CMP-1", title="Std", price_inr=Decimal("10000.00")
+    )
+    ProductVariant.objects.create(
+        product=p2, sku="CMP-2", title="Std", price_inr=Decimal("12000.00")
+    )
+
+    client = APIClient()
+    ok = client.get(f"/api/v1/catalog/compare/?ids={p1.pk},{p2.pk}")
+    assert ok.status_code == 200
+    assert len(ok.json()["products"]) == 2
+
+    mixed = client.get(f"/api/v1/catalog/compare/?ids={p1.pk},{p3.pk}")
+    assert mixed.status_code == 400
+
+    pm = _make_user("csvpm@avnnexora.in", ROLE_PRODUCT_MANAGER)
+    pm_client = APIClient()
+    pm_client.force_authenticate(user=pm)
+
+    csv_payload = (
+        "product_name,product_type,brand,category,sku,variant_title,price_inr,gst_rate,hsn_code,colour,material\n"
+        "Good Filament,filament,eSUN,Filaments,CSV-GOOD-1,1kg,1199.00,18.00,3916,Red,PLA\n"
+        "Bad Row,invalid_type,eSUN,Filaments,CSV-BAD-1,1kg,-50,18.00,3916,Red,PLA\n"
+    )
+    imp = pm_client.post(
+        "/api/v1/admin/catalog/products/import-csv/", {"csv": csv_payload}, format="json"
+    )
+    assert imp.status_code == 200
+    assert imp.json()["imported"] == 1
+    assert len(imp.json()["errors"]) == 1
+    assert imp.json()["errors"][0]["row"] == 3
+
+    exp = pm_client.get("/api/v1/admin/catalog/products/export-csv/")
+    assert exp.status_code == 200
+    assert b"CSV-GOOD-1" in exp.content
+
+
+def test_seed_demo_refuses_in_production(settings) -> None:
+    settings.DEBUG = False
+    with pytest.raises(CommandError):
+        call_command("seed_demo_catalog")
+
+
+def test_openapi_schema_and_docs() -> None:
+    client = APIClient()
+    assert client.get("/api/schema/").status_code == 200
+    assert client.get("/api/docs/").status_code == 200

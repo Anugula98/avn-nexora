@@ -1,0 +1,267 @@
+import { apiRequest } from "./api";
+
+export interface Brand {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  is_active: boolean;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  parent: number | null;
+  parent_slug: string;
+  description: string;
+  meta_title: string;
+  meta_description: string;
+  is_active: boolean;
+}
+
+export interface ProductVariant {
+  id: number;
+  sku: string;
+  title: string;
+  price_inr: string;
+  gst_rate: string;
+  hsn_code: string;
+  colour: string;
+  colour_hex: string;
+  material: string;
+  is_active: boolean;
+  stock_status: "in_stock" | "out_of_stock";
+  low_stock_count: number | null;
+}
+
+export interface ProductMedia {
+  id: number;
+  image_url: string;
+  thumb_url: string;
+  medium_url: string;
+  alt_text: string;
+  is_primary: boolean;
+}
+
+export interface ProductAttribute {
+  code: string;
+  name: string;
+  unit: string;
+  value: string;
+}
+
+export interface CompatibilityItem {
+  target_id: number;
+  target_name: string;
+  target_slug: string;
+  notes: string;
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  slug: string;
+  product_type: string;
+  brand_name: string;
+  brand_slug: string;
+  category_name: string;
+  category_slug: string;
+  short_description: string;
+  description?: string;
+  meta_title?: string;
+  meta_description?: string;
+  is_demo: boolean;
+  is_bundle: boolean;
+  bundle_discount_percent: string;
+  variants: ProductVariant[];
+  media: ProductMedia[];
+  attributes?: ProductAttribute[];
+  compatible_with?: CompatibilityItem[];
+}
+
+export interface PaginatedProducts {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: Product[];
+}
+
+export interface CompareResult {
+  product_type: string;
+  products: {
+    id: number;
+    name: string;
+    slug: string;
+    brand: string;
+    min_price_inr: string;
+    image_url: string;
+  }[];
+  attribute_rows: {
+    code: string;
+    name: string;
+    unit: string;
+    values: string[];
+  }[];
+}
+
+export interface CartItem {
+  variant_id: number;
+  sku: string;
+  title: string;
+  product_name: string;
+  product_slug: string;
+  quantity: number;
+  unit_price_inr: string;
+  gst_rate: string;
+  line_total_inr: string;
+  stock_status: string;
+}
+
+export interface CartSummary {
+  cart_id: number;
+  items: CartItem[];
+  subtotal_inr: string;
+  warnings: string[];
+}
+
+export interface WishlistItem {
+  variant_id: number;
+  sku: string;
+  title: string;
+  product_name: string;
+  product_slug: string;
+  price_inr: string;
+  stock_status: string;
+}
+
+function getServerApiBase(): string {
+  if (typeof window === "undefined") {
+    return (
+      process.env.INTERNAL_API_URL?.replace(/\/$/, "") ||
+      process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+      "http://localhost:8000/api/v1"
+    );
+  }
+  return process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost/api/v1";
+}
+
+export async function fetchProducts(
+  params: Record<string, string | undefined> = {}
+): Promise<PaginatedProducts> {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v) qs.set(k, v);
+  }
+  const base = getServerApiBase();
+  const res = await fetch(`${base}/catalog/products/?${qs.toString()}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    return { count: 0, next: null, previous: null, results: [] };
+  }
+  return res.json() as Promise<PaginatedProducts>;
+}
+
+export async function fetchProductBySlug(slug: string): Promise<Product | null> {
+  const base = getServerApiBase();
+  const res = await fetch(`${base}/catalog/products/${encodeURIComponent(slug)}/`, {
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  return res.json() as Promise<Product>;
+}
+
+export async function fetchCategories(): Promise<Category[]> {
+  const base = getServerApiBase();
+  const res = await fetch(`${base}/catalog/categories/`, { cache: "no-store" });
+  if (!res.ok) return [];
+  return res.json() as Promise<Category[]>;
+}
+
+export async function fetchBrands(): Promise<Brand[]> {
+  const base = getServerApiBase();
+  const res = await fetch(`${base}/catalog/brands/`, { cache: "no-store" });
+  if (!res.ok) return [];
+  return res.json() as Promise<Brand[]>;
+}
+
+export async function fetchSuggestions(
+  q: string
+): Promise<{ name: string; slug: string; product_type: string }[]> {
+  if (!q.trim()) return [];
+  return apiRequest(`/catalog/search/suggestions/?q=${encodeURIComponent(q)}`, {
+    method: "GET",
+  });
+}
+
+export async function compareProductsApi(ids: number[]): Promise<CompareResult> {
+  return apiRequest(`/catalog/compare/?ids=${ids.join(",")}`, { method: "GET" });
+}
+
+export async function getCart(): Promise<CartSummary> {
+  return apiRequest("/cart/", { method: "GET" });
+}
+
+export async function addToCart(variant_id: number, quantity = 1): Promise<CartSummary> {
+  return apiRequest("/cart/items/", {
+    method: "POST",
+    body: JSON.stringify({ variant_id, quantity }),
+  });
+}
+
+export async function removeFromCart(variant_id: number): Promise<CartSummary> {
+  return apiRequest(`/cart/items/${variant_id}/`, { method: "DELETE" });
+}
+
+export async function getWishlist(): Promise<WishlistItem[]> {
+  return apiRequest("/wishlist/", { method: "GET" });
+}
+
+export async function addToWishlist(variant_id: number): Promise<WishlistItem[]> {
+  return apiRequest("/wishlist/", {
+    method: "POST",
+    body: JSON.stringify({ variant_id }),
+  });
+}
+
+export async function removeFromWishlist(variant_id: number): Promise<void> {
+  return apiRequest(`/wishlist/${variant_id}/`, { method: "DELETE" });
+}
+
+export async function adminImportCsv(csvText: string): Promise<{
+  imported: number;
+  errors: { row: number; error: string }[];
+}> {
+  return apiRequest("/admin/catalog/products/import-csv/", {
+    method: "POST",
+    body: JSON.stringify({ csv: csvText }),
+  });
+}
+
+export async function adminListStock(): Promise<
+  {
+    id: number;
+    variant_id: number;
+    warehouse: number;
+    warehouse_code: string;
+    quantity_on_hand: number;
+    quantity_reserved: number;
+    available_quantity: number;
+    reorder_threshold: number;
+  }[]
+> {
+  return apiRequest("/admin/inventory/stock/", { method: "GET" });
+}
+
+export async function adminAdjustStock(payload: {
+  variant_id: number;
+  warehouse_id: number;
+  quantity_delta: number;
+  reason?: string;
+}): Promise<unknown> {
+  return apiRequest("/admin/inventory/stock/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

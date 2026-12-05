@@ -1,0 +1,24 @@
+import { expect, test } from "@playwright/test";
+
+test("browse -> search -> open product -> pick variant -> add to cart", async ({ page }) => {
+  // 1. Browse shop
+  await page.goto("/shop");
+  await expect(page.getByRole("heading", { name: "Catalog" })).toBeVisible();
+
+  // 2. Search
+  await page.goto("/search");
+  await page.getByLabel(/Keyword or SKU/i).fill("PLA+");
+  await page.getByRole("button", { name: "Search" }).click();
+
+  // 3. Open product
+  await page.getByRole("link", { name: /eSUN PLA\+/i }).first().click();
+  await expect(page.getByRole("heading", { name: /eSUN PLA\+/i })).toBeVisible();
+
+  // 4. Pick a variant (colour swatch)
+  await page.getByRole("button", { name: /Electric Cyan/i }).click();
+  await expect(page.getByText("DEMO-FIL-CYN")).toBeVisible();
+
+  // 5. Add to cart
+  await page.getByRole("button", { name: /Add to Cart/i }).click();
+  await expect(page.getByRole("status")).toContainText("Added DEMO-FIL-CYN to cart");
+});

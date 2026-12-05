@@ -1,0 +1,63 @@
+"use client";
+
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ApiError } from "@/services/api";
+import { adminImportCsv } from "@/services/catalog";
+
+export default function AdminProductsPage() {
+  const [csvText, setCsvText] = useState("");
+  const [result, setResult] = useState<{ imported: number; errors: { row: number; error: string }[] } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleImport(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setResult(null);
+    try {
+      setResult(await adminImportCsv(csvText));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "CSV import failed.");
+    }
+  }
+
+  return (
+    <div className="space-y-6 py-4">
+      <h1 className="text-3xl font-bold">Product Management Cockpit</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle>Bulk CSV Import</CardTitle>
+          <CardDescription>
+            Columns: product_name, product_type, brand, category, sku, variant_title, price_inr, gst_rate, hsn_code, colour, material
+          </CardDescription>
+        </CardHeader>
+        <form onSubmit={handleImport} className="space-y-4">
+          <textarea
+            rows={6}
+            value={csvText}
+            onChange={(e) => setCsvText(e.target.value)}
+            className="w-full rounded-md border border-border bg-surface p-3 font-mono text-xs text-foreground"
+            placeholder="Paste CSV rows here..."
+          />
+          <Button type="submit">Import CSV</Button>
+        </form>
+        {error && (
+          <div role="alert" className="mt-4 rounded border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+            {error}
+          </div>
+        )}
+        {result && (
+          <div className="mt-4 space-y-2 text-sm">
+            <p className="font-semibold text-primary">Imported rows: {result.imported}</p>
+            {result.errors.map((err, i) => (
+              <p key={i} className="text-red-400">
+                Row {err.row}: {err.error}
+              </p>
+            ))}
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}

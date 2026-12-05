@@ -1,0 +1,32 @@
+# AVN Nexora Implementation Tracker
+
+## Phase 0 – Foundations
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| Repository layout & docs (`README.md`, `ARCHITECTURE.md`, `SECURITY.md`) | Yes | Yes | - | - |
+| Backend skeleton (split settings, Celery, JSON logging, `/healthz`, `/readyz`) | Yes | Yes | - | - |
+| Custom `User`, registration, email verification, login/logout, password reset | Yes | Yes | - | - |
+| Optional TOTP MFA & saved addresses with 6-digit PIN code | Yes | Yes | - | - |
+| RBAC (11 roles, `has_permission`, `RBACPermission` default-deny) | Yes | Yes | - | - |
+| Append-only `AuditLog` | Yes | Yes | - | - |
+| Feature flags (`common.flags`) | Yes | Yes | - | - |
+| Security baseline (headers, `SECURE_*`, rate limiting, password validators, `pip-audit`) | Yes | Yes | - | - |
+| Frontend skeleton (themes, layout, 7 pages, typed API client) | Yes | Yes | - | - |
+| Docker Compose, Nginx & GitHub Actions CI | Yes | - | - | Docker Desktop image pull blocked by `auth.docker.io` x509 TLS proxy/CA |
+
+## Phase 1 – Catalog and shop
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| Catalog models (Brand, Category, Product, Variant INR/GST/HSN, Media, Attributes, Compatibility, Bundles) | Yes | Yes | - | - |
+| Inventory (Warehouse, StockLevel, StockMovement, Supplier, atomic `select_for_update` reservations) | Yes | Yes (50-thread concurrency test) | - | - |
+| Expired reservation Celery task & Inventory Manager low-stock alert | Yes | Yes | - | - |
+| Cart & Wishlist (guest cart merge on login, price/stock revalidation, qty limits) | Yes | Yes | - | - |
+| Product comparison (2–4 products, same type, aligned attributes) | Yes | Yes | - | - |
+| Search (PostgreSQL FTS + GIN index migration, suggestions, filters, pagination, bounded queries) | Yes | Yes | - | - |
+| Admin cockpits (Product & Inventory API + UI, RBAC, AuditLog, CSV import/export) | Yes | Yes | - | - |
+| SSR Storefront pages, SEO metadata, sitemap, canonical URLs, Product JSON-LD | Yes | Yes (build + unit tests) | - | Live Playwright + Lighthouse run requires full stack running |
+| Media upload (S3/MinIO + local fallback, type/size validation, Pillow responsive resize task) | Yes | Yes | - | - |
+| Seed data (`seed_demo_catalog` across all 6 types, blocked in production) | Yes | Yes | - | - |
+| OpenAPI `/api/schema/` & `/api/docs/` + ERD, API & Feature Matrix docs | Yes | Yes | - | - |

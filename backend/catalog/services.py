@@ -1,0 +1,410 @@
+from __future__ import annotations
+
+import csv
+import io
+import uuid
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any
+
+import boto3
+from django.conf import settings
+from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
+from django.db import connection, transaction
+from django.db.models import Prefetch, Q, QuerySet
+from django.utils.text import slugify
+
+from audit.services import record_audit_event
+from catalog.models import (
+    AttributeDefinition,
+    AttributeValue,
+    Brand,
+    Category,
+    Product,
+    ProductMedia,
+    ProductVariant,
+)
+from catalog.tasks import generate_responsive_media
+
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
+
+
+def get_variant_info(variant_id: int) -> dict[str, Any] | None:
+    """Return variant details for cross-app consumers without exposing models."""
+    variant = (
+        ProductVariant.objects.select_related("product")
+        .filter(pk=variant_id, is_active=True, product__is_active=True)
+        .first()
+    )
+    if variant is None:
+        return None
+    return {
+        "id": variant.pk,
+        "product_id": variant.product_id,
+        "product_name": variant.product.name,
+        "product_slug": variant.product.slug,
+        "sku": variant.sku,
+        "title": variant.title,
+        "price_inr": variant.price_inr,
+        "gst_rate": variant.gst_rate,
+        "hsn_code": variant.hsn_code,
+    }
+
+
+def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
+    """Batch-fetch variant metadata by IDs."""
+    variants = ProductVariant.objects.select_related("product").filter(pk__in=variant_ids)
+    return {
+        v.pk: {
+            "id": v.pk,
+            "product_id": v.product_id,
+            "product_name": v.product.name,
+            "product_slug": v.product.slug,
+            "sku": v.sku,
+            "title": v.title,
+            "price_inr": v.price_inr,
+            "gst_rate": v.gst_rate,
+            "hsn_code": v.hsn_code,
+            "is_active": v.is_active and v.product.is_active,
+        }
+        for v in variants
+    }
+
+
+def update_product_search_vector(product_id: int) -> None:
+    """Populate PostgreSQL SearchVector for a product."""
+    if connection.vendor != "postgresql":
+        return
+    Product.objects.filter(pk=product_id).update(
+        search_vector=(
+            SearchVector("name", weight="A")
+            + SearchVector("short_description", weight="B")
+            + SearchVector("description", weight="C")
+        )
+    )
+
+
+def search_products(params: dict[str, Any]) -> QuerySet[Product]:
+    """Search and filter active products with bounded prefetches (no N+1)."""
+    qs = (
+        Product.objects.filter(is_active=True)
+        .select_related("brand", "category")
+        .prefetch_related(
+            Prefetch("variants", queryset=ProductVariant.objects.filter(is_active=True)),
+            "media",
+            "attributes__definition",
+        )
+    )
+
+    q = str(params.get("q", "")).strip()
+    if q:
+        if connection.vendor == "postgresql":
+            query = SearchQuery(q, search_type="plain")
+            qs = (
+                qs.annotate(rank=SearchRank("search_vector", query))
+                .filter(
+                    Q(search_vector=query) | Q(name__icontains=q) | Q(variants__sku__icontains=q)
+                )
+                .order_by("-rank", "name")
+            )
+        else:
+            qs = qs.filter(
+                Q(name__icontains=q)
+                | Q(short_description__icontains=q)
+                | Q(description__icontains=q)
+                | Q(brand__name__icontains=q)
+                | Q(variants__sku__icontains=q)
+            )
+
+    if category := str(params.get("category", "")).strip():
+        qs = qs.filter(Q(category__slug=category) | Q(category__parent__slug=category))
+
+    if brand := str(params.get("brand", "")).strip():
+        qs = qs.filter(brand__slug=brand)
+
+    if product_type := str(params.get("product_type", "")).strip():
+        qs = qs.filter(product_type=product_type)
+
+    if material := str(params.get("material", "")).strip():
+        qs = qs.filter(variants__material__iexact=material)
+
+    if colour := str(params.get("colour", "")).strip():
+        qs = qs.filter(variants__colour__iexact=colour)
+
+    if min_price := params.get("min_price"):
+        try:
+            qs = qs.filter(variants__price_inr__gte=Decimal(str(min_price)))
+        except InvalidOperation:
+            pass
+
+    if max_price := params.get("max_price"):
+        try:
+            qs = qs.filter(variants__price_inr__lte=Decimal(str(max_price)))
+        except InvalidOperation:
+            pass
+
+    if str(params.get("in_stock", "")).lower() in ("true", "1", "yes"):
+        from inventory.services import get_in_stock_variant_ids
+
+        in_stock_ids = get_in_stock_variant_ids()
+        qs = qs.filter(variants__id__in=in_stock_ids)
+
+    return qs.distinct()
+
+
+def search_suggestions(query: str, limit: int = 8) -> list[dict[str, str]]:
+    """Return autocomplete suggestions for partial search terms."""
+    q = query.strip()
+    if not q:
+        return []
+    products = (
+        Product.objects.filter(is_active=True)
+        .filter(Q(name__icontains=q) | Q(variants__sku__icontains=q))
+        .distinct()[:limit]
+    )
+    return [{"name": p.name, "slug": p.slug, "product_type": p.product_type} for p in products]
+
+
+def compare_products(product_ids: list[int]) -> dict[str, Any]:
+    """Compare 2 to 4 products of the same product_type with aligned attribute rows."""
+    unique_ids = list(dict.fromkeys(product_ids))
+    if len(unique_ids) < 2 or len(unique_ids) > 4:
+        raise ValidationError("Select between 2 and 4 products to compare.")
+
+    products = list(
+        Product.objects.filter(pk__in=unique_ids, is_active=True)
+        .select_related("brand", "category")
+        .prefetch_related("variants", "attributes__definition", "media")
+    )
+    if len(products) != len(unique_ids):
+        raise ValidationError("One or more selected products were not found.")
+
+    types = {p.product_type for p in products}
+    if len(types) > 1:
+        raise ValidationError("All compared products must be of the same product type.")
+
+    product_map = {p.pk: p for p in products}
+    ordered_products = [product_map[pid] for pid in unique_ids]
+
+    all_defs: dict[str, dict[str, str]] = {}
+    for prod in ordered_products:
+        for av in prod.attributes.all():
+            all_defs[av.definition.code] = {
+                "code": av.definition.code,
+                "name": av.definition.name,
+                "unit": av.definition.unit,
+            }
+
+    rows = []
+    for code, meta in all_defs.items():
+        values = []
+        for prod in ordered_products:
+            match = next((a.value for a in prod.attributes.all() if a.definition.code == code), "—")
+            values.append(match)
+        rows.append({**meta, "values": values})
+
+    return {
+        "product_type": ordered_products[0].product_type,
+        "products": [
+            {
+                "id": p.pk,
+                "name": p.name,
+                "slug": p.slug,
+                "brand": p.brand.name,
+                "min_price_inr": str(
+                    min((v.price_inr for v in p.variants.all()), default=Decimal("0.00"))
+                ),
+                "image_url": (first_media.image_url if (first_media := p.media.first()) else ""),
+            }
+            for p in ordered_products
+        ],
+        "attribute_rows": rows,
+    }
+
+
+def upload_product_media(
+    *,
+    product: Product,
+    uploaded_file: UploadedFile,
+    alt_text: str = "",
+    is_primary: bool = False,
+) -> ProductMedia:
+    """Validate and store product image in S3/MinIO or local media, then trigger resizing."""
+    content_type = getattr(uploaded_file, "content_type", "")
+    if content_type not in ALLOWED_IMAGE_TYPES:
+        raise ValidationError("Unsupported image type. Allowed: JPEG, PNG, WebP.")
+    if (uploaded_file.size or 0) > MAX_IMAGE_SIZE_BYTES:
+        raise ValidationError("Image size must not exceed 5 MB.")
+
+    ext = Path(uploaded_file.name or "image.png").suffix.lower() or ".png"
+    key = f"products/{product.slug}/{uuid.uuid4().hex}{ext}"
+
+    if settings.S3_ENDPOINT_URL and settings.S3_ACCESS_KEY_ID:
+        client = boto3.client(
+            "s3",
+            endpoint_url=settings.S3_ENDPOINT_URL,
+            aws_access_key_id=settings.S3_ACCESS_KEY_ID,
+            aws_secret_access_key=settings.S3_SECRET_ACCESS_KEY,
+            region_name=settings.S3_REGION_NAME,
+        )
+        client.upload_fileobj(
+            uploaded_file,
+            settings.S3_BUCKET_NAME,
+            key,
+            ExtraArgs={"ContentType": content_type},
+        )
+        image_url = f"{settings.S3_ENDPOINT_URL.rstrip('/')}/{settings.S3_BUCKET_NAME}/{key}"
+    else:
+        dest_path = Path(settings.MEDIA_ROOT) / key
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        with dest_path.open("wb") as fh:
+            for chunk in uploaded_file.chunks():
+                fh.write(chunk)
+        image_url = f"{settings.MEDIA_URL}{key}"
+
+    media = ProductMedia.objects.create(
+        product=product,
+        image_url=image_url,
+        alt_text=alt_text or product.name,
+        is_primary=is_primary,
+    )
+    generate_responsive_media.delay(media.pk)
+    media.refresh_from_db()
+    return media
+
+
+def export_products_csv() -> str:
+    """Export all products and variants to CSV."""
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(
+        [
+            "product_slug",
+            "product_name",
+            "product_type",
+            "brand",
+            "category",
+            "sku",
+            "variant_title",
+            "price_inr",
+            "gst_rate",
+            "hsn_code",
+            "colour",
+            "material",
+        ]
+    )
+    variants = ProductVariant.objects.select_related(
+        "product", "product__brand", "product__category"
+    ).all()
+    for v in variants:
+        writer.writerow(
+            [
+                v.product.slug,
+                v.product.name,
+                v.product.product_type,
+                v.product.brand.name,
+                v.product.category.name,
+                v.sku,
+                v.title,
+                str(v.price_inr),
+                str(v.gst_rate),
+                v.hsn_code,
+                v.colour,
+                v.material,
+            ]
+        )
+    return output.getvalue()
+
+
+def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
+    """Import products/variants from CSV, rejecting bad rows with clear errors."""
+    reader = csv.DictReader(io.StringIO(csv_text))
+    valid_types = {choice[0] for choice in Product.PRODUCT_TYPES}
+    created_count = 0
+    errors: list[dict[str, Any]] = []
+
+    for row_num, row in enumerate(reader, start=2):
+        try:
+            name = (row.get("product_name") or "").strip()
+            product_type = (row.get("product_type") or "").strip()
+            brand_name = (row.get("brand") or "").strip()
+            category_name = (row.get("category") or "").strip()
+            sku = (row.get("sku") or "").strip()
+            variant_title = (row.get("variant_title") or "").strip() or "Standard"
+            price_raw = (row.get("price_inr") or "").strip()
+            gst_raw = (row.get("gst_rate") or "18.00").strip()
+            hsn_code = (row.get("hsn_code") or "8477").strip()
+
+            if not name or not brand_name or not category_name or not sku:
+                raise ValueError("product_name, brand, category, and sku are required.")
+            if product_type not in valid_types:
+                raise ValueError(f"Invalid product_type '{product_type}'.")
+            price_inr = Decimal(price_raw)
+            if price_inr <= 0:
+                raise ValueError("price_inr must be greater than zero.")
+            gst_rate = Decimal(gst_raw)
+            if gst_rate < 0 or gst_rate > 28:
+                raise ValueError("gst_rate must be between 0 and 28.")
+
+            with transaction.atomic():
+                brand, _ = Brand.objects.get_or_create(
+                    slug=slugify(brand_name),
+                    defaults={"name": brand_name},
+                )
+                category, _ = Category.objects.get_or_create(
+                    slug=slugify(category_name),
+                    defaults={"name": category_name},
+                )
+                prod_slug = (row.get("product_slug") or "").strip() or slugify(name)
+                product, _ = Product.objects.get_or_create(
+                    slug=prod_slug,
+                    defaults={
+                        "name": name,
+                        "product_type": product_type,
+                        "brand": brand,
+                        "category": category,
+                    },
+                )
+                ProductVariant.objects.update_or_create(
+                    sku=sku,
+                    defaults={
+                        "product": product,
+                        "title": variant_title,
+                        "price_inr": price_inr,
+                        "gst_rate": gst_rate,
+                        "hsn_code": hsn_code,
+                        "colour": (row.get("colour") or "").strip(),
+                        "material": (row.get("material") or "").strip(),
+                    },
+                )
+                update_product_search_vector(product.pk)
+                created_count += 1
+        except (ValueError, InvalidOperation, Exception) as exc:
+            errors.append({"row": row_num, "error": str(exc)})
+
+    record_audit_event(
+        action="create",
+        model_name="catalog.ProductCSVImport",
+        actor=actor,
+        new_values={"imported": created_count, "error_count": len(errors)},
+    )
+    return {"imported": created_count, "errors": errors}
+
+
+def set_product_attribute(
+    product: Product, code: str, name: str, value: str, unit: str = ""
+) -> AttributeValue:
+    definition, _ = AttributeDefinition.objects.get_or_create(
+        product_type=product.product_type,
+        code=code,
+        defaults={"name": name, "unit": unit},
+    )
+    attr_val, _ = AttributeValue.objects.update_or_create(
+        product=product,
+        definition=definition,
+        defaults={"value": value},
+    )
+    return attr_val

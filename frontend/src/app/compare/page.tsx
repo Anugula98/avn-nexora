@@ -1,0 +1,105 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ApiError } from "@/services/api";
+import {
+  compareProductsApi,
+  fetchProducts,
+  type CompareResult,
+  type Product,
+} from "@/services/catalog";
+
+export default function ComparePage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [comparison, setComparison] = useState<CompareResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchProducts().then((res) => setProducts(res.results));
+  }, []);
+
+  function toggleProduct(id: number) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 4 ? [...prev, id] : prev
+    );
+  }
+
+  async function handleCompare() {
+    setError(null);
+    setComparison(null);
+    try {
+      const res = await compareProductsApi(selectedIds);
+      setComparison(res);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Comparison failed.");
+    }
+  }
+
+  return (
+    <div className="space-y-6 py-4">
+      <h1 className="text-3xl font-bold">Compare Products (2–4 of same type)</h1>
+      <div className="flex flex-wrap gap-2">
+        {products.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => toggleProduct(p.id)}
+            className={`rounded-md border px-3 py-1.5 text-xs font-semibold ${
+              selectedIds.includes(p.id)
+                ? "border-primary bg-primary/10 text-foreground"
+                : "border-border bg-surface text-muted-foreground"
+            }`}
+          >
+            {p.name} ({p.product_type})
+          </button>
+        ))}
+      </div>
+      <Button type="button" onClick={handleCompare} disabled={selectedIds.length < 2}>
+        Compare Selected ({selectedIds.length})
+      </Button>
+
+      {error && (
+        <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+          {error}
+        </div>
+      )}
+
+      {comparison && (
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-border bg-muted">
+                <th className="p-3 font-semibold">Attribute</th>
+                {comparison.products.map((p) => (
+                  <th key={p.id} className="p-3 font-bold">
+                    <Link href={`/products/${p.slug}`} className="text-primary hover:underline">
+                      {p.name}
+                    </Link>
+                    <p className="text-xs font-normal text-muted-foreground">₹{p.min_price_inr}</p>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {comparison.attribute_rows.map((row) => (
+                <tr key={row.code} className="border-b border-border last:border-b-0">
+                  <td className="p-3 font-medium">
+                    {row.name} {row.unit ? `(${row.unit})` : ""}
+                  </td>
+                  {row.values.map((val, idx) => (
+                    <td key={idx} className="p-3 text-muted-foreground">
+                      {val}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

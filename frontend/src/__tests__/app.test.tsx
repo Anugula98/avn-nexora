@@ -1,0 +1,122 @@
+import React from "react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import HomePage from "@/app/page";
+import LoginPage from "@/app/login/page";
+import { ProductInteractive } from "@/components/catalog/ProductInteractive";
+import { Header } from "@/components/layout/Header";
+import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import type { Product } from "@/services/catalog";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+describe("AVN Nexora Frontend Phase 0 & 1", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    document.documentElement.className = "dark";
+    window.localStorage.clear();
+  });
+
+  it("renders home page with tagline and valid links", () => {
+    render(<HomePage />);
+    expect(screen.getByText(/Print • Innovate • Explore/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Browse Catalog/i })).toHaveAttribute("href", "/shop");
+    expect(screen.getByRole("link", { name: /Create Account/i })).toHaveAttribute("href", "/register");
+  });
+
+  it("toggles between dark and light theme", () => {
+    render(
+      <ThemeProvider>
+        <Header />
+      </ThemeProvider>
+    );
+    const toggleBtn = screen.getByRole("button", { name: /Switch to light theme/i });
+    fireEvent.click(toggleBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(screen.getByRole("button", { name: /Switch to dark theme/i })).toBeInTheDocument();
+  });
+
+  it("surfaces API errors on login failure", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (url.includes("/auth/csrf/")) {
+          return Promise.resolve(new Response(JSON.stringify({ detail: "ok" }), { status: 200 }));
+        }
+        return Promise.resolve(
+          new Response(JSON.stringify({ detail: "Invalid email or password." }), { status: 400 })
+        );
+      })
+    );
+
+    render(<LoginPage />);
+    fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: "bad@avnnexora.in" } });
+    fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: "WrongPass123" } });
+    fireEvent.click(screen.getByRole("button", { name: /Sign In/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Invalid email or password.");
+    });
+  });
+
+  it("switches SKU, price, and stock when selecting filament colour swatch", () => {
+    const filamentProduct: Product = {
+      id: 10,
+      name: "eSUN PLA+ 1.75mm",
+      slug: "esun-pla-plus",
+      product_type: "filament",
+      brand_name: "eSUN",
+      brand_slug: "esun",
+      category_name: "Filaments",
+      category_slug: "filaments",
+      short_description: "PLA+ 1kg",
+      is_demo: true,
+      is_bundle: false,
+      bundle_discount_percent: "0.00",
+      media: [],
+      variants: [
+        {
+          id: 101,
+          sku: "FIL-BLK",
+          title: "Graphite Black",
+          price_inr: "1299.00",
+          gst_rate: "18.00",
+          hsn_code: "3916",
+          colour: "Black",
+          colour_hex: "#121316",
+          material: "PLA+",
+          is_active: true,
+          stock_status: "in_stock",
+          low_stock_count: null,
+        },
+        {
+          id: 102,
+          sku: "FIL-CYN",
+          title: "Electric Cyan",
+          price_inr: "1399.00",
+          gst_rate: "18.00",
+          hsn_code: "3916",
+          colour: "Cyan",
+          colour_hex: "#00E5FF",
+          material: "PLA+",
+          is_active: true,
+          stock_status: "out_of_stock",
+          low_stock_count: null,
+        },
+      ],
+    };
+
+    render(<ProductInteractive product={filamentProduct} />);
+    expect(screen.getByText("₹1299.00")).toBeInTheDocument();
+    expect(screen.getByText("FIL-BLK")).toBeInTheDocument();
+    expect(screen.getByText("In Stock")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Electric Cyan/i }));
+    expect(screen.getByText("₹1399.00")).toBeInTheDocument();
+    expect(screen.getByText("FIL-CYN")).toBeInTheDocument();
+    expect(screen.getByText("Out of Stock")).toBeInTheDocument();
+  });
+});

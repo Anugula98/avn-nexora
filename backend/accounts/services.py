@@ -1,0 +1,510 @@
+from __future__ import annotations
+
+from typing import Any
+
+import pyotp
+from django.conf import settings
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import Group
+from django.contrib.auth.tokens import default_token_generator
+from django.core import signing
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.db import transaction
+from django.http import HttpRequest
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+
+from accounts.models import Address, User
+from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, ensure_rbac_groups
+from audit.services import record_audit_event
+from common.services import is_enabled as is_flag_enabled
+
+EMAIL_VERIFY_SALT = "accounts.email_verify"
+EMAIL_VERIFY_MAX_AGE_SECONDS = 86400
+
+
+def _user_snapshot(user: User) -> dict[str, Any]:
+    return {
+        "email": user.email,
+        "full_name": user.full_name,
+        "phone": user.phone,
+        "is_email_verified": user.is_email_verified,
+        "mfa_enabled": user.mfa_enabled,
+        "is_active": user.is_active,
+        "roles": list(user.groups.values_list("name", flat=True)),
+    }
+
+
+def _address_snapshot(addr: Address) -> dict[str, Any]:
+    return {
+        "label": addr.label,
+        "recipient_name": addr.recipient_name,
+        "phone": addr.phone,
+        "line1": addr.line1,
+        "line2": addr.line2,
+        "city": addr.city,
+        "state": addr.state,
+        "pin_code": addr.pin_code,
+        "is_default": addr.is_default,
+    }
+
+
+def generate_email_verification_token(user: User) -> str:
+    return signing.dumps({"user_id": user.pk, "email": user.email}, salt=EMAIL_VERIFY_SALT)
+
+
+@transaction.atomic
+def register_user(
+    *,
+    email: str,
+    password: str,
+    full_name: str = "",
+    phone: str = "",
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> tuple[User, str]:
+    """Register a new Customer user, send verification email, and record audit log."""
+    ensure_rbac_groups()
+    user = User.objects.create_user(
+        email=email,
+        password=password,
+        full_name=full_name,
+        phone=phone,
+        is_email_verified=False,
+    )
+    customer_group = Group.objects.get(name=ROLE_CUSTOMER)
+    user.groups.add(customer_group)
+
+    token = generate_email_verification_token(user)
+    verify_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
+    send_mail(
+        subject="Verify your AVN Nexora email",
+        message=(
+            f"Welcome to AVN Nexora (Print • Innovate • Explore).\n\n"
+            f"Verify your email address using this link:\n{verify_url}\n\n"
+            f"Token: {token}"
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
+        fail_silently=False,
+    )
+
+    record_audit_event(
+        action="create",
+        model_name="accounts.User",
+        object_id=str(user.pk),
+        actor=user,
+        actor_email=user.email,
+        old_values={},
+        new_values=_user_snapshot(user),
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return user, token
+
+
+@transaction.atomic
+def verify_email_token(
+    *,
+    token: str,
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> User:
+    """Verify signed email token and mark the user as email-verified."""
+    try:
+        payload = signing.loads(token, salt=EMAIL_VERIFY_SALT, max_age=EMAIL_VERIFY_MAX_AGE_SECONDS)
+    except signing.BadSignature as exc:
+        raise ValidationError("Invalid or expired verification token.") from exc
+
+    user = User.objects.filter(pk=payload.get("user_id"), email=payload.get("email")).first()
+    if user is None:
+        raise ValidationError("User not found for verification token.")
+
+    if not user.is_email_verified:
+        old_values = _user_snapshot(user)
+        user.is_email_verified = True
+        user.save(update_fields=["is_email_verified"])
+        record_audit_event(
+            action="update",
+            model_name="accounts.User",
+            object_id=str(user.pk),
+            actor=user,
+            actor_email=user.email,
+            old_values=old_values,
+            new_values=_user_snapshot(user),
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
+    return user
+
+
+def authenticate_and_login(
+    *,
+    request: HttpRequest,
+    email: str,
+    password: str,
+    totp_code: str = "",
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> User:
+    """Authenticate user credentials, enforce verification & optional TOTP MFA, and log in."""
+    normalized_email = email.strip().lower()
+    user = authenticate(request, username=normalized_email, password=password)
+
+    if user is None or not isinstance(user, User):
+        record_audit_event(
+            action="login_failed",
+            model_name="accounts.User",
+            actor_email=normalized_email,
+            new_values={"reason": "invalid_credentials"},
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
+        raise ValidationError("Invalid email or password.")
+
+    if not user.is_active:
+        raise ValidationError("This account is disabled.")
+
+    if not user.is_email_verified:
+        raise ValidationError("Please verify your email address before logging in.")
+
+    mfa_enforced = user.mfa_enabled or (is_flag_enabled("mfa_required") and bool(user.mfa_secret))
+    if mfa_enforced:
+        if not totp_code or not pyotp.TOTP(user.mfa_secret).verify(totp_code, valid_window=1):
+            record_audit_event(
+                action="login_failed",
+                model_name="accounts.User",
+                object_id=str(user.pk),
+                actor=user,
+                actor_email=user.email,
+                new_values={"reason": "invalid_mfa"},
+                ip_address=ip_address,
+                user_agent=user_agent,
+            )
+            raise ValidationError("Valid TOTP MFA code is required.")
+
+    pre_login_session_key = request.session.session_key if hasattr(request, "session") else None
+    login(request, user)
+    if pre_login_session_key:
+        from cart.services import merge_guest_cart
+
+        merge_guest_cart(session_key=pre_login_session_key, user_id=user.pk)
+    record_audit_event(
+        action="login",
+        model_name="accounts.User",
+        object_id=str(user.pk),
+        actor=user,
+        actor_email=user.email,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return user
+
+
+def logout_user(
+    *,
+    request: HttpRequest,
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> None:
+    """Record logout audit event and clear the session."""
+    user = request.user
+    if getattr(user, "is_authenticated", False):
+        record_audit_event(
+            action="logout",
+            model_name="accounts.User",
+            object_id=str(user.pk),
+            actor=user,
+            actor_email=getattr(user, "email", ""),
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
+    logout(request)
+
+
+@transaction.atomic
+def update_profile(
+    *,
+    user: User,
+    data: dict[str, Any],
+    actor: User | None = None,
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> User:
+    """Update user profile fields and record old/new audit snapshot."""
+    old_values = _user_snapshot(user)
+    changed_fields: list[str] = []
+    for field in ("full_name", "phone"):
+        if field in data:
+            setattr(user, field, data[field])
+            changed_fields.append(field)
+    if changed_fields:
+        user.save(update_fields=changed_fields)
+        record_audit_event(
+            action="update",
+            model_name="accounts.User",
+            object_id=str(user.pk),
+            actor=actor or user,
+            actor_email=(actor or user).email,
+            old_values=old_values,
+            new_values=_user_snapshot(user),
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
+    return user
+
+
+def request_password_reset(*, email: str) -> tuple[str, str] | None:
+    """Send password reset email if the user exists."""
+    normalized = email.strip().lower()
+    user = User.objects.filter(email=normalized, is_active=True).first()
+    if user is None:
+        return None
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    reset_url = f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
+    send_mail(
+        subject="Reset your AVN Nexora password",
+        message=f"Reset your password using this link:\n{reset_url}\n\nUID: {uid}\nToken: {token}",
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
+        fail_silently=False,
+    )
+    return uid, token
+
+
+@transaction.atomic
+def confirm_password_reset(
+    *,
+    uid: str,
+    token: str,
+    new_password: str,
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> User:
+    """Validate reset token and update user password."""
+    try:
+        user_id = force_str(urlsafe_base64_decode(uid))
+        user = User.objects.get(pk=user_id)
+    except (ValueError, TypeError, OverflowError, User.DoesNotExist) as exc:
+        raise ValidationError("Invalid password reset link.") from exc
+
+    if not default_token_generator.check_token(user, token):
+        raise ValidationError("Invalid or expired password reset token.")
+
+    old_values = _user_snapshot(user)
+    user.set_password(new_password)
+    user.save(update_fields=["password"])
+    record_audit_event(
+        action="update",
+        model_name="accounts.User",
+        object_id=str(user.pk),
+        actor=user,
+        actor_email=user.email,
+        old_values=old_values,
+        new_values={**_user_snapshot(user), "password_reset": True},
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return user
+
+
+def setup_mfa(user: User) -> dict[str, str]:
+    """Generate a new TOTP secret and provisioning URI for the user."""
+    secret = pyotp.random_base32()
+    user.mfa_secret = secret
+    user.save(update_fields=["mfa_secret"])
+    uri = pyotp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="AVN Nexora")
+    return {"secret": secret, "provisioning_uri": uri}
+
+
+def enable_mfa(
+    *,
+    user: User,
+    code: str,
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> User:
+    """Verify TOTP code and enable MFA for the user."""
+    if not user.mfa_secret or not pyotp.TOTP(user.mfa_secret).verify(code, valid_window=1):
+        raise ValidationError("Invalid TOTP verification code.")
+    old_values = _user_snapshot(user)
+    user.mfa_enabled = True
+    user.save(update_fields=["mfa_enabled"])
+    record_audit_event(
+        action="update",
+        model_name="accounts.User",
+        object_id=str(user.pk),
+        actor=user,
+        actor_email=user.email,
+        old_values=old_values,
+        new_values=_user_snapshot(user),
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return user
+
+
+def disable_mfa(
+    *,
+    user: User,
+    code: str,
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> User:
+    """Verify TOTP code and disable MFA for the user."""
+    if not user.mfa_secret or not pyotp.TOTP(user.mfa_secret).verify(code, valid_window=1):
+        raise ValidationError("Invalid TOTP verification code.")
+    old_values = _user_snapshot(user)
+    user.mfa_enabled = False
+    user.mfa_secret = ""
+    user.save(update_fields=["mfa_enabled", "mfa_secret"])
+    record_audit_event(
+        action="update",
+        model_name="accounts.User",
+        object_id=str(user.pk),
+        actor=user,
+        actor_email=user.email,
+        old_values=old_values,
+        new_values=_user_snapshot(user),
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return user
+
+
+@transaction.atomic
+def create_address(
+    *,
+    user: User,
+    validated_data: dict[str, Any],
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> Address:
+    if validated_data.get("is_default"):
+        Address.objects.filter(user=user, is_default=True).update(is_default=False)
+    address = Address.objects.create(user=user, **validated_data)
+    record_audit_event(
+        action="create",
+        model_name="accounts.Address",
+        object_id=str(address.pk),
+        actor=user,
+        actor_email=user.email,
+        old_values={},
+        new_values=_address_snapshot(address),
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return address
+
+
+@transaction.atomic
+def delete_address(
+    *,
+    user: User,
+    address: Address,
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> None:
+    old_values = _address_snapshot(address)
+    address_id = str(address.pk)
+    address.delete()
+    record_audit_event(
+        action="delete",
+        model_name="accounts.Address",
+        object_id=address_id,
+        actor=user,
+        actor_email=user.email,
+        old_values=old_values,
+        new_values={},
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+
+
+@transaction.atomic
+def admin_create_user(
+    *,
+    actor: User,
+    email: str,
+    password: str,
+    full_name: str = "",
+    phone: str = "",
+    role: str = ROLE_CUSTOMER,
+    is_email_verified: bool = True,
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> User:
+    """Create a user via admin endpoint with RBAC role assignment and audit log."""
+    if role not in ALL_ROLES:
+        raise ValidationError(f"Unknown role: {role}")
+    ensure_rbac_groups()
+    user = User.objects.create_user(
+        email=email,
+        password=password,
+        full_name=full_name,
+        phone=phone,
+        is_email_verified=is_email_verified,
+    )
+    group = Group.objects.get(name=role)
+    user.groups.add(group)
+    record_audit_event(
+        action="create",
+        model_name="accounts.User",
+        object_id=str(user.pk),
+        actor=actor,
+        actor_email=actor.email,
+        old_values={},
+        new_values=_user_snapshot(user),
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return user
+
+
+@transaction.atomic
+def admin_update_user(
+    *,
+    actor: User,
+    target: User,
+    data: dict[str, Any],
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> User:
+    """Update a user via admin endpoint and record old/new audit values."""
+    old_values = _user_snapshot(target)
+    changed_fields: list[str] = []
+    for field in ("full_name", "phone", "is_active"):
+        if field in data:
+            setattr(target, field, data[field])
+            changed_fields.append(field)
+    if changed_fields:
+        target.save(update_fields=changed_fields)
+
+    if "role" in data:
+        role = data["role"]
+        if role not in ALL_ROLES:
+            raise ValidationError(f"Unknown role: {role}")
+        ensure_rbac_groups()
+        target.groups.set([Group.objects.get(name=role)])
+
+    record_audit_event(
+        action="update",
+        model_name="accounts.User",
+        object_id=str(target.pk),
+        actor=actor,
+        actor_email=actor.email,
+        old_values=old_values,
+        new_values=_user_snapshot(target),
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    return target
+
+
+def get_role_emails(role_name: str) -> list[str]:
+    """Return active user emails belonging to an RBAC role."""
+    return list(
+        User.objects.filter(is_active=True, groups__name=role_name).values_list("email", flat=True)
+    )
