@@ -40,3 +40,13 @@
 | Non-guessable `order_number` / `lookup_token` & guest lookup protection | Yes | Yes | - | - |
 | Atomic order creation committing stock reservations (`commit_reservation`) | Yes | Yes (with rollback test) | - | - |
 | Idempotent pre-shipment order cancellation & stock restoration | Yes | Yes | - | - |
+
+## Phase 2B – Promotions
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `promotions` models (`Coupon`, `CouponRedemption`) | Yes | Yes | - | - |
+| Pure `apply_coupon` (`percentage`, `fixed_amount`, `free_shipping`, expiry, limits, exclusions) | Yes | Yes | - | - |
+| Exact-paisa proportional line discount spread (`ROUND_HALF_UP`) | Yes | Yes | - | - |
+| Atomic `redeem_coupon` & `release_coupon_redemption` | Yes | Yes (concurrency test) | - | - |
+| Marketing cockpit API & UI (`/admin/marketing`) with RBAC & AuditLog | Yes | Yes | - | - |

@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "inventory.apps.InventoryConfig",
     "cart.apps.CartConfig",
     "orders.apps.OrdersConfig",
+    "promotions.apps.PromotionsConfig",
 ]
 
 MIDDLEWARE = [
