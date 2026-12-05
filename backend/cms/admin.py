@@ -1,0 +1,35 @@
+from django.contrib import admin
+
+from cms.models import Banner, BlogPost, NavigationItem, Page, RedirectRule
+
+
+@admin.register(Banner)
+class BannerAdmin(admin.ModelAdmin):
+    list_display = ("title", "placement", "sort_order", "is_published")
+    list_filter = ("placement", "is_published")
+
+
+@admin.register(NavigationItem)
+class NavigationItemAdmin(admin.ModelAdmin):
+    list_display = ("label", "href", "location", "sort_order", "is_published")
+    list_filter = ("location", "is_published")
+
+
+@admin.register(Page)
+class PageAdmin(admin.ModelAdmin):
+    list_display = ("title", "slug", "page_type", "status", "requires_professional_review")
+    list_filter = ("page_type", "status", "requires_professional_review")
+    search_fields = ("title", "slug")
+
+
+@admin.register(BlogPost)
+class BlogPostAdmin(admin.ModelAdmin):
+    list_display = ("title", "slug", "status", "published_at")
+    list_filter = ("status",)
+    search_fields = ("title", "slug")
+
+
+@admin.register(RedirectRule)
+class RedirectRuleAdmin(admin.ModelAdmin):
+    list_display = ("source_path", "target_path", "status_code", "is_active")
+    list_filter = ("status_code", "is_active")

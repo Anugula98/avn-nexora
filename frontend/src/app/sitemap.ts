@@ -5,14 +5,31 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost";
-  const staticRoutes = ["", "/shop", "/search", "/compare", "/login", "/register"].map((p) => ({
+  const apiBase =
+    process.env.INTERNAL_API_URL?.replace(/\/$/, "") ||
+    process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+    "http://localhost/api/v1";
+
+  const staticRoutes = [
+    "",
+    "/shop",
+    "/search",
+    "/compare",
+    "/b2b",
+    "/support",
+    "/login",
+    "/register",
+  ].map((p) => ({
     url: `${siteUrl}${p}`,
     lastModified: new Date(),
   }));
 
-  const [categories, products] = await Promise.all([
+  const [categories, products, cmsData] = await Promise.all([
     fetchCategories().catch(() => []),
     fetchProducts().catch(() => ({ results: [] })),
+    fetch(`${apiBase}/cms/sitemap/`, { next: { revalidate: 60 } })
+      .then((r) => (r.ok ? r.json() : { entries: [] }))
+      .catch(() => ({ entries: [] })),
   ]);
 
   const catRoutes = categories.map((c) => ({
@@ -25,5 +42,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(),
   }));
 
-  return [...staticRoutes, ...catRoutes, ...prodRoutes];
+  const cmsEntries: Array<{ loc: string; lastmod?: string }> = Array.isArray(cmsData?.entries)
+    ? cmsData.entries
+    : [];
+  const cmsRoutes = cmsEntries.map((entry) => ({
+    url: entry.loc.startsWith("http") ? entry.loc : `${siteUrl}${entry.loc}`,
+    lastModified: entry.lastmod ? new Date(entry.lastmod) : new Date(),
+  }));
+
+  return [...staticRoutes, ...catRoutes, ...prodRoutes, ...cmsRoutes];
 }

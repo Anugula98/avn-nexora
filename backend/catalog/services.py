@@ -10,6 +10,7 @@ from typing import Any
 import boto3
 from django.conf import settings
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.db import connection, transaction
@@ -409,3 +410,47 @@ def set_product_attribute(
         defaults={"value": value},
     )
     return attr_val
+
+
+ACTIVE_CATEGORIES_CACHE_KEY = "catalog:active_categories:v1"
+
+
+def get_cached_active_categories() -> list[dict[str, Any]]:
+    """Return active categories from Redis/cache, populating on cache miss."""
+    cached = cache.get(ACTIVE_CATEGORIES_CACHE_KEY)
+    if cached is not None:
+        return list(cached)
+
+    rows = list(
+        Category.objects.filter(is_active=True)
+        .select_related("parent")
+        .values(
+            "id",
+            "name",
+            "slug",
+            "description",
+            "parent_id",
+            "is_active",
+            "meta_title",
+            "meta_description",
+        )
+    )
+    data = [
+        {
+            "id": r["id"],
+            "name": r["name"],
+            "slug": r["slug"],
+            "description": r["description"],
+            "parent": r["parent_id"],
+            "is_active": r["is_active"],
+            "meta_title": r["meta_title"],
+            "meta_description": r["meta_description"],
+        }
+        for r in rows
+    ]
+    cache.set(ACTIVE_CATEGORIES_CACHE_KEY, data, timeout=300)
+    return data
+
+
+def invalidate_catalog_cache() -> None:
+    cache.delete(ACTIVE_CATEGORIES_CACHE_KEY)

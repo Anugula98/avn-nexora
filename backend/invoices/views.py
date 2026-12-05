@@ -46,15 +46,21 @@ class InvoiceDownloadFileView(APIView):
         if not is_finance and invoice.user_id != request.user.pk:
             return Response({"detail": "Access denied."}, status=status.HTTP_403_FORBIDDEN)
 
-        pdf_file = Path(invoice.pdf_path)
-        if not pdf_file.exists():
-            return Response({"detail": "PDF file missing."}, status=status.HTTP_404_NOT_FOUND)
-        return FileResponse(
-            pdf_file.open("rb"),
-            content_type="application/pdf",
-            as_attachment=True,
-            filename=f"{invoice.invoice_number.replace('/', '_')}.pdf",
-        )
+        try:
+            pdf_file = Path(invoice.pdf_path)
+            if not pdf_file.exists():
+                return Response({"detail": "PDF file missing."}, status=status.HTTP_404_NOT_FOUND)
+            return FileResponse(
+                pdf_file.open("rb"),
+                content_type="application/pdf",
+                as_attachment=True,
+                filename=f"{invoice.invoice_number.replace('/', '_')}.pdf",
+            )
+        except OSError:
+            return Response(
+                {"detail": "Invoice storage is temporarily unavailable. Please retry."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
 
 class AdminGSTSummaryView(APIView):

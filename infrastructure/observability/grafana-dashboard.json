@@ -1,0 +1,36 @@
+{
+  "title": "AVN Nexora Operations Dashboard",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Total Orders",
+      "type": "stat",
+      "targets": [{ "expr": "avn_orders_total" }]
+    },
+    {
+      "id": 2,
+      "title": "Failed Payments",
+      "type": "stat",
+      "targets": [{ "expr": "avn_payment_failures_total" }]
+    },
+    {
+      "id": 3,
+      "title": "Celery Dead-Letter Tasks",
+      "type": "stat",
+      "targets": [{ "expr": "avn_dead_letter_tasks_total" }]
+    },
+    {
+      "id": 4,
+      "title": "Manufacturing Queue Depth",
+      "type": "timeseries",
+      "targets": [{ "expr": "avn_manufacturing_queue_depth" }]
+    },
+    {
+      "id": 5,
+      "title": "Support SLA Breaches",
+      "type": "stat",
+      "targets": [{ "expr": "avn_support_sla_breached_total" }]
+    }
+  ]
+}

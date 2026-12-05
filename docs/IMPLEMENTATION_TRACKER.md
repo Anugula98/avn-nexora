@@ -243,3 +243,47 @@
 | `HelpArticle` knowledge base & FAQs with search (`/support/kb/`) and ticket-creation suggestions (`/support/kb/suggest/`) | Yes | Yes | - | - |
 | Support & B2B cockpit reports (`/support/admin/reports/`, `/b2b/admin/reports/`) with RBAC & audit logging | Yes | Yes | - | - |
 | Frontend `/b2b` & `/support` portals + Playwright spec (`e2e/phase5d.spec.ts`) | Yes | Yes (lint + typecheck + Vitest) | - | Live Playwright run (`e2e/phase5d.spec.ts`) requires running stack |
+
+## Phase 6A – CMS, SEO and legal pages
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| :--- | :--- | :--- | :--- | :--- |
+| `cms` app: `Banner`, `NavigationItem`, `Page` (landing & legal), `BlogPost`, `RedirectRule` | Yes | Yes | - | - |
+| `Content Editor` RBAC (`accounts.manage_content`), draft preview (`?preview=true`), and deployment-free publishing with audit log (`403` for other roles) | Yes | Yes | - | - |
+| Editable legal page templates (`terms`, `privacy`, `shipping`, `returns`, `warranty`) marked *Requires professional legal review before launch.* | Yes | Yes | - | Qualified professional legal review required before launch |
+| Dynamic sitemap (`/cms/sitemap/` + `frontend/src/app/sitemap.ts`), canonical URLs, SSR `/legal/[slug]` & `/pages/[slug]`, and real-only JSON-LD structured data | Yes | Yes | - | - |
+
+## Phase 6B – Security review
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| :--- | :--- | :--- | :--- | :--- |
+| Mandatory TOTP MFA for sensitive staff roles (`Super Admin`, `Finance`, `Order Manager`, `Quotation Manager`, `Support Agent`) + disable block | Yes | Yes | - | - |
+| OWASP Top 10 fixes: JSON-LD `<script>` `<` escaping (`\u003c`), relative redirect enforcement, unsafe URL scheme rejection | Yes | Yes | - | - |
+| Permission-violation & IDOR tests across all admin & customer endpoints + security headers check | Yes | Yes | - | - |
+| Dependency audit (`pip-audit`: 0 known vulnerabilities; `npm audit --audit-level=high`: 0 vulnerabilities) & `SECURITY.md` findings log | Yes | Yes | - | - |
+
+## Phase 6C – Performance and reliability
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| :--- | :--- | :--- | :--- | :--- |
+| Composite DB indexes on `catalog.Product` and `orders.Order` + `EXPLAIN` verification | Yes | Yes | - | - |
+| Redis hot-read caching (`get_cached_active_categories`) with automatic invalidation on category changes | Yes | Yes | - | - |
+| Celery retry/backoff (`ReliableTask`) & `DeadLetterTask` persistence on task failure | Yes | Yes | - | - |
+| Graceful degradation (`503 Service Unavailable`) on Razorpay timeout & invoice storage `OSError` + Shiprocket flat-rate fallback | Yes | Yes | - | - |
+| k6 (`scripts/loadtest_k6.js`) & Locust (`scripts/locustfile.py`) load test suites + `docs/PERFORMANCE.md` SLO targets | Yes | - | - | Live multi-user load test run requires provisioned staging stack |
+
+## Phase 6D – Observability, backups and deployment
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| :--- | :--- | :--- | :--- | :--- |
+| Prometheus `/metrics` endpoint, alert rules (`prometheus-alerts.yml`), Grafana dashboard (`grafana-dashboard.json`), & Sentry production hook (`SENTRY_DSN`) | Yes | Yes (`/metrics` endpoint) | - | Live Sentry DSN & Prometheus/Grafana scrape in staging |
+| Backup & restore scripts (`scripts/backup.ps1`, `scripts/restore.ps1`) with RPO (15m) & RTO (30m) documented in `docs/DEPLOYMENT.md` | Yes | - | - | Live clean-environment restore drill requires provisioned staging DB |
+| Production Nginx HTTPS + rate limiting (`infrastructure/nginx/production.conf`), `docker-compose.staging.yml`, & rollback runbook | Yes | - | - | Live staging fault drill & rollback rehearsal require provisioned staging cluster |
+
+## Phase 6E – Accessibility, documentation and launch checklist
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| :--- | :--- | :--- | :--- | :--- |
+| Playwright accessibility & mobile/desktop responsive spec (`frontend/e2e/accessibility.spec.ts`) | Yes | Yes (lint + typecheck) | - | Live Playwright + Lighthouse & screen-reader pass requires running stack |
+| Full documentation suite (`PRD.md`, `FRD.md`, `TRD.md`, `ADMIN_GUIDE.md`, `USER_GUIDE.md`, `TESTING.md`) | Yes | - | - | - |
+| `PRODUCTION_READINESS.md` feature matrix, named blocker owners/dates, & launch sign-off checklist | Yes | - | - | Live credentials, CA/legal sign-off, DPDP review, & live order/refund walkthrough |

@@ -34,3 +34,25 @@ Ensure a Celery worker (and Celery Beat in production) runs the following period
 - **Admin Setup Before Accepting Quotes:**
   1. Configure `PrinterProfile` build volumes, `PrintMaterial` / `PrintColor` / `PrintLayerHeight` / `PrintInfillOption` / `PrintFinishOption` / `PrintDeliveryOption`, and `PersonalisedProductType` (in non-production dev/staging, run `python manage.py seed_printing_options`).
   2. Publish an initial `PricingConfigVersion` via `/api/v1/pricing/admin/versions/` or Django Admin.
+
+---
+
+## Observability, Backups & Rollback (Phase 6D)
+
+- **Sentry:** Set `SENTRY_DSN` (and optional `SENTRY_TRACES_SAMPLE_RATE`) in production environment variables; initialized in `backend/config/settings/production.py` with `send_default_pii=False`.
+- **Prometheus & Grafana:**
+  - Backend exposes `/metrics` in Prometheus text format (`avn_orders_total`, `avn_payment_failures_total`, `avn_dead_letter_tasks_total`, `avn_manufacturing_queue_depth`, `avn_support_sla_breached_total`).
+  - Alert rules: `infrastructure/observability/prometheus-alerts.yml`.
+  - Dashboard: `infrastructure/observability/grafana-dashboard.json`.
+- **Production Nginx & Staging:**
+  - Production HTTPS + rate limiting config: `infrastructure/nginx/production.conf`.
+  - Staging override mirroring production: `docker compose -f docker-compose.yml -f docker-compose.staging.yml up -d`.
+- **Backup & Restore Targets:**
+  - **RPO (Recovery Point Objective):** 15 minutes (continuous WAL archiving / scheduled snapshots).
+  - **RTO (Recovery Time Objective):** 30 minutes.
+  - Run `.\scripts\backup.ps1` for PostgreSQL dumps and `.\scripts\restore.ps1 -BackupSqlPath <path>` to restore.
+- **Migration & Rollback Procedure:**
+  1. Take a pre-deploy database snapshot via `.\scripts\backup.ps1`.
+  2. Run `python manage.py migrate --noinput`.
+  3. If a bad deployment occurs: roll back the container image tag, run `python manage.py migrate <app> <previous_migration>` if schema changes occurred, or restore from the pre-deploy backup.
+- **Verification Status:** Live clean-environment restore, staging fault drill (DB down, payment failure, stuck queue), and live rollback rehearsal are **pending / externally blocked** until a staging cluster is provisioned.

@@ -37,3 +37,14 @@
 | **Shiprocket (Shipping)** | `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_WEBHOOK_TOKEN` | Leave empty for `FakeShippingProvider` in local dev/tests. |
 | **SMTP (Transactional Email)** | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Required in `production.py` for order/invoice/return notifications. |
 | **S3 / R2 (Media & Private Invoices)** | `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` | Required for persistent media and private invoice storage in production. |
+| **Support Inbound Email Webhook** | `SUPPORT_INBOUND_WEBHOOK_SECRET` | Required if routing inbound email replies to `/api/v1/support/inbound-email/`. |
+
+## Phase 6B – OWASP Top 10 Security Review Findings
+
+| ID | Category | Finding & Remediation | Severity | Status |
+| --- | --- | --- | --- | --- |
+| SEC-01 | A07: Identification & Auth Failures | Staff roles handling money or customer data (`Super Admin`, `Finance`, `Order Manager`, `Quotation Manager`, `Support Agent`) were not forced to use TOTP MFA. Enforced mandatory MFA enrollment at login and blocked MFA disablement for these roles (`accounts/rbac.py`, `accounts/services.py`). | High | Fixed & Tested |
+| SEC-02 | A03: Injection (XSS) | `JSON.stringify(page.structured_data)` inside `<script type="application/ld+json">` in SSR CMS/legal pages did not escape `<`, risking `</script>` breakout if an editor entered HTML tags in SEO fields. Escaped `<` as `\u003c` (`legal/[slug]/page.tsx`, `pages/[slug]/page.tsx`). | Medium | Fixed |
+| SEC-03 | A01: Broken Access Control (Open Redirect) | `RedirectRuleSerializer` and `BannerSerializer` accepted arbitrary `target_path` / `link_url` values. Enforced relative `/` paths on redirects and blocked `javascript:`, `data:`, `vbscript:` schemes (`cms/serializers.py`). | Medium | Fixed & Tested |
+| SEC-04 | A01: Broken Access Control (RBAC & IDOR) | Audited all admin and customer endpoints across all 19 apps. Verified `RBACPermission` default-deny and object-level isolation across orders, invoices, returns, printing, quotations, B2B, support, and CMS (`test_security_owasp_phase6b.py`). | High | Verified & Tested |
+| SEC-05 | A06: Vulnerable & Outdated Components | Ran `pip-audit` (`No known vulnerabilities found`) and `npm audit --audit-level=high` (`found 0 vulnerabilities`). | Low | Clean |

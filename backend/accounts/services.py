@@ -16,7 +16,7 @@ from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
 from accounts.models import Address, User
-from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, ensure_rbac_groups
+from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, ensure_rbac_groups, user_requires_mfa
 from audit.services import record_audit_event
 from common.services import is_enabled as is_flag_enabled
 
@@ -168,6 +168,21 @@ def authenticate_and_login(
 
     if not user.is_email_verified:
         raise ValidationError("Please verify your email address before logging in.")
+
+    if user_requires_mfa(user) and not user.mfa_enabled:
+        record_audit_event(
+            action="login_failed",
+            model_name="accounts.User",
+            object_id=str(user.pk),
+            actor=user,
+            actor_email=user.email,
+            new_values={"reason": "mfa_enrollment_required"},
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
+        raise ValidationError(
+            "MFA enrollment is required for staff roles handling money or customer data."
+        )
 
     mfa_enforced = user.mfa_enabled or (is_flag_enabled("mfa_required") and bool(user.mfa_secret))
     if mfa_enforced:
@@ -356,6 +371,10 @@ def disable_mfa(
     user_agent: str = "",
 ) -> User:
     """Verify TOTP code and disable MFA for the user."""
+    if user_requires_mfa(user):
+        raise ValidationError(
+            "Cannot disable MFA for staff roles handling money or customer data."
+        )
     if not user.mfa_secret or not pyotp.TOTP(user.mfa_secret).verify(code, valid_window=1):
         raise ValidationError("Invalid TOTP verification code.")
     old_values = _user_snapshot(user)

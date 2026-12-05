@@ -48,8 +48,7 @@ class CategoryListView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request: Request) -> Response:
-        categories = Category.objects.filter(is_active=True).select_related("parent")
-        return Response(CategorySerializer(categories, many=True).data)
+        return Response(services.get_cached_active_categories())
 
 
 class ProductListView(APIView):
@@ -146,6 +145,7 @@ class AdminCategoryListCreateView(APIView):
         serializer = CategorySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         category = serializer.save()
+        services.invalidate_catalog_cache()
         record_audit_event(
             action="create",
             model_name="catalog.Category",

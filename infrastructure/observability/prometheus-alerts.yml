@@ -1,0 +1,34 @@
+groups:
+  - name: avn_nexora_alerts
+    rules:
+      - alert: BackendReadinessDown
+        expr: up{job="avn-nexora-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "AVN Nexora backend /readyz or /metrics unreachable"
+
+      - alert: PaymentFailureSpike
+        expr: increase(avn_payment_failures_total[15m]) > 5
+        for: 2m
+        labels:
+          severity: high
+        annotations:
+          summary: "Spike in failed payments detected"
+
+      - alert: CeleryDeadLetterQueueGrowing
+        expr: avn_dead_letter_tasks_total > 0
+        for: 5m
+        labels:
+          severity: high
+        annotations:
+          summary: "Celery tasks are landing in DeadLetterTask"
+
+      - alert: ManufacturingQueueBackedUp
+        expr: avn_manufacturing_queue_depth > 25
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Manufacturing print job queue depth exceeds 25"

@@ -29,6 +29,11 @@ class InitiatePaymentView(APIView):
             payment = services.initiate_payment(order=order)
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        except (TimeoutError, OSError):
+            return Response(
+                {"detail": "Payment gateway is temporarily unavailable. Please retry."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         return Response(
             {
                 "provider_order_id": payment.provider_order_id,

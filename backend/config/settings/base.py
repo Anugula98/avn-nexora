@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "manufacturing.apps.ManufacturingConfig",
     "b2b.apps.B2BConfig",
     "support.apps.SupportConfig",
+    "cms.apps.CmsConfig",
 ]
 
 MIDDLEWARE = [

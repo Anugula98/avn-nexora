@@ -61,6 +61,10 @@ class Order(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["user_id", "-created_at"], name="ord_user_created_idx"),
+            models.Index(fields=["status", "-created_at"], name="ord_status_created_idx"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.order_number} ({self.status})"

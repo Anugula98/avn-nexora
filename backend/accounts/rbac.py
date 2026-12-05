@@ -64,6 +64,23 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
     ROLE_CUSTOMER: ["browse_shop"],
 }
 
+MFA_REQUIRED_ROLES: tuple[str, ...] = (
+    ROLE_SUPER_ADMIN,
+    ROLE_FINANCE,
+    ROLE_ORDER_MANAGER,
+    ROLE_QUOTATION_MANAGER,
+    ROLE_SUPPORT_AGENT,
+)
+
+
+def user_requires_mfa(user: Any) -> bool:
+    """Return True if user holds a staff role that handles money or customer data."""
+    if user is None or not getattr(user, "is_authenticated", False):
+        return False
+    if getattr(user, "is_superuser", False):
+        return True
+    return bool(user.groups.filter(name__in=MFA_REQUIRED_ROLES).exists())
+
 
 def ensure_rbac_groups() -> None:
     """Create all RBAC groups and assign their explicit named permissions."""

@@ -4,12 +4,14 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from common.metrics import prometheus_metrics_view
 from common.views import healthz, readyz, root_index
 
 urlpatterns = [
     path("", root_index, name="root-index"),
     path("healthz", healthz, name="healthz"),
     path("readyz", readyz, name="readyz"),
+    path("metrics", prometheus_metrics_view, name="prometheus-metrics"),
     path("admin/", admin.site.urls),
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
@@ -31,6 +33,7 @@ urlpatterns = [
     path("api/v1/", include("manufacturing.urls")),
     path("api/v1/", include("b2b.urls")),
     path("api/v1/", include("support.urls")),
+    path("api/v1/", include("cms.urls")),
 ]
 
 if settings.DEBUG:

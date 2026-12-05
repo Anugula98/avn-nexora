@@ -82,6 +82,16 @@ class Product(models.Model):
 
     class Meta:
         ordering = ["-created_at", "name"]
+        indexes = [
+            models.Index(
+                fields=["is_active", "product_type", "-created_at"],
+                name="cat_prod_active_type_idx",
+            ),
+            models.Index(
+                fields=["category", "is_active"],
+                name="cat_prod_cat_active_idx",
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.name
