@@ -44,6 +44,8 @@ INSTALLED_APPS = [
     "pricing.apps.PricingConfig",
     "quotations.apps.QuotationsConfig",
     "manufacturing.apps.ManufacturingConfig",
+    "b2b.apps.B2BConfig",
+    "support.apps.SupportConfig",
 ]
 
 MIDDLEWARE = [

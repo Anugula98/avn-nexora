@@ -304,3 +304,25 @@ def export_invoice_register_csv() -> str:
             ]
         )
     return out.getvalue()
+
+
+def get_invoices_for_order_ids(order_ids: list[int]) -> list[dict[str, Any]]:
+    if not order_ids:
+        return []
+    return list(
+        Invoice.objects.filter(order_id__in=order_ids)
+        .order_by("issued_at")
+        .values(
+            "id",
+            "invoice_number",
+            "financial_year",
+            "order_id",
+            "buyer_gstin",
+            "subtotal_inr",
+            "cgst_inr",
+            "sgst_inr",
+            "igst_inr",
+            "total_inr",
+            "issued_at",
+        )
+    )

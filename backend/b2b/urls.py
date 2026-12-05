@@ -1,0 +1,125 @@
+from django.urls import path
+
+from b2b.views import (
+    AdminB2BReportView,
+    AdminBulkPriceTierView,
+    AdminEnterpriseEnquiryAssignView,
+    AdminEnterpriseEnquiryListView,
+    AdminOrganisationCreditTermsView,
+    AdminOrganisationPriceListView,
+    AdminQuoteRFQView,
+    AdminVerifyOrganisationView,
+    EnterpriseEnquiryCreateView,
+    MyOrganisationView,
+    OrganisationMemberAddView,
+    OrganisationOrderInvoiceView,
+    OrganisationOrdersView,
+    OrganisationPOApproveView,
+    OrganisationPOConvertView,
+    OrganisationPOListCreateView,
+    OrganisationPriceListView,
+    OrganisationRFQAttachmentView,
+    OrganisationRFQListCreateView,
+    OrganisationRFQMessageView,
+    OrganisationRFQRespondView,
+    OrganisationStatementView,
+    RegisterOrganisationView,
+)
+
+urlpatterns = [
+    path("b2b/organisations/register/", RegisterOrganisationView.as_view(), name="b2b-register"),
+    path("b2b/organisations/me/", MyOrganisationView.as_view(), name="b2b-me"),
+    path(
+        "b2b/organisations/<uuid:org_id>/prices/",
+        OrganisationPriceListView.as_view(),
+        name="b2b-org-prices",
+    ),
+    path(
+        "b2b/organisations/<uuid:org_id>/orders/",
+        OrganisationOrdersView.as_view(),
+        name="b2b-org-orders",
+    ),
+    path(
+        "b2b/organisations/<uuid:org_id>/members/",
+        OrganisationMemberAddView.as_view(),
+        name="b2b-org-members",
+    ),
+    path(
+        "b2b/admin/organisations/<uuid:org_id>/verify/",
+        AdminVerifyOrganisationView.as_view(),
+        name="b2b-admin-verify",
+    ),
+    path(
+        "b2b/admin/organisations/<uuid:org_id>/prices/",
+        AdminOrganisationPriceListView.as_view(),
+        name="b2b-admin-org-prices",
+    ),
+    path("b2b/admin/bulk-tiers/", AdminBulkPriceTierView.as_view(), name="b2b-admin-bulk-tiers"),
+    path(
+        "b2b/organisations/<uuid:org_id>/rfqs/",
+        OrganisationRFQListCreateView.as_view(),
+        name="b2b-org-rfqs",
+    ),
+    path(
+        "b2b/organisations/<uuid:org_id>/rfqs/<uuid:rfq_id>/respond/",
+        OrganisationRFQRespondView.as_view(),
+        name="b2b-org-rfq-respond",
+    ),
+    path(
+        "b2b/admin/rfqs/<uuid:rfq_id>/quote/",
+        AdminQuoteRFQView.as_view(),
+        name="b2b-admin-rfq-quote",
+    ),
+    path(
+        "b2b/organisations/<uuid:org_id>/purchase-orders/",
+        OrganisationPOListCreateView.as_view(),
+        name="b2b-org-pos",
+    ),
+    path(
+        "b2b/organisations/<uuid:org_id>/purchase-orders/<uuid:po_id>/approve/",
+        OrganisationPOApproveView.as_view(),
+        name="b2b-org-po-approve",
+    ),
+    path(
+        "b2b/organisations/<uuid:org_id>/purchase-orders/<uuid:po_id>/convert/",
+        OrganisationPOConvertView.as_view(),
+        name="b2b-org-po-convert",
+    ),
+    path(
+        "b2b/admin/organisations/<uuid:org_id>/credit-terms/",
+        AdminOrganisationCreditTermsView.as_view(),
+        name="b2b-admin-credit-terms",
+    ),
+    path(
+        "b2b/organisations/<uuid:org_id>/rfqs/<uuid:rfq_id>/attachments/",
+        OrganisationRFQAttachmentView.as_view(),
+        name="b2b-org-rfq-attachments",
+    ),
+    path(
+        "b2b/organisations/<uuid:org_id>/rfqs/<uuid:rfq_id>/messages/",
+        OrganisationRFQMessageView.as_view(),
+        name="b2b-org-rfq-messages",
+    ),
+    path(
+        "b2b/organisations/<uuid:org_id>/orders/<int:order_id>/invoice/",
+        OrganisationOrderInvoiceView.as_view(),
+        name="b2b-org-order-invoice",
+    ),
+    path(
+        "b2b/organisations/<uuid:org_id>/statement/",
+        OrganisationStatementView.as_view(),
+        name="b2b-org-statement",
+    ),
+    path("b2b/enquiries/", EnterpriseEnquiryCreateView.as_view(), name="b2b-enquiries"),
+    path(
+        "b2b/admin/enquiries/",
+        AdminEnterpriseEnquiryListView.as_view(),
+        name="b2b-admin-enquiries",
+    ),
+    path(
+        "b2b/admin/enquiries/<uuid:enquiry_id>/assign/",
+        AdminEnterpriseEnquiryAssignView.as_view(),
+        name="b2b-admin-enquiry-assign",
+    ),
+    path("b2b/admin/reports/", AdminB2BReportView.as_view(), name="b2b-admin-reports"),
+]

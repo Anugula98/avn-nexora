@@ -125,7 +125,14 @@ def create_order_from_cart(
         if not v or not v["is_active"]:
             raise ValidationError(f"Variant #{vid} is unavailable.")
 
-        unit_price = Decimal(str(v["price_inr"]))
+        from b2b.services import get_effective_unit_price
+
+        unit_price = get_effective_unit_price(
+            variant_id=vid,
+            quantity=qty,
+            base_price_inr=Decimal(str(v["price_inr"])),
+            user_id=user_id,
+        )
         OrderLine.objects.create(
             order=order,
             variant_id=vid,
@@ -245,6 +252,24 @@ def get_order_basic_by_id(order_id: int) -> dict[str, Any]:
 
 def get_order_by_id(order_id: int) -> Order:
     return Order.objects.get(pk=order_id)
+
+
+def list_orders_for_user_ids(user_ids: list[int]) -> list[dict[str, Any]]:
+    """Return summary orders placed by the given user IDs (for B2B org isolation)."""
+    if not user_ids:
+        return []
+    orders = Order.objects.filter(user_id__in=user_ids).order_by("-created_at")
+    return [
+        {
+            "id": o.pk,
+            "order_number": o.order_number,
+            "user_id": o.user_id,
+            "status": o.status,
+            "total_inr": str(o.total_inr),
+            "created_at": o.created_at.isoformat(),
+        }
+        for o in orders
+    ]
 
 
 @transaction.atomic

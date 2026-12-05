@@ -206,3 +206,40 @@
 | `JobCostRecord` & per-order margin report (`compute_order_margin_report`) | Yes | Yes | - | - |
 | Customer-friendly status mapping (`CUSTOMER_STATUS_MAP`) & milestone notifications | Yes | Yes | - | - |
 | Manufacturing dashboard KPIs (printer utilisation, queue length, failure rate, material usage, OTD) + UI | Yes | Yes (API + build) | - | Live Playwright run (`e2e/phase4d.spec.ts`) requires running stack |
+
+## Phase 5A – Business accounts and pricing
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| :--- | :--- | :--- | :--- | :--- |
+| `b2b` app: `Organisation`, `OrganisationMembership` (`buyer`, `approver`, `admin`), staff verification | Yes | Yes | - | - |
+| Indian GSTIN format validation (format-only; no external GST DB lookup) | Yes | Yes | - | Live GST portal / government API verification not configured |
+| `BulkPriceTier` & `OrganisationPriceListItem` negotiated pricing via `get_effective_unit_price` in cart, checkout & orders | Yes | Yes | - | - |
+| Strict B2B data isolation (403 for non-members on price list & org orders) | Yes | Yes | - | - |
+
+## Phase 5B – RFQ, purchase orders and approvals
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| :--- | :--- | :--- | :--- | :--- |
+| `RequestForQuote`, `RFQLineItem`, `RFQAttachment` & `RFQMessage` negotiation thread, staff quoting, `valid_until` expiry, and approver/admin acceptance | Yes | Yes | - | - |
+| `PurchaseOrder` & `PurchaseOrderLineItem` (with document reference, RFQ or direct lines) and `Organisation.credit_terms_enabled` (off by default, staff-controlled) | Yes | Yes | - | - |
+| Member `spending_limit_inr` & internal B2B approval workflow (`buyer` blocked above limit / without limit; `approver`/`admin` approve/reject with audit trail) | Yes | Yes | - | - |
+| Approved PO conversion to `orders.Order`, B2B GST invoice with `buyer_gstin` (reusing Phase 2 numbering), & downloadable CSV/JSON statement | Yes | Yes | - | - |
+| `EnterpriseEnquiry` lead capture (`POST /b2b/enquiries/`) & staff-only assignment/status tracking (`403` for customers) | Yes | Yes | - | - |
+
+## Phase 5C – Support desk
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| :--- | :--- | :--- | :--- | :--- |
+| `support` app: `SupportTicket` (categories, priority, SLA timers, links to order/product/serial/warranty claim), `TicketMessage`, `TicketAttachment`, `CannedReply`, `TicketAssignmentRule` | Yes | Yes | - | - |
+| Bidirectional email threading (outbound agent email via `send_mail`, inbound email webhook `/support/inbound-email/`), internal notes hidden from customers | Yes | Yes | - | Live SMTP / inbound email provider routing requires production mail credentials |
+| Attachment validation (extension whitelist, 10 MB limit, executable/script magic byte rejection) | Yes | Yes | - | - |
+| SLA breach flagging (`flag_sla_breaches` + Celery task `check_support_sla_breaches`), auto-assignment rules, & strict customer isolation (`403` for non-owners and admin endpoints) | Yes | Yes | - | - |
+
+## Phase 5D – Service requests and knowledge base
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| :--- | :--- | :--- | :--- | :--- |
+| `ServiceRequest` & `ServiceRequestStatusHistory` (`submitted` → `scheduled` → `quoted` → `quote_accepted` → `in_progress` → `completed` → `closed`) with customer visibility & `403` isolation | Yes | Yes | - | - |
+| `HelpArticle` knowledge base & FAQs with search (`/support/kb/`) and ticket-creation suggestions (`/support/kb/suggest/`) | Yes | Yes | - | - |
+| Support & B2B cockpit reports (`/support/admin/reports/`, `/b2b/admin/reports/`) with RBAC & audit logging | Yes | Yes | - | - |
+| Frontend `/b2b` & `/support` portals + Playwright spec (`e2e/phase5d.spec.ts`) | Yes | Yes (lint + typecheck + Vitest) | - | Live Playwright run (`e2e/phase5d.spec.ts`) requires running stack |

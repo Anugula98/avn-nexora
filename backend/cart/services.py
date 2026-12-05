@@ -46,7 +46,15 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
             warnings.append(f"Item variant #{item.variant_id} is no longer available.")
             continue
 
-        current_price = Decimal(str(v_info["price_inr"]))
+        from b2b.services import get_effective_unit_price
+
+        base_price = Decimal(str(v_info["price_inr"]))
+        current_price = get_effective_unit_price(
+            variant_id=item.variant_id,
+            quantity=item.quantity,
+            base_price_inr=base_price,
+            user_id=cart.user_id,
+        )
         if current_price != item.unit_price_snapshot:
             warnings.append(
                 f"Price for {v_info['sku']} updated from ₹{item.unit_price_snapshot} "

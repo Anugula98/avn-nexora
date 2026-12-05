@@ -106,7 +106,9 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
 - Frontend storefront: `https://avn-nexora-frontend.onrender.com/shop`
 - Phase 3 custom printing & quotes: `/custom-print`, `/personalised`, `/quotes`, and `/admin/quotations`
 - Phase 4 manufacturing console: `/admin/manufacturing` (`Manufacturing Operator` / `Super Admin` RBAC)
+- Phase 5 B2B & support portals: `/b2b` (business registration, GSTIN validation & enterprise enquiries) and `/support` (knowledge base, tickets & service requests)
 - **Important:**
   - Before accepting real payments or issuing live GST invoices, update `SellerSettings` and `ReturnPolicySettings` via admin and have tax/legal settings reviewed by a qualified professional.
   - Before accepting custom 3D print quotes, configure `PrinterProfile` build volumes (e.g. Bambu Lab H2D), `PrintMaterial` / print options, `PersonalisedProductType`, and publish an initial `PricingConfigVersion` via `/api/v1/pricing/admin/versions/` or Django Admin. (`seed_printing_options` is blocked in production settings.)
   - Before running manufacturing jobs, enter specifications (build volume, nozzle sizes, supported materials, status) for the seeded `Bambu Lab H2D` `Printer` and register `Spool` inventory via `/api/v1/manufacturing/printers/` and `/api/v1/manufacturing/spools/`. Keep `bambu_lab_connector` disabled by default (`ManualPrinterConnector` is the baseline; see [BAMBU_LAB_INTEGRATION.md](BAMBU_LAB_INTEGRATION.md)).
+  - For B2B & Support (Phase 5): set `SUPPORT_INBOUND_WEBHOOK_SECRET` in backend environment variables if routing inbound customer email replies to `/api/v1/support/inbound-email/`, configure `TicketAssignmentRule`, `CannedReply`, and `HelpArticle` entries via `/api/v1/support/admin/*` or Django Admin, and keep `Organisation.credit_terms_enabled` off by default until credit terms are explicitly approved per verified organisation.
