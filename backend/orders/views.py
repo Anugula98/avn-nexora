@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -12,6 +13,35 @@ from accounts.rbac import RBACPermission
 from orders import services
 from orders.models import Order
 from orders.serializers import OrderSerializer
+
+
+class CustomerOrderListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        orders = (
+            Order.objects.filter(user_id=request.user.pk)
+            .select_related("shipping_address")
+            .prefetch_related("lines", "status_history")
+        )
+        return Response(OrderSerializer(orders, many=True).data)
+
+
+class AdminOrderListView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_order"
+
+    def get(self, request: Request) -> Response:
+        qs = (
+            Order.objects.select_related("shipping_address")
+            .prefetch_related("lines", "status_history")
+            .all()
+        )
+        if status_filter := str(request.query_params.get("status", "")).strip():
+            qs = qs.filter(status=status_filter)
+        if q := str(request.query_params.get("q", "")).strip():
+            qs = qs.filter(Q(order_number__icontains=q) | Q(customer_email__icontains=q))
+        return Response(OrderSerializer(qs[:100], many=True).data)
 
 
 class OrderDetailLookupView(APIView):

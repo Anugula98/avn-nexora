@@ -1,0 +1,84 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ApiError, apiRequest } from "@/services/api";
+
+interface OrderItem {
+  id: number;
+  order_number: string;
+  status: string;
+  total_inr: string;
+  created_at: string;
+}
+
+export default function OrdersPage() {
+  const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  async function load() {
+    try {
+      setOrders(await apiRequest<OrderItem[]>("/orders/"));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Sign in to view your orders.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function handleCancel(orderNumber: string) {
+    setError(null);
+    try {
+      await apiRequest(`/orders/${orderNumber}/cancel/`, { method: "POST" });
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not cancel order.");
+    }
+  }
+
+  if (loading) return <p className="py-8 text-sm text-muted-foreground">Loading orders...</p>;
+
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold">My Orders</h1>
+        <Link href="/shop">
+          <Button variant="outline">Continue Shopping</Button>
+        </Link>
+      </div>
+      {error && (
+        <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+          {error}
+        </div>
+      )}
+      {orders.length === 0 ? (
+        <Card className="p-6 text-center text-sm text-muted-foreground">No orders found.</Card>
+      ) : (
+        <div className="space-y-4">
+          {orders.map((o) => (
+            <Card key={o.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
+              <div>
+                <p className="font-mono font-bold">{o.order_number}</p>
+                <p className="text-xs text-muted-foreground">
+                  Status: <span className="font-semibold text-foreground">{o.status}</span> • ₹{o.total_inr}
+                </p>
+              </div>
+              {["pending_payment", "paid", "processing"].includes(o.status) && (
+                <Button size="sm" variant="outline" onClick={() => handleCancel(o.order_number)}>
+                  Cancel Order
+                </Button>
+              )}
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

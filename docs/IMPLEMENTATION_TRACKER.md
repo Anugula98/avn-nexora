@@ -98,3 +98,12 @@
 | `ReturnRequest` flow (policy window, type check, approval, pickup, inspection, conditional restock) | Yes | Yes | - | - |
 | Idempotent full & partial `issue_refund` (never exceeds paid amount) + `CreditNote` | Yes | Yes | - | - |
 | `WarrantyRegistration` & in-period `WarrantyClaim` | Yes | Yes | - | - |
+
+## Phase 2H – Notifications, dashboards and end-to-end tests
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `notifications` (`EmailTemplate`, `NotificationLog`, Celery retries, pluggable `SMSProvider`) | Yes | Yes | - | - |
+| Customer `/orders` & Admin `/admin/orders`, `/admin/finance` cockpits | Yes | Yes (build + RBAC) | - | - |
+| Phase 2 Playwright E2E suites (`e2e/phase2.spec.ts`) | Yes | Yes (typecheck + build) | - | Live Playwright + Razorpay test-mode run requires running stack + keys |
+| Updated `API_DOCUMENTATION.md`, `DATABASE_ERD.md`, `SECURITY.md` | Yes | Yes | - | - |

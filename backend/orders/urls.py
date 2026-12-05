@@ -3,6 +3,8 @@ from django.urls import path
 from orders import views
 
 urlpatterns = [
+    path("orders/", views.CustomerOrderListView.as_view(), name="order-list"),
+    path("admin/orders/", views.AdminOrderListView.as_view(), name="admin-order-list"),
     path(
         "orders/<str:order_number>/",
         views.OrderDetailLookupView.as_view(),

@@ -19,6 +19,16 @@ erDiagram
     Warehouse ||--o{ StockMovement : logs
     Warehouse ||--o{ StockReservation : holds
     Cart ||--o{ CartItem : contains
+    Order ||--o{ OrderLine : snapshots
+    Order ||--|| OrderAddress : ships_to
+    Order ||--o{ OrderStatusHistory : tracks
+    Coupon ||--o{ CouponRedemption : records
+    Payment ||--o{ Refund : refunds
+    Payment ||--o{ ReconciliationMismatch : flags
+    Shipment ||--o{ ShipmentItem : packs
+    Shipment ||--o{ TrackingEvent : logs
+    Invoice ||--o{ CreditNote : credits
+    WarrantyRegistration ||--o{ WarrantyClaim : claims
 ```
 
 Cross-app references (`inventory.StockLevel.variant_id`, `cart.CartItem.variant_id`, `cart.WishlistItem.variant_id`, `cart.Cart.user_id`) are stored as integer IDs and resolved via app `services.py` modules to preserve modular-monolith boundaries.
