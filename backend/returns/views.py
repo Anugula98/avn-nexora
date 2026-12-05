@@ -1,0 +1,151 @@
+from __future__ import annotations
+
+from decimal import Decimal, InvalidOperation
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.rbac import RBACPermission
+from returns import services
+from returns.models import ReturnRequest
+
+
+class ReturnRequestCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        rows = ReturnRequest.objects.filter(user_id=request.user.pk)
+        return Response(
+            [
+                {
+                    "id": r.pk,
+                    "order_id": r.order_id,
+                    "status": r.status,
+                    "return_awb": r.return_awb,
+                    "refund_amount_inr": str(r.refund_amount_inr),
+                }
+                for r in rows
+            ]
+        )
+
+    def post(self, request: Request) -> Response:
+        try:
+            order_id = int(request.data["order_id"])
+            items = list(request.data.get("items", []))
+            reason = str(request.data.get("reason", "")).strip()
+        except (KeyError, TypeError, ValueError):
+            return Response(
+                {"detail": "order_id, items, and reason are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            req = services.create_return_request(
+                order_id=order_id,
+                items=items,
+                reason=reason,
+                photo_urls=list(request.data.get("photo_urls", [])),
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"id": req.pk, "status": req.status, "order_id": req.order_id},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AdminReturnApproveView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_order"
+
+    def post(self, request: Request, return_id: int) -> Response:
+        try:
+            req = services.approve_return_request(return_id=return_id, actor=request.user)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"id": req.pk, "status": req.status, "return_awb": req.return_awb})
+
+
+class AdminReturnInspectView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_finance"
+
+    def post(self, request: Request, return_id: int) -> Response:
+        decision = str(request.data.get("decision", "")).strip()
+        try:
+            amount = Decimal(str(request.data.get("refund_amount_inr", "0.00")))
+        except InvalidOperation:
+            return Response(
+                {"detail": "Invalid refund_amount_inr."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        try:
+            req = services.inspect_and_decide_return(
+                return_id=return_id,
+                decision=decision,
+                refund_amount_inr=amount,
+                restock_approved=bool(request.data.get("restock_approved", False)),
+                notes=str(request.data.get("notes", "")),
+                actor=request.user,
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {
+                "id": req.pk,
+                "status": req.status,
+                "refund_amount_inr": str(req.refund_amount_inr),
+                "restock_approved": req.restock_approved,
+            }
+        )
+
+
+class WarrantyRegisterView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request) -> Response:
+        try:
+            order_id = int(request.data["order_id"])
+            variant_id = int(request.data["variant_id"])
+            serial = str(request.data["serial_number"])
+        except (KeyError, TypeError, ValueError):
+            return Response(
+                {"detail": "order_id, variant_id, and serial_number are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        reg = services.register_warranty(
+            order_id=order_id,
+            variant_id=variant_id,
+            serial_number=serial,
+            customer_email=getattr(request.user, "email", ""),
+            user_id=request.user.pk,
+            warranty_months=int(request.data.get("warranty_months", 12)),
+        )
+        return Response(
+            {
+                "id": reg.pk,
+                "serial_number": reg.serial_number,
+                "expires_at": reg.expires_at.isoformat(),
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class WarrantyClaimView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request) -> Response:
+        serial = str(request.data.get("serial_number", "")).strip()
+        issue = str(request.data.get("issue_description", "")).strip()
+        if not serial or not issue:
+            return Response(
+                {"detail": "serial_number and issue_description are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            claim = services.file_warranty_claim(serial_number=serial, issue_description=issue)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"id": claim.pk, "status": claim.status}, status=status.HTTP_201_CREATED)

@@ -89,3 +89,12 @@
 | Immutable `Invoice` & `CreditNote` with PDF generation & private storage | Yes | Yes | - | - |
 | Expiring signed download links with strict owner/Finance RBAC check | Yes | Yes | - | - |
 | Finance GST summary & CSV invoice register export | Yes | Yes | - | - |
+
+## Phase 2G – Returns, refunds and warranty
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `ReturnPolicySettings` (marked `requires_legal_review`) | Yes | Yes | - | Return policy requires legal review before launch |
+| `ReturnRequest` flow (policy window, type check, approval, pickup, inspection, conditional restock) | Yes | Yes | - | - |
+| Idempotent full & partial `issue_refund` (never exceeds paid amount) + `CreditNote` | Yes | Yes | - | - |
+| `WarrantyRegistration` & in-period `WarrantyClaim` | Yes | Yes | - | - |

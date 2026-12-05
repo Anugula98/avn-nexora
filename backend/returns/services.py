@@ -1,0 +1,235 @@
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+from decimal import Decimal
+from typing import Any
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.utils import timezone
+
+from audit.services import record_audit_event
+from catalog.services import get_variant_info
+from integrations.shipping import get_shipping_provider
+from inventory.services import restore_committed_stock
+from invoices.services import get_invoice_id_for_order, issue_credit_note
+from orders.models import Order
+from orders.services import get_order_snapshot_for_invoice, transition
+from payments.services import issue_refund
+from returns.models import (
+    ReturnPolicySettings,
+    ReturnRequest,
+    WarrantyClaim,
+    WarrantyRegistration,
+)
+
+
+def get_return_policy() -> ReturnPolicySettings:
+    policy = ReturnPolicySettings.objects.first()
+    if policy is None:
+        policy = ReturnPolicySettings.objects.create(
+            return_window_days=7,
+            eligible_product_types=["printer", "scanner", "accessory", "spare_part"],
+            allowed_reasons=["defective", "damaged_in_transit", "wrong_item"],
+        )
+    return policy
+
+
+def create_return_request(
+    *,
+    order_id: int,
+    items: list[dict[str, Any]],
+    reason: str,
+    photo_urls: list[str] | None = None,
+    delivered_at: datetime | None = None,
+) -> ReturnRequest:
+    """Validate return window & eligible product types, then create ReturnRequest."""
+    order_data = get_order_snapshot_for_invoice(order_id)
+    if order_data["status"] != Order.STATUS_DELIVERED:
+        raise ValidationError("Returns can only be requested for delivered orders.")
+
+    policy = get_return_policy()
+    order_obj = Order.objects.only("updated_at").get(pk=order_id)
+    ref_time = delivered_at or order_obj.updated_at
+    if timezone.now() > ref_time + timedelta(days=policy.return_window_days):
+        raise ValidationError(f"Return window of {policy.return_window_days} days has expired.")
+
+    if not items:
+        raise ValidationError("Select at least one item to return.")
+
+    eligible_types = {str(t).lower() for t in (policy.eligible_product_types or [])}
+    for item in items:
+        vid = int(item["variant_id"])
+        v_info = get_variant_info(vid)
+        if v_info is not None and v_info["product_type"].lower() not in eligible_types:
+            raise ValidationError(
+                f"Product type '{v_info['product_type']}' is not eligible for return."
+            )
+
+    return ReturnRequest.objects.create(
+        order_id=order_id,
+        user_id=order_data["user_id"],
+        customer_email=order_data["customer_email"],
+        items_json=items,
+        reason=reason[:255],
+        photo_urls=photo_urls or [],
+        status=ReturnRequest.STATUS_REQUESTED,
+    )
+
+
+@transaction.atomic
+def approve_return_request(
+    *,
+    return_id: int,
+    actor: Any = None,
+) -> ReturnRequest:
+    """Approve return, schedule reverse pickup via ShippingProvider, and transition order."""
+    req = ReturnRequest.objects.select_for_update().get(pk=return_id)
+    if req.status != ReturnRequest.STATUS_REQUESTED:
+        raise ValidationError("Only requested returns can be approved.")
+
+    order_data = get_order_snapshot_for_invoice(req.order_id)
+    ret_ship = get_shipping_provider().create_return(
+        order_data["order_number"],
+        {"return_id": req.pk, "items": req.items_json},
+    )
+    req.return_awb = ret_ship["return_awb"]
+    req.status = ReturnRequest.STATUS_APPROVED
+    req.save(update_fields=["return_awb", "status", "updated_at"])
+
+    transition(
+        req.order_id,
+        Order.STATUS_RETURN_REQUESTED,
+        actor=actor,
+        reason=f"Return #{req.pk} approved",
+    )
+    record_audit_event(
+        action="update",
+        model_name="returns.ReturnRequest",
+        object_id=str(req.pk),
+        actor=actor,
+        new_values={"status": req.status, "return_awb": req.return_awb},
+    )
+    return req
+
+
+@transaction.atomic
+def inspect_and_decide_return(
+    *,
+    return_id: int,
+    decision: str,
+    refund_amount_inr: Decimal = Decimal("0.00"),
+    restock_approved: bool = False,
+    notes: str = "",
+    actor: Any = None,
+) -> ReturnRequest:
+    """Record inspection, optionally restock, issue refund + credit note, and update order."""
+    req = ReturnRequest.objects.select_for_update().get(pk=return_id)
+    if req.status not in (ReturnRequest.STATUS_APPROVED, ReturnRequest.STATUS_RECEIVED):
+        raise ValidationError("Return must be approved or received before inspection.")
+
+    if decision == "reject":
+        req.status = ReturnRequest.STATUS_REJECTED
+        req.decision_notes = notes[:255]
+        req.save(update_fields=["status", "decision_notes", "updated_at"])
+        transition(
+            req.order_id, Order.STATUS_DELIVERED, actor=actor, reason=f"Return #{req.pk} rejected"
+        )
+        return req
+
+    if decision not in ("full_refund", "partial_refund"):
+        raise ValidationError("Invalid inspection decision.")
+
+    order_data = get_order_snapshot_for_invoice(req.order_id)
+    target_amount = (
+        Decimal(str(order_data["total_inr"])) if decision == "full_refund" else refund_amount_inr
+    )
+
+    issue_refund(
+        order_id=req.order_id,
+        amount_inr=target_amount,
+        idempotency_key=f"return:{req.pk}:{decision}",
+        reason=notes or f"Return #{req.pk} {decision}",
+    )
+
+    inv_id = get_invoice_id_for_order(req.order_id)
+    if inv_id is not None:
+        issue_credit_note(
+            invoice_id=inv_id,
+            amount_inr=target_amount,
+            reason=notes or f"Return #{req.pk} {decision}",
+        )
+
+    if restock_approved:
+        for item in req.items_json:
+            restore_committed_stock(
+                variant_id=int(item["variant_id"]),
+                quantity=int(item["quantity"]),
+                reference_id=f"RET-{req.pk}",
+            )
+
+    req.restock_approved = restock_approved
+    req.refund_amount_inr = target_amount
+    req.decision_notes = notes[:255]
+    req.status = ReturnRequest.STATUS_REFUNDED
+    req.save()
+
+    transition(
+        req.order_id, Order.STATUS_RETURNED, actor=actor, reason=f"Return #{req.pk} inspected"
+    )
+    transition(
+        req.order_id, Order.STATUS_REFUNDED, actor=actor, reason=f"Refunded INR {target_amount}"
+    )
+    record_audit_event(
+        action="update",
+        model_name="returns.ReturnRequest",
+        object_id=str(req.pk),
+        actor=actor,
+        new_values={
+            "status": req.status,
+            "refund_amount_inr": str(target_amount),
+            "restock_approved": restock_approved,
+        },
+    )
+    return req
+
+
+def register_warranty(
+    *,
+    order_id: int,
+    variant_id: int,
+    serial_number: str,
+    customer_email: str,
+    user_id: int | None = None,
+    warranty_months: int = 12,
+    purchased_at: datetime | None = None,
+) -> WarrantyRegistration:
+    p_at = purchased_at or timezone.now()
+    expires_at = p_at + timedelta(days=30 * warranty_months)
+    return WarrantyRegistration.objects.create(
+        user_id=user_id,
+        customer_email=customer_email.strip().lower(),
+        order_id=order_id,
+        variant_id=variant_id,
+        serial_number=serial_number.strip().upper(),
+        warranty_months=warranty_months,
+        purchased_at=p_at,
+        expires_at=expires_at,
+    )
+
+
+def file_warranty_claim(
+    *,
+    serial_number: str,
+    issue_description: str,
+) -> WarrantyClaim:
+    reg = WarrantyRegistration.objects.filter(serial_number=serial_number.strip().upper()).first()
+    if reg is None:
+        raise ValidationError("Serial number is not registered for warranty.")
+    if timezone.now() > reg.expires_at:
+        raise ValidationError("Warranty period has expired for this serial number.")
+    return WarrantyClaim.objects.create(
+        registration=reg,
+        issue_description=issue_description,
+        status=WarrantyClaim.STATUS_SUBMITTED,
+    )

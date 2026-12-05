@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "payments.apps.PaymentsConfig",
     "shipping.apps.ShippingConfig",
     "invoices.apps.InvoicesConfig",
+    "returns.apps.ReturnsConfig",
 ]
 
 MIDDLEWARE = [

@@ -12,7 +12,7 @@ from django.utils import timezone
 from integrations.payment import PaymentProvider, get_payment_provider
 from orders.models import Order
 from orders.services import cancel_order, transition
-from payments.models import Payment, PaymentEvent, ReconciliationMismatch
+from payments.models import Payment, PaymentEvent, ReconciliationMismatch, Refund
 from promotions.services import release_coupon_redemption
 
 _sqlite_db_lock = threading.Lock()
@@ -198,3 +198,62 @@ def reconcile_payments(*, provider: PaymentProvider | None = None) -> int:
             )
             mismatches += 1
     return mismatches
+
+
+def issue_refund(
+    *,
+    order_id: int,
+    amount_inr: Decimal,
+    idempotency_key: str,
+    reason: str = "",
+    provider: PaymentProvider | None = None,
+) -> Refund:
+    """Idempotently issue a full or partial refund; never exceed captured payment amount."""
+    if amount_inr <= Decimal("0.00"):
+        raise ValidationError("Refund amount must be greater than zero.")
+
+    def _do_refund() -> Refund:
+        with transaction.atomic():
+            existing = Refund.objects.filter(idempotency_key=idempotency_key).first()
+            if existing is not None:
+                return existing
+
+            payment = (
+                Payment.objects.select_for_update()
+                .filter(
+                    order_id=order_id,
+                    status__in=[Payment.STATUS_CAPTURED, Payment.STATUS_PARTIALLY_REFUNDED],
+                )
+                .first()
+            )
+            if payment is None:
+                raise ValidationError("No refundable captured payment found for order.")
+
+            already_refunded = sum((r.amount_inr for r in payment.refunds.all()), Decimal("0.00"))
+            if already_refunded + amount_inr > payment.amount_inr:
+                raise ValidationError("Total refunded amount cannot exceed paid amount.")
+
+            prov = provider or get_payment_provider()
+            prov_refund_id = prov.refund(payment.provider_payment_id, int(amount_inr * 100))
+
+            refund = Refund.objects.create(
+                payment=payment,
+                provider_refund_id=prov_refund_id,
+                idempotency_key=idempotency_key,
+                amount_inr=amount_inr,
+                reason=reason[:255],
+                status="processed",
+            )
+            new_total_refunded = already_refunded + amount_inr
+            payment.status = (
+                Payment.STATUS_REFUNDED
+                if new_total_refunded == payment.amount_inr
+                else Payment.STATUS_PARTIALLY_REFUNDED
+            )
+            payment.save(update_fields=["status", "updated_at"])
+            return refund
+
+    if connection.vendor == "sqlite":
+        with _get_pay_lock(f"refund:{order_id}"):
+            return _do_refund()
+    return _do_refund()

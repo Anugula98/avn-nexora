@@ -225,6 +225,11 @@ def issue_credit_note(
     )
 
 
+def get_invoice_id_for_order(order_id: int) -> int | None:
+    inv = Invoice.objects.filter(order_id=order_id).only("id").first()
+    return int(inv.pk) if inv else None
+
+
 def generate_download_token(invoice_id: int, user_id: int | None) -> str:
     return signing.dumps({"invoice_id": invoice_id, "user_id": user_id}, salt=DOWNLOAD_SALT)
 

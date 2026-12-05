@@ -23,6 +23,7 @@ urlpatterns = [
     path("api/v1/", include("payments.urls")),
     path("api/v1/", include("shipping.urls")),
     path("api/v1/", include("invoices.urls")),
+    path("api/v1/", include("returns.urls")),
 ]
 
 if settings.DEBUG:

@@ -344,10 +344,18 @@ def restore_committed_stock(
     if sale_movement is not None:
         warehouse = sale_movement.warehouse
     else:
-        warehouse_fallback = Warehouse.objects.filter(is_active=True).first()
-        if warehouse_fallback is None:
-            return
-        warehouse = warehouse_fallback
+        existing_level = (
+            StockLevel.objects.filter(variant_id=variant_id, warehouse__is_active=True)
+            .select_related("warehouse")
+            .first()
+        )
+        if existing_level is not None:
+            warehouse = existing_level.warehouse
+        else:
+            warehouse_fallback = Warehouse.objects.filter(is_active=True).first()
+            if warehouse_fallback is None:
+                return
+            warehouse = warehouse_fallback
 
     level, _ = StockLevel.objects.select_for_update().get_or_create(
         variant_id=variant_id,

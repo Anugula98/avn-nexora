@@ -46,6 +46,7 @@ def get_variant_info(variant_id: int) -> dict[str, Any] | None:
         "product_id": variant.product_id,
         "product_name": variant.product.name,
         "product_slug": variant.product.slug,
+        "product_type": variant.product.product_type,
         "sku": variant.sku,
         "title": variant.title,
         "price_inr": variant.price_inr,
