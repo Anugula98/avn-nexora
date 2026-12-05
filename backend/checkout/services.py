@@ -52,13 +52,17 @@ def _compute_session_totals(
     if not items:
         raise ValidationError("Cart is empty.")
 
-    svc = shipping_provider.check_serviceability(pin_code)
-    if not svc.serviceable:
-        raise ValidationError(svc.reason)
-
-    rates = shipping_provider.get_rates(pin_code, weight_grams=1000)
-    shipping_inr = rates[0].rate_inr if rates else Decimal("0.00")
-    estimated_days = rates[0].estimated_days if rates else svc.estimated_days
+    try:
+        svc = shipping_provider.check_serviceability(pin_code)
+        if not svc.serviceable:
+            raise ValidationError(svc.reason)
+        rates = shipping_provider.get_rates(pin_code, weight_grams=1000)
+        shipping_inr = rates[0].rate_inr if rates else Decimal("0.00")
+        estimated_days = rates[0].estimated_days if rates else svc.estimated_days
+    except (TimeoutError, OSError):
+        # Graceful degradation: fall back to configured flat-rate shipping when provider is down
+        shipping_inr = Decimal("149.00")
+        estimated_days = 5
 
     variant_ids = [int(i["variant_id"]) for i in items]
     variants_map = get_variants_by_ids(variant_ids)

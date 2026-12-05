@@ -69,3 +69,13 @@
 | Server-side signature verification & race-safe `paid` transition | Yes | Yes | - | - |
 | Idempotent webhook endpoint (raw body + Celery task) | Yes | Yes (5x parallel test) | - | - |
 | Failed payment retry, unpaid order expiry & daily reconciliation | Yes | Yes | - | - |
+
+## Phase 2E – Shipping (Shiprocket)
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `ShiprocketShippingProvider` behind `ShippingProvider` (token cache, retries, PIN cache) | Yes | Yes (unit/fake) | - | Live Shiprocket API requires `SHIPROCKET_EMAIL`/`SHIPROCKET_PASSWORD` |
+| `shipping` models (`Shipment`, `ShipmentItem`, `TrackingEvent`, `ShippingRate`) | Yes | Yes | - | - |
+| Shipment creation & idempotent retry from Order Management API | Yes | Yes | - | - |
+| Tracking webhook, polling task & customer tracking timeline | Yes | Yes | - | - |
+| Graceful flat-rate checkout fallback on provider timeout | Yes | Yes | - | - |

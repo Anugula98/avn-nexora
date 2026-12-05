@@ -1,0 +1,108 @@
+from __future__ import annotations
+
+import os
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.rbac import RBACPermission
+from orders.services import get_order_for_lookup
+from shipping import services
+
+
+class AdminShipmentCreateView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_order"
+
+    def post(self, request: Request) -> Response:
+        try:
+            order_id = int(request.data["order_id"])
+        except (KeyError, TypeError, ValueError):
+            return Response({"detail": "order_id is required."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            shipment = services.create_shipment_for_order(
+                order_id=order_id,
+                warehouse_id=int(request.data.get("warehouse_id", 1)),
+                weight_grams=int(request.data.get("weight_grams", 1000)),
+                dimensions_cm=str(request.data.get("dimensions_cm", "20x20x20")),
+                courier=str(request.data.get("courier", "")),
+                actor=request.user,
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {
+                "id": shipment.pk,
+                "order_id": shipment.order_id,
+                "awb_number": shipment.awb_number,
+                "courier": shipment.courier,
+                "status": shipment.status,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+@method_decorator(csrf_exempt, name="dispatch")
+class ShippingWebhookView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request: Request) -> Response:
+        expected_token = os.environ.get("SHIPROCKET_WEBHOOK_TOKEN", "").strip()
+        if expected_token:
+            provided = str(request.META.get("HTTP_X_API_KEY", ""))
+            if provided != expected_token:
+                return Response(
+                    {"detail": "Invalid webhook token."}, status=status.HTTP_403_FORBIDDEN
+                )
+
+        awb = str(request.data.get("awb", "")).strip()
+        courier_status = str(request.data.get("current_status", "")).strip()
+        location = str(request.data.get("location", "")).strip()
+        event_key = str(request.data.get("event_id") or f"wh:{awb}:{courier_status}:{location}")
+        if not awb or not courier_status:
+            return Response(
+                {"detail": "awb and current_status are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            _, created = services.record_tracking_event(
+                awb_number=awb,
+                courier_status=courier_status,
+                event_key=event_key,
+                location=location,
+                description=str(request.data.get("description", "")),
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"status": "recorded" if created else "duplicate_ignored"},
+            status=status.HTTP_200_OK,
+        )
+
+
+class OrderTrackingView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request, order_number: str) -> Response:
+        order = get_order_for_lookup(
+            order_number=order_number,
+            user=request.user,
+            email=str(request.query_params.get("email", "")),
+            token=str(request.query_params.get("token", "")),
+        )
+        if order is None:
+            return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+        tracking = services.get_order_tracking(order.pk)
+        return Response(
+            {
+                "order_number": order.order_number,
+                "order_status": order.status,
+                "shipment": tracking,
+            }
+        )
