@@ -3,7 +3,10 @@ requires = ["setuptools>=75.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["accounts*", "audit*", "common*", "config*", "catalog*", "inventory*", "cart*", "orders*", "promotions*"]
+include = [
+    "accounts*", "audit*", "common*", "config*", "catalog*",
+    "inventory*", "cart*", "orders*", "promotions*", "checkout*", "integrations*",
+]
 
 [project]
 name = "avn-nexora-backend"
@@ -67,7 +70,10 @@ python_files = ["tests.py", "test_*.py", "*_tests.py"]
 addopts = "--strict-markers -q"
 
 [tool.coverage.run]
-source = ["accounts", "audit", "common", "catalog", "inventory", "cart", "orders", "promotions"]
+source = [
+    "accounts", "audit", "common", "catalog",
+    "inventory", "cart", "orders", "promotions", "checkout", "integrations",
+]
 omit = ["*/migrations/*", "*/tests/*", "*/admin.py"]
 
 [tool.coverage.report]

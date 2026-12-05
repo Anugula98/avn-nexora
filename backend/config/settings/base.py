@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "cart.apps.CartConfig",
     "orders.apps.OrdersConfig",
     "promotions.apps.PromotionsConfig",
+    "checkout.apps.CheckoutConfig",
 ]
 
 MIDDLEWARE = [

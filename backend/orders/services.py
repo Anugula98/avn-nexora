@@ -82,6 +82,10 @@ def create_order_from_cart(
     address_data: dict[str, str],
     user_id: int | None = None,
     actor: Any = None,
+    discount_inr: Decimal = Decimal("0.00"),
+    tax_inr: Decimal = Decimal("0.00"),
+    shipping_inr: Decimal = Decimal("0.00"),
+    total_inr: Decimal | None = None,
 ) -> Order:
     """Create an order from a reserved cart and commit stock in one transaction."""
     summary = get_cart_summary(cart)
@@ -92,12 +96,18 @@ def create_order_from_cart(
     variant_ids = [int(i["variant_id"]) for i in items]
     variants_map = get_variants_by_ids(variant_ids)
     subtotal = Decimal(str(summary["subtotal_inr"]))
+    computed_total = (
+        total_inr if total_inr is not None else (subtotal - discount_inr + tax_inr + shipping_inr)
+    )
 
     order = Order.objects.create(
         user_id=user_id,
         customer_email=customer_email.strip().lower(),
         subtotal_inr=subtotal,
-        total_inr=subtotal,
+        discount_inr=discount_inr,
+        tax_inr=tax_inr,
+        shipping_inr=shipping_inr,
+        total_inr=computed_total,
     )
 
     OrderAddress.objects.create(

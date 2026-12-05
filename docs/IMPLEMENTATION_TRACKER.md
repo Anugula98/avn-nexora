@@ -50,3 +50,12 @@
 | Exact-paisa proportional line discount spread (`ROUND_HALF_UP`) | Yes | Yes | - | - |
 | Atomic `redeem_coupon` & `release_coupon_redemption` | Yes | Yes (concurrency test) | - | - |
 | Marketing cockpit API & UI (`/admin/marketing`) with RBAC & AuditLog | Yes | Yes | - | - |
+
+## Phase 2C – Checkout and GST calculation
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `integrations` provider interfaces (`PaymentProvider`, `ShippingProvider`, fakes) | Yes | Yes | - | - |
+| `SellerSettings` & GST split (`CGST`+`SGST` intra-state, `IGST` inter-state) | Yes | Yes | - | - |
+| `CheckoutSession` (PIN serviceability, price/stock change detection, idempotent confirm) | Yes | Yes | - | - |
+| Checkout UI (`/checkout`) & Playwright guest checkout spec | Yes | Yes (build + spec) | - | Live Playwright run requires full stack running |

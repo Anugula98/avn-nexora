@@ -15,14 +15,15 @@ from promotions.models import Coupon, CouponRedemption
 PAISA = Decimal("0.01")
 
 _sqlite_coupon_guard = threading.Lock()
-_sqlite_coupon_locks: dict[int, threading.Lock] = {}
+_sqlite_coupon_locks: dict[str, threading.Lock] = {}
 
 
-def _get_coupon_lock(coupon_id: int) -> threading.Lock:
+def _get_coupon_lock(code: str) -> threading.Lock:
+    key = code.strip().upper()
     with _sqlite_coupon_guard:
-        if coupon_id not in _sqlite_coupon_locks:
-            _sqlite_coupon_locks[coupon_id] = threading.Lock()
-        return _sqlite_coupon_locks[coupon_id]
+        if key not in _sqlite_coupon_locks:
+            _sqlite_coupon_locks[key] = threading.Lock()
+        return _sqlite_coupon_locks[key]
 
 
 @dataclass(frozen=True)
@@ -147,13 +148,13 @@ def redeem_coupon(
     customer_email: str = "",
 ) -> CouponResult:
     """Atomically lock coupon row, validate, and record CouponRedemption on order placement."""
-    coupon_obj = Coupon.objects.filter(code=code.strip().upper()).first()
-    if coupon_obj is None:
-        raise ValidationError("Coupon code not found.")
+    normalized_code = code.strip().upper()
 
     def _do_redeem() -> CouponResult:
         with transaction.atomic():
-            locked = Coupon.objects.select_for_update().get(pk=coupon_obj.pk)
+            locked = Coupon.objects.select_for_update().filter(code=normalized_code).first()
+            if locked is None:
+                raise ValidationError("Coupon code not found.")
             result = apply_coupon(
                 lines=lines,
                 coupon=locked,
@@ -176,7 +177,7 @@ def redeem_coupon(
             return result
 
     if connection.vendor == "sqlite":
-        with _get_coupon_lock(coupon_obj.pk):
+        with _get_coupon_lock(normalized_code):
             return _do_redeem()
     return _do_redeem()
 

@@ -1,0 +1,260 @@
+from __future__ import annotations
+
+from decimal import Decimal
+from typing import Any
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
+
+from cart.services import get_cart_summary
+from catalog.services import get_variants_by_ids
+from checkout.models import CheckoutSession, SellerSettings
+from checkout.tax import TaxLineInput, calculate_gst_for_lines
+from integrations.shipping import ShippingProvider, get_shipping_provider
+from orders.models import Order
+from orders.services import create_order_from_cart
+from promotions.services import (
+    CartLineInput,
+    apply_coupon,
+    get_coupon_by_code,
+    redeem_coupon,
+)
+
+
+class CheckoutChangedError(Exception):
+    """Raised when price or stock changed between session creation and confirmation."""
+
+    def __init__(self, changes: list[str], session: CheckoutSession) -> None:
+        self.changes = changes
+        self.session = session
+        super().__init__("Cart prices or stock changed; please review and confirm.")
+
+
+def get_seller_settings() -> SellerSettings:
+    obj = SellerSettings.objects.first()
+    if obj is None:
+        obj = SellerSettings.objects.create()
+    return obj
+
+
+def _compute_session_totals(
+    *,
+    cart: Any,
+    buyer_state: str,
+    pin_code: str,
+    coupon_code: str,
+    user_id: int | None,
+    customer_email: str,
+    shipping_provider: ShippingProvider,
+) -> dict[str, Any]:
+    summary = get_cart_summary(cart)
+    items = summary["items"]
+    if not items:
+        raise ValidationError("Cart is empty.")
+
+    svc = shipping_provider.check_serviceability(pin_code)
+    if not svc.serviceable:
+        raise ValidationError(svc.reason)
+
+    rates = shipping_provider.get_rates(pin_code, weight_grams=1000)
+    shipping_inr = rates[0].rate_inr if rates else Decimal("0.00")
+    estimated_days = rates[0].estimated_days if rates else svc.estimated_days
+
+    variant_ids = [int(i["variant_id"]) for i in items]
+    variants_map = get_variants_by_ids(variant_ids)
+
+    promo_lines = [
+        CartLineInput(
+            variant_id=int(i["variant_id"]),
+            line_total_inr=Decimal(str(i["line_total_inr"])),
+        )
+        for i in items
+    ]
+
+    discount_inr = Decimal("0.00")
+    line_discounts: dict[int, Decimal] = {}
+    if coupon_code.strip():
+        coupon = get_coupon_by_code(coupon_code)
+        if coupon is None:
+            raise ValidationError("Coupon code not found.")
+        c_res = apply_coupon(
+            lines=promo_lines,
+            coupon=coupon,
+            user_id=user_id,
+            customer_email=customer_email,
+        )
+        if not c_res.valid:
+            raise ValidationError(c_res.reason)
+        discount_inr = c_res.discount_inr
+        line_discounts = c_res.line_discounts
+        if c_res.free_shipping:
+            shipping_inr = Decimal("0.00")
+
+    tax_lines = [
+        TaxLineInput(
+            variant_id=int(i["variant_id"]),
+            line_total_inr=Decimal(str(i["line_total_inr"])),
+            discount_inr=line_discounts.get(int(i["variant_id"]), Decimal("0.00")),
+            gst_rate=Decimal(str(variants_map[int(i["variant_id"])]["gst_rate"])),
+        )
+        for i in items
+    ]
+    seller = get_seller_settings()
+    tax = calculate_gst_for_lines(
+        lines=tax_lines,
+        seller_state=seller.state_name,
+        buyer_state=buyer_state,
+    )
+
+    subtotal_inr = Decimal(str(summary["subtotal_inr"]))
+    total_inr = subtotal_inr - discount_inr + tax.total_tax_inr + shipping_inr
+    snapshot = {
+        str(i["variant_id"]): {
+            "price_inr": str(i["unit_price_inr"]),
+            "stock_status": str(i["stock_status"]),
+            "quantity": int(i["quantity"]),
+        }
+        for i in items
+    }
+
+    return {
+        "subtotal_inr": subtotal_inr,
+        "discount_inr": discount_inr,
+        "cgst_inr": tax.cgst_inr,
+        "sgst_inr": tax.sgst_inr,
+        "igst_inr": tax.igst_inr,
+        "tax_inr": tax.total_tax_inr,
+        "shipping_inr": shipping_inr,
+        "total_inr": total_inr,
+        "estimated_days": estimated_days,
+        "price_snapshot": snapshot,
+        "promo_lines": promo_lines,
+    }
+
+
+def create_checkout_session(
+    *,
+    cart: Any,
+    customer_email: str,
+    address_data: dict[str, str],
+    coupon_code: str = "",
+    user_id: int | None = None,
+    shipping_provider: ShippingProvider | None = None,
+) -> CheckoutSession:
+    provider = shipping_provider or get_shipping_provider()
+    pin_code = address_data["pin_code"].strip()
+    totals = _compute_session_totals(
+        cart=cart,
+        buyer_state=address_data["state"],
+        pin_code=pin_code,
+        coupon_code=coupon_code,
+        user_id=user_id,
+        customer_email=customer_email,
+        shipping_provider=provider,
+    )
+
+    return CheckoutSession.objects.create(
+        cart_id=cart.pk,
+        user_id=user_id,
+        customer_email=customer_email.strip().lower(),
+        address_json=address_data,
+        pin_code=pin_code,
+        coupon_code=coupon_code.strip().upper(),
+        subtotal_inr=totals["subtotal_inr"],
+        discount_inr=totals["discount_inr"],
+        cgst_inr=totals["cgst_inr"],
+        sgst_inr=totals["sgst_inr"],
+        igst_inr=totals["igst_inr"],
+        tax_inr=totals["tax_inr"],
+        shipping_inr=totals["shipping_inr"],
+        total_inr=totals["total_inr"],
+        estimated_days=totals["estimated_days"],
+        price_snapshot=totals["price_snapshot"],
+    )
+
+
+def confirm_checkout_session(
+    *,
+    session_token: str,
+    cart: Any,
+    acknowledge_changes: bool = False,
+    actor: Any = None,
+    shipping_provider: ShippingProvider | None = None,
+) -> Order:
+    """Re-validate cart, coupon, and stock, then idempotently create the Order."""
+    provider = shipping_provider or get_shipping_provider()
+
+    changed_error: CheckoutChangedError | None = None
+    with transaction.atomic():
+        session = CheckoutSession.objects.select_for_update().get(session_token=session_token)
+        if session.status == CheckoutSession.STATUS_CONFIRMED and session.confirmed_order_id:
+            return Order.objects.get(pk=session.confirmed_order_id)
+
+        totals = _compute_session_totals(
+            cart=cart,
+            buyer_state=str(session.address_json.get("state", "")),
+            pin_code=session.pin_code,
+            coupon_code=session.coupon_code,
+            user_id=session.user_id,
+            customer_email=session.customer_email,
+            shipping_provider=provider,
+        )
+
+        old_snap = session.price_snapshot
+        new_snap = totals["price_snapshot"]
+        changes: list[str] = []
+        for vid, new_info in new_snap.items():
+            old_info = old_snap.get(vid)
+            if not old_info:
+                changes.append(f"Item #{vid} was added to cart.")
+            else:
+                if old_info["price_inr"] != new_info["price_inr"]:
+                    changes.append(
+                        f"Price for variant #{vid} changed from ₹{old_info['price_inr']} "
+                        f"to ₹{new_info['price_inr']}."
+                    )
+                if new_info["stock_status"] != "in_stock":
+                    changes.append(f"Variant #{vid} is out of stock.")
+
+        if changes and not acknowledge_changes:
+            session.subtotal_inr = totals["subtotal_inr"]
+            session.discount_inr = totals["discount_inr"]
+            session.cgst_inr = totals["cgst_inr"]
+            session.sgst_inr = totals["sgst_inr"]
+            session.igst_inr = totals["igst_inr"]
+            session.tax_inr = totals["tax_inr"]
+            session.shipping_inr = totals["shipping_inr"]
+            session.total_inr = totals["total_inr"]
+            session.price_snapshot = new_snap
+            session.save()
+            changed_error = CheckoutChangedError(changes, session)
+        else:
+            order = create_order_from_cart(
+                cart=cart,
+                customer_email=session.customer_email,
+                address_data=session.address_json,
+                user_id=session.user_id,
+                actor=actor,
+                discount_inr=totals["discount_inr"],
+                tax_inr=totals["tax_inr"],
+                shipping_inr=totals["shipping_inr"],
+                total_inr=totals["total_inr"],
+            )
+
+            if session.coupon_code:
+                redeem_coupon(
+                    code=session.coupon_code,
+                    lines=totals["promo_lines"],
+                    order_id=order.pk,
+                    user_id=session.user_id,
+                    customer_email=session.customer_email,
+                )
+
+            session.status = CheckoutSession.STATUS_CONFIRMED
+            session.confirmed_order_id = order.pk
+            session.save(update_fields=["status", "confirmed_order_id", "updated_at"])
+            return order
+
+    if changed_error is not None:
+        raise changed_error
+    raise RuntimeError("Unreachable")

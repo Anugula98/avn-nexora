@@ -1,0 +1,180 @@
+from datetime import timedelta
+from decimal import Decimal
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from catalog.models import Brand, Category, Product, ProductVariant
+from checkout.models import SellerSettings
+from inventory.models import Warehouse
+from inventory.services import adjust_stock
+from orders.models import Order
+from promotions.models import Coupon
+
+pytestmark = pytest.mark.django_db
+
+
+def _setup_checkout_cart(client: APIClient, qty: int = 1) -> ProductVariant:
+    SellerSettings.objects.get_or_create(
+        defaults={"state_name": "Karnataka", "state_code": "29"}
+    )
+    brand = Brand.objects.create(name="ChkBrand", slug=f"chk-brand-{qty}")
+    cat = Category.objects.create(name="ChkCat", slug=f"chk-cat-{qty}")
+    prod = Product.objects.create(
+        name="Chk Filament",
+        slug=f"chk-fil-{qty}",
+        product_type="filament",
+        brand=brand,
+        category=cat,
+    )
+    var = ProductVariant.objects.create(
+        product=prod,
+        sku=f"CHK-SKU-{prod.pk}",
+        title="1kg",
+        price_inr=Decimal("1000.00"),
+        gst_rate=Decimal("18.00"),
+        hsn_code="3916",
+    )
+    wh = Warehouse.objects.create(
+        name="BLR", code=f"CHK-WH-{prod.pk}", city="Bengaluru", state="Karnataka", pin_code="560001"
+    )
+    adjust_stock(variant_id=var.pk, warehouse=wh, quantity_delta=10)
+    res = client.post("/api/v1/cart/items/", {"variant_id": var.pk, "quantity": qty}, format="json")
+    assert res.status_code == 200
+    return var
+
+
+def test_same_state_and_cross_state_gst_with_discount() -> None:
+    now = timezone.now()
+    Coupon.objects.create(
+        code="FLAT100",
+        discount_type=Coupon.TYPE_FIXED,
+        value=Decimal("100.00"),
+        valid_from=now - timedelta(days=1),
+        valid_until=now + timedelta(days=1),
+    )
+
+    client = APIClient()
+    _setup_checkout_cart(client, qty=1)
+
+    # Same-state (Karnataka):
+    # Subtotal = 1000.00, Discount = 100.00 -> Taxable = 900.00
+    # GST 18% = 162.00 -> CGST 81.00 + SGST 81.00, IGST 0.00
+    # Shipping = 99.00 -> Total = 900.00 + 162.00 + 99.00 = 1161.00
+    intra_res = client.post(
+        "/api/v1/checkout/sessions/",
+        {
+            "customer_email": "intra@avnnexora.in",
+            "coupon_code": "FLAT100",
+            "address": {
+                "recipient_name": "A",
+                "phone": "9999999999",
+                "line1": "MG Rd",
+                "city": "Bengaluru",
+                "state": "Karnataka",
+                "pin_code": "560001",
+            },
+        },
+        format="json",
+    )
+    assert intra_res.status_code == 201
+    intra = intra_res.json()
+    assert intra["cgst_inr"] == "81.00"
+    assert intra["sgst_inr"] == "81.00"
+    assert intra["igst_inr"] == "0.00"
+    assert intra["total_inr"] == "1161.00"
+
+    # Cross-state (Maharashtra): IGST = 162.00, CGST = 0.00, SGST = 0.00
+    inter_res = client.post(
+        "/api/v1/checkout/sessions/",
+        {
+            "customer_email": "inter@avnnexora.in",
+            "coupon_code": "FLAT100",
+            "address": {
+                "recipient_name": "B",
+                "phone": "9999999999",
+                "line1": "FC Rd",
+                "city": "Pune",
+                "state": "Maharashtra",
+                "pin_code": "411004",
+            },
+        },
+        format="json",
+    )
+    assert inter_res.status_code == 201
+    inter = inter_res.json()
+    assert inter["cgst_inr"] == "0.00"
+    assert inter["sgst_inr"] == "0.00"
+    assert inter["igst_inr"] == "162.00"
+    assert inter["total_inr"] == "1161.00"
+
+
+def test_price_change_blocks_silent_confirm_and_double_confirm_is_idempotent() -> None:
+    client = APIClient()
+    var = _setup_checkout_cart(client, qty=2)
+
+    sess_res = client.post(
+        "/api/v1/checkout/sessions/",
+        {
+            "customer_email": "change@avnnexora.in",
+            "address": {
+                "recipient_name": "C",
+                "phone": "9999999999",
+                "line1": "1st Main",
+                "city": "Bengaluru",
+                "state": "Karnataka",
+                "pin_code": "560001",
+            },
+        },
+        format="json",
+    )
+    assert sess_res.status_code == 201
+    token = sess_res.json()["session_token"]
+
+    # Price changes before confirm
+    var.price_inr = Decimal("1200.00")
+    var.save(update_fields=["price_inr"])
+
+    conflict = client.post(f"/api/v1/checkout/sessions/{token}/confirm/", {}, format="json")
+    assert conflict.status_code == 409
+    assert len(conflict.json()["changes"]) == 1
+    assert Order.objects.count() == 0
+
+    # Acknowledge changes -> creates 1 order; second confirm returns same order
+    ok1 = client.post(
+        f"/api/v1/checkout/sessions/{token}/confirm/",
+        {"acknowledge_changes": True},
+        format="json",
+    )
+    assert ok1.status_code == 200
+    ok2 = client.post(
+        f"/api/v1/checkout/sessions/{token}/confirm/",
+        {"acknowledge_changes": True},
+        format="json",
+    )
+    assert ok2.status_code == 200
+    assert ok1.json()["order"]["order_number"] == ok2.json()["order"]["order_number"]
+    assert Order.objects.count() == 1
+
+
+def test_unserviceable_pin_code_blocks_checkout() -> None:
+    client = APIClient()
+    _setup_checkout_cart(client, qty=3)
+    res = client.post(
+        "/api/v1/checkout/sessions/",
+        {
+            "customer_email": "badpin@avnnexora.in",
+            "address": {
+                "recipient_name": "D",
+                "phone": "9999999999",
+                "line1": "Nowhere",
+                "city": "Unknown",
+                "state": "Karnataka",
+                "pin_code": "000000",
+            },
+        },
+        format="json",
+    )
+    assert res.status_code == 400
+    assert "unserviceable" in res.json()["detail"].lower()

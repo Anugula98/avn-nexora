@@ -93,9 +93,14 @@ export default function CartPage() {
               </div>
             </Card>
           ))}
-          <div className="flex items-center justify-between rounded-lg border border-border bg-surface p-4">
-            <span className="text-lg font-bold">Subtotal</span>
-            <span className="text-xl font-bold text-primary">₹{cart.subtotal_inr}</span>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-surface p-4">
+            <div>
+              <span className="text-lg font-bold">Subtotal: </span>
+              <span className="text-xl font-bold text-primary">₹{cart.subtotal_inr}</span>
+            </div>
+            <Link href="/checkout">
+              <Button size="lg">Proceed to Checkout</Button>
+            </Link>
           </div>
         </div>
       )}
