@@ -24,7 +24,13 @@ export default function AdminInventoryPage() {
   }
 
   useEffect(() => {
-    load();
+    adminListStock()
+      .then(setLevels)
+      .catch((err) =>
+        setError(
+          err instanceof ApiError ? err.message : "Inventory access requires Inventory Manager role."
+        )
+      );
   }, []);
 
   async function handleAdjust(e: React.FormEvent) {

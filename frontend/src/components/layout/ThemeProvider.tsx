@@ -20,8 +20,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const stored = window.localStorage.getItem("avn-theme") as Theme | null;
     const initial = stored === "light" || stored === "dark" ? stored : "dark";
-    setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
+    queueMicrotask(() => setTheme(initial));
   }, []);
 
   const toggleTheme = () => {

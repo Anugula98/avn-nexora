@@ -29,7 +29,11 @@ export default function AdminOrdersPage() {
   }
 
   useEffect(() => {
-    load();
+    apiRequest<AdminOrder[]>("/admin/orders/")
+      .then(setOrders)
+      .catch((err) =>
+        setError(err instanceof ApiError ? err.message : "Order Manager role required.")
+      );
   }, []);
 
   async function handleShip(orderId: number) {

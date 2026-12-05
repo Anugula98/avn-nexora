@@ -36,8 +36,7 @@ export default function SearchPage() {
   }
 
   useEffect(() => {
-    runSearch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    fetchProducts({}).then((data) => setResults(data.results));
   }, []);
 
   useEffect(() => {

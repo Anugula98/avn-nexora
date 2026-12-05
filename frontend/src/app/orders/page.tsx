@@ -30,7 +30,12 @@ export default function OrdersPage() {
   }
 
   useEffect(() => {
-    load();
+    apiRequest<OrderItem[]>("/orders/")
+      .then(setOrders)
+      .catch((err) =>
+        setError(err instanceof ApiError ? err.message : "Sign in to view your orders.")
+      )
+      .finally(() => setLoading(false));
   }, []);
 
   async function handleCancel(orderNumber: string) {

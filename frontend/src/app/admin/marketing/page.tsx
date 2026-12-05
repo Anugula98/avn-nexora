@@ -35,7 +35,11 @@ export default function AdminMarketingPage() {
   }
 
   useEffect(() => {
-    load();
+    apiRequest<CouponItem[]>("/admin/promotions/coupons/")
+      .then(setCoupons)
+      .catch((err) =>
+        setError(err instanceof ApiError ? err.message : "Marketing role required.")
+      );
   }, []);
 
   async function handleCreate(e: React.FormEvent) {

@@ -11,16 +11,12 @@ export default function CartPage() {
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function load() {
-    try {
-      setCart(await getCart());
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not load cart.");
-    }
-  }
-
   useEffect(() => {
-    load();
+    getCart()
+      .then(setCart)
+      .catch((err) =>
+        setError(err instanceof ApiError ? err.message : "Could not load cart.")
+      );
   }, []);
 
   async function handleQty(variantId: number, quantity: number) {
