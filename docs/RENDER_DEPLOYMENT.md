@@ -52,6 +52,13 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
    | `S3_ACCESS_KEY_ID` | *(S3 access key)* |
    | `S3_SECRET_ACCESS_KEY` | *(S3 secret key)* |
    | `S3_BUCKET_NAME` | `avn-nexora-media` |
+   | `S3_PRIVATE_BUCKET_NAME` | `avn-nexora-private` *(or same as `S3_BUCKET_NAME`; stores 3D models & personalised assets privately)* |
+   | `CLAMAV_ENABLED` | `False` *(set `True` only if a private ClamAV `clamd` service is reachable via `CLAMAV_HOST`/`CLAMAV_PORT`)* |
+   | `ANALYSIS_SOFT_TIME_LIMIT_SECONDS` | `60` |
+   | `ANALYSIS_TIME_LIMIT_SECONDS` | `90` |
+   | `MODEL_3MF_MAX_ENTRIES` | `256` |
+   | `MODEL_3MF_MAX_EXPANDED_BYTES` | `209715200` |
+   | `MODEL_3MF_MAX_COMPRESSION_RATIO` | `100.0` |
    | `RAZORPAY_KEY_ID` | *(Phase 2: Razorpay key ID; leave empty for fake provider)* |
    | `RAZORPAY_KEY_SECRET` | *(Phase 2: Razorpay key secret)* |
    | `RAZORPAY_WEBHOOK_SECRET` | *(Phase 2: Razorpay webhook signing secret)* |
@@ -61,14 +68,15 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
 
 ---
 
-## 3. Deploy the Celery Worker (Optional / Paid Tier)
+## 3. Deploy the Celery & Analysis Workers (Optional / Paid Tier)
 
 1. Click **New** → **Background Worker** → connect `Anugula98/avn-nexora`.
-2. Configure:
+2. Configure the default worker:
    - **Name:** `avn-nexora-celery`
    - **Root Directory:** `backend`
-   - **Start Command:** `celery -A config worker -l INFO`
-3. Copy all backend environment variables (`DJANGO_SETTINGS_MODULE`, `DJANGO_SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `CELERY_*`, `S3_*`, `EMAIL_*`, `RAZORPAY_*`, `SHIPROCKET_*`).
+   - **Start Command:** `celery -A config worker -Q celery -l INFO`
+3. *(Optional Phase 3)* Add a dedicated **Analysis Worker** using `backend/Dockerfile.analysis` (consumes the `analysis` queue with `--concurrency=1 --max-memory-per-child=524288 --time-limit=90 --soft-time-limit=60`) and a **Celery Beat** scheduler (`celery -A config beat -l INFO`) for `cleanup_abandoned_model_files` and `expire_stale_quotes_task`.
+4. Copy all backend environment variables (`DJANGO_SETTINGS_MODULE`, `DJANGO_SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `CELERY_*`, `S3_*`, `EMAIL_*`, `RAZORPAY_*`, `SHIPROCKET_*`, `CLAMAV_*`, `ANALYSIS_*`, `MODEL_3MF_*`).
 
 ---
 
@@ -96,4 +104,7 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
 - Backend health & readiness: `https://avn-nexora-backend.onrender.com/healthz` and `/readyz`
 - OpenAPI docs: `https://avn-nexora-backend.onrender.com/api/docs/`
 - Frontend storefront: `https://avn-nexora-frontend.onrender.com/shop`
-- **Important:** Before accepting real payments or issuing live GST invoices, update `SellerSettings` and `ReturnPolicySettings` via admin and have tax/legal settings reviewed by a qualified professional.
+- Phase 3 custom printing & quotes: `/custom-print`, `/personalised`, `/quotes`, and `/admin/quotations`
+- **Important:**
+  - Before accepting real payments or issuing live GST invoices, update `SellerSettings` and `ReturnPolicySettings` via admin and have tax/legal settings reviewed by a qualified professional.
+  - Before accepting custom 3D print quotes, configure `PrinterProfile` build volumes (e.g. Bambu Lab H2D), `PrintMaterial` / print options, `PersonalisedProductType`, and publish an initial `PricingConfigVersion` via `/api/v1/pricing/admin/versions/` or Django Admin. (`seed_printing_options` is blocked in production settings.)
