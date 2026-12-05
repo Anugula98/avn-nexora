@@ -1,0 +1,211 @@
+from __future__ import annotations
+
+from decimal import Decimal
+from typing import Any
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
+
+from audit.services import record_audit_event
+from cart.services import clear_cart_items, get_cart_summary
+from catalog.services import get_variants_by_ids
+from inventory.services import commit_reservation, restore_committed_stock
+from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory
+
+ALLOWED_TRANSITIONS: dict[str, set[str]] = {
+    Order.STATUS_PENDING_PAYMENT: {Order.STATUS_PAID, Order.STATUS_CANCELLED},
+    Order.STATUS_PAID: {Order.STATUS_PROCESSING, Order.STATUS_CANCELLED, Order.STATUS_REFUNDED},
+    Order.STATUS_PROCESSING: {Order.STATUS_SHIPPED, Order.STATUS_CANCELLED},
+    Order.STATUS_SHIPPED: {Order.STATUS_DELIVERED, Order.STATUS_RETURN_REQUESTED},
+    Order.STATUS_DELIVERED: {Order.STATUS_RETURN_REQUESTED},
+    Order.STATUS_RETURN_REQUESTED: {Order.STATUS_RETURNED, Order.STATUS_DELIVERED},
+    Order.STATUS_RETURNED: {Order.STATUS_REFUNDED},
+    Order.STATUS_CANCELLED: set(),
+    Order.STATUS_REFUNDED: set(),
+}
+
+
+@transaction.atomic
+def transition(
+    order_id: int,
+    to_status: str,
+    *,
+    actor: Any = None,
+    reason: str = "",
+) -> Order:
+    """Enforce allowed order status transitions, write history and audit log."""
+    order = Order.objects.select_for_update().get(pk=order_id)
+    from_status = order.status
+    allowed = ALLOWED_TRANSITIONS.get(from_status, set())
+    if to_status not in allowed:
+        raise ValidationError(
+            f"Illegal status transition from '{from_status}' to '{to_status}'."
+        )
+
+    order.status = to_status
+    order.save(update_fields=["status", "updated_at"])
+
+    actor_id = (
+        actor.pk if actor is not None and getattr(actor, "is_authenticated", False) else None
+    )
+    actor_email = (
+        getattr(actor, "email", "")
+        if actor is not None and getattr(actor, "is_authenticated", False)
+        else ""
+    )
+
+    OrderStatusHistory.objects.create(
+        order=order,
+        from_status=from_status,
+        to_status=to_status,
+        actor_id=actor_id,
+        actor_email=actor_email,
+        reason=reason[:255],
+    )
+    record_audit_event(
+        action="update",
+        model_name="orders.Order",
+        object_id=str(order.pk),
+        actor=actor,
+        actor_email=actor_email,
+        old_values={"status": from_status},
+        new_values={"status": to_status, "reason": reason},
+    )
+    return order
+
+
+@transaction.atomic
+def create_order_from_cart(
+    *,
+    cart: Any,
+    customer_email: str,
+    address_data: dict[str, str],
+    user_id: int | None = None,
+    actor: Any = None,
+) -> Order:
+    """Create an order from a reserved cart and commit stock in one transaction."""
+    summary = get_cart_summary(cart)
+    items = summary["items"]
+    if not items:
+        raise ValidationError("Cart is empty.")
+
+    variant_ids = [int(i["variant_id"]) for i in items]
+    variants_map = get_variants_by_ids(variant_ids)
+    subtotal = Decimal(str(summary["subtotal_inr"]))
+
+    order = Order.objects.create(
+        user_id=user_id,
+        customer_email=customer_email.strip().lower(),
+        subtotal_inr=subtotal,
+        total_inr=subtotal,
+    )
+
+    OrderAddress.objects.create(
+        order=order,
+        recipient_name=address_data["recipient_name"],
+        phone=address_data["phone"],
+        line1=address_data["line1"],
+        line2=address_data.get("line2", ""),
+        city=address_data["city"],
+        state=address_data["state"],
+        pin_code=address_data["pin_code"],
+    )
+
+    owner_key = cart.owner_key()
+    for item in items:
+        vid = int(item["variant_id"])
+        qty = int(item["quantity"])
+        v = variants_map.get(vid)
+        if not v or not v["is_active"]:
+            raise ValidationError(f"Variant #{vid} is unavailable.")
+
+        unit_price = Decimal(str(v["price_inr"]))
+        OrderLine.objects.create(
+            order=order,
+            variant_id=vid,
+            sku=str(v["sku"]),
+            name=str(v["product_name"]),
+            variant_title=str(v["title"]),
+            quantity=qty,
+            unit_price_inr=unit_price,
+            gst_rate=Decimal(str(v["gst_rate"])),
+            hsn_code=str(v["hsn_code"]),
+            line_total_inr=unit_price * qty,
+        )
+        commit_reservation(
+            owner_key=owner_key,
+            variant_id=vid,
+            quantity=qty,
+            reference_id=order.order_number,
+        )
+
+    OrderStatusHistory.objects.create(
+        order=order,
+        from_status="",
+        to_status=Order.STATUS_PENDING_PAYMENT,
+        actor_id=user_id,
+        actor_email=customer_email.strip().lower(),
+        reason="Order created",
+    )
+    record_audit_event(
+        action="create",
+        model_name="orders.Order",
+        object_id=str(order.pk),
+        actor=actor,
+        actor_email=customer_email.strip().lower(),
+        new_values={"order_number": order.order_number, "total_inr": str(order.total_inr)},
+    )
+    clear_cart_items(cart.pk)
+    return order
+
+
+@transaction.atomic
+def cancel_order(
+    order_id: int,
+    *,
+    actor: Any = None,
+    reason: str = "Cancelled before shipment",
+) -> Order:
+    """Cancel an order before shipment and restore committed stock exactly once."""
+    order = Order.objects.select_for_update().get(pk=order_id)
+    if order.status == Order.STATUS_CANCELLED:
+        return order
+
+    order = transition(order.pk, Order.STATUS_CANCELLED, actor=actor, reason=reason)
+    for line in order.lines.all():
+        restore_committed_stock(
+            variant_id=line.variant_id,
+            quantity=line.quantity,
+            reference_id=order.order_number,
+        )
+    return order
+
+
+def get_order_for_lookup(
+    *,
+    order_number: str,
+    user: Any = None,
+    email: str = "",
+    token: str = "",
+) -> Order | None:
+    """Resolve an order only if authenticated owner, matching email, or matching token."""
+    order = (
+        Order.objects.select_related("shipping_address")
+        .prefetch_related("lines", "status_history")
+        .filter(order_number=order_number)
+        .first()
+    )
+    if order is None:
+        return None
+
+    if user is not None and getattr(user, "is_authenticated", False):
+        if order.user_id == user.pk:
+            return order
+
+    if token and token == order.lookup_token:
+        return order
+
+    if email and email.strip().lower() == order.customer_email.lower():
+        return order
+
+    return None

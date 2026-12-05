@@ -266,3 +266,101 @@ def adjust_stock(
             new_values={"quantity_on_hand": new_qty, "reason": reason},
         )
     return level
+
+
+@transaction.atomic
+def commit_reservation(
+    *,
+    owner_key: str,
+    variant_id: int,
+    quantity: int,
+    reference_id: str,
+) -> int:
+    """Convert an active stock reservation into a committed sale movement."""
+    res = (
+        StockReservation.objects.select_for_update()
+        .filter(
+            owner_key=owner_key,
+            variant_id=variant_id,
+            status=StockReservation.STATUS_ACTIVE,
+        )
+        .first()
+    )
+    if res is not None:
+        if res.quantity < quantity:
+            raise ValidationError("Reserved quantity is less than requested order quantity.")
+        level = StockLevel.objects.select_for_update().get(
+            variant_id=variant_id, warehouse=res.warehouse
+        )
+        if level.quantity_on_hand < quantity:
+            raise ValidationError("Insufficient stock on hand.")
+        level.quantity_on_hand -= quantity
+        level.quantity_reserved = max(0, level.quantity_reserved - res.quantity)
+        level.save(update_fields=["quantity_on_hand", "quantity_reserved", "updated_at"])
+        res.status = StockReservation.STATUS_CONSUMED
+        res.save(update_fields=["status"])
+        warehouse = res.warehouse
+    else:
+        levels = list(
+            StockLevel.objects.select_for_update()
+            .filter(variant_id=variant_id, warehouse__is_active=True)
+            .order_by("-quantity_on_hand")
+        )
+        chosen = next((lvl for lvl in levels if lvl.available_quantity >= quantity), None)
+        if chosen is None:
+            raise ValidationError("Insufficient stock available to commit order.")
+        chosen.quantity_on_hand -= quantity
+        chosen.save(update_fields=["quantity_on_hand", "updated_at"])
+        warehouse = chosen.warehouse
+
+    StockMovement.objects.create(
+        variant_id=variant_id,
+        warehouse=warehouse,
+        movement_type=StockMovement.TYPE_SALE,
+        quantity_delta=-quantity,
+        reason="Order placed",
+        reference_id=reference_id,
+    )
+    return int(warehouse.pk)
+
+
+@transaction.atomic
+def restore_committed_stock(
+    *,
+    variant_id: int,
+    quantity: int,
+    reference_id: str,
+) -> None:
+    """Restore committed stock when an order is cancelled before shipment."""
+    sale_movement = (
+        StockMovement.objects.filter(
+            variant_id=variant_id,
+            movement_type=StockMovement.TYPE_SALE,
+            reference_id=reference_id,
+        )
+        .select_related("warehouse")
+        .first()
+    )
+    if sale_movement is not None:
+        warehouse = sale_movement.warehouse
+    else:
+        warehouse_fallback = Warehouse.objects.filter(is_active=True).first()
+        if warehouse_fallback is None:
+            return
+        warehouse = warehouse_fallback
+
+    level, _ = StockLevel.objects.select_for_update().get_or_create(
+        variant_id=variant_id,
+        warehouse=warehouse,
+        defaults={"quantity_on_hand": 0, "quantity_reserved": 0},
+    )
+    level.quantity_on_hand += quantity
+    level.save(update_fields=["quantity_on_hand", "updated_at"])
+    StockMovement.objects.create(
+        variant_id=variant_id,
+        warehouse=warehouse,
+        movement_type=StockMovement.TYPE_RESTOCK,
+        quantity_delta=quantity,
+        reason="Order cancelled before shipment",
+        reference_id=reference_id,
+    )

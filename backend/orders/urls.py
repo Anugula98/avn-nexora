@@ -1,0 +1,21 @@
+from django.urls import path
+
+from orders import views
+
+urlpatterns = [
+    path(
+        "orders/<str:order_number>/",
+        views.OrderDetailLookupView.as_view(),
+        name="order-detail-lookup",
+    ),
+    path(
+        "orders/<str:order_number>/cancel/",
+        views.OrderCancelView.as_view(),
+        name="order-cancel",
+    ),
+    path(
+        "admin/orders/<int:order_id>/transition/",
+        views.AdminOrderTransitionView.as_view(),
+        name="admin-order-transition",
+    ),
+]

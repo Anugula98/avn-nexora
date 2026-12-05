@@ -179,3 +179,17 @@ def add_to_wishlist(*, user_id: int, variant_id: int) -> WishlistItem:
 
 def remove_from_wishlist(*, user_id: int, variant_id: int) -> None:
     WishlistItem.objects.filter(user_id=user_id, variant_id=variant_id).delete()
+
+
+def get_cart_for_owner(
+    *, user_id: int | None = None, session_key: str | None = None
+) -> Cart | None:
+    if user_id is not None:
+        return Cart.objects.filter(user_id=user_id).first()
+    if session_key:
+        return Cart.objects.filter(session_key=session_key).first()
+    return None
+
+
+def clear_cart_items(cart_id: int) -> None:
+    CartItem.objects.filter(cart_id=cart_id).delete()

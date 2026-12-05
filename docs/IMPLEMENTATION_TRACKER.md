@@ -30,3 +30,13 @@
 | Media upload (S3/MinIO + local fallback, type/size validation, Pillow responsive resize task) | Yes | Yes | - | - |
 | Seed data (`seed_demo_catalog` across all 6 types, blocked in production) | Yes | Yes | - | - |
 | OpenAPI `/api/schema/` & `/api/docs/` + ERD, API & Feature Matrix docs | Yes | Yes | - | - |
+
+## Phase 2A – Orders and status machine
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| --- | --- | --- | --- | --- |
+| `orders` models (`Order`, `OrderLine`, `OrderAddress`, `OrderStatusHistory`) | Yes | Yes | - | - |
+| Allowed transitions table & `transition()` service + AST lint guard | Yes | Yes (full 81-case matrix) | - | - |
+| Non-guessable `order_number` / `lookup_token` & guest lookup protection | Yes | Yes | - | - |
+| Atomic order creation committing stock reservations (`commit_reservation`) | Yes | Yes (with rollback test) | - | - |
+| Idempotent pre-shipment order cancellation & stock restoration | Yes | Yes | - | - |
