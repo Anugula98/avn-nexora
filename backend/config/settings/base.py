@@ -28,6 +28,21 @@ INSTALLED_APPS = [
     "rest_framework",
     "corsheaders",
     "drf_spectacular",
+    # Wagtail CMS
+    "wagtail.contrib.forms",
+    "wagtail.contrib.redirects",
+    "wagtail.embeds",
+    "wagtail.sites",
+    "wagtail.users",
+    "wagtail.snippets",
+    "wagtail.documents",
+    "wagtail.images",
+    "wagtail.search",
+    "wagtail.admin",
+    "wagtail",
+    "wagtail.api.v2",
+    "modelcluster",
+    "taggit",
     # Local apps (modular monolith)
     "common.apps.CommonConfig",
     "accounts.apps.AccountsConfig",
@@ -50,6 +65,7 @@ INSTALLED_APPS = [
     "b2b.apps.B2BConfig",
     "support.apps.SupportConfig",
     "cms.apps.CmsConfig",
+    "editorial.apps.EditorialConfig",
 ]
 
 MIDDLEWARE = [
@@ -61,6 +77,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "wagtail.contrib.redirects.middleware.RedirectMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -197,6 +214,10 @@ UNFOLD = {
     "SITE_HEADER": "AVN Nexora",
     "SITE_SUBHEADER": "3D Printing & Manufacturing Platform",
 }
+
+# Wagtail CMS configuration (headless API + /cms-admin/)
+WAGTAIL_SITE_NAME = "AVN Nexora"
+WAGTAILADMIN_BASE_URL = os.environ.get("WAGTAILADMIN_BASE_URL", "http://localhost:8000")
 
 # DRF
 REST_FRAMEWORK = {
