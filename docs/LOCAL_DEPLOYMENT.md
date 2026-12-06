@@ -103,12 +103,12 @@ EMAIL_PORT=1025
 EMAIL_USE_TLS=False
 
 # File Storage (Local filesystem)
-# Leave empty for local file storage in MEDIA_ROOT
-S3_ENDPOINT_URL=
-S3_ACCESS_KEY_ID=
-S3_SECRET_ACCESS_KEY=
-S3_BUCKET_NAME=avn-nexora-media
-DEFAULT_FILE_STORAGE=django.core.files.storage.FileSystemStorage
+# Leave empty for local file storage in MEDIA_ROOT / PRIVATE_STORAGE_ROOT
+CLOUDINARY_URL=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+CLOUDINARY_FOLDER_PREFIX=avn-nexora
 
 # 3D Model Analysis
 CLAMAV_ENABLED=False

@@ -27,7 +27,7 @@
 | Search (PostgreSQL FTS + GIN index migration, suggestions, filters, pagination, bounded queries) | Yes | Yes | - | - |
 | Admin cockpits (Product & Inventory API + UI, RBAC, AuditLog, CSV import/export) | Yes | Yes | - | - |
 | SSR Storefront pages, SEO metadata, sitemap, canonical URLs, Product JSON-LD | Yes | Yes (build + unit tests) | - | Live Playwright + Lighthouse run requires full stack running |
-| Media upload (S3/MinIO + local fallback, type/size validation, Pillow responsive resize task) | Yes | Yes | - | - |
+| Media upload (Cloudinary + local fallback, type/size validation, Pillow responsive resize task) | Yes | Yes | - | - |
 | Seed data (`seed_demo_catalog` across all 6 types, blocked in production) | Yes | Yes | - | - |
 | OpenAPI `/api/schema/` & `/api/docs/` + ERD, API & Feature Matrix docs | Yes | Yes | - | - |
 
@@ -114,7 +114,7 @@
 | --- | --- | --- | --- | --- |
 | `printing` app (`ModelFile`, `PrintingStorageSettings`) | Yes | Yes | - | - |
 | STL, 3MF, OBJ & STEP (manual-review-only) pre/post-upload validation | Yes | Yes | - | - |
-| Private S3/MinIO presigned upload/download URLs + signed local fallback | Yes | Yes (local + mocked S3) | - | Live MinIO/S3 presigned PUT/GET test requires running object storage |
+| Private Cloudinary signed download URLs + signed local fallback | Yes | Yes (local + mocked Cloudinary) | - | Live Cloudinary upload/download test requires Cloudinary credentials |
 | Owner/session authorization (`403` cross-user) & expiring signed URLs | Yes | Yes | - | - |
 | Guest session-bound upload & automatic claim on login | Yes | Yes | - | - |
 | Retention settings (RBAC + AuditLog) & abandoned upload cleanup Celery task | Yes | Yes | - | - |

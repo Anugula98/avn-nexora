@@ -120,10 +120,10 @@
                                        │
             ┌──────────────────────────┼──────────────────────────┐
             │                          │                          │
-        ┌───▼────┐                ┌────▼────┐              ┌─────▼───┐
-        │PostgreSQL               │Redis    │              │S3/Object│
-        │Database                 │Cache &  │              │Storage  │
-        │(Multi-AZ)               │Broker   │              │         │
+        ┌───▼────┐                ┌────▼────┐              ┌─────▼─────┐
+        │PostgreSQL               │Redis    │              │Cloudinary │
+        │Database                 │Cache &  │              │Media &    │
+        │(Multi-AZ)               │Broker   │              │Storage    │
         │• Daily backups          └────┬────┘              └─────────┘
         │• Point-in-time recovery  │
         │• Read replicas (optional)└─────────────────┐
@@ -157,7 +157,7 @@
 | PostgreSQL | Persistent data store | 1 primary + 1 standby | 99.95% |
 | Redis | Cache, message broker | 1 primary + 1 replica | 99.9% |
 | Celery Worker | Background jobs | 2+ | 99.5% |
-| S3/Object Storage | File uploads, media | Managed | 99.99% |
+| Cloudinary | File uploads, media, 3D assets | Managed | 99.99% |
 | CDN | Static assets, images | Managed | 99.9% |
 | DNS | Domain routing | Managed | 99.99% |
 
@@ -174,7 +174,7 @@
 - Auto-scaling built-in
 - Integrated monitoring (CloudWatch)
 - RDS for managed PostgreSQL
-- S3 for file storage
+- Cloudinary for media & file storage
 - Multi-AZ high availability
 - Extensive documentation
 
@@ -189,7 +189,7 @@
 - Application: $50-100 (auto-scaling instances)
 - Database (RDS): $200-300
 - Cache (ElastiCache): $50-100
-- Storage (S3): $20-50
+- Storage (Cloudinary): $0-45 (free tier or Plus plan)
 - Load Balancer: $50-100
 - Networking/Data transfer: $50-100
 - **Total: $420-750/month**
@@ -358,7 +358,7 @@ docker push registry.example.com/avn-nexora-backend:v1.0.0
 # Create load balancer
 # Create PostgreSQL database
 # Create Redis cluster
-# Create S3 buckets
+# Configure Cloudinary account & API credentials
 # Configure DNS records
 ```
 
@@ -463,13 +463,12 @@ EMAIL_HOST_USER=noreply@avnnexora.in
 EMAIL_HOST_PASSWORD=<app-specific-password>
 DEFAULT_FROM_EMAIL=noreply@avnnexora.in
 
-# S3 File Storage
-S3_ENDPOINT_URL=https://s3.amazonaws.com
-S3_ACCESS_KEY_ID=<AWS_ACCESS_KEY>
-S3_SECRET_ACCESS_KEY=<AWS_SECRET_KEY>
-S3_BUCKET_NAME=avn-nexora-prod-media
-S3_PRIVATE_BUCKET_NAME=avn-nexora-prod-private
-S3_REGION_NAME=ap-south-1
+# Cloudinary File Storage
+CLOUDINARY_URL=cloudinary://<API_KEY>:<API_SECRET>@<CLOUD_NAME>
+CLOUDINARY_CLOUD_NAME=<CLOUD_NAME>
+CLOUDINARY_API_KEY=<API_KEY>
+CLOUDINARY_API_SECRET=<API_SECRET>
+CLOUDINARY_FOLDER_PREFIX=avn-nexora-prod
 
 # Payment Gateway (Razorpay PRODUCTION KEYS)
 RAZORPAY_KEY_ID=rzp_live_<production-key-id>
@@ -589,7 +588,7 @@ aws rds restore-db-instance-from-db-snapshot \
 ```bash
 # Application logs → CloudWatch
 # Database slow query log → CloudWatch
-# Access logs → S3
+# Access logs → object/archive storage
 # Error tracking → Sentry
 ```
 

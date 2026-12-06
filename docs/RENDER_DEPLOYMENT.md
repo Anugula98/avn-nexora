@@ -101,12 +101,12 @@ This guide covers deploying both the **Django backend** (with PostgreSQL, Redis,
    | `EMAIL_HOST_USER` | *(your SMTP username)* | SMTP username (email address) |
    | `EMAIL_HOST_PASSWORD` | *(your SMTP password/token)* | **Keep SECRET!** Use app-specific passwords for Gmail |
    | `DEFAULT_FROM_EMAIL` | `noreply@avnnexora.in` | Default "From" address in emails |
-   | **File Storage (S3/R2)** | | |
-   | `S3_ENDPOINT_URL` | *(S3 or Cloudflare R2 endpoint)* | e.g., `https://arn-nexora.s3.amazonaws.com` or Cloudflare R2 URL |
-   | `S3_ACCESS_KEY_ID` | *(S3 access key)* | **Keep SECRET!** AWS or R2 access key |
-   | `S3_SECRET_ACCESS_KEY` | *(S3 secret key)* | **Keep SECRET!** AWS or R2 secret key |
-   | `S3_BUCKET_NAME` | `avn-nexora-media` | Public media bucket (product images, uploads) |
-   | `S3_PRIVATE_BUCKET_NAME` | `avn-nexora-private` | Private bucket (3D models, invoices, assets) |
+   | **File Storage (Cloudinary)** | | |
+   | `CLOUDINARY_URL` | *(optional connection URL)* | e.g., `cloudinary://api_key:api_secret@cloud_name` (alternative to the three keys below) |
+   | `CLOUDINARY_CLOUD_NAME` | *(your Cloudinary cloud name)* | Cloudinary cloud name from Dashboard |
+   | `CLOUDINARY_API_KEY` | *(your Cloudinary API key)* | **Keep SECRET!** Cloudinary API key |
+   | `CLOUDINARY_API_SECRET` | *(your Cloudinary API secret)* | **Keep SECRET!** Cloudinary API secret |
+   | `CLOUDINARY_FOLDER_PREFIX` | `avn-nexora` | Folder prefix for product media and private 3D model assets |
    | **ClamAV Antivirus** | | |
    | `CLAMAV_ENABLED` | `False` | Set `True` only if private `clamd` service available |
    | `CLAMAV_HOST` | *(if enabled)* | ClamAV daemon host |
@@ -312,11 +312,10 @@ For scheduled tasks (cleanup, quote expiration, printer maintenance):
 - Check worker logs for task errors
 - If using hobby tier, workers are not supported (upgrade to Standard)
 
-### "File uploads failing (S3)"
-- Verify S3 credentials are correct: `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`
-- Ensure bucket names exist and are writable
-- Check S3 bucket policies allow PutObject, GetObject
-- Verify endpoint URL is correct for your S3 provider (AWS vs. Cloudflare R2)
+### "File uploads failing (Cloudinary)"
+- Verify Cloudinary credentials are correct: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (or `CLOUDINARY_URL`)
+- Ensure your Cloudinary account is active and within quota/file size limits
+- Check `CLOUDINARY_FOLDER_PREFIX` matches your intended environment folder
 
 ---
 
@@ -381,7 +380,7 @@ Before going live:
 - [ ] Seller settings configured and legally reviewed
 - [ ] Payment gateway (Razorpay) set to production mode and tested
 - [ ] Shipping provider (Shiprocket) configured and tested
-- [ ] File uploads (S3) tested with real file
+- [ ] File uploads (Cloudinary) tested with real file
 - [ ] All staff have MFA enabled
 - [ ] Sentry/monitoring configured
 - [ ] Database backups verified

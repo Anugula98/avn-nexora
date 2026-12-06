@@ -36,7 +36,7 @@
 | **Razorpay (Payments)** | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Sandbox keys for testing; live keys + webhook secret required for production. Never store card data. |
 | **Shiprocket (Shipping)** | `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_WEBHOOK_TOKEN` | Leave empty for `FakeShippingProvider` in local dev/tests. |
 | **SMTP (Transactional Email)** | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Required in `production.py` for order/invoice/return notifications. |
-| **S3 / R2 (Media & Private Invoices)** | `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` | Required for persistent media and private invoice storage in production. |
+| **Cloudinary (Media & Private 3D Assets)** | `CLOUDINARY_URL` or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER_PREFIX` | Required for persistent media and private 3D asset storage in production. |
 | **Support Inbound Email Webhook** | `SUPPORT_INBOUND_WEBHOOK_SECRET` | Required if routing inbound email replies to `/api/v1/support/inbound-email/`. |
 
 ## Phase 6B – OWASP Top 10 Security Review Findings

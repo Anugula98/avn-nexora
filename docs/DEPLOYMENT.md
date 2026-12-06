@@ -4,14 +4,14 @@
 
 1. **Docker Compose (Local / VPS / Staging):**
    - Copy `.env.example` to `.env` and fill in secrets and integration keys.
-   - Start all services (`postgres`, `redis`, `minio`, `backend`, `celery_worker`, `clamav`, `analysis_worker`, `frontend`, `nginx`):
+   - Start all services (`postgres`, `redis`, `backend`, `celery_worker`, `clamav`, `analysis_worker`, `frontend`, `nginx`):
      ```bash
      docker compose up --build -d
      ```
    - `analysis_worker` (built from `backend/Dockerfile.analysis`) and `clamav` run on the isolated `analysis_internal` (`internal: true`) network with CPU, memory, PID, and time limits and no outbound internet access.
    - Verify health: `http://localhost/healthz` and `http://localhost/readyz`.
 2. **Render (Cloud PaaS):**
-   - Follow [RENDER_DEPLOYMENT.md](RENDER_DEPLOYMENT.md) for configuring PostgreSQL, Redis, `backend/Dockerfile`, `frontend/Dockerfile`, Celery worker, and Phase 2 Razorpay/Shiprocket/SMTP/S3 environment variables.
+   - Follow [RENDER_DEPLOYMENT.md](RENDER_DEPLOYMENT.md) for configuring PostgreSQL, Redis, `backend/Dockerfile`, `frontend/Dockerfile`, Celery worker, and Razorpay/Shiprocket/SMTP/Cloudinary environment variables.
 
 ## Scheduled Background Tasks (Celery)
 
@@ -27,7 +27,7 @@ Ensure a Celery worker (and Celery Beat in production) runs the following period
 
 - **Isolated Analysis Queue:** Run a dedicated worker on the `analysis` queue (`celery -A config worker -Q analysis --concurrency=1 --max-memory-per-child=524288 --time-limit=90 --soft-time-limit=60`).
 - **Environment Variables:**
-  - `S3_PRIVATE_BUCKET_NAME` (private bucket for 3D models & personalised assets; defaults to `S3_BUCKET_NAME`)
+  - `CLOUDINARY_URL` (or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) and `CLOUDINARY_FOLDER_PREFIX` (defaults to `avn-nexora`) for product media, 3D models & personalised assets
   - `CLAMAV_ENABLED` (`True` when `clamav` is running), `CLAMAV_HOST` (`clamav`), `CLAMAV_PORT` (`3310`), `CLAMAV_TIMEOUT_SECONDS` (`15`)
   - `ANALYSIS_SOFT_TIME_LIMIT_SECONDS` (`60`), `ANALYSIS_TIME_LIMIT_SECONDS` (`90`)
   - `MODEL_3MF_MAX_ENTRIES` (`256`), `MODEL_3MF_MAX_EXPANDED_BYTES` (`209715200`), `MODEL_3MF_MAX_COMPRESSION_RATIO` (`100.0`)

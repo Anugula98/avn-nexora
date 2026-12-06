@@ -38,8 +38,10 @@ User = get_user_model()
 @pytest.fixture
 def tmp_private_storage(tmp_path, settings):
     settings.PRIVATE_STORAGE_ROOT = tmp_path / "private_storage"
-    settings.S3_ENDPOINT_URL = ""
-    settings.S3_ACCESS_KEY_ID = ""
+    settings.CLOUDINARY_URL = ""
+    settings.CLOUDINARY_CLOUD_NAME = ""
+    settings.CLOUDINARY_API_KEY = ""
+    settings.CLOUDINARY_API_SECRET = ""
     return settings.PRIVATE_STORAGE_ROOT
 
 

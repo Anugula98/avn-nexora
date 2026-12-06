@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | **Shiprocket** | `10s` (`integrations/shipping.py`) | Checkout falls back to configured flat-rate shipping; shipment creation returns retryable error without duplicating shipments. |
 | **Razorpay** | `10s` (`integrations/payment.py`) | `POST /api/v1/payments/orders/<order_number>/initiate/` catches `TimeoutError`/`OSError` and returns `503 Service Unavailable` with retry message; order & stock remain intact. |
-| **Object / File Storage** | S3 client timeout | `GET /api/v1/invoices/download/` catches `OSError` and returns `503 Service Unavailable` with retry message. |
+| **Object / File Storage** | Cloudinary / storage client timeout | `GET /api/v1/invoices/download/` catches `OSError` and returns `503 Service Unavailable` with retry message. |
 
 ## Load Testing
 

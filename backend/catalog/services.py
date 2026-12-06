@@ -7,7 +7,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
-import boto3
+import cloudinary.uploader
+import cloudinary.utils
 from django.conf import settings
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.core.cache import cache
@@ -28,6 +29,7 @@ from catalog.models import (
     ProductVariant,
 )
 from catalog.tasks import generate_responsive_media
+from common.cloudinary_storage import configure_cloudinary, is_cloudinary_configured
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
@@ -234,7 +236,7 @@ def upload_product_media(
     alt_text: str = "",
     is_primary: bool = False,
 ) -> ProductMedia:
-    """Validate and store product image in S3/MinIO or local media, then trigger resizing."""
+    """Validate and store product image in Cloudinary or local media, then trigger resizing."""
     content_type = getattr(uploaded_file, "content_type", "")
     if content_type not in ALLOWED_IMAGE_TYPES:
         raise ValidationError("Unsupported image type. Allowed: JPEG, PNG, WebP.")
@@ -242,23 +244,41 @@ def upload_product_media(
         raise ValidationError("Image size must not exceed 5 MB.")
 
     ext = Path(uploaded_file.name or "image.png").suffix.lower() or ".png"
-    key = f"products/{product.slug}/{uuid.uuid4().hex}{ext}"
+    public_id = uuid.uuid4().hex
+    key = f"products/{product.slug}/{public_id}{ext}"
+    thumb_url = ""
+    medium_url = ""
 
-    if settings.S3_ENDPOINT_URL and settings.S3_ACCESS_KEY_ID:
-        client = boto3.client(
-            "s3",
-            endpoint_url=settings.S3_ENDPOINT_URL,
-            aws_access_key_id=settings.S3_ACCESS_KEY_ID,
-            aws_secret_access_key=settings.S3_SECRET_ACCESS_KEY,
-            region_name=settings.S3_REGION_NAME,
-        )
-        client.upload_fileobj(
+    if is_cloudinary_configured():
+        configure_cloudinary()
+        prefix = getattr(settings, "CLOUDINARY_FOLDER_PREFIX", "avn-nexora").strip("/")
+        folder = f"{prefix}/products/{product.slug}".strip("/")
+        result = cloudinary.uploader.upload(
             uploaded_file,
-            settings.S3_BUCKET_NAME,
-            key,
-            ExtraArgs={"ContentType": content_type},
+            folder=folder,
+            public_id=public_id,
+            resource_type="image",
+            overwrite=True,
         )
-        image_url = f"{settings.S3_ENDPOINT_URL.rstrip('/')}/{settings.S3_BUCKET_NAME}/{key}"
+        image_url = str(result.get("secure_url") or result["url"])
+        uploaded_public_id = result.get("public_id")
+        if uploaded_public_id:
+            thumb_url, _ = cloudinary.utils.cloudinary_url(
+                uploaded_public_id,
+                width=300,
+                crop="limit",
+                fetch_format="auto",
+                quality="auto",
+                secure=True,
+            )
+            medium_url, _ = cloudinary.utils.cloudinary_url(
+                uploaded_public_id,
+                width=800,
+                crop="limit",
+                fetch_format="auto",
+                quality="auto",
+                secure=True,
+            )
     else:
         dest_path = Path(settings.MEDIA_ROOT) / key
         dest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -270,6 +290,8 @@ def upload_product_media(
     media = ProductMedia.objects.create(
         product=product,
         image_url=image_url,
+        thumb_url=thumb_url,
+        medium_url=medium_url,
         alt_text=alt_text or product.name,
         is_primary=is_primary,
     )

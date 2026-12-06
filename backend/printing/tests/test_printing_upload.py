@@ -3,7 +3,7 @@ from __future__ import annotations
 import struct
 import time
 from datetime import timedelta
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -44,8 +44,10 @@ def _make_valid_step() -> bytes:
 @pytest.fixture
 def tmp_private_storage(tmp_path, settings):
     settings.PRIVATE_STORAGE_ROOT = tmp_path / "private_storage"
-    settings.S3_ENDPOINT_URL = ""
-    settings.S3_ACCESS_KEY_ID = ""
+    settings.CLOUDINARY_URL = ""
+    settings.CLOUDINARY_CLOUD_NAME = ""
+    settings.CLOUDINARY_API_KEY = ""
+    settings.CLOUDINARY_API_SECRET = ""
     return settings.PRIVATE_STORAGE_ROOT
 
 
@@ -310,23 +312,47 @@ def test_admin_storage_settings_rbac_and_audit(tmp_private_storage):
 
 @pytest.mark.django_db
 @override_settings(
-    S3_ENDPOINT_URL="http://minio:9000",
-    S3_ACCESS_KEY_ID="minioadmin",
-    S3_SECRET_ACCESS_KEY="minioadmin",
+    CLOUDINARY_CLOUD_NAME="demo-cloud",
+    CLOUDINARY_API_KEY="123456",
+    CLOUDINARY_API_SECRET="secret-key",
+    CLOUDINARY_FOLDER_PREFIX="avn-nexora",
 )
-def test_s3_presigned_url_generation():
-    user = User.objects.create_user(email="s3@example.com", password="StrongPassword123!")
+def test_cloudinary_upload_and_signed_download_url():
+    user = User.objects.create_user(email="cloud@example.com", password="StrongPassword123!")
     client = APIClient()
     client.force_authenticate(user=user)
 
-    mock_s3 = MagicMock()
-    mock_s3.generate_presigned_url.return_value = "http://minio:9000/signed-url"
-    with patch("printing.storage.boto3.client", return_value=mock_s3):
+    stl_payload = _make_binary_stl(1)
+    with patch("printing.storage.cloudinary.uploader.upload") as mock_upload:
         init_res = client.post(
             "/api/v1/printing/uploads/init/",
-            {"original_name": "model.stl", "size_bytes": 256, "declared_mime_type": "model/stl"},
+            {
+                "original_name": "model.stl",
+                "size_bytes": len(stl_payload),
+                "declared_mime_type": "model/stl",
+            },
             format="json",
         )
         assert init_res.status_code == 201
-        assert init_res.json()["upload_url"] == "http://minio:9000/signed-url"
-        mock_s3.generate_presigned_url.assert_called_once()
+        upload_url = init_res.json()["upload_url"]
+        file_id = init_res.json()["file"]["id"]
+        assert "/direct-upload/?token=" in upload_url
+
+        put_res = client.put(upload_url, data=stl_payload, content_type="model/stl")
+        assert put_res.status_code == 200
+        mock_upload.assert_called_once()
+
+    with patch(
+        "printing.storage.cloudinary.utils.private_download_url",
+        return_value="https://api.cloudinary.com/v1_1/demo-cloud/raw/download?signature=abc",
+    ) as mock_dl:
+        from printing.storage import generate_download_url
+
+        url = generate_download_url(
+            model_file_id=file_id,
+            storage_key="models/test.stl",
+            original_name="model.stl",
+            expires_in=300,
+        )
+        assert url == "https://api.cloudinary.com/v1_1/demo-cloud/raw/download?signature=abc"
+        mock_dl.assert_called_once()

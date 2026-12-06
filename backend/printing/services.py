@@ -38,7 +38,6 @@ from printing.storage import (
     generate_upload_url,
     read_object_bytes,
     read_object_head_and_stats,
-    save_local_object,
     save_private_object,
     verify_action_token,
 )
@@ -174,7 +173,7 @@ def store_direct_upload(
     token: str,
     payload: bytes,
 ) -> None:
-    """Verify signed upload token and write payload to local private storage."""
+    """Verify signed upload token and write payload to private storage (Cloudinary or local)."""
     if model_file.status != ModelFile.STATUS_PENDING_UPLOAD:
         raise ModelFileStateError("Model file is no longer accepting uploads.")
 
@@ -192,7 +191,7 @@ def store_direct_upload(
             f"Uploaded file exceeds maximum allowed size of {max_mb} MB."
         )
 
-    save_local_object(model_file.storage_key, payload)
+    save_private_object(model_file.storage_key, payload)
 
 
 def complete_model_upload(

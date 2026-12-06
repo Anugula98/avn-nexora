@@ -180,13 +180,12 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 PRIVATE_STORAGE_ROOT = BASE_DIR / "private_storage"
 
-# S3 / MinIO Media Storage configuration
-S3_ENDPOINT_URL = os.environ.get("S3_ENDPOINT_URL", "")
-S3_ACCESS_KEY_ID = os.environ.get("S3_ACCESS_KEY_ID", "")
-S3_SECRET_ACCESS_KEY = os.environ.get("S3_SECRET_ACCESS_KEY", "")
-S3_BUCKET_NAME = os.environ.get("S3_BUCKET_NAME", "avn-nexora-media")
-S3_PRIVATE_BUCKET_NAME = os.environ.get("S3_PRIVATE_BUCKET_NAME", S3_BUCKET_NAME)
-S3_REGION_NAME = os.environ.get("S3_REGION_NAME", "ap-south-1")
+# Cloudinary Media Storage configuration
+CLOUDINARY_URL = os.environ.get("CLOUDINARY_URL", "")
+CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME", "")
+CLOUDINARY_API_KEY = os.environ.get("CLOUDINARY_API_KEY", "")
+CLOUDINARY_API_SECRET = os.environ.get("CLOUDINARY_API_SECRET", "")
+CLOUDINARY_FOLDER_PREFIX = os.environ.get("CLOUDINARY_FOLDER_PREFIX", "avn-nexora")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

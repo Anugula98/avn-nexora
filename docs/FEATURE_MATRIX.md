@@ -11,7 +11,7 @@
 | Atomic Stock Reservations (`select_for_update`), Expiry Celery Task, Alerts | 1 | Active | - |
 | Guest Cart Merge on Login & Wishlist | 1 | Active | - |
 | Product Comparison (2–4 same type) | 1 | Active | - |
-| Bulk CSV Import/Export & Media Upload (MinIO/S3 + Pillow) | 1 | Active | - |
+| Bulk CSV Import/Export & Media Upload (Cloudinary + Pillow) | 1 | Active | - |
 | Slicer Auto-Quote | Future | Disabled | `slicer_auto_quote` |
 | Image-to-3D | Future | Disabled | `image_to_3d` |
 | Digital Marketplace | Future | Disabled | `digital_marketplace` |

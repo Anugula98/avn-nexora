@@ -1,14 +1,18 @@
 from __future__ import annotations
 
 import hashlib
-import os
+import io
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
-from typing import Any
 
-import boto3
-from botocore.exceptions import ClientError
+import cloudinary.uploader
+import cloudinary.utils
 from django.conf import settings
 from django.core import signing
+
+from common.cloudinary_storage import configure_cloudinary, is_cloudinary_configured
 
 PRINTING_SIGN_SALT = "avn_nexora.printing.signed_url"
 
@@ -17,27 +21,29 @@ class SignedUrlError(ValueError):
     """Raised when a signed upload or download token is invalid or expired."""
 
 
-def _use_s3() -> bool:
-    return bool(
-        getattr(settings, "S3_ENDPOINT_URL", "") and getattr(settings, "S3_ACCESS_KEY_ID", "")
-    )
+def _use_cloudinary() -> bool:
+    return is_cloudinary_configured()
 
 
-def _s3_bucket() -> str:
-    return str(
-        getattr(settings, "S3_PRIVATE_BUCKET_NAME", "")
-        or getattr(settings, "S3_BUCKET_NAME", "avn-nexora-media")
-    )
+def _cloudinary_public_id(storage_key: str) -> str:
+    prefix = getattr(settings, "CLOUDINARY_FOLDER_PREFIX", "avn-nexora").strip("/")
+    clean_key = storage_key.lstrip("/")
+    return f"{prefix}/private/{clean_key}" if prefix else f"private/{clean_key}"
 
 
-def _s3_client() -> Any:
-    return boto3.client(
-        "s3",
-        endpoint_url=settings.S3_ENDPOINT_URL,
-        aws_access_key_id=settings.S3_ACCESS_KEY_ID,
-        aws_secret_access_key=settings.S3_SECRET_ACCESS_KEY,
-        region_name=settings.S3_REGION_NAME,
-    )
+def _cloudinary_download_url(
+    storage_key: str, *, expires_in: int = 300, attachment: bool = False
+) -> str:
+    configure_cloudinary()
+    public_id = _cloudinary_public_id(storage_key)
+    options: dict[str, object] = {
+        "resource_type": "raw",
+        "type": "private",
+        "expires_at": int(time.time()) + expires_in,
+    }
+    if attachment:
+        options["attachment"] = True
+    return str(cloudinary.utils.private_download_url(public_id, "", **options))
 
 
 def _local_root() -> Path:
@@ -83,19 +89,6 @@ def generate_upload_url(
     expires_in: int,
 ) -> tuple[str, str]:
     """Return (upload_url, upload_method) for direct-to-storage upload."""
-    if _use_s3():
-        client = _s3_client()
-        url = client.generate_presigned_url(
-            "put_object",
-            Params={
-                "Bucket": _s3_bucket(),
-                "Key": storage_key,
-                "ContentType": content_type,
-            },
-            ExpiresIn=expires_in,
-        )
-        return str(url), "PUT"
-
     token = sign_action_token(model_file_id=model_file_id, action="upload")
     return f"/api/v1/printing/files/{model_file_id}/direct-upload/?token={token}", "PUT"
 
@@ -108,19 +101,8 @@ def generate_download_url(
     expires_in: int,
 ) -> str:
     """Return an expiring signed download URL for private storage."""
-    safe_name = os.path.basename(original_name).replace('"', "")
-    if _use_s3():
-        client = _s3_client()
-        url = client.generate_presigned_url(
-            "get_object",
-            Params={
-                "Bucket": _s3_bucket(),
-                "Key": storage_key,
-                "ResponseContentDisposition": f'attachment; filename="{safe_name}"',
-            },
-            ExpiresIn=expires_in,
-        )
-        return str(url)
+    if _use_cloudinary():
+        return _cloudinary_download_url(storage_key, expires_in=expires_in, attachment=True)
 
     token = sign_action_token(model_file_id=model_file_id, action="download")
     return f"/api/v1/printing/files/{model_file_id}/signed-download/?token={token}"
@@ -136,14 +118,15 @@ def save_private_object(
     content: bytes,
     content_type: str = "application/octet-stream",
 ) -> None:
-    """Save bytes to private S3/MinIO bucket or local private storage."""
-    if _use_s3():
-        client = _s3_client()
-        client.put_object(
-            Bucket=_s3_bucket(),
-            Key=storage_key,
-            Body=content,
-            ContentType=content_type,
+    """Save bytes to private Cloudinary storage or local private storage."""
+    if _use_cloudinary():
+        configure_cloudinary()
+        cloudinary.uploader.upload(
+            io.BytesIO(content),
+            public_id=_cloudinary_public_id(storage_key),
+            resource_type="raw",
+            type="private",
+            overwrite=True,
         )
         return
     save_local_object(storage_key, content)
@@ -153,27 +136,28 @@ def read_object_head_and_stats(
     storage_key: str, prefix_bytes: int = 8192
 ) -> tuple[bytes, int, str]:
     """Return (prefix_bytes, actual_size_bytes, sha256_hex) from private storage."""
-    if _use_s3():
-        client = _s3_client()
+    if _use_cloudinary():
+        url = _cloudinary_download_url(storage_key, expires_in=300)
+        if not url.startswith(("https://", "http://")):
+            raise ValueError("Invalid Cloudinary download URL.")
+        req = urllib.request.Request(url)  # noqa: S310
         try:
-            obj = client.get_object(Bucket=_s3_bucket(), Key=storage_key)
-        except ClientError as exc:
+            with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310
+                hasher = hashlib.sha256()
+                prefix = bytearray()
+                total_size = 0
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    total_size += len(chunk)
+                    hasher.update(chunk)
+                    if len(prefix) < prefix_bytes:
+                        needed = prefix_bytes - len(prefix)
+                        prefix.extend(chunk[:needed])
+                return bytes(prefix), total_size, hasher.hexdigest()
+        except urllib.error.URLError as exc:
             raise FileNotFoundError("Uploaded object not found in storage.") from exc
-
-        body = obj["Body"]
-        hasher = hashlib.sha256()
-        prefix = bytearray()
-        total_size = 0
-        while True:
-            chunk = body.read(65536)
-            if not chunk:
-                break
-            total_size += len(chunk)
-            hasher.update(chunk)
-            if len(prefix) < prefix_bytes:
-                needed = prefix_bytes - len(prefix)
-                prefix.extend(chunk[:needed])
-        return bytes(prefix), total_size, hasher.hexdigest()
 
     path = _local_path(storage_key)
     if not path.exists():
@@ -203,21 +187,29 @@ def read_local_object_bytes(storage_key: str) -> bytes:
 
 
 def read_object_bytes(storage_key: str) -> bytes:
-    """Read full object bytes from S3/MinIO or local private storage."""
-    if _use_s3():
-        client = _s3_client()
+    """Read full object bytes from private Cloudinary storage or local private storage."""
+    if _use_cloudinary():
+        url = _cloudinary_download_url(storage_key, expires_in=300)
+        if not url.startswith(("https://", "http://")):
+            raise ValueError("Invalid Cloudinary download URL.")
+        req = urllib.request.Request(url)  # noqa: S310
         try:
-            obj = client.get_object(Bucket=_s3_bucket(), Key=storage_key)
-        except ClientError as exc:
+            with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310
+                return bytes(resp.read())
+        except urllib.error.URLError as exc:
             raise FileNotFoundError("File not found in storage.") from exc
-        return bytes(obj["Body"].read())
     return read_local_object_bytes(storage_key)
 
 
 def delete_object(storage_key: str) -> None:
-    if _use_s3():
-        client = _s3_client()
-        client.delete_object(Bucket=_s3_bucket(), Key=storage_key)
+    if _use_cloudinary():
+        configure_cloudinary()
+        cloudinary.uploader.destroy(
+            _cloudinary_public_id(storage_key),
+            resource_type="raw",
+            type="private",
+            invalidate=True,
+        )
         return
 
     path = _local_path(storage_key)
