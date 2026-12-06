@@ -463,7 +463,11 @@ def start_print_job(
     actor: Any = None,
     connector: PrinterConnector | None = None,
 ) -> PrintJob:
-    locked = PrintJob.objects.select_for_update().select_related("assigned_printer").get(pk=job.pk)
+    locked = (
+        PrintJob.objects.select_for_update(of=("self",))
+        .select_related("assigned_printer")
+        .get(pk=job.pk)
+    )
     if locked.assigned_printer is None:
         raise ValidationError("Assign a printer before starting the job.")
     if locked.status not in (PrintJob.STATUS_ASSIGNED, PrintJob.STATUS_PAUSED):
@@ -513,7 +517,11 @@ def pause_print_job(
     actor: Any = None,
     connector: PrinterConnector | None = None,
 ) -> PrintJob:
-    locked = PrintJob.objects.select_for_update().select_related("assigned_printer").get(pk=job.pk)
+    locked = (
+        PrintJob.objects.select_for_update(of=("self",))
+        .select_related("assigned_printer")
+        .get(pk=job.pk)
+    )
     if locked.status != PrintJob.STATUS_PRINTING:
         raise ValidationError("Only a printing job can be paused.")
 
@@ -555,7 +563,7 @@ def complete_print_job(
     connector: PrinterConnector | None = None,
 ) -> tuple[PrintJob, bool]:
     locked = (
-        PrintJob.objects.select_for_update()
+        PrintJob.objects.select_for_update(of=("self",))
         .select_related("assigned_printer", "assigned_spool")
         .get(pk=job.pk)
     )
@@ -639,7 +647,7 @@ def fail_print_job(
     connector: PrinterConnector | None = None,
 ) -> tuple[PrintJob, bool]:
     locked = (
-        PrintJob.objects.select_for_update()
+        PrintJob.objects.select_for_update(of=("self",))
         .select_related("assigned_printer", "assigned_spool")
         .get(pk=job.pk)
     )
