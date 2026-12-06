@@ -15,7 +15,7 @@ description = "AVN Nexora 3D printing e-commerce and custom manufacturing platfo
 requires-python = ">=3.12"
 dependencies = [
     "Django==5.2.17",
-    "django-unfold==0.111.0",
+    "django-unfold==0.110.1",
     "djangorestframework==3.18.2",
     "django-cors-headers==4.7.0",
     "psycopg[binary]==3.2.13",
