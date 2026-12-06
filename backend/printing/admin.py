@@ -1,4 +1,5 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 
 from printing.models import (
     ModelFile,
@@ -8,7 +9,7 @@ from printing.models import (
 
 
 @admin.register(PrinterProfile)
-class PrinterProfileAdmin(admin.ModelAdmin):
+class PrinterProfileAdmin(ModelAdmin):
     list_display = (
         "name",
         "build_volume_x_mm",
@@ -21,7 +22,7 @@ class PrinterProfileAdmin(admin.ModelAdmin):
 
 
 @admin.register(PrintingStorageSettings)
-class PrintingStorageSettingsAdmin(admin.ModelAdmin):
+class PrintingStorageSettingsAdmin(ModelAdmin):
     list_display = (
         "max_file_size_mb",
         "abandoned_upload_retention_hours",
@@ -32,7 +33,7 @@ class PrintingStorageSettingsAdmin(admin.ModelAdmin):
 
 
 @admin.register(ModelFile)
-class ModelFileAdmin(admin.ModelAdmin):
+class ModelFileAdmin(ModelAdmin):
     list_display = ("original_name", "format", "status", "size_bytes", "owner", "created_at")
     list_filter = ("format", "status", "manual_review_required")
     search_fields = ("original_name", "checksum_sha256", "storage_key")

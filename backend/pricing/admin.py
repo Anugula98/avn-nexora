@@ -1,25 +1,26 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
 
 from pricing.models import FinishRate, MaterialRate, PricingConfigVersion, QuantityBreak
 
 
-class MaterialRateInline(admin.TabularInline):
+class MaterialRateInline(TabularInline):
     model = MaterialRate
     extra = 0
 
 
-class FinishRateInline(admin.TabularInline):
+class FinishRateInline(TabularInline):
     model = FinishRate
     extra = 0
 
 
-class QuantityBreakInline(admin.TabularInline):
+class QuantityBreakInline(TabularInline):
     model = QuantityBreak
     extra = 0
 
 
 @admin.register(PricingConfigVersion)
-class PricingConfigVersionAdmin(admin.ModelAdmin):
+class PricingConfigVersionAdmin(ModelAdmin):
     list_display = (
         "version",
         "is_active",

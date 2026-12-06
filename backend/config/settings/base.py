@@ -15,6 +15,9 @@ ALLOWED_HOSTS: list[str] = [
 ]
 
 INSTALLED_APPS = [
+    "unfold",
+    "unfold.contrib.filters",
+    "unfold.contrib.forms",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -188,6 +191,12 @@ CLOUDINARY_API_SECRET = os.environ.get("CLOUDINARY_API_SECRET", "")
 CLOUDINARY_FOLDER_PREFIX = os.environ.get("CLOUDINARY_FOLDER_PREFIX", "avn-nexora")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+UNFOLD = {
+    "SITE_TITLE": "AVN Nexora Admin",
+    "SITE_HEADER": "AVN Nexora",
+    "SITE_SUBHEADER": "3D Printing & Manufacturing Platform",
+}
 
 # DRF
 REST_FRAMEWORK = {

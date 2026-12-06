@@ -1,21 +1,22 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
 
 from quotations.models import QuotationSettings, QuoteRequest, QuoteStatusHistory
 
 
-class QuoteStatusHistoryInline(admin.TabularInline):
+class QuoteStatusHistoryInline(TabularInline):
     model = QuoteStatusHistory
     extra = 0
     readonly_fields = ("from_status", "to_status", "actor_email", "reason", "created_at")
 
 
 @admin.register(QuotationSettings)
-class QuotationSettingsAdmin(admin.ModelAdmin):
+class QuotationSettingsAdmin(ModelAdmin):
     list_display = ("default_expiry_hours", "review_sla_hours", "updated_at")
 
 
 @admin.register(QuoteRequest)
-class QuoteRequestAdmin(admin.ModelAdmin):
+class QuoteRequestAdmin(ModelAdmin):
     list_display = (
         "quote_number",
         "customer_email",

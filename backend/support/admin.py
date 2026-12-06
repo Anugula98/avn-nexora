@@ -1,4 +1,5 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 
 from support.models import (
     CannedReply,
@@ -13,7 +14,7 @@ from support.models import (
 
 
 @admin.register(SupportTicket)
-class SupportTicketAdmin(admin.ModelAdmin):
+class SupportTicketAdmin(ModelAdmin):
     list_display = (
         "ticket_number",
         "customer_email",
@@ -29,28 +30,28 @@ class SupportTicketAdmin(admin.ModelAdmin):
 
 
 @admin.register(TicketMessage)
-class TicketMessageAdmin(admin.ModelAdmin):
+class TicketMessageAdmin(ModelAdmin):
     list_display = ("ticket", "direction", "sender_email", "created_at")
     list_filter = ("direction",)
 
 
 @admin.register(TicketAttachment)
-class TicketAttachmentAdmin(admin.ModelAdmin):
+class TicketAttachmentAdmin(ModelAdmin):
     list_display = ("ticket", "file_name", "size_bytes", "created_at")
 
 
 @admin.register(CannedReply)
-class CannedReplyAdmin(admin.ModelAdmin):
+class CannedReplyAdmin(ModelAdmin):
     list_display = ("title", "category", "is_active")
 
 
 @admin.register(TicketAssignmentRule)
-class TicketAssignmentRuleAdmin(admin.ModelAdmin):
+class TicketAssignmentRuleAdmin(ModelAdmin):
     list_display = ("category", "assignee", "is_active")
 
 
 @admin.register(ServiceRequest)
-class ServiceRequestAdmin(admin.ModelAdmin):
+class ServiceRequestAdmin(ModelAdmin):
     list_display = (
         "request_number",
         "service_type",
@@ -63,12 +64,12 @@ class ServiceRequestAdmin(admin.ModelAdmin):
 
 
 @admin.register(ServiceRequestStatusHistory)
-class ServiceRequestStatusHistoryAdmin(admin.ModelAdmin):
+class ServiceRequestStatusHistoryAdmin(ModelAdmin):
     list_display = ("service_request", "from_status", "to_status", "created_at")
 
 
 @admin.register(HelpArticle)
-class HelpArticleAdmin(admin.ModelAdmin):
+class HelpArticleAdmin(ModelAdmin):
     list_display = ("title", "category", "is_faq", "is_published")
     list_filter = ("category", "is_faq", "is_published")
     search_fields = ("title", "body")

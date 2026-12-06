@@ -1,22 +1,23 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
 
 from manufacturing.models import MaintenanceLog, Printer, PrintJob, Spool
 
 
-class MaintenanceLogInline(admin.TabularInline):
+class MaintenanceLogInline(TabularInline):
     model = MaintenanceLog
     extra = 0
 
 
 @admin.register(Printer)
-class PrinterAdmin(admin.ModelAdmin):
+class PrinterAdmin(ModelAdmin):
     list_display = ("name", "model_name", "status", "next_maintenance_due_at", "is_active")
     list_filter = ("status", "is_active")
     inlines = [MaintenanceLogInline]
 
 
 @admin.register(Spool)
-class SpoolAdmin(admin.ModelAdmin):
+class SpoolAdmin(ModelAdmin):
     list_display = (
         "spool_code",
         "material_code",
@@ -28,6 +29,6 @@ class SpoolAdmin(admin.ModelAdmin):
 
 
 @admin.register(PrintJob)
-class PrintJobAdmin(admin.ModelAdmin):
+class PrintJobAdmin(ModelAdmin):
     list_display = ("job_number", "source_type", "material_code", "priority", "status", "due_at")
     list_filter = ("source_type", "status", "priority")
