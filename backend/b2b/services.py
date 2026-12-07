@@ -666,7 +666,7 @@ def convert_purchase_order_to_order(
             roles=(OrganisationMembership.ROLE_APPROVER, OrganisationMembership.ROLE_ADMIN),
         )
 
-    po = PurchaseOrder.objects.select_for_update().select_related("organisation", "created_by").get(
+    po = PurchaseOrder.objects.select_related("organisation", "created_by").select_for_update().get(
         pk=po.pk
     )
     if po.status != PurchaseOrder.STATUS_APPROVED:

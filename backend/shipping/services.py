@@ -32,7 +32,7 @@ def create_shipment_for_order(
 ) -> Shipment:
     """Create or retry a shipment for a paid/processing order without duplicating."""
     with transaction.atomic():
-        order = Order.objects.select_for_update().prefetch_related("lines").get(pk=order_id)
+        order = Order.objects.prefetch_related("lines").select_for_update().get(pk=order_id)
         if order.status not in (
             Order.STATUS_PAID,
             Order.STATUS_PROCESSING,
