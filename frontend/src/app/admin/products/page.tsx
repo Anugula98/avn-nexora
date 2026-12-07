@@ -6,10 +6,30 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { ApiError } from "@/services/api";
 import { adminImportCsv } from "@/services/catalog";
 
+const CATALOG_CSV_TEMPLATE = [
+  "product_slug,product_name,product_type,brand,category,sku,variant_title,price_inr,gst_rate,hsn_code,colour,material",
+  "bambu-lab-p1s,Bambu Lab P1S 3D Printer,printer,Bambu Lab,3D Printers,BL-P1S-STD,Standard 256mm,64999.00,18.00,8477,,",
+  "esun-pla-plus-1kg,eSUN PLA+ 1.75mm 1kg,filament,eSUN,Filaments,ESUN-PLA-BLK,1kg Black,1499.00,18.00,3916,Black,PLA+",
+  "esun-pla-plus-1kg,eSUN PLA+ 1.75mm 1kg,filament,eSUN,Filaments,ESUN-PLA-WHT,1kg White,1499.00,18.00,3916,White,PLA+",
+  "hardened-nozzle-04,Hardened Steel Nozzle 0.4mm,spare_part,Bambu Lab,Spare Parts,BL-NOZ-04,0.4mm,1299.00,18.00,8477,,Hardened Steel",
+].join("\n");
+
 export default function AdminProductsPage() {
   const [csvText, setCsvText] = useState("");
   const [result, setResult] = useState<{ imported: number; errors: { row: number; error: string }[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  function handleDownloadTemplate() {
+    const blob = new Blob([CATALOG_CSV_TEMPLATE + "\n"], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "avn_nexora_catalog_template.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
 
   async function handleImport(e: React.FormEvent) {
     e.preventDefault();
@@ -29,7 +49,7 @@ export default function AdminProductsPage() {
         <CardHeader>
           <CardTitle>Bulk CSV Import</CardTitle>
           <CardDescription>
-            Columns: product_name, product_type, brand, category, sku, variant_title, price_inr, gst_rate, hsn_code, colour, material
+            Columns: product_slug, product_name, product_type (printer | scanner | filament | resin | accessory | spare_part), brand, category, sku, variant_title, price_inr, gst_rate, hsn_code, colour, material
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleImport} className="space-y-4">
@@ -40,7 +60,15 @@ export default function AdminProductsPage() {
             className="w-full rounded-md border border-border bg-surface p-3 font-mono text-xs text-foreground"
             placeholder="Paste CSV rows here..."
           />
-          <Button type="submit">Import CSV</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit">Import CSV</Button>
+            <Button type="button" variant="outline" onClick={handleDownloadTemplate}>
+              Download CSV Template
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setCsvText(CATALOG_CSV_TEMPLATE)}>
+              Load Sample CSV
+            </Button>
+          </div>
         </form>
         {error && (
           <div role="alert" className="mt-4 rounded border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
