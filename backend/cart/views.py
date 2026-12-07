@@ -30,6 +30,7 @@ class CartBadgeView(APIView):
         )
         return Response(
             {
+                "authenticated": bool(request.user.is_authenticated),
                 "cart_count": quantities["count"],
                 "wishlist_count": (
                     WishlistItem.objects.filter(user_id=request.user.pk).count()

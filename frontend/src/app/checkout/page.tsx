@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ApiError, apiRequest } from "@/services/api";
 import { PaymentCheckout, type CheckoutPayment } from "@/components/storefront/PaymentCheckout";
 import { listAddresses, type Address } from "@/services/auth";
+import { CART_CHANGED, getCartBadges } from "@/services/catalog";
 
 interface CheckoutSessionData {
   session_token: string;
@@ -48,8 +49,21 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     let active = true;
-    listAddresses().then((addresses) => { if (active && Array.isArray(addresses)) setSaved(addresses); }, () => undefined);
-    return () => { active = false; };
+    const controller = new AbortController();
+    getCartBadges(controller.signal).then(
+      (badges) => {
+        if (!active || !badges.authenticated) return;
+        listAddresses().then(
+          (addresses) => { if (active && Array.isArray(addresses)) setSaved(addresses); },
+          () => undefined,
+        );
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, []);
 
   function fillSavedAddress(id: string) {
@@ -107,6 +121,7 @@ export default function CheckoutPage() {
         }
       );
       setConfirmed(res);
+      if (typeof window !== "undefined") window.dispatchEvent(new Event(CART_CHANGED));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409 && err.details) {
         setChanges((err.details.changes as string[]) || []);

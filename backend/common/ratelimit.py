@@ -23,4 +23,6 @@ def is_rate_limited(scope: str, identifier: str, limit: int, window_seconds: int
     except ValueError:
         cache.set(key, 1, timeout=window_seconds)
         return False
+    if count is None:
+        return False
     return int(count) > limit

@@ -222,7 +222,10 @@ export async function getCart(): Promise<CartSummary> {
 export const CART_CHANGED = "avn-cart-changed";
 
 export function getCartBadges(signal?: AbortSignal) {
-  return apiRequest<{ cart_count: number; wishlist_count: number }>("/cart/badges/", { signal });
+  return apiRequest<{ authenticated?: boolean; cart_count: number; wishlist_count: number }>(
+    "/cart/badges/",
+    { signal },
+  );
 }
 
 function announceCartChange() {
