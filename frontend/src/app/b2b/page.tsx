@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { apiRequest } from "@/services/api";
+import { getCartBadges } from "@/services/catalog";
 
 interface OrgSummary {
   organisation: {
@@ -32,9 +33,25 @@ export default function B2BPortalPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiRequest<OrgSummary>("/b2b/organisations/me/")
-      .then(setOrgData)
-      .catch(() => setOrgData(null));
+    let active = true;
+    const controller = new AbortController();
+    getCartBadges(controller.signal).then(
+      (badges) => {
+        if (!active || !badges.authenticated) return;
+        apiRequest<OrgSummary>("/b2b/organisations/me/")
+          .then((res) => {
+            if (active) setOrgData(res);
+          })
+          .catch(() => {
+            if (active) setOrgData(null);
+          });
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, []);
 
   async function handleRegisterOrg(e: FormEvent) {

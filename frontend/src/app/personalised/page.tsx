@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/services/api";
+import { getCartBadges } from "@/services/catalog";
 import {
   approvePersonalisedDesign,
   createPersonalisedOrder,
@@ -27,15 +28,32 @@ export default function PersonalisedProductsPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
     listPersonalisedTypes()
       .then((res) => {
+        if (!active) return;
         setTypes(res);
         if (res.length > 0) setSelectedCode(res[0].code);
       })
-      .catch(() => setError("Personalised product options could not be loaded."));
-    listPersonalisedOrders()
-      .then(setOrders)
-      .catch(() => undefined);
+      .catch(() => {
+        if (active) setError("Personalised product options could not be loaded.");
+      });
+    getCartBadges(controller.signal).then(
+      (badges) => {
+        if (!active || !badges.authenticated) return;
+        listPersonalisedOrders()
+          .then((res) => {
+            if (active) setOrders(res);
+          })
+          .catch(() => undefined);
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, []);
 
   const selectedType = types.find((t) => t.code === selectedCode) ?? null;

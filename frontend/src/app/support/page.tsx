@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { apiRequest } from "@/services/api";
+import { getCartBadges } from "@/services/catalog";
 
 interface HelpArticle {
   id: string;
@@ -56,9 +57,25 @@ export default function SupportCenterPage() {
   }, [subject, category]);
 
   useEffect(() => {
-    apiRequest<SupportTicket[]>("/support/tickets/")
-      .then(setTickets)
-      .catch(() => setTickets([]));
+    let active = true;
+    const controller = new AbortController();
+    getCartBadges(controller.signal).then(
+      (badges) => {
+        if (!active || !badges.authenticated) return;
+        apiRequest<SupportTicket[]>("/support/tickets/")
+          .then((res) => {
+            if (active) setTickets(res);
+          })
+          .catch(() => {
+            if (active) setTickets([]);
+          });
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, []);
 
   async function handleCreateTicket(e: FormEvent) {
