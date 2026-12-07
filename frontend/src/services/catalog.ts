@@ -25,6 +25,7 @@ export interface ProductVariant {
   sku: string;
   title: string;
   price_inr: string;
+  mrp_inr?: string | null;
   gst_rate: string;
   hsn_code: string;
   colour: string;
@@ -70,6 +71,16 @@ export interface Product {
   category_slug: string;
   short_description: string;
   description?: string;
+  image_url?: string;
+  datasheet_url?: string;
+  video_url?: string;
+  highlights?: string[];
+  warranty_months?: number;
+  lead_time_days?: number;
+  min_order_quantity?: number;
+  weight_grams?: number | null;
+  dimensions_cm?: string;
+  is_featured?: boolean;
   meta_title?: string;
   meta_description?: string;
   is_demo: boolean;

@@ -13,7 +13,8 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
   const qtyId = useId();
   const zoom = useRef<HTMLDialogElement>(null);
   const [selectedId, setSelectedId] = useState<number>(product.variants[0]?.id ?? 0);
-  const [quantity, setQuantity] = useState<number>(1);
+  const minOrderQty = Math.max(1, product.min_order_quantity ?? 1);
+  const [quantity, setQuantity] = useState<number>(minOrderQty);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
@@ -23,6 +24,20 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
   const variantImage = product.media.find((media) => media.variant_id === selected?.id);
   const primaryImage = product.media.find((media) => media.is_primary) ?? product.media[0];
   const activeImage = product.media.find((media) => media.id === imageId) ?? variantImage ?? primaryImage;
+  const fallbackImageUrl = product.image_url ? resolvePublicBackendUrl(product.image_url) : "";
+  const activeImageSrc = activeImage
+    ? resolvePublicBackendUrl(activeImage.medium_url || activeImage.image_url)
+    : fallbackImageUrl;
+  const activeFullSrc = activeImage
+    ? resolvePublicBackendUrl(activeImage.image_url)
+    : fallbackImageUrl;
+  const activeAlt = activeImage?.alt_text || product.name;
+  const selectedPrice = selected ? Number(selected.price_inr) : null;
+  const selectedMrp = selected?.mrp_inr ? Number(selected.mrp_inr) : null;
+  const discountPct =
+    selectedPrice !== null && selectedMrp !== null && Number.isFinite(selectedMrp) && selectedMrp > selectedPrice
+      ? Math.round(((selectedMrp - selectedPrice) / selectedMrp) * 100)
+      : 0;
   const Title = preview ? "h2" : "h1";
 
   async function handleAddToCart(buyNow = false) {
@@ -57,23 +72,23 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
     <div className="grid gap-8 md:grid-cols-2">
       <div className="space-y-3">
         <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md border border-border bg-muted">
-          {activeImage ? (
+          {activeImageSrc ? (
             <button type="button" className="relative h-full w-full" aria-label="Enlarge product image" onClick={() => zoom.current?.showModal()}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={resolvePublicBackendUrl(activeImage.medium_url || activeImage.image_url)} alt={activeImage.alt_text || product.name} className="h-full w-full object-contain" />
+              <img src={activeImageSrc} alt={activeAlt} className="h-full w-full object-contain" />
               <span className="absolute bottom-3 right-3 rounded bg-surface p-2"><ZoomIn size={20} aria-hidden="true" /></span>
             </button>
           ) : (
             <Package size={42} className="text-muted-foreground" aria-hidden="true" />
           )}
         </div>
-        {activeImage && (
+        {activeFullSrc && (
           <dialog ref={zoom} aria-label={product.name} className="store-dialog">
             <form method="dialog" className="mb-2 flex justify-end">
               <button aria-label="Close enlarged image" className="store-icon"><X size={20} aria-hidden="true" /></button>
             </form>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={resolvePublicBackendUrl(activeImage.image_url)} loading="lazy" alt={activeImage.alt_text || product.name} className="max-h-[72vh] w-full object-contain" />
+            <img src={activeFullSrc} loading="lazy" alt={activeAlt} className="max-h-[72vh] w-full object-contain" />
           </dialog>
         )}
         {product.media.length > 1 && (
@@ -106,8 +121,18 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
 
         {selected && (
           <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
-            <div className="flex items-baseline justify-between">
-              <span className="text-2xl font-bold text-foreground">₹{selected.price_inr}</span>
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="text-2xl font-bold text-foreground">₹{selected.price_inr}</span>
+                {discountPct > 0 && (
+                  <>
+                    <span className="text-sm text-muted-foreground line-through">₹{selected.mrp_inr}</span>
+                    <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">
+                      {discountPct}% OFF
+                    </span>
+                  </>
+                )}
+              </div>
               <span
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
                   selected.stock_status === "in_stock"
@@ -166,10 +191,10 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
           <input
             id={qtyId}
             type="number"
-            min={1}
-            max={10}
+            min={minOrderQty}
+            max={100}
             value={quantity}
-            onChange={(e) => setQuantity(Math.max(1, Math.min(10, Math.trunc(Number(e.target.value)) || 1)))}
+            onChange={(e) => setQuantity(Math.max(minOrderQty, Math.min(100, Math.trunc(Number(e.target.value)) || minOrderQty)))}
             className="h-10 w-20 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
           />
           <Button

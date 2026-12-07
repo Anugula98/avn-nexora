@@ -7,11 +7,11 @@ import { ApiError } from "@/services/api";
 import { adminImportCsv } from "@/services/catalog";
 
 const CATALOG_CSV_TEMPLATE = [
-  "product_slug,product_name,product_type,brand,category,sku,variant_title,price_inr,gst_rate,hsn_code,colour,material",
-  "bambu-lab-p1s,Bambu Lab P1S 3D Printer,printer,Bambu Lab,3D Printers,BL-P1S-STD,Standard 256mm,64999.00,18.00,8477,,",
-  "esun-pla-plus-1kg,eSUN PLA+ 1.75mm 1kg,filament,eSUN,Filaments,ESUN-PLA-BLK,1kg Black,1499.00,18.00,3916,Black,PLA+",
-  "esun-pla-plus-1kg,eSUN PLA+ 1.75mm 1kg,filament,eSUN,Filaments,ESUN-PLA-WHT,1kg White,1499.00,18.00,3916,White,PLA+",
-  "hardened-nozzle-04,Hardened Steel Nozzle 0.4mm,spare_part,Bambu Lab,Spare Parts,BL-NOZ-04,0.4mm,1299.00,18.00,8477,,Hardened Steel",
+  "product_slug,product_name,product_type,brand,category,sku,variant_title,price_inr,mrp_inr,gst_rate,hsn_code,colour,material,image_url,warranty_months,is_featured",
+  "bambu-lab-p1s,Bambu Lab P1S 3D Printer,printer,Bambu Lab,3D Printers,BL-P1S-STD,Standard 256mm,64999.00,72999.00,18.00,8477,,,,12,true",
+  "esun-pla-plus-1kg,eSUN PLA+ 1.75mm 1kg,filament,eSUN,Filaments,ESUN-PLA-BLK,1kg Black,1499.00,1799.00,18.00,3916,Black,PLA+,,0,false",
+  "esun-pla-plus-1kg,eSUN PLA+ 1.75mm 1kg,filament,eSUN,Filaments,ESUN-PLA-WHT,1kg White,1499.00,1799.00,18.00,3916,White,PLA+,,0,false",
+  "hardened-nozzle-04,Hardened Steel Nozzle 0.4mm,spare_part,Bambu Lab,Spare Parts,BL-NOZ-04,0.4mm,1299.00,,18.00,8477,,Hardened Steel,,6,false",
 ].join("\n");
 
 export default function AdminProductsPage() {
@@ -49,7 +49,7 @@ export default function AdminProductsPage() {
         <CardHeader>
           <CardTitle>Bulk CSV Import</CardTitle>
           <CardDescription>
-            Columns: product_slug, product_name, product_type (printer | scanner | filament | resin | accessory | spare_part), brand, category, sku, variant_title, price_inr, gst_rate, hsn_code, colour, material
+            Columns: product_slug, product_name, product_type (printer | scanner | filament | resin | accessory | spare_part), brand, category, sku, variant_title, price_inr, mrp_inr, gst_rate, hsn_code, colour, material, image_url, warranty_months, is_featured
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleImport} className="space-y-4">

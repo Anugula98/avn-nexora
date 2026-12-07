@@ -11,15 +11,26 @@ export function ProductCard({ product, list = false }: { product: Product; list?
   const priceLabel = price === null ? "Price unavailable" : new Intl.NumberFormat("en-IN", {
     style: "currency", currency: "INR",
   }).format(price);
+  const lowestVariant = product.variants.find((v) => Number(v.price_inr) === price);
+  const mrp = lowestVariant?.mrp_inr ? Number(lowestVariant.mrp_inr) : null;
+  const discountPct =
+    price !== null && mrp !== null && Number.isFinite(mrp) && mrp > price
+      ? Math.round(((mrp - price) / mrp) * 100)
+      : 0;
+  const mrpLabel =
+    discountPct > 0 && mrp !== null
+      ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(mrp)
+      : null;
   const anyInStock = product.variants.some((v) => v.stock_status === "in_stock");
   const primaryImage = product.media.find((m) => m.is_primary) || product.media[0];
+  const fallbackImageUrl = product.image_url ? resolvePublicBackendUrl(product.image_url) : "";
   const swatches = product.variants.filter((v) => v.colour_hex);
 
   return (
     <Card className="flex flex-col justify-between overflow-hidden rounded-md p-3 transition-colors hover:border-primary/60">
       <div>
         <Link href={`/products/${product.slug}`} className={list ? "grid items-start gap-4 sm:grid-cols-[10rem_1fr]" : "block"}>
-          <div className="mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded bg-muted">
+          <div className="relative mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded bg-muted">
             {primaryImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -32,8 +43,22 @@ export function ProductCard({ product, list = false }: { product: Product; list?
                 decoding="async"
                 className="h-full w-full object-cover"
               />
+            ) : fallbackImageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={fallbackImageUrl}
+                alt={product.name}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
             ) : (
               <Package className="text-muted-foreground" size={34} aria-hidden="true" />
+            )}
+            {discountPct > 0 && (
+              <span className="absolute left-2 top-2 rounded bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                {discountPct}% OFF
+              </span>
             )}
           </div>
           <div><p className="text-xs font-medium text-muted-foreground">
@@ -60,9 +85,14 @@ export function ProductCard({ product, list = false }: { product: Product; list?
       </div>
 
       <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
-        <span className="text-base font-bold text-foreground">
-          {prices.some((value) => value !== price) ? "From " : ""}{priceLabel}
-        </span>
+        <div className="flex flex-wrap items-baseline gap-2">
+          <span className="text-base font-bold text-foreground">
+            {prices.some((value) => value !== price) ? "From " : ""}{priceLabel}
+          </span>
+          {mrpLabel && (
+            <span className="text-xs text-muted-foreground line-through">{mrpLabel}</span>
+          )}
+        </div>
         <span
           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
             anyInStock

@@ -41,7 +41,11 @@ export default async function ProductDetailPage({
     description: product.short_description || product.description || product.name,
     brand: { "@type": "Brand", name: product.brand_name },
     sku: firstVar?.sku,
-    image: product.media.map((item) => item.image_url),
+    image: product.media.length
+      ? product.media.map((item) => item.image_url)
+      : product.image_url
+        ? [product.image_url]
+        : [],
     offers: firstVar
       ? {
           "@type": "Offer",
@@ -73,6 +77,103 @@ export default async function ProductDetailPage({
       </nav>
 
       <ProductInteractive product={product} />
+
+      {product.highlights && product.highlights.length > 0 && (
+        <section className="space-y-3 border-t border-border pt-6">
+          <h2 className="text-xl font-bold">Key Highlights</h2>
+          <ul className="grid gap-2 sm:grid-cols-2 text-sm text-muted-foreground">
+            {product.highlights.map((bullet, idx) => (
+              <li key={idx} className="flex items-start gap-2 rounded-md border border-border bg-surface p-3">
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                <span>{bullet}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(product.datasheet_url ||
+        product.video_url ||
+        product.warranty_months !== undefined ||
+        product.lead_time_days !== undefined ||
+        product.min_order_quantity !== undefined ||
+        product.weight_grams ||
+        product.dimensions_cm) && (
+        <section className="space-y-4 border-t border-border pt-6">
+          <h2 className="text-xl font-bold">Resources, Warranty &amp; Fulfilment</h2>
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4 text-sm">
+            {product.warranty_months !== undefined && (
+              <div className="rounded-md border border-border bg-surface p-3">
+                <p className="text-xs text-muted-foreground">Warranty</p>
+                <p className="font-semibold text-foreground">{product.warranty_months} months</p>
+              </div>
+            )}
+            {product.lead_time_days !== undefined && (
+              <div className="rounded-md border border-border bg-surface p-3">
+                <p className="text-xs text-muted-foreground">Dispatch Lead Time</p>
+                <p className="font-semibold text-foreground">{product.lead_time_days} business days</p>
+              </div>
+            )}
+            {product.min_order_quantity !== undefined && (
+              <div className="rounded-md border border-border bg-surface p-3">
+                <p className="text-xs text-muted-foreground">Minimum Order Qty</p>
+                <p className="font-semibold text-foreground">{product.min_order_quantity}</p>
+              </div>
+            )}
+            {(product.weight_grams || product.dimensions_cm) && (
+              <div className="rounded-md border border-border bg-surface p-3">
+                <p className="text-xs text-muted-foreground">Shipping Dimensions</p>
+                <p className="font-semibold text-foreground">
+                  {[
+                    product.weight_grams ? `${product.weight_grams} g` : "",
+                    product.dimensions_cm || "",
+                  ]
+                    .filter(Boolean)
+                    .join(" • ")}
+                </p>
+              </div>
+            )}
+          </div>
+          {product.datasheet_url && (
+            <div>
+              <a
+                href={product.datasheet_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary hover:border-primary"
+              >
+                Download Technical Datasheet
+              </a>
+            </div>
+          )}
+          {product.video_url && (
+            <div className="space-y-2">
+              <h3 className="text-base font-semibold">Product Demo</h3>
+              {/youtube\.com\/watch\?v=|youtu\.be\//.test(product.video_url) ? (
+                <div className="aspect-video w-full max-w-2xl overflow-hidden rounded-lg border border-border">
+                  <iframe
+                    src={product.video_url
+                      .replace("watch?v=", "embed/")
+                      .replace("youtu.be/", "www.youtube.com/embed/")}
+                    title={`${product.name} demo video`}
+                    className="h-full w-full"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <a
+                  href={product.video_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-semibold text-primary underline"
+                >
+                  Watch product demo video
+                </a>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {product.description && (
         <section className="space-y-2 border-t border-border pt-6">

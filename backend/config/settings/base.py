@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import dj_database_url
+from django.urls import reverse_lazy
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -250,6 +251,251 @@ UNFOLD = {
     "SITE_TITLE": "AVN Nexora Admin",
     "SITE_HEADER": "AVN Nexora",
     "SITE_SUBHEADER": "3D Printing & Manufacturing Platform",
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "COLORS": {
+        "primary": {
+            "50": "236 254 255",
+            "100": "207 250 254",
+            "200": "165 243 252",
+            "300": "103 232 249",
+            "400": "34 211 238",
+            "500": "6 182 212",
+            "600": "8 145 178",
+            "700": "14 116 144",
+            "800": "21 94 117",
+            "900": "22 78 99",
+            "950": "8 51 68",
+        },
+    },
+    "COMMAND": {
+        "search_models": True,
+        "show_history": True,
+    },
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": "Overview",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Dashboard",
+                        "icon": "dashboard",
+                        "link": reverse_lazy("admin:index"),
+                    },
+                    {
+                        "title": "Wagtail CMS",
+                        "icon": "web",
+                        "link": "/cms-admin/",
+                    },
+                ],
+            },
+            {
+                "title": "Catalog & Inventory",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Products",
+                        "icon": "inventory_2",
+                        "link": reverse_lazy("admin:catalog_product_changelist"),
+                    },
+                    {
+                        "title": "Categories",
+                        "icon": "category",
+                        "link": reverse_lazy("admin:catalog_category_changelist"),
+                    },
+                    {
+                        "title": "Brands",
+                        "icon": "sell",
+                        "link": reverse_lazy("admin:catalog_brand_changelist"),
+                    },
+                    {
+                        "title": "Variants",
+                        "icon": "style",
+                        "link": reverse_lazy("admin:catalog_productvariant_changelist"),
+                    },
+                    {
+                        "title": "Warehouses",
+                        "icon": "warehouse",
+                        "link": reverse_lazy("admin:inventory_warehouse_changelist"),
+                    },
+                    {
+                        "title": "Stock Levels",
+                        "icon": "stacked_bar_chart",
+                        "link": reverse_lazy("admin:inventory_stocklevel_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Orders & Fulfilment",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Orders",
+                        "icon": "shopping_bag",
+                        "link": reverse_lazy("admin:orders_order_changelist"),
+                    },
+                    {
+                        "title": "Payments",
+                        "icon": "payments",
+                        "link": reverse_lazy("admin:payments_payment_changelist"),
+                    },
+                    {
+                        "title": "Invoices",
+                        "icon": "receipt_long",
+                        "link": reverse_lazy("admin:invoices_invoice_changelist"),
+                    },
+                    {
+                        "title": "Shipments",
+                        "icon": "local_shipping",
+                        "link": reverse_lazy("admin:shipping_shipment_changelist"),
+                    },
+                    {
+                        "title": "Returns",
+                        "icon": "assignment_return",
+                        "link": reverse_lazy("admin:returns_returnrequest_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "3D Printing & Manufacturing",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Custom Print Files",
+                        "icon": "view_in_ar",
+                        "link": reverse_lazy("admin:printing_modelfile_changelist"),
+                    },
+                    {
+                        "title": "Personalised Orders",
+                        "icon": "auto_fix_high",
+                        "link": reverse_lazy("admin:printing_personalisedorder_changelist"),
+                    },
+                    {
+                        "title": "Print Jobs",
+                        "icon": "precision_manufacturing",
+                        "link": reverse_lazy("admin:manufacturing_printjob_changelist"),
+                    },
+                    {
+                        "title": "Printers",
+                        "icon": "print",
+                        "link": reverse_lazy("admin:manufacturing_printer_changelist"),
+                    },
+                    {
+                        "title": "Quotations",
+                        "icon": "request_quote",
+                        "link": reverse_lazy("admin:quotations_quoterequest_changelist"),
+                    },
+                    {
+                        "title": "Pricing Configs",
+                        "icon": "calculate",
+                        "link": reverse_lazy("admin:pricing_pricingconfigversion_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "CMS & Content",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Wagtail CMS",
+                        "icon": "web",
+                        "link": "/cms-admin/",
+                    },
+                    {
+                        "title": "CMS Pages & Slugs",
+                        "icon": "article",
+                        "link": reverse_lazy("admin:cms_page_changelist"),
+                    },
+                    {
+                        "title": "Banners",
+                        "icon": "view_carousel",
+                        "link": reverse_lazy("admin:cms_banner_changelist"),
+                    },
+                    {
+                        "title": "Navigation Items",
+                        "icon": "menu",
+                        "link": reverse_lazy("admin:cms_navigationitem_changelist"),
+                    },
+                    {
+                        "title": "Blog Posts",
+                        "icon": "rss_feed",
+                        "link": reverse_lazy("admin:cms_blogpost_changelist"),
+                    },
+                    {
+                        "title": "Redirects",
+                        "icon": "alt_route",
+                        "link": reverse_lazy("admin:cms_redirectrule_changelist"),
+                    },
+                    {
+                        "title": "Help Articles",
+                        "icon": "help",
+                        "link": reverse_lazy("admin:support_helparticle_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "B2B, Support & Growth",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Organisations",
+                        "icon": "business",
+                        "link": reverse_lazy("admin:b2b_organisation_changelist"),
+                    },
+                    {
+                        "title": "RFQs",
+                        "icon": "description",
+                        "link": reverse_lazy("admin:b2b_requestforquote_changelist"),
+                    },
+                    {
+                        "title": "Support Tickets",
+                        "icon": "support_agent",
+                        "link": reverse_lazy("admin:support_supportticket_changelist"),
+                    },
+                    {
+                        "title": "Coupons",
+                        "icon": "confirmation_number",
+                        "link": reverse_lazy("admin:promotions_coupon_changelist"),
+                    },
+                    {
+                        "title": "Feature Flags",
+                        "icon": "toggle_on",
+                        "link": reverse_lazy("admin:common_featureflag_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Accounts & Security",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Users",
+                        "icon": "group",
+                        "link": reverse_lazy("admin:accounts_user_changelist"),
+                    },
+                    {
+                        "title": "Groups",
+                        "icon": "admin_panel_settings",
+                        "link": reverse_lazy("admin:auth_group_changelist"),
+                    },
+                    {
+                        "title": "Audit Logs",
+                        "icon": "history",
+                        "link": reverse_lazy("admin:audit_auditlog_changelist"),
+                    },
+                ],
+            },
+        ],
+    },
 }
 
 # Wagtail CMS configuration (headless API + /cms-admin/)

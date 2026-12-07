@@ -346,10 +346,14 @@ def export_products_csv() -> str:
             "sku",
             "variant_title",
             "price_inr",
+            "mrp_inr",
             "gst_rate",
             "hsn_code",
             "colour",
             "material",
+            "image_url",
+            "warranty_months",
+            "is_featured",
         ]
     )
     variants = ProductVariant.objects.select_related(
@@ -366,10 +370,14 @@ def export_products_csv() -> str:
                 v.sku,
                 v.title,
                 str(v.price_inr),
+                str(v.mrp_inr) if v.mrp_inr is not None else "",
                 str(v.gst_rate),
                 v.hsn_code,
                 v.colour,
                 v.material,
+                v.product.image_url,
+                str(v.product.warranty_months),
+                "true" if v.product.is_featured else "false",
             ]
         )
     return output.getvalue()
@@ -391,8 +399,12 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
             sku = (row.get("sku") or "").strip()
             variant_title = (row.get("variant_title") or "").strip() or "Standard"
             price_raw = (row.get("price_inr") or "").strip()
+            mrp_raw = (row.get("mrp_inr") or "").strip()
             gst_raw = (row.get("gst_rate") or "18.00").strip()
             hsn_code = (row.get("hsn_code") or "8477").strip()
+            image_url = (row.get("image_url") or "").strip()
+            warranty_raw = (row.get("warranty_months") or "").strip()
+            featured_raw = (row.get("is_featured") or "").strip().lower()
 
             if not name or not brand_name or not category_name or not sku:
                 raise ValueError("product_name, brand, category, and sku are required.")
@@ -401,9 +413,16 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
             price_inr = Decimal(price_raw)
             if price_inr <= 0:
                 raise ValueError("price_inr must be greater than zero.")
+            mrp_inr = Decimal(mrp_raw) if mrp_raw else None
+            if mrp_inr is not None and mrp_inr <= 0:
+                raise ValueError("mrp_inr must be greater than zero.")
             gst_rate = Decimal(gst_raw)
             if gst_rate < 0 or gst_rate > 28:
                 raise ValueError("gst_rate must be between 0 and 28.")
+            warranty_months = int(warranty_raw) if warranty_raw else 12
+            if warranty_months < 0:
+                raise ValueError("warranty_months must be zero or greater.")
+            is_featured = featured_raw in {"1", "true", "yes"}
 
             with transaction.atomic():
                 brand, _ = Brand.objects.get_or_create(
@@ -415,21 +434,38 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                     defaults={"name": category_name},
                 )
                 prod_slug = (row.get("product_slug") or "").strip() or slugify(name)
-                product, _ = Product.objects.get_or_create(
+                product, created = Product.objects.get_or_create(
                     slug=prod_slug,
                     defaults={
                         "name": name,
                         "product_type": product_type,
                         "brand": brand,
                         "category": category,
+                        "image_url": image_url,
+                        "warranty_months": warranty_months,
+                        "is_featured": is_featured,
                     },
                 )
+                if not created:
+                    changed_fields: list[str] = []
+                    if image_url and product.image_url != image_url:
+                        product.image_url = image_url
+                        changed_fields.append("image_url")
+                    if warranty_raw and product.warranty_months != warranty_months:
+                        product.warranty_months = warranty_months
+                        changed_fields.append("warranty_months")
+                    if featured_raw and product.is_featured != is_featured:
+                        product.is_featured = is_featured
+                        changed_fields.append("is_featured")
+                    if changed_fields:
+                        product.save(update_fields=changed_fields)
                 ProductVariant.objects.update_or_create(
                     sku=sku,
                     defaults={
                         "product": product,
                         "title": variant_title,
                         "price_inr": price_inr,
+                        "mrp_inr": mrp_inr,
                         "gst_rate": gst_rate,
                         "hsn_code": hsn_code,
                         "colour": (row.get("colour") or "").strip(),

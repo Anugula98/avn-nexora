@@ -21,6 +21,7 @@ class PageAdmin(ModelAdmin):
     list_display = ("title", "slug", "page_type", "status", "requires_professional_review")
     list_filter = ("page_type", "status", "requires_professional_review")
     search_fields = ("title", "slug")
+    prepopulated_fields = {"slug": ("title",)}
 
 
 @admin.register(BlogPost)
@@ -28,6 +29,7 @@ class BlogPostAdmin(ModelAdmin):
     list_display = ("title", "slug", "status", "published_at")
     list_filter = ("status",)
     search_fields = ("title", "slug")
+    prepopulated_fields = {"slug": ("title",)}
 
 
 @admin.register(RedirectRule)

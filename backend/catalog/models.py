@@ -9,6 +9,7 @@ from django.db import models
 class Brand(models.Model):
     name = models.CharField(max_length=120, unique=True)
     slug = models.SlugField(max_length=140, unique=True)
+    logo_url = models.URLField(max_length=500, blank=True, default="")
     description = models.TextField(blank=True, default="")
     is_active = models.BooleanField(default=True)
 
@@ -22,6 +23,7 @@ class Brand(models.Model):
 class Category(models.Model):
     name = models.CharField(max_length=120)
     slug = models.SlugField(max_length=140, unique=True)
+    image_url = models.URLField(max_length=500, blank=True, default="")
     parent = models.ForeignKey(
         "self",
         null=True,
@@ -66,6 +68,16 @@ class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
     short_description = models.CharField(max_length=320, blank=True, default="")
     description = models.TextField(blank=True, default="")
+    image_url = models.URLField(max_length=500, blank=True, default="")
+    datasheet_url = models.URLField(max_length=500, blank=True, default="")
+    video_url = models.URLField(max_length=500, blank=True, default="")
+    highlights = models.JSONField(default=list, blank=True)
+    warranty_months = models.PositiveIntegerField(default=12)
+    lead_time_days = models.PositiveIntegerField(default=2)
+    min_order_quantity = models.PositiveIntegerField(default=1)
+    weight_grams = models.PositiveIntegerField(null=True, blank=True)
+    dimensions_cm = models.CharField(max_length=64, blank=True, default="")
+    is_featured = models.BooleanField(default=False, db_index=True)
     is_active = models.BooleanField(default=True, db_index=True)
     is_demo = models.BooleanField(default=False)
     is_bundle = models.BooleanField(default=False)
@@ -102,6 +114,7 @@ class ProductVariant(models.Model):
     sku = models.CharField(max_length=64, unique=True, db_index=True)
     title = models.CharField(max_length=150)
     price_inr = models.DecimalField(max_digits=12, decimal_places=2)
+    mrp_inr = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     gst_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("18.00"))
     hsn_code = models.CharField(max_length=16, default="8477")
     colour = models.CharField(max_length=64, blank=True, default="", db_index=True)

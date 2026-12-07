@@ -18,7 +18,7 @@ from catalog.models import (
 class BrandSerializer(serializers.ModelSerializer):
     class Meta:
         model = Brand
-        fields = ["id", "name", "slug", "description", "is_active"]
+        fields = ["id", "name", "slug", "logo_url", "description", "is_active"]
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -30,6 +30,7 @@ class CategorySerializer(serializers.ModelSerializer):
             "id",
             "name",
             "slug",
+            "image_url",
             "parent",
             "parent_slug",
             "description",
@@ -50,6 +51,7 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "sku",
             "title",
             "price_inr",
+            "mrp_inr",
             "gst_rate",
             "hsn_code",
             "colour",
@@ -130,6 +132,11 @@ class ProductListSerializer(serializers.ModelSerializer):
             "category_name",
             "category_slug",
             "short_description",
+            "image_url",
+            "is_featured",
+            "warranty_months",
+            "lead_time_days",
+            "min_order_quantity",
             "is_demo",
             "is_bundle",
             "bundle_discount_percent",
@@ -146,6 +153,11 @@ class ProductDetailSerializer(ProductListSerializer):
         fields = [
             *ProductListSerializer.Meta.fields,
             "description",
+            "datasheet_url",
+            "video_url",
+            "highlights",
+            "weight_grams",
+            "dimensions_cm",
             "meta_title",
             "meta_description",
             "attributes",
@@ -169,6 +181,16 @@ class AdminProductWriteSerializer(serializers.ModelSerializer):
             "category",
             "short_description",
             "description",
+            "image_url",
+            "datasheet_url",
+            "video_url",
+            "highlights",
+            "warranty_months",
+            "lead_time_days",
+            "min_order_quantity",
+            "weight_grams",
+            "dimensions_cm",
+            "is_featured",
             "is_active",
             "is_bundle",
             "bundle_discount_percent",
@@ -186,6 +208,7 @@ class AdminVariantWriteSerializer(serializers.ModelSerializer):
             "sku",
             "title",
             "price_inr",
+            "mrp_inr",
             "gst_rate",
             "hsn_code",
             "colour",
