@@ -2,9 +2,20 @@ from django.contrib import admin
 from unfold.admin import ModelAdmin
 
 from printing.models import (
+    DesignRevision,
+    ModelConfiguration,
     ModelFile,
+    PersonalisedAsset,
+    PersonalisedOrder,
+    PersonalisedProductType,
+    PrintColor,
+    PrintDeliveryOption,
     PrinterProfile,
+    PrintFinishOption,
+    PrintInfillOption,
     PrintingStorageSettings,
+    PrintLayerHeight,
+    PrintMaterial,
 )
 
 
@@ -37,3 +48,74 @@ class ModelFileAdmin(ModelAdmin):
     list_display = ("original_name", "format", "status", "size_bytes", "owner", "created_at")
     list_filter = ("format", "status", "manual_review_required")
     search_fields = ("original_name", "checksum_sha256", "storage_key")
+
+
+@admin.register(PrintMaterial)
+class PrintMaterialAdmin(ModelAdmin):
+    list_display = ("name", "code", "supports_allowed", "is_active", "sort_order")
+    list_filter = ("is_active", "supports_allowed")
+    search_fields = ("name", "code")
+
+
+@admin.register(PrintColor)
+class PrintColorAdmin(ModelAdmin):
+    list_display = ("name", "hex_code", "is_active", "sort_order")
+    list_filter = ("is_active",)
+    search_fields = ("name", "hex_code")
+
+
+@admin.register(PrintLayerHeight)
+class PrintLayerHeightAdmin(ModelAdmin):
+    list_display = ("label", "height_mm", "is_active", "sort_order")
+    list_filter = ("is_active",)
+
+
+@admin.register(PrintInfillOption)
+class PrintInfillOptionAdmin(ModelAdmin):
+    list_display = ("label", "percentage", "is_active", "sort_order")
+    list_filter = ("is_active",)
+
+
+@admin.register(PrintFinishOption)
+class PrintFinishOptionAdmin(ModelAdmin):
+    list_display = ("name", "is_active", "sort_order")
+    list_filter = ("is_active",)
+
+
+@admin.register(PrintDeliveryOption)
+class PrintDeliveryOptionAdmin(ModelAdmin):
+    list_display = ("name", "code", "estimated_days_label", "is_active", "sort_order")
+    list_filter = ("is_active",)
+    search_fields = ("name", "code")
+
+
+@admin.register(ModelConfiguration)
+class ModelConfigurationAdmin(ModelAdmin):
+    list_display = ("model_file", "material", "color", "layer_height", "infill", "finish")
+
+
+@admin.register(PersonalisedProductType)
+class PersonalisedProductTypeAdmin(ModelAdmin):
+    list_display = ("code", "name", "is_active", "sort_order")
+    list_filter = ("is_active",)
+    search_fields = ("code", "name")
+
+
+@admin.register(PersonalisedOrder)
+class PersonalisedOrderAdmin(ModelAdmin):
+    list_display = ("order_number", "customer", "product_type", "status")
+    list_filter = ("status", "product_type")
+    search_fields = ("order_number", "customer__email")
+
+
+@admin.register(PersonalisedAsset)
+class PersonalisedAssetAdmin(ModelAdmin):
+    list_display = ("personalised_order", "role", "original_name", "mime_type", "size_bytes")
+    list_filter = ("role",)
+    search_fields = ("original_name", "personalised_order__order_number")
+
+
+@admin.register(DesignRevision)
+class DesignRevisionAdmin(ModelAdmin):
+    list_display = ("personalised_order", "revision_number", "actor", "action")
+    list_filter = ("action",)
