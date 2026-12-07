@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 import dj_database_url
 
@@ -233,6 +234,15 @@ CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME", "")
 CLOUDINARY_API_KEY = os.environ.get("CLOUDINARY_API_KEY", "")
 CLOUDINARY_API_SECRET = os.environ.get("CLOUDINARY_API_SECRET", "")
 CLOUDINARY_FOLDER_PREFIX = os.environ.get("CLOUDINARY_FOLDER_PREFIX", "avn-nexora")
+CLOUDINARY_ALLOWED_DOMAINS: list[str] = [
+    (
+        urlparse(entry.strip()).netloc
+        if "://" in entry.strip()
+        else entry.strip().split("/")[0]
+    ).lower()
+    for entry in os.environ.get("CLOUDINARY_ALLOWED_DOMAINS", "res.cloudinary.com").split(",")
+    if entry.strip()
+]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

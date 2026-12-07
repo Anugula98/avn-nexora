@@ -47,10 +47,30 @@ def catalog_image_url(public_id: str, width: int) -> str:
     return str(url)
 
 
+def get_allowed_cloudinary_domains() -> tuple[str, ...]:
+    """Return normalized allowed Cloudinary hostnames from settings."""
+    raw = getattr(settings, "CLOUDINARY_ALLOWED_DOMAINS", ["res.cloudinary.com"])
+    entries = raw.split(",") if isinstance(raw, str) else list(raw)
+    domains: list[str] = []
+    for entry in entries:
+        item = str(entry).strip()
+        if not item:
+            continue
+        parsed = urlparse(item) if "://" in item else urlparse(f"https://{item}")
+        host = (parsed.netloc or parsed.path.split("/")[0]).strip().lower()
+        if host and host not in domains:
+            domains.append(host)
+    return tuple(domains) or ("res.cloudinary.com",)
+
+
 def editorial_image_sources(url: str, widths: tuple[int, ...]) -> list[dict[str, str | int]]:
     """Resize public, versioned Cloudinary images using bounded rendition sizes."""
     parsed = urlparse(url)
-    if parsed.scheme != "https" or parsed.netloc != "res.cloudinary.com" or parsed.query:
+    if (
+        parsed.scheme != "https"
+        or parsed.netloc.lower() not in get_allowed_cloudinary_domains()
+        or parsed.query
+    ):
         return []
     if not re.match(r"^/[^/]+/image/upload/v[0-9]+/", parsed.path):
         return []
