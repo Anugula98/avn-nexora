@@ -142,9 +142,13 @@ CACHES = {
         "LOCATION": REDIS_URL,
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            "IGNORE_EXCEPTIONS": True,
+            "SOCKET_CONNECT_TIMEOUT": 2,
+            "SOCKET_TIMEOUT": 2,
         },
     }
 }
+DJANGO_REDIS_IGNORE_EXCEPTIONS = True
 
 # Celery
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", REDIS_URL)
@@ -316,6 +320,11 @@ LOGGING = {
         "django": {
             "handlers": ["console"],
             "level": LOG_LEVEL,
+            "propagate": False,
+        },
+        "django.template": {
+            "handlers": ["console"],
+            "level": "WARNING",
             "propagate": False,
         },
     },
