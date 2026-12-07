@@ -175,7 +175,7 @@ export default function B2BPortalPage() {
           </button>
         </form>
 
-        <form onSubmit={handleEnquiry} className="rounded-lg border p-5 space-y-3">
+        <form id="enterprise-enquiry" onSubmit={handleEnquiry} className="rounded-lg border p-5 space-y-3">
           <h2 className="text-xl font-semibold">Enterprise Enquiry</h2>
           <input
             className="w-full rounded border px-3 py-2 text-sm bg-transparent"

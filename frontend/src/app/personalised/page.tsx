@@ -6,11 +6,13 @@ import { ApiError } from "@/services/api";
 import {
   approvePersonalisedDesign,
   createPersonalisedOrder,
+  getPersonalisedAssetLink,
   listPersonalisedOrders,
   listPersonalisedTypes,
   type PersonalisedOrderDto,
   type PersonalisedProductTypeDto,
   requestPersonalisedRevision,
+  uploadPersonalisedReference,
 } from "@/services/personalised";
 
 export default function PersonalisedProductsPage() {
@@ -21,6 +23,8 @@ export default function PersonalisedProductsPage() {
   const [optionValues, setOptionValues] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [assetsBusy, setAssetsBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     listPersonalisedTypes()
@@ -28,7 +32,7 @@ export default function PersonalisedProductsPage() {
         setTypes(res);
         if (res.length > 0) setSelectedCode(res[0].code);
       })
-      .catch(() => undefined);
+      .catch(() => setError("Personalised product options could not be loaded."));
     listPersonalisedOrders()
       .then(setOrders)
       .catch(() => undefined);
@@ -41,6 +45,7 @@ export default function PersonalisedProductsPage() {
     if (!selectedCode) return;
     setBusy(true);
     setError("");
+    setMessage("");
     try {
       const created = await createPersonalisedOrder({
         product_type_code: selectedCode,
@@ -49,6 +54,8 @@ export default function PersonalisedProductsPage() {
       });
       setOrders((prev) => [created, ...prev]);
       setCustomText("");
+      setOptionValues({});
+      setMessage(`Design request ${created.order_number} was submitted. You can attach a reference below.`);
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -69,20 +76,47 @@ export default function PersonalisedProductsPage() {
     }
   }
 
-  async function handleRevision(orderId: string) {
+  async function handleRevision(orderId: string, notes: string) {
     try {
-      const updated = await requestPersonalisedRevision(
-        orderId,
-        "Please adjust proportions before production."
-      );
+      const updated = await requestPersonalisedRevision(orderId, notes);
       setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not request revision.");
     }
   }
 
+  async function handleReference(event: React.FormEvent<HTMLFormElement>, orderId: string) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const input = new FormData(form);
+    const file = input.get("reference");
+    if (!(file instanceof File) || file.size === 0) return;
+    setAssetsBusy(orderId);
+    setError("");
+    setMessage("");
+    try {
+      const asset = await uploadPersonalisedReference(orderId, file, String(input.get("role")));
+      setOrders((current) => current.map((order) => order.id === orderId
+        ? { ...order, assets: [...order.assets, asset] } : order));
+      form.reset();
+      setMessage("Reference uploaded.");
+    } catch (error) {
+      setError(error instanceof ApiError ? error.message : "The reference could not be uploaded.");
+    } finally {
+      setAssetsBusy(null);
+    }
+  }
+
+  async function downloadAsset(assetId: string) {
+    try {
+      window.location.assign(await getPersonalisedAssetLink(assetId));
+    } catch (error) {
+      setError(error instanceof ApiError ? error.message : "The protected download could not be opened.");
+    }
+  }
+
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 space-y-8">
+    <div className="mx-auto max-w-5xl py-4 space-y-8">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
           Personalised 3D Printed Products
@@ -98,6 +132,7 @@ export default function PersonalisedProductsPage() {
           {error}
         </p>
       )}
+      {message && <p role="status" className="rounded-md border border-border bg-surface p-3 text-sm">{message}</p>}
 
       <form onSubmit={handleSubmit} className="rounded-xl border border-border bg-surface p-6 space-y-4">
         <h2 className="text-lg font-semibold text-foreground">Start a Personalised Order</h2>
@@ -108,7 +143,7 @@ export default function PersonalisedProductsPage() {
           <select
             id="ptype"
             value={selectedCode}
-            onChange={(e) => setSelectedCode(e.target.value)}
+            onChange={(e) => { setSelectedCode(e.target.value); setOptionValues({}); }}
             className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
           >
             {types.map((t) => (
@@ -168,18 +203,49 @@ export default function PersonalisedProductsPage() {
               </span>
             </div>
             {order.status === "preview_uploaded" && (
-              <div className="flex gap-2">
-                <Button size="sm" onClick={() => handleApprove(order.id)}>
+              <div className="flex flex-wrap items-start gap-2">
+                <Button type="button" size="sm" onClick={() => handleApprove(order.id)}>
                   Approve Design
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => handleRevision(order.id)}>
-                  Request Revision
-                </Button>
+                <form className="flex flex-wrap items-start gap-2" onSubmit={(event) => {
+                  event.preventDefault();
+                  const notes = String(new FormData(event.currentTarget).get("notes") || "").trim();
+                  if (notes) void handleRevision(order.id, notes);
+                }}>
+                  <input name="notes" aria-label="Revision instructions" required maxLength={2000} placeholder="Revision instructions" className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm" />
+                  <Button size="sm" variant="outline" type="submit">Request Revision</Button>
+                </form>
               </div>
+            )}
+            {!!order.assets.length && (
+              <ul className="space-y-1 text-sm">
+                {order.assets.map((asset) => (
+                  <li key={asset.id}>
+                    <button type="button" className="font-semibold text-primary underline" onClick={() => void downloadAsset(asset.id)}>
+                      {asset.role === "staff_preview" ? "Download design preview" : "Download reference"} · {asset.original_name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {["submitted", "revision_requested"].includes(order.status) && (
+              <form className="mt-3 flex flex-wrap items-end gap-3 border-t border-border pt-3" onSubmit={(event) => void handleReference(event, order.id)}>
+                <label className="grid min-w-0 gap-1 text-sm">Reference image
+                  <input name="reference" type="file" accept="image/jpeg,image/png,image/webp" required className="max-w-full" />
+                </label>
+                <label className="grid gap-1 text-sm">Reference type
+                  <select name="role" className="rounded-md border border-border bg-surface px-2 py-1.5">
+                    <option value="customer_photo">Photo</option><option value="customer_logo">Logo</option>
+                  </select>
+                </label>
+                <Button type="submit" size="sm" variant="outline" disabled={assetsBusy === order.id}>
+                  {assetsBusy === order.id ? "Uploading…" : "Upload reference"}
+                </Button>
+              </form>
             )}
           </div>
         ))}
       </section>
-    </main>
+    </div>
   );
 }

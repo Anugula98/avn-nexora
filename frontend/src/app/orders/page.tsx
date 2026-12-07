@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ReturnRequestForm, type OrderLine } from "@/components/storefront/ReturnRequestForm";
 import { ApiError, apiRequest } from "@/services/api";
 
 interface OrderItem {
@@ -12,6 +13,7 @@ interface OrderItem {
   status: string;
   total_inr: string;
   created_at: string;
+  lines: OrderLine[];
 }
 
 export default function OrdersPage() {
@@ -74,12 +76,14 @@ export default function OrdersPage() {
                 <p className="text-xs text-muted-foreground">
                   Status: <span className="font-semibold text-foreground">{o.status}</span> • ₹{o.total_inr}
                 </p>
+                <Link href={`/tracking?order=${encodeURIComponent(o.order_number)}`} className="mt-2 inline-flex text-sm font-semibold text-primary underline">Track order</Link>
               </div>
               {["pending_payment", "paid", "processing"].includes(o.status) && (
                 <Button size="sm" variant="outline" onClick={() => handleCancel(o.order_number)}>
                   Cancel Order
                 </Button>
               )}
+              {o.status === "delivered" && !!o.lines.length && <ReturnRequestForm order={o.id} lines={o.lines} />}
             </Card>
           ))}
         </div>

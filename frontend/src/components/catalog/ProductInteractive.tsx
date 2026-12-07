@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useRef, useState } from "react";
 import Link from "next/link";
+import { Package, X, ZoomIn } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { ApiError } from "@/services/api";
+import { ApiError, resolvePublicBackendUrl } from "@/services/api";
 import { addToCart, addToWishlist, type Product } from "@/services/catalog";
 
-export function ProductInteractive({ product }: { product: Product }) {
+export function ProductInteractive({ product, preview = false }: { product: Product; preview?: boolean }) {
+  const router = useRouter();
+  const qtyId = useId();
+  const zoom = useRef<HTMLDialogElement>(null);
   const [selectedId, setSelectedId] = useState<number>(product.variants[0]?.id ?? 0);
   const [quantity, setQuantity] = useState<number>(1);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -14,17 +19,21 @@ export function ProductInteractive({ product }: { product: Product }) {
   const [busy, setBusy] = useState<boolean>(false);
 
   const selected = product.variants.find((v) => v.id === selectedId) || product.variants[0];
-  const primaryImg = product.media.find((m) => m.is_primary) || product.media[0];
-  const [activeImg, setActiveImg] = useState<string>(primaryImg?.medium_url || primaryImg?.image_url || "");
+  const [imageId, setImageId] = useState<number | null>(null);
+  const variantImage = product.media.find((media) => media.variant_id === selected?.id);
+  const primaryImage = product.media.find((media) => media.is_primary) ?? product.media[0];
+  const activeImage = product.media.find((media) => media.id === imageId) ?? variantImage ?? primaryImage;
+  const Title = preview ? "h2" : "h1";
 
-  async function handleAddToCart() {
+  async function handleAddToCart(buyNow = false) {
     if (!selected) return;
     setBusy(true);
     setErrorMsg(null);
     setStatusMsg(null);
     try {
       await addToCart(selected.id, quantity);
-      setStatusMsg(`Added ${selected.sku} to cart.`);
+      if (buyNow) router?.push("/checkout");
+      else setStatusMsg(`Added ${selected.sku} to cart.`);
     } catch (err) {
       setErrorMsg(err instanceof ApiError ? err.message : "Could not add to cart.");
     } finally {
@@ -47,27 +56,39 @@ export function ProductInteractive({ product }: { product: Product }) {
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div className="space-y-3">
-        <div className="flex h-80 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
-          {activeImg ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={activeImg} alt={product.name} className="h-full w-full object-contain" />
+        <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md border border-border bg-muted">
+          {activeImage ? (
+            <button type="button" className="relative h-full w-full" aria-label="Enlarge product image" onClick={() => zoom.current?.showModal()}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={resolvePublicBackendUrl(activeImage.medium_url || activeImage.image_url)} alt={activeImage.alt_text || product.name} className="h-full w-full object-contain" />
+              <span className="absolute bottom-3 right-3 rounded bg-surface p-2"><ZoomIn size={20} aria-hidden="true" /></span>
+            </button>
           ) : (
-            <span className="text-sm uppercase tracking-wider text-muted-foreground">
-              {product.product_type.replace("_", " ")}
-            </span>
+            <Package size={42} className="text-muted-foreground" aria-hidden="true" />
           )}
         </div>
+        {activeImage && (
+          <dialog ref={zoom} aria-label={product.name} className="store-dialog">
+            <form method="dialog" className="mb-2 flex justify-end">
+              <button aria-label="Close enlarged image" className="store-icon"><X size={20} aria-hidden="true" /></button>
+            </form>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={resolvePublicBackendUrl(activeImage.image_url)} loading="lazy" alt={activeImage.alt_text || product.name} className="max-h-[72vh] w-full object-contain" />
+          </dialog>
+        )}
         {product.media.length > 1 && (
-          <div className="flex gap-2">
-            {product.media.map((m) => (
+          <div className="flex flex-wrap gap-2">
+            {product.media.map((m, index) => (
               <button
                 key={m.id}
                 type="button"
-                onClick={() => setActiveImg(m.medium_url || m.image_url)}
+                aria-label={m.alt_text || `Product image ${index + 1}`}
+                aria-pressed={m.id === activeImage?.id}
+                onClick={() => setImageId(m.id)}
                 className="h-16 w-16 overflow-hidden rounded border border-border bg-muted"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.thumb_url || m.image_url} alt={m.alt_text} className="h-full w-full object-cover" />
+                <img src={resolvePublicBackendUrl(m.thumb_url || m.image_url)} alt="" className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
@@ -79,7 +100,7 @@ export function ProductInteractive({ product }: { product: Product }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-primary">
             {product.brand_name} • {product.category_name}
           </p>
-          <h1 className="mt-1 text-3xl font-bold text-foreground">{product.name}</h1>
+          <Title className="mt-1 text-3xl font-bold tracking-tight text-foreground">{product.name}</Title>
           <p className="mt-2 text-sm text-muted-foreground">{product.short_description}</p>
         </div>
 
@@ -118,7 +139,7 @@ export function ProductInteractive({ product }: { product: Product }) {
                   key={v.id}
                   type="button"
                   aria-pressed={v.id === selected?.id}
-                  onClick={() => setSelectedId(v.id)}
+                  onClick={() => { setSelectedId(v.id); setImageId(null); }}
                   className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
                     v.id === selected?.id
                       ? "border-primary bg-primary/10 text-foreground"
@@ -139,33 +160,31 @@ export function ProductInteractive({ product }: { product: Product }) {
         )}
 
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <label htmlFor="qty" className="sr-only">
+          <label htmlFor={qtyId} className="sr-only">
             Quantity
           </label>
           <input
-            id="qty"
+            id={qtyId}
             type="number"
             min={1}
             max={10}
             value={quantity}
-            onChange={(e) => setQuantity(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+            onChange={(e) => setQuantity(Math.max(1, Math.min(10, Math.trunc(Number(e.target.value)) || 1)))}
             className="h-10 w-20 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
           />
           <Button
             type="button"
             disabled={busy || !selected || selected.stock_status !== "in_stock"}
-            onClick={handleAddToCart}
+            onClick={() => void handleAddToCart()}
           >
             {busy ? "Reserving..." : "Add to Cart"}
           </Button>
-          <Button type="button" variant="outline" onClick={handleAddToWishlist}>
+          {!preview && <Button type="button" variant="outline" disabled={busy || selected?.stock_status !== "in_stock"} onClick={() => void handleAddToCart(true)}>Buy Now</Button>}
+          <Button type="button" variant="outline" onClick={handleAddToWishlist} disabled={!selected}>
             Save to Wishlist
           </Button>
-          <Link href={`/compare?ids=${product.id}`}>
-            <Button type="button" variant="ghost">
-              Compare
-            </Button>
-          </Link>
+          <Link href={`/compare?ids=${product.id}`} className="store-button store-button-secondary">Compare</Link>
+          {!preview && <Link href="/b2b#enterprise-enquiry" className="text-sm font-semibold text-primary underline">Bulk enquiry</Link>}
         </div>
 
         {statusMsg && (

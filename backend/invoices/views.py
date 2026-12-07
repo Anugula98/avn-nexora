@@ -16,6 +16,17 @@ from invoices import services
 from invoices.models import Invoice
 
 
+class CustomerInvoiceListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        invoices = Invoice.objects.filter(user_id=request.user.pk).order_by("-pk")
+        return Response(
+            list(invoices.values("id", "invoice_number", "order_id")),
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+
 class InvoiceDownloadLinkView(APIView):
     permission_classes = [IsAuthenticated]
 

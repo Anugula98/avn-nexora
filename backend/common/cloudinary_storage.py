@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import re
 from urllib.parse import urlparse
 
 import cloudinary
+import cloudinary.utils
 from django.conf import settings
 
 
@@ -36,3 +38,28 @@ def configure_cloudinary() -> None:
         api_secret=getattr(settings, "CLOUDINARY_API_SECRET", ""),
         secure=True,
     )
+
+
+def catalog_image_url(public_id: str, width: int) -> str:
+    url, _ = cloudinary.utils.cloudinary_url(
+        public_id, width=width, crop="limit", fetch_format="auto", quality="auto", secure=True,
+    )
+    return str(url)
+
+
+def editorial_image_sources(url: str, widths: tuple[int, ...]) -> list[dict[str, str | int]]:
+    """Resize public, versioned Cloudinary images using bounded rendition sizes."""
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or parsed.netloc != "res.cloudinary.com" or parsed.query:
+        return []
+    if not re.match(r"^/[^/]+/image/upload/v[0-9]+/", parsed.path):
+        return []
+    return [
+        {
+            "width": width,
+            "src": url.replace(
+                "/image/upload/", f"/image/upload/f_auto,q_auto,c_limit,w_{width}/", 1
+            ),
+        }
+        for width in widths
+    ]

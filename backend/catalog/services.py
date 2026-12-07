@@ -8,14 +8,13 @@ from pathlib import Path
 from typing import Any
 
 import cloudinary.uploader
-import cloudinary.utils
 from django.conf import settings
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.db import connection, transaction
-from django.db.models import Prefetch, Q, QuerySet
+from django.db.models import Exists, F, Min, OuterRef, Prefetch, Q, QuerySet
 from django.utils.text import slugify
 
 from audit.services import record_audit_event
@@ -29,10 +28,18 @@ from catalog.models import (
     ProductVariant,
 )
 from catalog.tasks import generate_responsive_media
-from common.cloudinary_storage import configure_cloudinary, is_cloudinary_configured
+from common.cloudinary_storage import (
+    catalog_image_url,
+    configure_cloudinary,
+    is_cloudinary_configured,
+)
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
+CATALOG_ATTRIBUTE_FILTERS = {
+    "diameter", "spool_weight", "finish", "technology", "build_volume",
+    "nozzle_size", "supported_materials", "enclosure",
+}
 
 
 def get_variant_info(variant_id: int) -> dict[str, Any] | None:
@@ -91,10 +98,15 @@ def update_product_search_vector(product_id: int) -> None:
     )
 
 
+def public_products() -> QuerySet[Product]:
+    products = Product.objects.filter(is_active=True)
+    return products if settings.DEBUG else products.filter(is_demo=False)
+
+
 def search_products(params: dict[str, Any]) -> QuerySet[Product]:
     """Search and filter active products with bounded prefetches (no N+1)."""
     qs = (
-        Product.objects.filter(is_active=True)
+        public_products()
         .select_related("brand", "category")
         .prefetch_related(
             Prefetch("variants", queryset=ProductVariant.objects.filter(is_active=True)),
@@ -132,44 +144,78 @@ def search_products(params: dict[str, Any]) -> QuerySet[Product]:
     if product_type := str(params.get("product_type", "")).strip():
         qs = qs.filter(product_type=product_type)
 
-    if material := str(params.get("material", "")).strip():
-        qs = qs.filter(variants__material__iexact=material)
+    variant_filters: dict[str, Any] = {}
+    for field in ("material", "colour"):
+        if value := str(params.get(field, "")).strip():
+            variant_filters[f"{field}__iexact"] = value
 
-    if colour := str(params.get("colour", "")).strip():
-        qs = qs.filter(variants__colour__iexact=colour)
-
-    if min_price := params.get("min_price"):
-        try:
-            qs = qs.filter(variants__price_inr__gte=Decimal(str(min_price)))
-        except InvalidOperation:
-            pass
-
-    if max_price := params.get("max_price"):
-        try:
-            qs = qs.filter(variants__price_inr__lte=Decimal(str(max_price)))
-        except InvalidOperation:
-            pass
+    for parameter, lookup in (("min_price", "gte"), ("max_price", "lte")):
+        if raw_price := params.get(parameter):
+            try:
+                price = Decimal(str(raw_price))
+            except InvalidOperation:
+                continue
+            if price.is_finite() and 0 <= price <= 9999999999:
+                variant_filters[f"price_inr__{lookup}"] = price
 
     if str(params.get("in_stock", "")).lower() in ("true", "1", "yes"):
         from inventory.services import get_in_stock_variant_ids
 
-        in_stock_ids = get_in_stock_variant_ids()
-        qs = qs.filter(variants__id__in=in_stock_ids)
+        variant_filters["pk__in"] = get_in_stock_variant_ids()
+
+    if variant_filters:
+        qs = qs.filter(Exists(ProductVariant.objects.filter(
+            product_id=OuterRef("pk"), is_active=True, **variant_filters,
+        )))
+
+    for code in sorted(CATALOG_ATTRIBUTE_FILTERS):
+        if value := str(params.get(code, "")).strip():
+            qs = qs.filter(Exists(AttributeValue.objects.filter(
+                product_id=OuterRef("pk"), definition__code=code, value__iexact=value,
+            )))
+
+    ordering = params.get("sort")
+    if ordering in ("price_asc", "price_desc"):
+        qs = qs.annotate(min_price=Min("variants__price_inr", filter=Q(variants__is_active=True)))
+        price_order = F("min_price").asc(nulls_last=True)
+        if ordering == "price_desc":
+            price_order = F("min_price").desc(nulls_last=True)
+        qs = qs.order_by(price_order, "name", "pk")
+    elif ordering == "newest":
+        qs = qs.order_by("-created_at", "-pk")
+    elif ordering == "name":
+        qs = qs.order_by("name", "pk")
 
     return qs.distinct()
 
 
 def search_suggestions(query: str, limit: int = 8) -> list[dict[str, str]]:
     """Return autocomplete suggestions for partial search terms."""
-    q = query.strip()
+    q = query.strip()[:100]
     if not q:
         return []
     products = (
-        Product.objects.filter(is_active=True)
+        public_products()
         .filter(Q(name__icontains=q) | Q(variants__sku__icontains=q))
         .distinct()[:limit]
     )
     return [{"name": p.name, "slug": p.slug, "product_type": p.product_type} for p in products]
+
+
+def search_category_suggestions(query: str, limit: int = 4) -> list[dict[str, str]]:
+    query = query.strip()[:100]
+    if not query:
+        return []
+    listed = public_products().filter(
+        Q(category_id=OuterRef("pk")) | Q(category__parent_id=OuterRef("pk")),
+    )
+    rows = (
+        Category.objects.filter(is_active=True, name__icontains=query)
+        .filter(Exists(listed))
+        .order_by("name", "pk")
+        .values("name", "slug")[:limit]
+    )
+    return [{"name": str(row["name"]), "slug": str(row["slug"])} for row in rows]
 
 
 def compare_products(product_ids: list[int]) -> dict[str, Any]:
@@ -179,7 +225,7 @@ def compare_products(product_ids: list[int]) -> dict[str, Any]:
         raise ValidationError("Select between 2 and 4 products to compare.")
 
     products = list(
-        Product.objects.filter(pk__in=unique_ids, is_active=True)
+        public_products().filter(pk__in=unique_ids)
         .select_related("brand", "category")
         .prefetch_related("variants", "attributes__definition", "media")
     )
@@ -263,22 +309,8 @@ def upload_product_media(
         image_url = str(result.get("secure_url") or result["url"])
         uploaded_public_id = result.get("public_id")
         if uploaded_public_id:
-            thumb_url, _ = cloudinary.utils.cloudinary_url(
-                uploaded_public_id,
-                width=300,
-                crop="limit",
-                fetch_format="auto",
-                quality="auto",
-                secure=True,
-            )
-            medium_url, _ = cloudinary.utils.cloudinary_url(
-                uploaded_public_id,
-                width=800,
-                crop="limit",
-                fetch_format="auto",
-                quality="auto",
-                secure=True,
-            )
+            thumb_url = catalog_image_url(uploaded_public_id, 300)
+            medium_url = catalog_image_url(uploaded_public_id, 800)
     else:
         dest_path = Path(settings.MEDIA_ROOT) / key
         dest_path.parent.mkdir(parents=True, exist_ok=True)

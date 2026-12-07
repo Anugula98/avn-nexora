@@ -2,13 +2,13 @@ import { expect, test } from "@playwright/test";
 
 test("browse -> search -> open product -> pick variant -> add to cart", async ({ page }) => {
   // 1. Browse shop
-  await page.goto("/shop");
-  await expect(page.getByRole("heading", { name: "Catalog" })).toBeVisible();
+  await page.goto("/shop", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Shop", exact: true })).toBeVisible();
 
   // 2. Search
-  await page.goto("/search");
+  await page.goto("/search", { waitUntil: "domcontentloaded" });
   await page.getByLabel(/Keyword or SKU/i).fill("PLA+");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Apply filters" }).click();
 
   // 3. Open product
   await page.getByRole("link", { name: /eSUN PLA\+/i }).first().click();

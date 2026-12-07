@@ -12,8 +12,9 @@ from cart.services import get_or_create_cart
 from checkout import services
 from checkout.models import CheckoutSession
 from checkout.serializers import CheckoutSessionSerializer, SellerSettingsSerializer
-from integrations.payment import get_payment_provider
+from integrations.payment import get_checkout_provider
 from orders.serializers import OrderSerializer
+from payments.services import checkout_payment_payload, initiate_payment
 
 
 class CheckoutSessionCreateView(APIView):
@@ -53,6 +54,12 @@ class CheckoutSessionConfirmView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request: Request, session_token: str) -> Response:
+        provider = get_checkout_provider()
+        if provider is None:
+            return Response(
+                {"detail": "Online payment is temporarily unavailable."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         cart = get_or_create_cart(request._request)
         acknowledge = bool(request.data.get("acknowledge_changes", False))
         try:
@@ -78,19 +85,19 @@ class CheckoutSessionConfirmView(APIView):
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
 
-        payment_order = get_payment_provider().create_order(
-            amount_paise=int(order.total_inr * 100),
-            currency="INR",
-            receipt=order.order_number,
-        )
+        try:
+            payment = initiate_payment(order=order, provider=provider)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        except (TimeoutError, OSError):
+            return Response(
+                {"detail": "The order was saved. Retry to reopen payment."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         return Response(
             {
                 "order": OrderSerializer(order).data,
-                "payment": {
-                    "provider_order_id": payment_order.provider_order_id,
-                    "amount_paise": payment_order.amount_paise,
-                    "currency": payment_order.currency,
-                },
+                "payment": checkout_payment_payload(payment, provider),
             },
             status=status.HTTP_200_OK,
         )

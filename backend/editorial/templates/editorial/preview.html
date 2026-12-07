@@ -1,0 +1,41 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{{ page.title }} | AVN Nexora editorial preview</title>
+    <style>
+      body { font: 1rem/1.6 system-ui, sans-serif; margin: 0 auto; max-width: 52rem; padding: 2rem; color: #101820; }
+      h1, h2 { line-height: 1.15; }
+      section { border-top: 1px solid #e2e8f0; margin-block: 2rem; padding-top: 1rem; }
+      img { max-width: 100%; height: auto; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>{{ page.title }}</h1>
+      {% if storefront %}
+        {% for section in storefront.sections %}
+          <section>
+            {% if section.eyebrow %}<p>{{ section.eyebrow }}</p>{% endif %}
+            {% if section.title %}<h2>{{ section.title }}</h2>{% endif %}
+            {% if section.description %}<p>{{ section.description }}</p>{% endif %}
+            {% if section.image %}<img src="{{ section.image.src }}" alt="{{ section.image.alt }}">{% endif %}
+            {% for link in section.links %}<p>{{ link.label }}</p>{% endfor %}
+            {% for product in section.products %}<p>{{ product.name }}</p>{% endfor %}
+          </section>
+        {% endfor %}
+      {% else %}
+        {% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
+        {% for block in page.body %}
+          {% if block.block_type == "heading" %}<h2>{{ block.value }}</h2>{% endif %}
+          {% if block.block_type == "paragraph" %}{% include_block block %}{% endif %}
+          {% if block.block_type == "image" %}{% image block.value width-960 %}{% endif %}
+          {% if block.block_type == "cta" %}<p>{{ block.value.label }}</p>{% endif %}
+        {% endfor %}
+      {% endif %}
+    </main>
+  </body>
+</html>

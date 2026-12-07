@@ -9,13 +9,23 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
-from integrations.payment import PaymentProvider, get_payment_provider
+from integrations.payment import PaymentProvider, RazorpayPaymentProvider, get_payment_provider
 from orders.models import Order
 from orders.services import cancel_order, transition
 from payments.models import Payment, PaymentEvent, ReconciliationMismatch, Refund
 from promotions.services import release_coupon_redemption
 
 _sqlite_db_lock = threading.Lock()
+
+
+def checkout_payment_payload(payment: Payment, provider: PaymentProvider) -> dict[str, Any]:
+    return {
+        "provider_order_id": payment.provider_order_id,
+        "amount_paise": int(payment.amount_inr * 100),
+        "currency": payment.currency,
+        "status": payment.status,
+        "checkout_key": provider.key_id if isinstance(provider, RazorpayPaymentProvider) else "",
+    }
 
 
 def _get_pay_lock(key: str) -> threading.Lock:
@@ -28,29 +38,37 @@ def initiate_payment(
     provider: PaymentProvider | None = None,
 ) -> Payment:
     """Create or reuse a server-side Payment order for a pending_payment Order."""
-    if order.status != Order.STATUS_PENDING_PAYMENT:
-        raise ValidationError("Order is not awaiting payment.")
+    def create_or_reuse() -> Payment:
+        with transaction.atomic():
+            locked = Order.objects.select_for_update().get(pk=order.pk)
+            payments = Payment.objects.filter(order_id=locked.pk)
+            if locked.status == Order.STATUS_PAID:
+                if captured := payments.filter(status=Payment.STATUS_CAPTURED).first():
+                    return captured
+            if locked.status != Order.STATUS_PENDING_PAYMENT:
+                raise ValidationError("Order is not awaiting payment.")
+            if pending := payments.filter(status=Payment.STATUS_CREATED).first():
+                return pending
 
-    existing = Payment.objects.filter(order_id=order.pk, status=Payment.STATUS_CREATED).first()
-    if existing is not None:
-        return existing
+            prov = provider or get_payment_provider()
+            amount_paise = int(locked.total_inr * 100)
+            gateway_order = prov.create_order(amount_paise, "INR", locked.order_number)
+            if gateway_order.amount_paise != amount_paise or gateway_order.currency != "INR":
+                raise ValidationError("The gateway amount does not match the order.")
+            return Payment.objects.create(
+                order_id=locked.pk,
+                provider=type(prov).__name__.lower(),
+                provider_order_id=gateway_order.provider_order_id,
+                amount_inr=locked.total_inr,
+                currency="INR",
+                status=Payment.STATUS_CREATED,
+                raw_response_ref=locked.order_number,
+            )
 
-    prov = provider or get_payment_provider()
-    amount_paise = int(order.total_inr * 100)
-    prov_order = prov.create_order(
-        amount_paise=amount_paise,
-        currency="INR",
-        receipt=order.order_number,
-    )
-    return Payment.objects.create(
-        order_id=order.pk,
-        provider=type(prov).__name__.lower(),
-        provider_order_id=prov_order.provider_order_id,
-        amount_inr=order.total_inr,
-        currency="INR",
-        status=Payment.STATUS_CREATED,
-        raw_response_ref=order.order_number,
-    )
+    if connection.vendor == "sqlite":
+        with _get_pay_lock(order.order_number):
+            return create_or_reuse()
+    return create_or_reuse()
 
 
 def mark_payment_captured(
@@ -111,6 +129,18 @@ def verify_and_capture_payment(
     prov = provider or get_payment_provider()
     if not prov.verify_payment(provider_order_id, provider_payment_id, signature):
         raise ValidationError("Invalid payment signature.")
+    if isinstance(prov, RazorpayPaymentProvider):
+        payment = Payment.objects.filter(provider_order_id=provider_order_id).first()
+        if payment is None:
+            raise ValidationError("Payment order not found.")
+        provider_payment = prov.fetch_payment(provider_payment_id)
+        if (
+            provider_payment.status != "captured"
+            or provider_payment.provider_order_id != provider_order_id
+            or provider_payment.amount_paise != int(payment.amount_inr * 100)
+            or provider_payment.currency != payment.currency
+        ):
+            raise ValidationError("The payment has not been confirmed by the gateway.")
     return mark_payment_captured(
         provider_order_id=provider_order_id,
         provider_payment_id=provider_payment_id,

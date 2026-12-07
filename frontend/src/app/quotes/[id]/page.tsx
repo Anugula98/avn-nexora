@@ -1,5 +1,7 @@
 "use client";
 
+import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
+
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -207,14 +209,15 @@ export default function QuoteDetailPage() {
               className="rounded-md border border-border bg-background px-3 py-2 text-sm"
             />
           </div>
-          <Button type="submit" disabled={busy}>
-            {busy ? "Processing Payment..." : `Pay INR ${quote.final_total_inr}`}
-          </Button>
-          {checkoutInfo && (
-            <p role="status" className="text-xs text-muted-foreground">
-              Order <strong>{checkoutInfo.order_number}</strong> created — Payment Order ID:{" "}
-              <span className="font-mono">{checkoutInfo.payment.provider_order_id}</span>
-            </p>
+          {checkoutInfo ? (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">Order <strong>{checkoutInfo.order_number}</strong></p>
+              <PaymentCheckout payment={checkoutInfo.payment} />
+            </div>
+          ) : (
+            <Button type="submit" disabled={busy}>
+              {busy ? "Preparing checkout…" : `Continue to payment · ₹${quote.final_total_inr}`}
+            </Button>
           )}
         </form>
       )}

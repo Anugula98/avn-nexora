@@ -13,6 +13,11 @@ export class ApiError extends Error {
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost/api/v1";
 
+export function resolvePublicBackendUrl(path: string) {
+  if (!path.startsWith("/") || path.startsWith("//") || !API_BASE.startsWith("http")) return path;
+  return new URL(path, API_BASE).toString();
+}
+
 function getCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(new RegExp(`(^|;\\s*)${name}=([^;]*)`));
@@ -50,7 +55,9 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const method = (options.method || "GET").toUpperCase();
   const headers = new Headers(options.headers);
-  headers.set("Content-Type", "application/json");
+  if (typeof options.body === "string" && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
 
   if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
     const csrfToken = await ensureCsrfToken();

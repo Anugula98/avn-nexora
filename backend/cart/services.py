@@ -29,6 +29,12 @@ def get_or_create_cart(request: HttpRequest) -> Cart:
     return cart
 
 
+def get_existing_cart(request: HttpRequest) -> Cart | None:
+    if getattr(request.user, "is_authenticated", False):
+        return get_cart_for_owner(user_id=request.user.pk)
+    return get_cart_for_owner(session_key=request.session.session_key)
+
+
 def get_cart_summary(cart: Cart) -> dict[str, Any]:
     """Read cart and re-validate current prices and stock availability."""
     items = list(cart.items.all())
@@ -187,6 +193,17 @@ def add_to_wishlist(*, user_id: int, variant_id: int) -> WishlistItem:
 
 def remove_from_wishlist(*, user_id: int, variant_id: int) -> None:
     WishlistItem.objects.filter(user_id=user_id, variant_id=variant_id).delete()
+
+
+@transaction.atomic
+def save_cart_item_for_later(*, cart: Cart, variant_id: int, user_id: int) -> None:
+    if cart.user_id != user_id:
+        raise ValidationError("This cart is not linked to your account.")
+    cart_item = cart.items.select_for_update().filter(variant_id=variant_id).first()
+    if cart_item is None:
+        return
+    add_to_wishlist(user_id=user_id, variant_id=variant_id)
+    remove_cart_item(cart=cart, variant_id=variant_id)
 
 
 def get_cart_for_owner(

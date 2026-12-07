@@ -187,6 +187,23 @@ export default function AccountPage() {
         </Button>
       </div>
 
+      <nav aria-label="Account" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          ["Orders and tracking", "/orders"],
+          ["Quotations", "/quotes"],
+          ["Uploaded models", "/account/models"],
+          ["Wishlist", "/wishlist"],
+          ["Personalised designs", "/personalised"],
+          ["Invoices", "/account/invoices"],
+          ["Returns", "/account/returns"],
+          ["Support requests", "/support"],
+        ].map(([label, href]) => (
+          <Link key={href} href={href} className="rounded-md border border-border bg-surface px-4 py-3 text-sm font-semibold hover:border-primary">
+            {label}
+          </Link>
+        ))}
+      </nav>
+
       {error && (
         <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
           {error}

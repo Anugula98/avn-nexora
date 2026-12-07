@@ -1,0 +1,51 @@
+import { expect, test } from "@playwright/test";
+
+for (const [label, width, height] of [
+  ["desktop", 1440, 1000],
+  ["tablet", 834, 1112],
+  ["mobile", 390, 844],
+] as const) {
+  test(`published storefront at ${label} width`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("From first layer to finished part.");
+    await expect(page.getByRole("link", { name: "Explore the shop" })).toHaveAttribute("href", "/shop");
+    await expect(page.getByRole("img", { name: /print head forming a cyan prototype/i })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+    if (process.env.STOREFRONT_SCREENSHOT_DIR) {
+      await page.screenshot({
+        path: `${process.env.STOREFRONT_SCREENSHOT_DIR}/home-${label}.png`,
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
+
+    const navigation = page.getByRole("navigation", { name: "Primary" });
+    if (label !== "desktop") {
+      const toggle = page.getByRole("button", { name: "Toggle navigation" });
+      await toggle.click();
+      await expect(navigation).toBeVisible();
+    }
+    const shop = navigation.getByRole("button", { name: "Shop menu" });
+    await shop.click();
+    await expect(shop).toHaveAttribute("aria-expanded", "true");
+    await shop.press("Escape");
+    await expect(shop).toHaveAttribute("aria-expanded", "false");
+    await expect(shop).toBeFocused();
+  });
+}
+
+test("header search preserves the query and cart shows its empty state", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("searchbox", { name: "Search products" }).fill("unique test query");
+  await page.getByRole("button", { name: "Submit search" }).click();
+  await expect(page).toHaveURL(/\/search\?q=unique\+test\+query/);
+  await expect(page.getByRole("heading", { name: "No matching products" })).toBeVisible();
+  await page.getByRole("button", { name: "Cart", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Your cart" })).toBeVisible();
+  await expect(page.getByText("Your cart is empty.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

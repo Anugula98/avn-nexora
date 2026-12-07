@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function CustomPrintPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+    <div className="mx-auto max-w-6xl py-4">
       <div className="mb-6">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           Custom 3D Printing
@@ -19,6 +19,6 @@ export default function CustomPrintPage() {
         </p>
       </div>
       <PrintConfigurator />
-    </main>
+    </div>
   );
 }

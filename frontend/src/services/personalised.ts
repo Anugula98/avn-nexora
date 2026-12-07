@@ -1,4 +1,4 @@
-import { apiRequest } from "./api";
+import { apiRequest, resolvePublicBackendUrl } from "./api";
 
 export interface PersonalisedProductTypeDto {
   id: number;
@@ -76,4 +76,18 @@ export async function requestPersonalisedRevision(
       body: JSON.stringify({ notes }),
     }
   );
+}
+
+export function uploadPersonalisedReference(orderId: string, file: File, role: string) {
+  const payload = new FormData();
+  payload.set("file", file);
+  payload.set("role", role);
+  return apiRequest<PersonalisedOrderDto["assets"][number]>(
+    `/printing/personalised/orders/${orderId}/assets/`, { method: "POST", body: payload },
+  );
+}
+
+export async function getPersonalisedAssetLink(assetId: string) {
+  const asset = await apiRequest<{ download_url: string }>(`/printing/personalised/assets/${assetId}/download-url/`);
+  return resolvePublicBackendUrl(asset.download_url);
 }

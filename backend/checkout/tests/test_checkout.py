@@ -10,6 +10,7 @@ from checkout.models import SellerSettings
 from inventory.models import Warehouse
 from inventory.services import adjust_stock
 from orders.models import Order
+from payments.models import Payment
 from promotions.models import Coupon
 
 pytestmark = pytest.mark.django_db
@@ -155,6 +156,8 @@ def test_price_change_blocks_silent_confirm_and_double_confirm_is_idempotent() -
     )
     assert ok2.status_code == 200
     assert ok1.json()["order"]["order_number"] == ok2.json()["order"]["order_number"]
+    assert ok1.json()["payment"]["provider_order_id"] == ok2.json()["payment"]["provider_order_id"]
+    assert Payment.objects.get().provider_order_id == ok1.json()["payment"]["provider_order_id"]
     assert Order.objects.count() == 1
 
 

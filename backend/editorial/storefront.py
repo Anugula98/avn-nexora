@@ -1,0 +1,202 @@
+from django.core.exceptions import ValidationError
+from django.http import JsonResponse
+from django.utils.html import strip_tags
+from django.views.decorators.http import require_safe
+from wagtail.models import Site
+
+from catalog.models import Category, Product
+from catalog.serializers import ProductListSerializer
+from catalog.services import search_products
+from common.cloudinary_storage import editorial_image_sources
+from editorial.blocks import storefront_url
+from editorial.models import EditorialBlogPostPage, EditorialHomePage, EditorialPage
+from inventory.services import get_stock_status_map
+
+
+def safe_url(value):
+    try:
+        return storefront_url(value or "")
+    except ValidationError:
+        return ""
+
+
+def image_payload(image, external="", alt=""):
+    if image:
+        renditions = image.get_renditions("width-480", "width-960", "width-1440")
+        large = renditions["width-1440"]
+        return {
+            "src": large.url,
+            "srcSet": [dict(src=item.url, width=item.width) for item in renditions.values()],
+            "width": large.width,
+            "height": large.height,
+            "alt": image.contextual_alt_text,
+        }
+    if src := safe_url(external):
+        sources = editorial_image_sources(src, (480, 960, 1440))
+        return {"src": sources[-1]["src"] if sources else src, "alt": alt, "srcSet": sources}
+    return None
+
+
+def populated_categories():
+    products = Product.objects.filter(is_active=True, category__is_active=True, is_demo=False)
+    category_ids = set(products.order_by().values_list("category_id", flat=True).distinct())
+    categories = {
+        item["id"]: item
+        for item in Category.objects.filter(is_active=True).values("id", "slug", "parent")
+    }
+    pending = list(category_ids)
+    while pending:
+        category = categories.get(pending.pop())
+        if category and (parent := category["parent"]) and parent not in category_ids:
+            category_ids.add(parent)
+            pending.append(parent)
+    return {categories[pk]["slug"] for pk in category_ids if pk in categories}
+
+
+def serialize_links(values, categories):
+    links = []
+    for value in values:
+        if value.get("category") and value["category"] not in categories:
+            continue
+        href = safe_url(value["href"])
+        children = serialize_links(value.get("children", []), categories)
+        if href:
+            links.append(
+                {
+                    "label": value["label"],
+                    "href": href,
+                    "description": value.get("description", ""),
+                    "children": children,
+                }
+            )
+    return links
+
+
+def editorial_sections(page, categories=None, by_slug=None):
+    categories = categories or set()
+    by_slug = by_slug or {}
+    sections = []
+    for block in page.body:
+        value = block.value
+        if block.block_type == "section" and value["visible"]:
+            section = {
+                key: value[key]
+                for key in (
+                    "kind",
+                    "title",
+                    "eyebrow",
+                    "description",
+                    "background",
+                    "layout",
+                )
+            }
+            section.update(
+                id=block.id,
+                image=image_payload(value["image"], value["external_image"], value["image_alt"]),
+                mobileImage=image_payload(value["mobile_image"]),
+                links=serialize_links(value["links"], categories),
+                products=[
+                    by_slug[slug] for slug in dict.fromkeys(value["products"]) if slug in by_slug
+                ],
+            )
+            sections.append(section)
+        elif block.block_type == "heading":
+            sections.append({"id": block.id, "kind": "text", "title": value})
+        elif block.block_type == "paragraph":
+            sections.append(
+                {
+                    "id": block.id,
+                    "kind": "text",
+                    "description": strip_tags(value.source),
+                }
+            )
+        elif block.block_type == "image":
+            sections.append({"id": block.id, "kind": "text", "image": image_payload(value)})
+        elif block.block_type == "cta" and (href := safe_url(value["url"])):
+            sections.append(
+                {
+                    "id": block.id,
+                    "kind": "text",
+                    "links": [{"label": value["label"], "href": href}],
+                }
+            )
+    return sections
+
+
+def storefront_payload(home, request):
+    categories = populated_categories()
+    selected = {
+        slug
+        for block in home.body
+        if block.block_type == "section" and block.value["visible"]
+        for slug in block.value["products"]
+    }
+    products = (
+        list(search_products({}).filter(slug__in=selected, is_demo=False)) if selected else []
+    )
+    stock_map = get_stock_status_map([v.pk for p in products for v in p.variants.all()])
+    serialized = ProductListSerializer(
+        products,
+        many=True,
+        context={"request": request, "stock_map": stock_map},
+    ).data
+    return {
+        "title": home.title,
+        "subtitle": home.subtitle,
+        "description": strip_tags(home.hero_body),
+        "seoTitle": home.seo_title,
+        "seoDescription": home.search_description,
+        "sections": editorial_sections(home, categories, {p["slug"]: p for p in serialized}),
+        "announcement": serialize_links((item.value for item in home.announcement), categories),
+        "navigation": serialize_links((item.value for item in home.navigation), categories),
+        "footer": serialize_links((item.value for item in home.footer), categories),
+    }
+
+
+@require_safe
+def published_storefront(request):
+    site = Site.find_for_request(request)
+    home = None
+    if site:
+        pages = EditorialHomePage.objects.in_site(site).live().public()
+        home = pages.filter(pk=site.root_page_id).first() or pages.order_by("depth", "path").first()
+    if home is None:
+        return JsonResponse({"detail": "A storefront homepage has not been published."}, status=404)
+    return JsonResponse(storefront_payload(home, request))
+
+
+@require_safe
+def published_editorial(request, slug, blog=False):
+    site = Site.find_for_request(request)
+    model = EditorialBlogPostPage if blog else EditorialPage
+    page = (
+        model.objects.in_site(site).live().public().filter(slug=slug).order_by("path").first()
+        if site
+        else None
+    )
+    if page is None:
+        return JsonResponse({"detail": "Page not found."}, status=404)
+    return JsonResponse(
+        {
+            "title": page.title,
+            "intro": page.intro,
+            "seoTitle": page.seo_title,
+            "seoDescription": page.search_description,
+            "sections": editorial_sections(page),
+        }
+    )
+
+
+@require_safe
+def published_blog(request):
+    site = Site.find_for_request(request)
+    rows = []
+    if site:
+        rows = list(
+            EditorialBlogPostPage.objects.in_site(site)
+            .live()
+            .public()
+            .order_by("-published_date", "pk")
+            .values("title", "slug", "intro", "published_date")[:60]
+        )
+    return JsonResponse({"items": rows})

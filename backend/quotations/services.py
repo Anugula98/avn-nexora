@@ -12,8 +12,9 @@ from django.utils import timezone
 
 from accounts.rbac import has_permission
 from audit.services import record_audit_event
+from integrations.payment import PaymentProvider, get_checkout_provider
 from orders.services import create_order_from_quote, get_order_by_id
-from payments.services import initiate_payment
+from payments.services import checkout_payment_payload, initiate_payment
 from pricing.services import (
     PricingConfigNotFoundError,
     PricingRateNotFoundError,
@@ -316,13 +317,12 @@ def reject_quote(*, quote: QuoteRequest, actor: Any, reason: str = "") -> QuoteR
 
 
 @transaction.atomic
-def checkout_accepted_quote(
+def _order_for_accepted_quote(
     *,
     quote: QuoteRequest,
     user: Any,
     address_data: dict[str, str],
-) -> dict[str, Any]:
-    """Create an Order from an accepted QuoteRequest and initiate Phase 2 payment."""
+) -> tuple[QuoteRequest, Any]:
     assert_quote_access(quote, user=user)
     if quote.customer_id != user.pk:
         raise QuotePermissionError("Only the quote owner can pay for this quote.")
@@ -359,7 +359,19 @@ def checkout_accepted_quote(
     else:
         order = get_order_by_id(locked.order_id)
 
-    payment_obj = initiate_payment(order=order)
+    return locked, order
+
+
+def checkout_accepted_quote(
+    *, quote: QuoteRequest, user: Any, address_data: dict[str, str],
+    provider: PaymentProvider | None = None,
+) -> dict[str, Any]:
+    """Create or reuse the order and then initiate the payment outside the quote lock."""
+    provider = provider or get_checkout_provider()
+    if provider is None:
+        raise QuoteTransitionError("Online payment is temporarily unavailable.")
+    locked, order = _order_for_accepted_quote(quote=quote, user=user, address_data=address_data)
+    payment_obj = initiate_payment(order=order, provider=provider)
     provider_name = "fake" if "fake" in payment_obj.provider else payment_obj.provider
     return {
         "quote_id": str(locked.id),
@@ -368,9 +380,8 @@ def checkout_accepted_quote(
         "order_number": order.order_number,
         "payment": {
             "provider": provider_name,
-            "provider_order_id": payment_obj.provider_order_id,
+            **checkout_payment_payload(payment_obj, provider),
             "amount_inr": str(payment_obj.amount_inr),
-            "currency": payment_obj.currency,
         },
     }
 

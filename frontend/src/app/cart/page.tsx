@@ -5,11 +5,13 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ApiError } from "@/services/api";
-import { addToCart, getCart, removeFromCart, type CartSummary } from "@/services/catalog";
+import { addToCart, getCart, removeFromCart, saveCartItemForLater, type CartSummary } from "@/services/catalog";
 
 export default function CartPage() {
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState<number | null>(null);
 
   useEffect(() => {
     getCart()
@@ -37,6 +39,21 @@ export default function CartPage() {
     }
   }
 
+  async function handleSave(variantId: number) {
+    setNotice("");
+    setError(null);
+    setSaving(variantId);
+    try {
+      setCart(await saveCartItemForLater(variantId));
+      setNotice("Item moved to your wishlist.");
+    } catch (err) {
+      setError(err instanceof ApiError && [401, 403].includes(err.status)
+        ? "Sign in to save an item for later." : "Could not save the item for later.");
+    } finally {
+      setSaving(null);
+    }
+  }
+
   return (
     <div className="space-y-6 py-4">
       <h1 className="text-3xl font-bold">Shopping Cart</h1>
@@ -45,6 +62,7 @@ export default function CartPage() {
           {error}
         </div>
       )}
+      {notice && <p className="text-sm" role="status">{notice} <Link href="/wishlist" className="font-semibold text-primary underline">View wishlist</Link></p>}
       {cart?.warnings.map((w, i) => (
         <div key={i} role="status" className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
           {w}
@@ -52,13 +70,11 @@ export default function CartPage() {
       ))}
 
       {!cart ? (
-        <p className="text-sm text-muted-foreground">Loading cart...</p>
+        !error && <p role="status" className="text-sm text-muted-foreground">Loading cart...</p>
       ) : cart.items.length === 0 ? (
         <Card className="text-center space-y-4">
           <p className="text-sm text-muted-foreground">Your cart is empty.</p>
-          <Link href="/shop">
-            <Button>Browse Catalog</Button>
-          </Link>
+          <Link href="/shop" className="store-button">Browse Catalog</Link>
         </Card>
       ) : (
         <div className="space-y-4">
@@ -72,7 +88,7 @@ export default function CartPage() {
                   {item.title} • SKU {item.sku} • ₹{item.unit_price_inr} (GST {item.gst_rate}%)
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <input
                   type="number"
                   min={1}
@@ -83,7 +99,10 @@ export default function CartPage() {
                   className="h-9 w-16 rounded border border-border bg-surface px-2 text-sm"
                 />
                 <span className="font-bold">₹{item.line_total_inr}</span>
-                <Button variant="ghost" size="sm" onClick={() => handleRemove(item.variant_id)}>
+                <Button variant="ghost" size="sm" disabled={saving !== null} onClick={() => handleSave(item.variant_id)}>
+                  {saving === item.variant_id ? "Saving…" : "Save for later"}
+                </Button>
+                <Button variant="ghost" size="sm" disabled={saving !== null} onClick={() => handleRemove(item.variant_id)}>
                   Remove
                 </Button>
               </div>

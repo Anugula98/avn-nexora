@@ -11,6 +11,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any
 
+from django.conf import settings
+
 
 @dataclass(frozen=True)
 class ProviderOrder:
@@ -25,6 +27,8 @@ class ProviderPaymentStatus:
     provider_payment_id: str
     status: str
     amount_paise: int
+    provider_order_id: str = ""
+    currency: str = ""
 
 
 class PaymentProvider(ABC):
@@ -167,6 +171,8 @@ class RazorpayPaymentProvider(PaymentProvider):
             provider_payment_id=str(data["id"]),
             status=str(data["status"]),
             amount_paise=int(data["amount"]),
+            provider_order_id=str(data.get("order_id") or ""),
+            currency=str(data.get("currency") or ""),
         )
 
 
@@ -180,6 +186,13 @@ def get_payment_provider() -> PaymentProvider:
             webhook_secret=os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip(),
         )
     return FakePaymentProvider()
+
+
+def get_checkout_provider() -> PaymentProvider | None:
+    provider = get_payment_provider()
+    if getattr(settings, "REQUIRE_RAZORPAY", False):
+        return provider if isinstance(provider, RazorpayPaymentProvider) else None
+    return provider
 
 
 __all__ = [

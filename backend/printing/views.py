@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import io
 import os
 
-from django.http import HttpResponse
+from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -44,6 +45,7 @@ from printing.serializers import (
     PrintMaterialSerializer,
 )
 from printing.services import (
+    MAX_PERSONALISED_IMAGE_BYTES,
     ModelFilePermissionError,
     ModelFileStateError,
     approve_personalised_design,
@@ -427,6 +429,10 @@ class PersonalisedAssetUploadView(APIView):
         uploaded = request.FILES.get("file")
         if uploaded is None:
             return Response({"detail": "File is required."}, status=status.HTTP_400_BAD_REQUEST)
+        if uploaded.size > MAX_PERSONALISED_IMAGE_BYTES:
+            return Response(
+                {"detail": "Image must be at most 10 MB."}, status=status.HTTP_400_BAD_REQUEST
+            )
         role = str(request.data.get("role", PersonalisedAsset.ROLE_CUSTOMER_PHOTO))
         if role not in (
             PersonalisedAsset.ROLE_CUSTOMER_PHOTO,
@@ -461,7 +467,31 @@ class PersonalisedAssetDownloadUrlView(APIView):
             payload = get_personalised_asset_download_url(asset=asset, user=request.user)
         except ModelFilePermissionError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
-        return Response(payload, status=status.HTTP_200_OK)
+        return Response(
+            payload, status=status.HTTP_200_OK, headers={"Cache-Control": "private, no-store"}
+        )
+
+
+class PersonalisedAssetDownloadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request, asset_id: str) -> HttpResponse:
+        asset = get_object_or_404(
+            PersonalisedAsset.objects.select_related("personalised_order"), id=asset_id
+        )
+        try:
+            assert_personalised_order_access(asset.personalised_order, user=request.user)
+            content = read_local_object_bytes(asset.storage_key)
+        except ModelFilePermissionError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+        except FileNotFoundError:
+            return Response(
+                {"detail": "File not found in storage."}, status=status.HTTP_404_NOT_FOUND
+            )
+        return FileResponse(
+            io.BytesIO(content), as_attachment=True, filename=asset.original_name,
+            content_type=asset.mime_type, headers={"Cache-Control": "private, no-store"},
+        )
 
 
 class PersonalisedApproveView(APIView):

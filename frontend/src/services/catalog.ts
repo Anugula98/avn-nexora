@@ -37,6 +37,7 @@ export interface ProductVariant {
 
 export interface ProductMedia {
   id: number;
+  variant_id?: number | null;
   image_url: string;
   thumb_url: string;
   medium_url: string;
@@ -135,7 +136,7 @@ export interface WishlistItem {
   stock_status: string;
 }
 
-function getServerApiBase(): string {
+export function getServerApiBase(): string {
   if (typeof window === "undefined") {
     return (
       process.env.INTERNAL_API_URL?.replace(/\/$/, "") ||
@@ -186,13 +187,28 @@ export async function fetchBrands(): Promise<Brand[]> {
   return res.json() as Promise<Brand[]>;
 }
 
+export async function fetchProductFacets(type: string, category?: string): Promise<Record<string, string[]>> {
+  const query = new URLSearchParams({ product_type: type });
+  if (category) query.set("category", category);
+  const response = await fetch(`${getServerApiBase()}/catalog/facets/?${query}`, { next: { revalidate: 60 } });
+  return response.ok ? response.json() : {};
+}
+
 export async function fetchSuggestions(
-  q: string
+  q: string, signal?: AbortSignal
 ): Promise<{ name: string; slug: string; product_type: string }[]> {
   if (!q.trim()) return [];
   return apiRequest(`/catalog/search/suggestions/?q=${encodeURIComponent(q)}`, {
     method: "GET",
+    signal,
   });
+}
+
+export function fetchStoreSearchSuggestions(q: string, signal: AbortSignal) {
+  return apiRequest<{
+    products: { name: string; slug: string; product_type: string }[];
+    categories: { name: string; slug: string }[];
+  }>(`/catalog/search/suggestions/?include_categories=1&q=${encodeURIComponent(q)}`, { signal });
 }
 
 export async function compareProductsApi(ids: number[]): Promise<CompareResult> {
@@ -203,15 +219,35 @@ export async function getCart(): Promise<CartSummary> {
   return apiRequest("/cart/", { method: "GET" });
 }
 
+export const CART_CHANGED = "avn-cart-changed";
+
+export function getCartBadges(signal?: AbortSignal) {
+  return apiRequest<{ cart_count: number; wishlist_count: number }>("/cart/badges/", { signal });
+}
+
+function announceCartChange() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(CART_CHANGED));
+}
+
 export async function addToCart(variant_id: number, quantity = 1): Promise<CartSummary> {
-  return apiRequest("/cart/items/", {
+  const cart = await apiRequest<CartSummary>("/cart/items/", {
     method: "POST",
     body: JSON.stringify({ variant_id, quantity }),
   });
+  announceCartChange();
+  return cart;
 }
 
 export async function removeFromCart(variant_id: number): Promise<CartSummary> {
-  return apiRequest(`/cart/items/${variant_id}/`, { method: "DELETE" });
+  const cart = await apiRequest<CartSummary>(`/cart/items/${variant_id}/`, { method: "DELETE" });
+  announceCartChange();
+  return cart;
+}
+
+export async function saveCartItemForLater(variantId: number): Promise<CartSummary> {
+  const cart = await apiRequest<CartSummary>(`/cart/items/${variantId}/save/`, { method: "POST" });
+  announceCartChange();
+  return cart;
 }
 
 export async function getWishlist(): Promise<WishlistItem[]> {
@@ -219,14 +255,17 @@ export async function getWishlist(): Promise<WishlistItem[]> {
 }
 
 export async function addToWishlist(variant_id: number): Promise<WishlistItem[]> {
-  return apiRequest("/wishlist/", {
+  const wishlist = await apiRequest<WishlistItem[]>("/wishlist/", {
     method: "POST",
     body: JSON.stringify({ variant_id }),
   });
+  announceCartChange();
+  return wishlist;
 }
 
 export async function removeFromWishlist(variant_id: number): Promise<void> {
-  return apiRequest(`/wishlist/${variant_id}/`, { method: "DELETE" });
+  await apiRequest(`/wishlist/${variant_id}/`, { method: "DELETE" });
+  announceCartChange();
 }
 
 export async function adminImportCsv(csvText: string): Promise<{

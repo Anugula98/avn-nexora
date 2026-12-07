@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { StorefrontHome } from "@/components/storefront/StorefrontHome";
+import { getEditorialPage } from "@/services/storefront";
 
 interface CmsPagePayload {
   title: string;
@@ -36,6 +38,12 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const editorial = await getEditorialPage(slug);
+  if (editorial) return {
+    title: editorial.seoTitle || editorial.title,
+    description: editorial.seoDescription || editorial.intro,
+    alternates: { canonical: `/pages/${slug}` },
+  };
   const page = await fetchCmsPage(slug);
   if (!page) {
     return { title: "Page Not Found | AVN Nexora" };
@@ -59,13 +67,20 @@ export default async function CmsLandingPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const editorial = await getEditorialPage(slug);
+  if (editorial) {
+    return <StorefrontHome home={{
+      ...editorial, subtitle: "", description: editorial.intro,
+      announcement: [], navigation: [], footer: [],
+    }} />;
+  }
   const page = await fetchCmsPage(slug);
   if (!page) {
     notFound();
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10 space-y-6">
+    <article className="mx-auto max-w-4xl px-4 py-10 space-y-6">
       {page.structured_data && (
         <script
           type="application/ld+json"
@@ -75,9 +90,9 @@ export default async function CmsLandingPage({
         />
       )}
       <h1 className="text-3xl font-bold">{page.title}</h1>
-      <article className="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed">
+      <div className="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed">
         {page.body}
-      </article>
-    </main>
+      </div>
+    </article>
   );
 }

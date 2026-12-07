@@ -9,10 +9,12 @@ from decimal import Decimal
 from typing import Any
 
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
 
 from accounts.rbac import has_permission
 from audit.services import record_audit_event
+from common.cloudinary_storage import is_cloudinary_configured
 from printing.analyzer import MeshAnalysisError, analyze_mesh_payload, fits_printer
 from printing.models import (
     DesignRevision,
@@ -49,6 +51,7 @@ from printing.validators import (
 )
 
 logger = logging.getLogger(__name__)
+MAX_PERSONALISED_IMAGE_BYTES = 10 * 1024 * 1024
 
 
 class ModelFilePermissionError(PermissionError):
@@ -782,11 +785,10 @@ def upload_personalised_asset(
     if role != PersonalisedAsset.ROLE_STAFF_PREVIEW and order.customer_id != user.pk:
         raise ModelFilePermissionError("Only the order owner can upload customer assets.")
 
-    max_bytes = 10 * 1024 * 1024
     mime_type = validate_image_asset(
         original_name=original_name,
         payload=payload,
-        max_size_bytes=max_bytes,
+        max_size_bytes=MAX_PERSONALISED_IMAGE_BYTES,
     )
     scan = scan_bytes_for_malware(payload)
     if not scan.clean:
@@ -953,6 +955,11 @@ def get_personalised_asset_download_url(
     user: Any,
 ) -> dict[str, Any]:
     assert_personalised_order_access(asset.personalised_order, user=user)
+    if not is_cloudinary_configured():
+        return {
+            "download_url": reverse("printing-personalised-asset-download", args=[asset.id]),
+            "expires_in": None,
+        }
     storage_settings = get_storage_settings()
     url = generate_download_url(
         model_file_id=str(asset.id),

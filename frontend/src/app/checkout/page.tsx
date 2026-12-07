@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, apiRequest } from "@/services/api";
+import { PaymentCheckout, type CheckoutPayment } from "@/components/storefront/PaymentCheckout";
+import { listAddresses, type Address } from "@/services/auth";
 
 interface CheckoutSessionData {
   session_token: string;
@@ -21,8 +24,8 @@ interface CheckoutSessionData {
 }
 
 interface ConfirmResult {
-  order: { order_number: string; total_inr: string; status: string };
-  payment: { provider_order_id: string; amount_paise: number; currency: string };
+  order: { order_number: string; total_inr: string; status: string; lookup_token?: string };
+  payment: CheckoutPayment;
 }
 
 export default function CheckoutPage() {
@@ -30,6 +33,7 @@ export default function CheckoutPage() {
   const [recipientName, setRecipientName] = useState("");
   const [phone, setPhone] = useState("");
   const [line1, setLine1] = useState("");
+  const [line2, setLine2] = useState("");
   const [city, setCity] = useState("");
   const [stateName, setStateName] = useState("Karnataka");
   const [pinCode, setPinCode] = useState("");
@@ -40,6 +44,25 @@ export default function CheckoutPage() {
   const [confirmed, setConfirmed] = useState<ConfirmResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<Address[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    listAddresses().then((addresses) => { if (active && Array.isArray(addresses)) setSaved(addresses); }, () => undefined);
+    return () => { active = false; };
+  }, []);
+
+  function fillSavedAddress(id: string) {
+    const address = saved.find((entry) => String(entry.id) === id);
+    if (!address) return;
+    setRecipientName(address.recipient_name);
+    setPhone(address.phone);
+    setLine1(address.line1);
+    setLine2(address.line2);
+    setCity(address.city);
+    setStateName(address.state);
+    setPinCode(address.pin_code);
+  }
 
   async function handleCalculate(e: React.FormEvent) {
     e.preventDefault();
@@ -56,6 +79,7 @@ export default function CheckoutPage() {
             recipient_name: recipientName,
             phone,
             line1,
+            line2,
             city,
             state: stateName,
             pin_code: pinCode,
@@ -102,17 +126,18 @@ export default function CheckoutPage() {
       <div className="mx-auto max-w-lg py-8">
         <Card>
           <CardHeader>
-            <CardTitle>Order Confirmed — Ready for Payment</CardTitle>
+            <CardTitle>Order received</CardTitle>
             <CardDescription>
               Order <span className="font-mono font-bold text-foreground">{confirmed.order.order_number}</span>
             </CardDescription>
           </CardHeader>
           <div className="space-y-2 text-sm">
-            <p>Status: <span className="font-semibold">{confirmed.order.status}</span></p>
             <p>Total: <span className="font-bold text-primary">₹{confirmed.order.total_inr}</span></p>
-            <p className="text-xs text-muted-foreground">
-              Payment Order ID: <span className="font-mono">{confirmed.payment.provider_order_id}</span>
-            </p>
+            <PaymentCheckout payment={confirmed.payment} />
+            {confirmed.order.lookup_token && (
+              <p>Guest tracking code <code className="ml-1 break-all">{confirmed.order.lookup_token}</code></p>
+            )}
+            <Link href={`/tracking?order=${encodeURIComponent(confirmed.order.order_number)}`} className="inline-flex text-sm font-semibold text-primary underline">Track this order</Link>
           </div>
         </Card>
       </div>
@@ -147,10 +172,19 @@ export default function CheckoutPage() {
             <CardTitle>Delivery &amp; Contact</CardTitle>
             <CardDescription>Guest and signed-in checkout supported.</CardDescription>
           </CardHeader>
-          <form onSubmit={handleCalculate} className="space-y-3">
+          <form onSubmit={handleCalculate} onChange={() => { setSession(null); setChanges([]); }} className="space-y-3">
+            {!!saved.length && (
+              <label className="grid gap-1 text-sm font-semibold">
+                Saved delivery address
+                <select className="h-10 rounded-md border border-border bg-surface px-2" defaultValue="" onChange={(event) => fillSavedAddress(event.target.value)}>
+                  <option value="">Enter an address</option>
+                  {saved.map((address) => <option key={address.id} value={address.id}>{address.label} · {address.pin_code}</option>)}
+                </select>
+              </label>
+            )}
             <div>
               <Label htmlFor="chk-email">Email</Label>
-              <Input id="chk-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Input id="chk-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -159,14 +193,18 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <Label htmlFor="chk-phone">Phone</Label>
-                <Input id="chk-phone" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <Input id="chk-phone" type="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
             </div>
             <div>
               <Label htmlFor="chk-line1">Address</Label>
-              <Input id="chk-line1" required value={line1} onChange={(e) => setLine1(e.target.value)} />
+              <Input id="chk-line1" required autoComplete="address-line1" value={line1} onChange={(e) => setLine1(e.target.value)} />
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div>
+              <Label htmlFor="chk-line2">Apartment, suite or landmark (optional)</Label>
+              <Input id="chk-line2" autoComplete="address-line2" value={line2} onChange={(e) => setLine2(e.target.value)} />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <Label htmlFor="chk-city">City</Label>
                 <Input id="chk-city" required value={city} onChange={(e) => setCity(e.target.value)} />
@@ -177,7 +215,7 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <Label htmlFor="chk-pin">PIN Code</Label>
-                <Input id="chk-pin" required pattern="\d{6}" value={pinCode} onChange={(e) => setPinCode(e.target.value)} />
+                <Input id="chk-pin" required pattern="[1-9][0-9]{5}" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pinCode} onChange={(e) => setPinCode(e.target.value)} />
               </div>
             </div>
             <div>

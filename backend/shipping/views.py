@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import hmac
 import os
 
+from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
@@ -54,9 +56,14 @@ class ShippingWebhookView(APIView):
 
     def post(self, request: Request) -> Response:
         expected_token = os.environ.get("SHIPROCKET_WEBHOOK_TOKEN", "").strip()
+        if getattr(settings, "REQUIRE_SHIPPING_WEBHOOK_TOKEN", False) and not expected_token:
+            return Response(
+                {"detail": "Shipping webhook is temporarily unavailable."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         if expected_token:
             provided = str(request.META.get("HTTP_X_API_KEY", ""))
-            if provided != expected_token:
+            if not hmac.compare_digest(provided.encode("utf-8"), expected_token.encode("utf-8")):
                 return Response(
                     {"detail": "Invalid webhook token."}, status=status.HTTP_403_FORBIDDEN
                 )
@@ -90,11 +97,17 @@ class OrderTrackingView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request: Request, order_number: str) -> Response:
+        return self.lookup(request, order_number, request.query_params)
+
+    def post(self, request: Request, order_number: str) -> Response:
+        return self.lookup(request, order_number, request.data)
+
+    def lookup(self, request, order_number, credentials):
         order = get_order_for_lookup(
             order_number=order_number,
             user=request.user,
-            email=str(request.query_params.get("email", "")),
-            token=str(request.query_params.get("token", "")),
+            email=str(credentials.get("email", "")),
+            token=str(credentials.get("token", "")),
         )
         if order is None:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
@@ -104,5 +117,6 @@ class OrderTrackingView(APIView):
                 "order_number": order.order_number,
                 "order_status": order.status,
                 "shipment": tracking,
-            }
+            },
+            headers={"Cache-Control": "private, no-store"},
         )

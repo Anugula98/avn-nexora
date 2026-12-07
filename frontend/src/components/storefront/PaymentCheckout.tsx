@@ -1,0 +1,120 @@
+"use client";
+
+import { useState } from "react";
+import { apiRequest } from "@/services/api";
+
+export interface CheckoutPayment {
+  provider_order_id: string;
+  amount_paise: number;
+  currency: string;
+  checkout_key?: string;
+  status?: string;
+}
+
+interface PaymentProof {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+type Razorpay = new (options: {
+  key: string;
+  order_id: string;
+  amount: number;
+  currency: string;
+  name: string;
+  handler: (proof: PaymentProof) => void;
+  modal: { ondismiss: () => void };
+}) => { open: () => void };
+
+type RazorpayWindow = Window & { Razorpay?: Razorpay };
+let checkoutScript: Promise<Razorpay> | undefined;
+
+function loadRazorpay(): Promise<Razorpay> {
+  const browser = window as RazorpayWindow;
+  if (browser.Razorpay) return Promise.resolve(browser.Razorpay);
+  checkoutScript ??= new Promise<Razorpay>((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    const timer = setTimeout(() => fail(), 12_000);
+    function fail() {
+      clearTimeout(timer);
+      script.remove();
+      checkoutScript = undefined;
+      reject(new Error("The payment window could not load. Try again."));
+    }
+    script.onload = () => {
+      clearTimeout(timer);
+      if (browser.Razorpay) resolve(browser.Razorpay);
+      else fail();
+    };
+    script.onerror = fail;
+    document.head.append(script);
+  });
+  return checkoutScript;
+}
+
+export function PaymentCheckout({ payment }: { payment: CheckoutPayment }) {
+  const [busy, setBusy] = useState(false);
+  const [paid, setPaid] = useState(payment.status === "captured");
+  const [proof, setProof] = useState<PaymentProof | null>(null);
+  const [message, setMessage] = useState("");
+
+  async function verify(result: PaymentProof) {
+    setBusy(true);
+    setMessage("");
+    setProof(result);
+    try {
+      if (result.razorpay_order_id !== payment.provider_order_id) throw new Error("Unexpected payment order.");
+      const confirmed = await apiRequest<{ status: string }>("/payments/verify/", {
+        method: "POST",
+        body: JSON.stringify({
+          provider_order_id: payment.provider_order_id,
+          provider_payment_id: result.razorpay_payment_id,
+          signature: result.razorpay_signature,
+        }),
+      });
+      if (confirmed.status !== "captured") throw new Error("Payment is processing.");
+      setPaid(true);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Payment confirmation is pending.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function pay() {
+    if (!payment.checkout_key) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const Checkout = await loadRazorpay();
+      new Checkout({
+        key: payment.checkout_key,
+        order_id: payment.provider_order_id,
+        amount: payment.amount_paise,
+        currency: payment.currency,
+        name: "AVN Nexora",
+        handler: (result) => { void verify(result); },
+        modal: { ondismiss: () => {
+          setBusy(false);
+        } },
+      }).open();
+    } catch (error) {
+      setBusy(false);
+      setMessage(error instanceof Error ? error.message : "The payment window could not open.");
+    }
+  }
+
+  if (paid) return <p role="status" className="font-semibold text-primary">Payment confirmed.</p>;
+  if (!payment.checkout_key) return <p className="text-muted-foreground">Online payment is unavailable for this order.</p>;
+  return (
+    <div className="grid justify-items-start gap-2">
+      <button type="button" className="store-button disabled:opacity-50" disabled={busy} onClick={() => proof ? void verify(proof) : void pay()}>
+        {busy ? "Checking payment…" : proof ? "Check payment status" : "Pay securely"}
+      </button>
+      {message && <p role="alert">{message}</p>}
+    </div>
+  );
+}

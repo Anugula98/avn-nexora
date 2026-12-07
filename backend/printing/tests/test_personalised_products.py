@@ -120,6 +120,13 @@ def test_personalised_order_approval_gate_visibility_and_uploads(tmp_private_sto
         ).status_code
         == 200
     )
+    asset_url = cust_client.get(
+        f"/api/v1/printing/personalised/assets/{photo_id}/download-url/"
+    ).json()["download_url"]
+    assert other_client.get(asset_url).status_code == 403
+    downloaded = cust_client.get(asset_url)
+    assert downloaded.status_code == 200
+    assert b"".join(downloaded.streaming_content) == png_bytes
     assert (
         staff_client.get(
             f"/api/v1/printing/personalised/assets/{photo_id}/download-url/"

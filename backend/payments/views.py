@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 
+from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -13,27 +14,40 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
-from integrations.payment import get_payment_provider
+from integrations.payment import get_checkout_provider
 from orders.models import Order
+from orders.services import get_order_for_lookup
 from payments import services
 from payments.models import ReconciliationMismatch
 from payments.tasks import process_payment_event_task
+
+
+def payment_unavailable():
+    return Response(
+        {"detail": "Payment gateway is temporarily unavailable. Please retry."},
+        status=status.HTTP_503_SERVICE_UNAVAILABLE,
+    )
 
 
 class InitiatePaymentView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request: Request, order_number: str) -> Response:
+        if getattr(settings, "REQUIRE_RAZORPAY", False):
+            if get_order_for_lookup(
+                order_number=order_number, user=request.user,
+                email=str(request.data.get("email", "")), token=str(request.data.get("token", "")),
+            ) is None:
+                return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+            if get_checkout_provider() is None:
+                return payment_unavailable()
         order = get_object_or_404(Order, order_number=order_number)
         try:
             payment = services.initiate_payment(order=order)
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         except (TimeoutError, OSError):
-            return Response(
-                {"detail": "Payment gateway is temporarily unavailable. Please retry."},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
+            return payment_unavailable()
         return Response(
             {
                 "provider_order_id": payment.provider_order_id,
@@ -49,6 +63,9 @@ class VerifyPaymentView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request: Request) -> Response:
+        provider = get_checkout_provider()
+        if provider is None:
+            return payment_unavailable()
         provider_order_id = str(request.data.get("provider_order_id", "")).strip()
         provider_payment_id = str(request.data.get("provider_payment_id", "")).strip()
         signature = str(request.data.get("signature", "")).strip()
@@ -63,9 +80,12 @@ class VerifyPaymentView(APIView):
                 provider_payment_id=provider_payment_id,
                 signature=signature,
                 actor=request.user,
+                provider=provider,
             )
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        except (TimeoutError, OSError):
+            return payment_unavailable()
         return Response(
             {
                 "status": payment.status,
@@ -83,7 +103,9 @@ class PaymentWebhookView(APIView):
     def post(self, request: Request) -> Response:
         raw_body = request._request.body
         signature = str(request.META.get("HTTP_X_RAZORPAY_SIGNATURE", ""))
-        prov = get_payment_provider()
+        prov = get_checkout_provider()
+        if prov is None:
+            return payment_unavailable()
         if not prov.verify_webhook(raw_body, signature):
             return Response(
                 {"detail": "Invalid webhook signature."}, status=status.HTTP_400_BAD_REQUEST

@@ -18,7 +18,13 @@ export default function ComparePage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchProducts().then((res) => setProducts(res.results));
+    const ids = new URLSearchParams(window.location.search).get("ids");
+    const initialIds = [...new Set((ids || "").split(",").map(Number))]
+      .filter((id) => Number.isSafeInteger(id) && id > 0).slice(0, 4);
+    fetchProducts().then((res) => {
+      setProducts(res.results);
+      setSelectedIds(initialIds);
+    }, () => setError("The product list could not be loaded."));
   }, []);
 
   function toggleProduct(id: number) {
@@ -46,6 +52,7 @@ export default function ComparePage() {
           <button
             key={p.id}
             type="button"
+            aria-pressed={selectedIds.includes(p.id)}
             onClick={() => toggleProduct(p.id)}
             className={`rounded-md border px-3 py-1.5 text-xs font-semibold ${
               selectedIds.includes(p.id)

@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -16,7 +17,7 @@ from rest_framework.views import APIView
 from accounts.rbac import RBACPermission
 from audit.services import record_audit_event
 from catalog import services
-from catalog.models import Brand, Category, Product, ProductVariant
+from catalog.models import AttributeValue, Brand, Category, Product, ProductVariant
 from catalog.serializers import (
     AdminProductWriteSerializer,
     AdminVariantWriteSerializer,
@@ -71,7 +72,7 @@ class ProductDetailView(APIView):
 
     def get(self, request: Request, slug: str) -> Response:
         product = get_object_or_404(
-            Product.objects.filter(is_active=True)
+            services.public_products()
             .select_related("brand", "category")
             .prefetch_related(
                 "variants",
@@ -91,7 +92,45 @@ class SearchSuggestionsView(APIView):
 
     def get(self, request: Request) -> Response:
         q = str(request.query_params.get("q", ""))
+        if request.query_params.get("include_categories") == "1":
+            return Response({
+                "products": services.search_suggestions(q),
+                "categories": services.search_category_suggestions(q),
+            })
         return Response(services.search_suggestions(q))
+
+
+class ProductFacetsView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request) -> Response:
+        product_type = request.query_params.get("product_type", "")
+        products = services.search_products({"product_type": product_type}).order_by()
+        if category := request.query_params.get("category"):
+            products = products.filter(
+                Q(category__slug=category) | Q(category__parent__slug=category)
+            )
+        variants = ProductVariant.objects.filter(
+            is_active=True, product_id__in=products.values("pk")
+        )
+        facets = {
+            key: list(
+                variants.exclude(**{key: ""})
+                .values_list(key, flat=True)
+                .order_by(key)
+                .distinct()[:80]
+            )
+            for key in ("material", "colour")
+        }
+        attributes = AttributeValue.objects.filter(
+            product_id__in=products.values("pk"),
+            definition__code__in=services.CATALOG_ATTRIBUTE_FILTERS,
+        ).exclude(value="")
+        for code, value in attributes.values_list("definition__code", "value").order_by(
+            "definition__code", "value",
+        ).distinct()[:500]:
+            facets.setdefault(code, []).append(value)
+        return Response(facets)
 
 
 class ProductCompareView(APIView):

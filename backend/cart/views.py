@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Sum
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -8,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from cart import services
+from cart.models import WishlistItem
 
 
 class CartView(APIView):
@@ -16,6 +18,26 @@ class CartView(APIView):
     def get(self, request: Request) -> Response:
         cart = services.get_or_create_cart(request._request)
         return Response(services.get_cart_summary(cart))
+
+
+class CartBadgeView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request) -> Response:
+        cart = services.get_existing_cart(request._request)
+        quantities = (
+            cart.items.aggregate(count=Sum("quantity", default=0)) if cart else {"count": 0}
+        )
+        return Response(
+            {
+                "cart_count": quantities["count"],
+                "wishlist_count": (
+                    WishlistItem.objects.filter(user_id=request.user.pk).count()
+                    if request.user.is_authenticated else 0
+                ),
+            },
+            headers={"Cache-Control": "private, no-store"},
+        )
 
 
 class CartItemAddUpdateView(APIView):
@@ -45,6 +67,20 @@ class CartItemDeleteView(APIView):
         cart = services.get_or_create_cart(request._request)
         services.remove_cart_item(cart=cart, variant_id=variant_id)
         return Response(services.get_cart_summary(cart), status=status.HTTP_200_OK)
+
+
+class CartItemSaveForLaterView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request, variant_id: int) -> Response:
+        cart = services.get_or_create_cart(request._request)
+        try:
+            services.save_cart_item_for_later(
+                cart=cart, variant_id=variant_id, user_id=request.user.pk,
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(services.get_cart_summary(cart))
 
 
 class WishlistListCreateView(APIView):

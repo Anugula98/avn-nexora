@@ -1,132 +1,148 @@
 "use client";
 
-import React, { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Heart, Moon, Search, ShoppingCart, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronDown, Heart, Layers3, Menu, Moon, Sun, UserRound } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { CART_CHANGED, getCartBadges } from "@/services/catalog";
+import type { StorefrontLink } from "@/services/storefront";
+import { StoreSearch } from "./StoreSearch";
+import { MiniCart } from "./MiniCart";
 import { useTheme } from "./ThemeProvider";
 
-export function Header() {
+const standardNavigation: StorefrontLink[] = [
+  { label: "Shop", href: "/shop" },
+  { label: "Custom 3D Printing", href: "/custom-print" },
+  { label: "Personalised Products", href: "/personalised" },
+  { label: "Corporate Orders", href: "/b2b" },
+  { label: "Compare", href: "/compare" },
+  { label: "My Quotes", href: "/quotes" },
+  { label: "Support", href: "/support" },
+];
+
+export function Header({
+  navigation, announcement,
+}: {
+  navigation?: StorefrontLink[];
+  announcement?: StorefrontLink;
+}) {
   const { theme, toggleTheme } = useTheme();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const [group, setGroup] = useState<string | null>(null);
+  const [badges, setBadges] = useState<Awaited<ReturnType<typeof getCartBadges>>>();
+  const pathname = usePathname();
+  const mobileToggle = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const links = navigation?.length ? navigation : standardNavigation;
+
+  useEffect(() => {
+    let controller: AbortController | undefined;
+    function refresh() {
+      controller?.abort();
+      controller = new AbortController();
+      const signal = controller.signal;
+      getCartBadges(signal).then(
+        (result) => { if (!signal.aborted) setBadges(result); },
+        () => { if (!signal.aborted) setBadges(undefined); },
+      );
+    }
+    refresh();
+    window.addEventListener(CART_CHANGED, refresh);
+    return () => {
+      controller?.abort();
+      window.removeEventListener(CART_CHANGED, refresh);
+    };
+  }, [pathname]);
+
+  function closeNavigation() {
+    setMobile(false);
+    setGroup(null);
+  }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-2 font-bold tracking-tight text-foreground">
-            <span className="inline-block h-3 w-3 rounded-sm bg-primary" aria-hidden="true" />
-            <span>AVN Nexora</span>
-          </Link>
-
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-4 text-sm font-medium">
-            <Link href="/shop" className="text-foreground hover:text-primary transition-colors">
-              Shop
-            </Link>
-            <div className="relative">
-              <button
-                type="button"
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-foreground hover:text-primary transition-colors"
-              >
-                <span>Categories</span>
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </button>
-              {menuOpen && (
-                <div
-                  role="region"
-                  aria-label="Categories menu"
-                  className="absolute left-0 mt-2 w-72 rounded-lg border border-border bg-surface p-4 shadow-lg"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                    Hardware &amp; Materials
-                  </p>
-                  <ul className="space-y-1.5 text-sm">
-                    {[
-                      ["3D Printers", "/shop?product_type=printer"],
-                      ["3D Scanners", "/shop?product_type=scanner"],
-                      ["Filaments", "/shop?product_type=filament"],
-                      ["Resins", "/shop?product_type=resin"],
-                      ["Accessories", "/shop?product_type=accessory"],
-                      ["Spare Parts", "/shop?product_type=spare_part"],
-                    ].map(([label, href]) => (
-                      <li key={href}>
-                        <Link
-                          href={href}
-                          onClick={() => setMenuOpen(false)}
-                          className="block rounded px-2 py-1 hover:bg-muted text-foreground"
-                        >
-                          {label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-3 border-t border-border pt-2">
-                    <Link
-                      href="/compare"
-                      onClick={() => setMenuOpen(false)}
-                      className="block rounded px-2 py-1 text-sm font-semibold text-primary hover:bg-muted"
-                    >
-                      Compare Products
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-            <Link href="/compare" className="text-foreground hover:text-primary transition-colors">
-              Compare
-            </Link>
-            <Link href="/custom-print" className="text-foreground hover:text-primary transition-colors">
-              Custom Print
-            </Link>
-            <Link href="/personalised" className="text-foreground hover:text-primary transition-colors">
-              Personalised
-            </Link>
-            <Link href="/quotes" className="text-foreground hover:text-primary transition-colors">
-              My Quotes
-            </Link>
-            <Link href="/search" className="inline-flex items-center gap-1 text-foreground hover:text-primary transition-colors">
-              <Search className="h-4 w-4" aria-hidden="true" />
-              <span>Search</span>
-            </Link>
-          </nav>
+    <header className="store-header" onKeyDown={(event) => {
+      if (event.key !== "Escape") return;
+      if (group) {
+        nav.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();
+        setGroup(null);
+      } else if (mobile) {
+        closeNavigation();
+        mobileToggle.current?.focus();
+      }
+    }}>
+      {announcement && (
+        <div className="store-announcement">
+          <Link href={announcement.href}>{announcement.label} <span aria-hidden="true">↗</span></Link>
         </div>
-
-        <div className="flex items-center gap-2">
-          <Link href="/wishlist" aria-label="Wishlist">
-            <Button variant="ghost" size="sm" type="button">
-              <Heart className="h-4 w-4" aria-hidden="true" />
-            </Button>
+      )}
+      <div className="store-masthead store-width">
+        <Link href="/" className="store-brand" onClick={closeNavigation}>
+          <span className="store-brand-mark"><Layers3 size={23} aria-hidden="true" /></span>
+          <span>AVN <strong>Nexora</strong></span>
+        </Link>
+        <StoreSearch />
+        <div className="store-actions">
+          <Link href="/account" aria-label="Account" className="store-icon"><UserRound size={19} aria-hidden="true" /></Link>
+          <Link href="/wishlist" aria-label={badges?.wishlist_count ? `Wishlist, ${badges.wishlist_count} items` : "Wishlist"} className="store-icon">
+            <Heart size={19} aria-hidden="true" />
+            {!!badges?.wishlist_count && <span className="store-count" aria-hidden="true">{badges.wishlist_count}</span>}
           </Link>
-          <Link href="/cart" aria-label="Cart">
-            <Button variant="ghost" size="sm" type="button">
-              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          </Link>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={toggleTheme}
+          <MiniCart count={badges?.cart_count} />
+          <button
+            type="button" className="store-icon" onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
           >
-            {theme === "dark" ? (
-              <Sun className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Moon className="h-4 w-4" aria-hidden="true" />
-            )}
-          </Button>
-          <Link href="/account">
-            <Button variant="outline" size="sm">
-              Account
-            </Button>
-          </Link>
-          <Link href="/login">
-            <Button size="sm">Sign In</Button>
-          </Link>
+            {theme === "dark" ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+          </button>
+          <button
+            type="button" className="store-icon store-nav-toggle" ref={mobileToggle}
+            aria-label="Toggle navigation" aria-controls="store-navigation" aria-expanded={mobile}
+            onClick={() => { setMobile(!mobile); setGroup(null); }}
+          >
+            <Menu size={22} aria-hidden="true" />
+          </button>
         </div>
       </div>
+      <nav
+        ref={nav} id="store-navigation" aria-label="Primary"
+        className="store-navigation" data-expanded={mobile}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setGroup(null);
+        }}
+      >
+        <ul className="store-width store-nav-items">
+          {links.map((item, index) => {
+            const id = `store-menu-${index}`;
+            return (
+              <li key={id} className="store-nav-item">
+                <Link href={item.href} onClick={closeNavigation}>{item.label}</Link>
+                {item.children && item.children.length > 0 && (
+                  <>
+                    <button
+                      type="button" className="store-disclosure" aria-label={`${item.label} menu`}
+                      aria-expanded={group === id} aria-controls={id}
+                      onClick={() => setGroup(group === id ? null : id)}
+                    >
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </button>
+                    <ul id={id} className="store-mega-menu" hidden={group !== id}>
+                      {item.children.map((child) => (
+                        <li key={child.href}>
+                          <Link href={child.href} onClick={closeNavigation}>
+                            <strong>{child.label}</strong>
+                            {child.description && <span>{child.description}</span>}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </li>
+            );
+          })}
+          <li className="store-nav-item store-mobile-account"><Link href="/login" onClick={closeNavigation}>Sign In</Link></li>
+        </ul>
+      </nav>
     </header>
   );
 }

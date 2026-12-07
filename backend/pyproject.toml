@@ -5,8 +5,11 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = [
     "accounts*", "audit*", "common*", "config*", "catalog*",
-    "inventory*", "cart*", "orders*", "promotions*", "checkout*", "integrations*", "payments*", "shipping*", "invoices*", "returns*", "notifications*", "printing*", "pricing*", "quotations*", "manufacturing*", "b2b*", "editorial*",
+    "inventory*", "cart*", "orders*", "promotions*", "checkout*", "integrations*", "payments*", "shipping*", "invoices*", "returns*", "notifications*", "printing*", "pricing*", "quotations*", "manufacturing*", "b2b*", "cms*", "editorial*", "support*",
 ]
+
+[tool.setuptools.package-data]
+editorial = ["templates/editorial/*.html"]
 
 [project]
 name = "avn-nexora-backend"

@@ -1,27 +1,48 @@
 import Link from "next/link";
+import { Layers3 } from "lucide-react";
+import type { StorefrontLink } from "@/services/storefront";
 
-export function Footer() {
+const standardFooter: StorefrontLink[] = [
+  { label: "Shop", href: "/shop", children: [
+    { label: "Browse products", href: "/shop" },
+    { label: "Compare products", href: "/compare" },
+    { label: "Custom 3D printing", href: "/custom-print" },
+  ] },
+  { label: "Customer", href: "/account", children: [
+    { label: "Sign In", href: "/login" },
+    { label: "Register", href: "/register" },
+    { label: "Orders", href: "/orders" },
+    { label: "Support", href: "/support" },
+  ] },
+];
+
+export function Footer({ groups }: { groups?: StorefrontLink[] }) {
+  const links = groups?.length ? groups : standardFooter;
   return (
-    <footer className="border-t border-border bg-surface py-8 text-sm text-muted-foreground">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-semibold text-foreground">AVN Nexora</p>
-          <p>Print • Innovate • Explore — India</p>
+    <footer className="store-footer">
+      <div className="store-width">
+        <div className="store-footer-grid">
+          <div>
+            <Link href="/" className="store-brand">
+              <span className="store-brand-mark"><Layers3 size={23} aria-hidden="true" /></span>
+              <span>AVN <strong>Nexora</strong></span>
+            </Link>
+            <p className="mt-4 text-xs font-semibold tracking-widest text-muted-foreground">PRINT • INNOVATE • EXPLORE</p>
+          </div>
+          <nav aria-label="Footer">
+            {links.map((group) => (
+              <div key={group.href}>
+                <Link className="store-footer-title" href={group.href}>{group.label}</Link>
+                <ul>
+                  {group.children?.map((item) => (
+                    <li key={item.href}><Link href={item.href}>{item.label}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
-        <div className="flex flex-wrap gap-4">
-          <Link href="/" className="hover:text-foreground transition-colors">
-            Home
-          </Link>
-          <Link href="/login" className="hover:text-foreground transition-colors">
-            Sign In
-          </Link>
-          <Link href="/register" className="hover:text-foreground transition-colors">
-            Register
-          </Link>
-          <Link href="/account" className="hover:text-foreground transition-colors">
-            Account
-          </Link>
-        </div>
+        <div className="store-footer-bottom">© AVN Nexora</div>
       </div>
     </footer>
   );

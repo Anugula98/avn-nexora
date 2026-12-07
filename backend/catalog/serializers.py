@@ -79,7 +79,15 @@ class ProductVariantSerializer(serializers.ModelSerializer):
 class ProductMediaSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductMedia
-        fields = ["id", "image_url", "thumb_url", "medium_url", "alt_text", "is_primary"]
+        fields = [
+            "id",
+            "variant_id",
+            "image_url",
+            "thumb_url",
+            "medium_url",
+            "alt_text",
+            "is_primary",
+        ]
 
 
 class AttributeValueSerializer(serializers.ModelSerializer):

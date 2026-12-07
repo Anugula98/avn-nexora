@@ -60,8 +60,10 @@ export interface QuoteCheckoutResponse {
     provider: string;
     provider_order_id: string;
     amount_inr: string;
+    amount_paise: number;
     currency: string;
-    key_id?: string;
+    checkout_key?: string;
+    status?: string;
   };
 }
 

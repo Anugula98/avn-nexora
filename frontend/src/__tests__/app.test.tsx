@@ -1,7 +1,8 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import HomePage from "@/app/page";
+import { StorefrontHome } from "@/components/storefront/StorefrontHome";
+
 import LoginPage from "@/app/login/page";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
 import { Header } from "@/components/layout/Header";
@@ -9,6 +10,7 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import type { Product } from "@/services/catalog";
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
   useRouter: () => ({ push: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -20,11 +22,15 @@ describe("AVN Nexora Frontend Phase 0 & 1", () => {
     window.localStorage.clear();
   });
 
-  it("renders home page with tagline and valid links", () => {
-    render(<HomePage />);
-    expect(screen.getByText(/Print • Innovate • Explore/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Browse Catalog/i })).toHaveAttribute("href", "/shop");
-    expect(screen.getByRole("link", { name: /Create Account/i })).toHaveAttribute("href", "/register");
+  it("renders editor-provided storefront headings and links", () => {
+    render(<StorefrontHome home={{
+      title: "AVN Nexora", subtitle: "", description: "", seoTitle: "", seoDescription: "",
+      announcement: [], navigation: [], footer: [],
+      sections: [{ id: "hero", kind: "hero", title: "Build your next idea",
+        links: [{ label: "Explore the catalog", href: "/shop" }] }],
+    }} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Build your next idea");
+    expect(screen.getByRole("link", { name: /Explore the catalog/i })).toHaveAttribute("href", "/shop");
   });
 
   it("toggles between dark and light theme", () => {

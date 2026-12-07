@@ -204,7 +204,9 @@ def confirm_checkout_session(
 
     changed_error: CheckoutChangedError | None = None
     with transaction.atomic():
-        session = CheckoutSession.objects.select_for_update().get(session_token=session_token)
+        session = CheckoutSession.objects.select_for_update().get(
+            session_token=session_token, cart_id=cart.pk,
+        )
         if session.status == CheckoutSession.STATUS_CONFIRMED and session.confirmed_order_id:
             return Order.objects.get(pk=session.confirmed_order_id)
 

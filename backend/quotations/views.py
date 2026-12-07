@@ -138,6 +138,11 @@ class CustomerQuoteCheckoutView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
         except (QuoteTransitionError, ModelFileStateError) as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except (TimeoutError, OSError):
+            return Response(
+                {"detail": "Payment is temporarily unavailable. You can retry this quotation."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         return Response(payload, status=status.HTTP_200_OK)
 
 

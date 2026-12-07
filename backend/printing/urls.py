@@ -17,6 +17,7 @@ from printing.views import (
     ModelFileListView,
     PersonalisedApproveView,
     PersonalisedAssetDownloadUrlView,
+    PersonalisedAssetDownloadView,
     PersonalisedAssetUploadView,
     PersonalisedOrderDetailView,
     PersonalisedOrderListCreateView,
@@ -103,6 +104,11 @@ urlpatterns = [
         "printing/personalised/assets/<uuid:asset_id>/download-url/",
         PersonalisedAssetDownloadUrlView.as_view(),
         name="printing-personalised-asset-download-url",
+    ),
+    path(
+        "printing/personalised/assets/<uuid:asset_id>/download/",
+        PersonalisedAssetDownloadView.as_view(),
+        name="printing-personalised-asset-download",
     ),
     path(
         "printing/personalised/orders/<uuid:order_id>/approve/",

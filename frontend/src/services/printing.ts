@@ -125,6 +125,12 @@ export interface InitUploadResponse {
   expires_in: number;
 }
 
+export function estimateSavedPrint(configurationId: string) {
+  return apiRequest<{ breakdown: { total_inr: string } }>("/pricing/estimate/", {
+    method: "POST", body: JSON.stringify({ configuration_id: configurationId }),
+  });
+}
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost/api/v1";
 

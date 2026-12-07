@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
-import { fetchProductBySlug } from "@/services/catalog";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { fetchProductBySlug, fetchProducts } from "@/services/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,8 @@ export default async function ProductDetailPage({
   const product = await fetchProductBySlug(slug);
   if (!product) notFound();
 
+  const related = await fetchProducts({ category: product.category_slug, product_type: product.product_type })
+    .then((result) => result.results.filter((item) => item.id !== product.id).slice(0, 4), () => []);
   const firstVar = product.variants[0];
   const jsonLd = {
     "@context": "https://schema.org",
@@ -37,7 +40,8 @@ export default async function ProductDetailPage({
     name: product.name,
     description: product.short_description || product.description || product.name,
     brand: { "@type": "Brand", name: product.brand_name },
-    sku: firstVar?.sku || product.slug,
+    sku: firstVar?.sku,
+    image: product.media.map((item) => item.image_url),
     offers: firstVar
       ? {
           "@type": "Offer",
@@ -55,7 +59,7 @@ export default async function ProductDetailPage({
     <div className="space-y-10 py-4">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
         <Link href="/shop" className="hover:text-primary">
@@ -112,6 +116,14 @@ export default async function ProductDetailPage({
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {!!related.length && (
+        <section className="space-y-4 border-t border-border pt-6" aria-labelledby="related-products">
+          <h2 id="related-products" className="text-2xl font-bold">Related products</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {related.map((item) => <ProductCard key={item.id} product={item} />)}
+          </div>
         </section>
       )}
     </div>

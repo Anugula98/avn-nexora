@@ -9,6 +9,7 @@ from wagtail.documents import urls as wagtaildocs_urls
 from common.metrics import prometheus_metrics_view
 from common.views import healthz, readyz, root_index
 from editorial.api import api_router as wagtail_api_router
+from editorial.storefront import published_blog, published_editorial, published_storefront
 
 urlpatterns = [
     path("", root_index, name="root-index"),
@@ -18,6 +19,15 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("cms-admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
+    path("api/v2/cms/storefront/", published_storefront, name="published-storefront"),
+    path("api/v2/cms/landing/<slug:slug>/", published_editorial, name="published-editorial"),
+    path("api/v2/cms/blog/", published_blog, name="published-blog"),
+    path(
+        "api/v2/cms/blog/<slug:slug>/",
+        published_editorial,
+        {"blog": True},
+        name="published-post",
+    ),
     path("api/v2/cms/", wagtail_api_router.urls),
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),

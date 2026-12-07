@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { AlertTriangle, CheckCircle2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/services/api";
@@ -11,6 +12,7 @@ import {
   completeModelUpload,
   computeScaledDimensions,
   configureModelFile,
+  estimateSavedPrint,
   getModelDownloadUrl,
   getModelFile,
   getPrintOptions,
@@ -20,7 +22,10 @@ import {
   type PrintOptionsResponse,
   uploadFileToSignedUrl,
 } from "@/services/printing";
-import { ModelViewer3D } from "./ModelViewer3D";
+const ModelViewer3D = dynamic(() => import("./ModelViewer3D").then((module) => module.ModelViewer3D), {
+  ssr: false,
+  loading: () => <p role="status" className="p-4 text-sm text-muted-foreground">Loading the model viewer…</p>,
+});
 
 export function PrintConfigurator() {
   const [options, setOptions] = useState<PrintOptionsResponse | null>(null);
@@ -49,6 +54,8 @@ export function PrintConfigurator() {
   const [savedConfig, setSavedConfig] = useState<ModelConfigurationDto | null>(null);
   const [quoteSubmitting, setQuoteSubmitting] = useState(false);
   const [createdQuote, setCreatedQuote] = useState<QuoteRequestDto | null>(null);
+  const [estimate, setEstimate] = useState<{ id: string; total?: string }>();
+  const [estimating, setEstimating] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -233,8 +240,35 @@ export function PrintConfigurator() {
     }
   }
 
+  async function handleEstimate() {
+    if (!savedConfig) return;
+    const id = savedConfig.id;
+    setEstimating(true);
+    try {
+      const response = await estimateSavedPrint(id);
+      setEstimate({ id, total: response.breakdown.total_inr });
+    } catch {
+      setEstimate({ id });
+    } finally {
+      setEstimating(false);
+    }
+  }
+
+  const currentStep = createdQuote ? 3 : savedConfig ? 2 : modelFile ? 1 : 0;
+
   return (
     <div className="space-y-6">
+      <ol className="grid gap-2 text-sm sm:grid-cols-3" aria-label="Custom print progress">
+        {["Upload model", "Set print options", "Review and request quote"].map((step, index) => (
+          <li
+            key={step} aria-current={index === currentStep ? "step" : undefined}
+            className={`flex items-center gap-2 rounded-md border px-3 py-2 ${index === currentStep ? "border-primary bg-surface font-semibold" : "border-border text-muted-foreground"}`}
+          >
+            {index < currentStep ? <CheckCircle2 size={16} aria-label="Complete" /> : <span aria-hidden="true">{index + 1}.</span>}
+            {step}
+          </li>
+        ))}
+      </ol>
       <section className="rounded-xl border border-border bg-surface p-4 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -386,6 +420,7 @@ export function PrintConfigurator() {
 
         <form
           onSubmit={handleSubmit}
+          onChange={() => { setSavedConfig(null); setCreatedQuote(null); }}
           aria-label="Print configuration"
           className="lg:col-span-5 rounded-xl border border-border bg-surface p-4 sm:p-6 space-y-4"
         >
@@ -589,15 +624,20 @@ export function PrintConfigurator() {
                 </span>
               </div>
               {!createdQuote ? (
-                <Button
+                <div className="flex flex-wrap gap-2">
+                  {!modelFile?.manual_review_required && (
+                    <Button type="button" variant="outline" onClick={() => void handleEstimate()} disabled={estimating}>
+                      {estimating ? "Calculating estimate…" : "Estimate print cost"}
+                    </Button>
+                  )}
+                  <Button
                   type="button"
-                  variant="outline"
                   onClick={handleRequestQuote}
                   disabled={quoteSubmitting}
-                  className="w-full"
                 >
                   {quoteSubmitting ? "Submitting Quote Request..." : "Request Quote"}
-                </Button>
+                  </Button>
+                </div>
               ) : (
                 <p className="text-xs">
                   Quote <strong>{createdQuote.quote_number}</strong> submitted!{" "}
@@ -605,6 +645,11 @@ export function PrintConfigurator() {
                     View quote status
                   </Link>
                 </p>
+              )}
+              {estimate?.id === savedConfig.id && (
+                <p>{estimate.total
+                  ? `Estimated print cost ₹${estimate.total} including tax, before shipping. Request a quote for the final price.`
+                  : "An automated estimate is unavailable. Request a manual quote for this configuration."}</p>
               )}
             </div>
           )}

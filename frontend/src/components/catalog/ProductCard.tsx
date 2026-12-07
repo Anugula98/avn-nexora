@@ -1,35 +1,45 @@
 import Link from "next/link";
+import { Package } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import type { Product } from "@/services/catalog";
+import { resolvePublicBackendUrl } from "@/services/api";
+import { QuickProduct } from "./QuickProduct";
 
-export function ProductCard({ product }: { product: Product }) {
-  const firstVariant = product.variants[0];
+export function ProductCard({ product, list = false }: { product: Product; list?: boolean }) {
+  const prices = product.variants.map((variant) => Number(variant.price_inr)).filter(Number.isFinite);
+  const price = prices.length ? Math.min(...prices) : null;
+  const priceLabel = price === null ? "Price unavailable" : new Intl.NumberFormat("en-IN", {
+    style: "currency", currency: "INR",
+  }).format(price);
   const anyInStock = product.variants.some((v) => v.stock_status === "in_stock");
   const primaryImage = product.media.find((m) => m.is_primary) || product.media[0];
   const swatches = product.variants.filter((v) => v.colour_hex);
 
   return (
-    <Card className="flex flex-col justify-between p-4 transition-colors hover:border-primary/60">
+    <Card className="flex flex-col justify-between overflow-hidden rounded-md p-3 transition-colors hover:border-primary/60">
       <div>
-        <Link href={`/products/${product.slug}`} className="block">
-          <div className="mb-3 flex h-44 items-center justify-center overflow-hidden rounded-md bg-muted">
+        <Link href={`/products/${product.slug}`} className={list ? "grid items-start gap-4 sm:grid-cols-[10rem_1fr]" : "block"}>
+          <div className="mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded bg-muted">
             {primaryImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={primaryImage.thumb_url || primaryImage.image_url}
+                src={resolvePublicBackendUrl(primaryImage.medium_url || primaryImage.image_url)}
+                srcSet={primaryImage.thumb_url && primaryImage.medium_url && primaryImage.thumb_url !== primaryImage.medium_url
+                  ? `${resolvePublicBackendUrl(primaryImage.thumb_url)} 300w, ${resolvePublicBackendUrl(primaryImage.medium_url)} 800w` : undefined}
+                sizes={list ? "160px" : "(max-width: 460px) 100vw, (max-width: 1200px) 40vw, 320px"}
                 alt={primaryImage.alt_text || product.name}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             ) : (
-              <span className="text-xs uppercase tracking-wider text-muted-foreground">
-                {product.product_type.replace("_", " ")}
-              </span>
+              <Package className="text-muted-foreground" size={34} aria-hidden="true" />
             )}
           </div>
-          <p className="text-xs font-medium text-muted-foreground">
+          <div><p className="text-xs font-medium text-muted-foreground">
             {product.brand_name} • {product.category_name}
           </p>
-          <h3 className="mt-1 text-base font-bold text-foreground line-clamp-2">{product.name}</h3>
+          <h3 className="mt-1 text-base font-bold text-foreground line-clamp-2">{product.name}</h3></div>
         </Link>
         <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
           {product.short_description}
@@ -51,7 +61,7 @@ export function ProductCard({ product }: { product: Product }) {
 
       <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
         <span className="text-base font-bold text-foreground">
-          {firstVariant ? `₹${firstVariant.price_inr}` : "—"}
+          {prices.some((value) => value !== price) ? "From " : ""}{priceLabel}
         </span>
         <span
           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -62,6 +72,10 @@ export function ProductCard({ product }: { product: Product }) {
         >
           {anyInStock ? "In Stock" : "Out of Stock"}
         </span>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <QuickProduct slug={product.slug} name={product.name} />
+        <Link href={`/compare?ids=${product.id}`} className="text-sm font-semibold text-primary hover:underline">Compare<span className="sr-only"> {product.name}</span></Link>
       </div>
     </Card>
   );

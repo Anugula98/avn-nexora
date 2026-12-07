@@ -3,15 +3,31 @@ from __future__ import annotations
 from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from rest_framework import status
+from django.db import transaction
+from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
+from orders.models import Order
 from returns import services
 from returns.models import ReturnRequest
+
+
+class ReturnLineInput(serializers.Serializer):
+    variant_id = serializers.IntegerField(min_value=1)
+    quantity = serializers.IntegerField(min_value=1, max_value=10000)
+
+
+class ReturnRequestInput(serializers.Serializer):
+    order_id = serializers.IntegerField(min_value=1)
+    items = ReturnLineInput(many=True, allow_empty=False, max_length=50)
+    reason = serializers.CharField(max_length=255)
+    photo_urls = serializers.ListField(
+        child=serializers.URLField(max_length=500), max_length=5, default=list,
+    )
 
 
 class ReturnRequestCreateView(APIView):
@@ -32,23 +48,39 @@ class ReturnRequestCreateView(APIView):
             ]
         )
 
+    @transaction.atomic
     def post(self, request: Request) -> Response:
-        try:
-            order_id = int(request.data["order_id"])
-            items = list(request.data.get("items", []))
-            reason = str(request.data.get("reason", "")).strip()
-        except (KeyError, TypeError, ValueError):
+        serializer = ReturnRequestInput(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        order = (
+            Order.objects.select_for_update()
+            .filter(pk=data["order_id"], user_id=request.user.pk)
+            .first()
+        )
+        if order is None:
+            return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+        quantities = {}
+        for line in order.lines.all():
+            quantities[line.variant_id] = quantities.get(line.variant_id, 0) + line.quantity
+        for item in data["items"]:
+            variant_id = item["variant_id"]
+            remaining = quantities.get(variant_id, 0) - item["quantity"]
+            if remaining < 0:
+                return Response(
+                    {"detail": "A return quantity exceeds the quantity purchased."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            quantities[variant_id] = remaining
+        if ReturnRequest.objects.filter(
+            order_id=order.pk, status=ReturnRequest.STATUS_REQUESTED
+        ).exists():
             return Response(
-                {"detail": "order_id, items, and reason are required."},
-                status=status.HTTP_400_BAD_REQUEST,
+                {"detail": "This order already has a pending return."},
+                status=status.HTTP_409_CONFLICT,
             )
         try:
-            req = services.create_return_request(
-                order_id=order_id,
-                items=items,
-                reason=reason,
-                photo_urls=list(request.data.get("photo_urls", [])),
-            )
+            req = services.create_return_request(**data)
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(

@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 test("guest checkout up to payment step", async ({ page }) => {
-  await page.goto("/shop");
+  await page.goto("/shop", { waitUntil: "domcontentloaded" });
   await page.getByRole("link", { name: /eSUN PLA\+/i }).first().click();
   await page.getByRole("button", { name: /Add to Cart/i }).click();
-  await page.goto("/cart");
+  await expect(page.getByRole("status")).toContainText("Added");
+  await page.goto("/cart", { waitUntil: "domcontentloaded" });
   await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
 
   await page.getByLabel(/Email/i).fill("guest@avnnexora.in");
@@ -18,5 +19,5 @@ test("guest checkout up to payment step", async ({ page }) => {
 
   await expect(page.getByRole("button", { name: /Confirm Order/i })).toBeVisible();
   await page.getByRole("button", { name: /Confirm Order/i }).click();
-  await expect(page.getByText(/Order Confirmed/i)).toBeVisible();
+  await expect(page.getByText(/Order received/i)).toBeVisible();
 });
