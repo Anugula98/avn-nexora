@@ -1,7 +1,23 @@
+from __future__ import annotations
+
+import csv
+import io
+from decimal import Decimal, InvalidOperation
+from typing import Any
+
 from django import forms
-from django.contrib import admin
+from django.conf import settings
+from django.contrib import admin, messages
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
+from django.db import transaction
+from django.db.models import QuerySet
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.template.response import TemplateResponse
+from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.text import slugify
 from unfold.admin import ModelAdmin, TabularInline
+from unfold.decorators import action
 
 from catalog.models import (
     AttributeDefinition,
@@ -14,53 +30,172 @@ from catalog.models import (
     ProductMedia,
     ProductVariant,
 )
+from catalog.services import export_products_csv, import_products_csv
+from common.admin_mixins import CSVAdminMixin
 from common.media_service import MediaService, MediaServiceError
+from inventory.services import (
+    adjust_stock_by_warehouse_id,
+    get_stock_status_map,
+    list_active_warehouses,
+)
 
 
-def _render_thumbnail(url: str, alt: str) -> str:
+def _render_thumbnail(url: str, alt: str, size: int = 36) -> str:
     if not url:
         return "—"
     return format_html(
         '<img src="{}" alt="{}" '
-        'style="height:36px;width:36px;object-fit:cover;border-radius:6px;" />',
+        'style="height:{}px;width:{}px;object-fit:cover;'
+        'border-radius:6px;border:1px solid #e5e7eb;" />',
         url,
         alt,
+        size,
+        size,
     )
 
 
-def _upload_image_to_cloudinary(image_file: object, folder: str) -> tuple[str, str, str]:
-    """Upload a Django UploadedFile to Cloudinary and return (image_url, thumb_url, medium_url)."""
+def _render_stock_badge(available: int) -> str:
+    if available <= 0:
+        bg, fg, label = "#fee2e2", "#b91c1c", "0 out of stock"
+    elif available <= 5:
+        bg, fg, label = "#fef3c7", "#b45309", f"{available} low"
+    else:
+        bg, fg, label = "#dcfce7", "#15803d", f"{available} in stock"
+    return format_html(
+        '<span style="display:inline-block;padding:2px 8px;border-radius:9999px;'
+        'font-size:11px;font-weight:600;background:{};color:{};">{}</span>',
+        bg,
+        fg,
+        label,
+    )
+
+
+def _upload_to_cloudinary(
+    file_obj: Any, folder: str, resource_type: str = "image"
+) -> tuple[str, str, str]:
+    """Upload an image or raw PDF file to Cloudinary and return (url, thumb_url, medium_url)."""
     if not MediaService.is_configured():
         raise forms.ValidationError(
             "Cloudinary is not configured. Set CLOUDINARY_URL or CLOUDINARY_* env vars first."
         )
     try:
-        uploaded = MediaService.upload_image(image_file, folder=folder)
-        thumb = MediaService.generate_responsive_url(uploaded.public_id, width=300)
-        medium = MediaService.generate_responsive_url(uploaded.public_id, width=800)
-        return uploaded.secure_url, thumb, medium
+        uploaded = MediaService.upload_image(file_obj, folder=folder, resource_type=resource_type)
+        if resource_type == "image":
+            thumb = MediaService.generate_responsive_url(uploaded.public_id, width=300)
+            medium = MediaService.generate_responsive_url(uploaded.public_id, width=800)
+            return uploaded.secure_url, thumb, medium
+        return uploaded.secure_url, "", ""
     except MediaServiceError as exc:
         raise forms.ValidationError(f"Cloudinary upload failed: {exc}") from exc
+
+
+class BrandAdminForm(forms.ModelForm):
+    upload_image = forms.ImageField(
+        required=False,
+        label="Upload Logo to Cloudinary",
+        help_text="Optional: upload brand logo to Cloudinary to auto-fill Logo URL.",
+    )
+
+    class Meta:
+        model = Brand
+        fields = "__all__"
+
+    def clean(self) -> dict[str, Any]:
+        cleaned = super().clean() or {}
+        image_file = cleaned.get("upload_image")
+        if image_file:
+            secure_url, _, _ = _upload_to_cloudinary(image_file, folder="avn-nexora/brands")
+            cleaned["logo_url"] = secure_url
+        return cleaned
+
+
+class CategoryAdminForm(forms.ModelForm):
+    upload_image = forms.ImageField(
+        required=False,
+        label="Upload Image to Cloudinary",
+        help_text="Optional: upload category image to Cloudinary to auto-fill Image URL.",
+    )
+
+    class Meta:
+        model = Category
+        fields = "__all__"
+
+    def clean(self) -> dict[str, Any]:
+        cleaned = super().clean() or {}
+        image_file = cleaned.get("upload_image")
+        if image_file:
+            secure_url, _, _ = _upload_to_cloudinary(image_file, folder="avn-nexora/categories")
+            cleaned["image_url"] = secure_url
+        return cleaned
 
 
 class ProductAdminForm(forms.ModelForm):
     upload_image = forms.ImageField(
         required=False,
         label="Upload Image to Cloudinary",
-        help_text="Optional: upload an image file directly to Cloudinary to auto-fill Image URL.",
+        help_text="Optional: upload image to auto-fill Image URL & Thumbnail URL.",
+    )
+    upload_datasheet = forms.FileField(
+        required=False,
+        label="Upload Datasheet (PDF)",
+        help_text="Optional: upload datasheet PDF to Cloudinary to auto-fill Datasheet URL.",
+    )
+    upload_user_manual = forms.FileField(
+        required=False,
+        label="Upload User Manual (PDF)",
+        help_text="Optional: upload user manual PDF to Cloudinary to auto-fill User Manual URL.",
+    )
+    highlights_text = forms.CharField(
+        required=False,
+        label="Key Highlights (one per line)",
+        widget=forms.Textarea(
+            attrs={"rows": 4, "placeholder": "CoreXY 500mm/s motion\nAuto bed leveling"}
+        ),
+        help_text="Enter one highlight bullet per line (no JSON brackets needed).",
     )
 
     class Meta:
         model = Product
-        fields = "__all__"
+        exclude = ("highlights", "search_vector")
 
-    def clean(self) -> dict[str, object]:
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and isinstance(self.instance.highlights, list):
+            self.fields["highlights_text"].initial = "\n".join(
+                str(item) for item in self.instance.highlights if str(item).strip()
+            )
+
+    def clean(self) -> dict[str, Any]:
         cleaned = super().clean() or {}
         image_file = cleaned.get("upload_image")
         if image_file:
-            secure_url, _, _ = _upload_image_to_cloudinary(image_file, folder="avn-nexora/products")
+            secure_url, thumb, _ = _upload_to_cloudinary(image_file, folder="avn-nexora/products")
             cleaned["image_url"] = secure_url
+            cleaned["thumbnail_url"] = thumb
+
+        datasheet_file = cleaned.get("upload_datasheet")
+        if datasheet_file:
+            url, _, _ = _upload_to_cloudinary(
+                datasheet_file, folder="avn-nexora/docs", resource_type="raw"
+            )
+            cleaned["datasheet_url"] = url
+
+        manual_file = cleaned.get("upload_user_manual")
+        if manual_file:
+            url, _, _ = _upload_to_cloudinary(
+                manual_file, folder="avn-nexora/docs", resource_type="raw"
+            )
+            cleaned["user_manual_url"] = url
         return cleaned
+
+    def save(self, commit: bool = True) -> Product:
+        instance = super().save(commit=False)
+        raw_lines = self.cleaned_data.get("highlights_text", "")
+        instance.highlights = [line.strip() for line in raw_lines.splitlines() if line.strip()]
+        if commit:
+            instance.save()
+            self.save_m2m()
+        return instance
 
 
 class ProductMediaAdminForm(forms.ModelForm):
@@ -74,15 +209,15 @@ class ProductMediaAdminForm(forms.ModelForm):
         model = ProductMedia
         fields = "__all__"
 
-    def __init__(self, *args: object, **kwargs: object) -> None:
-        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
         self.fields["image_url"].required = False
 
-    def clean(self) -> dict[str, object]:
+    def clean(self) -> dict[str, Any]:
         cleaned = super().clean() or {}
         image_file = cleaned.get("upload_image")
         if image_file:
-            secure_url, thumb, medium = _upload_image_to_cloudinary(
+            secure_url, thumb, medium = _upload_to_cloudinary(
                 image_file, folder="avn-nexora/products"
             )
             cleaned["image_url"] = secure_url
@@ -98,43 +233,167 @@ class ProductMediaAdminForm(forms.ModelForm):
 class ProductVariantInline(TabularInline):
     model = ProductVariant
     extra = 1
+    tab = True
 
 
 class ProductMediaInline(TabularInline):
     model = ProductMedia
     extra = 1
+    tab = True
 
 
 class AttributeValueInline(TabularInline):
     model = AttributeValue
     extra = 1
+    tab = True
 
 
 @admin.register(Brand)
-class BrandAdmin(ModelAdmin):
-    list_display = ("name", "slug", "is_active")
+class BrandAdmin(CSVAdminMixin, ModelAdmin):
+    form = BrandAdminForm
+    readonly_fields = ("logo_preview_large",)
+
+    class Media:
+        css = {"all": ("catalog/admin_ui.css",)}
+        js = ("catalog/admin_ui.js",)
+    list_display = ("logo_preview", "name", "slug", "is_active")
     list_filter = ("is_active",)
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
+    actions = ["export_selected_csv"]
+    actions_list = ["import_csv_action", "download_template_action", "export_all_csv_action"]
+    csv_columns = ["slug", "name", "logo_url", "description", "is_active"]
+    csv_sample_row = ["bambu-lab", "Bambu Lab", "", "High-speed 3D printers", "true"]
+    csv_filename_prefix = "brands"
+    fields = (
+        ("name", "slug"),
+        ("upload_image", "logo_preview_large"),
+        "logo_url",
+        "description",
+        "is_active",
+    )
+
+    def get_csv_row(self, obj: Brand) -> list[str]:
+        return [obj.slug, obj.name, obj.logo_url, obj.description, str(obj.is_active).lower()]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        reader = csv.DictReader(io.StringIO(csv_text))
+        count = 0
+        errors: list[str] = []
+        for idx, row in enumerate(reader, start=2):
+            name = (row.get("name") or "").strip()
+            slug = (row.get("slug") or "").strip() or slugify(name)
+            if not name:
+                errors.append(f"Row {idx}: name is required.")
+                continue
+            Brand.objects.update_or_create(
+                slug=slug,
+                defaults={
+                    "name": name,
+                    "logo_url": (row.get("logo_url") or "").strip(),
+                    "description": (row.get("description") or "").strip(),
+                    "is_active": (row.get("is_active") or "true").strip().lower()
+                    in {"1", "true", "yes"},
+                },
+            )
+            count += 1
+        return count, errors
+
+    @admin.display(description="Logo")
+    def logo_preview(self, obj: Brand) -> str:
+        return _render_thumbnail(obj.logo_url, obj.name)
+
+    @admin.display(description="Current Logo")
+    def logo_preview_large(self, obj: Brand) -> str:
+        return _render_thumbnail(obj.logo_url, obj.name, size=96)
 
 
 @admin.register(Category)
-class CategoryAdmin(ModelAdmin):
-    list_display = ("name", "slug", "parent", "is_active")
+class CategoryAdmin(CSVAdminMixin, ModelAdmin):
+    form = CategoryAdminForm
+    readonly_fields = ("image_preview_large",)
+
+    class Media:
+        css = {"all": ("catalog/admin_ui.css",)}
+        js = ("catalog/admin_ui.js",)
+    list_display = ("image_preview", "name", "slug", "parent", "is_active")
     list_filter = ("is_active",)
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
+    actions = ["export_selected_csv"]
+    actions_list = ["import_csv_action", "download_template_action", "export_all_csv_action"]
+    csv_columns = ["slug", "name", "parent_slug", "image_url", "description", "is_active"]
+    csv_sample_row = ["3d-printers", "3D Printers", "", "", "Desktop & industrial printers", "true"]
+    csv_filename_prefix = "categories"
+    fields = (
+        ("name", "slug"),
+        ("parent", "is_active"),
+        ("upload_image", "image_preview_large"),
+        "image_url",
+        "description",
+        ("meta_title", "meta_description"),
+    )
+
+    def get_csv_row(self, obj: Category) -> list[str]:
+        return [
+            obj.slug,
+            obj.name,
+            obj.parent.slug if obj.parent else "",
+            obj.image_url,
+            obj.description,
+            str(obj.is_active).lower(),
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        reader = csv.DictReader(io.StringIO(csv_text))
+        count = 0
+        errors: list[str] = []
+        for idx, row in enumerate(reader, start=2):
+            name = (row.get("name") or "").strip()
+            slug = (row.get("slug") or "").strip() or slugify(name)
+            if not name:
+                errors.append(f"Row {idx}: name is required.")
+                continue
+            parent_slug = (row.get("parent_slug") or "").strip()
+            parent = Category.objects.filter(slug=parent_slug).first() if parent_slug else None
+            Category.objects.update_or_create(
+                slug=slug,
+                defaults={
+                    "name": name,
+                    "parent": parent,
+                    "image_url": (row.get("image_url") or "").strip(),
+                    "description": (row.get("description") or "").strip(),
+                    "is_active": (row.get("is_active") or "true").strip().lower()
+                    in {"1", "true", "yes"},
+                },
+            )
+            count += 1
+        return count, errors
+
+    @admin.display(description="Image")
+    def image_preview(self, obj: Category) -> str:
+        return _render_thumbnail(obj.image_url, obj.name)
+
+    @admin.display(description="Current Image")
+    def image_preview_large(self, obj: Category) -> str:
+        return _render_thumbnail(obj.image_url, obj.name, size=96)
 
 
 @admin.register(Product)
-class ProductAdmin(ModelAdmin):
+class ProductAdmin(CSVAdminMixin, ModelAdmin):
     form = ProductAdminForm
+    readonly_fields = ("image_preview_large",)
+
+    class Media:
+        css = {"all": ("catalog/admin_ui.css",)}
+        js = ("catalog/admin_ui.js",)
     list_display = (
         "image_preview",
         "name",
         "product_type",
         "brand",
         "category",
+        "live_stock",
         "is_featured",
         "is_active",
         "created_at",
@@ -151,103 +410,520 @@ class ProductAdmin(ModelAdmin):
     search_fields = ("name", "slug", "short_description")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductVariantInline, ProductMediaInline, AttributeValueInline]
+    actions = ["export_selected_csv", "duplicate_products"]
+    actions_list = ["import_csv_action", "download_template_action", "export_all_csv_action"]
+    actions_detail = [
+        "view_on_storefront_action",
+        "manage_variants_action",
+        "duplicate_single_product_action",
+    ]
+    actions_row = ["view_on_storefront_action", "manage_variants_action"]
+    csv_columns = [
+        "product_slug",
+        "product_name",
+        "product_type",
+        "brand",
+        "category",
+        "sku",
+        "variant_title",
+        "price_inr",
+        "mrp_inr",
+        "gst_rate",
+        "hsn_code",
+        "colour",
+        "material",
+        "image_url",
+        "warranty_months",
+        "is_featured",
+    ]
+    csv_sample_row = [
+        "bambu-lab-p1s",
+        "Bambu Lab P1S 3D Printer",
+        "printer",
+        "Bambu Lab",
+        "3D Printers",
+        "BL-P1S-STD",
+        "Standard 256mm",
+        "64999.00",
+        "72999.00",
+        "18.00",
+        "8477",
+        "",
+        "",
+        "",
+        "12",
+        "true",
+    ]
+    csv_filename_prefix = "products"
     fieldsets = (
         (
             "Basic Information",
             {
+                "classes": ("tab",),
                 "fields": (
-                    "name",
-                    "slug",
-                    "product_type",
-                    "brand",
-                    "category",
+                    ("name", "slug"),
+                    ("product_type", "brand", "category"),
                     "short_description",
                     "description",
-                )
+                    "highlights_text",
+                ),
             },
         ),
         (
             "Media & Resources",
             {
-                "fields": ("upload_image", "image_url", "datasheet_url", "video_url", "highlights"),
+                "classes": ("tab",),
+                "fields": (
+                    ("upload_image", "image_preview_large"),
+                    ("image_url", "thumbnail_url"),
+                    ("upload_datasheet", "datasheet_url"),
+                    ("upload_user_manual", "user_manual_url"),
+                    "video_url",
+                ),
             },
         ),
         (
-            "Shipping, Warranty & MOQ",
+            "Shipping & Warranty",
             {
+                "classes": ("tab",),
                 "fields": (
-                    "warranty_months",
-                    "lead_time_days",
-                    "min_order_quantity",
-                    "weight_grams",
-                    "dimensions_cm",
+                    ("warranty_months", "lead_time_days", "min_order_quantity"),
+                    ("weight_grams", "dimensions_cm"),
                 ),
             },
         ),
         (
             "Visibility & Bundles",
             {
+                "classes": ("tab",),
                 "fields": (
-                    "is_active",
-                    "is_featured",
-                    "is_bundle",
-                    "bundle_discount_percent",
-                    "is_demo",
+                    ("is_active", "is_featured", "is_bundle", "bundle_discount_percent", "is_demo"),
                 ),
             },
         ),
         (
             "SEO",
             {
-                "classes": ("collapse",),
-                "fields": ("meta_title", "meta_description"),
+                "classes": ("tab",),
+                "fields": (("meta_title", "meta_description"),),
             },
         ),
     )
 
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Product]:
+        return super().get_queryset(request).prefetch_related("variants", "media")
+
+    @action(description="Export All CSV", url_path="export-all-csv")
+    def export_all_csv_action(self, request: HttpRequest) -> HttpResponse:
+        resp = HttpResponse(export_products_csv(), content_type="text/csv")
+        resp["Content-Disposition"] = 'attachment; filename="avn_nexora_products.csv"'
+        return resp
+
+    def get_csv_row(self, obj: Product) -> list[str]:
+        v = obj.variants.first()
+        return [
+            obj.slug,
+            obj.name,
+            obj.product_type,
+            obj.brand.name,
+            obj.category.name,
+            v.sku if v else "",
+            v.title if v else "",
+            str(v.price_inr) if v else "",
+            str(v.mrp_inr) if (v and v.mrp_inr is not None) else "",
+            str(v.gst_rate) if v else "18.00",
+            v.hsn_code if v else "8477",
+            v.colour if v else "",
+            v.material if v else "",
+            obj.image_url,
+            str(obj.warranty_months),
+            "true" if obj.is_featured else "false",
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        result = import_products_csv(csv_text=csv_text, actor=request.user)
+        errors = [f"Row {e['row']}: {e['error']}" for e in result.get("errors", [])]
+        return int(result.get("imported", 0)), errors
+
+    def save_model(
+        self, request: HttpRequest, obj: Product, form: forms.ModelForm, change: bool
+    ) -> None:
+        super().save_model(request, obj, form, change)
+        if obj.image_url:
+            primary_media = obj.media.filter(is_primary=True).first()
+            if primary_media is None and not obj.media.exists():
+                ProductMedia.objects.create(
+                    product=obj,
+                    image_url=obj.image_url,
+                    thumb_url=obj.thumbnail_url,
+                    alt_text=obj.name,
+                    is_primary=True,
+                )
+            elif primary_media is not None and form.cleaned_data.get("upload_image"):
+                primary_media.image_url = obj.image_url
+                if obj.thumbnail_url:
+                    primary_media.thumb_url = obj.thumbnail_url
+                primary_media.save(update_fields=["image_url", "thumb_url"])
+
+    def _clone_product(self, src: Product) -> Product:
+        with transaction.atomic():
+            suffix = 1
+            base_slug = f"{src.slug}-copy"
+            new_slug = base_slug
+            while Product.objects.filter(slug=new_slug).exists():
+                suffix += 1
+                new_slug = f"{base_slug}-{suffix}"
+            copy = Product.objects.create(
+                name=f"{src.name} (Copy)",
+                slug=new_slug,
+                product_type=src.product_type,
+                brand=src.brand,
+                category=src.category,
+                short_description=src.short_description,
+                description=src.description,
+                image_url=src.image_url,
+                thumbnail_url=src.thumbnail_url,
+                datasheet_url=src.datasheet_url,
+                user_manual_url=src.user_manual_url,
+                video_url=src.video_url,
+                highlights=list(src.highlights or []),
+                warranty_months=src.warranty_months,
+                lead_time_days=src.lead_time_days,
+                min_order_quantity=src.min_order_quantity,
+                weight_grams=src.weight_grams,
+                dimensions_cm=src.dimensions_cm,
+                is_featured=False,
+                is_active=False,
+                is_bundle=src.is_bundle,
+                bundle_discount_percent=src.bundle_discount_percent,
+                meta_title=src.meta_title,
+                meta_description=src.meta_description,
+            )
+            for var in src.variants.all():
+                sku_idx = 1
+                new_sku = f"{var.sku}-COPY"
+                while ProductVariant.objects.filter(sku=new_sku).exists():
+                    sku_idx += 1
+                    new_sku = f"{var.sku}-COPY{sku_idx}"
+                ProductVariant.objects.create(
+                    product=copy,
+                    sku=new_sku,
+                    title=var.title,
+                    price_inr=var.price_inr,
+                    mrp_inr=var.mrp_inr,
+                    sale_price_inr=var.sale_price_inr,
+                    sale_starts_at=var.sale_starts_at,
+                    sale_ends_at=var.sale_ends_at,
+                    gst_rate=var.gst_rate,
+                    hsn_code=var.hsn_code,
+                    colour=var.colour,
+                    colour_hex=var.colour_hex,
+                    material=var.material,
+                    is_active=var.is_active,
+                )
+            for media in src.media.all():
+                ProductMedia.objects.create(
+                    product=copy,
+                    image_url=media.image_url,
+                    thumb_url=media.thumb_url,
+                    medium_url=media.medium_url,
+                    alt_text=media.alt_text,
+                    sort_order=media.sort_order,
+                    is_primary=media.is_primary,
+                )
+            for attr in src.attributes.all():
+                AttributeValue.objects.create(
+                    product=copy, definition=attr.definition, value=attr.value
+                )
+            return copy
+
+    @action(description="View on Storefront", url_path="view-storefront")
+    def view_on_storefront_action(self, request: HttpRequest, object_id: str) -> HttpResponse:
+        product = self.get_object(request, object_id)
+        base = getattr(settings, "FRONTEND_URL", "http://localhost").rstrip("/")
+        if not product:
+            return HttpResponseRedirect(base)
+        return HttpResponseRedirect(f"{base}/products/{product.slug}")
+
+    @action(description="Manage Variants", url_path="manage-variants")
+    def manage_variants_action(self, request: HttpRequest, object_id: str) -> HttpResponse:
+        url = (
+            reverse("admin:catalog_productvariant_changelist")
+            + f"?product__id__exact={object_id}"
+        )
+        return HttpResponseRedirect(url)
+
+    @action(description="Duplicate Product", url_path="duplicate-product")
+    def duplicate_single_product_action(
+        self, request: HttpRequest, object_id: str
+    ) -> HttpResponse:
+        product = self.get_object(request, object_id)
+        if not product:
+            return HttpResponseRedirect(reverse("admin:catalog_product_changelist"))
+        copy = self._clone_product(product)
+        messages.success(request, f"Created draft copy '{copy.name}'.")
+        return HttpResponseRedirect(reverse("admin:catalog_product_change", args=[copy.pk]))
+
+    @admin.action(description="Duplicate selected products & variants")
+    def duplicate_products(self, request: HttpRequest, queryset: QuerySet[Product]) -> None:
+        cloned = 0
+        for src in queryset:
+            self._clone_product(src)
+            cloned += 1
+        messages.success(request, f"Duplicated {cloned} product(s) (saved as inactive drafts).")
+
+    @admin.display(description="Stock")
+    def live_stock(self, obj: Product) -> str:
+        variant_ids = [v.pk for v in obj.variants.all()]
+        if not variant_ids:
+            return _render_stock_badge(0)
+        stock_map = get_stock_status_map(variant_ids)
+        available = sum(int(stock_map.get(vid, {}).get("available", 0)) for vid in variant_ids)
+        return _render_stock_badge(available)
+
     @admin.display(description="Image")
     def image_preview(self, obj: Product) -> str:
-        url = obj.image_url or next((m.thumb_url or m.image_url for m in obj.media.all()), "")
+        url = (
+            obj.thumbnail_url
+            or obj.image_url
+            or next((m.thumb_url or m.image_url for m in obj.media.all()), "")
+        )
         return _render_thumbnail(url, obj.name)
+
+    @admin.display(description="Current Thumbnail")
+    def image_preview_large(self, obj: Product) -> str:
+        url = (
+            obj.thumbnail_url
+            or obj.image_url
+            or next((m.thumb_url or m.image_url for m in obj.media.all()), "")
+        )
+        return _render_thumbnail(url, obj.name, size=96)
 
 
 @admin.register(ProductVariant)
-class ProductVariantAdmin(ModelAdmin):
+class ProductVariantAdmin(CSVAdminMixin, ModelAdmin):
     list_display = (
         "sku",
         "product",
         "title",
         "price_inr",
         "mrp_inr",
+        "sale_price_inr",
+        "live_stock",
+        "b2b_tiers_link",
         "gst_rate",
         "hsn_code",
         "is_active",
     )
     list_filter = ("is_active", "gst_rate", "material", "colour")
     search_fields = ("sku", "title", "product__name")
+    actions = ["export_selected_csv", "bulk_discount_action", "quick_stock_adjust_action"]
+    actions_list = ["import_csv_action", "download_template_action", "export_all_csv_action"]
+    csv_columns = [
+        "sku",
+        "product_slug",
+        "title",
+        "price_inr",
+        "mrp_inr",
+        "gst_rate",
+        "hsn_code",
+        "colour",
+        "colour_hex",
+        "material",
+        "is_active",
+    ]
+    csv_sample_row = [
+        "BL-P1S-STD",
+        "bambu-lab-p1s",
+        "Standard 256mm",
+        "64999.00",
+        "72999.00",
+        "18.00",
+        "8477",
+        "Black",
+        "#18181B",
+        "",
+        "true",
+    ]
+    csv_filename_prefix = "variants"
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[ProductVariant]:
+        return super().get_queryset(request).select_related("product")
+
+    def get_csv_row(self, obj: ProductVariant) -> list[str]:
+        return [
+            obj.sku,
+            obj.product.slug,
+            obj.title,
+            str(obj.price_inr),
+            str(obj.mrp_inr) if obj.mrp_inr is not None else "",
+            str(obj.gst_rate),
+            obj.hsn_code,
+            obj.colour,
+            obj.colour_hex,
+            obj.material,
+            str(obj.is_active).lower(),
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        reader = csv.DictReader(io.StringIO(csv_text))
+        count = 0
+        errors: list[str] = []
+        for idx, row in enumerate(reader, start=2):
+            sku = (row.get("sku") or "").strip()
+            prod_slug = (row.get("product_slug") or "").strip()
+            if not sku or not prod_slug:
+                errors.append(f"Row {idx}: sku and product_slug are required.")
+                continue
+            product = Product.objects.filter(slug=prod_slug).first()
+            if not product:
+                errors.append(f"Row {idx}: product '{prod_slug}' not found.")
+                continue
+            try:
+                price_inr = Decimal((row.get("price_inr") or "").strip())
+                mrp_raw = (row.get("mrp_inr") or "").strip()
+                mrp_inr = Decimal(mrp_raw) if mrp_raw else None
+                gst_rate = Decimal((row.get("gst_rate") or "18.00").strip())
+            except InvalidOperation:
+                errors.append(f"Row {idx}: invalid decimal in price_inr/mrp_inr/gst_rate.")
+                continue
+            ProductVariant.objects.update_or_create(
+                sku=sku,
+                defaults={
+                    "product": product,
+                    "title": (row.get("title") or "Standard").strip(),
+                    "price_inr": price_inr,
+                    "mrp_inr": mrp_inr,
+                    "gst_rate": gst_rate,
+                    "hsn_code": (row.get("hsn_code") or "8477").strip(),
+                    "colour": (row.get("colour") or "").strip(),
+                    "colour_hex": (row.get("colour_hex") or "").strip(),
+                    "material": (row.get("material") or "").strip(),
+                    "is_active": (row.get("is_active") or "true").strip().lower()
+                    in {"1", "true", "yes"},
+                },
+            )
+            count += 1
+        return count, errors
+
+    @admin.display(description="B2B Tiers")
+    def b2b_tiers_link(self, obj: ProductVariant) -> str:
+        url = reverse("admin:b2b_bulkpricetier_changelist") + f"?variant_id={obj.pk}"
+        return format_html(
+            '<a href="{}" style="color:#0891b2;font-weight:600;">Manage Tiers</a>', url
+        )
+
+    @admin.action(description="Apply % discount from MRP / adjust prices")
+    def bulk_discount_action(
+        self, request: HttpRequest, queryset: QuerySet[ProductVariant]
+    ) -> HttpResponse | None:
+        if request.POST.get("apply"):
+            mode = request.POST.get("mode", "discount_from_mrp")
+            try:
+                percent = Decimal((request.POST.get("percent") or "0").strip())
+            except InvalidOperation:
+                messages.error(request, "Invalid percentage value.")
+                return None
+            updated = 0
+            for variant in queryset:
+                if mode == "discount_from_mrp" and variant.mrp_inr:
+                    new_price = (
+                        variant.mrp_inr * (Decimal("100") - percent) / Decimal("100")
+                    ).quantize(Decimal("0.01"))
+                elif mode == "adjust_percent":
+                    new_price = (
+                        variant.price_inr * (Decimal("100") + percent) / Decimal("100")
+                    ).quantize(Decimal("0.01"))
+                else:
+                    continue
+                if new_price > 0 and (variant.mrp_inr is None or new_price <= variant.mrp_inr):
+                    variant.price_inr = new_price
+                    variant.save(update_fields=["price_inr"])
+                    updated += 1
+            messages.success(request, f"Updated pricing for {updated} variant(s).")
+            return None
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta,
+            "queryset": queryset.select_related("product"),
+            "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            "title": "Bulk Price & Discount Adjustment",
+        }
+        return TemplateResponse(request, "admin/catalog/bulk_discount.html", context)
+
+    @admin.action(description="Quick adjust warehouse stock")
+    def quick_stock_adjust_action(
+        self, request: HttpRequest, queryset: QuerySet[ProductVariant]
+    ) -> HttpResponse | None:
+        if request.POST.get("apply"):
+            try:
+                warehouse_id = int(request.POST.get("warehouse_id", "0"))
+                delta = int(request.POST.get("quantity_delta", "0"))
+            except ValueError:
+                messages.error(request, "Warehouse and quantity delta must be valid integers.")
+                return None
+            reason = (request.POST.get("reason") or "Admin quick restock").strip()
+            adjusted = 0
+            for variant in queryset:
+                try:
+                    adjust_stock_by_warehouse_id(
+                        variant_id=variant.pk,
+                        warehouse_id=warehouse_id,
+                        quantity_delta=delta,
+                        reason=reason,
+                        actor=request.user,
+                    )
+                    adjusted += 1
+                except Exception as exc:
+                    messages.error(request, f"{variant.sku}: {exc}")
+            if adjusted:
+                messages.success(request, f"Adjusted stock for {adjusted} variant(s).")
+            return None
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta,
+            "queryset": queryset.select_related("product"),
+            "warehouses": list_active_warehouses(),
+            "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            "title": "Quick Warehouse Stock Adjust",
+        }
+        return TemplateResponse(request, "admin/catalog/quick_stock_adjust.html", context)
+
+    @admin.display(description="Stock")
+    def live_stock(self, obj: ProductVariant) -> str:
+        stock_map = get_stock_status_map([obj.pk])
+        avail = int(stock_map.get(obj.pk, {}).get("available", 0))
+        return _render_stock_badge(avail)
 
 
 @admin.register(ProductMedia)
 class ProductMediaAdmin(ModelAdmin):
     form = ProductMediaAdminForm
+    readonly_fields = ("image_preview_large",)
+
+    class Media:
+        css = {"all": ("catalog/admin_ui.css",)}
+        js = ("catalog/admin_ui.js",)
     list_display = ("image_preview", "product", "variant", "is_primary", "sort_order", "image_url")
     list_filter = ("is_primary",)
     search_fields = ("product__name", "alt_text", "image_url")
     fields = (
-        "product",
-        "variant",
-        "upload_image",
+        ("product", "variant"),
+        ("upload_image", "image_preview_large"),
         "image_url",
-        "thumb_url",
-        "medium_url",
-        "alt_text",
-        "sort_order",
-        "is_primary",
+        ("thumb_url", "medium_url"),
+        ("alt_text", "sort_order", "is_primary"),
     )
 
     @admin.display(description="Preview")
     def image_preview(self, obj: ProductMedia) -> str:
         return _render_thumbnail(obj.thumb_url or obj.image_url, obj.alt_text or obj.product.name)
+
+    @admin.display(description="Current Preview")
+    def image_preview_large(self, obj: ProductMedia) -> str:
+        return _render_thumbnail(
+            obj.thumb_url or obj.image_url, obj.alt_text or obj.product.name, size=96
+        )
 
 
 @admin.register(AttributeDefinition)

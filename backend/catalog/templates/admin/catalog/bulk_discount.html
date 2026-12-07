@@ -1,0 +1,67 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6 py-4">
+  <div class="rounded-lg border border-base-200 bg-white p-6 shadow-xs dark:border-base-800 dark:bg-base-900">
+    <h1 class="text-xl font-semibold text-base-900 dark:text-base-100">
+      Bulk Price &amp; Discount Adjustment ({{ queryset.count }} variants)
+    </h1>
+
+    <form method="post" class="mt-6 space-y-4">
+      {% csrf_token %}
+      {% for obj in queryset %}
+      <input type="hidden" name="{{ action_checkbox_name }}" value="{{ obj.pk }}" />
+      {% endfor %}
+      <input type="hidden" name="action" value="bulk_discount_action" />
+      <input type="hidden" name="apply" value="1" />
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="id_mode" class="block text-sm font-medium text-base-700 dark:text-base-300">
+            Pricing Mode
+          </label>
+          <select
+            id="id_mode"
+            name="mode"
+            class="mt-1 block w-full rounded-md border border-base-300 bg-white px-3 py-2 text-sm dark:border-base-700 dark:bg-base-800"
+          >
+            <option value="discount_from_mrp">Set price as % discount from MRP</option>
+            <option value="adjust_percent">Adjust current price by % (e.g. -10 or +5)</option>
+          </select>
+        </div>
+        <div>
+          <label for="id_percent" class="block text-sm font-medium text-base-700 dark:text-base-300">
+            Percentage (%)
+          </label>
+          <input
+            id="id_percent"
+            type="number"
+            step="0.01"
+            name="percent"
+            value="10"
+            required
+            class="mt-1 block w-full rounded-md border border-base-300 bg-white px-3 py-2 text-sm dark:border-base-700 dark:bg-base-800"
+          />
+        </div>
+      </div>
+
+      <ul class="max-h-48 overflow-y-auto rounded border border-base-200 p-3 text-xs dark:border-base-700">
+        {% for v in queryset %}
+        <li class="py-1">{{ v.sku }} — {{ v.product.name }} ({{ v.title }}) | Price: ₹{{ v.price_inr }}{% if v.mrp_inr %} | MRP: ₹{{ v.mrp_inr }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+
+      <div class="flex items-center gap-3">
+        <button
+          type="submit"
+          class="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
+        >
+          Apply Pricing Update
+        </button>
+        <a href="." class="text-sm font-medium text-base-500 hover:text-base-700">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

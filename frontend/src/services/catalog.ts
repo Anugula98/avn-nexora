@@ -72,7 +72,9 @@ export interface Product {
   short_description: string;
   description?: string;
   image_url?: string;
+  thumbnail_url?: string;
   datasheet_url?: string;
+  user_manual_url?: string;
   video_url?: string;
   highlights?: string[];
   warranty_months?: number;

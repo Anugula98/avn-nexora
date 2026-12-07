@@ -93,6 +93,7 @@ export default async function ProductDetailPage({
       )}
 
       {(product.datasheet_url ||
+        product.user_manual_url ||
         product.video_url ||
         product.warranty_months !== undefined ||
         product.lead_time_days !== undefined ||
@@ -134,16 +135,28 @@ export default async function ProductDetailPage({
               </div>
             )}
           </div>
-          {product.datasheet_url && (
-            <div>
-              <a
-                href={product.datasheet_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary hover:border-primary"
-              >
-                Download Technical Datasheet
-              </a>
+          {(product.datasheet_url || product.user_manual_url) && (
+            <div className="flex flex-wrap gap-3">
+              {product.datasheet_url && (
+                <a
+                  href={product.datasheet_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary hover:border-primary"
+                >
+                  Download Technical Datasheet
+                </a>
+              )}
+              {product.user_manual_url && (
+                <a
+                  href={product.user_manual_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-md border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary hover:border-primary"
+                >
+                  Download User Manual
+                </a>
+              )}
             </div>
           )}
           {product.video_url && (

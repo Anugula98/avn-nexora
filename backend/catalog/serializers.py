@@ -52,6 +52,10 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "title",
             "price_inr",
             "mrp_inr",
+            "sale_price_inr",
+            "sale_starts_at",
+            "sale_ends_at",
+            "effective_price_inr",
             "gst_rate",
             "hsn_code",
             "colour",
@@ -133,6 +137,7 @@ class ProductListSerializer(serializers.ModelSerializer):
             "category_slug",
             "short_description",
             "image_url",
+            "thumbnail_url",
             "is_featured",
             "warranty_months",
             "lead_time_days",
@@ -154,6 +159,7 @@ class ProductDetailSerializer(ProductListSerializer):
             *ProductListSerializer.Meta.fields,
             "description",
             "datasheet_url",
+            "user_manual_url",
             "video_url",
             "highlights",
             "weight_grams",
@@ -182,7 +188,9 @@ class AdminProductWriteSerializer(serializers.ModelSerializer):
             "short_description",
             "description",
             "image_url",
+            "thumbnail_url",
             "datasheet_url",
+            "user_manual_url",
             "video_url",
             "highlights",
             "warranty_months",
@@ -209,6 +217,9 @@ class AdminVariantWriteSerializer(serializers.ModelSerializer):
             "title",
             "price_inr",
             "mrp_inr",
+            "sale_price_inr",
+            "sale_starts_at",
+            "sale_ends_at",
             "gst_rate",
             "hsn_code",
             "colour",
@@ -216,3 +227,28 @@ class AdminVariantWriteSerializer(serializers.ModelSerializer):
             "material",
             "is_active",
         ]
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        price = attrs.get("price_inr", getattr(self.instance, "price_inr", None))
+        mrp = attrs.get("mrp_inr", getattr(self.instance, "mrp_inr", None))
+        sale_price = attrs.get("sale_price_inr", getattr(self.instance, "sale_price_inr", None))
+        starts_at = attrs.get("sale_starts_at", getattr(self.instance, "sale_starts_at", None))
+        ends_at = attrs.get("sale_ends_at", getattr(self.instance, "sale_ends_at", None))
+        if mrp is not None and price is not None and mrp < price:
+            raise serializers.ValidationError(
+                {"mrp_inr": "MRP must be greater than or equal to selling price."}
+            )
+        if sale_price is not None:
+            if sale_price <= 0:
+                raise serializers.ValidationError(
+                    {"sale_price_inr": "Sale price must be greater than zero."}
+                )
+            if price is not None and sale_price >= price:
+                raise serializers.ValidationError(
+                    {"sale_price_inr": "Sale price must be less than regular selling price."}
+                )
+        if starts_at and ends_at and ends_at < starts_at:
+            raise serializers.ValidationError(
+                {"sale_ends_at": "Sale end time must be after sale start time."}
+            )
+        return attrs

@@ -268,6 +268,33 @@ def adjust_stock(
     return level
 
 
+def list_active_warehouses() -> list[tuple[int, str, str]]:
+    """Return (id, code, name) tuples for active warehouses."""
+    return [
+        (w.pk, w.code, w.name)
+        for w in Warehouse.objects.filter(is_active=True).order_by("code")
+    ]
+
+
+def adjust_stock_by_warehouse_id(
+    *,
+    variant_id: int,
+    warehouse_id: int,
+    quantity_delta: int,
+    reason: str = "Manual stock adjustment",
+    actor: Any = None,
+) -> StockLevel:
+    """Adjust stock using warehouse_id without requiring cross-app Warehouse model import."""
+    warehouse = Warehouse.objects.get(pk=warehouse_id)
+    return adjust_stock(
+        variant_id=variant_id,
+        warehouse=warehouse,
+        quantity_delta=quantity_delta,
+        reason=reason,
+        actor=actor,
+    )
+
+
 @transaction.atomic
 def consume_spool_from_inventory(
     *,

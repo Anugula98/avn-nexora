@@ -23,7 +23,8 @@ export function ProductCard({ product, list = false }: { product: Product; list?
       : null;
   const anyInStock = product.variants.some((v) => v.stock_status === "in_stock");
   const primaryImage = product.media.find((m) => m.is_primary) || product.media[0];
-  const fallbackImageUrl = product.image_url ? resolvePublicBackendUrl(product.image_url) : "";
+  const fallbackRaw = product.thumbnail_url || product.image_url || "";
+  const fallbackImageUrl = fallbackRaw ? resolvePublicBackendUrl(fallbackRaw) : "";
   const swatches = product.variants.filter((v) => v.colour_hex);
 
   return (

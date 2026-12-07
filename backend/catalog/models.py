@@ -3,7 +3,9 @@ from __future__ import annotations
 from decimal import Decimal
 
 from django.contrib.postgres.search import SearchVectorField
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 
 class Brand(models.Model):
@@ -69,7 +71,9 @@ class Product(models.Model):
     short_description = models.CharField(max_length=320, blank=True, default="")
     description = models.TextField(blank=True, default="")
     image_url = models.URLField(max_length=500, blank=True, default="")
+    thumbnail_url = models.URLField(max_length=500, blank=True, default="")
     datasheet_url = models.URLField(max_length=500, blank=True, default="")
+    user_manual_url = models.URLField(max_length=500, blank=True, default="")
     video_url = models.URLField(max_length=500, blank=True, default="")
     highlights = models.JSONField(default=list, blank=True)
     warranty_months = models.PositiveIntegerField(default=12)
@@ -115,6 +119,9 @@ class ProductVariant(models.Model):
     title = models.CharField(max_length=150)
     price_inr = models.DecimalField(max_digits=12, decimal_places=2)
     mrp_inr = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    sale_price_inr = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    sale_starts_at = models.DateTimeField(null=True, blank=True)
+    sale_ends_at = models.DateTimeField(null=True, blank=True)
     gst_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("18.00"))
     hsn_code = models.CharField(max_length=16, default="8477")
     colour = models.CharField(max_length=64, blank=True, default="", db_index=True)
@@ -125,6 +132,40 @@ class ProductVariant(models.Model):
 
     class Meta:
         ordering = ["price_inr", "sku"]
+
+    def clean(self) -> None:
+        super().clean()
+        if (
+            self.mrp_inr is not None
+            and self.price_inr is not None
+            and self.mrp_inr < self.price_inr
+        ):
+            raise ValidationError(
+                {"mrp_inr": "MRP must be greater than or equal to selling price."}
+            )
+        if self.sale_price_inr is not None:
+            if self.sale_price_inr <= 0:
+                raise ValidationError({"sale_price_inr": "Sale price must be greater than zero."})
+            if self.price_inr is not None and self.sale_price_inr >= self.price_inr:
+                raise ValidationError(
+                    {"sale_price_inr": "Sale price must be less than regular selling price."}
+                )
+        if self.sale_starts_at and self.sale_ends_at and self.sale_ends_at < self.sale_starts_at:
+            raise ValidationError(
+                {"sale_ends_at": "Sale end time must be after sale start time."}
+            )
+
+    @property
+    def effective_price_inr(self) -> Decimal:
+        """Return active flash sale price if currently within window, else regular price."""
+        if self.sale_price_inr is None:
+            return self.price_inr
+        now = timezone.now()
+        if self.sale_starts_at and now < self.sale_starts_at:
+            return self.price_inr
+        if self.sale_ends_at and now > self.sale_ends_at:
+            return self.price_inr
+        return self.sale_price_inr
 
     def __str__(self) -> str:
         return f"{self.sku} ({self.title})"
