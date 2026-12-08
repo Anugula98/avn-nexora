@@ -217,3 +217,51 @@ def test_openapi_schema_and_docs() -> None:
     client = APIClient()
     assert client.get("/api/schema/").status_code == 200
     assert client.get("/api/docs/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_variant_mrp_guardrail_flash_sale_and_facets() -> None:
+    from datetime import timedelta
+    from decimal import Decimal
+
+    from django.core.exceptions import ValidationError
+    from django.utils import timezone
+
+    from catalog.models import AttributeDefinition, Brand, Category, Product, ProductVariant
+    from catalog.services import set_product_attribute
+
+    brand = Brand.objects.create(name="Prusa", slug="prusa")
+    cat = Category.objects.create(name="3D Printers", slug="3d-printers-test")
+    product = Product.objects.create(
+        name="Prusa MK4S",
+        slug="prusa-mk4s",
+        product_type=Product.TYPE_PRINTER,
+        brand=brand,
+        category=cat,
+    )
+    set_product_attribute(product, "build_volume", "Build Volume", "250 x 210 x 220", "mm")
+    now = timezone.now()
+    variant = ProductVariant.objects.create(
+        product=product,
+        sku="MK4S-STD",
+        title="Assembled",
+        price_inr=Decimal("89999.00"),
+        mrp_inr=Decimal("99999.00"),
+        sale_price_inr=Decimal("84999.00"),
+        sale_starts_at=now - timedelta(hours=1),
+        sale_ends_at=now + timedelta(hours=1),
+    )
+    variant.full_clean()
+    assert variant.effective_price_inr == Decimal("84999.00")
+
+    variant.mrp_inr = Decimal("50000.00")
+    with pytest.raises(ValidationError):
+        variant.full_clean()
+
+    client = APIClient()
+    facets_res = client.get("/api/v1/catalog/facets/?product_type=printer")
+    assert facets_res.status_code == 200
+    payload = facets_res.json()
+    assert any(item["value"] == "printer" for item in payload["product_types"])
+    assert any(item["code"] == "build_volume" for item in payload["attribute_filters"])
+    assert AttributeDefinition.objects.filter(code="build_volume").exists()
