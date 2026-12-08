@@ -371,6 +371,33 @@ UNFOLD = {
                 ],
             },
             {
+                "title": "Product Compatibility",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Compatibility Types",
+                        "icon": "device_hub",
+                        "link": reverse_lazy("admin:catalog_compatibilitytype_changelist"),
+                    },
+                    {
+                        "title": "Product Compatibilities",
+                        "icon": "hub",
+                        "link": reverse_lazy("admin:catalog_productcompatibility_changelist"),
+                    },
+                    {
+                        "title": "Variant Compatibilities",
+                        "icon": "link",
+                        "link": reverse_lazy("admin:catalog_variantcompatibility_changelist"),
+                    },
+                    {
+                        "title": "Compatibility Rules",
+                        "icon": "rule",
+                        "link": reverse_lazy("admin:catalog_compatibilityrule_changelist"),
+                    },
+                ],
+            },
+            {
                 "title": "Orders & Fulfilment",
                 "separator": True,
                 "collapsible": True,

@@ -22,6 +22,12 @@ from unfold.decorators import action
 
 from catalog.attribute_csv import import_attribute_csv_text
 from catalog.attribute_services import validate_attribute_value
+from catalog.compatibility_csv import import_compatibility_csv_text
+from catalog.compatibility_services import (
+    validate_rule_conditions,
+    verify_product_compatibility,
+    verify_variant_compatibility,
+)
 from catalog.models import (
     AttributeDefinition,
     AttributeGroup,
@@ -30,12 +36,16 @@ from catalog.models import (
     Brand,
     BundleItem,
     Category,
+    CompatibilityRule,
+    CompatibilityType,
     Product,
     ProductCompatibility,
     ProductMedia,
     ProductTypeAttribute,
     ProductVariant,
     VariantAttributeValue,
+    VariantCompatibility,
+    VerificationStatusChoices,
 )
 from catalog.services import export_products_csv, import_products_csv
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
@@ -1309,10 +1319,293 @@ class VariantAttributeValueAdmin(CSVAdminMixin, ModelAdmin):
         return import_attribute_csv_text("variant_values", csv_text)
 
 
+class CompatibilityRuleAdminForm(forms.ModelForm):
+    class Meta:
+        model = CompatibilityRule
+        fields = "__all__"
+
+    def clean_conditions(self) -> dict[str, Any]:
+        return validate_rule_conditions(self.cleaned_data.get("conditions"))
+
+
+@admin.register(CompatibilityType)
+class CompatibilityTypeAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+    list_display = ("code", "name", "is_symmetric", "is_active", "updated_at")
+    list_filter = ("is_symmetric", "is_active")
+    search_fields = ("code", "name", "description")
+    csv_columns = ["code", "name", "description", "is_symmetric", "is_active"]
+    csv_sample_row = [
+        "compatible_with",
+        "Compatible With",
+        "General bidirectional compatibility",
+        "true",
+        "true",
+    ]
+    csv_filename_prefix = "compatibility_types"
+
+    def get_csv_row(self, obj: CompatibilityType) -> list[str]:
+        return [
+            obj.code,
+            obj.name,
+            obj.description,
+            str(obj.is_symmetric).lower(),
+            str(obj.is_active).lower(),
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_compatibility_csv_text("types", csv_text)
+
+
 @admin.register(ProductCompatibility)
-class ProductCompatibilityAdmin(CSVAdminMixin, ModelAdmin):
-    list_display = ("source_product", "target_product", "notes")
-    search_fields = ("source_product__name", "target_product__name")
+class ProductCompatibilityAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+    list_display = (
+        "source_product",
+        "compatibility_type",
+        "target_product",
+        "verification_status",
+        "verification_source",
+        "is_active",
+        "updated_at",
+    )
+    list_filter = ("verification_status", "is_active", "compatibility_type")
+    search_fields = (
+        "source_product__name",
+        "source_product__slug",
+        "target_product__name",
+        "target_product__slug",
+        "verification_source",
+    )
+    autocomplete_fields = ("source_product", "target_product", "verified_by")
+    actions = [
+        "mark_verified",
+        "mark_rejected",
+        "export_selected_csv",
+        "export_selected_xlsx",
+        "activate_selected",
+        "deactivate_selected",
+    ]
+    csv_columns = [
+        "source_product_slug",
+        "target_product_slug",
+        "compatibility_type_code",
+        "verification_status",
+        "verification_source",
+        "notes",
+        "is_active",
+    ]
+    csv_sample_row = [
+        "bambu-lab-a1",
+        "avn-nexora-pla-filament",
+        "compatible_with",
+        "pending",
+        "Official manufacturer specification",
+        "Verified sample",
+        "false",
+    ]
+    csv_filename_prefix = "product_compatibilities"
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[ProductCompatibility]:
+        return super().get_queryset(request).select_related(
+            "source_product", "target_product", "compatibility_type"
+        )
+
+    def get_csv_row(self, obj: ProductCompatibility) -> list[str]:
+        return [
+            obj.source_product.slug,
+            obj.target_product.slug,
+            obj.compatibility_type.code if obj.compatibility_type else "compatible_with",
+            obj.verification_status,
+            obj.verification_source,
+            obj.notes,
+            str(obj.is_active).lower(),
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_compatibility_csv_text("product_compatibilities", csv_text)
+
+    @admin.action(description="Verify selected compatibility records")
+    def mark_verified(
+        self, request: HttpRequest, queryset: QuerySet[ProductCompatibility]
+    ) -> None:
+        count = 0
+        for item in queryset:
+            verify_product_compatibility(
+                item,
+                verification_status=VerificationStatusChoices.VERIFIED,
+                verification_source=item.verification_source or "Admin verification",
+                actor=request.user,
+            )
+            count += 1
+        messages.success(request, f"Verified {count} product compatibility record(s).")
+
+    @admin.action(description="Reject selected compatibility records")
+    def mark_rejected(
+        self, request: HttpRequest, queryset: QuerySet[ProductCompatibility]
+    ) -> None:
+        count = 0
+        for item in queryset:
+            verify_product_compatibility(
+                item,
+                verification_status=VerificationStatusChoices.REJECTED,
+                verification_source=item.verification_source or "Admin rejection",
+                actor=request.user,
+            )
+            count += 1
+        messages.success(request, f"Rejected {count} product compatibility record(s).")
+
+
+@admin.register(VariantCompatibility)
+class VariantCompatibilityAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+    list_display = (
+        "source_variant",
+        "compatibility_type",
+        "target_variant",
+        "verification_status",
+        "verification_source",
+        "is_active",
+        "updated_at",
+    )
+    list_filter = ("verification_status", "is_active", "compatibility_type")
+    search_fields = (
+        "source_variant__sku",
+        "target_variant__sku",
+        "verification_source",
+    )
+    autocomplete_fields = ("source_variant", "target_variant", "verified_by")
+    actions = [
+        "mark_verified",
+        "mark_rejected",
+        "export_selected_csv",
+        "export_selected_xlsx",
+        "activate_selected",
+        "deactivate_selected",
+    ]
+    csv_columns = [
+        "source_variant_sku",
+        "target_variant_sku",
+        "compatibility_type_code",
+        "verification_status",
+        "verification_source",
+        "notes",
+        "is_active",
+    ]
+    csv_sample_row = [
+        "AVN-DRAFT-0040",
+        "AVN-PLAP-001",
+        "compatible_with",
+        "pending",
+        "Internal physical compatibility testing",
+        "",
+        "false",
+    ]
+    csv_filename_prefix = "variant_compatibilities"
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[VariantCompatibility]:
+        return super().get_queryset(request).select_related(
+            "source_variant", "target_variant", "compatibility_type"
+        )
+
+    def get_csv_row(self, obj: VariantCompatibility) -> list[str]:
+        return [
+            obj.source_variant.sku,
+            obj.target_variant.sku,
+            obj.compatibility_type.code,
+            obj.verification_status,
+            obj.verification_source,
+            obj.notes,
+            str(obj.is_active).lower(),
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_compatibility_csv_text("variant_compatibilities", csv_text)
+
+    @admin.action(description="Verify selected variant compatibility records")
+    def mark_verified(
+        self, request: HttpRequest, queryset: QuerySet[VariantCompatibility]
+    ) -> None:
+        count = 0
+        for item in queryset:
+            verify_variant_compatibility(
+                item,
+                verification_status=VerificationStatusChoices.VERIFIED,
+                verification_source=item.verification_source or "Admin verification",
+                actor=request.user,
+            )
+            count += 1
+        messages.success(request, f"Verified {count} variant compatibility record(s).")
+
+    @admin.action(description="Reject selected variant compatibility records")
+    def mark_rejected(
+        self, request: HttpRequest, queryset: QuerySet[VariantCompatibility]
+    ) -> None:
+        count = 0
+        for item in queryset:
+            verify_variant_compatibility(
+                item,
+                verification_status=VerificationStatusChoices.REJECTED,
+                verification_source=item.verification_source or "Admin rejection",
+                actor=request.user,
+            )
+            count += 1
+        messages.success(request, f"Rejected {count} variant compatibility record(s).")
+
+
+@admin.register(CompatibilityRule)
+class CompatibilityRuleAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+    form = CompatibilityRuleAdminForm
+    list_display = (
+        "code",
+        "name",
+        "source_product_type",
+        "target_product_type",
+        "compatibility_type",
+        "priority",
+        "is_active",
+    )
+    list_filter = ("source_product_type", "target_product_type", "compatibility_type", "is_active")
+    search_fields = ("code", "name", "description")
+    csv_columns = [
+        "code",
+        "name",
+        "description",
+        "source_product_type",
+        "target_product_type",
+        "compatibility_type_code",
+        "conditions",
+        "priority",
+        "is_active",
+    ]
+    csv_sample_row = [
+        "fdm-printer-filament-match",
+        "FDM Printer & Filament Match",
+        "Matches FDM printers with filament material",
+        "printer",
+        "filament",
+        "material_for",
+        '{"source_attr": "technology", "operator": "eq", "value": "FDM"}',
+        "10",
+        "true",
+    ]
+    csv_filename_prefix = "compatibility_rules"
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[CompatibilityRule]:
+        return super().get_queryset(request).select_related("compatibility_type")
+
+    def get_csv_row(self, obj: CompatibilityRule) -> list[str]:
+        return [
+            obj.code,
+            obj.name,
+            obj.description,
+            obj.source_product_type,
+            obj.target_product_type,
+            obj.compatibility_type.code,
+            json.dumps(obj.conditions),
+            str(obj.priority),
+            str(obj.is_active).lower(),
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_compatibility_csv_text("rules", csv_text)
 
 
 @admin.register(BundleItem)

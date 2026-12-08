@@ -1,0 +1,9 @@
+code,name,description,is_symmetric,is_active
+compatible_with,Compatible With,General bidirectional compatibility,true,true
+requires,Requires,Source product requires target product to operate,false,true
+replacement_for,Replacement For,Source item replaces target component,false,true
+upgrade_for,Upgrade For,Source item upgrades target product or component,false,true
+accessory_for,Accessory For,Source item is an accessory for target product,false,true
+material_for,Material For,Source consumable material works with target printer,false,true
+optional_for,Optional For,Optional add-on for target product,false,true
+not_compatible_with,Not Compatible With,Explicitly incompatible or unsafe pair,true,true

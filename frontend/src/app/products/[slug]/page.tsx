@@ -3,7 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
 import { ProductCard } from "@/components/catalog/ProductCard";
-import { fetchProductBySlug, fetchProducts } from "@/services/catalog";
+import {
+  CompatibleAccessories,
+  CompatibleMaterials,
+  CompatibleSpareParts,
+} from "@/components/compatibility/CompatibleProducts";
+import { FrequentlyBoughtTogether } from "@/components/compatibility/FrequentlyBoughtTogether";
+import { PrinterCompatibilitySelector } from "@/components/compatibility/PrinterCompatibilitySelector";
+import { ProductCompatibilityTable } from "@/components/compatibility/ProductCompatibilityTable";
+import {
+  fetchProductBySlug,
+  fetchProductCompatibilityBundle,
+  fetchProducts,
+} from "@/services/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +43,22 @@ export default async function ProductDetailPage({
   const product = await fetchProductBySlug(slug);
   if (!product) notFound();
 
-  const related = await fetchProducts({ category: product.category_slug, product_type: product.product_type })
-    .then((result) => result.results.filter((item) => item.id !== product.id).slice(0, 4), () => []);
+  const needsPrinterSelector = ["filament", "resin", "accessory", "spare_part"].includes(
+    product.product_type
+  );
+  const [related, compatibility, printers] = await Promise.all([
+    fetchProducts({ category: product.category_slug, product_type: product.product_type }).then(
+      (result) => result.results.filter((item) => item.id !== product.id).slice(0, 4),
+      () => []
+    ),
+    fetchProductCompatibilityBundle(slug).catch(() => null),
+    needsPrinterSelector
+      ? fetchProducts({ product_type: "printer" }).then(
+          (result) => result.results.map((p) => ({ slug: p.slug, name: p.name })),
+          () => []
+        )
+      : Promise.resolve([]),
+  ]);
   const firstVar = product.variants[0];
   const jsonLd = {
     "@context": "https://schema.org",
@@ -247,7 +273,19 @@ export default async function ProductDetailPage({
         )
       )}
 
-      {product.compatible_with && product.compatible_with.length > 0 && (
+      {needsPrinterSelector && (
+        <PrinterCompatibilitySelector productSlug={product.slug} printers={printers} />
+      )}
+      {compatibility && (
+        <>
+          <CompatibleMaterials items={compatibility.materials} />
+          <CompatibleAccessories items={compatibility.accessories} />
+          <CompatibleSpareParts items={compatibility.spare_parts} />
+          <FrequentlyBoughtTogether items={compatibility.verified_compatible} />
+          <ProductCompatibilityTable bundle={compatibility} />
+        </>
+      )}
+      {product.compatible_with && product.compatible_with.length > 0 && !compatibility && (
         <section className="space-y-3 border-t border-border pt-6">
           <h2 className="text-xl font-bold">Compatible With</h2>
           <ul className="space-y-2 text-sm">

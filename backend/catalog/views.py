@@ -16,7 +16,7 @@ from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
 from audit.services import record_audit_event
-from catalog import services
+from catalog import compatibility_services, services
 from catalog.models import (
     AttributeDefinition,
     AttributeGroup,
@@ -24,10 +24,14 @@ from catalog.models import (
     AttributeValue,
     Brand,
     Category,
+    CompatibilityRule,
+    CompatibilityType,
     Product,
+    ProductCompatibility,
     ProductTypeAttribute,
     ProductVariant,
     VariantAttributeValue,
+    VariantCompatibility,
 )
 from catalog.serializers import (
     AdminProductWriteSerializer,
@@ -38,12 +42,16 @@ from catalog.serializers import (
     AttributeValueSerializer,
     BrandSerializer,
     CategorySerializer,
+    CompatibilityRuleSerializer,
+    CompatibilityTypeSerializer,
+    ProductCompatibilitySerializer,
     ProductDetailSerializer,
     ProductListSerializer,
     ProductMediaSerializer,
     ProductTypeAttributeSerializer,
     ProductVariantSerializer,
     VariantAttributeValueSerializer,
+    VariantCompatibilitySerializer,
 )
 from common.ratelimit import get_client_ip
 from inventory.services import get_stock_status_map
@@ -649,4 +657,253 @@ class AdminVariantAttributeValueView(APIView):
         ).delete()
         if not deleted:
             return Response({"detail": "Variant attribute value not found."}, status=404)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class CompatibilityTypeListView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request) -> Response:
+        qs = CompatibilityType.objects.filter(is_active=True).order_by("name")
+        return Response(CompatibilityTypeSerializer(qs, many=True).data)
+
+
+class ProductCompatibleListView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request, slug: str) -> Response:
+        product = get_object_or_404(
+            services.public_products()
+            .select_related("brand", "category")
+            .prefetch_related("variants", "attributes__definition"),
+            slug=slug,
+        )
+        bundle = compatibility_services.get_product_compatibility_bundle(product)
+        kind = str(request.query_params.get("kind", "")).strip()
+        if kind in {"materials", "accessories", "spare_parts"}:
+            return Response({kind: bundle[kind]})
+        return Response(bundle)
+
+
+class CompatibilityCheckView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request) -> Response:
+        src_slug = str(request.query_params.get("source_product", "")).strip()
+        tgt_slug = str(request.query_params.get("target_product", "")).strip()
+        src_sku = str(request.query_params.get("source_sku", "")).strip()
+        tgt_sku = str(request.query_params.get("target_sku", "")).strip()
+
+        src_variant = (
+            ProductVariant.objects.select_related("product")
+            .filter(sku=src_sku, is_active=True)
+            .first()
+            if src_sku
+            else None
+        )
+        tgt_variant = (
+            ProductVariant.objects.select_related("product")
+            .filter(sku=tgt_sku, is_active=True)
+            .first()
+            if tgt_sku
+            else None
+        )
+        src_product = (
+            src_variant.product
+            if src_variant
+            else services.public_products().filter(slug=src_slug).first()
+        )
+        tgt_product = (
+            tgt_variant.product
+            if tgt_variant
+            else services.public_products().filter(slug=tgt_slug).first()
+        )
+        if src_product is None or tgt_product is None:
+            return Response(
+                {"detail": "Both valid source and target products/SKUs are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        result = compatibility_services.check_compatibility(
+            src_product,
+            tgt_product,
+            source_variant=src_variant,
+            target_variant=tgt_variant,
+        )
+        return Response(
+            {
+                "source_product": src_product.slug,
+                "target_product": tgt_product.slug,
+                "source_sku": src_variant.sku if src_variant else None,
+                "target_sku": tgt_variant.sku if tgt_variant else None,
+                **result,
+            }
+        )
+
+
+class AdminCompatibilityTypeListCreateView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def get(self, request: Request) -> Response:
+        return Response(
+            CompatibilityTypeSerializer(CompatibilityType.objects.all(), many=True).data
+        )
+
+    def post(self, request: Request) -> Response:
+        serializer = CompatibilityTypeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        obj = serializer.save()
+        return Response(CompatibilityTypeSerializer(obj).data, status=status.HTTP_201_CREATED)
+
+
+class AdminProductCompatibilityListCreateView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def get(self, request: Request) -> Response:
+        qs = ProductCompatibility.objects.select_related(
+            "source_product", "target_product", "compatibility_type"
+        ).order_by("-updated_at")
+        if sp := str(request.query_params.get("source_product", "")).strip():
+            qs = qs.filter(source_product__slug=sp)
+        if tp := str(request.query_params.get("target_product", "")).strip():
+            qs = qs.filter(target_product__slug=tp)
+        if ct := str(request.query_params.get("compatibility_type", "")).strip():
+            qs = qs.filter(compatibility_type__code=ct)
+        if vs := str(request.query_params.get("verification_status", "")).strip():
+            qs = qs.filter(verification_status=vs)
+        if pt := str(request.query_params.get("product_type", "")).strip():
+            qs = qs.filter(
+                Q(source_product__product_type=pt) | Q(target_product__product_type=pt)
+            )
+        if br := str(request.query_params.get("brand", "")).strip():
+            qs = qs.filter(Q(source_product__brand__slug=br) | Q(target_product__brand__slug=br))
+        if cat := str(request.query_params.get("category", "")).strip():
+            qs = qs.filter(
+                Q(source_product__category__slug=cat) | Q(target_product__category__slug=cat)
+            )
+        paginator = PageNumberPagination()
+        page = paginator.paginate_queryset(qs, request)
+        items = list(page) if page is not None else list(qs)
+        serializer = ProductCompatibilitySerializer(items, many=True)
+        if page is not None:
+            return paginator.get_paginated_response(serializer.data)
+        return Response(serializer.data)
+
+    def post(self, request: Request) -> Response:
+        serializer = ProductCompatibilitySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        obj = serializer.save()
+        compatibility_services.invalidate_compatibility_cache()
+        return Response(
+            ProductCompatibilitySerializer(obj).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AdminProductCompatibilityVerifyView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def post(self, request: Request, compat_id: int) -> Response:
+        link = get_object_or_404(ProductCompatibility, pk=compat_id)
+        status_val = str(request.data.get("verification_status", "")).strip()
+        if status_val not in {"pending", "verified", "rejected", "expired"}:
+            return Response(
+                {"detail": "Invalid verification_status."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        updated = compatibility_services.verify_product_compatibility(
+            link,
+            verification_status=status_val,
+            verification_source=str(request.data.get("verification_source", "")).strip(),
+            actor=request.user,
+            notes=str(request.data.get("notes", "")).strip(),
+        )
+        return Response(ProductCompatibilitySerializer(updated).data)
+
+
+class AdminVariantCompatibilityListCreateView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def get(self, request: Request) -> Response:
+        qs = VariantCompatibility.objects.select_related(
+            "source_variant", "target_variant", "compatibility_type"
+        ).order_by("-updated_at")
+        if sku := str(request.query_params.get("sku", "")).strip():
+            qs = qs.filter(Q(source_variant__sku=sku) | Q(target_variant__sku=sku))
+        paginator = PageNumberPagination()
+        page = paginator.paginate_queryset(qs, request)
+        items = list(page) if page is not None else list(qs)
+        serializer = VariantCompatibilitySerializer(items, many=True)
+        if page is not None:
+            return paginator.get_paginated_response(serializer.data)
+        return Response(serializer.data)
+
+    def post(self, request: Request) -> Response:
+        serializer = VariantCompatibilitySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        obj = serializer.save()
+        compatibility_services.invalidate_compatibility_cache()
+        return Response(
+            VariantCompatibilitySerializer(obj).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AdminVariantCompatibilityVerifyView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def post(self, request: Request, compat_id: int) -> Response:
+        link = get_object_or_404(VariantCompatibility, pk=compat_id)
+        status_val = str(request.data.get("verification_status", "")).strip()
+        if status_val not in {"pending", "verified", "rejected", "expired"}:
+            return Response(
+                {"detail": "Invalid verification_status."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        updated = compatibility_services.verify_variant_compatibility(
+            link,
+            verification_status=status_val,
+            verification_source=str(request.data.get("verification_source", "")).strip(),
+            actor=request.user,
+            notes=str(request.data.get("notes", "")).strip(),
+        )
+        return Response(VariantCompatibilitySerializer(updated).data)
+
+
+class AdminCompatibilityRuleListCreateView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def get(self, request: Request) -> Response:
+        qs = CompatibilityRule.objects.select_related("compatibility_type").all()
+        return Response(CompatibilityRuleSerializer(qs, many=True).data)
+
+    def post(self, request: Request) -> Response:
+        serializer = CompatibilityRuleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        obj = serializer.save()
+        compatibility_services.invalidate_compatibility_cache()
+        return Response(CompatibilityRuleSerializer(obj).data, status=status.HTTP_201_CREATED)
+
+
+class AdminCompatibilityRuleDetailView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def patch(self, request: Request, rule_id: int) -> Response:
+        rule = get_object_or_404(CompatibilityRule, pk=rule_id)
+        serializer = CompatibilityRuleSerializer(rule, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        compatibility_services.invalidate_compatibility_cache()
+        return Response(serializer.data)
+
+    def delete(self, request: Request, rule_id: int) -> Response:
+        rule = get_object_or_404(CompatibilityRule, pk=rule_id)
+        rule.delete()
+        compatibility_services.invalidate_compatibility_cache()
         return Response(status=status.HTTP_204_NO_CONTENT)

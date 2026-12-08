@@ -9,6 +9,7 @@ from catalog.attribute_services import (
     resolve_product_attributes,
     validate_attribute_value,
 )
+from catalog.compatibility_services import validate_rule_conditions
 from catalog.models import (
     AttributeDefinition,
     AttributeGroup,
@@ -16,12 +17,15 @@ from catalog.models import (
     AttributeValue,
     Brand,
     Category,
+    CompatibilityRule,
+    CompatibilityType,
     Product,
     ProductCompatibility,
     ProductMedia,
     ProductTypeAttribute,
     ProductVariant,
     VariantAttributeValue,
+    VariantCompatibility,
 )
 
 
@@ -232,14 +236,148 @@ class AttributeValueSerializer(serializers.ModelSerializer):
         fields = ["id", "code", "name", "unit", "data_type", "group_code", "group_name", "value"]
 
 
+class CompatibilityTypeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CompatibilityType
+        fields = [
+            "id",
+            "code",
+            "name",
+            "description",
+            "is_symmetric",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
+
+
 class CompatibilitySerializer(serializers.ModelSerializer):
     target_id = serializers.IntegerField(source="target_product.id", read_only=True)
     target_name = serializers.CharField(source="target_product.name", read_only=True)
     target_slug = serializers.CharField(source="target_product.slug", read_only=True)
+    target_product_type = serializers.CharField(
+        source="target_product.product_type", read_only=True
+    )
+    compatibility_type_code = serializers.CharField(
+        source="compatibility_type.code", read_only=True, default="compatible_with"
+    )
 
     class Meta:
         model = ProductCompatibility
-        fields = ["target_id", "target_name", "target_slug", "notes"]
+        fields = [
+            "target_id",
+            "target_name",
+            "target_slug",
+            "target_product_type",
+            "compatibility_type_code",
+            "verification_status",
+            "verification_source",
+            "is_active",
+            "notes",
+        ]
+
+
+class ProductCompatibilitySerializer(serializers.ModelSerializer):
+    source_slug = serializers.CharField(source="source_product.slug", read_only=True)
+    target_slug = serializers.CharField(source="target_product.slug", read_only=True)
+    compatibility_type_code = serializers.CharField(
+        source="compatibility_type.code", read_only=True, default=""
+    )
+
+    class Meta:
+        model = ProductCompatibility
+        fields = [
+            "id",
+            "source_product",
+            "source_slug",
+            "target_product",
+            "target_slug",
+            "compatibility_type",
+            "compatibility_type_code",
+            "notes",
+            "verification_status",
+            "verification_source",
+            "verified_at",
+            "verified_by",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["verified_at", "verified_by"]
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        src = attrs.get("source_product") or getattr(self.instance, "source_product", None)
+        tgt = attrs.get("target_product") or getattr(self.instance, "target_product", None)
+        if src and tgt and src.pk == tgt.pk:
+            raise serializers.ValidationError(
+                "A product cannot have a compatibility relation with itself."
+            )
+        return attrs
+
+
+class VariantCompatibilitySerializer(serializers.ModelSerializer):
+    source_sku = serializers.CharField(source="source_variant.sku", read_only=True)
+    target_sku = serializers.CharField(source="target_variant.sku", read_only=True)
+    compatibility_type_code = serializers.CharField(
+        source="compatibility_type.code", read_only=True
+    )
+
+    class Meta:
+        model = VariantCompatibility
+        fields = [
+            "id",
+            "source_variant",
+            "source_sku",
+            "target_variant",
+            "target_sku",
+            "compatibility_type",
+            "compatibility_type_code",
+            "notes",
+            "verification_status",
+            "verification_source",
+            "verified_at",
+            "verified_by",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["verified_at", "verified_by"]
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        src = attrs.get("source_variant") or getattr(self.instance, "source_variant", None)
+        tgt = attrs.get("target_variant") or getattr(self.instance, "target_variant", None)
+        if src and tgt and src.pk == tgt.pk:
+            raise serializers.ValidationError(
+                "A variant cannot have a compatibility relation with itself."
+            )
+        return attrs
+
+
+class CompatibilityRuleSerializer(serializers.ModelSerializer):
+    compatibility_type_code = serializers.CharField(
+        source="compatibility_type.code", read_only=True
+    )
+
+    class Meta:
+        model = CompatibilityRule
+        fields = [
+            "id",
+            "code",
+            "name",
+            "description",
+            "source_product_type",
+            "target_product_type",
+            "compatibility_type",
+            "compatibility_type_code",
+            "conditions",
+            "priority",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
+
+    def validate_conditions(self, value: Any) -> dict[str, Any]:
+        return validate_rule_conditions(value)
 
 
 class ProductListSerializer(serializers.ModelSerializer):

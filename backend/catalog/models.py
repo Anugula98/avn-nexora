@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.postgres.search import SearchVectorField
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -374,6 +375,39 @@ class VariantAttributeValue(models.Model):
         return f"{self.variant.sku} - {self.attribute.name}: {self.value}"
 
 
+class CompatibilityType(models.Model):
+    CODE_COMPATIBLE_WITH = "compatible_with"
+    CODE_REQUIRES = "requires"
+    CODE_REPLACEMENT_FOR = "replacement_for"
+    CODE_UPGRADE_FOR = "upgrade_for"
+    CODE_ACCESSORY_FOR = "accessory_for"
+    CODE_MATERIAL_FOR = "material_for"
+    CODE_OPTIONAL_FOR = "optional_for"
+    CODE_NOT_COMPATIBLE_WITH = "not_compatible_with"
+
+    code = models.SlugField(max_length=64, unique=True)
+    name = models.CharField(max_length=120, unique=True)
+    description = models.TextField(blank=True, default="")
+    is_symmetric = models.BooleanField(default=False, db_index=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "compatibility_types"
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class VerificationStatusChoices(models.TextChoices):
+    PENDING = "pending", "Pending Verification"
+    VERIFIED = "verified", "Verified"
+    REJECTED = "rejected", "Rejected"
+    EXPIRED = "expired", "Expired"
+
+
 class ProductCompatibility(models.Model):
     source_product = models.ForeignKey(
         Product,
@@ -385,10 +419,156 @@ class ProductCompatibility(models.Model):
         on_delete=models.CASCADE,
         related_name="compatible_sources",
     )
+    compatibility_type = models.ForeignKey(
+        CompatibilityType,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="product_compatibilities",
+    )
     notes = models.CharField(max_length=255, blank=True, default="")
+    verification_status = models.CharField(
+        max_length=20,
+        choices=VerificationStatusChoices.choices,
+        default=VerificationStatusChoices.PENDING,
+        db_index=True,
+    )
+    verification_source = models.CharField(max_length=160, blank=True, default="")
+    verified_at = models.DateTimeField(null=True, blank=True)
+    verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="verified_product_compatibilities",
+    )
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = [("source_product", "target_product")]
+        db_table = "product_compatibilities"
+        unique_together = [("source_product", "target_product", "compatibility_type")]
+        indexes = [
+            models.Index(
+                fields=["source_product", "verification_status", "is_active"],
+                name="prod_compat_src_stat_idx",
+            ),
+            models.Index(
+                fields=["target_product", "verification_status", "is_active"],
+                name="prod_compat_tgt_stat_idx",
+            ),
+        ]
+
+    def clean(self) -> None:
+        if self.source_product_id and self.source_product_id == self.target_product_id:
+            raise ValidationError("A product cannot have a compatibility relation with itself.")
+
+    def save(self, *args: object, **kwargs: object) -> None:
+        self.full_clean()
+        super().save(*args, **kwargs)  # type: ignore[arg-type]
+
+    def __str__(self) -> str:
+        rel = self.compatibility_type.code if self.compatibility_type else "compatible_with"
+        return f"{self.source_product.slug} [{rel}] {self.target_product.slug}"
+
+
+class VariantCompatibility(models.Model):
+    source_variant = models.ForeignKey(
+        ProductVariant,
+        on_delete=models.CASCADE,
+        related_name="compatible_variants",
+    )
+    target_variant = models.ForeignKey(
+        ProductVariant,
+        on_delete=models.CASCADE,
+        related_name="compatible_variant_sources",
+    )
+    compatibility_type = models.ForeignKey(
+        CompatibilityType,
+        on_delete=models.PROTECT,
+        related_name="variant_compatibilities",
+    )
+    notes = models.CharField(max_length=255, blank=True, default="")
+    verification_status = models.CharField(
+        max_length=20,
+        choices=VerificationStatusChoices.choices,
+        default=VerificationStatusChoices.PENDING,
+        db_index=True,
+    )
+    verification_source = models.CharField(max_length=160, blank=True, default="")
+    verified_at = models.DateTimeField(null=True, blank=True)
+    verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="verified_variant_compatibilities",
+    )
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "variant_compatibilities"
+        unique_together = [("source_variant", "target_variant", "compatibility_type")]
+        indexes = [
+            models.Index(
+                fields=["source_variant", "verification_status", "is_active"],
+                name="var_compat_src_stat_idx",
+            ),
+            models.Index(
+                fields=["target_variant", "verification_status", "is_active"],
+                name="var_compat_tgt_stat_idx",
+            ),
+        ]
+
+    def clean(self) -> None:
+        if self.source_variant_id and self.source_variant_id == self.target_variant_id:
+            raise ValidationError("A variant cannot have a compatibility relation with itself.")
+
+    def save(self, *args: object, **kwargs: object) -> None:
+        self.full_clean()
+        super().save(*args, **kwargs)  # type: ignore[arg-type]
+
+    def __str__(self) -> str:
+        code = self.compatibility_type.code
+        return f"{self.source_variant.sku} [{code}] {self.target_variant.sku}"
+
+
+class CompatibilityRule(models.Model):
+    code = models.SlugField(max_length=64, unique=True)
+    name = models.CharField(max_length=120)
+    description = models.TextField(blank=True, default="")
+    source_product_type = models.CharField(
+        max_length=20, choices=Product.PRODUCT_TYPES, db_index=True
+    )
+    target_product_type = models.CharField(
+        max_length=20, choices=Product.PRODUCT_TYPES, db_index=True
+    )
+    compatibility_type = models.ForeignKey(
+        CompatibilityType,
+        on_delete=models.PROTECT,
+        related_name="rules",
+    )
+    conditions = models.JSONField(default=dict)
+    priority = models.PositiveIntegerField(default=100, db_index=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "compatibility_rules"
+        ordering = ["priority", "code"]
+        indexes = [
+            models.Index(
+                fields=["source_product_type", "target_product_type", "is_active", "priority"],
+                name="compat_rule_types_prio_idx",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.code} ({self.source_product_type} -> {self.target_product_type})"
 
 
 class BundleItem(models.Model):

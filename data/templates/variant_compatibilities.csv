@@ -1,0 +1,2 @@
+source_variant_sku,target_variant_sku,compatibility_type_code,verification_status,verification_source,notes,is_active
+AVN-DRAFT-0040,AVN-PLAP-001,compatible_with,pending,Pending technical review,Sample template row - verify before activating,false

@@ -1,0 +1,2 @@
+source_product_slug,target_product_slug,compatibility_type_code,verification_status,verification_source,notes,is_active
+bambu-lab-a1,avn-nexora-pla-filament,compatible_with,pending,Pending technical review,Sample template row - verify before activating,false

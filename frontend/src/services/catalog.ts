@@ -256,6 +256,72 @@ export function fetchStoreSearchSuggestions(q: string, signal: AbortSignal) {
   }>(`/catalog/search/suggestions/?include_categories=1&q=${encodeURIComponent(q)}`, { signal });
 }
 
+export interface CompatibleProductItem {
+  id: number;
+  name: string;
+  slug: string;
+  product_type: string;
+  brand_name: string;
+  image_url: string;
+  min_price_inr: string;
+  default_variant_id: number | null;
+  relationship: string;
+  compatibility_status: "compatible" | "potential_compatible" | "incompatible" | "unknown";
+  is_verified: boolean;
+  basis: string;
+  verification_source: string;
+  notes: string;
+}
+
+export interface ProductCompatibilityBundle {
+  product_slug: string;
+  verified_compatible: CompatibleProductItem[];
+  materials: CompatibleProductItem[];
+  accessories: CompatibleProductItem[];
+  spare_parts: CompatibleProductItem[];
+  rule_candidates: CompatibleProductItem[];
+  incompatible: CompatibleProductItem[];
+}
+
+export interface CompatibilityCheckResult {
+  source_product: string;
+  target_product: string;
+  source_sku: string | null;
+  target_sku: string | null;
+  status: "compatible" | "potential_compatible" | "incompatible" | "unknown";
+  basis: string;
+  relationship: string | null;
+  is_verified: boolean;
+  verification_source?: string;
+  rule_code?: string;
+  notes?: string;
+}
+
+export async function fetchProductCompatibilityBundle(
+  slug: string
+): Promise<ProductCompatibilityBundle | null> {
+  const res = await fetch(
+    `${getServerApiBase()}/catalog/products/${encodeURIComponent(slug)}/compatible/`,
+    { cache: "no-store" }
+  );
+  if (!res.ok) return null;
+  return res.json() as Promise<ProductCompatibilityBundle>;
+}
+
+export async function checkCompatibilityApi(params: {
+  source_product?: string;
+  target_product?: string;
+  source_sku?: string;
+  target_sku?: string;
+}): Promise<CompatibilityCheckResult> {
+  const query = new URLSearchParams();
+  if (params.source_product) query.set("source_product", params.source_product);
+  if (params.target_product) query.set("target_product", params.target_product);
+  if (params.source_sku) query.set("source_sku", params.source_sku);
+  if (params.target_sku) query.set("target_sku", params.target_sku);
+  return apiRequest(`/catalog/compatibility/check/?${query.toString()}`, { method: "GET" });
+}
+
 export async function compareProductsApi(ids: number[]): Promise<CompareResult> {
   return apiRequest(`/catalog/compare/?ids=${ids.join(",")}`, { method: "GET" });
 }

@@ -23,7 +23,57 @@ urlpatterns = [
         views.PublicAttributeSchemaView.as_view(),
         name="catalog-attribute-schema",
     ),
+    path(
+        "catalog/compatibility/types/",
+        views.CompatibilityTypeListView.as_view(),
+        name="catalog-compatibility-types",
+    ),
+    path(
+        "catalog/compatibility/check/",
+        views.CompatibilityCheckView.as_view(),
+        name="catalog-compatibility-check",
+    ),
+    path(
+        "catalog/products/<slug:slug>/compatible/",
+        views.ProductCompatibleListView.as_view(),
+        name="catalog-product-compatible",
+    ),
     path("admin/catalog/brands/", views.AdminBrandListCreateView.as_view(), name="admin-brands"),
+    path(
+        "admin/catalog/compatibility-types/",
+        views.AdminCompatibilityTypeListCreateView.as_view(),
+        name="admin-compatibility-types",
+    ),
+    path(
+        "admin/catalog/product-compatibilities/",
+        views.AdminProductCompatibilityListCreateView.as_view(),
+        name="admin-product-compatibilities",
+    ),
+    path(
+        "admin/catalog/product-compatibilities/<int:compat_id>/verify/",
+        views.AdminProductCompatibilityVerifyView.as_view(),
+        name="admin-product-compatibility-verify",
+    ),
+    path(
+        "admin/catalog/variant-compatibilities/",
+        views.AdminVariantCompatibilityListCreateView.as_view(),
+        name="admin-variant-compatibilities",
+    ),
+    path(
+        "admin/catalog/variant-compatibilities/<int:compat_id>/verify/",
+        views.AdminVariantCompatibilityVerifyView.as_view(),
+        name="admin-variant-compatibility-verify",
+    ),
+    path(
+        "admin/catalog/compatibility-rules/",
+        views.AdminCompatibilityRuleListCreateView.as_view(),
+        name="admin-compatibility-rules",
+    ),
+    path(
+        "admin/catalog/compatibility-rules/<int:rule_id>/",
+        views.AdminCompatibilityRuleDetailView.as_view(),
+        name="admin-compatibility-rule-detail",
+    ),
     path(
         "admin/catalog/attribute-groups/",
         views.AdminAttributeGroupListCreateView.as_view(),

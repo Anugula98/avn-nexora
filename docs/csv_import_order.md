@@ -71,6 +71,31 @@ python backend/manage.py import_attributes_csv --type variant_values --file data
 
 ---
 
+## Phase 3: Product Compatibility Schema & Relationships
+
+| Order | Dataset | CSV File | CLI `--type` | Django Admin Import URL | Depends On |
+|---|---|---|---|---|---|
+| **10** | **Compatibility Types** | `data/templates/compatibility_types.csv` | `types` | `/admin/catalog/compatibilitytype/` | None *(8 base types are also seeded by migration `0011`)* |
+| **11** | **Compatibility Rules** | `data/templates/compatibility_rules.csv` | `rules` | `/admin/catalog/compatibilityrule/` | Compatibility Types (Step 10), Attribute Definitions (Step 5) |
+| **12** | **Product Compatibilities** | `data/templates/product_compatibilities.csv` | `product_compatibilities` | `/admin/catalog/productcompatibility/` | Products (Step 3), Compatibility Types (Step 10) |
+| **13** | **Variant Compatibilities** | `data/templates/variant_compatibilities.csv` | `variant_compatibilities` | `/admin/catalog/variantcompatibility/` | SKU Variants (Step 3), Compatibility Types (Step 10) |
+
+```powershell
+python backend/manage.py import_compatibility_csv --type types --file data/templates/compatibility_types.csv --dry-run
+python backend/manage.py import_compatibility_csv --type types --file data/templates/compatibility_types.csv
+
+python backend/manage.py import_compatibility_csv --type rules --file data/templates/compatibility_rules.csv --dry-run
+python backend/manage.py import_compatibility_csv --type rules --file data/templates/compatibility_rules.csv
+
+python backend/manage.py import_compatibility_csv --type product_compatibilities --file data/templates/product_compatibilities.csv --dry-run
+python backend/manage.py import_compatibility_csv --type product_compatibilities --file data/templates/product_compatibilities.csv
+
+python backend/manage.py import_compatibility_csv --type variant_compatibilities --file data/templates/variant_compatibilities.csv --dry-run
+python backend/manage.py import_compatibility_csv --type variant_compatibilities --file data/templates/variant_compatibilities.csv
+```
+
+---
+
 ## Useful Flags & Rules
 - `--dry-run`: Validates all rows inside a rolled-back transaction and exits non-zero if any row fails.
 - `--overwrite-empty`: By default, blank `value` cells in `product_values` / `variant_values` are skipped so optional missing specs do not overwrite existing data. Pass `--overwrite-empty` only when you want blank cells to delete existing values.

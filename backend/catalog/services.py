@@ -33,6 +33,7 @@ from catalog.attribute_services import (
 from catalog.attribute_services import (
     validate_required_attributes as validate_required_attributes,
 )
+from catalog.compatibility_services import invalidate_compatibility_cache
 from catalog.models import (
     AttributeDefinition,
     AttributeValue,
@@ -651,6 +652,7 @@ def set_product_attribute(
         definition=definition,
         defaults={"value": normalized_value},
     )
+    invalidate_compatibility_cache()
     return attr_val
 
 
@@ -675,6 +677,7 @@ def set_variant_attribute(
         attribute=definition,
         defaults={"value": normalized_value},
     )
+    invalidate_compatibility_cache()
     return variant_val
 
 
