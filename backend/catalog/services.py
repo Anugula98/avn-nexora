@@ -393,7 +393,9 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
     for row_num, row in enumerate(reader, start=2):
         try:
             name = (row.get("product_name") or "").strip()
-            product_type = (row.get("product_type") or "").strip()
+            product_type = (
+                (row.get("product_type") or "").strip().lower().replace(" ", "_").replace("-", "_")
+            )
             brand_name = (row.get("brand") or "").strip()
             category_name = (row.get("category") or "").strip()
             sku = (row.get("sku") or "").strip()
@@ -409,7 +411,10 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
             if not name or not brand_name or not category_name or not sku:
                 raise ValueError("product_name, brand, category, and sku are required.")
             if product_type not in valid_types:
-                raise ValueError(f"Invalid product_type '{product_type}'.")
+                raise ValueError(
+                    f"Invalid product_type '{product_type}'. "
+                    f"Use one of: {', '.join(sorted(valid_types))}."
+                )
             price_inr = Decimal(price_raw)
             if price_inr <= 0:
                 raise ValueError("price_inr must be greater than zero.")

@@ -15,7 +15,7 @@ import pytest
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 
-from catalog.models import Product, ProductMedia, ProductVariant
+from catalog.models import Brand, Category, Product, ProductMedia, ProductVariant
 
 
 @override_settings(
@@ -29,19 +29,24 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
     def setUp(self):
         """Set up test data."""
         self.product = Product.objects.create(
-            title="Test Product",
+            name="Test Product",
             slug="test-product",
+            product_type=Product.TYPE_ACCESSORY,
+            brand=Brand.objects.create(name="TestBrand", slug="test-brand"),
+            category=Category.objects.create(name="TestCat", slug="test-cat"),
         )
         self.variant = ProductVariant.objects.create(
             product=self.product,
             sku="TEST-001",
             title="Test Variant",
+            price_inr=100,
         )
 
     def test_no_invalid_urls(self):
         """Test that command handles case with no invalid URLs."""
         # Create media with valid URL
         ProductMedia.objects.create(
+            product=self.product,
             variant=self.variant,
             image_url="https://res.cloudinary.com/demo/image/upload/v123/sample.jpg",
         )
@@ -50,12 +55,13 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
         call_command("repair_cloudinary_urls", stdout=out)
 
         output = out.getvalue()
-        assert "No invalid URLs found" in output or "✅" in output
+        assert "No invalid URLs found" in output or "âœ…" in output
 
     def test_detect_asset_cloudinary_domain(self):
         """Test detection of asset.cloudinary.com URLs."""
         # Create media with invalid domain
         ProductMedia.objects.create(
+            product=self.product,
             variant=self.variant,
             image_url="https://asset.cloudinary.com/demo/image/upload/sample.jpg",
         )
@@ -70,6 +76,7 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
         """Test detection of assets.cloudinary.com URLs."""
         # Create media with invalid domain
         ProductMedia.objects.create(
+            product=self.product,
             variant=self.variant,
             image_url="https://assets.cloudinary.com/demo/image/upload/sample.jpg",
         )
@@ -84,6 +91,7 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
         """Test detection of HTTP (non-HTTPS) URLs."""
         # Create media with http protocol
         ProductMedia.objects.create(
+            product=self.product,
             variant=self.variant,
             image_url="http://res.cloudinary.com/demo/image/upload/sample.jpg",
         )
@@ -98,6 +106,7 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
         """Test that dry-run mode doesn't modify the database."""
         original_url = "https://asset.cloudinary.com/demo/image/upload/sample.jpg"
         media = ProductMedia.objects.create(
+            product=self.product,
             variant=self.variant,
             image_url=original_url,
         )
@@ -113,6 +122,7 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
         """Test that asset.cloudinary.com is repaired to res.cloudinary.com."""
         invalid_url = "https://asset.cloudinary.com/demo/image/upload/sample.jpg"
         media = ProductMedia.objects.create(
+            product=self.product,
             variant=self.variant,
             image_url=invalid_url,
         )
@@ -129,6 +139,7 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
         """Test that http is repaired to https."""
         invalid_url = "http://res.cloudinary.com/demo/image/upload/sample.jpg"
         media = ProductMedia.objects.create(
+            product=self.product,
             variant=self.variant,
             image_url=invalid_url,
         )
@@ -143,6 +154,7 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
     def test_repair_thumbnail_urls(self):
         """Test that thumbnail URLs are also repaired."""
         media = ProductMedia.objects.create(
+            product=self.product,
             variant=self.variant,
             image_url="https://asset.cloudinary.com/demo/image/upload/sample.jpg",
             thumb_url="https://asset.cloudinary.com/demo/image/upload/w_300/sample.jpg",
@@ -161,6 +173,7 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
     def test_verbose_output(self):
         """Test verbose output shows details of repairs."""
         ProductMedia.objects.create(
+            product=self.product,
             variant=self.variant,
             image_url="https://asset.cloudinary.com/demo/image/upload/sample.jpg",
         )
@@ -170,13 +183,14 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
 
         output = out.getvalue()
         # Should show repair details in verbose mode
-        assert any(word in output for word in ["From:", "To:", "repaired", "✓"])
+        assert any(word in output for word in ["From:", "To:", "repaired", "âœ“"])
 
     def test_batch_processing(self):
         """Test that command processes records in batches."""
         # Create multiple media records
         for i in range(5):
             ProductMedia.objects.create(
+                product=self.product,
                 variant=self.variant,
                 image_url=f"https://asset.cloudinary.com/demo/image/upload/sample{i}.jpg",
             )
@@ -186,7 +200,7 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
 
         output = out.getvalue()
         # Should show progress updates
-        assert "Progress" in output or "Fixed" in output or "✅" in output
+        assert "Progress" in output or "Fixed" in output or "âœ…" in output
 
     def test_unconfigured_cloudinary_raises_error(self):
         """Test that command errors gracefully when Cloudinary is not configured."""
@@ -205,6 +219,7 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
         """Test that running repair multiple times is safe (idempotent)."""
         invalid_url = "https://asset.cloudinary.com/demo/image/upload/sample.jpg"
         media = ProductMedia.objects.create(
+            product=self.product,
             variant=self.variant,
             image_url=invalid_url,
         )
