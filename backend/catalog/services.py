@@ -33,14 +33,6 @@ from catalog.attribute_services import (
 from catalog.attribute_services import (
     validate_required_attributes as validate_required_attributes,
 )
-from catalog.attribute_services import (
-    get_dynamic_attribute_facets as get_dynamic_attribute_facets,
-    get_or_create_attribute_definition,
-    group_resolved_attributes as group_resolved_attributes,
-    resolve_product_attributes,
-    validate_attribute_value,
-    validate_required_attributes as validate_required_attributes,
-)
 from catalog.models import (
     AttributeDefinition,
     AttributeValue,
