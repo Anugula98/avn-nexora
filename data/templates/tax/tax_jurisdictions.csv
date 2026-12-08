@@ -1,0 +1,4 @@
+country_code,state_code,state_name,jurisdiction_type,is_active
+IN,29,Karnataka,state,true
+IN,27,Maharashtra,state,true
+IN,04,Chandigarh,ut_without_legislature,true

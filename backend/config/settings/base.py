@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "audit.apps.AuditConfig",
     "catalog.apps.CatalogConfig",
+    "tax.apps.TaxConfig",
     "inventory.apps.InventoryConfig",
     "cart.apps.CartConfig",
     "orders.apps.OrdersConfig",
@@ -398,6 +399,53 @@ UNFOLD = {
                         "title": "Compatibility Rules",
                         "icon": "rule",
                         "link": reverse_lazy("admin:catalog_compatibilityrule_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "GST, HSN & Tax",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Tax Categories",
+                        "icon": "category",
+                        "link": reverse_lazy("admin:tax_taxcategory_changelist"),
+                    },
+                    {
+                        "title": "Tax Rates",
+                        "icon": "percent",
+                        "link": reverse_lazy("admin:tax_taxrate_changelist"),
+                    },
+                    {
+                        "title": "HSN Codes",
+                        "icon": "qr_code_2",
+                        "link": reverse_lazy("admin:tax_hsncode_changelist"),
+                    },
+                    {
+                        "title": "SAC Codes",
+                        "icon": "miscellaneous_services",
+                        "link": reverse_lazy("admin:tax_saccode_changelist"),
+                    },
+                    {
+                        "title": "Tax Jurisdictions",
+                        "icon": "public",
+                        "link": reverse_lazy("admin:tax_taxjurisdiction_changelist"),
+                    },
+                    {
+                        "title": "Tax Rules",
+                        "icon": "gavel",
+                        "link": reverse_lazy("admin:tax_taxrule_changelist"),
+                    },
+                    {
+                        "title": "Product Tax Mappings",
+                        "icon": "receipt",
+                        "link": reverse_lazy("admin:tax_producttaxmapping_changelist"),
+                    },
+                    {
+                        "title": "Variant Tax Mappings",
+                        "icon": "local_offer",
+                        "link": reverse_lazy("admin:tax_varianttaxmapping_changelist"),
                     },
                 ],
             },

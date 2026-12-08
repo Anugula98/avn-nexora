@@ -1,0 +1,2 @@
+code,name,description,priority,conditions,tax_treatment,effective_from,effective_to,is_active
+export-zero-rated,Export Zero-Rated,Zero-rated supply outside India,10,"{""country_code"": ""NEQ:IN""}",zero_rated,2026-04-01,,true

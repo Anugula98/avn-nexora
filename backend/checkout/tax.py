@@ -33,20 +33,23 @@ def calculate_gst_for_lines(
     buyer_state: str,
 ) -> TaxBreakdown:
     """Compute per-line GST split: CGST+SGST for intra-state, IGST for inter-state."""
-    same_state = seller_state.strip().lower() == buyer_state.strip().lower()
     cgst_total = Decimal("0.00")
     sgst_total = Decimal("0.00")
     igst_total = Decimal("0.00")
-
     for line in lines:
-        taxable = max(Decimal("0.00"), line.line_total_inr - line.discount_inr)
-        line_tax = _round_paisa(taxable * line.gst_rate / Decimal("100"))
-        if same_state:
-            half = _round_paisa(line_tax / Decimal("2"))
-            cgst_total += half
-            sgst_total += line_tax - half
-        else:
-            igst_total += line_tax
+        from tax.services import calculate_gst_breakdown
+
+        res = calculate_gst_breakdown(
+            amount_inr=line.line_total_inr,
+            gst_rate=line.gst_rate,
+            price_includes_tax=False,
+            seller_state=seller_state,
+            buyer_state=buyer_state,
+            discount_inr=line.discount_inr,
+        )
+        cgst_total += Decimal(res["cgst_inr"])
+        sgst_total += Decimal(res["sgst_inr"]) + Decimal(res["utgst_inr"])
+        igst_total += Decimal(res["igst_inr"])
 
     total_tax = cgst_total + sgst_total + igst_total
     return TaxBreakdown(

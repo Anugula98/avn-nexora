@@ -1,0 +1,2 @@
+code,name,description,source_product_type,target_product_type,compatibility_type_code,conditions,priority,is_active
+fdm-printer-filament-match,FDM Printer & Filament Match,"Preliminary FDM material screening only; diameter, temperature and other restrictions require separate validation.",printer,filament,compatible_with,"{""and"": [{""source_attr"": ""technology"", ""operator"": ""eq"", ""value"": ""FDM""}, {""source_attr"": ""supported_materials"", ""operator"": ""intersects"", ""target_attr"": ""material""}]}",10,false

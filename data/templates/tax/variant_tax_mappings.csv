@@ -1,0 +1,3 @@
+variant_sku,hsn_code,sac_code,tax_category_code,price_includes_tax,effective_from,effective_to,verification_status,is_active
+AVN-PLAP-001,3916,,taxable-standard,true,2026-04-01,,pending,false
+AVN-DRAFT-0040,8477,,taxable-standard,true,2026-04-01,,pending,false

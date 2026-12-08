@@ -1,0 +1,3 @@
+code,description,tax_category_code,effective_from,effective_to,source_reference,verification_status,is_active
+8477,Machinery for working rubber or plastics (verify exact 3D printer HSN),taxable-standard,2026-04-01,,Pending CBIC verification,pending,false
+3916,Monofilament of plastics (verify exact filament HSN),taxable-standard,2026-04-01,,Pending CBIC verification,pending,false

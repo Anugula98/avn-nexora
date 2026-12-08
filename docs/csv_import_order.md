@@ -96,6 +96,32 @@ python backend/manage.py import_compatibility_csv --type variant_compatibilities
 
 ---
 
+## Phase 4: GST, HSN, SAC & Tax Master
+
+| Order | Dataset | CSV File | CLI `--type` | Django Admin Import URL | Depends On |
+|---|---|---|---|---|---|
+| **14** | **Tax Categories** | `data/templates/tax_categories.csv` | `categories` | `/admin/tax/taxcategory/` | None *(5 base categories seeded by `tax/0002`)* |
+| **15** | **Tax Rates** | `data/templates/tax_rates.csv` | `rates` | `/admin/tax/taxrate/` | Tax Categories (Step 14) |
+| **16** | **HSN Codes** | `data/templates/hsn_codes.csv` | `hsn` | `/admin/tax/hsncode/` | Tax Categories (Step 14) |
+| **17** | **SAC Codes** | `data/templates/sac_codes.csv` | `sac` | `/admin/tax/saccode/` | Tax Categories (Step 14) |
+| **18** | **Tax Jurisdictions** | `data/templates/tax_jurisdictions.csv` | `jurisdictions` | `/admin/tax/taxjurisdiction/` | None *(36 Indian states/UTs seeded by `tax/0002`)* |
+| **19** | **Tax Rules** | `data/templates/tax_rules.csv` | `rules` | `/admin/tax/taxrule/` | None |
+| **20** | **Product Tax Mappings** | `data/templates/product_tax_mappings.csv` | `product_mappings` | `/admin/tax/producttaxmapping/` | Products (Step 3), Categories (14), HSN/SAC (16-17) |
+| **21** | **Variant Tax Mappings** | `data/templates/variant_tax_mappings.csv` | `variant_mappings` | `/admin/tax/varianttaxmapping/` | SKU Variants (Step 3), Categories (14), HSN/SAC (16-17) |
+
+```powershell
+python backend/manage.py import_tax_csv --type categories --file data/templates/tax_categories.csv --dry-run
+python backend/manage.py import_tax_csv --type rates --file data/templates/tax_rates.csv --dry-run
+python backend/manage.py import_tax_csv --type hsn --file data/templates/hsn_codes.csv --dry-run
+python backend/manage.py import_tax_csv --type sac --file data/templates/sac_codes.csv --dry-run
+python backend/manage.py import_tax_csv --type jurisdictions --file data/templates/tax_jurisdictions.csv --dry-run
+python backend/manage.py import_tax_csv --type rules --file data/templates/tax_rules.csv --dry-run
+python backend/manage.py import_tax_csv --type product_mappings --file data/templates/product_tax_mappings.csv --dry-run
+python backend/manage.py import_tax_csv --type variant_mappings --file data/templates/variant_tax_mappings.csv --dry-run
+```
+
+---
+
 ## Useful Flags & Rules
 - `--dry-run`: Validates all rows inside a rolled-back transaction and exits non-zero if any row fails.
 - `--overwrite-empty`: By default, blank `value` cells in `product_values` / `variant_values` are skipped so optional missing specs do not overwrite existing data. Pass `--overwrite-empty` only when you want blank cells to delete existing values.
