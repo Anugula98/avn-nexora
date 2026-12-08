@@ -1,0 +1,13 @@
+product_type,attribute_code,is_required,position,is_active
+printer,technology,true,10,true
+printer,build_volume,false,20,true
+printer,nozzle_diameter,false,30,true
+printer,max_nozzle_temp,false,40,true
+printer,max_bed_temp,false,50,true
+printer,enclosure,false,60,true
+printer,supported_materials,false,70,true
+filament,diameter,true,10,true
+filament,spool_weight,false,20,true
+filament,finish,false,30,true
+resin,wavelength,true,10,true
+resin,spool_weight,false,20,true

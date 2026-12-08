@@ -19,6 +19,28 @@ from django.db.models import Exists, F, Min, OuterRef, Prefetch, Q, QuerySet
 from django.utils.text import slugify
 
 from audit.services import record_audit_event
+from catalog.attribute_services import (
+    get_dynamic_attribute_facets as get_dynamic_attribute_facets,
+)
+from catalog.attribute_services import (
+    get_or_create_attribute_definition,
+    resolve_product_attributes,
+    validate_attribute_value,
+)
+from catalog.attribute_services import (
+    group_resolved_attributes as group_resolved_attributes,
+)
+from catalog.attribute_services import (
+    validate_required_attributes as validate_required_attributes,
+)
+from catalog.attribute_services import (
+    get_dynamic_attribute_facets as get_dynamic_attribute_facets,
+    get_or_create_attribute_definition,
+    group_resolved_attributes as group_resolved_attributes,
+    resolve_product_attributes,
+    validate_attribute_value,
+    validate_required_attributes as validate_required_attributes,
+)
 from catalog.models import (
     AttributeDefinition,
     AttributeValue,
@@ -27,6 +49,7 @@ from catalog.models import (
     Product,
     ProductMedia,
     ProductVariant,
+    VariantAttributeValue,
 )
 from catalog.tasks import generate_responsive_media
 from common.cloudinary_storage import (
@@ -123,8 +146,15 @@ def search_products(params: dict[str, Any]) -> QuerySet[Product]:
             qs = (
                 qs.annotate(rank=SearchRank("search_vector", query))
                 .filter(
-                    Q(search_vector=query) | Q(name__icontains=q) | Q(variants__sku__icontains=q)
+                    Q(search_vector=query)
+                    | Q(name__icontains=q)
+                    | Q(variants__sku__icontains=q)
+                    | Q(
+                        attributes__definition__is_searchable=True,
+                        attributes__value__icontains=q,
+                    )
                 )
+                .distinct()
                 .order_by("-rank", "name")
             )
         else:
@@ -134,7 +164,11 @@ def search_products(params: dict[str, Any]) -> QuerySet[Product]:
                 | Q(description__icontains=q)
                 | Q(brand__name__icontains=q)
                 | Q(variants__sku__icontains=q)
-            )
+                | Q(
+                    attributes__definition__is_searchable=True,
+                    attributes__value__icontains=q,
+                )
+            ).distinct()
 
     if category := str(params.get("category", "")).strip():
         qs = qs.filter(Q(category__slug=category) | Q(category__parent__slug=category))
@@ -169,11 +203,65 @@ def search_products(params: dict[str, Any]) -> QuerySet[Product]:
             product_id=OuterRef("pk"), is_active=True, **variant_filters,
         )))
 
-    for code in sorted(CATALOG_ATTRIBUTE_FILTERS):
+    filterable_defs = {
+        code: data_type
+        for code, data_type in AttributeDefinition.objects.filter(
+            is_active=True, is_filterable=True
+        ).values_list("code", "data_type")
+    }
+    for legacy_code in CATALOG_ATTRIBUTE_FILTERS:
+        filterable_defs.setdefault(legacy_code, AttributeDefinition.DATA_TYPE_TEXT)
+
+    for code in sorted(filterable_defs):
+        data_type = filterable_defs[code]
         if value := str(params.get(code, "")).strip():
-            qs = qs.filter(Exists(AttributeValue.objects.filter(
-                product_id=OuterRef("pk"), definition__code=code, value__iexact=value,
-            )))
+            if data_type == AttributeDefinition.DATA_TYPE_MULTI_SELECT:
+                qs = qs.filter(
+                    Exists(
+                        AttributeValue.objects.filter(
+                            product_id=OuterRef("pk"),
+                            definition__code=code,
+                            value__icontains=value,
+                        )
+                    )
+                )
+            else:
+                qs = qs.filter(
+                    Exists(
+                        AttributeValue.objects.filter(
+                            product_id=OuterRef("pk"),
+                            definition__code=code,
+                            value__iexact=value,
+                        )
+                    )
+                )
+        if data_type in (
+            AttributeDefinition.DATA_TYPE_INTEGER,
+            AttributeDefinition.DATA_TYPE_DECIMAL,
+        ):
+            raw_min = params.get(f"min_{code}")
+            raw_max = params.get(f"max_{code}")
+            if raw_min not in (None, "") or raw_max not in (None, ""):
+                try:
+                    min_num = Decimal(str(raw_min)) if raw_min not in (None, "") else None
+                    max_num = Decimal(str(raw_max)) if raw_max not in (None, "") else None
+                except InvalidOperation:
+                    min_num = max_num = None
+                if min_num is not None or max_num is not None:
+                    matched_ids: list[int] = []
+                    for pid, raw_val in AttributeValue.objects.filter(
+                        definition__code=code
+                    ).values_list("product_id", "value"):
+                        try:
+                            num = Decimal(str(raw_val).strip())
+                        except (InvalidOperation, ValueError):
+                            continue
+                        if min_num is not None and num < min_num:
+                            continue
+                        if max_num is not None and num > max_num:
+                            continue
+                        matched_ids.append(pid)
+                    qs = qs.filter(pk__in=matched_ids)
 
     ordering = params.get("sort")
     if ordering in ("price_asc", "price_desc"):
@@ -240,22 +328,51 @@ def compare_products(product_ids: list[int]) -> dict[str, Any]:
     product_map = {p.pk: p for p in products}
     ordered_products = [product_map[pid] for pid in unique_ids]
 
-    all_defs: dict[str, dict[str, str]] = {}
+    resolved_by_product: dict[int, dict[str, dict[str, Any]]] = {}
+    all_defs: dict[str, dict[str, Any]] = {}
     for prod in ordered_products:
-        for av in prod.attributes.all():
-            all_defs[av.definition.code] = {
-                "code": av.definition.code,
-                "name": av.definition.name,
-                "unit": av.definition.unit,
-            }
+        first_variant = prod.variants.first()
+        resolved_list = resolve_product_attributes(prod, first_variant)
+        resolved_map: dict[str, dict[str, Any]] = {}
+        for item in resolved_list:
+            if not item.get("is_comparable", True):
+                continue
+            resolved_map[item["code"]] = item
+            all_defs.setdefault(
+                item["code"],
+                {
+                    "code": item["code"],
+                    "name": item["name"],
+                    "unit": item["unit"],
+                    "group_name": item["group_name"],
+                    "group_position": item["group_position"],
+                    "position": item["position"],
+                },
+            )
+        resolved_by_product[prod.pk] = resolved_map
 
+    sorted_defs = sorted(
+        all_defs.values(),
+        key=lambda d: (d["group_position"], d["position"], d["name"]),
+    )
     rows = []
-    for code, meta in all_defs.items():
-        values = []
-        for prod in ordered_products:
-            match = next((a.value for a in prod.attributes.all() if a.definition.code == code), "—")
-            values.append(match)
-        rows.append({**meta, "values": values})
+    for meta in sorted_defs:
+        code = meta["code"]
+        values = [
+            str(resolved_by_product[prod.pk][code]["value"])
+            if code in resolved_by_product[prod.pk]
+            else "—"
+            for prod in ordered_products
+        ]
+        rows.append(
+            {
+                "code": meta["code"],
+                "name": meta["name"],
+                "unit": meta["unit"],
+                "group_name": meta["group_name"],
+                "values": values,
+            }
+        )
 
     return {
         "product_type": ordered_products[0].product_type,
@@ -522,19 +639,51 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
 
 
 def set_product_attribute(
-    product: Product, code: str, name: str, value: str, unit: str = ""
+    product: Product,
+    code: str,
+    name: str,
+    value: Any,
+    unit: str = "",
+    data_type: str = AttributeDefinition.DATA_TYPE_TEXT,
 ) -> AttributeValue:
-    definition, _ = AttributeDefinition.objects.get_or_create(
-        product_type=product.product_type,
+    definition = get_or_create_attribute_definition(
         code=code,
-        defaults={"name": name, "unit": unit},
+        name=name,
+        product_type=product.product_type,
+        unit=unit,
+        data_type=data_type,
     )
+    normalized_value = validate_attribute_value(definition, value)
     attr_val, _ = AttributeValue.objects.update_or_create(
         product=product,
         definition=definition,
-        defaults={"value": value},
+        defaults={"value": normalized_value},
     )
     return attr_val
+
+
+def set_variant_attribute(
+    variant: ProductVariant,
+    code: str,
+    value: Any,
+    name: str = "",
+    unit: str = "",
+    data_type: str = AttributeDefinition.DATA_TYPE_TEXT,
+) -> VariantAttributeValue:
+    definition = get_or_create_attribute_definition(
+        code=code,
+        name=name,
+        product_type=variant.product.product_type,
+        unit=unit,
+        data_type=data_type,
+    )
+    normalized_value = validate_attribute_value(definition, value)
+    variant_val, _ = VariantAttributeValue.objects.update_or_create(
+        variant=variant,
+        attribute=definition,
+        defaults={"value": normalized_value},
+    )
+    return variant_val
 
 
 ACTIVE_CATEGORIES_CACHE_KEY = "catalog:active_categories:v1"

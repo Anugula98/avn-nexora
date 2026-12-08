@@ -1,0 +1,16 @@
+code,name,description,position,is_active
+general-information,General Information,Core product identification and overview attributes,10,true
+technical-specifications,Technical Specifications,Core technical specifications,20,true
+physical-dimensions,Physical Dimensions,Size and weight specifications,30,true
+material-properties,Material Properties,Physical and mechanical material characteristics,40,true
+printing-performance,Printing Performance,Speed, accuracy, and layer performance,50,true
+temperature-specifications,Temperature Specifications,Thermal operating limits and profiles,60,true
+connectivity,Connectivity,Network, USB, and interface capabilities,70,true
+compatibility,Compatibility,Cross-system and media compatibility,80,true
+electrical-specifications,Electrical Specifications,Voltage, wattage, and power requirements,90,true
+safety-and-compliance,Safety and Compliance,Certifications, filtration, and safety ratings,100,true
+packaging,Packaging,Spool, bottle, and shipping packaging specs,110,true
+warranty-and-support,Warranty and Support,Warranty coverage and support options,120,true
+personalisation,Personalisation,Customisation and finishing choices,130,true
+manufacturing,Manufacturing,Production tolerances and lead times,140,true
+service-specifications,Service Specifications,On-demand printing service parameters,150,true

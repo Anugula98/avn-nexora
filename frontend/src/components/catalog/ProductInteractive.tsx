@@ -184,6 +184,27 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
           </div>
         )}
 
+        {selected?.resolved_attributes &&
+          selected.resolved_attributes.some((a) => a.source === "variant" || a.is_variant_attribute) && (
+            <div className="rounded-md border border-border bg-muted/40 p-3 space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Variant Specifications
+              </p>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                {selected.resolved_attributes
+                  .filter((a) => a.source === "variant" || a.is_variant_attribute)
+                  .map((a) => (
+                    <div key={a.code} className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">{a.name}</dt>
+                      <dd className="font-medium text-foreground">
+                        {a.value} {a.unit}
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+            </div>
+          )}
+
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <label htmlFor={qtyId} className="sr-only">
             Quantity

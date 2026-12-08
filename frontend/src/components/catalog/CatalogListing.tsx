@@ -21,9 +21,9 @@ const fieldClass = "min-h-10 w-full min-w-0 rounded-md border border-border bg-s
 
 function normalize(params: CatalogParams): Record<string, string> {
   const safe: Record<string, string> = {};
-  for (const field of [...acceptedFilters.map(([key]) => key), "sort", "view", "page"]) {
-    const value = params[field];
-    if (typeof value === "string" && value.trim()) safe[field] = value.trim().slice(0, 100);
+  for (const [key, value] of Object.entries(params)) {
+    if (!/^[a-z][a-z0-9_]{0,63}$/.test(key)) continue;
+    if (typeof value === "string" && value.trim()) safe[key] = value.trim().slice(0, 100);
   }
   if (safe.page && !/^[1-9]\d{0,5}$/.test(safe.page)) delete safe.page;
   return safe;
@@ -108,20 +108,81 @@ export async function CatalogListing({
               </label>
             )}
             {(() => {
-              const dynamicAttrFilters = Array.isArray(facets.attribute_filters) && facets.attribute_filters.length
-                ? [
-                    ...materialFilters,
-                    ...facets.attribute_filters.map((f): [string, string] => [
-                      f.code,
-                      f.unit ? `${f.name} (${f.unit})` : f.name,
-                    ]),
-                  ]
-                : [
-                    ...(!type || ["filament", "resin"].includes(type) ? materialFilters : []),
-                    ...(type === "filament" ? filamentFilters : []),
-                    ...(type === "printer" ? printerFilters : []),
-                  ];
-              return dynamicAttrFilters.map(([key, label]) => {
+              const richFilters = Array.isArray(facets.attribute_filters) ? facets.attribute_filters : [];
+              if (richFilters.length > 0) {
+                return (
+                  <>
+                    {materialFilters.map(([key, label]) => {
+                      const rawOptions = facets[key];
+                      const options = Array.isArray(rawOptions) && rawOptions.every((v) => typeof v === "string")
+                        ? rawOptions
+                        : [];
+                      return (
+                        <label key={key} className="grid gap-1 text-sm font-medium">
+                          {label}
+                          {options.length ? (
+                            <select name={key} className={fieldClass} defaultValue={filters[key] || ""}>
+                              <option value="">Any</option>
+                              {Array.from(new Set([...(filters[key] ? [filters[key]] : []), ...options])).map((option) => (
+                                <option key={option} value={option}>{option}</option>
+                              ))}
+                            </select>
+                          ) : <input name={key} className={fieldClass} defaultValue={filters[key]} maxLength={100} />}
+                        </label>
+                      );
+                    })}
+                    {richFilters.map((facet) => {
+                      const label = facet.unit ? `${facet.name} (${facet.unit})` : facet.name;
+                      const isNumeric = facet.data_type === "integer" || facet.data_type === "decimal";
+                      if (isNumeric) {
+                        return (
+                          <div key={facet.code} className="space-y-1">
+                            <p className="text-sm font-medium">{label}</p>
+                            <div className="grid grid-cols-2 gap-2">
+                              <input
+                                type="number"
+                                step="any"
+                                name={`min_${facet.code}`}
+                                placeholder={facet.min !== undefined ? `Min ${facet.min}` : "Min"}
+                                className={fieldClass}
+                                defaultValue={filters[`min_${facet.code}`]}
+                              />
+                              <input
+                                type="number"
+                                step="any"
+                                name={`max_${facet.code}`}
+                                placeholder={facet.max !== undefined ? `Max ${facet.max}` : "Max"}
+                                className={fieldClass}
+                                defaultValue={filters[`max_${facet.code}`]}
+                              />
+                            </div>
+                          </div>
+                        );
+                      }
+                      const options = Array.isArray(facet.options) ? facet.options : [];
+                      return (
+                        <label key={facet.code} className="grid gap-1 text-sm font-medium">
+                          {label}
+                          {options.length ? (
+                            <select name={facet.code} className={fieldClass} defaultValue={filters[facet.code] || ""}>
+                              <option value="">Any</option>
+                              {Array.from(new Set([...(filters[facet.code] ? [filters[facet.code]] : []), ...options])).map((option) => (
+                                <option key={option} value={option}>{option}</option>
+                              ))}
+                            </select>
+                          ) : <input name={facet.code} className={fieldClass} defaultValue={filters[facet.code]} maxLength={100} />}
+                        </label>
+                      );
+                    })}
+                  </>
+                );
+              }
+              const fallbackFilters = [
+                ...(!type || ["filament", "resin"].includes(type) ? materialFilters : []),
+                ...(type === "filament" ? filamentFilters : []),
+                ...(type === "printer" ? printerFilters : []),
+              ];
+              return fallbackFilters.map(([key, label]) => {
                 const rawOptions = facets[key];
                 const options = Array.isArray(rawOptions) && rawOptions.every((v) => typeof v === "string")
                   ? rawOptions

@@ -195,26 +195,56 @@ export default async function ProductDetailPage({
         </section>
       )}
 
-      {product.attributes && product.attributes.length > 0 && (
-        <section className="space-y-3 border-t border-border pt-6">
+      {product.grouped_specifications && product.grouped_specifications.length > 0 ? (
+        <section className="space-y-4 border-t border-border pt-6">
           <h2 className="text-xl font-bold">Technical Specifications</h2>
-          <div className="overflow-hidden rounded-lg border border-border">
-            <table className="w-full text-left text-sm">
-              <tbody>
-                {product.attributes.map((attr) => (
-                  <tr key={attr.code} className="border-b border-border last:border-b-0">
-                    <th className="w-1/3 bg-muted px-4 py-2.5 font-semibold text-foreground">
-                      {attr.name}
-                    </th>
-                    <td className="px-4 py-2.5 text-muted-foreground">
-                      {attr.value} {attr.unit}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid gap-4 md:grid-cols-2">
+            {product.grouped_specifications.map((group) => (
+              <div key={group.code} className="overflow-hidden rounded-lg border border-border">
+                <h3 className="border-b border-border bg-muted px-4 py-2.5 text-sm font-bold text-foreground">
+                  {group.name}
+                </h3>
+                <table className="w-full text-left text-sm">
+                  <tbody>
+                    {group.attributes.map((attr) => (
+                      <tr key={attr.code} className="border-b border-border last:border-b-0">
+                        <th className="w-2/5 bg-muted/40 px-4 py-2 font-medium text-foreground">
+                          {attr.name}
+                        </th>
+                        <td className="px-4 py-2 text-muted-foreground">
+                          {attr.value} {attr.unit}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
           </div>
         </section>
+      ) : (
+        product.attributes &&
+        product.attributes.length > 0 && (
+          <section className="space-y-3 border-t border-border pt-6">
+            <h2 className="text-xl font-bold">Technical Specifications</h2>
+            <div className="overflow-hidden rounded-lg border border-border">
+              <table className="w-full text-left text-sm">
+                <tbody>
+                  {product.attributes.map((attr) => (
+                    <tr key={attr.code} className="border-b border-border last:border-b-0">
+                      <th className="w-1/3 bg-muted px-4 py-2.5 font-semibold text-foreground">
+                        {attr.name}
+                      </th>
+                      <td className="px-4 py-2.5 text-muted-foreground">
+                        {attr.value} {attr.unit}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )
       )}
 
       {product.compatible_with && product.compatible_with.length > 0 && (

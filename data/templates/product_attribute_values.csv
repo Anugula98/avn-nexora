@@ -1,0 +1,6 @@
+product_slug,attribute_code,value
+bambu-lab-a1-mini,technology,FDM
+bambu-lab-a1-mini,build_volume,180 x 180 x 180
+bambu-lab-a1-mini,enclosure,false
+bambu-lab-pla-basic,diameter,1.75
+bambu-lab-pla-basic,spool_weight,1000

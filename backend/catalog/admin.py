@@ -19,8 +19,11 @@ from django.utils.text import slugify
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action
 
+from catalog.attribute_services import validate_attribute_value
 from catalog.models import (
     AttributeDefinition,
+    AttributeGroup,
+    AttributeOption,
     AttributeValue,
     Brand,
     BundleItem,
@@ -28,7 +31,9 @@ from catalog.models import (
     Product,
     ProductCompatibility,
     ProductMedia,
+    ProductTypeAttribute,
     ProductVariant,
+    VariantAttributeValue,
 )
 from catalog.services import export_products_csv, import_products_csv
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
@@ -786,9 +791,31 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         return _render_thumbnail(url, obj.name, size=96)
 
 
+class VariantAttributeValueInlineForm(forms.ModelForm):
+    class Meta:
+        model = VariantAttributeValue
+        fields = ("attribute", "value")
+
+    def clean(self) -> dict[str, Any]:
+        cleaned = super().clean() or {}
+        attribute = cleaned.get("attribute")
+        value = cleaned.get("value")
+        if attribute is not None and value not in (None, ""):
+            cleaned["value"] = validate_attribute_value(attribute, value)
+        return cleaned
+
+
+class VariantAttributeValueInline(TabularInline):
+    model = VariantAttributeValue
+    form = VariantAttributeValueInlineForm
+    extra = 1
+    autocomplete_fields = ("attribute",)
+
+
 @admin.register(ProductVariant)
 class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     form = ProductVariantForm
+    inlines = [VariantAttributeValueInline]
     list_display = (
         "sku",
         "product",
@@ -1029,17 +1056,104 @@ class ProductMediaAdmin(CSVAdminMixin, ModelAdmin):
         )
 
 
+class AttributeOptionInline(TabularInline):
+    model = AttributeOption
+    extra = 1
+    fields = ("code", "label", "value", "colour_hex", "position", "is_active")
+
+
+class AttributeValueAdminForm(forms.ModelForm):
+    class Meta:
+        model = AttributeValue
+        fields = "__all__"
+
+    def clean(self) -> dict[str, Any]:
+        cleaned = super().clean() or {}
+        definition = cleaned.get("definition")
+        value = cleaned.get("value")
+        if definition is not None and value not in (None, ""):
+            cleaned["value"] = validate_attribute_value(definition, value)
+        return cleaned
+
+
+@admin.register(AttributeGroup)
+class AttributeGroupAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+    list_display = ("code", "name", "position", "is_active", "updated_at")
+    list_filter = ("is_active",)
+    search_fields = ("code", "name", "description")
+    ordering = ("position", "name")
+
+
 @admin.register(AttributeDefinition)
-class AttributeDefinitionAdmin(CSVAdminMixin, ModelAdmin):
-    list_display = ("product_type", "name", "code", "unit", "sort_order")
-    list_filter = ("product_type",)
-    search_fields = ("name", "code")
+class AttributeDefinitionAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+    inlines = [AttributeOptionInline]
+    list_display = (
+        "code",
+        "name",
+        "group",
+        "product_type",
+        "data_type",
+        "unit",
+        "is_filterable",
+        "is_comparable",
+        "is_variant_attribute",
+        "is_visible",
+        "is_active",
+        "position",
+    )
+    list_filter = (
+        "group",
+        "data_type",
+        "product_type",
+        "is_filterable",
+        "is_searchable",
+        "is_comparable",
+        "is_variant_attribute",
+        "is_visible",
+        "is_active",
+    )
+    search_fields = ("name", "code", "description")
+    ordering = ("position", "sort_order", "name")
+
+
+@admin.register(AttributeOption)
+class AttributeOptionAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+    list_display = ("attribute", "code", "label", "value", "colour_hex", "position", "is_active")
+    list_filter = ("is_active", "attribute")
+    search_fields = ("code", "label", "value", "attribute__code", "attribute__name")
+    autocomplete_fields = ("attribute",)
+
+
+@admin.register(ProductTypeAttribute)
+class ProductTypeAttributeAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+    list_display = ("product_type", "attribute", "is_required", "position", "is_active")
+    list_filter = ("product_type", "is_required", "is_active")
+    search_fields = ("product_type", "attribute__code", "attribute__name")
+    autocomplete_fields = ("attribute",)
 
 
 @admin.register(AttributeValue)
 class AttributeValueAdmin(CSVAdminMixin, ModelAdmin):
-    list_display = ("product", "definition", "value")
-    search_fields = ("product__name", "definition__name", "value")
+    form = AttributeValueAdminForm
+    list_display = ("product", "definition", "value", "updated_at")
+    list_filter = ("definition__group", "definition__product_type")
+    search_fields = (
+        "product__name",
+        "product__slug",
+        "definition__code",
+        "definition__name",
+        "value",
+    )
+    autocomplete_fields = ("product", "definition")
+
+
+@admin.register(VariantAttributeValue)
+class VariantAttributeValueAdmin(CSVAdminMixin, ModelAdmin):
+    form = VariantAttributeValueInlineForm
+    list_display = ("variant", "attribute", "value", "updated_at")
+    list_filter = ("attribute__group",)
+    search_fields = ("variant__sku", "attribute__code", "attribute__name", "value")
+    autocomplete_fields = ("variant", "attribute")
 
 
 @admin.register(ProductCompatibility)

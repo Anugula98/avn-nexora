@@ -4,14 +4,24 @@ from typing import Any
 
 from rest_framework import serializers
 
+from catalog.attribute_services import (
+    group_resolved_attributes,
+    resolve_product_attributes,
+    validate_attribute_value,
+)
 from catalog.models import (
+    AttributeDefinition,
+    AttributeGroup,
+    AttributeOption,
     AttributeValue,
     Brand,
     Category,
     Product,
     ProductCompatibility,
     ProductMedia,
+    ProductTypeAttribute,
     ProductVariant,
+    VariantAttributeValue,
 )
 
 
@@ -44,6 +54,7 @@ class CategorySerializer(serializers.ModelSerializer):
 class ProductVariantSerializer(serializers.ModelSerializer):
     stock_status = serializers.SerializerMethodField()
     low_stock_count = serializers.SerializerMethodField()
+    resolved_attributes = serializers.SerializerMethodField()
 
     class Meta:
         model = ProductVariant
@@ -65,7 +76,13 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "is_active",
             "stock_status",
             "low_stock_count",
+            "resolved_attributes",
         ]
+
+    def get_resolved_attributes(self, obj: ProductVariant) -> list[dict[str, Any]]:
+        if not self.context.get("include_variant_attributes"):
+            return []
+        return resolve_product_attributes(obj.product, obj)
 
     def get_stock_status(self, obj: ProductVariant) -> str:
         stock_map: dict[int, dict[str, Any]] = self.context.get("stock_map", {})
@@ -97,14 +114,122 @@ class ProductMediaSerializer(serializers.ModelSerializer):
         ]
 
 
+class AttributeGroupSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AttributeGroup
+        fields = [
+            "id",
+            "code",
+            "name",
+            "description",
+            "position",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
+
+
+class AttributeOptionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AttributeOption
+        fields = [
+            "id",
+            "attribute",
+            "code",
+            "label",
+            "value",
+            "colour_hex",
+            "position",
+            "is_active",
+        ]
+
+
+class AttributeDefinitionSerializer(serializers.ModelSerializer):
+    group_code = serializers.CharField(source="group.code", read_only=True, default="")
+    group_name = serializers.CharField(source="group.name", read_only=True, default="")
+    options = AttributeOptionSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = AttributeDefinition
+        fields = [
+            "id",
+            "product_type",
+            "code",
+            "name",
+            "group",
+            "group_code",
+            "group_name",
+            "description",
+            "data_type",
+            "unit",
+            "default_value",
+            "validation_rules",
+            "is_filterable",
+            "is_searchable",
+            "is_comparable",
+            "is_variant_attribute",
+            "is_visible",
+            "is_active",
+            "position",
+            "sort_order",
+            "options",
+        ]
+
+
+class ProductTypeAttributeSerializer(serializers.ModelSerializer):
+    attribute_code = serializers.CharField(source="attribute.code", read_only=True)
+    attribute_name = serializers.CharField(source="attribute.name", read_only=True)
+    data_type = serializers.CharField(source="attribute.data_type", read_only=True)
+    unit = serializers.CharField(source="attribute.unit", read_only=True)
+
+    class Meta:
+        model = ProductTypeAttribute
+        fields = [
+            "id",
+            "product_type",
+            "attribute",
+            "attribute_code",
+            "attribute_name",
+            "data_type",
+            "unit",
+            "is_required",
+            "position",
+            "is_active",
+        ]
+
+
+class VariantAttributeValueSerializer(serializers.ModelSerializer):
+    code = serializers.CharField(source="attribute.code", read_only=True)
+    name = serializers.CharField(source="attribute.name", read_only=True)
+    unit = serializers.CharField(source="attribute.unit", read_only=True)
+
+    class Meta:
+        model = VariantAttributeValue
+        fields = ["id", "variant", "attribute", "code", "name", "unit", "value"]
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        attribute = attrs.get("attribute") or getattr(self.instance, "attribute", None)
+        raw_val = attrs.get("value")
+        if attribute is not None and raw_val is not None:
+            attrs["value"] = validate_attribute_value(attribute, raw_val)
+        return attrs
+
+
 class AttributeValueSerializer(serializers.ModelSerializer):
     code = serializers.CharField(source="definition.code", read_only=True)
     name = serializers.CharField(source="definition.name", read_only=True)
     unit = serializers.CharField(source="definition.unit", read_only=True)
+    data_type = serializers.CharField(source="definition.data_type", read_only=True)
+    group_code = serializers.CharField(
+        source="definition.group.code", read_only=True, default=""
+    )
+    group_name = serializers.CharField(
+        source="definition.group.name", read_only=True, default=""
+    )
 
     class Meta:
         model = AttributeValue
-        fields = ["code", "name", "unit", "value"]
+        fields = ["id", "code", "name", "unit", "data_type", "group_code", "group_name", "value"]
 
 
 class CompatibilitySerializer(serializers.ModelSerializer):
@@ -153,6 +278,7 @@ class ProductListSerializer(serializers.ModelSerializer):
 
 class ProductDetailSerializer(ProductListSerializer):
     attributes = AttributeValueSerializer(many=True, read_only=True)
+    grouped_specifications = serializers.SerializerMethodField()
     compatible_with = CompatibilitySerializer(many=True, read_only=True)
 
     class Meta(ProductListSerializer.Meta):
@@ -168,8 +294,13 @@ class ProductDetailSerializer(ProductListSerializer):
             "meta_title",
             "meta_description",
             "attributes",
+            "grouped_specifications",
             "compatible_with",
         ]
+
+    def get_grouped_specifications(self, obj: Product) -> list[dict[str, Any]]:
+        resolved = resolve_product_attributes(obj)
+        return group_resolved_attributes(resolved)
 
 
 class AdminProductWriteSerializer(serializers.ModelSerializer):

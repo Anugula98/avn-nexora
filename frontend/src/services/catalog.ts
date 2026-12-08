@@ -34,6 +34,7 @@ export interface ProductVariant {
   is_active: boolean;
   stock_status: "in_stock" | "out_of_stock";
   low_stock_count: number | null;
+  resolved_attributes?: ProductAttribute[];
 }
 
 export interface ProductMedia {
@@ -51,6 +52,18 @@ export interface ProductAttribute {
   name: string;
   unit: string;
   value: string;
+  data_type?: string;
+  group_code?: string;
+  group_name?: string;
+  source?: string;
+  is_variant_attribute?: boolean;
+}
+
+export interface SpecificationGroup {
+  code: string;
+  name: string;
+  position: number;
+  attributes: ProductAttribute[];
 }
 
 export interface CompatibilityItem {
@@ -91,6 +104,7 @@ export interface Product {
   variants: ProductVariant[];
   media: ProductMedia[];
   attributes?: ProductAttribute[];
+  grouped_specifications?: SpecificationGroup[];
   compatible_with?: CompatibilityItem[];
 }
 
@@ -115,6 +129,7 @@ export interface CompareResult {
     code: string;
     name: string;
     unit: string;
+    group_name?: string;
     values: string[];
   }[];
 }
@@ -204,7 +219,11 @@ export interface AttributeFilterFacet {
   code: string;
   name: string;
   unit: string;
+  data_type?: string;
+  min?: number;
+  max?: number;
   options: string[];
+  option_items?: { code: string; label: string; value: string; colour_hex: string }[];
 }
 
 export interface ProductFacets {

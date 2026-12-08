@@ -200,19 +200,132 @@ class ProductMedia(models.Model):
         return f"Media for {self.product.slug}"
 
 
-class AttributeDefinition(models.Model):
-    product_type = models.CharField(max_length=20, choices=Product.PRODUCT_TYPES, db_index=True)
-    code = models.SlugField(max_length=64)
-    name = models.CharField(max_length=100)
-    unit = models.CharField(max_length=24, blank=True, default="")
-    sort_order = models.PositiveIntegerField(default=0)
+class AttributeGroup(models.Model):
+    code = models.SlugField(max_length=64, unique=True)
+    name = models.CharField(max_length=120, unique=True)
+    description = models.TextField(blank=True, default="")
+    position = models.PositiveIntegerField(default=0, db_index=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["product_type", "sort_order", "name"]
+        ordering = ["position", "name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class AttributeDefinition(models.Model):
+    DATA_TYPE_TEXT = "text"
+    DATA_TYPE_INTEGER = "integer"
+    DATA_TYPE_DECIMAL = "decimal"
+    DATA_TYPE_BOOLEAN = "boolean"
+    DATA_TYPE_SINGLE_SELECT = "single_select"
+    DATA_TYPE_MULTI_SELECT = "multi_select"
+    DATA_TYPE_RANGE = "range"
+    DATA_TYPE_JSON = "json"
+    DATA_TYPE_URL = "url"
+
+    DATA_TYPES = [
+        (DATA_TYPE_TEXT, "Text"),
+        (DATA_TYPE_INTEGER, "Integer"),
+        (DATA_TYPE_DECIMAL, "Decimal"),
+        (DATA_TYPE_BOOLEAN, "Boolean"),
+        (DATA_TYPE_SINGLE_SELECT, "Single Select"),
+        (DATA_TYPE_MULTI_SELECT, "Multiple Select"),
+        (DATA_TYPE_RANGE, "Range"),
+        (DATA_TYPE_JSON, "JSON"),
+        (DATA_TYPE_URL, "URL"),
+    ]
+
+    product_type = models.CharField(
+        max_length=20,
+        choices=Product.PRODUCT_TYPES,
+        blank=True,
+        default="",
+        db_index=True,
+    )
+    code = models.SlugField(max_length=64)
+    name = models.CharField(max_length=100)
+    group = models.ForeignKey(
+        AttributeGroup,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="attributes",
+    )
+    description = models.TextField(blank=True, default="")
+    data_type = models.CharField(
+        max_length=20,
+        choices=DATA_TYPES,
+        default=DATA_TYPE_TEXT,
+        db_index=True,
+    )
+    unit = models.CharField(max_length=24, blank=True, default="")
+    default_value = models.TextField(blank=True, default="")
+    validation_rules = models.JSONField(default=dict, blank=True)
+    is_filterable = models.BooleanField(default=False, db_index=True)
+    is_searchable = models.BooleanField(default=False, db_index=True)
+    is_comparable = models.BooleanField(default=True, db_index=True)
+    is_variant_attribute = models.BooleanField(default=False, db_index=True)
+    is_visible = models.BooleanField(default=True, db_index=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    position = models.PositiveIntegerField(default=0, db_index=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["position", "sort_order", "name"]
         unique_together = [("product_type", "code")]
 
     def __str__(self) -> str:
-        return f"{self.product_type}:{self.name}"
+        return f"{self.product_type}:{self.name}" if self.product_type else self.name
+
+
+class AttributeOption(models.Model):
+    attribute = models.ForeignKey(
+        AttributeDefinition,
+        on_delete=models.CASCADE,
+        related_name="options",
+    )
+    code = models.SlugField(max_length=64)
+    label = models.CharField(max_length=120)
+    value = models.CharField(max_length=120)
+    colour_hex = models.CharField(max_length=7, blank=True, default="")
+    position = models.PositiveIntegerField(default=0, db_index=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+
+    class Meta:
+        ordering = ["position", "label"]
+        unique_together = [("attribute", "code")]
+
+    def __str__(self) -> str:
+        return f"{self.attribute.code}: {self.label}"
+
+
+class ProductTypeAttribute(models.Model):
+    product_type = models.CharField(
+        max_length=20,
+        choices=Product.PRODUCT_TYPES,
+        db_index=True,
+    )
+    attribute = models.ForeignKey(
+        AttributeDefinition,
+        on_delete=models.CASCADE,
+        related_name="product_type_mappings",
+    )
+    is_required = models.BooleanField(default=False, db_index=True)
+    position = models.PositiveIntegerField(default=0, db_index=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+
+    class Meta:
+        ordering = ["product_type", "position", "attribute__position", "attribute__name"]
+        unique_together = [("product_type", "attribute")]
+
+    def __str__(self) -> str:
+        return f"{self.product_type} -> {self.attribute.code}"
 
 
 class AttributeValue(models.Model):
@@ -222,14 +335,43 @@ class AttributeValue(models.Model):
         on_delete=models.CASCADE,
         related_name="values",
     )
-    value = models.CharField(max_length=255)
+    value = models.TextField()
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         unique_together = [("product", "definition")]
-        ordering = ["definition__sort_order", "definition__name"]
+        ordering = ["definition__position", "definition__sort_order", "definition__name"]
+
+    @property
+    def attribute(self) -> AttributeDefinition:
+        return self.definition
 
     def __str__(self) -> str:
         return f"{self.product.slug} - {self.definition.name}: {self.value}"
+
+
+class VariantAttributeValue(models.Model):
+    variant = models.ForeignKey(
+        ProductVariant,
+        on_delete=models.CASCADE,
+        related_name="attribute_values",
+    )
+    attribute = models.ForeignKey(
+        AttributeDefinition,
+        on_delete=models.CASCADE,
+        related_name="variant_values",
+    )
+    value = models.TextField()
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = [("variant", "attribute")]
+        ordering = ["attribute__position", "attribute__sort_order", "attribute__name"]
+
+    def __str__(self) -> str:
+        return f"{self.variant.sku} - {self.attribute.name}: {self.value}"
 
 
 class ProductCompatibility(models.Model):

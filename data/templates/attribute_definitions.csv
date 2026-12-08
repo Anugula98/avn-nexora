@@ -1,0 +1,12 @@
+code,name,group_code,description,data_type,unit,default_value,validation_rules,is_filterable,is_searchable,is_comparable,is_variant_attribute,is_visible,is_active,position
+technology,Printing Technology,technical-specifications,Additive manufacturing technology,single_select,,FDM,{},true,true,true,false,true,true,10
+build_volume,Build Volume,physical-dimensions,Maximum build envelope (X x Y x Z),text,mm,,{},true,false,true,false,true,true,20
+nozzle_diameter,Nozzle Diameter,technical-specifications,Default installed nozzle diameter,decimal,mm,0.4,"{""min"": 0.1, ""max"": 2.0}",true,false,true,true,true,true,30
+max_nozzle_temp,Max Nozzle Temperature,temperature-specifications,Maximum hotend temperature,integer,C,,"{""min"": 100, ""max"": 500}",true,false,true,false,true,true,40
+max_bed_temp,Max Bed Temperature,temperature-specifications,Maximum heated bed temperature,integer,C,,"{""min"": 20, ""max"": 200}",true,false,true,false,true,true,50
+enclosure,Enclosure,technical-specifications,Enclosed build chamber included,boolean,,,{},true,false,true,false,true,true,60
+supported_materials,Supported Materials,material-properties,Compatible print materials,multi_select,,,{},true,true,true,false,true,true,70
+diameter,Diameter,physical-dimensions,Filament diameter,single_select,mm,1.75,{},true,false,true,true,true,true,80
+spool_weight,Spool Weight,packaging,Net material weight per spool or bottle,integer,g,1000,"{""min"": 50, ""max"": 10000}",true,false,true,true,true,true,90
+finish,Surface Finish,material-properties,Surface finish characteristic,single_select,,,{},true,false,true,true,true,true,100
+wavelength,Wavelength,technical-specifications,UV curing wavelength,integer,nm,405,"{""min"": 350, ""max"": 450}",true,false,true,false,true,true,110

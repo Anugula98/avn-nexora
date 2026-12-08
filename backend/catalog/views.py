@@ -19,21 +19,31 @@ from audit.services import record_audit_event
 from catalog import services
 from catalog.models import (
     AttributeDefinition,
+    AttributeGroup,
+    AttributeOption,
     AttributeValue,
     Brand,
     Category,
     Product,
+    ProductTypeAttribute,
     ProductVariant,
+    VariantAttributeValue,
 )
 from catalog.serializers import (
     AdminProductWriteSerializer,
     AdminVariantWriteSerializer,
+    AttributeDefinitionSerializer,
+    AttributeGroupSerializer,
+    AttributeOptionSerializer,
+    AttributeValueSerializer,
     BrandSerializer,
     CategorySerializer,
     ProductDetailSerializer,
     ProductListSerializer,
     ProductMediaSerializer,
+    ProductTypeAttributeSerializer,
     ProductVariantSerializer,
+    VariantAttributeValueSerializer,
 )
 from common.ratelimit import get_client_ip
 from inventory.services import get_stock_status_map
@@ -82,15 +92,18 @@ class ProductDetailView(APIView):
             services.public_products()
             .select_related("brand", "category")
             .prefetch_related(
-                "variants",
+                "variants__attribute_values__attribute__group",
                 "media",
-                "attributes__definition",
+                "attributes__definition__group",
                 "compatible_with__target_product",
             ),
             slug=slug,
         )
         stock_map = _build_stock_map_for_products([product])
-        serializer = ProductDetailSerializer(product, context={"stock_map": stock_map})
+        serializer = ProductDetailSerializer(
+            product,
+            context={"stock_map": stock_map, "include_variant_attributes": True},
+        )
         return Response(serializer.data)
 
 
@@ -112,15 +125,16 @@ class ProductFacetsView(APIView):
 
     def get(self, request: Request) -> Response:
         product_type = request.query_params.get("product_type", "")
+        category = request.query_params.get("category", "")
         products = services.search_products({"product_type": product_type}).order_by()
-        if category := request.query_params.get("category"):
+        if category:
             products = products.filter(
                 Q(category__slug=category) | Q(category__parent__slug=category)
             )
         variants = ProductVariant.objects.filter(
             is_active=True, product_id__in=products.values("pk")
         )
-        facets = {
+        facets: dict[str, Any] = {
             key: list(
                 variants.exclude(**{key: ""})
                 .values_list(key, flat=True)
@@ -129,34 +143,27 @@ class ProductFacetsView(APIView):
             )
             for key in ("material", "colour")
         }
-        attributes = AttributeValue.objects.filter(
-            product_id__in=products.values("pk"),
-            definition__code__in=services.CATALOG_ATTRIBUTE_FILTERS,
-        ).exclude(value="")
-        for code, value in attributes.values_list("definition__code", "value").order_by(
-            "definition__code", "value",
-        ).distinct()[:500]:
-            facets.setdefault(code, []).append(value)
-
-        defs_qs = AttributeDefinition.objects.filter(
-            code__in=services.CATALOG_ATTRIBUTE_FILTERS
-        ).order_by("sort_order", "name")
-        if product_type:
-            defs_qs = defs_qs.filter(product_type=product_type)
-        seen_codes: set[str] = set()
-        attribute_filters: list[dict[str, Any]] = []
-        for defn in defs_qs:
-            if defn.code in seen_codes:
-                continue
-            seen_codes.add(defn.code)
-            attribute_filters.append(
-                {
-                    "code": defn.code,
-                    "name": defn.name,
-                    "unit": defn.unit,
-                    "options": facets.get(defn.code, []),
-                }
-            )
+        dynamic_facets = services.get_dynamic_attribute_facets(
+            product_type=product_type,
+            category_slug=category,
+        )
+        facets.update(dynamic_facets["legacy"])
+        attribute_filters: list[dict[str, Any]] = [
+            {
+                "code": item["code"],
+                "name": item["name"],
+                "unit": item["unit"],
+                "data_type": item["data_type"],
+                "options": item["values"],
+                "option_items": item["options"],
+                **(
+                    {"min": item["min"], "max": item["max"]}
+                    if "min" in item and "max" in item
+                    else {}
+                ),
+            }
+            for item in dynamic_facets["rich"]
+        ]
 
         response_data: dict[str, Any] = {
             **facets,
@@ -403,3 +410,243 @@ class AdminProductCSVExportView(APIView):
         response = HttpResponse(csv_content, content_type="text/csv")
         response["Content-Disposition"] = 'attachment; filename="avn_nexora_products.csv"'
         return response
+
+
+class PublicAttributeSchemaView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request) -> Response:
+        product_type = str(request.query_params.get("product_type", "")).strip()
+        groups = AttributeGroup.objects.filter(is_active=True).order_by("position", "name")
+        mappings = ProductTypeAttribute.objects.filter(
+            is_active=True,
+            attribute__is_active=True,
+        ).select_related("attribute__group").prefetch_related("attribute__options")
+        if product_type:
+            mappings = mappings.filter(product_type=product_type)
+        return Response(
+            {
+                "groups": AttributeGroupSerializer(groups, many=True).data,
+                "mappings": ProductTypeAttributeSerializer(mappings, many=True).data,
+            }
+        )
+
+
+class AdminAttributeGroupListCreateView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def get(self, request: Request) -> Response:
+        qs = AttributeGroup.objects.all().order_by("position", "name")
+        return Response(AttributeGroupSerializer(qs, many=True).data)
+
+    def post(self, request: Request) -> Response:
+        serializer = AttributeGroupSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        group = serializer.save()
+        return Response(AttributeGroupSerializer(group).data, status=status.HTTP_201_CREATED)
+
+
+class AdminAttributeGroupDetailView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def patch(self, request: Request, group_id: int) -> Response:
+        group = get_object_or_404(AttributeGroup, pk=group_id)
+        serializer = AttributeGroupSerializer(group, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def delete(self, request: Request, group_id: int) -> Response:
+        group = get_object_or_404(AttributeGroup, pk=group_id)
+        group.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminAttributeDefinitionListCreateView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def get(self, request: Request) -> Response:
+        qs = AttributeDefinition.objects.select_related("group").prefetch_related("options").all()
+        if group_code := str(request.query_params.get("group", "")).strip():
+            qs = qs.filter(group__code=group_code)
+        paginator = PageNumberPagination()
+        page = paginator.paginate_queryset(qs, request)
+        items = list(page) if page is not None else list(qs)
+        serializer = AttributeDefinitionSerializer(items, many=True)
+        if page is not None:
+            return paginator.get_paginated_response(serializer.data)
+        return Response(serializer.data)
+
+    def post(self, request: Request) -> Response:
+        serializer = AttributeDefinitionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        defn = serializer.save()
+        return Response(
+            AttributeDefinitionSerializer(defn).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AdminAttributeDefinitionDetailView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def patch(self, request: Request, definition_id: int) -> Response:
+        defn = get_object_or_404(AttributeDefinition, pk=definition_id)
+        serializer = AttributeDefinitionSerializer(defn, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def delete(self, request: Request, definition_id: int) -> Response:
+        defn = get_object_or_404(AttributeDefinition, pk=definition_id)
+        defn.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminAttributeOptionListCreateView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def get(self, request: Request) -> Response:
+        qs = AttributeOption.objects.select_related("attribute").all()
+        if (attr_id := request.query_params.get("attribute", "")) and attr_id.isdigit():
+            qs = qs.filter(attribute_id=int(attr_id))
+        return Response(AttributeOptionSerializer(qs, many=True).data)
+
+    def post(self, request: Request) -> Response:
+        serializer = AttributeOptionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        opt = serializer.save()
+        return Response(AttributeOptionSerializer(opt).data, status=status.HTTP_201_CREATED)
+
+
+class AdminAttributeOptionDetailView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def patch(self, request: Request, option_id: int) -> Response:
+        opt = get_object_or_404(AttributeOption, pk=option_id)
+        serializer = AttributeOptionSerializer(opt, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def delete(self, request: Request, option_id: int) -> Response:
+        opt = get_object_or_404(AttributeOption, pk=option_id)
+        opt.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminProductTypeAttributeListCreateView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def get(self, request: Request) -> Response:
+        qs = ProductTypeAttribute.objects.select_related("attribute").all()
+        if pt := str(request.query_params.get("product_type", "")).strip():
+            qs = qs.filter(product_type=pt)
+        return Response(ProductTypeAttributeSerializer(qs, many=True).data)
+
+    def post(self, request: Request) -> Response:
+        serializer = ProductTypeAttributeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        mapping = serializer.save()
+        return Response(
+            ProductTypeAttributeSerializer(mapping).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AdminProductTypeAttributeDetailView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def patch(self, request: Request, mapping_id: int) -> Response:
+        mapping = get_object_or_404(ProductTypeAttribute, pk=mapping_id)
+        serializer = ProductTypeAttributeSerializer(mapping, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def delete(self, request: Request, mapping_id: int) -> Response:
+        mapping = get_object_or_404(ProductTypeAttribute, pk=mapping_id)
+        mapping.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminProductAttributeValueView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def get(self, request: Request, product_id: int) -> Response:
+        product = get_object_or_404(Product, pk=product_id)
+        vals = AttributeValue.objects.filter(product=product).select_related("definition__group")
+        return Response(AttributeValueSerializer(vals, many=True).data)
+
+    def post(self, request: Request, product_id: int) -> Response:
+        product = get_object_or_404(Product, pk=product_id)
+        code = str(request.data.get("code", "")).strip()
+        if not code:
+            return Response({"detail": "Attribute code is required."}, status=400)
+        try:
+            av = services.set_product_attribute(
+                product=product,
+                code=code,
+                name=str(request.data.get("name", "")),
+                value=request.data.get("value"),
+                unit=str(request.data.get("unit", "")),
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(AttributeValueSerializer(av).data, status=status.HTTP_201_CREATED)
+
+    def delete(self, request: Request, product_id: int) -> Response:
+        product = get_object_or_404(Product, pk=product_id)
+        code = str(request.query_params.get("code", "")).strip()
+        deleted, _ = AttributeValue.objects.filter(
+            product=product, definition__code=code
+        ).delete()
+        if not deleted:
+            return Response({"detail": "Attribute value not found."}, status=404)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminVariantAttributeValueView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_product"
+
+    def get(self, request: Request, variant_id: int) -> Response:
+        variant = get_object_or_404(ProductVariant, pk=variant_id)
+        vals = VariantAttributeValue.objects.filter(variant=variant).select_related("attribute")
+        return Response(VariantAttributeValueSerializer(vals, many=True).data)
+
+    def post(self, request: Request, variant_id: int) -> Response:
+        variant = get_object_or_404(ProductVariant, pk=variant_id)
+        code = str(request.data.get("code", "")).strip()
+        if not code:
+            return Response({"detail": "Attribute code is required."}, status=400)
+        try:
+            vv = services.set_variant_attribute(
+                variant=variant,
+                code=code,
+                value=request.data.get("value"),
+                name=str(request.data.get("name", "")),
+                unit=str(request.data.get("unit", "")),
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(VariantAttributeValueSerializer(vv).data, status=status.HTTP_201_CREATED)
+
+    def delete(self, request: Request, variant_id: int) -> Response:
+        variant = get_object_or_404(ProductVariant, pk=variant_id)
+        code = str(request.query_params.get("code", "")).strip()
+        deleted, _ = VariantAttributeValue.objects.filter(
+            variant=variant, attribute__code=code
+        ).delete()
+        if not deleted:
+            return Response({"detail": "Variant attribute value not found."}, status=404)
+        return Response(status=status.HTTP_204_NO_CONTENT)

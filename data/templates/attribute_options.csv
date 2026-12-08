@@ -1,0 +1,11 @@
+attribute_code,code,label,value,colour_hex,position,is_active
+technology,fdm,FDM,FDM,,10,true
+technology,sla,SLA,SLA,,20,true
+technology,msla,MSLA,MSLA,,30,true
+technology,sls,SLS,SLS,,40,true
+diameter,1-75,1.75 mm,1.75,,10,true
+diameter,2-85,2.85 mm,2.85,,20,true
+finish,matte,Matte,Matte,,10,true
+finish,glossy,Glossy,Glossy,,20,true
+finish,silk,Silk,Silk,,30,true
+finish,cf,Carbon Fiber,Carbon Fiber,,40,true

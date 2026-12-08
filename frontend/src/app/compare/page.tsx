@@ -94,7 +94,12 @@ export default function ComparePage() {
               {comparison.attribute_rows.map((row) => (
                 <tr key={row.code} className="border-b border-border last:border-b-0">
                   <td className="p-3 font-medium">
-                    {row.name} {row.unit ? `(${row.unit})` : ""}
+                    {row.group_name && (
+                      <span className="block text-[11px] uppercase tracking-wide text-muted-foreground">
+                        {row.group_name}
+                      </span>
+                    )}
+                    <span>{row.name} {row.unit ? `(${row.unit})` : ""}</span>
                   </td>
                   {row.values.map((val, idx) => (
                     <td key={idx} className="p-3 text-muted-foreground">

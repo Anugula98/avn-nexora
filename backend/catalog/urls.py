@@ -18,7 +18,62 @@ urlpatterns = [
         name="catalog-search-suggestions",
     ),
     path("catalog/compare/", views.ProductCompareView.as_view(), name="catalog-compare"),
+    path(
+        "catalog/attributes/schema/",
+        views.PublicAttributeSchemaView.as_view(),
+        name="catalog-attribute-schema",
+    ),
     path("admin/catalog/brands/", views.AdminBrandListCreateView.as_view(), name="admin-brands"),
+    path(
+        "admin/catalog/attribute-groups/",
+        views.AdminAttributeGroupListCreateView.as_view(),
+        name="admin-attribute-groups",
+    ),
+    path(
+        "admin/catalog/attribute-groups/<int:group_id>/",
+        views.AdminAttributeGroupDetailView.as_view(),
+        name="admin-attribute-group-detail",
+    ),
+    path(
+        "admin/catalog/attribute-definitions/",
+        views.AdminAttributeDefinitionListCreateView.as_view(),
+        name="admin-attribute-definitions",
+    ),
+    path(
+        "admin/catalog/attribute-definitions/<int:definition_id>/",
+        views.AdminAttributeDefinitionDetailView.as_view(),
+        name="admin-attribute-definition-detail",
+    ),
+    path(
+        "admin/catalog/attribute-options/",
+        views.AdminAttributeOptionListCreateView.as_view(),
+        name="admin-attribute-options",
+    ),
+    path(
+        "admin/catalog/attribute-options/<int:option_id>/",
+        views.AdminAttributeOptionDetailView.as_view(),
+        name="admin-attribute-option-detail",
+    ),
+    path(
+        "admin/catalog/product-type-attributes/",
+        views.AdminProductTypeAttributeListCreateView.as_view(),
+        name="admin-product-type-attributes",
+    ),
+    path(
+        "admin/catalog/product-type-attributes/<int:mapping_id>/",
+        views.AdminProductTypeAttributeDetailView.as_view(),
+        name="admin-product-type-attribute-detail",
+    ),
+    path(
+        "admin/catalog/products/<int:product_id>/attributes/",
+        views.AdminProductAttributeValueView.as_view(),
+        name="admin-product-attribute-values",
+    ),
+    path(
+        "admin/catalog/variants/<int:variant_id>/attributes/",
+        views.AdminVariantAttributeValueView.as_view(),
+        name="admin-variant-attribute-values",
+    ),
     path(
         "admin/catalog/categories/",
         views.AdminCategoryListCreateView.as_view(),
