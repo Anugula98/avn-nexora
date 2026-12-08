@@ -1,4 +1,10 @@
+from __future__ import annotations
+
+from typing import Any
+
 from django.contrib import admin
+from django.contrib.auth.hashers import identify_hasher
+from django.http import HttpRequest
 from unfold.admin import ModelAdmin
 
 from accounts.models import Address, User
@@ -11,6 +17,18 @@ class UserAdmin(CSVAdminMixin, ModelAdmin):
     list_filter = ("is_staff", "is_active", "is_superuser")
     search_fields = ("email", "full_name", "phone")
     readonly_fields = ("last_login",)
+
+    def save_model(self, request: HttpRequest, obj: User, form: Any, change: bool) -> None:
+        if obj.email:
+            obj.email = obj.email.strip().lower()
+        if obj.password:
+            try:
+                identify_hasher(obj.password)
+            except ValueError:
+                obj.set_password(obj.password)
+        if obj.is_superuser and not obj.is_staff:
+            obj.is_staff = True
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(Address)
