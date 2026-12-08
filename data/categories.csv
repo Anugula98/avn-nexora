@@ -1,0 +1,12 @@
+slug,name,parent_slug,image_url,description,is_active
+3d-printers,3D Printers,,,Desktop and industrial 3D printers.,true
+fdm-3d-printers,FDM 3D Printers,3d-printers,,Fused Deposition Modeling 3D printers.,true
+sla-resin-printers,SLA & Resin 3D Printers,3d-printers,,High-detail resin 3D printers.,true
+3d-scanners,3D Scanners,,,Handheld and metrology-grade 3D scanners.,true
+filaments,Filaments,,,Engineering and everyday 3D printing filaments.,true
+pla-filaments,PLA & PLA+ Filaments,filaments,,Easy-to-print biodegradable PLA filaments.,true
+petg-filaments,PETG Filaments,filaments,,Durable chemical-resistant PETG filaments.,true
+engineering-filaments,Engineering Filaments,filaments,,ABS ASA Nylon and Carbon Fiber filaments.,true
+resins,Resins,,,Photopolymer resins for SLA DLP and MSLA printers.,true
+accessories,Accessories,,,Dryers enclosures build plates and tools.,true
+spare-parts,Spare Parts,,,Nozzles hotends belts and replacement components.,true
