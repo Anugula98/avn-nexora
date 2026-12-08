@@ -428,9 +428,15 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                     f"Invalid product_type '{product_type}'. "
                     f"Use one of: {', '.join(sorted(valid_types))}."
                 )
-            price_inr = _parse_decimal_cell(price_raw, "price_inr")
-            if price_inr <= 0:
-                raise ValueError("price_inr must be greater than zero.")
+            is_draft = sku.upper().startswith("AVN-DRAFT") or (
+                (row.get("is_active") or "").strip().lower() in {"0", "false", "no"}
+            )
+            if not price_raw and is_draft:
+                price_inr = Decimal("0.00")
+            else:
+                price_inr = _parse_decimal_cell(price_raw, "price_inr")
+                if price_inr <= 0:
+                    raise ValueError("price_inr must be greater than zero.")
             mrp_inr = _parse_decimal_cell(mrp_raw, "mrp_inr") if mrp_raw else None
             if mrp_inr is not None and mrp_inr <= 0:
                 raise ValueError("mrp_inr must be greater than zero.")
@@ -471,6 +477,7 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                         "image_url": image_url,
                         "warranty_months": warranty_months,
                         "is_featured": is_featured,
+                        "is_active": not is_draft,
                     },
                 )
                 if not created:
@@ -497,6 +504,7 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                         "hsn_code": hsn_code,
                         "colour": (row.get("colour") or "").strip(),
                         "material": (row.get("material") or "").strip(),
+                        "is_active": not is_draft,
                     },
                 )
                 update_product_search_vector(product.pk)

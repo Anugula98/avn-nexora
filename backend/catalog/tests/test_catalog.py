@@ -289,3 +289,24 @@ def test_admin_brand_import_runs_in_batches(client, settings):
     resp = client.post(url, {"continue": "1"})
     assert resp.status_code == 302
     assert Brand.objects.count() == 5
+
+
+@pytest.mark.django_db
+def test_csv_import_allows_avn_draft_without_price() -> None:
+    from decimal import Decimal
+
+    from catalog.models import ProductVariant
+    from catalog.services import import_products_csv
+
+    csv_text = (
+        "product_slug,product_name,product_type,brand,category,sku,variant_title,price_inr\n"
+        "draft-asa,AVN Nexora ASA Filament,filament,AVN Nexora,"
+        "engineering-filaments,AVN-DRAFT-0001,1 kg,\n"
+    )
+    res = import_products_csv(csv_text=csv_text, actor=None)
+    assert res["imported"] == 1
+    assert res["errors"] == []
+    var = ProductVariant.objects.get(sku="AVN-DRAFT-0001")
+    assert var.price_inr == Decimal("0.00")
+    assert var.is_active is False
+    assert var.product.is_active is False
