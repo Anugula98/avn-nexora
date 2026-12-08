@@ -334,6 +334,43 @@ UNFOLD = {
                 ],
             },
             {
+                "title": "Product Attributes",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Attribute Groups",
+                        "icon": "folder_open",
+                        "link": reverse_lazy("admin:catalog_attributegroup_changelist"),
+                    },
+                    {
+                        "title": "Attribute Definitions",
+                        "icon": "tune",
+                        "link": reverse_lazy("admin:catalog_attributedefinition_changelist"),
+                    },
+                    {
+                        "title": "Attribute Options",
+                        "icon": "checklist",
+                        "link": reverse_lazy("admin:catalog_attributeoption_changelist"),
+                    },
+                    {
+                        "title": "Product Type Mappings",
+                        "icon": "account_tree",
+                        "link": reverse_lazy("admin:catalog_producttypeattribute_changelist"),
+                    },
+                    {
+                        "title": "Product Attribute Values",
+                        "icon": "fact_check",
+                        "link": reverse_lazy("admin:catalog_attributevalue_changelist"),
+                    },
+                    {
+                        "title": "Variant Attribute Values",
+                        "icon": "layers",
+                        "link": reverse_lazy("admin:catalog_variantattributevalue_changelist"),
+                    },
+                ],
+            },
+            {
                 "title": "Orders & Fulfilment",
                 "separator": True,
                 "collapsible": True,
