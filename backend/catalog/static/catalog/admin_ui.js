@@ -92,6 +92,18 @@
         if (fileInput.dataset.avnEnhanced) return;
         fileInput.dataset.avnEnhanced = "1";
 
+        // Unfold app.js expects a text input inside input.parentNode.parentNode.parentNode
+        const scope = fileInput.parentNode?.parentNode?.parentNode;
+        if (scope && !scope.querySelector('input[type="text"]')) {
+          const dummy = document.createElement("input");
+          dummy.type = "text";
+          dummy.readOnly = true;
+          dummy.tabIndex = -1;
+          dummy.setAttribute("aria-hidden", "true");
+          dummy.style.display = "none";
+          scope.appendChild(dummy);
+        }
+
         const pill = document.createElement("div");
         pill.className = "avn-file-pill";
 

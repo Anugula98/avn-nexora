@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.http import HttpResponse
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from wagtail.admin import urls as wagtailadmin_urls
@@ -13,6 +14,7 @@ from editorial.storefront import published_blog, published_editorial, published_
 
 urlpatterns = [
     path("", root_index, name="root-index"),
+    path("favicon.ico", lambda _req: HttpResponse(status=204), name="favicon"),
     path("healthz", healthz, name="healthz"),
     path("readyz", readyz, name="readyz"),
     path("metrics", prometheus_metrics_view, name="prometheus-metrics"),
