@@ -54,6 +54,8 @@ class Product(models.Model):
     TYPE_RESIN = "resin"
     TYPE_ACCESSORY = "accessory"
     TYPE_SPARE_PART = "spare_part"
+    TYPE_PRINTED_PRODUCT = "printed_product"
+    TYPE_SERVICE = "service"
 
     PRODUCT_TYPES = [
         (TYPE_PRINTER, "3D Printer"),
@@ -62,6 +64,8 @@ class Product(models.Model):
         (TYPE_RESIN, "Resin"),
         (TYPE_ACCESSORY, "Accessory"),
         (TYPE_SPARE_PART, "Spare Part"),
+        (TYPE_PRINTED_PRODUCT, "Printed Product"),
+        (TYPE_SERVICE, "Service"),
     ]
 
     name = models.CharField(max_length=200)

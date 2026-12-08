@@ -3,12 +3,12 @@
 import os
 from unittest import mock
 
-from backend.integrations.payment import (
+from integrations.payment import (
     FakePaymentProvider,
     RazorpayPaymentProvider,
     get_payment_provider,
 )
-from backend.integrations.shipping import (
+from integrations.shipping import (
     DelhiveryShippingProvider,
     FakeShippingProvider,
     ShiprocketShippingProvider,
@@ -40,7 +40,9 @@ class TestPaymentProviderSelection:
         """RazorpayPaymentProvider requires both KEY_ID and KEY_SECRET."""
         # Only KEY_ID set
         with mock.patch.dict(
-            os.environ, {"RAZORPAY_KEY_ID": "rzp_test_123"}, clear=False
+            os.environ,
+            {"RAZORPAY_KEY_ID": "rzp_test_123", "RAZORPAY_KEY_SECRET": ""},
+            clear=False,
         ):
             provider = get_payment_provider()
             # Should fall back to FakePaymentProvider since SECRET is missing
