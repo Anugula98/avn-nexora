@@ -424,7 +424,7 @@ UNFOLD = {
                     },
                     {
                         "title": "SAC Codes",
-                        "icon": "miscellaneous_services",
+                        "icon": "assignment",
                         "link": reverse_lazy("admin:tax_saccode_changelist"),
                     },
                     {
