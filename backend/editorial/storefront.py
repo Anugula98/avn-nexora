@@ -210,12 +210,15 @@ def storefront_payload(home, request):
 
     navigation = serialize_links((item.value for item in home.navigation), categories)
     if dynamic_category_links:
-        non_category_nav = [
-            item
-            for item in navigation
-            if not item["href"].startswith("/categories/")
-            and not item["href"].startswith("/shop?product_type=")
-        ]
+        non_category_nav = []
+        for item in navigation:
+            if item["href"].startswith("/categories/") or item["href"].startswith(
+                "/shop?product_type="
+            ):
+                continue
+            if item["href"] == "/shop":
+                item = {**item, "children": dynamic_category_links}
+            non_category_nav.append(item)
         shop_idx = next(
             (i + 1 for i, item in enumerate(non_category_nav) if item["href"] == "/shop"),
             0,
@@ -223,6 +226,25 @@ def storefront_payload(home, request):
         navigation = (
             non_category_nav[:shop_idx] + dynamic_category_links + non_category_nav[shop_idx:]
         )
+
+    site = Site.find_for_request(request)
+    if site:
+        extra_resources = [
+            {
+                "label": page.title,
+                "href": f"/guides/{page.slug}",
+                "description": page.intro or "",
+                "children": [],
+            }
+            for page in EditorialPage.objects.in_site(site).live().public().order_by("title")[:6]
+        ]
+        if extra_resources:
+            for item in navigation:
+                if item["href"] == "/support":
+                    existing_hrefs = {c["href"] for c in item.get("children", [])}
+                    item["children"] = list(item.get("children", [])) + [
+                        res for res in extra_resources if res["href"] not in existing_hrefs
+                    ]
 
     return {
         "title": home.title,
