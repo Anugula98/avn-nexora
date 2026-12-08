@@ -1275,7 +1275,7 @@ class AttributeValueAdmin(CSVAdminMixin, ModelAdmin):
     )
     autocomplete_fields = ("product", "definition")
     csv_columns = ["product_slug", "attribute_code", "value"]
-    csv_sample_row = ["bambu-lab-a1-mini", "technology", "FDM"]
+    csv_sample_row = ["avn-nexora-pla-filament", "diameter", "1.75"]
     csv_filename_prefix = "product_attribute_values"
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[AttributeValue]:
@@ -1296,7 +1296,7 @@ class VariantAttributeValueAdmin(CSVAdminMixin, ModelAdmin):
     search_fields = ("variant__sku", "attribute__code", "attribute__name", "value")
     autocomplete_fields = ("variant", "attribute")
     csv_columns = ["variant_sku", "attribute_code", "value"]
-    csv_sample_row = ["BAM-FIL-001", "finish", "Matte"]
+    csv_sample_row = ["AVN-PLAP-001", "finish", "Matte"]
     csv_filename_prefix = "variant_attribute_values"
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[VariantAttributeValue]:
