@@ -1,0 +1,7 @@
+code,name,tracking_method,fulfillment_method,allow_backorder,allow_preorder,reservation_enabled,batch_tracking_enabled,serial_tracking_enabled,expiry_tracking_enabled,is_active
+ready-stock,Ready Stock,unit,ready_stock,false,false,true,false,false,false,true
+batch-tracked,Batch & Expiry Tracked,batch,ready_stock,false,false,true,true,false,true,true
+serial-tracked,Serial Tracked,serial,ready_stock,false,false,true,false,true,false,true
+made-to-order,Made to Order,custom,made_to_order,true,false,false,false,false,false,true
+service-capacity,Service / Capacity,capacity,service,false,false,false,false,false,false,true
+filament-batch,Filament Batch Tracked,batch,ready_stock,false,false,true,true,false,false,true

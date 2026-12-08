@@ -1,0 +1,12 @@
+code,name,description,resource_type,width,height,crop_mode,gravity,quality,output_format,device_pixel_ratio,transformation_parameters,is_active
+product-card,Product Card,400x400 storefront card,image,400,400,fill,auto,auto,auto,auto,{},true
+product-thumbnail,Product Thumbnail,200x200 thumbnail,image,200,200,fill,auto,auto,auto,auto,{},true
+product-detail,Product Detail,1200x1200 product detail,image,1200,1200,limit,auto,auto,auto,auto,{},true
+product-zoom,Product Zoom,1600x1600 zoom view,image,1600,1600,limit,auto,auto,auto,auto,{},true
+category-card,Category Card,800x800 category card,image,800,800,fill,auto,auto,auto,auto,{},true
+category-banner,Category Banner,1920x600 category banner,image,1920,600,fill,auto,auto,auto,auto,{},true
+homepage-banner,Homepage Banner,1920x800 homepage banner,image,1920,800,fill,auto,auto,auto,auto,{},true
+mobile-banner,Mobile Banner,1080x1350 mobile banner,image,1080,1350,fill,auto,auto,auto,auto,{},true
+brand-logo,Brand Logo,256x256 brand logo,image,256,256,fit,auto,auto,auto,auto,{},true
+colour-swatch,Colour Swatch,80x80 filament colour swatch,image,80,80,fill,auto,auto,auto,auto,{},true
+video-thumbnail,Video Thumbnail,1280x720 video poster,video,1280,720,fill,auto,auto,auto,auto,{},true

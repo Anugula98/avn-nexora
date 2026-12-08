@@ -1,0 +1,11 @@
+code,name,description,is_active
+filament,Filament,Filament spool photography and renders,true
+printer,3D Printer,3D printer product photography,true
+scanner,3D Scanner,3D scanner product photography,true
+resin,Resin,Photopolymer resin bottles and prints,true
+accessory,Accessory,Printer accessories and upgrades,true
+spare-part,Spare Part,Replacement and spare parts,true
+lifestyle,Lifestyle,Lifestyle and workshop scenes,true
+banner,Banner,Category and homepage banners,true
+logo,Logo,Brand and partner logos,true
+360-preview,360 Preview,360-degree turntable frames,true

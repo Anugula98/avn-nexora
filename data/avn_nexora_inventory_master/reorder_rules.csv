@@ -1,0 +1,1 @@
+variant_sku,warehouse_code,minimum_stock,maximum_stock,reorder_point,reorder_quantity,safety_stock,lead_time_days,preferred_supplier_code,auto_replenishment_enabled,is_active

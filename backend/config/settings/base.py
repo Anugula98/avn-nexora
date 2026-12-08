@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     "support.apps.SupportConfig",
     "cms.apps.CmsConfig",
     "editorial.apps.EditorialConfig",
+    "media_master.apps.MediaMasterConfig",
 ]
 
 MIDDLEWARE = [
@@ -681,6 +682,58 @@ UNFOLD = {
                         "title": "Help Articles",
                         "icon": "help",
                         "link": reverse_lazy("admin:support_helparticle_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Cloudinary Media Master",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Media Folders",
+                        "icon": "folder",
+                        "link": reverse_lazy("admin:media_master_mediafolder_changelist"),
+                    },
+                    {
+                        "title": "Media Assets",
+                        "icon": "perm_media",
+                        "link": reverse_lazy("admin:media_master_mediaasset_changelist"),
+                    },
+                    {
+                        "title": "Product Media",
+                        "icon": "photo_library",
+                        "link": reverse_lazy("admin:media_master_productmedia_changelist"),
+                    },
+                    {
+                        "title": "Variant Media",
+                        "icon": "palette",
+                        "link": reverse_lazy("admin:media_master_variantmedia_changelist"),
+                    },
+                    {
+                        "title": "Category Media",
+                        "icon": "category",
+                        "link": reverse_lazy("admin:media_master_categorymedia_changelist"),
+                    },
+                    {
+                        "title": "Brand Media",
+                        "icon": "verified",
+                        "link": reverse_lazy("admin:media_master_brandmedia_changelist"),
+                    },
+                    {
+                        "title": "Transformations",
+                        "icon": "tune",
+                        "link": reverse_lazy("admin:media_master_mediatransformation_changelist"),
+                    },
+                    {
+                        "title": "Media Tags",
+                        "icon": "label",
+                        "link": reverse_lazy("admin:media_master_mediatag_changelist"),
+                    },
+                    {
+                        "title": "Upload History",
+                        "icon": "history",
+                        "link": reverse_lazy("admin:media_master_mediauploadhistory_changelist"),
                     },
                 ],
             },

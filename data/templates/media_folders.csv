@@ -1,0 +1,27 @@
+code,name,parent_folder_code,folder_path,description,is_active
+avn-nexora,AVN Nexora Root,,avn-nexora/,Root Cloudinary folder for AVN Nexora,true
+products,Products,avn-nexora,avn-nexora/products/,All product media,true
+products-3d-printers,3D Printers,products,avn-nexora/products/3d-printers/,3D printer images and views,true
+products-3d-scanners,3D Scanners,products,avn-nexora/products/3d-scanners/,3D scanner images and views,true
+products-filaments,Filaments,products,avn-nexora/products/filaments/,Colour-specific filament spool images,true
+products-resins,Resins,products,avn-nexora/products/resins/,Photopolymer resin bottles and prints,true
+products-accessories,Accessories,products,avn-nexora/products/accessories/,Accessories and upgrades,true
+products-spare-parts,Spare Parts,products,avn-nexora/products/spare-parts/,Nozzles belts boards and spare parts,true
+products-3d-printed,3D Printed Products,products,avn-nexora/products/3d-printed-products/,Customised and printed products,true
+products-services,Services,products,avn-nexora/products/services/,3D printing and scanning services,true
+categories,Categories,avn-nexora,avn-nexora/categories/,Category media,true
+categories-icons,Category Icons,categories,avn-nexora/categories/icons/,Category square icons,true
+categories-banners,Category Banners,categories,avn-nexora/categories/banners/,Category wide banners,true
+brands,Brands,avn-nexora,avn-nexora/brands/,Brand media,true
+brands-logos,Brand Logos,brands,avn-nexora/brands/logos/,Approved brand logos,true
+marketing,Marketing,avn-nexora,avn-nexora/marketing/,Marketing assets,true
+marketing-homepage,Homepage Banners,marketing,avn-nexora/marketing/homepage/,Homepage hero banners,true
+marketing-campaigns,Campaigns,marketing,avn-nexora/marketing/campaigns/,Campaign banners,true
+marketing-social,Social Media,marketing,avn-nexora/marketing/social-media/,Social assets,true
+videos,Videos,avn-nexora,avn-nexora/videos/,Video assets,true
+videos-product-demos,Product Demos,videos,avn-nexora/videos/product-demos/,Product demo videos,true
+videos-printing-process,Printing Process,videos,avn-nexora/videos/printing-process/,3D printing process videos,true
+videos-360-previews,360 Previews,videos,avn-nexora/videos/360-previews/,360 turntable sequences,true
+website,Website,avn-nexora,avn-nexora/website/,Website branding and placeholders,true
+website-branding,Website Branding,website,avn-nexora/website/branding/,Site branding assets,true
+website-placeholders,Website Placeholders,website,avn-nexora/website/placeholders/,Fallback placeholder assets,true

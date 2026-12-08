@@ -53,6 +53,7 @@ urlpatterns = [
     path("api/v1/", include("b2b.urls")),
     path("api/v1/", include("support.urls")),
     path("api/v1/", include("cms.urls")),
+    path("api/v1/", include("media_master.urls")),
 ]
 
 if settings.DEBUG:
