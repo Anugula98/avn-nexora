@@ -1,0 +1,166 @@
+variant_sku,product_name,variant_title,product_type,warehouse_code,recommended_location_code,recommended_stock_policy_code,requires_batch_tracking,requires_serial_tracking,ops_approved
+AVN-PLAP-001,AVN Nexora PLA+ Filament,Jet Black / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-002,AVN Nexora PLA+ Filament,Pure White / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-003,AVN Nexora PLA+ Filament,Transparent / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-004,AVN Nexora PLA+ Filament,Ivory / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-005,AVN Nexora PLA+ Filament,Red / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-006,AVN Nexora PLA+ Filament,Amber Yellow / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-007,AVN Nexora PLA+ Filament,Orange / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-008,AVN Nexora PLA+ Filament,Dark Gray / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-009,AVN Nexora PLA+ Filament,Skin / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-010,AVN Nexora PLA+ Filament,Forest Green / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-011,AVN Nexora PLA+ Filament,Silver Gray / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-012,AVN Nexora PLA+ Filament,Chocolate Brown / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-013,AVN Nexora PLA+ Filament,Flamingo Pink / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-014,AVN Nexora PLA+ Filament,Gold / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-015,AVN Nexora PLA+ Filament,Royal Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-016,AVN Nexora PLA+ Filament,Slate Gray / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-017,AVN Nexora PLA+ Filament,Cyan / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-018,AVN Nexora PLA+ Filament,Sky Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-019,AVN Nexora PLA+ Filament,Military Khaki / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-020,AVN Nexora PLA+ Filament,Army Green / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-021,AVN Nexora PLA+ Filament,Fluorescent Green / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-022,AVN Nexora PLA+ Filament,Beige Brown / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-023,AVN Nexora PLA+ Filament,Purple / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-024,AVN Nexora PLA+ Filament,Lemon Yellow / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-025,AVN Nexora PLA+ Filament,Copper / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-026,AVN Nexora PLA+ Filament,Magenta / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-027,AVN Nexora PLA+ Filament,Light Gray / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-028,AVN Nexora PLA+ Filament,Lithophane / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-029,AVN Nexora PLA+ Filament,Pearl White / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAP-030,AVN Nexora PLA+ Filament,Fluorescent Pink / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-001,AVN Nexora PLA Matte Filament,Black / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-002,AVN Nexora PLA Matte Filament,White / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-003,AVN Nexora PLA Matte Filament,Beige / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-004,AVN Nexora PLA Matte Filament,Pastel Pink / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-005,AVN Nexora PLA Matte Filament,Teal Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-006,AVN Nexora PLA Matte Filament,Mint Green / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-007,AVN Nexora PLA Matte Filament,Red / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-008,AVN Nexora PLA Matte Filament,Dark Gray / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-009,AVN Nexora PLA Matte Filament,Sky Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-010,AVN Nexora PLA Matte Filament,Orange / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-011,AVN Nexora PLA Matte Filament,Yellow / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLAM-012,AVN Nexora PLA Matte Filament,Navy Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-001,AVN Nexora PETG High Speed Filament,Jet Black / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-002,AVN Nexora PETG High Speed Filament,Pure White / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-003,AVN Nexora PETG High Speed Filament,Transparent / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-004,AVN Nexora PETG High Speed Filament,Dark Gray / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-005,AVN Nexora PETG High Speed Filament,Red / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-006,AVN Nexora PETG High Speed Filament,Yellow / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-007,AVN Nexora PETG High Speed Filament,Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-008,AVN Nexora PETG High Speed Filament,Green / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-009,AVN Nexora PETG High Speed Filament,Orange / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-010,AVN Nexora PETG High Speed Filament,Sky Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-011,AVN Nexora PETG High Speed Filament,Light Gray / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETG-012,AVN Nexora PETG High Speed Filament,Flamingo Pink / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETGT-001,AVN Nexora PETG Translucent Filament,Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETGT-002,AVN Nexora PETG Translucent Filament,Pink / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETGT-003,AVN Nexora PETG Translucent Filament,Red / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETGT-004,AVN Nexora PETG Translucent Filament,Orange / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETGT-005,AVN Nexora PETG Translucent Filament,Yellow / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETGT-006,AVN Nexora PETG Translucent Filament,Green / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-ABS-001,AVN Nexora ABS Filament,Black / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-ABS-002,AVN Nexora ABS Filament,White / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-ABS-003,AVN Nexora ABS Filament,Dark Gray / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-ABS-004,AVN Nexora ABS Filament,Sky Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-ABS-005,AVN Nexora ABS Filament,Red / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-ABS-006,AVN Nexora ABS Filament,Orange / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-ABS-007,AVN Nexora ABS Filament,Yellow / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-ABS-008,AVN Nexora ABS Filament,Green / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-ABS-009,AVN Nexora ABS Filament,Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-WOOD-001,AVN Nexora PLA Wood Filament,Wood / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-GLOW-001,AVN Nexora PLA Glow Filament,Green / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-GLOW-002,AVN Nexora PLA Glow Filament,Aqua Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-GLOW-003,AVN Nexora PLA Glow Filament,Blue / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-GLOW-004,AVN Nexora PLA Glow Filament,Pink / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-SILK-001,AVN Nexora PLA Silk+ Filament,Gold / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-SILK-002,AVN Nexora PLA Silk+ Filament,Copper / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-SILK-003,AVN Nexora PLA Silk+ Filament,Silver / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-SILK-004,AVN Nexora PLA Silk+ Filament,Bronze / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-MARBLE-001,AVN Nexora PLA Marble Filament,Marble White / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-TPU-001,AVN Nexora TPU 95A Filament,White / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-TPU-002,AVN Nexora TPU 95A Filament,Black / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-TPU-003,AVN Nexora TPU 95A Filament,Transparent / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-TPU-004,AVN Nexora TPU 95A Filament,Red / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PLACF-001,AVN Nexora PLA Carbon Fiber Filament,Black / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-PETGCF-001,AVN Nexora PETG Carbon Fiber Filament,Black / 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-P5-001,AVN Nexora PLA+ 5 Spool Pack,Jet Black / 5 x 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-P5-002,AVN Nexora PLA+ 5 Spool Pack,Pure White / 5 x 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-P10-001,AVN Nexora PLA+ 10 Spool Pack,Jet Black / 10 x 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-P10-002,AVN Nexora PLA+ 10 Spool Pack,Pure White / 10 x 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-M5-001,AVN Nexora PLA Matte 5 Spool Pack,Black / 5 x 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-M5-002,AVN Nexora PLA Matte 5 Spool Pack,White / 5 x 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-M10-001,AVN Nexora PLA Matte 10 Spool Pack,Black / 10 x 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-M10-002,AVN Nexora PLA Matte 10 Spool Pack,White / 10 x 1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-DRAFT-0001,AVN Nexora ASA Filament,1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-DRAFT-0002,AVN Nexora Nylon Filament,1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-DRAFT-0003,AVN Nexora PC Filament,1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-DRAFT-0004,AVN Nexora PA-CF Filament,1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-DRAFT-0005,AVN Nexora PVA Support Filament,1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-DRAFT-0006,AVN Nexora HIPS Support Filament,1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-DRAFT-0007,AVN Nexora Rapid PLA Filament,1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-DRAFT-0008,AVN Nexora PLA+ Refill,1 kg,filament,AVN-WH-001,FIL,batch-tracked,true,false,false
+AVN-DRAFT-0009,AVN Nexora Standard Resin,1 kg,resin,AVN-WH-001,RES,batch-tracked,true,false,false
+AVN-DRAFT-0010,AVN Nexora Tough Resin,1 kg,resin,AVN-WH-001,RES,batch-tracked,true,false,false
+AVN-DRAFT-0011,AVN Nexora Water Washable Resin,1 kg,resin,AVN-WH-001,RES,batch-tracked,true,false,false
+AVN-DRAFT-0012,AVN Nexora ABS-Like Resin,1 kg,resin,AVN-WH-001,RES,batch-tracked,true,false,false
+AVN-DRAFT-0013,AVN Nexora Flexible Resin,1 kg,resin,AVN-WH-001,RES,batch-tracked,true,false,false
+AVN-DRAFT-0014,AVN Nexora Castable Resin,1 kg,resin,AVN-WH-001,RES,batch-tracked,true,false,false
+AVN-DRAFT-0040,Bambu Lab A1,Standard,printer,AVN-WH-001,PRN,serial-tracked,false,true,false
+AVN-DRAFT-0041,Bambu Lab H2D,Standard,printer,AVN-WH-001,PRN,serial-tracked,false,true,false
+AVN-DRAFT-0042,Bambu Lab P1S Combo,Standard,printer,AVN-WH-001,PRN,serial-tracked,false,true,false
+AVN-DRAFT-0043,Creality K2 Plus,Standard,printer,AVN-WH-001,PRN,serial-tracked,false,true,false
+AVN-DRAFT-0044,Raise3D Pro3 Plus,Standard,printer,AVN-WH-001,PRN,serial-tracked,false,true,false
+AVN-DRAFT-0045,ELEGOO Saturn 4 Ultra,Standard,printer,AVN-WH-001,PRN,serial-tracked,false,true,false
+AVN-DRAFT-0046,Anycubic Photon Mono M7,Standard,printer,AVN-WH-001,PRN,serial-tracked,false,true,false
+AVN-DRAFT-0047,Revopoint POP 3,Standard,scanner,AVN-WH-001,SCN,serial-tracked,false,true,false
+AVN-DRAFT-0048,Revopoint MINI 2,Standard,scanner,AVN-WH-001,SCN,serial-tracked,false,true,false
+AVN-DRAFT-0049,SHINING 3D FreeScan Combo,Standard,scanner,AVN-WH-001,SCN,serial-tracked,false,true,false
+AVN-DRAFT-0050,SUNLU S4 Filament Dryer,Standard,accessory,AVN-WH-001,ACC,ready-stock,false,false,false
+AVN-DRAFT-0051,Bambu Lab AMS 2 Pro,Standard,accessory,AVN-WH-001,ACC,ready-stock,false,false,false
+AVN-DRAFT-0052,Anycubic Wash & Cure 3,Standard,accessory,AVN-WH-001,ACC,ready-stock,false,false,false
+AVN-DRAFT-0053,E3D Revo Nozzle,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0054,Bondtech LGX Extruder,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0055,BIGTREETECH SKR Mini E3 V3.0,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0056,Prusa Research Original Prusa MK4S Kit,Standard,printer,AVN-WH-001,PRN,serial-tracked,false,true,false
+AVN-DRAFT-0057,BIGTREETECH Octopus V1.1,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0058,AVN Nexora Vacuum Filament Storage Bags,Standard,accessory,AVN-WH-001,ACC,ready-stock,false,false,false
+AVN-DRAFT-0059,AVN Nexora Deburring Tool Kit,Standard,accessory,AVN-WH-001,ACC,ready-stock,false,false,false
+AVN-DRAFT-0060,AVN Nexora Print Bed Adhesive,Standard,accessory,AVN-WH-001,ACC,ready-stock,false,false,false
+AVN-DRAFT-0061,AVN Nexora Printer Tool Kit,Standard,accessory,AVN-WH-001,ACC,ready-stock,false,false,false
+AVN-DRAFT-0062,AVN Nexora Safety Goggles,Standard,accessory,AVN-WH-001,ACC,ready-stock,false,false,false
+AVN-DRAFT-0063,AVN Nexora Textured PEI Build Plate,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0064,AVN Nexora Heater Cartridge,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0065,AVN Nexora Cooling Fan,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0066,AVN Nexora GT2 Belt,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0067,AVN Nexora Filament Runout Sensor,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0068,AVN Nexora PTFE Tube,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0069,AVN Nexora Release Film,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0070,AVN Nexora Stepper Motor,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0071,AVN Nexora 24V Power Supply,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0072,AVN Nexora Linear Rail,Standard,spare_part,AVN-WH-001,SPR,ready-stock,false,false,false
+AVN-DRAFT-0015,AVN Nexora Venkateswara Statue,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0016,AVN Nexora Krishna Statue,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0017,AVN Nexora Ganesha Statue,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0018,AVN Nexora Custom Portrait Bust,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0019,AVN Nexora Personalised Photo Figurine,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0020,AVN Nexora Custom Name Keychain,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0021,AVN Nexora Corporate Logo Keychain,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0022,AVN Nexora Spiral Vase,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0023,AVN Nexora Decorative Planter,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0024,AVN Nexora Desk Nameplate,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0025,AVN Nexora Door Nameplate,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0026,AVN Nexora Custom Miniature,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0027,AVN Nexora Geometry Model Set,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0028,AVN Nexora Custom Bracket,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0029,AVN Nexora Custom Trophy,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0030,AVN Nexora Photo Lithophane,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0031,AVN Nexora Articulated Dragon,Custom size,printed_product,AVN-WH-001,FG,made-to-order,false,false,false
+AVN-DRAFT-0032,AVN Nexora FDM Printing,Quote required,service,AVN-WH-001,RECV,service-capacity,false,false,false
+AVN-DRAFT-0033,AVN Nexora Resin Printing,Quote required,service,AVN-WH-001,RECV,service-capacity,false,false,false
+AVN-DRAFT-0034,AVN Nexora Custom Print,Quote required,service,AVN-WH-001,RECV,service-capacity,false,false,false
+AVN-DRAFT-0035,AVN Nexora Batch Manufacturing,Quote required,service,AVN-WH-001,RECV,service-capacity,false,false,false
+AVN-DRAFT-0036,AVN Nexora 3D Modelling,Quote required,service,AVN-WH-001,RECV,service-capacity,false,false,false
+AVN-DRAFT-0037,AVN Nexora Reverse Engineering,Quote required,service,AVN-WH-001,RECV,service-capacity,false,false,false
+AVN-DRAFT-0038,AVN Nexora Rapid Prototyping,Quote required,service,AVN-WH-001,RECV,service-capacity,false,false,false
+AVN-DRAFT-0039,AVN Nexora Painting and Finishing,Quote required,service,AVN-WH-001,RECV,service-capacity,false,false,false

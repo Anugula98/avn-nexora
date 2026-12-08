@@ -1,0 +1,2 @@
+supplier_code,variant_sku,supplier_sku,procurement_price,currency_code,minimum_order_quantity,lead_time_days,is_preferred,is_active
+SUP-SAMPLE-01,AVN-PLAP-001,SUP-PLAP-001,0.00,INR,1,7,false,true

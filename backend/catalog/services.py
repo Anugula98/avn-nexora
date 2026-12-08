@@ -102,6 +102,34 @@ def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
     }
 
 
+def get_variant_id_by_sku(sku: str) -> int | None:
+    """Resolve a ProductVariant primary key by SKU without exposing models."""
+    v = ProductVariant.objects.filter(sku=sku).values_list("pk", flat=True).first()
+    return int(v) if v is not None else None
+
+
+def get_variant_sku_map() -> dict[int, str]:
+    """Return a mapping of variant_id -> SKU string."""
+    return {
+        int(pk): str(sku)
+        for pk, sku in ProductVariant.objects.values_list("pk", "sku")
+    }
+
+
+def get_all_variant_policy_inputs() -> list[dict[str, str]]:
+    """Return SKU and product metadata for inventory policy/review generation."""
+    variants = ProductVariant.objects.select_related("product").order_by("sku")
+    return [
+        {
+            "sku": v.sku,
+            "product_type": v.product.product_type,
+            "product_name": v.product.name,
+            "variant_title": v.title,
+        }
+        for v in variants
+    ]
+
+
 def update_product_search_vector(product_id: int) -> None:
     """Populate PostgreSQL SearchVector for a product."""
     if connection.vendor != "postgresql":

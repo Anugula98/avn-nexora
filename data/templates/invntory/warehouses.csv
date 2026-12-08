@@ -1,0 +1,2 @@
+code,name,warehouse_type,address,city,state,postal_code,country_code,contact_name,contact_number,email,is_default,is_active
+AVN-WH-001,AVN Nexora Main Warehouse,warehouse,,Bengaluru,Karnataka,560001,IN,,,,true,true

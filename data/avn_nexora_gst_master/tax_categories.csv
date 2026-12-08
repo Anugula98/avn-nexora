@@ -1,0 +1,6 @@
+code,name,description,tax_treatment,is_active
+taxable-standard,Taxable Goods & Services,Standard taxable supply under GST,taxable,true
+nil-rated,Nil-Rated Supply,0% nil-rated GST supply,nil_rated,true
+exempt,Exempt Supply,Exempt from GST by notification,exempt,true
+zero-rated,Zero-Rated Export / SEZ,Zero-rated export or SEZ supply,zero_rated,true
+non-gst,Non-GST Supply,Outside the scope of GST,non_gst,true

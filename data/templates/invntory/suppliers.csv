@@ -1,0 +1,2 @@
+code,name,legal_name,gstin,contact_person,email,phone,payment_terms,lead_time_days,status,is_active
+SUP-SAMPLE-01,Sample Supplier,Sample Supplier Pvt Ltd,,,,,Net 30,7,pending,true

@@ -502,6 +502,78 @@ UNFOLD = {
                 ],
             },
             {
+                "title": "Warehouse & Procurement",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Warehouse Locations",
+                        "icon": "location_on",
+                        "link": reverse_lazy("admin:inventory_warehouselocation_changelist"),
+                    },
+                    {
+                        "title": "Stock Policies",
+                        "icon": "policy",
+                        "link": reverse_lazy("admin:inventory_stockpolicy_changelist"),
+                    },
+                    {
+                        "title": "Inventory Levels",
+                        "icon": "inventory",
+                        "link": reverse_lazy("admin:inventory_inventorylevel_changelist"),
+                    },
+                    {
+                        "title": "Inventory Batches",
+                        "icon": "qr_code_scanner",
+                        "link": reverse_lazy("admin:inventory_inventorybatch_changelist"),
+                    },
+                    {
+                        "title": "Serial Numbers",
+                        "icon": "pin",
+                        "link": reverse_lazy("admin:inventory_serialnumber_changelist"),
+                    },
+                    {
+                        "title": "Inventory Ledger",
+                        "icon": "receipt_long",
+                        "link": reverse_lazy("admin:inventory_inventorymovement_changelist"),
+                    },
+                    {
+                        "title": "Stock Adjustments",
+                        "icon": "tune",
+                        "link": reverse_lazy("admin:inventory_inventoryadjustment_changelist"),
+                    },
+                    {
+                        "title": "Stock Transfers",
+                        "icon": "local_shipping",
+                        "link": reverse_lazy("admin:inventory_inventorytransfer_changelist"),
+                    },
+                    {
+                        "title": "Reorder Rules",
+                        "icon": "notifications_active",
+                        "link": reverse_lazy("admin:inventory_reorderrule_changelist"),
+                    },
+                    {
+                        "title": "Suppliers",
+                        "icon": "storefront",
+                        "link": reverse_lazy("admin:inventory_supplier_changelist"),
+                    },
+                    {
+                        "title": "Supplier Products",
+                        "icon": "link",
+                        "link": reverse_lazy("admin:inventory_supplierproduct_changelist"),
+                    },
+                    {
+                        "title": "Purchase Orders",
+                        "icon": "shopping_cart",
+                        "link": reverse_lazy("admin:inventory_purchaseorder_changelist"),
+                    },
+                    {
+                        "title": "Goods Receipts",
+                        "icon": "fact_check",
+                        "link": reverse_lazy("admin:inventory_goodsreceipt_changelist"),
+                    },
+                ],
+            },
+            {
                 "title": "Orders & Fulfilment",
                 "separator": True,
                 "collapsible": True,

@@ -1,0 +1,2 @@
+code,name,description,conditions,actions,priority,is_stackable,effective_from,effective_to,is_active
+bulk-5-spool-5pct,5+ Spools 5% Off,5% off when ordering 5+ spools,"{""product_type"": ""filament"", ""min_quantity"": 5}","{""discount_percentage"": ""5.00""}",50,false,2026-04-01,,false

@@ -148,6 +148,34 @@ python backend/manage.py import_pricing_csv --type currency_exchange_rates --fil
 
 ---
 
+## Phase 6: Inventory, Warehouse & Procurement Master
+
+| Order | Entity | Template File | CLI `--type` | Django Admin Upload URL | Depends On |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **30** | **Warehouses** | `data/templates/warehouses.csv` | `warehouses` | `/admin/inventory/warehouse/` | None |
+| **31** | **Warehouse Locations** | `data/templates/warehouse_locations.csv` | `warehouse_locations` | `/admin/inventory/warehouselocation/` | Warehouses (30) |
+| **32** | **Stock Policies** | `data/templates/stock_policies.csv` | `stock_policies` | `/admin/inventory/stockpolicy/` | None |
+| **33** | **Suppliers** | `data/templates/suppliers.csv` | `suppliers` | `/admin/inventory/supplier/` | None |
+| **34** | **Supplier Products** | `data/templates/supplier_products.csv` | `supplier_products` | `/admin/inventory/supplierproduct/` | Suppliers (33), SKUs |
+| **35** | **Inventory Levels (Opening Stock)** | `data/templates/inventory_levels.csv` | `inventory_levels` | `/admin/inventory/inventorylevel/` | Warehouses (30), Locations (31), Policies (32), SKUs |
+| **36** | **Inventory Batches** | `data/templates/inventory_batches.csv` | `inventory_batches` | `/admin/inventory/inventorybatch/` | Warehouses (30), Locations (31), SKUs |
+| **37** | **Serial Numbers** | `data/templates/serial_numbers.csv` | `serial_numbers` | `/admin/inventory/serialnumber/` | Warehouses (30), Locations (31), SKUs |
+| **38** | **Reorder Rules** | `data/templates/reorder_rules.csv` | `reorder_rules` | `/admin/inventory/reorderrule/` | Warehouses (30), Suppliers (33), SKUs |
+
+```powershell
+python backend/manage.py import_inventory_csv --type warehouses --file data/templates/warehouses.csv --dry-run
+python backend/manage.py import_inventory_csv --type warehouse_locations --file data/templates/warehouse_locations.csv --dry-run
+python backend/manage.py import_inventory_csv --type stock_policies --file data/templates/stock_policies.csv --dry-run
+python backend/manage.py import_inventory_csv --type suppliers --file data/templates/suppliers.csv --dry-run
+python backend/manage.py import_inventory_csv --type supplier_products --file data/templates/supplier_products.csv --dry-run
+python backend/manage.py import_inventory_csv --type inventory_levels --file data/templates/inventory_levels.csv --dry-run
+python backend/manage.py import_inventory_csv --type inventory_batches --file data/templates/inventory_batches.csv --dry-run
+python backend/manage.py import_inventory_csv --type serial_numbers --file data/templates/serial_numbers.csv --dry-run
+python backend/manage.py import_inventory_csv --type reorder_rules --file data/templates/reorder_rules.csv --dry-run
+```
+
+---
+
 ## Useful Flags & Rules
 - `--dry-run`: Validates all rows inside a rolled-back transaction and exits non-zero if any row fails.
 - `--overwrite-empty`: By default, blank `value` cells in `product_values` / `variant_values` are skipped so optional missing specs do not overwrite existing data. Pass `--overwrite-empty` only when you want blank cells to delete existing values.

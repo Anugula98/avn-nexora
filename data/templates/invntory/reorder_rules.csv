@@ -1,0 +1,2 @@
+variant_sku,warehouse_code,minimum_stock,maximum_stock,reorder_point,reorder_quantity,safety_stock,lead_time_days,preferred_supplier_code,auto_replenishment_enabled,is_active
+AVN-PLAP-001,AVN-WH-001,5,100,10,25,5,7,SUP-SAMPLE-01,false,true

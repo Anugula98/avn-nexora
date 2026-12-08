@@ -1,0 +1,3 @@
+code,name,symbol,decimal_places,is_default,is_active
+INR,Indian Rupee,₹,2,true,true
+USD,US Dollar,$,2,false,false

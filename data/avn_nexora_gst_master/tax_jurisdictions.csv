@@ -1,0 +1,37 @@
+country_code,state_code,state_name,jurisdiction_type,is_active
+IN,01,Jammu and Kashmir,ut_with_legislature,true
+IN,02,Himachal Pradesh,state,true
+IN,03,Punjab,state,true
+IN,04,Chandigarh,ut_without_legislature,true
+IN,05,Uttarakhand,state,true
+IN,06,Haryana,state,true
+IN,07,Delhi,ut_with_legislature,true
+IN,08,Rajasthan,state,true
+IN,09,Uttar Pradesh,state,true
+IN,10,Bihar,state,true
+IN,11,Sikkim,state,true
+IN,12,Arunachal Pradesh,state,true
+IN,13,Nagaland,state,true
+IN,14,Manipur,state,true
+IN,15,Mizoram,state,true
+IN,16,Tripura,state,true
+IN,17,Meghalaya,state,true
+IN,18,Assam,state,true
+IN,19,West Bengal,state,true
+IN,20,Jharkhand,state,true
+IN,21,Odisha,state,true
+IN,22,Chhattisgarh,state,true
+IN,23,Madhya Pradesh,state,true
+IN,24,Gujarat,state,true
+IN,26,Dadra and Nagar Haveli and Daman and Diu,ut_without_legislature,true
+IN,27,Maharashtra,state,true
+IN,29,Karnataka,state,true
+IN,30,Goa,state,true
+IN,31,Lakshadweep,ut_without_legislature,true
+IN,32,Kerala,state,true
+IN,33,Tamil Nadu,state,true
+IN,34,Puducherry,ut_with_legislature,true
+IN,35,Andaman and Nicobar Islands,ut_without_legislature,true
+IN,36,Telangana,state,true
+IN,37,Andhra Pradesh,state,true
+IN,38,Ladakh,ut_without_legislature,true

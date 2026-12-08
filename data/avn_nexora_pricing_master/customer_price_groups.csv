@@ -1,0 +1,8 @@
+code,name,description,priority,requires_approval,is_active
+retail,Retail,Regular B2C customers,10,false,true
+wholesale,Wholesale,Approved bulk buyers,20,true,false
+dealer,Dealer,Authorized dealers,30,true,false
+distributor,Distributor,Authorized distribution partners,40,true,false
+corporate,Corporate,Business customers,50,false,false
+educational,Educational,Schools and colleges,60,false,false
+vip,VIP,Priority loyalty customers,70,false,false

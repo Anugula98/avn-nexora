@@ -1,0 +1,2 @@
+variant_sku,warehouse_code,location_code,serial_number,warranty_start_date,warranty_end_date,status
+AVN-DRAFT-0040,AVN-WH-001,PRN,SN-SAMPLE-0001,,,in_stock

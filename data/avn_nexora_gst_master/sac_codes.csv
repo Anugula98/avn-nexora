@@ -1,0 +1,3 @@
+code,description,tax_category_code,effective_from,effective_to,source_reference,verification_status,is_active
+998920,Plastic manufacturing services; applicability depends on contract,taxable-standard,2026-04-01,,"Draft only; verify current CBIC tariff, rate and effective date",pending,false
+998898,Other manufacturing services; applicability depends on inputs and contract,taxable-standard,2026-04-01,,"Draft only; verify current CBIC tariff, rate and effective date",pending,false

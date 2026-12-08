@@ -1,17 +1,97 @@
 from django.urls import path
 
-from inventory import views
+from inventory import views, wms_views
 
 urlpatterns = [
+    path(
+        "inventory/availability/<int:variant_id>/",
+        wms_views.PublicStockAvailabilityView.as_view(),
+        name="inventory-public-availability",
+    ),
     path(
         "admin/inventory/warehouses/",
         views.AdminWarehouseListCreateView.as_view(),
         name="admin-warehouses",
     ),
     path(
+        "admin/inventory/locations/",
+        wms_views.AdminWarehouseLocationListCreateView.as_view(),
+        name="admin-warehouse-locations",
+    ),
+    path(
+        "admin/inventory/policies/",
+        wms_views.AdminStockPolicyListCreateView.as_view(),
+        name="admin-stock-policies",
+    ),
+    path(
+        "admin/inventory/levels/",
+        wms_views.AdminInventoryLevelListView.as_view(),
+        name="admin-inventory-levels",
+    ),
+    path(
+        "admin/inventory/batches/",
+        wms_views.AdminInventoryBatchListCreateView.as_view(),
+        name="admin-inventory-batches",
+    ),
+    path(
+        "admin/inventory/serials/",
+        wms_views.AdminSerialNumberListCreateView.as_view(),
+        name="admin-inventory-serials",
+    ),
+    path(
+        "admin/inventory/ledger/",
+        wms_views.AdminInventoryMovementListView.as_view(),
+        name="admin-inventory-ledger",
+    ),
+    path(
+        "admin/inventory/reservations/",
+        wms_views.AdminInventoryReservationListView.as_view(),
+        name="admin-inventory-reservations",
+    ),
+    path(
+        "admin/inventory/adjustments/",
+        wms_views.AdminInventoryAdjustmentListCreateView.as_view(),
+        name="admin-inventory-adjustments",
+    ),
+    path(
+        "admin/inventory/adjustments/<int:adj_id>/approve/",
+        wms_views.AdminInventoryAdjustmentApproveView.as_view(),
+        name="admin-inventory-adjustment-approve",
+    ),
+    path(
+        "admin/inventory/transfers/",
+        wms_views.AdminInventoryTransferListView.as_view(),
+        name="admin-inventory-transfers",
+    ),
+    path(
+        "admin/inventory/reorder-rules/",
+        wms_views.AdminReorderRuleListCreateView.as_view(),
+        name="admin-inventory-reorder-rules",
+    ),
+    path(
         "admin/inventory/suppliers/",
         views.AdminSupplierListCreateView.as_view(),
         name="admin-suppliers",
+    ),
+    path(
+        "admin/inventory/supplier-products/",
+        wms_views.AdminSupplierProductListCreateView.as_view(),
+        name="admin-supplier-products",
+    ),
+    path(
+        "admin/inventory/purchase-orders/",
+        wms_views.AdminPurchaseOrderListView.as_view(),
+        name="admin-inventory-purchase-orders",
+    ),
+    path(
+        "admin/inventory/goods-receipts/",
+        wms_views.AdminGoodsReceiptListView.as_view(),
+        name="admin-inventory-goods-receipts",
+    ),
+    path(
+        "admin/inventory/reports/",
+        wms_views.AdminInventoryReportView.as_view(),
+        name="admin-inventory-reports",
     ),
     path("admin/inventory/stock/", views.AdminStockListAdjustView.as_view(), name="admin-stock"),
     path(

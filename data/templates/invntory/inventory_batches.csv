@@ -1,0 +1,2 @@
+variant_sku,warehouse_code,location_code,supplier_code,batch_number,manufacturing_date,received_date,expiry_date,quantity,quality_status,unit_cost,is_active
+AVN-PLAP-001,AVN-WH-001,FIL,SUP-SAMPLE-01,BATCH-SAMPLE-001,,2026-04-01,,0,approved,,true

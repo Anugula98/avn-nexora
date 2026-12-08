@@ -1,0 +1,2 @@
+variant_sku,warehouse_code,location_code,stock_policy_code,quantity_on_hand,idempotency_key
+AVN-PLAP-001,AVN-WH-001,FIL,batch-tracked,0,open-AVN-WH-001-FIL-AVN-PLAP-001

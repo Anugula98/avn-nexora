@@ -1,0 +1,14 @@
+warehouse_code,parent_location_code,code,name,location_type,capacity,is_sellable,is_active
+AVN-WH-001,,RECV,Goods Receiving,receiving,,false,true
+AVN-WH-001,,FIL,Filament Storage,zone,,true,true
+AVN-WH-001,,RES,Resin Storage,zone,,true,true
+AVN-WH-001,,PRN,3D Printer Storage,zone,,true,true
+AVN-WH-001,,SCN,Scanner Storage,zone,,true,true
+AVN-WH-001,,ACC,Accessories Storage,zone,,true,true
+AVN-WH-001,,SPR,Spare Parts Storage,zone,,true,true
+AVN-WH-001,,FG,Finished Goods,zone,,true,true
+AVN-WH-001,,RAW,Manufacturing Raw Materials,zone,,false,true
+AVN-WH-001,,PACK,Packing Area,packing,,false,true
+AVN-WH-001,,RET,Customer Returns,quarantine,,false,true
+AVN-WH-001,,QC,Quality Inspection,quarantine,,false,true
+AVN-WH-001,,DMG,Damaged Stock,damaged,,false,true
