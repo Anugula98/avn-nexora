@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -19,6 +20,7 @@ from django.utils.text import slugify
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action
 
+from catalog.attribute_csv import import_attribute_csv_text
 from catalog.attribute_services import validate_attribute_value
 from catalog.models import (
     AttributeDefinition,
@@ -1082,6 +1084,27 @@ class AttributeGroupAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     list_filter = ("is_active",)
     search_fields = ("code", "name", "description")
     ordering = ("position", "name")
+    csv_columns = ["code", "name", "description", "position", "is_active"]
+    csv_sample_row = [
+        "technical-specifications",
+        "Technical Specifications",
+        "Core technical specifications",
+        "20",
+        "true",
+    ]
+    csv_filename_prefix = "attribute_groups"
+
+    def get_csv_row(self, obj: AttributeGroup) -> list[str]:
+        return [
+            obj.code,
+            obj.name,
+            obj.description,
+            str(obj.position),
+            str(obj.is_active).lower(),
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_attribute_csv_text("groups", csv_text)
 
 
 @admin.register(AttributeDefinition)
@@ -1114,6 +1137,66 @@ class AttributeDefinitionAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     )
     search_fields = ("name", "code", "description")
     ordering = ("position", "sort_order", "name")
+    csv_columns = [
+        "code",
+        "name",
+        "group_code",
+        "description",
+        "data_type",
+        "unit",
+        "default_value",
+        "validation_rules",
+        "is_filterable",
+        "is_searchable",
+        "is_comparable",
+        "is_variant_attribute",
+        "is_visible",
+        "is_active",
+        "position",
+    ]
+    csv_sample_row = [
+        "technology",
+        "Printing Technology",
+        "technical-specifications",
+        "Additive manufacturing technology",
+        "single_select",
+        "",
+        "FDM",
+        "{}",
+        "true",
+        "true",
+        "true",
+        "false",
+        "true",
+        "true",
+        "10",
+    ]
+    csv_filename_prefix = "attribute_definitions"
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[AttributeDefinition]:
+        return super().get_queryset(request).select_related("group")
+
+    def get_csv_row(self, obj: AttributeDefinition) -> list[str]:
+        return [
+            obj.code,
+            obj.name,
+            obj.group.code if obj.group else "",
+            obj.description,
+            obj.data_type,
+            obj.unit,
+            obj.default_value,
+            json.dumps(obj.validation_rules or {}),
+            str(obj.is_filterable).lower(),
+            str(obj.is_searchable).lower(),
+            str(obj.is_comparable).lower(),
+            str(obj.is_variant_attribute).lower(),
+            str(obj.is_visible).lower(),
+            str(obj.is_active).lower(),
+            str(obj.position),
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_attribute_csv_text("definitions", csv_text)
 
 
 @admin.register(AttributeOption)
@@ -1122,6 +1205,34 @@ class AttributeOptionAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     list_filter = ("is_active", "attribute")
     search_fields = ("code", "label", "value", "attribute__code", "attribute__name")
     autocomplete_fields = ("attribute",)
+    csv_columns = [
+        "attribute_code",
+        "code",
+        "label",
+        "value",
+        "colour_hex",
+        "position",
+        "is_active",
+    ]
+    csv_sample_row = ["technology", "fdm", "FDM", "FDM", "", "10", "true"]
+    csv_filename_prefix = "attribute_options"
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[AttributeOption]:
+        return super().get_queryset(request).select_related("attribute")
+
+    def get_csv_row(self, obj: AttributeOption) -> list[str]:
+        return [
+            obj.attribute.code,
+            obj.code,
+            obj.label,
+            obj.value,
+            obj.colour_hex,
+            str(obj.position),
+            str(obj.is_active).lower(),
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_attribute_csv_text("options", csv_text)
 
 
 @admin.register(ProductTypeAttribute)
@@ -1130,6 +1241,24 @@ class ProductTypeAttributeAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     list_filter = ("product_type", "is_required", "is_active")
     search_fields = ("product_type", "attribute__code", "attribute__name")
     autocomplete_fields = ("attribute",)
+    csv_columns = ["product_type", "attribute_code", "is_required", "position", "is_active"]
+    csv_sample_row = ["printer", "technology", "true", "10", "true"]
+    csv_filename_prefix = "product_type_attributes"
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[ProductTypeAttribute]:
+        return super().get_queryset(request).select_related("attribute")
+
+    def get_csv_row(self, obj: ProductTypeAttribute) -> list[str]:
+        return [
+            obj.product_type,
+            obj.attribute.code,
+            str(obj.is_required).lower(),
+            str(obj.position),
+            str(obj.is_active).lower(),
+        ]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_attribute_csv_text("mappings", csv_text)
 
 
 @admin.register(AttributeValue)
@@ -1145,6 +1274,18 @@ class AttributeValueAdmin(CSVAdminMixin, ModelAdmin):
         "value",
     )
     autocomplete_fields = ("product", "definition")
+    csv_columns = ["product_slug", "attribute_code", "value"]
+    csv_sample_row = ["bambu-lab-a1-mini", "technology", "FDM"]
+    csv_filename_prefix = "product_attribute_values"
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[AttributeValue]:
+        return super().get_queryset(request).select_related("product", "definition")
+
+    def get_csv_row(self, obj: AttributeValue) -> list[str]:
+        return [obj.product.slug, obj.definition.code, obj.value]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_attribute_csv_text("product_values", csv_text)
 
 
 @admin.register(VariantAttributeValue)
@@ -1154,6 +1295,18 @@ class VariantAttributeValueAdmin(CSVAdminMixin, ModelAdmin):
     list_filter = ("attribute__group",)
     search_fields = ("variant__sku", "attribute__code", "attribute__name", "value")
     autocomplete_fields = ("variant", "attribute")
+    csv_columns = ["variant_sku", "attribute_code", "value"]
+    csv_sample_row = ["BAM-FIL-001", "finish", "Matte"]
+    csv_filename_prefix = "variant_attribute_values"
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[VariantAttributeValue]:
+        return super().get_queryset(request).select_related("variant", "attribute")
+
+    def get_csv_row(self, obj: VariantAttributeValue) -> list[str]:
+        return [obj.variant.sku, obj.attribute.code, obj.value]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_attribute_csv_text("variant_values", csv_text)
 
 
 @admin.register(ProductCompatibility)
