@@ -31,7 +31,7 @@ from catalog.models import (
     ProductVariant,
 )
 from catalog.services import export_products_csv, import_products_csv
-from common.admin_mixins import CSVAdminMixin
+from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
 from common.media_service import MediaService, MediaServiceError
 from inventory.services import (
     adjust_stock_by_warehouse_id,
@@ -230,8 +230,43 @@ class ProductMediaAdminForm(forms.ModelForm):
         return cleaned
 
 
+class ProductVariantForm(forms.ModelForm):
+    class Meta:
+        model = ProductVariant
+        fields = "__all__"
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["sku"].required = False
+        self.fields["sku"].help_text = "Leave blank to auto-generate (e.g. BAM-3DP-001)."
+
+    def clean_sku(self) -> str:
+        sku = (self.cleaned_data.get("sku") or "").strip().upper()
+        if sku:
+            return sku
+        product = self.cleaned_data.get("product") or getattr(self.instance, "product", None)
+        brand_part = (
+            slugify(product.brand.name).replace("-", "")[:3].upper()
+            if product and getattr(product, "brand", None)
+            else "AVN"
+        )
+        cat_part = (
+            slugify(product.category.name).replace("-", "")[:3].upper()
+            if product and getattr(product, "category", None)
+            else "PRD"
+        )
+        prefix = f"{brand_part}-{cat_part}"
+        seq = ProductVariant.objects.filter(sku__startswith=prefix).count() + 1
+        candidate = f"{prefix}-{seq:03d}"
+        while ProductVariant.objects.filter(sku=candidate).exists():
+            seq += 1
+            candidate = f"{prefix}-{seq:03d}"
+        return candidate
+
+
 class ProductVariantInline(TabularInline):
     model = ProductVariant
+    form = ProductVariantForm
     extra = 1
     tab = True
 
@@ -249,9 +284,15 @@ class AttributeValueInline(TabularInline):
 
 
 @admin.register(Brand)
-class BrandAdmin(CSVAdminMixin, ModelAdmin):
+class BrandAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     form = BrandAdminForm
     readonly_fields = ("logo_preview_large",)
+    actions = [
+        "export_selected_csv",
+        "export_selected_xlsx",
+        "activate_selected",
+        "deactivate_selected",
+    ]
 
     class Media:
         css = {"all": ("catalog/admin_ui.css",)}
@@ -308,9 +349,15 @@ class BrandAdmin(CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(Category)
-class CategoryAdmin(CSVAdminMixin, ModelAdmin):
+class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     form = CategoryAdminForm
     readonly_fields = ("image_preview_large",)
+    actions = [
+        "export_selected_csv",
+        "export_selected_xlsx",
+        "activate_selected",
+        "deactivate_selected",
+    ]
 
     class Media:
         css = {"all": ("catalog/admin_ui.css",)}
@@ -402,7 +449,7 @@ class CategoryAdmin(CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(Product)
-class ProductAdmin(CSVAdminMixin, ModelAdmin):
+class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     form = ProductAdminForm
     readonly_fields = ("image_preview_large",)
 
@@ -433,7 +480,13 @@ class ProductAdmin(CSVAdminMixin, ModelAdmin):
     search_fields = ("name", "slug", "short_description", "variants__sku")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductVariantInline, ProductMediaInline, AttributeValueInline]
-    actions = ["export_selected_csv", "export_selected_xlsx", "duplicate_products"]
+    actions = [
+        "export_selected_csv",
+        "export_selected_xlsx",
+        "activate_selected",
+        "deactivate_selected",
+        "duplicate_products",
+    ]
     actions_list = list(CSVAdminMixin.actions_list)
     actions_detail = [
         "view_on_storefront_action",
@@ -734,7 +787,8 @@ class ProductAdmin(CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(ProductVariant)
-class ProductVariantAdmin(CSVAdminMixin, ModelAdmin):
+class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+    form = ProductVariantForm
     list_display = (
         "sku",
         "product",
@@ -753,6 +807,8 @@ class ProductVariantAdmin(CSVAdminMixin, ModelAdmin):
     actions = [
         "export_selected_csv",
         "export_selected_xlsx",
+        "activate_selected",
+        "deactivate_selected",
         "bulk_discount_action",
         "quick_stock_adjust_action",
     ]

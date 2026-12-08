@@ -102,7 +102,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -254,6 +254,7 @@ UNFOLD = {
     "SITE_TITLE": "AVN Nexora Admin",
     "SITE_HEADER": "AVN Nexora",
     "SITE_SUBHEADER": "3D Printing & Manufacturing Platform",
+    "DASHBOARD_CALLBACK": "common.dashboard.dashboard_callback",
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
     "COLORS": {

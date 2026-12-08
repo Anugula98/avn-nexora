@@ -184,19 +184,46 @@ class CSVAdminMixin:
     def save_model(
         self, request: HttpRequest, obj: Any, form: Any, change: bool
     ) -> None:
-        super().save_model(request, obj, form, change)  # type: ignore[misc]
         opts = self.model._meta  # type: ignore[attr-defined]
+        changed_fields = [
+            f
+            for f in getattr(form, "changed_data", [])
+            if any(mf.name == f for mf in opts.concrete_fields) and f != "password"
+        ]
+        old_values: dict[str, Any] = {}
+        if change and obj.pk and changed_fields:
+            db_row = self.model.objects.filter(pk=obj.pk).values(*changed_fields).first()  # type: ignore[attr-defined]
+            if db_row:
+                old_values = {
+                    k: (
+                        v.isoformat()
+                        if isinstance(v, datetime | date)
+                        else (str(v) if isinstance(v, Decimal) else v)
+                    )
+                    for k, v in db_row.items()
+                }
+        super().save_model(request, obj, form, change)  # type: ignore[misc]
         if opts.model_name == "auditlog":
             return
+        new_values: dict[str, Any] = {
+            "changed_fields": changed_fields,
+            "repr": str(obj)[:200],
+        }
+        for k in changed_fields:
+            v = getattr(obj, k, None)
+            if isinstance(v, datetime | date):
+                new_values[k] = v.isoformat()
+            elif isinstance(v, Decimal | models.Model):
+                new_values[k] = str(v)
+            else:
+                new_values[k] = v
         record_audit_event(
             action="update" if change else "create",
             model_name=f"{opts.app_label}.{opts.object_name}",
             object_id=str(obj.pk),
             actor=request.user,
-            new_values={
-                "changed_fields": list(getattr(form, "changed_data", [])),
-                "repr": str(obj)[:200],
-            },
+            old_values=old_values,
+            new_values=new_values,
         )
 
     def delete_model(self, request: HttpRequest, obj: Any) -> None:
@@ -492,3 +519,17 @@ class CSVAdminMixin:
             ),
         ]
         return custom + urls
+
+
+class ActiveToggleMixin:
+    """Reusable bulk activate / deactivate (soft-archive) actions for models with is_active."""
+
+    @admin.action(description="Activate selected")
+    def activate_selected(self, request: HttpRequest, queryset: QuerySet[Any]) -> None:
+        updated = queryset.update(is_active=True)
+        messages.success(request, f"Activated {updated} item(s).")
+
+    @admin.action(description="Deactivate / Archive selected")
+    def deactivate_selected(self, request: HttpRequest, queryset: QuerySet[Any]) -> None:
+        updated = queryset.update(is_active=False)
+        messages.success(request, f"Deactivated {updated} item(s).")

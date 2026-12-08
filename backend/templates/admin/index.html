@@ -1,0 +1,69 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  {% if avn_kpis %}
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for kpi in avn_kpis %}
+    <a
+      href="{{ kpi.href }}"
+      class="block rounded-lg border border-base-200 bg-white p-5 shadow-xs transition hover:border-primary-500 dark:border-base-800 dark:bg-base-900"
+    >
+      <p class="text-xs font-medium uppercase tracking-wider text-base-500 dark:text-base-400">
+        {{ kpi.label }}
+      </p>
+      <p class="mt-2 text-2xl font-bold text-base-900 dark:text-base-100">
+        {{ kpi.value }}
+      </p>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if avn_recent_audit_logs %}
+  <div class="rounded-lg border border-base-200 bg-white p-5 shadow-xs dark:border-base-800 dark:bg-base-900">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="text-base font-semibold text-base-900 dark:text-base-100">
+        Recent Audit Activity
+      </h2>
+      <a href="/admin/audit/auditlog/" class="text-xs font-semibold text-primary-600 hover:underline">
+        View all logs
+      </a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b border-base-200 text-base-500 dark:border-base-800">
+            <th class="py-2 pr-4">Time</th>
+            <th class="py-2 pr-4">Actor</th>
+            <th class="py-2 pr-4">Action</th>
+            <th class="py-2 pr-4">Model</th>
+            <th class="py-2">Object ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in avn_recent_audit_logs %}
+          <tr class="border-b border-base-100 last:border-b-0 dark:border-base-800/60">
+            <td class="py-2 pr-4 text-base-500">{{ log.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="py-2 pr-4 font-medium">{{ log.actor_email|default:"system" }}</td>
+            <td class="py-2 pr-4 uppercase font-semibold">{{ log.action }}</td>
+            <td class="py-2 pr-4">{{ log.model_name }}</td>
+            <td class="py-2 font-mono">{{ log.object_id }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% include "unfold/helpers/dashboard_default.html" %}
+</div>
+{% endblock %}
