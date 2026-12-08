@@ -31,6 +31,7 @@ class CategorySerializer(serializers.ModelSerializer):
             "name",
             "slug",
             "image_url",
+            "position",
             "parent",
             "parent_slug",
             "description",

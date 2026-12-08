@@ -156,7 +156,7 @@ def storefront_payload(home, request):
     active_categories = list(
         Category.objects.filter(is_active=True, parent__isnull=True)
         .prefetch_related("children")
-        .order_by("name")[:12]
+        .order_by("position", "name")[:12]
     )
     dynamic_category_links = [
         {
@@ -173,7 +173,7 @@ def storefront_payload(home, request):
                 }
                 for child in sorted(
                     (c for c in cat.children.all() if c.is_active),
-                    key=lambda c: c.name,
+                    key=lambda c: (c.position, c.name),
                 )
             ],
         }

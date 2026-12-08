@@ -1,21 +1,21 @@
-slug,name,parent_slug,image_url,description,is_active
-3d-printers,3D Printers,,,FDM and resin hardware,true
-fdm-3d-printers,FDM 3D Printers,3d-printers,,Fused Deposition Modeling 3D printers,true
-sla-resin-printers,SLA & Resin 3D Printers,3d-printers,,High-detail resin 3D printers,true
-3d-scanners,3D Scanners,,,Handheld and metrology-grade 3D scanners,true
-filaments,Filaments,,,Materials for FDM printing,true
-pla-filaments,PLA & PLA+ Filaments,filaments,,Easy-to-print biodegradable PLA filaments,true
-petg-filaments,PETG Filaments,filaments,,Durable chemical-resistant PETG filaments,true
-engineering-filaments,Engineering Filaments,filaments,,ABS ASA Nylon and Carbon Fiber filaments,true
-resin,Resin,,,Photopolymer printing materials,true
-standard-resins,Standard Resins,resin,,General-purpose 405nm photopolymer resins,true
-engineering-resins,Engineering Resins,resin,,Tough high-temp and castable resins,true
-accessories,Accessories,,,Tools and build accessories,true
-spare-parts,Spare Parts,,,Replacement components,true
-nozzles-hotends,Nozzles & Hotends,spare-parts,,Hardened steel brass nozzles and hotends,true
-build-plates,Build Plates,spare-parts,,PEI and textured magnetic build plates,true
-3d-printing-services,3D Printing Services,,,On-demand custom 3D printing and manufacturing,true
-fdm-printing-service,FDM Printing Service,3d-printing-services,,Functional prototypes and end-use FDM parts,true
-sla-resin-printing-service,SLA & Resin Printing Service,3d-printing-services,,High-detail smooth-surface resin parts,true
-custom-personalised-prints,Custom & Personalised Prints,3d-printing-services,,Custom statues busts gifts and nameplates,true
-batch-corporate-manufacturing,Batch & Corporate Manufacturing,3d-printing-services,,Low-volume production runs and B2B orders,true
+slug,name,parent_slug,position,image_url,description,is_active
+3d-printers,3D Printers,,1,,FDM and resin hardware,true
+fdm-3d-printers,FDM 3D Printers,3d-printers,1,,Fused Deposition Modeling 3D printers,true
+sla-resin-printers,SLA & Resin 3D Printers,3d-printers,2,,High-detail resin 3D printers,true
+3d-scanners,3D Scanners,,2,,Handheld and metrology-grade 3D scanners,true
+filaments,Filaments,,3,,Materials for FDM printing,true
+pla-filaments,PLA & PLA+ Filaments,filaments,1,,Easy-to-print biodegradable PLA filaments,true
+petg-filaments,PETG Filaments,filaments,2,,Durable chemical-resistant PETG filaments,true
+engineering-filaments,Engineering Filaments,filaments,3,,ABS ASA Nylon and Carbon Fiber filaments,true
+resin,Resin,,4,,Photopolymer printing materials,true
+standard-resins,Standard Resins,resin,1,,General-purpose 405nm photopolymer resins,true
+engineering-resins,Engineering Resins,resin,2,,Tough high-temp and castable resins,true
+accessories,Accessories,,5,,Tools and build accessories,true
+spare-parts,Spare Parts,,6,,Replacement components,true
+nozzles-hotends,Nozzles & Hotends,spare-parts,1,,Hardened steel brass nozzles and hotends,true
+build-plates,Build Plates,spare-parts,2,,PEI and textured magnetic build plates,true
+3d-printing-services,3D Printing Services,,7,,On-demand custom 3D printing and manufacturing,true
+fdm-printing-service,FDM Printing Service,3d-printing-services,1,,Functional prototypes and end-use FDM parts,true
+sla-resin-printing-service,SLA & Resin Printing Service,3d-printing-services,2,,High-detail smooth-surface resin parts,true
+custom-personalised-prints,Custom & Personalised Prints,3d-printing-services,3,,Custom statues busts gifts and nameplates,true
+batch-corporate-manufacturing,Batch & Corporate Manufacturing,3d-printing-services,4,,Low-volume production runs and B2B orders,true

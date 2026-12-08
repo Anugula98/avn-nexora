@@ -26,6 +26,7 @@ class Category(models.Model):
     name = models.CharField(max_length=120)
     slug = models.SlugField(max_length=140, unique=True)
     image_url = models.URLField(max_length=500, blank=True, default="")
+    position = models.PositiveIntegerField(default=0, db_index=True)
     parent = models.ForeignKey(
         "self",
         null=True,
@@ -39,7 +40,7 @@ class Category(models.Model):
     is_active = models.BooleanField(default=True)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["position", "name"]
         verbose_name_plural = "categories"
 
     def __str__(self) -> str:

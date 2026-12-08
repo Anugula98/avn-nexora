@@ -314,16 +314,33 @@ class CategoryAdmin(CSVAdminMixin, ModelAdmin):
     class Media:
         css = {"all": ("catalog/admin_ui.css",)}
         js = ("catalog/admin_ui.js",)
-    list_display = ("image_preview", "name", "slug", "parent", "is_active")
+    list_display = ("image_preview", "name", "slug", "parent", "position", "is_active")
+    list_editable = ("position",)
     list_filter = ("is_active",)
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
-    csv_columns = ["slug", "name", "parent_slug", "image_url", "description", "is_active"]
-    csv_sample_row = ["3d-printers", "3D Printers", "", "", "Desktop & industrial printers", "true"]
+    csv_columns = [
+        "slug",
+        "name",
+        "parent_slug",
+        "position",
+        "image_url",
+        "description",
+        "is_active",
+    ]
+    csv_sample_row = [
+        "3d-printers",
+        "3D Printers",
+        "",
+        "1",
+        "",
+        "Desktop & industrial printers",
+        "true",
+    ]
     csv_filename_prefix = "categories"
     fields = (
         ("name", "slug"),
-        ("parent", "is_active"),
+        ("parent", "position", "is_active"),
         ("upload_image", "image_preview_large"),
         "image_url",
         "description",
@@ -335,6 +352,7 @@ class CategoryAdmin(CSVAdminMixin, ModelAdmin):
             obj.slug,
             obj.name,
             obj.parent.slug if obj.parent else "",
+            str(obj.position),
             obj.image_url,
             obj.description,
             str(obj.is_active).lower(),
@@ -352,11 +370,18 @@ class CategoryAdmin(CSVAdminMixin, ModelAdmin):
                 continue
             parent_slug = (row.get("parent_slug") or "").strip()
             parent = Category.objects.filter(slug=parent_slug).first() if parent_slug else None
+            pos_raw = (row.get("position") or "0").strip()
+            try:
+                position = max(0, int(pos_raw)) if pos_raw else 0
+            except ValueError:
+                errors.append(f"Row {idx}: position must be a non-negative integer.")
+                continue
             Category.objects.update_or_create(
                 slug=slug,
                 defaults={
                     "name": name,
                     "parent": parent,
+                    "position": position,
                     "image_url": (row.get("image_url") or "").strip(),
                     "description": (row.get("description") or "").strip(),
                     "is_active": (row.get("is_active") or "true").strip().lower()
