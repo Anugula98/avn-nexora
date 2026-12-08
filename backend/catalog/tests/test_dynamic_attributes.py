@@ -391,3 +391,194 @@ class DynamicAttributeSystemTests(TestCase):
                 call_command(
                     "import_attributes_csv", type="product_values", file=str(bad_file), dry_run=True
                 )
+
+    def test_all_attribute_csv_types_export_and_admin_endpoints(self) -> None:
+        ensure_rbac_groups()
+        staff_user = User.objects.create_user(
+            email="attr_admin@avnnexora.in",
+            password="StrongPass123!",
+            is_staff=True,
+            is_email_verified=True,
+        )
+        staff_user.groups.add(Group.objects.get(name=ROLE_PRODUCT_MANAGER))
+        client = APIClient()
+        client.force_authenticate(user=staff_user)
+
+        # Admin AttributeGroup CRUD
+        grp_res = client.post(
+            "/api/v1/admin/catalog/attribute-groups/",
+            {"code": "custom-group", "name": "Custom Group", "position": 99},
+            format="json",
+        )
+        self.assertEqual(grp_res.status_code, 201)
+        grp_id = grp_res.json()["id"]
+        self.assertEqual(client.get("/api/v1/admin/catalog/attribute-groups/").status_code, 200)
+        self.assertEqual(
+            client.patch(
+                f"/api/v1/admin/catalog/attribute-groups/{grp_id}/",
+                {"name": "Custom Group 2"},
+                format="json",
+            ).status_code,
+            200,
+        )
+
+        # Admin AttributeDefinition CRUD
+        def_res = client.post(
+            "/api/v1/admin/catalog/attribute-definitions/",
+            {
+                "code": "finish_type",
+                "name": "Finish Type",
+                "group": grp_id,
+                "data_type": "single_select",
+                "is_filterable": True,
+            },
+            format="json",
+        )
+        self.assertEqual(def_res.status_code, 201)
+        def_id = def_res.json()["id"]
+        self.assertEqual(
+            client.get("/api/v1/admin/catalog/attribute-definitions/?group=custom-group").status_code,
+            200,
+        )
+        self.assertEqual(
+            client.patch(
+                f"/api/v1/admin/catalog/attribute-definitions/{def_id}/",
+                {"unit": "level"},
+                format="json",
+            ).status_code,
+            200,
+        )
+
+        # Admin AttributeOption CRUD
+        opt_res = client.post(
+            "/api/v1/admin/catalog/attribute-options/",
+            {"attribute": def_id, "code": "matte", "label": "Matte", "value": "Matte"},
+            format="json",
+        )
+        self.assertEqual(opt_res.status_code, 201)
+        opt_id = opt_res.json()["id"]
+        self.assertEqual(
+            client.get(f"/api/v1/admin/catalog/attribute-options/?attribute={def_id}").status_code,
+            200,
+        )
+        self.assertEqual(
+            client.patch(
+                f"/api/v1/admin/catalog/attribute-options/{opt_id}/",
+                {"label": "Matte Finish"},
+                format="json",
+            ).status_code,
+            200,
+        )
+
+        # Admin ProductTypeAttribute CRUD
+        map_res = client.post(
+            "/api/v1/admin/catalog/product-type-attributes/",
+            {"product_type": "printer", "attribute": def_id, "is_required": False},
+            format="json",
+        )
+        self.assertEqual(map_res.status_code, 201)
+        map_id = map_res.json()["id"]
+        self.assertEqual(
+            client.get("/api/v1/catalog/attributes/schema/?product_type=printer").status_code, 200
+        )
+        self.assertEqual(
+            client.get(
+                "/api/v1/admin/catalog/product-type-attributes/?product_type=printer"
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            client.patch(
+                f"/api/v1/admin/catalog/product-type-attributes/{map_id}/",
+                {"position": 5},
+                format="json",
+            ).status_code,
+            200,
+        )
+
+        # Product & Variant attribute value GET/POST/DELETE
+        self.assertEqual(
+            client.post(
+                f"/api/v1/admin/catalog/products/{self.product.pk}/attributes/",
+                {"code": "finish_type", "value": "Matte"},
+                format="json",
+            ).status_code,
+            201,
+        )
+        self.assertEqual(
+            client.get(
+                f"/api/v1/admin/catalog/products/{self.product.pk}/attributes/"
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            client.post(
+                f"/api/v1/admin/catalog/variants/{self.variant_std.pk}/attributes/",
+                {"code": "finish_type", "value": "Matte"},
+                format="json",
+            ).status_code,
+            201,
+        )
+        self.assertEqual(
+            client.get(
+                f"/api/v1/admin/catalog/variants/{self.variant_std.pk}/attributes/"
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            client.delete(
+                f"/api/v1/admin/catalog/variants/{self.variant_std.pk}/attributes/?code=finish_type"
+            ).status_code,
+            204,
+        )
+        self.assertEqual(
+            client.delete(
+                f"/api/v1/admin/catalog/products/{self.product.pk}/attributes/?code=finish_type"
+            ).status_code,
+            204,
+        )
+
+        # Cleanup DELETE endpoints
+        self.assertEqual(
+            client.delete(
+                f"/api/v1/admin/catalog/product-type-attributes/{map_id}/"
+            ).status_code,
+            204,
+        )
+        self.assertEqual(
+            client.delete(f"/api/v1/admin/catalog/attribute-options/{opt_id}/").status_code, 204
+        )
+        self.assertEqual(
+            client.delete(
+                f"/api/v1/admin/catalog/attribute-definitions/{def_id}/"
+            ).status_code,
+            204,
+        )
+        self.assertEqual(
+            client.delete(f"/api/v1/admin/catalog/attribute-groups/{grp_id}/").status_code, 204
+        )
+
+        # CLI CSV import & export for all 6 dataset types
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            datasets = [
+                ("groups", "code,name,position\ng-csv,CSV Group,1\n"),
+                ("definitions", "code,name,group_code,data_type\ncsv_attr,CSV Attr,g-csv,text\n"),
+                ("options", "attribute_code,code,label,value\ncsv_attr,opt1,Opt 1,Opt 1\n"),
+                ("mappings", "product_type,attribute_code,is_required\nprinter,csv_attr,false\n"),
+                (
+                    "product_values",
+                    f"product_slug,attribute_code,value\n{self.product.slug},csv_attr,hello\n",
+                ),
+                (
+                    "variant_values",
+                    f"variant_sku,attribute_code,value\n{self.variant_std.sku},csv_attr,world\n",
+                ),
+            ]
+            for dtype, body in datasets:
+                in_path = tmp_dir / f"{dtype}.csv"
+                out_path = tmp_dir / f"{dtype}_out.csv"
+                in_path.write_text(body, encoding="utf-8")
+                call_command("import_attributes_csv", type=dtype, file=str(in_path))
+                call_command("import_attributes_csv", type=dtype, export=True, file=str(out_path))
+                self.assertTrue(out_path.exists())

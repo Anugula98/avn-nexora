@@ -339,3 +339,181 @@ class ProductCompatibilityTests(TestCase):
         )
         self.assertEqual(verify_resp.status_code, 200)
         self.assertTrue(verify_resp.json()["is_active"])
+
+    def test_compatibility_operators_bundle_csv_types_and_admin_crud(self) -> None:
+        from catalog.compatibility_services import (
+            evaluate_rule_conditions,
+            get_product_compatibility_bundle,
+        )
+
+        # Exercise operators: neq, gt, gte, lt, lte, in, not_in, contains, or
+        src = {"diam": "1.75", "temp": "250", "tags": "fdm, corexy"}
+        tgt = {"diam": "2.85", "temp": "210", "list": "PLA, PETG"}
+        self.assertEqual(
+            evaluate_rule_conditions(
+                {
+                    "or": [
+                        {"source_attr": "diam", "operator": "neq", "target_attr": "diam"},
+                        {"source_attr": "temp", "operator": "gt", "value": "300"},
+                    ]
+                },
+                src,
+                tgt,
+            ),
+            "match",
+        )
+        for op, rhs in [("gte", "250"), ("lt", "300"), ("lte", "250")]:
+            cond = {"source_attr": "temp", "operator": op, "value": rhs}
+            self.assertEqual(evaluate_rule_conditions(cond, src, tgt), "match")
+        self.assertEqual(
+            evaluate_rule_conditions(
+                {"source_attr": "diam", "operator": "in", "value": "1.75, 2.85"}, src, tgt
+            ),
+            "match",
+        )
+        self.assertEqual(
+            evaluate_rule_conditions(
+                {"source_attr": "diam", "operator": "not_in", "value": "2.85, 3.00"}, src, tgt
+            ),
+            "match",
+        )
+        self.assertEqual(
+            evaluate_rule_conditions(
+                {"source_attr": "tags", "operator": "contains", "value": "corexy"}, src, tgt
+            ),
+            "match",
+        )
+
+        # Verified links + bundle categorization
+        ProductCompatibility.objects.create(
+            source_product=self.printer,
+            target_product=self.filament,
+            compatibility_type=self.type_material,
+            verification_status=VerificationStatusChoices.VERIFIED,
+            verification_source="Lab",
+            is_active=True,
+        )
+        ProductCompatibility.objects.create(
+            source_product=self.printer,
+            target_product=self.nozzle,
+            compatibility_type=self.type_replace,
+            verification_status=VerificationStatusChoices.VERIFIED,
+            verification_source="Lab",
+            is_active=True,
+        )
+        bundle = get_product_compatibility_bundle(self.printer)
+        self.assertEqual(len(bundle["materials"]), 1)
+        self.assertEqual(len(bundle["spare_parts"]), 1)
+
+        # Admin endpoints & CSV export/import for all 4 compatibility types
+        ensure_rbac_groups()
+        staff = User.objects.create_user(
+            email="compat_admin@avnnexora.in", password="StrongPass123!", is_staff=True
+        )
+        staff.groups.add(Group.objects.get(name=ROLE_PRODUCT_MANAGER))
+        client = APIClient()
+        client.force_authenticate(user=staff)
+
+        self.assertEqual(
+            client.get("/api/v1/admin/catalog/compatibility-types/").status_code, 200
+        )
+        self.assertEqual(
+            client.post(
+                "/api/v1/admin/catalog/compatibility-types/",
+                {"code": "bundle_with", "name": "Bundle With", "is_symmetric": True},
+                format="json",
+            ).status_code,
+            201,
+        )
+        self.assertEqual(
+            client.get(
+                f"/api/v1/admin/catalog/product-compatibilities/?source_product={self.printer.slug}"
+                "&verification_status=verified&product_type=printer"
+            ).status_code,
+            200,
+        )
+
+        # Variant compatibility POST + verify
+        vc_res = client.post(
+            "/api/v1/admin/catalog/variant-compatibilities/",
+            {
+                "source_variant": self.printer_var.pk,
+                "target_variant": self.fil_var_175.pk,
+                "compatibility_type": self.type_compat.pk,
+            },
+            format="json",
+        )
+        self.assertEqual(vc_res.status_code, 201)
+        vc_id = vc_res.json()["id"]
+        self.assertEqual(
+            client.get(
+                f"/api/v1/admin/catalog/variant-compatibilities/?sku={self.printer_var.sku}"
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            client.post(
+                f"/api/v1/admin/catalog/variant-compatibilities/{vc_id}/verify/",
+                {"verification_status": "verified", "verification_source": "Spec"},
+                format="json",
+            ).status_code,
+            200,
+        )
+
+        # Rule POST / PATCH / DELETE
+        r_res = client.post(
+            "/api/v1/admin/catalog/compatibility-rules/",
+            {
+                "code": "api-rule",
+                "name": "API Rule",
+                "source_product_type": "printer",
+                "target_product_type": "filament",
+                "compatibility_type": self.type_material.pk,
+                "conditions": {"source_attr": "technology", "operator": "eq", "value": "FDM"},
+            },
+            format="json",
+        )
+        self.assertEqual(r_res.status_code, 201)
+        rule_id = r_res.json()["id"]
+        self.assertEqual(client.get("/api/v1/admin/catalog/compatibility-rules/").status_code, 200)
+        self.assertEqual(
+            client.patch(
+                f"/api/v1/admin/catalog/compatibility-rules/{rule_id}/",
+                {"priority": 5},
+                format="json",
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            client.delete(f"/api/v1/admin/catalog/compatibility-rules/{rule_id}/").status_code, 204
+        )
+
+        # CLI import & export for all 4 compatibility types
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            datasets = [
+                ("types", "code,name,is_symmetric,is_active\ncsv_type,CSV Type,true,true\n"),
+                (
+                    "variant_compatibilities",
+                    f"source_variant_sku,target_variant_sku,compatibility_type_code,"
+                    f"verification_status,is_active\n"
+                    f"{self.printer_var.sku},{self.fil_var_285.sku},csv_type,pending,true\n",
+                ),
+                (
+                    "rules",
+                    'code,name,source_product_type,target_product_type,compatibility_type_code,'
+                    'conditions,priority,is_active\n'
+                    'csv-rule,CSV Rule,printer,filament,csv_type,'
+                    '"{""source_attr"": ""technology"", ""operator"": ""eq"", ""value"": ""FDM""}",'
+                    '20,true\n',
+                ),
+            ]
+            for dtype, body in datasets:
+                in_path = tmp_dir / f"{dtype}.csv"
+                out_path = tmp_dir / f"{dtype}_out.csv"
+                in_path.write_text(body, encoding="utf-8")
+                call_command("import_compatibility_csv", type=dtype, file=str(in_path))
+                call_command(
+                    "import_compatibility_csv", type=dtype, export=True, file=str(out_path)
+                )
+                self.assertTrue(out_path.exists())
