@@ -11,6 +11,7 @@ from typing import Any
 import openpyxl
 from django.conf import settings
 from django.contrib import admin, messages
+from django.contrib.admin.views.main import ChangeList
 from django.db import models
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
@@ -107,12 +108,32 @@ def _xlsx_bytes_to_csv_text(data: bytes) -> str:
     return buf.getvalue()
 
 
+def _resolve_per_page(request: HttpRequest, default: int, max_show_all: int) -> int:
+    raw = (
+        getattr(request, "_avn_per_page", None)
+        or request.GET.get("per_page")
+        or request.COOKIES.get("avn_admin_per_page")
+        or ""
+    ).strip().lower()
+    if raw == "all":
+        return max_show_all
+    if raw in {"10", "20", "40", "100"}:
+        return int(raw)
+    return default
+
+
 class CSVAdminMixin:
     """Reusable CSV & Excel (.xlsx) export, import, and template download for Unfold ModelAdmins."""
 
+    list_per_page = 10
+    list_max_show_all = 10000
     csv_columns: list[str] = []
     csv_sample_row: list[str] = []
     csv_filename_prefix: str = ""
+
+    class Media:
+        css = {"all": ("catalog/admin_ui.css",)}
+        js = ("catalog/admin_ui.js",)
     actions = ["export_selected_csv", "export_selected_xlsx"]
     actions_list = [
         "import_csv_action",
@@ -331,6 +352,43 @@ class CSVAdminMixin:
             "title": f"Import {opts.verbose_name_plural}",
         }
         return TemplateResponse(request, "admin/catalog/csv_import.html", context)
+
+    def get_changelist(self, request: HttpRequest, **kwargs: Any) -> type[ChangeList]:
+        base_cl: type[ChangeList] = super().get_changelist(request, **kwargs)  # type: ignore[misc]
+        per_page = _resolve_per_page(request, self.list_per_page, self.list_max_show_all)
+
+        class DynamicPerPageChangeList(base_cl):  # type: ignore[valid-type, misc]
+            def __init__(self, *args: Any, **cl_kwargs: Any) -> None:
+                args_list = list(args)
+                if len(args_list) > 8:
+                    args_list[8] = per_page
+                else:
+                    cl_kwargs["list_per_page"] = per_page
+                super().__init__(*args_list, **cl_kwargs)
+
+        return DynamicPerPageChangeList
+
+    def changelist_view(
+        self, request: HttpRequest, extra_context: dict[str, Any] | None = None
+    ) -> HttpResponse:
+        raw_per_page = request.GET.get("per_page")
+        if raw_per_page is not None:
+            request._avn_per_page = raw_per_page  # type: ignore[attr-defined]
+            mutable_get = request.GET.copy()
+            mutable_get.pop("per_page", None)
+            request.GET = mutable_get  # type: ignore[assignment]
+        response = super().changelist_view(request, extra_context=extra_context)  # type: ignore[misc]
+        if raw_per_page is not None and raw_per_page.strip().lower() in {
+            "10",
+            "20",
+            "40",
+            "100",
+            "all",
+        }:
+            response.set_cookie(
+                "avn_admin_per_page", raw_per_page.strip().lower(), max_age=86400 * 30
+            )
+        return response
 
     def get_urls(self) -> list[Any]:
         urls = super().get_urls()  # type: ignore[misc]

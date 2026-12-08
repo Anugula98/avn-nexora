@@ -89,6 +89,15 @@ def test_csv_and_xlsx_admin_endpoints(client, settings) -> None:
     )
     assert sel_xlsx.status_code == 200
 
+    # Pagination per_page (default 10, 20, 40, 100, all)
+    assert client.get(base).status_code == 200
+    r20 = client.get(base + "?per_page=20")
+    assert r20.status_code == 200
+    assert r20.cookies["avn_admin_per_page"].value == "20"
+    rall = client.get(base + "?per_page=all")
+    assert rall.status_code == 200
+    assert rall.cookies["avn_admin_per_page"].value == "all"
+
     # Import GET + missing file + invalid UTF-8
     assert client.get(base + "import-csv/").status_code == 200
     assert client.post(base + "import-csv/", {}).status_code == 200

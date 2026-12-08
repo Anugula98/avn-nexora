@@ -133,9 +133,69 @@
       });
   }
 
+  function enhancePaginationPerPage() {
+    const form = document.getElementById("changelist-form");
+    if (!form || document.getElementById("avn-per-page-select")) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const cookieMatch = document.cookie.match(/(?:^|;\s*)avn_admin_per_page=([^;]+)/);
+    const current = (
+      params.get("per_page") ||
+      (cookieMatch ? decodeURIComponent(cookieMatch[1]) : "") ||
+      "10"
+    ).toLowerCase();
+
+    const wrap = document.createElement("div");
+    wrap.style.cssText =
+      "display:inline-flex;align-items:center;gap:0.5rem;margin-left:auto;font-size:0.75rem;";
+
+    const label = document.createElement("label");
+    label.htmlFor = "avn-per-page-select";
+    label.textContent = "Rows per page:";
+    label.style.fontWeight = "600";
+
+    const select = document.createElement("select");
+    select.id = "avn-per-page-select";
+    select.className = "avn-btn";
+    [
+      ["10", "10"],
+      ["20", "20"],
+      ["40", "40"],
+      ["100", "100"],
+      ["all", "All"],
+    ].forEach(([val, text]) => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = text;
+      if (current === val) opt.selected = true;
+      select.appendChild(opt);
+    });
+
+    select.addEventListener("change", () => {
+      const next = new URLSearchParams(window.location.search);
+      next.set("per_page", select.value);
+      next.delete("p");
+      window.location.assign(window.location.pathname + "?" + next.toString());
+    });
+
+    wrap.appendChild(label);
+    wrap.appendChild(select);
+
+    const paginator =
+      document.querySelector(".paginator") ||
+      form.querySelector("#changelist-search") ||
+      form;
+    if (paginator === form) {
+      form.appendChild(wrap);
+    } else {
+      paginator.appendChild(wrap);
+    }
+  }
+
   function init() {
     enhanceUrlInputs();
     enhanceFileInputs();
+    enhancePaginationPerPage();
   }
 
   if (document.readyState === "loading") {
