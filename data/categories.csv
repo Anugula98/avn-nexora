@@ -1,7 +1,16 @@
 slug,name,parent_slug,image_url,description,is_active
 3d-printers,3D Printers,,,FDM and resin hardware,true
-3d-scanners,3D Scanners,,,Handheld and desktop 3D scanners,true
+fdm-3d-printers,FDM 3D Printers,3d-printers,,Fused Deposition Modeling 3D printers,true
+sla-resin-printers,SLA & Resin 3D Printers,3d-printers,,High-detail resin 3D printers,true
+3d-scanners,3D Scanners,,,Handheld and metrology-grade 3D scanners,true
 filaments,Filaments,,,Materials for FDM printing,true
+pla-filaments,PLA & PLA+ Filaments,filaments,,Easy-to-print biodegradable PLA filaments,true
+petg-filaments,PETG Filaments,filaments,,Durable chemical-resistant PETG filaments,true
+engineering-filaments,Engineering Filaments,filaments,,ABS ASA Nylon and Carbon Fiber filaments,true
 resin,Resin,,,Photopolymer printing materials,true
+standard-resins,Standard Resins,resin,,General-purpose 405nm photopolymer resins,true
+engineering-resins,Engineering Resins,resin,,Tough high-temp and castable resins,true
 accessories,Accessories,,,Tools and build accessories,true
 spare-parts,Spare Parts,,,Replacement components,true
+nozzles-hotends,Nozzles & Hotends,spare-parts,,Hardened steel brass nozzles and hotends,true
+build-plates,Build Plates,spare-parts,,PEI and textured magnetic build plates,true
