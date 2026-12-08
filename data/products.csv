@@ -1,9 +1,9 @@
 product_slug,product_name,product_type,brand,category,sku,variant_title,price_inr,mrp_inr,gst_rate,hsn_code,colour,material,image_url,warranty_months,is_featured
-bambu-lab-p1s,Bambu Lab P1S 3D Printer,printer,Bambu Lab,3D Printers,BL-P1S-STD,Standard 256mm,64999.00,72999.00,18.00,8477,,,,12,true
-bambu-lab-a1-mini,Bambu Lab A1 Mini 3D Printer,printer,Bambu Lab,3D Printers,BL-A1M-STD,Standard 180mm,29999.00,34999.00,18.00,8477,,,,12,true
+bambu-lab-p1s,Bambu Lab P1S 3D Printer,printer,Bambu Lab,FDM 3D Printers,BL-P1S-STD,Standard 256mm,64999.00,72999.00,18.00,8477,,,,12,true
+bambu-lab-a1-mini,Bambu Lab A1 Mini 3D Printer,printer,Bambu Lab,FDM 3D Printers,BL-A1M-STD,Standard 180mm,29999.00,34999.00,18.00,8477,,,,12,true
 creality-ferret-pro,Creality CR-Scan Ferret Pro 3D Scanner,scanner,Creality,3D Scanners,CR-FERRET-PRO,Wireless Kit,32499.00,36999.00,18.00,9031,,,,12,true
-esun-pla-plus-1kg,eSUN PLA+ 1.75mm Filament (1kg),filament,eSUN,Filaments,ESUN-PLA-BLK,1kg Black,1499.00,1799.00,18.00,3916,Black,PLA+,,0,true
-esun-pla-plus-1kg,eSUN PLA+ 1.75mm Filament (1kg),filament,eSUN,Filaments,ESUN-PLA-WHT,1kg White,1499.00,1799.00,18.00,3916,White,PLA+,,0,true
-anycubic-standard-resin-1kg,Anycubic Standard Photopolymer Resin (1kg),resin,Anycubic,Resin,AC-RESIN-GRY,1kg Grey,1899.00,2299.00,18.00,3907,Grey,Standard Resin,,0,false
+esun-pla-plus-1kg,eSUN PLA+ 1.75mm Filament (1kg),filament,eSUN,PLA & PLA+ Filaments,ESUN-PLA-BLK,1kg Black,1499.00,1799.00,18.00,3916,Black,PLA+,,0,true
+esun-pla-plus-1kg,eSUN PLA+ 1.75mm Filament (1kg),filament,eSUN,PLA & PLA+ Filaments,ESUN-PLA-WHT,1kg White,1499.00,1799.00,18.00,3916,White,PLA+,,0,true
+anycubic-standard-resin-1kg,Anycubic Standard Photopolymer Resin (1kg),resin,Anycubic,Resins,AC-RESIN-GRY,1kg Grey,1899.00,2299.00,18.00,3907,Grey,Standard Resin,,0,false
 sunlu-filadryer-s2,SUNLU FilaDryer S2 Filament Dryer,accessory,SUNLU,Accessories,SL-DRYER-S2,Single Spool,4499.00,5499.00,18.00,8419,,,,12,false
 bambu-hardened-nozzle-04,Bambu Lab Hardened Steel Nozzle 0.4mm,spare_part,Bambu Lab,Spare Parts,BL-NOZ-04,0.4mm,1299.00,1499.00,18.00,8477,,Hardened Steel,,6,false

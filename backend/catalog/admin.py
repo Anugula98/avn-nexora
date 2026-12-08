@@ -284,8 +284,9 @@ class BrandAdmin(CSVAdminMixin, ModelAdmin):
             if not name:
                 errors.append(f"Row {idx}: name is required.")
                 continue
+            existing = Brand.objects.filter(name__iexact=name).first()
             Brand.objects.update_or_create(
-                slug=slug,
+                slug=existing.slug if existing else slug,
                 defaults={
                     "name": name,
                     "logo_url": (row.get("logo_url") or "").strip(),

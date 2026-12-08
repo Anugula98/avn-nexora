@@ -425,10 +425,12 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
             is_featured = featured_raw in {"1", "true", "yes"}
 
             with transaction.atomic():
-                brand, _ = Brand.objects.get_or_create(
-                    slug=slugify(brand_name),
-                    defaults={"name": brand_name},
-                )
+                brand = Brand.objects.filter(name__iexact=brand_name).first()
+                if brand is None:
+                    brand, _ = Brand.objects.get_or_create(
+                        slug=slugify(brand_name),
+                        defaults={"name": brand_name},
+                    )
                 category, _ = Category.objects.get_or_create(
                     slug=slugify(category_name),
                     defaults={"name": category_name},

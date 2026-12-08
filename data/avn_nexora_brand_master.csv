@@ -1,0 +1,26 @@
+slug,name,logo_url,description,is_active
+avn-nexora,AVN Nexora,,"Own-brand filaments, customised products and printing services",true
+bambu-lab,Bambu Lab,,FDM printers and accessories,false
+creality,Creality,,FDM and resin printers and scanners,false
+anycubic,Anycubic,,FDM and resin printers,false
+elegoo,ELEGOO,,FDM and resin printers,false
+prusa-research,Prusa Research,,FDM printers and accessories,false
+qidi-tech,QIDI Tech,,Engineering-grade FDM printers,false
+flashforge,Flashforge,,FDM printers,false
+sovol,Sovol,,FDM printers,false
+raise3d,Raise3D,,Professional 3D printers,false
+snapmaker,Snapmaker,,Digital fabrication systems,false
+phrozen,Phrozen,,Resin printers and materials,false
+formlabs,Formlabs,,Professional resin printers and materials,false
+revopoint,Revopoint,,3D scanners,false
+shining-3d,SHINING 3D,,3D scanners,false
+3dmakerpro,3DMakerpro,,3D scanners,false
+esun,eSUN,,Filaments and resins,false
+polymaker,Polymaker,,Filaments,false
+sunlu,SUNLU,,Filaments and dryers,false
+almightyfila,AlmightyFila,,Filaments,false
+e3d,E3D,,Hotends and nozzles,false
+micro-swiss,Micro Swiss,,Hotends and upgrades,false
+biqu,BIQU,,Printer accessories and components,false
+bigtreetech,BIGTREETECH,,Printer electronics,false
+bondtech,Bondtech,,Extruders and components,false
