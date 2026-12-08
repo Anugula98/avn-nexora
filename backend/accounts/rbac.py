@@ -9,6 +9,7 @@ from rest_framework.request import Request
 from rest_framework.views import APIView
 
 ROLE_SUPER_ADMIN = "Super Admin"
+ROLE_ADMIN = "Admin"
 ROLE_PRODUCT_MANAGER = "Product Manager"
 ROLE_INVENTORY_MANAGER = "Inventory Manager"
 ROLE_ORDER_MANAGER = "Order Manager"
@@ -22,6 +23,7 @@ ROLE_CUSTOMER = "Customer"
 
 ALL_ROLES: tuple[str, ...] = (
     ROLE_SUPER_ADMIN,
+    ROLE_ADMIN,
     ROLE_PRODUCT_MANAGER,
     ROLE_INVENTORY_MANAGER,
     ROLE_ORDER_MANAGER,
@@ -52,6 +54,7 @@ CUSTOM_PERMISSIONS: list[tuple[str, str]] = [
 
 ROLE_PERMISSIONS: dict[str, list[str]] = {
     ROLE_SUPER_ADMIN: [codename for codename, _ in CUSTOM_PERMISSIONS],
+    ROLE_ADMIN: [codename for codename, _ in CUSTOM_PERMISSIONS],
     ROLE_PRODUCT_MANAGER: ["manage_product", "browse_shop"],
     ROLE_INVENTORY_MANAGER: ["manage_inventory", "browse_shop"],
     ROLE_ORDER_MANAGER: ["manage_order", "browse_shop"],
@@ -66,6 +69,7 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
 
 MFA_REQUIRED_ROLES: tuple[str, ...] = (
     ROLE_SUPER_ADMIN,
+    ROLE_ADMIN,
     ROLE_FINANCE,
     ROLE_ORDER_MANAGER,
     ROLE_QUOTATION_MANAGER,
