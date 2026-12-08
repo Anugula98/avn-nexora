@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 import uuid
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -383,6 +384,16 @@ def export_products_csv() -> str:
     return output.getvalue()
 
 
+def _parse_decimal_cell(raw: str, field_name: str) -> Decimal:
+    cleaned = re.sub(r"[\s,\xa0₹$%]+|^(?:rs\.?|inr)\s*", "", raw.strip(), flags=re.IGNORECASE)
+    if not cleaned:
+        raise ValueError(f"{field_name} is required (got {raw!r}).")
+    try:
+        return Decimal(cleaned)
+    except InvalidOperation as exc:
+        raise ValueError(f"Invalid numeric value for {field_name}: {raw!r}") from exc
+
+
 def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
     """Import products/variants from CSV, rejecting bad rows with clear errors."""
     reader = csv.DictReader(io.StringIO(csv_text))
@@ -417,13 +428,13 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                     f"Invalid product_type '{product_type}'. "
                     f"Use one of: {', '.join(sorted(valid_types))}."
                 )
-            price_inr = Decimal(price_raw)
+            price_inr = _parse_decimal_cell(price_raw, "price_inr")
             if price_inr <= 0:
                 raise ValueError("price_inr must be greater than zero.")
-            mrp_inr = Decimal(mrp_raw) if mrp_raw else None
+            mrp_inr = _parse_decimal_cell(mrp_raw, "mrp_inr") if mrp_raw else None
             if mrp_inr is not None and mrp_inr <= 0:
                 raise ValueError("mrp_inr must be greater than zero.")
-            gst_rate = Decimal(gst_raw)
+            gst_rate = _parse_decimal_cell(gst_raw, "gst_rate")
             if gst_rate < 0 or gst_rate > 28:
                 raise ValueError("gst_rate must be between 0 and 28.")
             warranty_months = int(warranty_raw) if warranty_raw else 12

@@ -72,8 +72,9 @@ def _coerce_field_value(field: models.Field[Any, Any], raw: str) -> Any:
     if isinstance(field, models.IntegerField | models.AutoField):
         return int(val)
     if isinstance(field, models.DecimalField):
+        cleaned = re.sub(r"[\s,\xa0₹$%]+|^(?:rs\.?|inr)\s*", "", val, flags=re.IGNORECASE)
         try:
-            return Decimal(val)
+            return Decimal(cleaned)
         except InvalidOperation as exc:
             raise ValueError(f"Invalid decimal for {field.name}: {val}") from exc
     if isinstance(field, models.FloatField):
