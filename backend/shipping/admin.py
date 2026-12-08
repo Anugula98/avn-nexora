@@ -1,30 +1,31 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
+from common.admin_mixins import CSVAdminMixin
 from shipping.models import Shipment, ShipmentItem, ShippingRate, TrackingEvent
 
 
 @admin.register(Shipment)
-class ShipmentAdmin(ModelAdmin):
+class ShipmentAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("order_id", "awb_number", "courier", "warehouse_id", "weight_grams")
     list_filter = ("courier",)
     search_fields = ("awb_number",)
 
 
 @admin.register(ShipmentItem)
-class ShipmentItemAdmin(ModelAdmin):
+class ShipmentItemAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("shipment", "order_line_id", "quantity")
 
 
 @admin.register(TrackingEvent)
-class TrackingEventAdmin(ModelAdmin):
+class TrackingEventAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("shipment", "event_key", "courier_status", "mapped_order_status", "location")
     list_filter = ("mapped_order_status",)
     search_fields = ("event_key", "courier_status", "location")
 
 
 @admin.register(ShippingRate)
-class ShippingRateAdmin(ModelAdmin):
+class ShippingRateAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("pin_prefix", "carrier", "flat_rate_inr", "estimated_days", "is_active")
     list_filter = ("is_active", "carrier")
     search_fields = ("pin_prefix", "carrier")

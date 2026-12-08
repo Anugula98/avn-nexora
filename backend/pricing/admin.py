@@ -1,6 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
 
+from common.admin_mixins import CSVAdminMixin
 from pricing.models import FinishRate, MaterialRate, PricingConfigVersion, QuantityBreak
 
 
@@ -20,7 +21,7 @@ class QuantityBreakInline(TabularInline):
 
 
 @admin.register(PricingConfigVersion)
-class PricingConfigVersionAdmin(ModelAdmin):
+class PricingConfigVersionAdmin(CSVAdminMixin, ModelAdmin):
     list_display = (
         "version",
         "is_active",

@@ -200,11 +200,24 @@ export async function fetchBrands(): Promise<Brand[]> {
   return res.json() as Promise<Brand[]>;
 }
 
-export async function fetchProductFacets(type: string, category?: string): Promise<Record<string, string[]>> {
+export interface AttributeFilterFacet {
+  code: string;
+  name: string;
+  unit: string;
+  options: string[];
+}
+
+export interface ProductFacets {
+  product_types?: { value: string; label: string }[];
+  attribute_filters?: AttributeFilterFacet[];
+  [key: string]: string[] | { value: string; label: string }[] | AttributeFilterFacet[] | undefined;
+}
+
+export async function fetchProductFacets(type: string, category?: string): Promise<ProductFacets> {
   const query = new URLSearchParams({ product_type: type });
   if (category) query.set("category", category);
   const response = await fetch(`${getServerApiBase()}/catalog/facets/?${query}`, { next: { revalidate: 60 } });
-  return response.ok ? response.json() : {};
+  return response.ok ? (response.json() as Promise<ProductFacets>) : {};
 }
 
 export async function fetchSuggestions(

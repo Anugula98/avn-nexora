@@ -2,14 +2,10 @@ import Link from "next/link";
 import { ArrowRight, LayoutGrid, List, X } from "lucide-react";
 import { ProductCard } from "./ProductCard";
 import { CatalogFilters } from "./CatalogFilters";
-import { fetchBrands, fetchCategories, fetchProductFacets, fetchProducts, type Category } from "@/services/catalog";
+import { fetchBrands, fetchCategories, fetchProductFacets, fetchProducts, type Category, type ProductFacets } from "@/services/catalog";
 
 export type CatalogParams = Record<string, string | string[] | undefined>;
 
-const productTypes = [
-  ["printer", "3D Printers"], ["scanner", "3D Scanners"], ["filament", "Filaments"],
-  ["resin", "Resin"], ["accessory", "Accessories"], ["spare_part", "Spare Parts"],
-];
 const sharedFilters = [
   ["q", "Keyword or SKU"], ["category", "Category"], ["brand", "Brand"], ["product_type", "Product type"],
   ["min_price", "Minimum price"], ["max_price", "Maximum price"], ["in_stock", "In stock"],
@@ -47,8 +43,11 @@ export async function CatalogListing({
     fetchProducts({ ...filters, category: category?.slug || filters.category }).catch(() => null),
     fetchBrands().catch(() => []),
     fetchCategories().catch(() => []),
-    fetchProductFacets(type, category?.slug || filters.category).catch(() => ({} as Record<string, string[]>)),
+    fetchProductFacets(type, category?.slug || filters.category).catch(() => ({} as ProductFacets)),
   ]);
+  const productTypes: [string, string][] = Array.isArray(facets.product_types)
+    ? facets.product_types.map((item) => [item.value, item.label])
+    : [];
   const isSearch = route === "/search";
   const title = category?.name || (isSearch ? "Search Catalog" : productTypes.find(([key]) => key === type)?.[1] || "Shop");
   const currentPage = Number(filters.page || 1);
@@ -108,25 +107,40 @@ export async function CatalogListing({
                 </select>
               </label>
             )}
-            {[...(!type || ["filament", "resin"].includes(type) ? materialFilters : []),
-              ...(type === "filament" ? filamentFilters : []),
-              ...(type === "printer" ? printerFilters : []),
-            ].map(([key, label]) => {
-              const options = facets[key] || [];
-              return (
-                <label key={key} className="grid gap-1 text-sm font-medium">
-                  {label}
-                  {options.length ? (
-                    <select name={key} className={fieldClass} defaultValue={filters[key] || ""}>
-                      <option value="">Any</option>
-                      {Array.from(new Set([...(filters[key] ? [filters[key]] : []), ...options])).map((option) => (
-                        <option key={option} value={option}>{option}</option>
-                      ))}
-                    </select>
-                  ) : <input name={key} className={fieldClass} defaultValue={filters[key]} maxLength={100} />}
-                </label>
-              );
-            })}
+            {(() => {
+              const dynamicAttrFilters = Array.isArray(facets.attribute_filters) && facets.attribute_filters.length
+                ? [
+                    ...materialFilters,
+                    ...facets.attribute_filters.map((f): [string, string] => [
+                      f.code,
+                      f.unit ? `${f.name} (${f.unit})` : f.name,
+                    ]),
+                  ]
+                : [
+                    ...(!type || ["filament", "resin"].includes(type) ? materialFilters : []),
+                    ...(type === "filament" ? filamentFilters : []),
+                    ...(type === "printer" ? printerFilters : []),
+                  ];
+              return dynamicAttrFilters.map(([key, label]) => {
+                const rawOptions = facets[key];
+                const options = Array.isArray(rawOptions) && rawOptions.every((v) => typeof v === "string")
+                  ? rawOptions
+                  : [];
+                return (
+                  <label key={key} className="grid gap-1 text-sm font-medium">
+                    {label}
+                    {options.length ? (
+                      <select name={key} className={fieldClass} defaultValue={filters[key] || ""}>
+                        <option value="">Any</option>
+                        {Array.from(new Set([...(filters[key] ? [filters[key]] : []), ...options])).map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </select>
+                    ) : <input name={key} className={fieldClass} defaultValue={filters[key]} maxLength={100} />}
+                  </label>
+                );
+              });
+            })()}
             <div className="grid grid-cols-2 gap-2">
               {[["min_price", "Min ₹"], ["max_price", "Max ₹"]].map(([key, label]) => (
                 <label key={key} className="grid gap-1 text-sm font-medium">

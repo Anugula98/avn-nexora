@@ -1,6 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
 
+from common.admin_mixins import CSVAdminMixin
 from quotations.models import QuotationSettings, QuoteRequest, QuoteStatusHistory
 
 
@@ -11,12 +12,12 @@ class QuoteStatusHistoryInline(TabularInline):
 
 
 @admin.register(QuotationSettings)
-class QuotationSettingsAdmin(ModelAdmin):
+class QuotationSettingsAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("default_expiry_hours", "review_sla_hours", "updated_at")
 
 
 @admin.register(QuoteRequest)
-class QuoteRequestAdmin(ModelAdmin):
+class QuoteRequestAdmin(CSVAdminMixin, ModelAdmin):
     list_display = (
         "quote_number",
         "customer_email",

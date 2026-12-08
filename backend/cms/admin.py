@@ -2,22 +2,23 @@ from django.contrib import admin
 from unfold.admin import ModelAdmin
 
 from cms.models import Banner, BlogPost, NavigationItem, Page, RedirectRule
+from common.admin_mixins import CSVAdminMixin
 
 
 @admin.register(Banner)
-class BannerAdmin(ModelAdmin):
+class BannerAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("title", "placement", "sort_order", "is_published")
     list_filter = ("placement", "is_published")
 
 
 @admin.register(NavigationItem)
-class NavigationItemAdmin(ModelAdmin):
+class NavigationItemAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("label", "href", "location", "sort_order", "is_published")
     list_filter = ("location", "is_published")
 
 
 @admin.register(Page)
-class PageAdmin(ModelAdmin):
+class PageAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("title", "slug", "page_type", "status", "requires_professional_review")
     list_filter = ("page_type", "status", "requires_professional_review")
     search_fields = ("title", "slug")
@@ -25,7 +26,7 @@ class PageAdmin(ModelAdmin):
 
 
 @admin.register(BlogPost)
-class BlogPostAdmin(ModelAdmin):
+class BlogPostAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("title", "slug", "status", "published_at")
     list_filter = ("status",)
     search_fields = ("title", "slug")
@@ -33,6 +34,6 @@ class BlogPostAdmin(ModelAdmin):
 
 
 @admin.register(RedirectRule)
-class RedirectRuleAdmin(ModelAdmin):
+class RedirectRuleAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("source_path", "target_path", "status_code", "is_active")
     list_filter = ("status_code", "is_active")

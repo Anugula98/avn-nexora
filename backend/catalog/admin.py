@@ -260,8 +260,6 @@ class BrandAdmin(CSVAdminMixin, ModelAdmin):
     list_filter = ("is_active",)
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
-    actions = ["export_selected_csv"]
-    actions_list = ["import_csv_action", "download_template_action", "export_all_csv_action"]
     csv_columns = ["slug", "name", "logo_url", "description", "is_active"]
     csv_sample_row = ["bambu-lab", "Bambu Lab", "", "High-speed 3D printers", "true"]
     csv_filename_prefix = "brands"
@@ -320,8 +318,6 @@ class CategoryAdmin(CSVAdminMixin, ModelAdmin):
     list_filter = ("is_active",)
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
-    actions = ["export_selected_csv"]
-    actions_list = ["import_csv_action", "download_template_action", "export_all_csv_action"]
     csv_columns = ["slug", "name", "parent_slug", "image_url", "description", "is_active"]
     csv_sample_row = ["3d-printers", "3D Printers", "", "", "Desktop & industrial printers", "true"]
     csv_filename_prefix = "categories"
@@ -410,8 +406,8 @@ class ProductAdmin(CSVAdminMixin, ModelAdmin):
     search_fields = ("name", "slug", "short_description")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductVariantInline, ProductMediaInline, AttributeValueInline]
-    actions = ["export_selected_csv", "duplicate_products"]
-    actions_list = ["import_csv_action", "download_template_action", "export_all_csv_action"]
+    actions = ["export_selected_csv", "export_selected_xlsx", "duplicate_products"]
+    actions_list = list(CSVAdminMixin.actions_list)
     actions_detail = [
         "view_on_storefront_action",
         "manage_variants_action",
@@ -717,8 +713,12 @@ class ProductVariantAdmin(CSVAdminMixin, ModelAdmin):
     )
     list_filter = ("is_active", "gst_rate", "material", "colour")
     search_fields = ("sku", "title", "product__name")
-    actions = ["export_selected_csv", "bulk_discount_action", "quick_stock_adjust_action"]
-    actions_list = ["import_csv_action", "download_template_action", "export_all_csv_action"]
+    actions = [
+        "export_selected_csv",
+        "export_selected_xlsx",
+        "bulk_discount_action",
+        "quick_stock_adjust_action",
+    ]
     csv_columns = [
         "sku",
         "product_slug",
@@ -897,7 +897,7 @@ class ProductVariantAdmin(CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(ProductMedia)
-class ProductMediaAdmin(ModelAdmin):
+class ProductMediaAdmin(CSVAdminMixin, ModelAdmin):
     form = ProductMediaAdminForm
     readonly_fields = ("image_preview_large",)
 
@@ -927,25 +927,25 @@ class ProductMediaAdmin(ModelAdmin):
 
 
 @admin.register(AttributeDefinition)
-class AttributeDefinitionAdmin(ModelAdmin):
+class AttributeDefinitionAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("product_type", "name", "code", "unit", "sort_order")
     list_filter = ("product_type",)
     search_fields = ("name", "code")
 
 
 @admin.register(AttributeValue)
-class AttributeValueAdmin(ModelAdmin):
+class AttributeValueAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("product", "definition", "value")
     search_fields = ("product__name", "definition__name", "value")
 
 
 @admin.register(ProductCompatibility)
-class ProductCompatibilityAdmin(ModelAdmin):
+class ProductCompatibilityAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("source_product", "target_product", "notes")
     search_fields = ("source_product__name", "target_product__name")
 
 
 @admin.register(BundleItem)
-class BundleItemAdmin(ModelAdmin):
+class BundleItemAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("bundle_product", "variant", "quantity")
     search_fields = ("bundle_product__name", "variant__sku")

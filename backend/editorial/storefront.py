@@ -131,22 +131,77 @@ def storefront_payload(home, request):
         if block.block_type == "section" and block.value["visible"]
         for slug in block.value["products"]
     }
-    products = (
+    selected_products = (
         list(search_products({}).filter(slug__in=selected, is_demo=False)) if selected else []
     )
-    stock_map = get_stock_status_map([v.pk for p in products for v in p.variants.all()])
+    featured_products = list(
+        search_products({}).filter(is_featured=True, is_demo=False).exclude(slug__in=selected)[:8]
+    )
+    all_products = selected_products + featured_products
+    stock_map = get_stock_status_map([v.pk for p in all_products for v in p.variants.all()])
     serialized = ProductListSerializer(
-        products,
+        all_products,
         many=True,
         context={"request": request, "stock_map": stock_map},
     ).data
+    by_slug = {p["slug"]: p for p in serialized}
+    featured_serialized = [
+        by_slug[p.slug]
+        for p in search_products({}).filter(is_featured=True, is_demo=False)[:8]
+        if p.slug in by_slug
+    ]
+
+    sections = editorial_sections(home, categories, by_slug)
+
+    active_categories = list(
+        Category.objects.filter(is_active=True, parent__isnull=True).order_by("name")[:12]
+    )
+    if active_categories:
+        dynamic_category_links = [
+            {
+                "label": cat.name,
+                "href": f"/categories/{cat.slug}",
+                "description": cat.description or "",
+                "image_url": cat.image_url,
+                "children": [],
+            }
+            for cat in active_categories
+        ]
+        for section in sections:
+            if section.get("kind") == "categories" or (
+                (section.get("title") or "").strip().lower() == "shop by category"
+            ):
+                section["links"] = dynamic_category_links
+
+    if featured_serialized:
+        attached = False
+        for section in sections:
+            if section.get("kind") == "products" and not section.get("products"):
+                section["products"] = featured_serialized
+                attached = True
+                break
+        if not attached:
+            sections.append(
+                {
+                    "id": "featured-products",
+                    "kind": "products",
+                    "eyebrow": "Featured",
+                    "title": "Featured Products",
+                    "description": "Highlighted hardware, materials, and accessories.",
+                    "background": "surface",
+                    "layout": "grid",
+                    "products": featured_serialized,
+                    "links": [{"label": "View all products", "href": "/shop"}],
+                }
+            )
+
     return {
         "title": home.title,
         "subtitle": home.subtitle,
         "description": strip_tags(home.hero_body),
         "seoTitle": home.seo_title,
         "seoDescription": home.search_description,
-        "sections": editorial_sections(home, categories, {p["slug"]: p for p in serialized}),
+        "sections": sections,
         "announcement": serialize_links((item.value for item in home.announcement), categories),
         "navigation": serialize_links((item.value for item in home.navigation), categories),
         "footer": serialize_links((item.value for item in home.footer), categories),

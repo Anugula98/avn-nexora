@@ -24,8 +24,6 @@ class CouponAdmin(CSVAdminMixin, ModelAdmin):
     )
     list_filter = ("discount_type", "is_active")
     search_fields = ("code",)
-    actions = ["export_selected_csv"]
-    actions_list = ["import_csv_action", "download_template_action", "export_all_csv_action"]
     csv_columns = [
         "code",
         "discount_type",
@@ -107,7 +105,7 @@ class CouponAdmin(CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(CouponRedemption)
-class CouponRedemptionAdmin(ModelAdmin):
+class CouponRedemptionAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("coupon", "order_id", "customer_email", "discount_inr", "status")
     list_filter = ("status",)
     search_fields = ("coupon__code", "customer_email")

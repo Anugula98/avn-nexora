@@ -17,7 +17,14 @@ from rest_framework.views import APIView
 from accounts.rbac import RBACPermission
 from audit.services import record_audit_event
 from catalog import services
-from catalog.models import AttributeValue, Brand, Category, Product, ProductVariant
+from catalog.models import (
+    AttributeDefinition,
+    AttributeValue,
+    Brand,
+    Category,
+    Product,
+    ProductVariant,
+)
 from catalog.serializers import (
     AdminProductWriteSerializer,
     AdminVariantWriteSerializer,
@@ -130,7 +137,35 @@ class ProductFacetsView(APIView):
             "definition__code", "value",
         ).distinct()[:500]:
             facets.setdefault(code, []).append(value)
-        return Response(facets)
+
+        defs_qs = AttributeDefinition.objects.filter(
+            code__in=services.CATALOG_ATTRIBUTE_FILTERS
+        ).order_by("sort_order", "name")
+        if product_type:
+            defs_qs = defs_qs.filter(product_type=product_type)
+        seen_codes: set[str] = set()
+        attribute_filters: list[dict[str, Any]] = []
+        for defn in defs_qs:
+            if defn.code in seen_codes:
+                continue
+            seen_codes.add(defn.code)
+            attribute_filters.append(
+                {
+                    "code": defn.code,
+                    "name": defn.name,
+                    "unit": defn.unit,
+                    "options": facets.get(defn.code, []),
+                }
+            )
+
+        response_data: dict[str, Any] = {
+            **facets,
+            "product_types": [
+                {"value": code, "label": label} for code, label in Product.PRODUCT_TYPES
+            ],
+            "attribute_filters": attribute_filters,
+        }
+        return Response(response_data)
 
 
 class ProductCompareView(APIView):

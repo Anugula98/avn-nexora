@@ -17,14 +17,14 @@ from inventory.services import adjust_stock
 
 
 @admin.register(Warehouse)
-class WarehouseAdmin(ModelAdmin):
+class WarehouseAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("name", "code", "city", "state", "pin_code", "is_active")
     list_filter = ("is_active", "state")
     search_fields = ("name", "code", "city", "pin_code")
 
 
 @admin.register(Supplier)
-class SupplierAdmin(ModelAdmin):
+class SupplierAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("name", "email", "phone", "gstin", "is_active")
     list_filter = ("is_active",)
     search_fields = ("name", "email", "gstin")
@@ -41,8 +41,6 @@ class StockLevelAdmin(CSVAdminMixin, ModelAdmin):
         "reorder_threshold",
     )
     list_filter = ("warehouse",)
-    actions = ["export_selected_csv"]
-    actions_list = ["import_csv_action", "download_template_action", "export_all_csv_action"]
     csv_columns = [
         "warehouse_code",
         "variant_id",
@@ -96,14 +94,14 @@ class StockLevelAdmin(CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(StockMovement)
-class StockMovementAdmin(ModelAdmin):
+class StockMovementAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("variant_id", "warehouse", "movement_type", "quantity_delta", "reference_id")
     list_filter = ("movement_type", "warehouse")
     search_fields = ("reference_id", "reason")
 
 
 @admin.register(StockReservation)
-class StockReservationAdmin(ModelAdmin):
+class StockReservationAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("variant_id", "warehouse", "owner_key", "quantity", "expires_at", "status")
     list_filter = ("status", "warehouse")
     search_fields = ("owner_key",)
