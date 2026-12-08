@@ -813,7 +813,7 @@ class ProductVariantAdmin(CSVAdminMixin, ModelAdmin):
             '<a href="{}" style="color:#0891b2;font-weight:600;">Manage Tiers</a>', url
         )
 
-    @admin.action(description="Apply % discount from MRP / adjust prices")
+    @admin.action(description="Apply percentage discount from MRP / adjust prices")
     def bulk_discount_action(
         self, request: HttpRequest, queryset: QuerySet[ProductVariant]
     ) -> HttpResponse | None:
