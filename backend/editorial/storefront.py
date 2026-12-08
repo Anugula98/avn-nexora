@@ -154,19 +154,32 @@ def storefront_payload(home, request):
     sections = editorial_sections(home, categories, by_slug)
 
     active_categories = list(
-        Category.objects.filter(is_active=True, parent__isnull=True).order_by("name")[:12]
+        Category.objects.filter(is_active=True, parent__isnull=True)
+        .prefetch_related("children")
+        .order_by("name")[:12]
     )
-    if active_categories:
-        dynamic_category_links = [
-            {
-                "label": cat.name,
-                "href": f"/categories/{cat.slug}",
-                "description": cat.description or "",
-                "image_url": cat.image_url,
-                "children": [],
-            }
-            for cat in active_categories
-        ]
+    dynamic_category_links = [
+        {
+            "label": cat.name,
+            "href": f"/categories/{cat.slug}",
+            "description": cat.description or "",
+            "image_url": cat.image_url,
+            "children": [
+                {
+                    "label": child.name,
+                    "href": f"/categories/{child.slug}",
+                    "description": child.description or "",
+                    "children": [],
+                }
+                for child in sorted(
+                    (c for c in cat.children.all() if c.is_active),
+                    key=lambda c: c.name,
+                )
+            ],
+        }
+        for cat in active_categories
+    ]
+    if dynamic_category_links:
         for section in sections:
             if section.get("kind") == "categories" or (
                 (section.get("title") or "").strip().lower() == "shop by category"
@@ -195,6 +208,22 @@ def storefront_payload(home, request):
                 }
             )
 
+    navigation = serialize_links((item.value for item in home.navigation), categories)
+    if dynamic_category_links:
+        non_category_nav = [
+            item
+            for item in navigation
+            if not item["href"].startswith("/categories/")
+            and not item["href"].startswith("/shop?product_type=")
+        ]
+        shop_idx = next(
+            (i + 1 for i, item in enumerate(non_category_nav) if item["href"] == "/shop"),
+            0,
+        )
+        navigation = (
+            non_category_nav[:shop_idx] + dynamic_category_links + non_category_nav[shop_idx:]
+        )
+
     return {
         "title": home.title,
         "subtitle": home.subtitle,
@@ -203,7 +232,7 @@ def storefront_payload(home, request):
         "seoDescription": home.search_description,
         "sections": sections,
         "announcement": serialize_links((item.value for item in home.announcement), categories),
-        "navigation": serialize_links((item.value for item in home.navigation), categories),
+        "navigation": navigation,
         "footer": serialize_links((item.value for item in home.footer), categories),
     }
 
