@@ -293,13 +293,11 @@ class CSVAdminMixin:
                     writer.writerows(state["rows"][start:end])
                     imported, errors = self.import_csv_text(buf.getvalue(), request)
                     state["imported"] += imported
+                    def _offset_row(match: re.Match[str], offset: int = start) -> str:
+                        return f"Row {int(match.group(1)) + offset}"
+
                     state["errors"] += [
-                        re.sub(
-                            r"^Row (\d+)",
-                            lambda m, s=start: f"Row {int(m.group(1)) + s}",
-                            err,
-                        )
-                        for err in errors
+                        re.sub(r"^Row (\d+)", _offset_row, err) for err in errors
                     ]
                     state["pos"] = end
                     if end < total:
