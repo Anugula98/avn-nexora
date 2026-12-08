@@ -18,7 +18,10 @@ from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.dateparse import parse_date, parse_datetime
+from django.utils.html import format_html
 from unfold.decorators import action
+
+from audit.services import record_audit_event
 
 _SKIP_FIELD_NAMES = {"password", "search_vector"}
 
@@ -142,6 +145,74 @@ class CSVAdminMixin:
         "export_all_csv_action",
         "export_all_xlsx_action",
     ]
+
+    def get_list_display(self, request: HttpRequest) -> list[str]:
+        cols = list(super().get_list_display(request))  # type: ignore[misc]
+        if not any(col in cols for col in ("id", "pk", "record_pk")):
+            cols.insert(0, "record_pk")
+        field_names = {f.name for f in self.model._meta.fields}  # type: ignore[attr-defined]
+        for ts_field in ("created_at", "updated_at"):
+            if ts_field in field_names and ts_field not in cols:
+                cols.append(ts_field)
+        if "history_link" not in cols:
+            cols.append("history_link")
+        return cols
+
+    def get_readonly_fields(
+        self, request: HttpRequest, obj: Any = None
+    ) -> list[str]:
+        ro = list(super().get_readonly_fields(request, obj))  # type: ignore[misc]
+        field_names = {f.name for f in self.model._meta.fields}  # type: ignore[attr-defined]
+        for meta_field in ("created_at", "updated_at", "date_joined", "last_login"):
+            if meta_field in field_names and meta_field not in ro:
+                ro.append(meta_field)
+        return ro
+
+    @admin.display(description="PK", ordering="pk")
+    def record_pk(self, obj: Any) -> str:
+        return str(obj.pk)
+
+    @admin.display(description="History")
+    def history_link(self, obj: Any) -> str:
+        opts = self.model._meta  # type: ignore[attr-defined]
+        url = reverse(f"admin:{opts.app_label}_{opts.model_name}_history", args=[obj.pk])
+        return format_html(
+            '<a href="{}" style="color:#0891b2;font-weight:600;white-space:nowrap;">History</a>',
+            url,
+        )
+
+    def save_model(
+        self, request: HttpRequest, obj: Any, form: Any, change: bool
+    ) -> None:
+        super().save_model(request, obj, form, change)  # type: ignore[misc]
+        opts = self.model._meta  # type: ignore[attr-defined]
+        if opts.model_name == "auditlog":
+            return
+        record_audit_event(
+            action="update" if change else "create",
+            model_name=f"{opts.app_label}.{opts.object_name}",
+            object_id=str(obj.pk),
+            actor=request.user,
+            new_values={
+                "changed_fields": list(getattr(form, "changed_data", [])),
+                "repr": str(obj)[:200],
+            },
+        )
+
+    def delete_model(self, request: HttpRequest, obj: Any) -> None:
+        opts = self.model._meta  # type: ignore[attr-defined]
+        obj_id = str(obj.pk)
+        obj_repr = str(obj)[:200]
+        super().delete_model(request, obj)  # type: ignore[misc]
+        if opts.model_name == "auditlog":
+            return
+        record_audit_event(
+            action="delete",
+            model_name=f"{opts.app_label}.{opts.object_name}",
+            object_id=obj_id,
+            actor=request.user,
+            old_values={"repr": obj_repr},
+        )
 
     def get_csv_filename_prefix(self) -> str:
         if self.csv_filename_prefix:

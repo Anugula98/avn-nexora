@@ -412,6 +412,7 @@ class ProductAdmin(CSVAdminMixin, ModelAdmin):
     list_display = (
         "image_preview",
         "name",
+        "sku_codes",
         "product_type",
         "brand",
         "category",
@@ -429,7 +430,7 @@ class ProductAdmin(CSVAdminMixin, ModelAdmin):
         "brand",
         "category",
     )
-    search_fields = ("name", "slug", "short_description")
+    search_fields = ("name", "slug", "short_description", "variants__sku")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductVariantInline, ProductMediaInline, AttributeValueInline]
     actions = ["export_selected_csv", "export_selected_xlsx", "duplicate_products"]
@@ -694,6 +695,16 @@ class ProductAdmin(CSVAdminMixin, ModelAdmin):
             cloned += 1
         messages.success(request, f"Duplicated {cloned} product(s) (saved as inactive drafts).")
 
+    @admin.display(description="SKU(s)")
+    def sku_codes(self, obj: Product) -> str:
+        variants = list(obj.variants.all())
+        if not variants:
+            return "—"
+        shown = ", ".join(v.sku for v in variants[:3])
+        if len(variants) > 3:
+            return f"{shown} (+{len(variants) - 3})"
+        return shown
+
     @admin.display(description="Stock")
     def live_stock(self, obj: Product) -> str:
         variant_ids = [v.pk for v in obj.variants.all()]
@@ -914,6 +925,16 @@ class ProductVariantAdmin(CSVAdminMixin, ModelAdmin):
             "title": "Quick Warehouse Stock Adjust",
         }
         return TemplateResponse(request, "admin/catalog/quick_stock_adjust.html", context)
+
+    @admin.display(description="SKU(s)")
+    def sku_codes(self, obj: Product) -> str:
+        variants = list(obj.variants.all())
+        if not variants:
+            return "—"
+        shown = ", ".join(v.sku for v in variants[:3])
+        if len(variants) > 3:
+            return f"{shown} (+{len(variants) - 3})"
+        return shown
 
     @admin.display(description="Stock")
     def live_stock(self, obj: ProductVariant) -> str:
