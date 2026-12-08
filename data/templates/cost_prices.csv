@@ -1,0 +1,2 @@
+variant_sku,currency_code,procurement_cost,manufacturing_cost,packaging_cost,shipping_cost,handling_cost,other_cost,effective_from,effective_to,is_active
+AVN-PLAP-001,INR,0.00,0.00,0.00,0.00,0.00,0.00,2026-04-01,,true

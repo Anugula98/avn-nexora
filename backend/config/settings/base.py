@@ -450,6 +450,58 @@ UNFOLD = {
                 ],
             },
             {
+                "title": "Pricing Master",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Currencies",
+                        "icon": "currency_rupee",
+                        "link": reverse_lazy("admin:pricing_currency_changelist"),
+                    },
+                    {
+                        "title": "Customer Price Groups",
+                        "icon": "groups",
+                        "link": reverse_lazy("admin:pricing_customerpricegroup_changelist"),
+                    },
+                    {
+                        "title": "Price Lists",
+                        "icon": "price_change",
+                        "link": reverse_lazy("admin:pricing_pricelist_changelist"),
+                    },
+                    {
+                        "title": "Price List Items",
+                        "icon": "sell",
+                        "link": reverse_lazy("admin:pricing_pricelistitem_changelist"),
+                    },
+                    {
+                        "title": "Quantity Price Tiers",
+                        "icon": "stacked_line_chart",
+                        "link": reverse_lazy("admin:pricing_quantitypricetier_changelist"),
+                    },
+                    {
+                        "title": "Cost Prices",
+                        "icon": "account_balance_wallet",
+                        "link": reverse_lazy("admin:pricing_costprice_changelist"),
+                    },
+                    {
+                        "title": "Price History",
+                        "icon": "history",
+                        "link": reverse_lazy("admin:pricing_pricehistory_changelist"),
+                    },
+                    {
+                        "title": "Pricing Rules",
+                        "icon": "rule",
+                        "link": reverse_lazy("admin:pricing_pricingrule_changelist"),
+                    },
+                    {
+                        "title": "Exchange Rates",
+                        "icon": "currency_exchange",
+                        "link": reverse_lazy("admin:pricing_currencyexchangerate_changelist"),
+                    },
+                ],
+            },
+            {
                 "title": "Orders & Fulfilment",
                 "separator": True,
                 "collapsible": True,

@@ -1,0 +1,13 @@
+# Pricing CSV Import & Export Guide
+
+Use `python backend/manage.py import_pricing_csv`:
+1. `currencies` (`data/templates/currencies.csv`)
+2. `customer_price_groups` (`data/templates/customer_price_groups.csv`)
+3. `price_lists` (`data/templates/price_lists.csv`)
+4. `price_list_items` (`data/templates/price_list_items.csv`)
+5. `quantity_price_tiers` (`data/templates/quantity_price_tiers.csv`)
+6. `cost_prices` (`data/templates/cost_prices.csv`)
+7. `pricing_rules` (`data/templates/pricing_rules.csv`)
+8. `currency_exchange_rates` (`data/templates/currency_exchange_rates.csv`)
+
+Supports `--dry-run` (rolled-back validation) and `--export`. `price_list_items` imports automatically log immutable `PriceHistory` and `AuditLog` entries.

@@ -1,0 +1,3 @@
+code,name,description,currency_code,customer_group_code,priority,price_includes_tax,effective_from,effective_to,is_default,is_active
+retail-inr,Default Retail INR,Default B2C INR retail price list,INR,retail,100,true,2026-04-01,,true,true
+wholesale-inr,Wholesale INR,Approved wholesale buyer price list,INR,wholesale,50,false,2026-04-01,,false,true

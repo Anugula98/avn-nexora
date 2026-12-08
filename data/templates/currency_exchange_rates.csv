@@ -1,0 +1,2 @@
+source_currency,target_currency,exchange_rate,source_reference,effective_from,effective_to,is_active
+USD,INR,85.000000,Placeholder - disabled until multi-currency is enabled,2026-04-01,,false

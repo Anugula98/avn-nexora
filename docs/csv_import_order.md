@@ -122,6 +122,32 @@ python backend/manage.py import_tax_csv --type variant_mappings --file data/temp
 
 ---
 
+## Phase 5: Pricing Master
+
+| Order | Dataset | CSV File | CLI `--type` | Django Admin Import URL | Depends On |
+|---|---|---|---|---|---|
+| **22** | **Currencies** | `data/templates/currencies.csv` | `currencies` | `/admin/pricing/currency/` | None *(INR seeded by `pricing/0003`)* |
+| **23** | **Customer Price Groups** | `data/templates/customer_price_groups.csv` | `customer_price_groups` | `/admin/pricing/customerpricegroup/` | None *(7 groups seeded by `pricing/0003`)* |
+| **24** | **Price Lists** | `data/templates/price_lists.csv` | `price_lists` | `/admin/pricing/pricelist/` | Currencies (22), Customer Groups (23) |
+| **25** | **Price List Items** | `data/templates/price_list_items.csv` | `price_list_items` | `/admin/pricing/pricelistitem/` | Price Lists (24), SKU Variants (3) |
+| **26** | **Quantity Price Tiers** | `data/templates/quantity_price_tiers.csv` | `quantity_price_tiers` | `/admin/pricing/quantitypricetier/` | Price List Items (25) |
+| **27** | **Cost Prices** | `data/templates/cost_prices.csv` | `cost_prices` | `/admin/pricing/costprice/` | SKU Variants (3), Currencies (22) |
+| **28** | **Pricing Rules** | `data/templates/pricing_rules.csv` | `pricing_rules` | `/admin/pricing/pricingrule/` | None |
+| **29** | **Currency Exchange Rates** | `data/templates/currency_exchange_rates.csv` | `currency_exchange_rates` | `/admin/pricing/currencyexchangerate/` | Currencies (22) |
+
+```powershell
+python backend/manage.py import_pricing_csv --type currencies --file data/templates/currencies.csv --dry-run
+python backend/manage.py import_pricing_csv --type customer_price_groups --file data/templates/customer_price_groups.csv --dry-run
+python backend/manage.py import_pricing_csv --type price_lists --file data/templates/price_lists.csv --dry-run
+python backend/manage.py import_pricing_csv --type price_list_items --file data/templates/price_list_items.csv --dry-run
+python backend/manage.py import_pricing_csv --type quantity_price_tiers --file data/templates/quantity_price_tiers.csv --dry-run
+python backend/manage.py import_pricing_csv --type cost_prices --file data/templates/cost_prices.csv --dry-run
+python backend/manage.py import_pricing_csv --type pricing_rules --file data/templates/pricing_rules.csv --dry-run
+python backend/manage.py import_pricing_csv --type currency_exchange_rates --file data/templates/currency_exchange_rates.csv --dry-run
+```
+
+---
+
 ## Useful Flags & Rules
 - `--dry-run`: Validates all rows inside a rolled-back transaction and exits non-zero if any row fails.
 - `--overwrite-empty`: By default, blank `value` cells in `product_values` / `variant_values` are skipped so optional missing specs do not overwrite existing data. Pass `--overwrite-empty` only when you want blank cells to delete existing values.
