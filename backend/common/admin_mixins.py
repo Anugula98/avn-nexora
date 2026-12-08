@@ -3,11 +3,13 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import openpyxl
+from django.conf import settings
 from django.contrib import admin, messages
 from django.db import models
 from django.db.models import QuerySet
@@ -255,30 +257,72 @@ class CSVAdminMixin:
         xlsx_template_url = reverse(
             f"admin:{opts.app_label}_{opts.model_name}_download_xlsx_template_action"
         )
+        state_key = f"csv_import:{opts.app_label}.{opts.model_name}"
+        progress: dict[str, Any] | None = None
         if request.method == "POST":
             upload_file = request.FILES.get("csv_file")
-            if not upload_file:
-                messages.error(request, "Please select a .csv or .xlsx file to upload.")
-            else:
-                try:
+            state = request.session.get(state_key)
+            try:
+                if upload_file:
                     raw_bytes = upload_file.read()
                     if (upload_file.name or "").lower().endswith(".xlsx"):
                         csv_text = _xlsx_bytes_to_csv_text(raw_bytes)
                     else:
                         csv_text = raw_bytes.decode("utf-8-sig")
-                    imported, errors = self.import_csv_text(csv_text, request)
-                    if imported:
-                        messages.success(request, f"Imported {imported} row(s) successfully.")
-                    for err in errors[:10]:
-                        messages.error(request, err)
-                    if not errors:
-                        return HttpResponseRedirect(changelist_url)
-                except UnicodeDecodeError:
-                    messages.error(request, "CSV file must be UTF-8 encoded.")
-                except Exception as exc:
-                    messages.error(request, f"Import failed: {exc}")
+                    parsed = [r for r in csv.reader(io.StringIO(csv_text)) if any(r)]
+                    if not parsed:
+                        raise ValueError("The file is empty.")
+                    state = {
+                        "header": parsed[0],
+                        "rows": parsed[1:],
+                        "pos": 0,
+                        "imported": 0,
+                        "errors": [],
+                    }
+                elif "continue" not in request.POST or not state:
+                    state = None
+                    messages.error(request, "Please select a .csv or .xlsx file to upload.")
+                if state:
+                    batch_size = int(getattr(settings, "CSV_IMPORT_BATCH_SIZE", 20))
+                    total = len(state["rows"])
+                    start = state["pos"]
+                    end = total if batch_size <= 0 else min(start + batch_size, total)
+                    buf = io.StringIO()
+                    writer = csv.writer(buf)
+                    writer.writerow(state["header"])
+                    writer.writerows(state["rows"][start:end])
+                    imported, errors = self.import_csv_text(buf.getvalue(), request)
+                    state["imported"] += imported
+                    state["errors"] += [
+                        re.sub(
+                            r"^Row (\d+)",
+                            lambda m, s=start: f"Row {int(m.group(1)) + s}",
+                            err,
+                        )
+                        for err in errors
+                    ]
+                    state["pos"] = end
+                    if end < total:
+                        request.session[state_key] = state
+                        progress = {"done": end, "total": total, "imported": state["imported"]}
+                    else:
+                        request.session.pop(state_key, None)
+                        if state["imported"]:
+                            messages.success(
+                                request, f"Imported {state['imported']} row(s) successfully."
+                            )
+                        for err in state["errors"][:10]:
+                            messages.error(request, err)
+                        if not state["errors"]:
+                            return HttpResponseRedirect(changelist_url)
+            except UnicodeDecodeError:
+                messages.error(request, "CSV file must be UTF-8 encoded.")
+            except Exception as exc:
+                request.session.pop(state_key, None)
+                messages.error(request, f"Import failed: {exc}")
         context = {
             **self.admin_site.each_context(request),  # type: ignore[attr-defined]
+            "progress": progress,
             "opts": opts,
             "model_verbose_name_plural": opts.verbose_name_plural,
             "columns_csv": ", ".join(self.get_csv_columns()),

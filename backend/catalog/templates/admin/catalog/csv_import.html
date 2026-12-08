@@ -12,6 +12,19 @@
       <code class="rounded bg-base-100 px-1.5 py-0.5 font-mono text-xs dark:bg-base-800">{{ columns_csv }}</code>
     </p>
 
+    {% if progress %}
+    <div class="mt-6 rounded-md border border-primary-300 p-4 text-sm">
+      <p>Importing… {{ progress.done }} / {{ progress.total }} rows processed ({{ progress.imported }} imported). Do not close this page.</p>
+      <progress class="mt-2 w-full" value="{{ progress.done }}" max="{{ progress.total }}"></progress>
+      <form id="continue-form" method="post" class="mt-3">
+        {% csrf_token %}
+        <input type="hidden" name="continue" value="1" />
+        <button type="submit" class="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white">Continue</button>
+      </form>
+      <script>setTimeout(function () { document.getElementById("continue-form").submit(); }, 300);</script>
+    </div>
+    {% endif %}
+
     <form method="post" enctype="multipart/form-data" class="mt-6 space-y-4">
       {% csrf_token %}
       <div>

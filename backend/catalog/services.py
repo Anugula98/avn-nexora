@@ -389,6 +389,8 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
     valid_types = {choice[0] for choice in Product.PRODUCT_TYPES}
     created_count = 0
     errors: list[dict[str, Any]] = []
+    brand_cache: dict[str, Brand] = {}
+    category_cache: dict[str, Category] = {}
 
     for row_num, row in enumerate(reader, start=2):
         try:
@@ -430,16 +432,23 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
             is_featured = featured_raw in {"1", "true", "yes"}
 
             with transaction.atomic():
-                brand = Brand.objects.filter(name__iexact=brand_name).first()
+                brand_key = brand_name.lower()
+                brand = brand_cache.get(brand_key)
                 if brand is None:
-                    brand, _ = Brand.objects.get_or_create(
-                        slug=slugify(brand_name),
-                        defaults={"name": brand_name},
+                    brand = Brand.objects.filter(name__iexact=brand_name).first()
+                    if brand is None:
+                        brand, _ = Brand.objects.get_or_create(
+                            slug=slugify(brand_name),
+                            defaults={"name": brand_name},
+                        )
+                    brand_cache[brand_key] = brand
+                category = category_cache.get(category_name.lower())
+                if category is None:
+                    category, _ = Category.objects.get_or_create(
+                        slug=slugify(category_name),
+                        defaults={"name": category_name},
                     )
-                category, _ = Category.objects.get_or_create(
-                    slug=slugify(category_name),
-                    defaults={"name": category_name},
-                )
+                    category_cache[category_name.lower()] = category
                 prod_slug = (row.get("product_slug") or "").strip() or slugify(name)
                 product, created = Product.objects.get_or_create(
                     slug=prod_slug,

@@ -265,3 +265,27 @@ def test_variant_mrp_guardrail_flash_sale_and_facets() -> None:
     assert any(item["value"] == "printer" for item in payload["product_types"])
     assert any(item["code"] == "build_volume" for item in payload["attribute_filters"])
     assert AttributeDefinition.objects.filter(code="build_volume").exists()
+
+
+@pytest.mark.django_db
+def test_admin_brand_import_runs_in_batches(client, settings):
+    settings.CSV_IMPORT_BATCH_SIZE = 2
+    admin_user = User.objects.create_superuser(
+        email="batch-admin@example.com", password="pw12345!", full_name="Batch Admin"
+    )
+    client.force_login(admin_user)
+    rows = "\n".join(f"Brand {i},brand-{i}" for i in range(5))
+    upload = SimpleUploadedFile("brands.csv", f"name,slug\n{rows}\n".encode())
+    url = "/admin/catalog/brand/import-csv/"
+
+    resp = client.post(url, {"csv_file": upload})
+    assert resp.status_code == 200
+    assert resp.context["progress"]["done"] == 2
+    assert Brand.objects.count() == 2
+
+    resp = client.post(url, {"continue": "1"})
+    assert resp.context["progress"]["done"] == 4
+
+    resp = client.post(url, {"continue": "1"})
+    assert resp.status_code == 302
+    assert Brand.objects.count() == 5
