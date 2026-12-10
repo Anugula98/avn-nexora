@@ -39,6 +39,40 @@ jobs:
       - name: Type-check (mypy)
         working-directory: backend
         run: mypy accounts audit common catalog inventory cart config
+      - name: Migrations are in sync with models
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.ci
+        run: python manage.py makemigrations --check --dry-run
+      - name: Migrate an empty database and run the integrity precheck
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.ci
+        run: |
+          python manage.py migrate --noinput
+          python manage.py schema_precheck --fail
+      - name: OpenAPI schema builds with no warnings and matches the committed copy
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.ci
+        run: |
+          python manage.py spectacular --file ../frontend/openapi/schema.yml --validate --fail-on-warn
+          git diff --exit-code -- ../frontend/openapi/schema.yml || {
+            echo "::error::frontend/openapi/schema.yml is stale. Regenerate it (docs/TESTING.md) and commit."
+            exit 1
+          }
+      - name: Deployment checks (production settings)
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.production
+          DJANGO_SECRET_KEY: ci-deploy-check-only-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ
+          ALLOWED_HOSTS: ci.example.invalid
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: ERD document is current
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.ci
+        run: python scripts/generate_erd.py --check
       - name: Run tests with coverage (PostgreSQL)
         working-directory: backend
         env:
@@ -57,16 +91,40 @@ jobs:
           node-version: "22"
       - name: Install frontend dependencies
         working-directory: frontend
-        run: npm install
+        run: npm ci
+      - name: Generated API types match the committed OpenAPI schema
+        working-directory: frontend
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/services/generated/ || {
+            echo "::error::src/services/generated is stale. Run npm run api:types and commit."
+            exit 1
+          }
       - name: Lint
         working-directory: frontend
         run: npm run lint
       - name: Type-check
         working-directory: frontend
         run: npm run typecheck
-      - name: Run tests
+      - name: Run tests with coverage (fails below the floor in vitest.config.ts)
         working-directory: frontend
-        run: npm test
+        run: npm run test:coverage
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          if-no-files-found: ignore
+      - name: Production build
+        working-directory: frontend
+        env:
+          # No backend runs in this job: build-time fetches must fall back, not fail.
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:9/api/v1
+          INTERNAL_API_URL: http://127.0.0.1:9/api/v1
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
       - name: Security audit (npm audit)
         working-directory: frontend
         run: npm audit --audit-level=high
