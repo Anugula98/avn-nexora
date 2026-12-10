@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useRef, useState } from "react";
+import React, { useId, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Package, X, ZoomIn } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -8,9 +8,13 @@ import { Button } from "@/components/ui/button";
 import { ApiError, resolvePublicBackendUrl } from "@/services/api";
 import { addToCart, addToWishlist, type Product } from "@/services/catalog";
 
+const noSubscribe = () => () => {};
+
 export function ProductInteractive({ product, preview = false }: { product: Product; preview?: boolean }) {
   const router = useRouter();
   const qtyId = useId();
+  // False in the server HTML, true once hydrated: a click before hydration would be silently lost.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const zoom = useRef<HTMLDialogElement>(null);
   const [selectedId, setSelectedId] = useState<number>(product.variants[0]?.id ?? 0);
   const minOrderQty = Math.max(1, product.min_order_quantity ?? 1);
@@ -220,12 +224,12 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
           />
           <Button
             type="button"
-            disabled={busy || !selected || selected.stock_status !== "in_stock"}
+            disabled={!hydrated || busy || !selected || selected.stock_status !== "in_stock"}
             onClick={() => void handleAddToCart()}
           >
             {busy ? "Reserving..." : "Add to Cart"}
           </Button>
-          {!preview && <Button type="button" variant="outline" disabled={busy || selected?.stock_status !== "in_stock"} onClick={() => void handleAddToCart(true)}>Buy Now</Button>}
+          {!preview && <Button type="button" variant="outline" disabled={!hydrated || busy || selected?.stock_status !== "in_stock"} onClick={() => void handleAddToCart(true)}>Buy Now</Button>}
           <Button type="button" variant="outline" onClick={handleAddToWishlist} disabled={!selected}>
             Save to Wishlist
           </Button>
@@ -242,7 +246,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
           </div>
         )}
         {errorMsg && (
-          <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+          <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
             {errorMsg}
           </div>
         )}

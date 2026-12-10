@@ -34,7 +34,7 @@ export default function CustomerQuotesPage() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">My Custom Print Quotes</h1>
@@ -52,7 +52,7 @@ export default function CustomerQuotesPage() {
 
       {loading && <p className="text-sm text-muted-foreground">Loading quotes...</p>}
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
@@ -87,6 +87,6 @@ export default function CustomerQuotesPage() {
           </Link>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,0 +1,386 @@
+[WebServer] {"timestamp": "2026-12-10T18:17:58.688183+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=w6tElySkg6DkvcTsJHzmlWi7YNSTJsk7 path=modelsearch.tasks.insert_or_update_object_task state=RUNNING"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.715372+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=w6tElySkg6DkvcTsJHzmlWi7YNSTJsk7 path=modelsearch.tasks.insert_or_update_object_task state=SUCCESSFUL"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.715625+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=T2aZGF5XzHTp1IKvf2lBFFckR8XRSrc7 path=wagtail.tasks.update_reference_index_task state=RUNNING"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.725143+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=T2aZGF5XzHTp1IKvf2lBFFckR8XRSrc7 path=wagtail.tasks.update_reference_index_task state=SUCCESSFUL"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.726766+00:00", "level": "INFO", "logger": "wagtail", "message": "Page created: \"AVN Nexora\" id=3 content_type=editorial.EditorialHomePage path=/home/storefront/"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.755232+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=rYQCtyO3rRFDdtNzGnIpOppRH4QCLfIU path=modelsearch.tasks.insert_or_update_object_task state=RUNNING"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.763551+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=rYQCtyO3rRFDdtNzGnIpOppRH4QCLfIU path=modelsearch.tasks.insert_or_update_object_task state=SUCCESSFUL"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.763774+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=EJ9FIV6Hd3HFJZ8sRcFdOW9KbpFxJNLX path=wagtail.tasks.update_reference_index_task state=RUNNING"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.769783+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=EJ9FIV6Hd3HFJZ8sRcFdOW9KbpFxJNLX path=wagtail.tasks.update_reference_index_task state=SUCCESSFUL"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.771381+00:00", "level": "INFO", "logger": "wagtail", "message": "Page edited: \"AVN Nexora\" id=3 revision_id=1"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.792420+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=ToJoGT3UdRbEc6TBefqO4IRgblcNUdVl path=modelsearch.tasks.insert_or_update_object_task state=RUNNING"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.798502+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=ToJoGT3UdRbEc6TBefqO4IRgblcNUdVl path=modelsearch.tasks.insert_or_update_object_task state=SUCCESSFUL"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.798726+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=AIEo9O2iW11bSNLucLOQyQLZEsyyce7b path=wagtail.tasks.update_reference_index_task state=RUNNING"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.804957+00:00", "level": "INFO", "logger": "django_tasks", "message": "Task id=AIEo9O2iW11bSNLucLOQyQLZEsyyce7b path=wagtail.tasks.update_reference_index_task state=SUCCESSFUL"}
+[WebServer] {"timestamp": "2026-12-10T18:17:58.818759+00:00", "level": "INFO", "logger": "wagtail", "message": "Published: \"AVN Nexora\" pk=3 revision_id=1"}
+[WebServer] {"timestamp": "2026-12-10T18:18:07.276507+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /healthz HTTP/1.1\" 200 16", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:47.788113+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:47.817588+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:47.827044+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:47.921146+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:47.991806+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:48.022475+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:48.068790+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:48.165122+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:48.256166+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:48.284143+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:48.420576+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:48.421470+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:48.501701+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:48.595827+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:48.701010+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.172766+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/blog/ HTTP/1.1\" 200 13", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.327608+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54466)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.327938+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54443)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.328386+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54467)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.328786+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54444)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.329135+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54463)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.329422+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54461)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.329779+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54442)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.329975+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54441)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.330130+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54445)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.330281+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54462)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.330426+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54447)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.330562+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54464)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.330695+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54448)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.330848+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54465)"}
+[WebServer] {"timestamp": "2026-12-10T18:19:49.330980+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54446)"}
+[WebServer] ⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+[WebServer] {"timestamp": "2026-12-10T18:19:53.599895+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/ HTTP/1.1\" 200 6377", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:54.701375+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:54.907150+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 234", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:55.040163+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:55.169635+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 235", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:55.279291+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:55.389655+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 224", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:55.496258+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:55.607116+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 241", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:55.810341+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:55.943135+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 230", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:56.062597+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:56.182413+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 249", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:56.300224+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:56.407639+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 242", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:56.508723+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:56.656509+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 259", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:56.859868+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:56.962902+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 249", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:57.185976+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:57.287127+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 249", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:57.390327+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:57.493942+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 238", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:57.593225+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:57.697234+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 225", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:57.793998+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:19:57.896189+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/auth/login/ HTTP/1.1\" 200 241", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:12.555544+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:12.727845+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:13.171194+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:14.325337+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:14.425617+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:14.600031+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:14.707700+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:14.775960+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:14.785607+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:16.144766+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/ HTTP/1.1\" 200 6377", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:16.232839+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:16.423669+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/brands/ HTTP/1.1\" 200 274", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:16.547949+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/facets/?product_type= HTTP/1.1\" 200 873", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:16.984043+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:17.163942+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/brands/ HTTP/1.1\" 200 274", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:17.271594+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:17.314595+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/facets/?product_type= HTTP/1.1\" 200 873", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:17.411049+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/ HTTP/1.1\" 200 6377", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:18.579526+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-pla-plus-filament/ HTTP/1.1\" 200 6437", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:19.084299+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-pla-plus-filament/compatible/ HTTP/1.1\" 200 154", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:19.299869+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/?product_type=printer HTTP/1.1\" 200 1403", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:19.384413+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/?category=filaments&product_type=filament HTTP/1.1\" 200 1641", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:19.543742+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:20.140883+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-starter-bundle/ HTTP/1.1\" 200 742", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:20.574436+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:20.684502+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:20.791986+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:20.918013+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:21.073213+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:21.099464+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:21.206196+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:21.380509+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/cart/items/ HTTP/1.1\" 200 331", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:21.571410+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:22.066278+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:22.135863+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:22.270805+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/ HTTP/1.1\" 200 331", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:22.443400+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:22.695393+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:22.724196+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:22.979642+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-pla-plus-filament/ HTTP/1.1\" 200 6437", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:23.073225+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:23.178978+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:23.262422+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:23.720400+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:23.872221+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:24.611524+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:24.624122+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:24.655684+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:24.791759+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:24.879708+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:25.161238+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/checkout/sessions/ HTTP/1.1\" 201 517", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:20:25.672883+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/checkout/sessions/bOaglNf53aGiGiMMfVQEETMy7BlaotiE/confirm/ HTTP/1.1\" 200 1099", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:25.851002+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:29.017538+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:29.156169+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/printing/options/ HTTP/1.1\" 200 2448", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:29.638408+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/b2b/organisations/me/ HTTP/1.1\" 200 39", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:31.236759+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/ HTTP/1.1\" 200 6377", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:31.255085+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:31.360685+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 56", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:31.590493+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/brands/ HTTP/1.1\" 200 274", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:31.675292+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:31.934804+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:32.102926+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:32.332070+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/organisations/register/ HTTP/1.1\" 201 348", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:20:32.627705+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:32.682701+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 56", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:32.797747+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:32.858612+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:33.029599+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:33.049230+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:33.178932+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:33.300438+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-starter-bundle/ HTTP/1.1\" 200 742", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:33.541247+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-hardened-nozzle-04/ HTTP/1.1\" 200 1399", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:33.569477+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:33.751456+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/b2b/organisations/me/ HTTP/1.1\" 200 549", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:34.009504+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:34.234291+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-pei-build-plate/ HTTP/1.1\" 200 1089", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:34.415159+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-abs-like-resin/ HTTP/1.1\" 200 1088", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:34.735581+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-pla-plus-filament/ HTTP/1.1\" 200 6437", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:34.846684+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-ferret-3d-scanner/ HTTP/1.1\" 200 1999", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:34.892239+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:34.916811+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:35.065864+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:35.147729+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/b2b/organisations/me/ HTTP/1.1\" 200 549", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:38.446352+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/admin/organisations/e2e9b5fa-db58-4553-9686-72d6f480ea88/verify/ HTTP/1.1\" 200 366", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:38.594175+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/admin/organisations/e2e9b5fa-db58-4553-9686-72d6f480ea88/credit-terms/ HTTP/1.1\" 200 365", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:39.529313+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:39.563960+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:39.835385+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:40.014671+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:40.082626+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:40.108633+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:40.160522+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:42.102951+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/me/ HTTP/1.1\" 200 267", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:42.283473+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/organisations/e2e9b5fa-db58-4553-9686-72d6f480ea88/members/ HTTP/1.1\" 201 181", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:20:42.466115+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/ HTTP/1.1\" 200 6377", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:42.640384+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/organisations/e2e9b5fa-db58-4553-9686-72d6f480ea88/rfqs/ HTTP/1.1\" 201 526", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:20:42.816325+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/admin/rfqs/ab11c632-ccdb-42fd-9a92-f62d0c07443b/quote/ HTTP/1.1\" 200 600", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:43.035116+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/organisations/e2e9b5fa-db58-4553-9686-72d6f480ea88/rfqs/ab11c632-ccdb-42fd-9a92-f62d0c07443b/respond/ HTTP/1.1\" 200 632", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:43.281508+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/organisations/e2e9b5fa-db58-4553-9686-72d6f480ea88/purchase-orders/ HTTP/1.1\" 201 592", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:20:43.521708+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/organisations/e2e9b5fa-db58-4553-9686-72d6f480ea88/purchase-orders/9949cbd5-689c-4426-b71b-1f33be521d41/approve/ HTTP/1.1\" 200 612", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:43.778670+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/organisations/e2e9b5fa-db58-4553-9686-72d6f480ea88/purchase-orders/9949cbd5-689c-4426-b71b-1f33be521d41/convert/ HTTP/1.1\" 200 690", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:43.992591+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/b2b/organisations/e2e9b5fa-db58-4553-9686-72d6f480ea88/orders/2/invoice/ HTTP/1.1\" 201 138", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:20:44.253397+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/b2b/organisations/e2e9b5fa-db58-4553-9686-72d6f480ea88/statement/ HTTP/1.1\" 200 264", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:44.742322+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:44.801554+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/support/kb/?q= HTTP/1.1\" 200 2", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:44.890317+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:46.456822+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/ HTTP/1.1\" 200 6377", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:47.726562+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:47.924140+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:48.090551+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:48.467909+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:48.802170+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:48.919552+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:49.117736+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/?category=3d-printers HTTP/1.1\" 200 1403", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:49.398809+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:49.548174+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/brands/ HTTP/1.1\" 200 274", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:49.799139+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/facets/?product_type=&category=3d-printers HTTP/1.1\" 200 694", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:50.455133+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:50.974742+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-nexora-x1-printer/ HTTP/1.1\" 200 2906", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:51.331019+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-starter-bundle/ HTTP/1.1\" 200 742", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:51.601422+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/brands/ HTTP/1.1\" 200 274", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:51.825532+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:52.049258+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/ HTTP/1.1\" 200 6377", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:52.803854+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/printing/options/ HTTP/1.1\" 200 2448", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:52.841783+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 56", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:53.029139+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:53.630765+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:53.776381+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:53.822958+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:53.848902+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:54.126647+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:54.572018+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:54.682926+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/printing/uploads/init/ HTTP/1.1\" 201 756", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:20:54.704338+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:54.962848+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:55.753017+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-pla-plus-filament/ HTTP/1.1\" 200 6437", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:55.886639+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:56.067012+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:56.146619+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:56.244099+00:00", "level": "INFO", "logger": "django.server", "message": "\"PUT /api/v1/printing/files/7ed46a1d-3603-41a9-ab42-bf812f7a66ff/direct-upload/?token=eyJtb2RlbF9maWxlX2lkIjoiN2VkNDZhMWQtMzYwMy00MWE5LWFiNDItYmY4MTJmN2E2NmZmIiwiYWN0aW9uIjoidXBsb2FkIn0%3A1xbilC%3A9iC1zj--5XFoEP4Mbqiy7hBpQ05zPGHirbjB4JvmK68 HTTP/1.1\" 200 21", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:56.448558+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:56.634526+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:57.402545+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/?category=filaments&product_type=filament HTTP/1.1\" 200 1641", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:58.313453+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/?product_type=printer HTTP/1.1\" 200 1403", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:58.383110+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-pla-plus-filament/compatible/ HTTP/1.1\" 200 154", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:20:59.998267+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/auth/csrf/ HTTP/1.1\" 200 29", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:00.013723+00:00", "level": "INFO", "logger": "celery.app.trace", "message": "Task printing.tasks.analyze_model_file[4af61013-6282-4a0e-8555-0eff688e7c9f] succeeded in 0.39107959999819286s: 'ok'"}
+[WebServer] {"timestamp": "2026-12-10T18:21:00.014436+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/printing/files/7ed46a1d-3603-41a9-ab42-bf812f7a66ff/complete/ HTTP/1.1\" 200 549", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:00.569029+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/cart/items/ HTTP/1.1\" 200 331", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:00.700600+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/printing/files/7ed46a1d-3603-41a9-ab42-bf812f7a66ff/download-url/ HTTP/1.1\" 200 272", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:02.800437+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54713)"}
+[WebServer] {"timestamp": "2026-12-10T18:21:04.315399+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/printing/files/7ed46a1d-3603-41a9-ab42-bf812f7a66ff/signed-download/?token=eyJtb2RlbF9maWxlX2lkIjoiN2VkNDZhMWQtMzYwMy00MWE5LWFiNDItYmY4MTJmN2E2NmZmIiwiYWN0aW9uIjoiZG93bmxvYWQifQ%3A1xbilI%3At3dCKWiFptP8UHW0vAQhJapsCM-_QfDQgqIg_YvnbaE HTTP/1.1\" 200 1567", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:04.883066+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:05.185091+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:05.934102+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/printing/files/7ed46a1d-3603-41a9-ab42-bf812f7a66ff/ HTTP/1.1\" 200 864", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:07.231525+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/ HTTP/1.1\" 200 331", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:09.914867+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:10.136161+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:10.882178+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/printing/files/7ed46a1d-3603-41a9-ab42-bf812f7a66ff/ HTTP/1.1\" 200 864", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:11.799216+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/checkout/sessions/ HTTP/1.1\" 201 562", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:21:11.895395+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/printing/files/7ed46a1d-3603-41a9-ab42-bf812f7a66ff/configure/ HTTP/1.1\" 201 568", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:21:11.935262+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:12.117616+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:12.298366+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/printing/files/7ed46a1d-3603-41a9-ab42-bf812f7a66ff/ HTTP/1.1\" 200 864", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:12.938939+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:14.253050+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:15.111028+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/checkout/sessions/16fIdVJXqwzZrLGX9TbgIF6MpgXesFWh/confirm/ HTTP/1.1\" 200 1173", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:17.032352+00:00", "level": "INFO", "logger": "celery.app.trace", "message": "Task payments.tasks.process_payment_event_task[dca48062-de77-4a9d-8d15-469bf915b556] succeeded in 0.0642258000007132s: True"}
+[WebServer] {"timestamp": "2026-12-10T18:21:17.034200+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/payments/e2e/simulate/ HTTP/1.1\" 200 19", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:17.238142+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:17.652558+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/quotations/ HTTP/1.1\" 201 1736", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:21:19.276316+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:19.469801+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:19.609488+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/payments/e2e/simulate/ HTTP/1.1\" 200 172", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:19.787760+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 56", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:19.896876+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/quotations/0c94eb40-3e1e-44d3-b513-727c5af5f943/ HTTP/1.1\" 200 1736", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:20.209918+00:00", "level": "INFO", "logger": "celery.app.trace", "message": "Task invoices.tasks.issue_invoice_for_order_task[4b929634-b2d9-4f19-922a-37fab0dababb] succeeded in 0.03906540000025416s: 'AVN-INV/2026-27/000002'"}
+[WebServer] {"timestamp": "2026-12-10T18:21:20.218204+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/payments/verify/ HTTP/1.1\" 200 113", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:24.733956+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/quotations/admin/ HTTP/1.1\" 200 1738", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:24.897969+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 56", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:25.009866+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:25.286803+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:25.470022+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:25.781830+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:25.834003+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:25.954373+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/quotations/admin/0c94eb40-3e1e-44d3-b513-727c5af5f943/quote/ HTTP/1.1\" 200 1969", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:26.035729+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:27.029747+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 56", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:27.088365+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/quotations/0c94eb40-3e1e-44d3-b513-727c5af5f943/ HTTP/1.1\" 200 1969", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:27.104068+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:27.219713+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:27.300315+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:27.498384+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:27.609160+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:27.758523+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:27.991292+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/quotations/0c94eb40-3e1e-44d3-b513-727c5af5f943/accept/ HTTP/1.1\" 200 2161", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:29.163605+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/quotations/0c94eb40-3e1e-44d3-b513-727c5af5f943/checkout/ HTTP/1.1\" 200 319", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:29.671292+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/payments/e2e/simulate/ HTTP/1.1\" 200 172", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:29.915803+00:00", "level": "INFO", "logger": "celery.app.trace", "message": "Task invoices.tasks.issue_invoice_for_order_task[30461e67-a0dc-4778-91f5-c2ad00edff18] succeeded in 0.022468799998023314s: 'AVN-INV/2026-27/000003'"}
+[WebServer] {"timestamp": "2026-12-10T18:21:29.973354+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/payments/verify/ HTTP/1.1\" 200 113", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:35.221895+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 56", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:35.368252+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/admin/promotions/coupons/ HTTP/1.1\" 200 2", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:35.414989+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:35.546726+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:35.735049+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:36.104062+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:36.159771+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/admin/promotions/coupons/ HTTP/1.1\" 201 376", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:21:36.434568+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:36.680813+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:36.856076+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/jobs/ HTTP/1.1\" 200 1284", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:36.956056+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/admin/promotions/coupons/ HTTP/1.1\" 200 378", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:37.861773+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/ HTTP/1.1\" 200 6377", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:38.089646+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:38.271458+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 56", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:39.279066+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/jobs/ HTTP/1.1\" 200 1284", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:40.778430+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/printers/ HTTP/1.1\" 200 946", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:43.256852+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/spools/ HTTP/1.1\" 200 463", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:43.838520+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/dashboard/ HTTP/1.1\" 200 189", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:45.244525+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/facets/?product_type= HTTP/1.1\" 200 873", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:49.150268+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:49.456131+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-starter-bundle/ HTTP/1.1\" 200 742", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:56.113824+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/brands/ HTTP/1.1\" 200 274", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:21:59.607409+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:02.130504+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/ HTTP/1.1\" 200 6377", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:07.897763+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] Failed to proxy http://127.0.0.1:8000/api/v1/cart/badges/ Error: socket hang up
+[WebServer]     at Socket.socketCloseListener (node:_http_client:491:27)
+[WebServer]     at Socket.emit (node:events:530:35)
+[WebServer]     at TCP.<anonymous> (node:net:351:12)
+[WebServer]     at TCP.callbackTrampoline (node:internal/async_hooks:130:17) {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] Error: socket hang up
+[WebServer]     at Socket.socketCloseListener (node:_http_client:491:27)
+[WebServer]     at Socket.emit (node:events:530:35)
+[WebServer]     at TCP.<anonymous> (node:net:351:12)
+[WebServer]     at TCP.callbackTrampoline (node:internal/async_hooks:130:17) {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] {"timestamp": "2026-12-10T18:22:10.605974+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:10.636980+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/manufacturing/jobs/9fb395c8-9afe-446a-9e02-6bc4295dbfcb/assign/ HTTP/1.1\" 200 1332", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:11.060765+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:11.082208+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:11.200428+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:11.554883+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:11.855811+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:11.954022+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-starter-bundle/compatible/ HTTP/1.1\" 200 151", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:12.213182+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-pla-plus-filament/ HTTP/1.1\" 200 6437", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:12.738154+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:12.759675+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 55565)"}
+[WebServer] {"timestamp": "2026-12-10T18:22:12.837358+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:13.115535+00:00", "level": "INFO", "logger": "django.server", "message": "- Broken pipe from ('127.0.0.1', 54541)"}
+[WebServer] {"timestamp": "2026-12-10T18:22:13.204159+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:13.275858+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:13.348257+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:13.380243+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/printers/ HTTP/1.1\" 200 946", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:13.519310+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/?category=3d-printers&product_type=printer HTTP/1.1\" 200 1403", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:13.612068+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-pla-plus-filament/compatible/ HTTP/1.1\" 200 154", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:13.651899+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:13.885829+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/jobs/ HTTP/1.1\" 200 1334", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:13.901057+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:14.039539+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v2/cms/storefront/ HTTP/1.1\" 200 6250", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:14.263486+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:14.320148+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:14.395139+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/?product_type=printer HTTP/1.1\" 200 1403", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:14.429938+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-pla-plus-filament/ HTTP/1.1\" 200 6437", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:14.613473+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/spools/ HTTP/1.1\" 200 463", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:15.407160+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/?category=filaments&product_type=filament HTTP/1.1\" 200 1641", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:15.527078+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:16.173991+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/dashboard/ HTTP/1.1\" 200 189", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:16.545670+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:17.773563+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-nexora-x1-printer/ HTTP/1.1\" 200 2906", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:18.237919+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 57", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:20.418606+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/manufacturing/jobs/9fb395c8-9afe-446a-9e02-6bc4295dbfcb/start/ HTTP/1.1\" 200 1634", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:20.677208+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-starter-bundle/ HTTP/1.1\" 200 742", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:20.946216+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/products/demo-hardened-nozzle-04/ HTTP/1.1\" 200 1399", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:22.661917+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/jobs/ HTTP/1.1\" 200 1636", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:22.927899+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:24.180413+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:24.356389+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/printers/ HTTP/1.1\" 200 945", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:24.501664+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/dashboard/ HTTP/1.1\" 200 191", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:25.724716+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/spools/ HTTP/1.1\" 200 463", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:31.186298+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/manufacturing/jobs/9fb395c8-9afe-446a-9e02-6bc4295dbfcb/complete/ HTTP/1.1\" 200 1993", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:31.826139+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/dashboard/ HTTP/1.1\" 200 190", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:32.088170+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/printers/ HTTP/1.1\" 200 946", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:32.089123+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/spools/ HTTP/1.1\" 200 463", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:32.108007+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/jobs/ HTTP/1.1\" 200 1971", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:32.952806+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/manufacturing/jobs/9fb395c8-9afe-446a-9e02-6bc4295dbfcb/inspect/ HTTP/1.1\" 200 2218", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:33.435356+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/printers/ HTTP/1.1\" 200 946", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:33.520613+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/jobs/ HTTP/1.1\" 200 2166", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:33.759543+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/dashboard/ HTTP/1.1\" 200 190", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:33.779057+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/spools/ HTTP/1.1\" 200 463", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:34.788455+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/manufacturing/jobs/9fb395c8-9afe-446a-9e02-6bc4295dbfcb/pack/ HTTP/1.1\" 200 2360", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:36.719274+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/printers/ HTTP/1.1\" 200 946", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:36.931471+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/jobs/ HTTP/1.1\" 200 2362", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:36.987816+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/dashboard/ HTTP/1.1\" 200 190", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:37.149666+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/spools/ HTTP/1.1\" 200 463", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:38.540950+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/manufacturing/orders/4/ship/ HTTP/1.1\" 201 90", "status_code": 201}
+[WebServer] {"timestamp": "2026-12-10T18:22:39.582237+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/printers/ HTTP/1.1\" 200 946", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:39.691836+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/jobs/ HTTP/1.1\" 200 2", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:40.008989+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/spools/ HTTP/1.1\" 200 463", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:40.009370+00:00", "level": "INFO", "logger": "django.server", "message": "\"POST /api/v1/shipping/webhook/ HTTP/1.1\" 200 21", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:40.379431+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/manufacturing/dashboard/ HTTP/1.1\" 200 190", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:42.006947+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/cart/badges/ HTTP/1.1\" 200 56", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:42.248809+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/orders/ HTTP/1.1\" 200 1799", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:42.529167+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:42.573509+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:42.885751+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:43.883398+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}
+[WebServer] {"timestamp": "2026-12-10T18:22:44.205225+00:00", "level": "INFO", "logger": "django.server", "message": "\"GET /api/v1/catalog/categories/ HTTP/1.1\" 200 820", "status_code": 200}

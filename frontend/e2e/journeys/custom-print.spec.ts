@@ -1,0 +1,83 @@
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+import { courierUpdate, rolePage as staffPage, useRole } from "../support/helpers";
+import { payWithTestCheckout } from "../support/shop";
+
+const CUBE = path.join(__dirname, "..", "fixtures", "demo-cube.stl");
+
+test("upload → preview → configure → quote → accept → pay → job → QC → ship", async ({ page, browser, request }) => {
+  test.setTimeout(120_000);
+  await useRole(page, "customer");
+
+  // Upload and preview.
+  await page.goto("/custom-print");
+  await page.locator("#model-file-input").setInputFiles(CUBE);
+  await expect(page.getByText(/Analysis: (ok|warning)/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
+
+  // Configure and request a quote.
+  await page.getByLabel("Quantity").fill("2");
+  await page.getByRole("button", { name: "Save Configuration" }).click();
+  await expect(page.getByText(/Configuration saved for/)).toBeVisible();
+  await page.getByRole("button", { name: "Request Quote" }).click();
+  const quoteNumber = (await page.getByText(/submitted!/).locator("strong").textContent())!.trim();
+  await page.getByRole("link", { name: "View quote status" }).click();
+  await page.waitForURL(/\/quotes\/[0-9a-f-]{36}$/);
+  const quoteId = page.url().split("/").pop();
+
+  // The quotation manager prices it.
+  const quotes = await staffPage(browser, "quotes");
+  await quotes.goto("/admin/quotations");
+  const card = quotes.getByRole("group", { name: `Quote ${quoteNumber}` });
+  await card.getByLabel("Final Subtotal (INR)").fill("750.00");
+  await card.getByLabel("Staff Notes").fill("DEMO price");
+  await card.getByRole("button", { name: "Send Quote" }).click();
+  await expect(card.getByText("quoted", { exact: true })).toBeVisible();
+
+  // The customer accepts and pays.
+  await page.reload();
+  await page.getByRole("button", { name: "Accept Quote" }).click();
+  await page.getByPlaceholder("Recipient Name").fill("DEMO Maker Customer");
+  await page.getByPlaceholder("Phone").fill("9876543210");
+  await page.getByPlaceholder("Address Line 1").fill("10 DEMO Road");
+  await page.getByPlaceholder("City").fill("Bengaluru");
+  await page.getByPlaceholder("State").fill("Karnataka");
+  await page.getByPlaceholder("6-digit PIN Code").fill("560001");
+  await page.getByRole("button", { name: /Continue to payment/ }).click();
+  await payWithTestCheckout(page);
+
+  // The paid quote becomes a print job; the operator runs it through QC and ships it.
+  const maker = await staffPage(browser, "maker");
+  const jobs = await (await maker.request.get("/api/v1/manufacturing/jobs/")).json();
+  const job = (jobs.results ?? jobs).find((j: { quote_id: string }) => j.quote_id === quoteId);
+  expect(job, "a print job exists for the paid quote").toBeTruthy();
+  expect(Number(job.estimated_grams), "the quote's automatic estimate reaches the job").toBeGreaterThan(0);
+
+  await maker.goto("/admin/manufacturing");
+  const jobCard = maker.getByRole("group", { name: `Job ${job.job_number}` });
+  await jobCard.getByLabel(`Assign printer for ${job.job_number}`).selectOption({ label: "DEMO Printer 1 (available)" });
+  await jobCard.getByRole("button", { name: "Start" }).click();
+  await jobCard.getByLabel(`Actual grams for ${job.job_number}`).fill("14.5");
+  await jobCard.getByLabel(`Actual hours for ${job.job_number}`).fill("1.5");
+  await jobCard.getByRole("button", { name: "Complete" }).click();
+  await jobCard.getByRole("button", { name: "QC Pass" }).click();
+  await jobCard.getByRole("button", { name: "Pack Job" }).click();
+  await jobCard.getByRole("button", { name: "Ship Order" }).click();
+  const shipped = maker.getByText(/Shipment created: AWB (\S+)/);
+  await expect(shipped).toBeVisible();
+  const awb = (await shipped.textContent())!.split("AWB ")[1].trim();
+
+  await courierUpdate(request, awb, "Delivered");
+  await page.goto("/orders");
+  await expect(page.getByRole("group").filter({ hasText: "delivered" }).first()).toBeVisible();
+});
+
+test("a file that is not a 3D model is rejected with a clear message", async ({ page }) => {
+  await useRole(page, "customer2");
+  await page.goto("/custom-print");
+  await page.locator("#model-file-input").setInputFiles(path.join(__dirname, "..", "fixtures", "not-a-model.stl"));
+  await expect(page.getByRole("alert").filter({ hasText: /./ }).first()).toBeVisible({ timeout: 30_000 });
+  const message = (await page.getByRole("alert").filter({ hasText: /./ }).first().textContent())!;
+  expect(message.length, `clear message, got: ${message}`).toBeGreaterThan(15);
+  console.log(`rejected-file message: ${message}`);
+});

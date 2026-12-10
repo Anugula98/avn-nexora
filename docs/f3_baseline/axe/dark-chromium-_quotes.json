@@ -1,0 +1,18 @@
+{
+  "route": "/quotes",
+  "theme": "dark",
+  "violations": [
+    {
+      "id": "landmark-main-is-top-level",
+      "impact": "moderate",
+      "nodes": 1,
+      "target": ".mx-auto"
+    },
+    {
+      "id": "landmark-no-duplicate-main",
+      "impact": "moderate",
+      "nodes": 1,
+      "target": "#main-content"
+    }
+  ]
+}

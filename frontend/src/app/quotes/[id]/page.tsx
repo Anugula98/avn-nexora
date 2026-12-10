@@ -88,24 +88,24 @@ export default function QuoteDetailPage() {
 
   if (error && !quote) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-8">
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+      <div className="mx-auto max-w-4xl px-4 py-8">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
-      </main>
+      </div>
     );
   }
 
   if (!quote) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-8">
+      <div className="mx-auto max-w-4xl px-4 py-8">
         <p className="text-sm text-muted-foreground">Loading quote...</p>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 space-y-6">
+    <div className="mx-auto max-w-4xl px-4 py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold text-foreground">{quote.quote_number}</h1>
@@ -122,7 +122,7 @@ export default function QuoteDetailPage() {
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
@@ -236,6 +236,6 @@ export default function QuoteDetailPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }

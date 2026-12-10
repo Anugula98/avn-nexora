@@ -86,7 +86,7 @@ export default function ManufacturingOperatorPage() {
   if (denied) return <AccessDenied title="Manufacturing Operator Console" status={denied} />;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 space-y-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Manufacturing Operator Console</h1>
         <p className="text-sm text-muted-foreground">
@@ -95,7 +95,7 @@ export default function ManufacturingOperatorPage() {
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
@@ -138,7 +138,7 @@ export default function ManufacturingOperatorPage() {
           <p className="text-sm text-muted-foreground">No print jobs in the queue.</p>
         )}
         {jobs.map((job) => (
-          <div key={job.id} className="rounded-xl border border-border bg-surface p-4 space-y-3">
+          <div key={job.id} role="group" aria-label={`Job ${job.job_number}`} className="rounded-xl border border-border bg-surface p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-semibold text-foreground">
@@ -225,7 +225,7 @@ export default function ManufacturingOperatorPage() {
                   <input
                     type="number"
                     step="0.1"
-                    placeholder="Actual g"
+                    placeholder="Actual g" aria-label={`Actual grams for ${job.job_number}`}
                     value={gramsMap[job.id] ?? job.estimated_grams}
                     onChange={(e) => setGramsMap({ ...gramsMap, [job.id]: e.target.value })}
                     className="w-24 rounded-md border border-border bg-background px-2 py-1 text-xs"
@@ -233,7 +233,7 @@ export default function ManufacturingOperatorPage() {
                   <input
                     type="number"
                     step="0.1"
-                    placeholder="Actual h"
+                    placeholder="Actual h" aria-label={`Actual hours for ${job.job_number}`}
                     value={hoursMap[job.id] ?? job.estimated_time_hours}
                     onChange={(e) => setHoursMap({ ...hoursMap, [job.id]: e.target.value })}
                     className="w-24 rounded-md border border-border bg-background px-2 py-1 text-xs"
@@ -262,7 +262,7 @@ export default function ManufacturingOperatorPage() {
                 <>
                   <input
                     type="text"
-                    placeholder="Failure reason"
+                    placeholder="Failure reason" aria-label={`Failure reason for ${job.job_number}`}
                     value={reasonMap[job.id] ?? ""}
                     onChange={(e) => setReasonMap({ ...reasonMap, [job.id]: e.target.value })}
                     className="w-40 rounded-md border border-border bg-background px-2 py-1 text-xs"
@@ -354,6 +354,6 @@ export default function ManufacturingOperatorPage() {
           </div>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

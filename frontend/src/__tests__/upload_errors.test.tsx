@@ -73,6 +73,15 @@ describe("custom print upload errors", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Upload failed with status 413");
   });
 
+  it("shows the storage refusal reason instead of a bare status", async () => {
+    mockApi([...base, init, {
+      method: "PUT", path: "/printing/uploads/f-1/", status: 403,
+      body: { detail: "Signed upload URL has expired." },
+    }]);
+    await chooseFile();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Signed upload URL has expired.");
+  });
+
   it("shows the analysis rejection when completing the upload fails", async () => {
     mockApi([...base, init, put, {
       method: "POST", path: "/printing/files/f-1/complete/", status: 422,

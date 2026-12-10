@@ -105,10 +105,10 @@ export default function B2BPortalPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 space-y-8">
+    <div className="mx-auto max-w-5xl px-4 py-10 space-y-8">
       <header>
         <h1 className="text-3xl font-bold">B2B &amp; Enterprise Portal</h1>
-        <p className="text-sm text-neutral-500 mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           Register your business with GSTIN, manage RFQs and Purchase Orders, or submit an
           enterprise manufacturing enquiry.
         </p>
@@ -120,7 +120,7 @@ export default function B2BPortalPage() {
         </div>
       )}
       {error && (
-        <div className="rounded border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-600">
+        <div className="rounded border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700">
           {error}
         </div>
       )}
@@ -132,7 +132,7 @@ export default function B2BPortalPage() {
             GSTIN: {orgData.organisation.gstin} · Status: {orgData.organisation.status}
           </p>
           {orgData.membership && (
-            <p className="text-xs text-neutral-500">Role: {orgData.membership.role}</p>
+            <p className="text-xs text-muted-foreground">Role: {orgData.membership.role}</p>
           )}
         </section>
       )}
@@ -186,7 +186,7 @@ export default function B2BPortalPage() {
           </div>
           <button
             type="submit"
-            className="rounded bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500"
+            className="rounded bg-cyan-700 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500"
           >
             Register Organisation
           </button>
@@ -232,6 +232,6 @@ export default function B2BPortalPage() {
           </button>
         </form>
       </div>
-    </main>
+    </div>
   );
 }

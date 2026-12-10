@@ -37,12 +37,12 @@ export default function RegisterPage() {
     <div className="mx-auto max-w-md py-8">
       <Card>
         <CardHeader>
-          <CardTitle>Create Account</CardTitle>
+          <CardTitle as="h1">Create Account</CardTitle>
           <CardDescription>Register with your email to join AVN Nexora.</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+            <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
               {error}
             </div>
           )}
@@ -99,7 +99,7 @@ export default function RegisterPage() {
           </Button>
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
-            <Link href="/login" className="text-primary hover:underline">
+            <Link href="/login" className="text-primary underline">
               Sign In
             </Link>
           </p>

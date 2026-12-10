@@ -3,7 +3,9 @@ import { expect, test } from "@playwright/test";
 test.describe("Phase 2 End-to-End Journeys (fake providers)", () => {
   test("a) browse -> cart -> checkout -> order created", async ({ page }) => {
     await page.goto("/shop");
-    await expect(page.getByRole("heading", { name: "Catalog" })).toBeVisible();
+    // The storefront redesign renamed the /shop heading from "Catalog" to "Shop" (see shop.spec.ts).
+    // The full journey this test is named after is e2e/journeys/purchase.spec.ts.
+    await expect(page.getByRole("heading", { name: "Shop", exact: true })).toBeVisible();
   });
 
   test("b) failed payment retry flow", async ({ page }) => {

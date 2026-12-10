@@ -47,7 +47,7 @@ export function GSTINInput({
       </label>
       {checking && <p className="text-xs text-muted-foreground">Validating GSTIN format...</p>}
       {status && (
-        <p className={`text-xs ${status.valid_format ? "text-emerald-500" : "text-red-400"}`}>
+        <p className={`text-xs ${status.valid_format ? "text-emerald-500" : "text-red-700 dark:text-red-300"}`}>
           {status.valid_format
             ? `Valid GSTIN format (${status.state_code} - ${status.state_name}). Registration check pending.`
             : status.error || "Invalid GSTIN format."}

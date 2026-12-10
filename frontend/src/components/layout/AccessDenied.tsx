@@ -28,7 +28,7 @@ export function AccessDenied({
       <h1 className="text-3xl font-bold">{title}</h1>
       <div
         role="alert"
-        className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400"
+        className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300"
       >
         {status === 401
           ? "Sign in with a staff account to open this page."

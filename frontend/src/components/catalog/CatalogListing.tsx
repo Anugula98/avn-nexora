@@ -224,7 +224,9 @@ export async function CatalogListing({
             <button type="submit" className="store-button">Apply filters</button>
           </form>
         </CatalogFilters>
-        <section aria-label="Product results" className="min-w-0 space-y-4">
+        <section aria-labelledby="product-results-heading" className="min-w-0 space-y-4">
+          {/* Product cards use h3, so the results need an h2 beneath the page h1 (heading order). */}
+          <h2 id="product-results-heading" className="sr-only">Product results</h2>
           <div className="flex flex-wrap items-center justify-between gap-3">
             {products && <p className="text-sm text-muted-foreground">{products.count} {products.count === 1 ? "product" : "products"}</p>}
             <div className="flex gap-1">
@@ -236,7 +238,7 @@ export async function CatalogListing({
             <ul className="flex flex-wrap items-center gap-2">
               {acceptedFilters.filter(([key]) => filters[key]).map(([key, label]) => (
                 <li key={key}>
-                  <Link aria-label={`Remove ${label} filter`} href={href({ [key]: undefined, page: undefined })} className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm">
+                  <Link aria-label={`${key === "in_stock" ? label : `${label} · ${filters[key]}`}, remove filter`} href={href({ [key]: undefined, page: undefined })} className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm">
                     {key === "in_stock" ? label : `${label} · ${filters[key]}`} <X size={14} aria-hidden="true" />
                   </Link>
                 </li>

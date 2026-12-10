@@ -209,7 +209,12 @@ export async function uploadFileToSignedUrl(
     throw new Error(NETWORK_ERROR_MESSAGE);
   }
   if (!res.ok) {
-    throw new Error(`Upload failed with status ${res.status}`);
+    // Prefer the server's reason (for example "not a valid STL file") over a bare status code.
+    const detail = await res
+      .json()
+      .then((body: { detail?: unknown }) => (typeof body?.detail === "string" ? body.detail : ""))
+      .catch(() => "");
+    throw new Error(detail || `Upload failed with status ${res.status}`);
   }
 }
 

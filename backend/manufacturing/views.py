@@ -34,7 +34,7 @@ from manufacturing.services import (
     fail_print_job,
     get_customer_order_manufacturing_status,
     get_manufacturing_dashboard_metrics,
-    get_production_queue,
+    get_operator_console_jobs,
     handoff_order_to_shipping,
     inspect_print_job,
     log_printer_maintenance,
@@ -130,7 +130,7 @@ class PrintJobQueueView(APIView):
 
     @extend_schema(responses=PrintJobSerializer(many=True))
     def get(self, request: Request) -> Response:
-        jobs = get_production_queue()
+        jobs = get_operator_console_jobs()
         return Response(PrintJobSerializer(jobs, many=True).data, status=status.HTTP_200_OK)
 
 

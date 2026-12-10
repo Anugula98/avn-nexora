@@ -10,7 +10,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
-from django.db.models import F
+from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone
 
 from accounts.rbac import ROLE_MANUFACTURING_OPERATOR, ROLE_SUPER_ADMIN
@@ -258,6 +258,33 @@ def get_production_queue() -> list[PrintJob]:
                 PrintJob.STATUS_PRINTING,
                 PrintJob.STATUS_PAUSED,
             ]
+        )
+        .order_by("priority", F("due_at").asc(nulls_last=True), "created_at")
+    )
+
+
+def get_operator_console_jobs() -> list[PrintJob]:
+    """The production queue plus every job still waiting on an operator: QC for completed jobs,
+    packing after QC, courier handoff for packed jobs and a reprint decision for failed ones."""
+    from shipping.models import Shipment
+
+    shipped = Shipment.objects.filter(order_id=OuterRef("order_id"))
+    reprinted = PrintJob.objects.filter(parent_job_id=OuterRef("pk"))
+    return list(
+        PrintJob.objects.select_related("assigned_printer", "assigned_operator")
+        .filter(
+            Q(
+                status__in=[
+                    PrintJob.STATUS_QUEUED,
+                    PrintJob.STATUS_ASSIGNED,
+                    PrintJob.STATUS_PRINTING,
+                    PrintJob.STATUS_PAUSED,
+                    PrintJob.STATUS_COMPLETED,
+                    PrintJob.STATUS_QC_PASSED,
+                ]
+            )
+            | Q(status=PrintJob.STATUS_PACKED) & ~Exists(shipped)
+            | Q(status=PrintJob.STATUS_FAILED) & ~Exists(reprinted)
         )
         .order_by("priority", F("due_at").asc(nulls_last=True), "created_at")
     )

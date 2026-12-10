@@ -1,0 +1,84 @@
+{
+  "_comment": "DEMO accounts for the local/CI e2e stack only (config.settings.e2e). Fake values; never valid anywhere else.",
+  "password": "E2E-demo-only-196699d6de13",
+  "users": {
+    "customer": {
+      "email": "e2e-customer@demo.avnnexora.invalid",
+      "full_name": "DEMO Customer",
+      "role": "Customer",
+      "mfa_secret": ""
+    },
+    "customer2": {
+      "email": "e2e-customer2@demo.avnnexora.invalid",
+      "full_name": "DEMO Customer",
+      "role": "Customer",
+      "mfa_secret": ""
+    },
+    "admin": {
+      "email": "e2e-admin@demo.avnnexora.invalid",
+      "full_name": "DEMO Admin",
+      "role": "Admin",
+      "mfa_secret": "VWSXJCT364UHJB7FV3SITMJ6CMMBSBEA"
+    },
+    "orders": {
+      "email": "e2e-orders@demo.avnnexora.invalid",
+      "full_name": "DEMO Order Manager",
+      "role": "Order Manager",
+      "mfa_secret": "DEUIIBDAR2AT2BB5F2YSEOBY4NFLVT2N"
+    },
+    "finance": {
+      "email": "e2e-finance@demo.avnnexora.invalid",
+      "full_name": "DEMO Finance",
+      "role": "Finance",
+      "mfa_secret": "6WABBH5XUEJGQLYZCHYOICZD2HY5JPE6"
+    },
+    "quotes": {
+      "email": "e2e-quotes@demo.avnnexora.invalid",
+      "full_name": "DEMO Quotation Manager",
+      "role": "Quotation Manager",
+      "mfa_secret": "GO52TVFSSK67RYYCM5SWYVUZQZCS54UM"
+    },
+    "support": {
+      "email": "e2e-support@demo.avnnexora.invalid",
+      "full_name": "DEMO Support Agent",
+      "role": "Support Agent",
+      "mfa_secret": "MNGQJ2CNBCSIJSOOJ5IJIRPEQK7UDBVH"
+    },
+    "maker": {
+      "email": "e2e-maker@demo.avnnexora.invalid",
+      "full_name": "DEMO Manufacturing Operator",
+      "role": "Manufacturing Operator",
+      "mfa_secret": ""
+    },
+    "stock": {
+      "email": "e2e-stock@demo.avnnexora.invalid",
+      "full_name": "DEMO Inventory Manager",
+      "role": "Inventory Manager",
+      "mfa_secret": ""
+    },
+    "products": {
+      "email": "e2e-products@demo.avnnexora.invalid",
+      "full_name": "DEMO Product Manager",
+      "role": "Product Manager",
+      "mfa_secret": ""
+    },
+    "marketing": {
+      "email": "e2e-marketing@demo.avnnexora.invalid",
+      "full_name": "DEMO Marketing",
+      "role": "Marketing",
+      "mfa_secret": ""
+    },
+    "b2b": {
+      "email": "e2e-b2b@demo.avnnexora.invalid",
+      "full_name": "DEMO b2b",
+      "role": "Customer",
+      "mfa_secret": ""
+    },
+    "b2bapprover": {
+      "email": "e2e-b2bapprover@demo.avnnexora.invalid",
+      "full_name": "DEMO b2bapprover",
+      "role": "Customer",
+      "mfa_secret": ""
+    }
+  }
+}

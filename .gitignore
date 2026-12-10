@@ -39,3 +39,6 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Saved e2e sign-in sessions (frontend/e2e/auth.setup.ts)
+frontend/e2e/.auth/

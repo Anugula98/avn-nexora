@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { apiRequest } from "@/services/api";
+import { apiRequest, type ApiPath } from "@/services/api";
+
+export const FAKE_E2E_CHECKOUT_KEY = "fake_e2e";
 
 export interface CheckoutPayment {
   provider_order_id: string;
@@ -107,8 +109,50 @@ export function PaymentCheckout({ payment }: { payment: CheckoutPayment }) {
     }
   }
 
+  // End-to-end stack only: the backend sends this key solely under config.settings.e2e.
+  async function simulate(outcome: "success" | "failure") {
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await apiRequest<{ provider_order_id: string; provider_payment_id: string; signature: string }>(
+        // Not in the OpenAPI schema on purpose: the route exists only in the e2e stack.
+        "/payments/e2e/simulate/" as ApiPath,
+        { method: "POST", body: JSON.stringify({ provider_order_id: payment.provider_order_id, outcome }) }
+      );
+      if (outcome === "failure") {
+        setMessage("Payment failed. You have not been charged. Try again.");
+        setBusy(false);
+        return;
+      }
+      await verify({
+        razorpay_order_id: result.provider_order_id,
+        razorpay_payment_id: result.provider_payment_id,
+        razorpay_signature: result.signature,
+      });
+    } catch (error) {
+      setBusy(false);
+      setMessage(error instanceof Error ? error.message : "The test payment could not run.");
+    }
+  }
+
   if (paid) return <p role="status" className="font-semibold text-primary">Payment confirmed.</p>;
   if (!payment.checkout_key) return <p className="text-muted-foreground">Online payment is unavailable for this order.</p>;
+  if (payment.checkout_key === FAKE_E2E_CHECKOUT_KEY) {
+    return (
+      <div className="grid justify-items-start gap-2 rounded-md border border-dashed border-border p-3">
+        <p className="text-sm font-semibold">Test payment (demo stack, no money moves)</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="store-button disabled:opacity-50" disabled={busy} onClick={() => void simulate("success")}>
+            {busy ? "Checking payment…" : "Simulate successful payment"}
+          </button>
+          <button type="button" className="store-button store-button-secondary disabled:opacity-50" disabled={busy} onClick={() => void simulate("failure")}>
+            Simulate failed payment
+          </button>
+        </div>
+        {message && <p role="alert">{message}</p>}
+      </div>
+    );
+  }
   return (
     <div className="grid justify-items-start gap-2">
       <button type="button" className="store-button disabled:opacity-50" disabled={busy} onClick={() => proof ? void verify(proof) : void pay()}>

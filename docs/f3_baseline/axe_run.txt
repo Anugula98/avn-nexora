@@ -1,0 +1,282 @@
+
+Running 36 tests using 1 worker
+
+[1/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /
+[2/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /shop
+[3/36] e2e\a11y.spec.ts:26:7 › axe, light theme › @category
+[4/36] e2e\a11y.spec.ts:26:7 › axe, light theme › @product
+[5/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /search?q=pla
+  1) e2e\a11y.spec.ts:26:7 › axe, light theme › /search?q=pla ──────────────────────────────────────
+
+    Error: label-content-name-mismatch (serious, 1 nodes) e.g. .inline-flex
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "label-content-name-mismatch (serious, 1 nodes) e.g. .inline-flex",
+    + ]
+
+      44 |           .filter((v) => v.impact === "serious" || v.impact === "critical")
+      45 |           .map((v) => `${v.id} (${v.impact}, ${v.nodes.length} nodes) e.g. ${v.nodes[0]?.target.join(" ")}`);
+    > 46 |         expect(blocking, blocking.join("\n")).toEqual([]);
+         |                                               ^
+      47 |       });
+      48 |     }
+      49 |   });
+        at E:\Django\AVN_NEXORA_final\frontend\e2e\a11y.spec.ts:46:47
+
+    Error Context: test-results\a11y-axe-light-theme-search-q-pla\error-context.md
+
+
+[6/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /cart
+[7/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /checkout
+[8/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /custom-print
+[9/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /personalised
+[10/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /compare
+[11/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /wishlist
+  2) e2e\a11y.spec.ts:26:7 › axe, light theme › /wishlist ──────────────────────────────────────────
+
+    Error: color-contrast (serious, 1 nodes) e.g. .border-red-500\/40
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast (serious, 1 nodes) e.g. .border-red-500\\/40",
+    + ]
+
+      44 |           .filter((v) => v.impact === "serious" || v.impact === "critical")
+      45 |           .map((v) => `${v.id} (${v.impact}, ${v.nodes.length} nodes) e.g. ${v.nodes[0]?.target.join(" ")}`);
+    > 46 |         expect(blocking, blocking.join("\n")).toEqual([]);
+         |                                               ^
+      47 |       });
+      48 |     }
+      49 |   });
+        at E:\Django\AVN_NEXORA_final\frontend\e2e\a11y.spec.ts:46:47
+
+    Error Context: test-results\a11y-axe-light-theme-wishlist\error-context.md
+
+
+[12/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /tracking
+[13/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /quotes
+[14/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /b2b
+  3) e2e\a11y.spec.ts:26:7 › axe, light theme › /b2b ───────────────────────────────────────────────
+
+    Error: color-contrast (serious, 2 nodes) e.g. .text-neutral-500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast (serious, 2 nodes) e.g. .text-neutral-500",
+    + ]
+
+      44 |           .filter((v) => v.impact === "serious" || v.impact === "critical")
+      45 |           .map((v) => `${v.id} (${v.impact}, ${v.nodes.length} nodes) e.g. ${v.nodes[0]?.target.join(" ")}`);
+    > 46 |         expect(blocking, blocking.join("\n")).toEqual([]);
+         |                                               ^
+      47 |       });
+      48 |     }
+      49 |   });
+        at E:\Django\AVN_NEXORA_final\frontend\e2e\a11y.spec.ts:46:47
+
+    Error Context: test-results\a11y-axe-light-theme-b2b\error-context.md
+
+
+[15/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /support
+  4) e2e\a11y.spec.ts:26:7 › axe, light theme › /support ───────────────────────────────────────────
+
+    Error: color-contrast (serious, 4 nodes) e.g. .mt-1
+    select-name (critical, 1 nodes) e.g. select
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "color-contrast (serious, 4 nodes) e.g. .mt-1",
+    +   "select-name (critical, 1 nodes) e.g. select",
+    + ]
+
+      44 |           .filter((v) => v.impact === "serious" || v.impact === "critical")
+      45 |           .map((v) => `${v.id} (${v.impact}, ${v.nodes.length} nodes) e.g. ${v.nodes[0]?.target.join(" ")}`);
+    > 46 |         expect(blocking, blocking.join("\n")).toEqual([]);
+         |                                               ^
+      47 |       });
+      48 |     }
+      49 |   });
+        at E:\Django\AVN_NEXORA_final\frontend\e2e\a11y.spec.ts:46:47
+
+    Error Context: test-results\a11y-axe-light-theme-support\error-context.md
+
+
+[16/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /login
+  5) e2e\a11y.spec.ts:26:7 › axe, light theme › /login ─────────────────────────────────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\a11y-axe-light-theme-login\error-context.md
+
+
+[17/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /register
+  6) e2e\a11y.spec.ts:26:7 › axe, light theme › /register ──────────────────────────────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\a11y-axe-light-theme-register\error-context.md
+
+
+[18/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /forgot-password
+  7) e2e\a11y.spec.ts:26:7 › axe, light theme › /forgot-password ───────────────────────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\a11y-axe-light-theme-forgot-password\error-context.md
+
+
+[19/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /
+[20/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /shop
+[21/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › @category
+[22/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › @product
+[23/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /search?q=pla
+  8) e2e\a11y.spec.ts:26:7 › axe, dark theme › /search?q=pla ───────────────────────────────────────
+
+    Error: label-content-name-mismatch (serious, 1 nodes) e.g. .inline-flex
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "label-content-name-mismatch (serious, 1 nodes) e.g. .inline-flex",
+    + ]
+
+      44 |           .filter((v) => v.impact === "serious" || v.impact === "critical")
+      45 |           .map((v) => `${v.id} (${v.impact}, ${v.nodes.length} nodes) e.g. ${v.nodes[0]?.target.join(" ")}`);
+    > 46 |         expect(blocking, blocking.join("\n")).toEqual([]);
+         |                                               ^
+      47 |       });
+      48 |     }
+      49 |   });
+        at E:\Django\AVN_NEXORA_final\frontend\e2e\a11y.spec.ts:46:47
+
+    Error Context: test-results\a11y-axe-dark-theme-search-q-pla\error-context.md
+
+
+[24/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /cart
+[25/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /checkout
+[26/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /custom-print
+[27/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /personalised
+[28/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /compare
+[29/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /wishlist
+[30/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /tracking
+[31/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /quotes
+[32/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /b2b
+  9) e2e\a11y.spec.ts:26:7 › axe, dark theme › /b2b ────────────────────────────────────────────────
+
+    Error: color-contrast (serious, 2 nodes) e.g. .text-neutral-500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast (serious, 2 nodes) e.g. .text-neutral-500",
+    + ]
+
+      44 |           .filter((v) => v.impact === "serious" || v.impact === "critical")
+      45 |           .map((v) => `${v.id} (${v.impact}, ${v.nodes.length} nodes) e.g. ${v.nodes[0]?.target.join(" ")}`);
+    > 46 |         expect(blocking, blocking.join("\n")).toEqual([]);
+         |                                               ^
+      47 |       });
+      48 |     }
+      49 |   });
+        at E:\Django\AVN_NEXORA_final\frontend\e2e\a11y.spec.ts:46:47
+
+    Error Context: test-results\a11y-axe-dark-theme-b2b\error-context.md
+
+
+[33/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /support
+  10) e2e\a11y.spec.ts:26:7 › axe, dark theme › /support ───────────────────────────────────────────
+
+    Error: color-contrast (serious, 4 nodes) e.g. .mt-1
+    select-name (critical, 1 nodes) e.g. select
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "color-contrast (serious, 4 nodes) e.g. .mt-1",
+    +   "select-name (critical, 1 nodes) e.g. select",
+    + ]
+
+      44 |           .filter((v) => v.impact === "serious" || v.impact === "critical")
+      45 |           .map((v) => `${v.id} (${v.impact}, ${v.nodes.length} nodes) e.g. ${v.nodes[0]?.target.join(" ")}`);
+    > 46 |         expect(blocking, blocking.join("\n")).toEqual([]);
+         |                                               ^
+      47 |       });
+      48 |     }
+      49 |   });
+        at E:\Django\AVN_NEXORA_final\frontend\e2e\a11y.spec.ts:46:47
+
+    Error Context: test-results\a11y-axe-dark-theme-support\error-context.md
+
+
+[34/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /login
+  11) e2e\a11y.spec.ts:26:7 › axe, dark theme › /login ─────────────────────────────────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\a11y-axe-dark-theme-login\error-context.md
+
+
+[35/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /register
+  12) e2e\a11y.spec.ts:26:7 › axe, dark theme › /register ──────────────────────────────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\a11y-axe-dark-theme-register\error-context.md
+
+
+[36/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /forgot-password
+  13) e2e\a11y.spec.ts:26:7 › axe, dark theme › /forgot-password ───────────────────────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\a11y-axe-dark-theme-forgot-password\error-context.md
+
+
+  13 failed
+    e2e\a11y.spec.ts:26:7 › axe, light theme › /search?q=pla ───────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, light theme › /wishlist ───────────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, light theme › /b2b ────────────────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, light theme › /support ────────────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, light theme › /login ──────────────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, light theme › /register ───────────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, light theme › /forgot-password ────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, dark theme › /search?q=pla ────────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, dark theme › /b2b ─────────────────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, dark theme › /support ─────────────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, dark theme › /login ───────────────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, dark theme › /register ────────────────────────────────────────────
+    e2e\a11y.spec.ts:26:7 › axe, dark theme › /forgot-password ─────────────────────────────────────
+  23 passed (10.9m)

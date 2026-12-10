@@ -5,11 +5,17 @@ from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
-from integrations.payment import PaymentProvider, RazorpayPaymentProvider, get_payment_provider
+from integrations.payment import (
+    FakePaymentProvider,
+    PaymentProvider,
+    RazorpayPaymentProvider,
+    get_payment_provider,
+)
 from orders.models import Order
 from orders.services import cancel_order, transition
 from payments.models import Payment, PaymentEvent, ReconciliationMismatch, Refund
@@ -18,13 +24,22 @@ from promotions.services import release_coupon_redemption
 _sqlite_db_lock = threading.Lock()
 
 
+def _checkout_key(provider: PaymentProvider) -> str:
+    if isinstance(provider, RazorpayPaymentProvider):
+        return provider.key_id
+    # The e2e stack's fake checkout (payments/e2e.py); never offered anywhere else.
+    if isinstance(provider, FakePaymentProvider) and getattr(settings, "E2E", False):
+        return "fake_e2e"
+    return ""
+
+
 def checkout_payment_payload(payment: Payment, provider: PaymentProvider) -> dict[str, Any]:
     return {
         "provider_order_id": payment.provider_order_id,
         "amount_paise": int(payment.amount_inr * 100),
         "currency": payment.currency,
         "status": payment.status,
-        "checkout_key": provider.key_id if isinstance(provider, RazorpayPaymentProvider) else "",
+        "checkout_key": _checkout_key(provider),
     }
 
 

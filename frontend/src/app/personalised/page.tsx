@@ -146,7 +146,7 @@ export default function PersonalisedProductsPage() {
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
@@ -211,7 +211,7 @@ export default function PersonalisedProductsPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-foreground">Your Design Reviews</h2>
         {orders.map((order) => (
-          <div key={order.id} className="rounded-xl border border-border bg-surface p-4 space-y-2">
+          <div key={order.id} role="group" aria-label={`Personalised order ${order.order_number}`} className="rounded-xl border border-border bg-surface p-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-semibold text-foreground">
                 {order.order_number} — {order.product_type_name}

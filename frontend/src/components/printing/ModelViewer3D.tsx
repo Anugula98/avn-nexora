@@ -161,7 +161,7 @@ export function ModelViewer3D({
           </p>
         )}
         {!fitsAnyPrinter && (
-          <p className="mt-2 text-sm font-medium text-red-600 dark:text-red-400">
+          <p className="mt-2 text-sm font-medium text-red-700 dark:text-red-400">
             Exceeds all registered printer build volumes.
           </p>
         )}
@@ -186,7 +186,7 @@ export function ModelViewer3D({
       {model.failed && (
         <div
           role="alert"
-          className="absolute inset-x-3 top-3 rounded border border-red-500/40 bg-background/95 px-3 py-2 text-sm text-red-600 dark:text-red-400"
+          className="absolute inset-x-3 top-3 rounded border border-red-500/40 bg-background/95 px-3 py-2 text-sm text-red-700 dark:text-red-400"
         >
           Could not load the 3D preview. Your file is saved; the dimensions below are still accurate.
         </div>
@@ -195,7 +195,7 @@ export function ModelViewer3D({
         <div className="pointer-events-none absolute bottom-3 left-3 rounded bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground shadow border border-border">
           {dimensionsMm.x} × {dimensionsMm.y} × {dimensionsMm.z} mm
           {!fitsAnyPrinter && (
-            <span className="ml-2 font-semibold text-red-600 dark:text-red-400">
+            <span className="ml-2 font-semibold text-red-700 dark:text-red-400">
               • Exceeds build volume
             </span>
           )}

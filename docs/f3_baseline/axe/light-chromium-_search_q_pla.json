@@ -1,0 +1,12 @@
+{
+  "route": "/search?q=pla",
+  "theme": "light",
+  "violations": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 1,
+      "target": ".inline-flex"
+    }
+  ]
+}

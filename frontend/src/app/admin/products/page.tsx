@@ -90,7 +90,7 @@ export default function AdminProductsPage() {
           </div>
         </form>
         {error && (
-          <div role="alert" className="mt-4 rounded border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+          <div role="alert" className="mt-4 rounded border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
             {error}
           </div>
         )}
@@ -98,7 +98,7 @@ export default function AdminProductsPage() {
           <div className="mt-4 space-y-2 text-sm">
             <p className="font-semibold text-primary">Imported rows: {result.imported}</p>
             {result.errors.map((err, i) => (
-              <p key={i} className="text-red-400">
+              <p key={i} className="text-red-700 dark:text-red-300">
                 Row {err.row}: {err.error}
               </p>
             ))}

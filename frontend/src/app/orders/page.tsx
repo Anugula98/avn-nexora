@@ -61,7 +61,7 @@ export default function OrdersPage() {
         </Link>
       </div>
       {error && (
-        <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+        <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
           {error}
         </div>
       )}
@@ -70,7 +70,7 @@ export default function OrdersPage() {
       ) : (
         <div className="space-y-4">
           {orders.map((o) => (
-            <Card key={o.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
+            <Card key={o.id} role="group" aria-label={`Order ${o.order_number}`} className="flex flex-wrap items-center justify-between gap-4 p-4">
               <div>
                 <p className="font-mono font-bold">{o.order_number}</p>
                 <p className="text-xs text-muted-foreground">

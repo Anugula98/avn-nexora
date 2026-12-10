@@ -145,7 +145,10 @@ def update_product_search_vector(product_id: int) -> None:
 
 def public_products() -> QuerySet[Product]:
     products = Product.objects.filter(is_active=True)
-    return products if settings.DEBUG else products.filter(is_demo=False)
+    # Demo rows stay out of production. Development shows them, and so does the e2e stack
+    # (config.settings.e2e), which runs with DEBUG off.
+    show_demo = settings.DEBUG or getattr(settings, "SHOW_DEMO_PRODUCTS", False)
+    return products if show_demo else products.filter(is_demo=False)
 
 
 def search_products(params: dict[str, Any]) -> QuerySet[Product]:

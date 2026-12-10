@@ -121,6 +121,10 @@ class InitModelUploadView(APIView):
 
 
 class DirectModelUploadView(APIView):
+    # The signed, expiring token in the URL is the only authorisation. The browser also sends its
+    # session cookie, and session authentication would then demand a CSRF token the signed URL
+    # cannot carry, so signed-in customers could not upload at all.
+    authentication_classes: list[type] = []
     permission_classes = [AllowAny]
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)

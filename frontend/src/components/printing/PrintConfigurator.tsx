@@ -295,7 +295,7 @@ export function PrintConfigurator() {
         </div>
 
         {uploadError && (
-          <p role="alert" className="mt-3 text-sm font-medium text-red-600 dark:text-red-400">
+          <p role="alert" className="mt-3 text-sm font-medium text-red-700 dark:text-red-400">
             {uploadError}
           </p>
         )}
@@ -330,7 +330,7 @@ export function PrintConfigurator() {
       )}
 
       {modelFile?.analysis_error && (
-        <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-400">
           {modelFile.analysis_error}
         </p>
       )}
@@ -427,7 +427,7 @@ export function PrintConfigurator() {
           <h2 className="text-lg font-semibold text-foreground">2. Configure Print</h2>
 
           {optionsError && (
-            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            <p role="alert" className="text-sm text-red-700 dark:text-red-400">
               {optionsError}
             </p>
           )}
@@ -607,7 +607,7 @@ export function PrintConfigurator() {
           </div>
 
           {submitError && (
-            <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">
+            <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
               {submitError}
             </p>
           )}

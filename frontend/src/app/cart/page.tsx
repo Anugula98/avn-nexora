@@ -58,7 +58,7 @@ export default function CartPage() {
     <div className="space-y-6 py-4">
       <h1 className="text-3xl font-bold">Shopping Cart</h1>
       {error && (
-        <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400">
+        <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
           {error}
         </div>
       )}

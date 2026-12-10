@@ -70,7 +70,7 @@ export default function AdminQuotationsPage() {
   if (denied) return <AccessDenied title="Quotation Management" status={denied} />;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 space-y-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Quotation Management</h1>
@@ -95,7 +95,7 @@ export default function AdminQuotationsPage() {
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
@@ -108,7 +108,7 @@ export default function AdminQuotationsPage() {
           <p className="text-sm text-muted-foreground">No quote requests match this filter.</p>
         )}
         {quotes.map((q) => (
-          <div key={q.id} className="rounded-xl border border-border bg-surface p-4 space-y-3">
+          <div key={q.id} role="group" aria-label={`Quote ${q.quote_number}`} className="rounded-xl border border-border bg-surface p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-semibold text-foreground">
@@ -135,10 +135,11 @@ export default function AdminQuotationsPage() {
             {["submitted", "under_review", "revision_requested", "quoted"].includes(q.status) && (
               <div className="grid gap-3 sm:grid-cols-4 items-end">
                 <div>
-                  <label className="block text-xs font-medium text-muted-foreground mb-1">
+                  <label htmlFor={`quote-price-${q.id}`} className="block text-xs font-medium text-muted-foreground mb-1">
                     Final Subtotal (INR)
                   </label>
                   <input
+                    id={`quote-price-${q.id}`}
                     type="number"
                     step="0.01"
                     value={
@@ -154,10 +155,11 @@ export default function AdminQuotationsPage() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-muted-foreground mb-1">
+                  <label htmlFor={`quote-notes-${q.id}`} className="block text-xs font-medium text-muted-foreground mb-1">
                     Staff Notes
                   </label>
                   <input
+                    id={`quote-notes-${q.id}`}
                     type="text"
                     value={notesInputs[q.id] ?? q.staff_notes}
                     onChange={(e) =>
@@ -179,6 +181,6 @@ export default function AdminQuotationsPage() {
           </div>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

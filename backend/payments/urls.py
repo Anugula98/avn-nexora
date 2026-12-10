@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import path
 
 from payments import views
@@ -16,3 +17,15 @@ urlpatterns = [
         name="admin-payment-reconciliation",
     ),
 ]
+
+# The fake checkout exists only in the end-to-end stack (config.settings.e2e).
+if getattr(settings, "E2E", False):
+    from payments.e2e import E2ESimulatePaymentView
+
+    urlpatterns.append(
+        path(
+            "payments/e2e/simulate/",
+            E2ESimulatePaymentView.as_view(),
+            name="payment-e2e-simulate",
+        )
+    )

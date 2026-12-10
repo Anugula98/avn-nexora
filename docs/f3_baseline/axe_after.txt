@@ -1,0 +1,42 @@
+
+Running 36 tests using 1 worker
+
+[1/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /
+[2/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /shop
+[3/36] e2e\a11y.spec.ts:26:7 › axe, light theme › @category
+[4/36] e2e\a11y.spec.ts:26:7 › axe, light theme › @product
+[5/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /search?q=pla
+[6/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /cart
+[7/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /checkout
+[8/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /custom-print
+[9/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /personalised
+[10/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /compare
+[11/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /wishlist
+[12/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /tracking
+[13/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /quotes
+[14/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /b2b
+[15/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /support
+[16/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /login
+[17/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /register
+[18/36] e2e\a11y.spec.ts:26:7 › axe, light theme › /forgot-password
+[19/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /
+[20/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /shop
+[21/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › @category
+[22/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › @product
+[23/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /search?q=pla
+[24/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /cart
+[25/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /checkout
+[26/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /custom-print
+[27/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /personalised
+[28/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /compare
+[29/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /wishlist
+[30/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /tracking
+[31/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /quotes
+[32/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /b2b
+[33/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /support
+[34/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /login
+[35/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /register
+[36/36] e2e\a11y.spec.ts:26:7 › axe, dark theme › /forgot-password
+  Slow test file: e2e\a11y.spec.ts (5.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  36 passed (5.3m)

@@ -356,3 +356,36 @@ def test_cloudinary_upload_and_signed_download_url():
         )
         assert url == "https://api.cloudinary.com/v1_1/demo-cloud/raw/download?signature=abc"
         mock_dl.assert_called_once()
+
+
+@pytest.mark.django_db
+def test_signed_in_browser_session_can_put_to_the_signed_upload_url(tmp_private_storage):
+    """The browser sends its session cookie with the PUT but no CSRF token: the signed token is
+    the authorisation, so the session must not turn this into a CSRF failure (found in F3 e2e)."""
+    ensure_rbac_groups()
+    user = User.objects.create_user(email="session@example.com", password="StrongPassword123!")
+    user.groups.add(Group.objects.get(name=ROLE_CUSTOMER))
+    client = APIClient(enforce_csrf_checks=True)
+    client.force_login(user)
+    csrf = client.get("/api/v1/auth/csrf/").cookies["csrftoken"].value
+
+    payload = _make_binary_stl(2)
+    init_res = client.post(
+        "/api/v1/printing/uploads/init/",
+        {
+            "original_name": "cube.stl",
+            "size_bytes": len(payload),
+            "declared_mime_type": "model/stl",
+        },
+        format="json",
+        HTTP_X_CSRFTOKEN=csrf,
+    )
+    assert init_res.status_code == 201, init_res.json()
+    put_res = client.put(init_res.json()["upload_url"], data=payload, content_type="model/stl")
+    assert put_res.status_code == 200, put_res.content
+
+    bad = client.put(
+        init_res.json()["upload_url"].split("?")[0] + "?token=forged", data=payload,
+        content_type="model/stl",
+    )
+    assert bad.status_code == 403

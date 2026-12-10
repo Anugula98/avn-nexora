@@ -1,0 +1,163 @@
+[
+ [
+  "accessibility.spec.ts :: desktop & mobile accessibility baseline on /",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "accessibility.spec.ts :: desktop & mobile accessibility baseline on /b2b",
+  0,
+  3,
+  "fail",
+  "Error: expect(locator).toBeVisible() failed |  | Locator: locator('main')"
+ ],
+ [
+  "accessibility.spec.ts :: desktop & mobile accessibility baseline on /checkout",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "accessibility.spec.ts :: desktop & mobile accessibility baseline on /custom-print",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "accessibility.spec.ts :: desktop & mobile accessibility baseline on /login",
+  0,
+  3,
+  "fail",
+  "Error: expect(locator).toBeVisible() failed |  | Locator: locator('h1').first()"
+ ],
+ [
+  "accessibility.spec.ts :: desktop & mobile accessibility baseline on /shop",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "accessibility.spec.ts :: desktop & mobile accessibility baseline on /support",
+  0,
+  3,
+  "fail",
+  "Error: expect(locator).toBeVisible() failed |  | Locator: locator('main')"
+ ],
+ [
+  "checkout.spec.ts :: guest checkout up to payment step",
+  0,
+  3,
+  "fail",
+  "Test timeout of 30000ms exceeded."
+ ],
+ [
+  "phase2.spec.ts :: a) browse -> cart -> checkout -> order created",
+  0,
+  3,
+  "fail",
+  "Error: expect(locator).toBeVisible() failed |  | Locator: getByRole('heading', { name: 'Catalog' })"
+ ],
+ [
+  "phase2.spec.ts :: b) failed payment retry flow",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "phase2.spec.ts :: c) return and partial refund cockpit",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "phase2.spec.ts :: d) coupon entry at checkout",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "phase2.spec.ts :: e) order management cockpit for cancellation and shipment",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "phase3c.spec.ts :: upload → preview → rescale → configure works on desktop and mobile",
+  0,
+  3,
+  "fail",
+  "Error: expect(locator).toBeVisible() failed |  | Locator: getByText('test-cube.stl')"
+ ],
+ [
+  "phase3e.spec.ts :: upload → configure → request quote → review → accept → pay",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "phase4d.spec.ts :: operator console displays dashboard KPIs and job workflow controls",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "phase5d.spec.ts :: B2B portal renders business registration and enterprise enquiry form",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "phase5d.spec.ts :: Support center renders KB search and ticket creation form",
+  3,
+  3,
+  "pass",
+  ""
+ ],
+ [
+  "shop.spec.ts :: browse -> search -> open product -> pick variant -> add to cart",
+  0,
+  3,
+  "fail",
+  "Test timeout of 30000ms exceeded."
+ ],
+ [
+  "storefront.spec.ts :: header search preserves the query and cart shows its empty state",
+  0,
+  3,
+  "fail",
+  "Error: expect(locator).toBeVisible() failed |  | Locator: getByText('Your cart is empty.')"
+ ],
+ [
+  "storefront.spec.ts :: published storefront at desktop width",
+  0,
+  3,
+  "fail",
+  "Error: expect(locator).toHaveText(expected) failed |  | Locator:  getByRole('heading', { level: 1 })"
+ ],
+ [
+  "storefront.spec.ts :: published storefront at mobile width",
+  0,
+  3,
+  "fail",
+  "Error: expect(locator).toHaveText(expected) failed |  | Locator:  getByRole('heading', { level: 1 })"
+ ],
+ [
+  "storefront.spec.ts :: published storefront at tablet width",
+  0,
+  3,
+  "fail",
+  "Error: expect(locator).toHaveText(expected) failed |  | Locator:  getByRole('heading', { level: 1 })"
+ ]
+]

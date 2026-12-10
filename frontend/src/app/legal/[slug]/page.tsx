@@ -68,7 +68,7 @@ export default async function LegalPage({
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 space-y-6">
+    <div className="mx-auto max-w-3xl px-4 py-10 space-y-6">
       {page.structured_data && (
         <script
           type="application/ld+json"
@@ -86,6 +86,6 @@ export default async function LegalPage({
       <article className="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed">
         {page.body}
       </article>
-    </main>
+    </div>
   );
 }

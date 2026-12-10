@@ -1,0 +1,56 @@
+import { expect, type Page } from "@playwright/test";
+import { demoBuyer } from "./helpers";
+
+type Buyer = ReturnType<typeof demoBuyer>;
+
+/** Browse → product → add to cart → checkout totals → confirmed order with payment step. */
+export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", product: RegExp = /eSUN PLA\+/i) {
+  await page.goto("/shop");
+  await page.getByRole("link", { name: product }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: product })).toBeVisible();
+  await page.getByRole("button", { name: /Add to Cart/i }).click();
+  await expect(page.getByRole("status")).toContainText("Added");
+
+  await page.goto("/cart");
+  await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
+  await page.getByLabel("Email").fill(buyer.email);
+  await page.getByLabel("Recipient Name").fill(buyer.name);
+  await page.getByLabel("Phone").fill(buyer.phone);
+  await page.getByLabel("Address", { exact: true }).fill(buyer.line1);
+  await page.getByLabel("City").fill(buyer.city);
+  await page.getByLabel("State").fill(buyer.state);
+  await page.getByLabel("PIN Code").fill(buyer.pin);
+  if (coupon) await page.getByLabel(/Coupon Code/i).fill(coupon);
+  await page.getByRole("button", { name: /Calculate Shipping & GST/i }).click();
+  const confirm = page.getByRole("button", { name: /Confirm Order/i });
+  await expect(confirm).toBeVisible();
+  const totals = {
+    subtotal: await amount(page, "Subtotal"),
+    discount: coupon ? await amount(page, "Discount") : 0,
+  };
+  await confirm.click();
+
+  await expect(page.getByRole("heading", { name: "Order received" })).toBeVisible();
+  const orderNumber = (await page.locator("span.font-mono").first().textContent())!.trim();
+  const token = (await page.locator("code").first().textContent())!.trim();
+  return { orderNumber, token, totals };
+}
+
+/** Reads a "₹1,234.00" amount from the totals row whose label is `label`. */
+async function amount(page: Page, label: string): Promise<number> {
+  const row = page.locator("div").filter({ has: page.getByText(label, { exact: true }) }).last();
+  const text = (await row.textContent()) ?? "";
+  return Number(text.replace(/[^0-9.]/g, ""));
+}
+
+export async function payWithTestCheckout(page: Page) {
+  await page.getByRole("button", { name: "Simulate successful payment" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Payment confirmed." })).toBeVisible();
+}
+
+export async function trackAsGuest(page: Page, buyer: Buyer, order: { orderNumber: string; token: string }) {
+  await page.goto(`/tracking?order=${order.orderNumber}`);
+  await page.getByLabel("Email for guest orders").fill(buyer.email);
+  await page.getByLabel("Guest tracking code").fill(order.token);
+  await page.getByRole("button", { name: "Track order" }).click();
+}

@@ -1,0 +1,150 @@
+{
+  "base": "http://localhost:3000",
+  "ran_at": "2026-12-10T16:19:51.716Z",
+  "results": [
+    {
+      "mode": "mobile",
+      "page": "home",
+      "url": "/",
+      "accessibility": 100,
+      "performance": 93,
+      "lcp_ms": 3064,
+      "cls": 0,
+      "tbt_ms": 125,
+      "fcp_ms": 1366,
+      "failed_a11y": [],
+      "top_opportunities": [
+        "uses-responsive-images (380 ms)",
+        "unused-javascript (300 ms)",
+        "legacy-javascript (150 ms)"
+      ]
+    },
+    {
+      "mode": "mobile",
+      "page": "category",
+      "url": "/categories/3d-printers",
+      "accessibility": 100,
+      "performance": 96,
+      "lcp_ms": 2018,
+      "cls": 0,
+      "tbt_ms": 184,
+      "fcp_ms": 1361,
+      "failed_a11y": [],
+      "top_opportunities": [
+        "server-response-time (245 ms)"
+      ]
+    },
+    {
+      "mode": "mobile",
+      "page": "product",
+      "url": "/products/demo-starter-bundle",
+      "accessibility": 100,
+      "performance": 94,
+      "lcp_ms": 2750,
+      "cls": 0,
+      "tbt_ms": 154,
+      "fcp_ms": 1372,
+      "failed_a11y": [],
+      "top_opportunities": [
+        "server-response-time (312 ms)",
+        "unused-javascript (300 ms)",
+        "legacy-javascript (150 ms)"
+      ]
+    },
+    {
+      "mode": "mobile",
+      "page": "checkout",
+      "url": "/checkout",
+      "accessibility": 100,
+      "performance": null,
+      "lcp_ms": null,
+      "cls": null,
+      "tbt_ms": null,
+      "fcp_ms": null,
+      "failed_a11y": [],
+      "top_opportunities": []
+    },
+    {
+      "mode": "mobile",
+      "page": "upload",
+      "url": "/custom-print",
+      "accessibility": 100,
+      "performance": null,
+      "lcp_ms": null,
+      "cls": null,
+      "tbt_ms": null,
+      "fcp_ms": null,
+      "failed_a11y": [],
+      "top_opportunities": []
+    },
+    {
+      "mode": "desktop",
+      "page": "home",
+      "url": "/",
+      "accessibility": 100,
+      "performance": 100,
+      "lcp_ms": 660,
+      "cls": 0.003,
+      "tbt_ms": 15,
+      "fcp_ms": 373,
+      "failed_a11y": [],
+      "top_opportunities": []
+    },
+    {
+      "mode": "desktop",
+      "page": "category",
+      "url": "/categories/3d-printers",
+      "accessibility": 100,
+      "performance": 100,
+      "lcp_ms": 613,
+      "cls": 0.004,
+      "tbt_ms": 16,
+      "fcp_ms": 334,
+      "failed_a11y": [],
+      "top_opportunities": [
+        "server-response-time (357 ms)"
+      ]
+    },
+    {
+      "mode": "desktop",
+      "page": "product",
+      "url": "/products/demo-starter-bundle",
+      "accessibility": 100,
+      "performance": 100,
+      "lcp_ms": 464,
+      "cls": 0.004,
+      "tbt_ms": 25,
+      "fcp_ms": 332,
+      "failed_a11y": [],
+      "top_opportunities": [
+        "server-response-time (359 ms)"
+      ]
+    },
+    {
+      "mode": "desktop",
+      "page": "checkout",
+      "url": "/checkout",
+      "accessibility": 100,
+      "performance": null,
+      "lcp_ms": null,
+      "cls": null,
+      "tbt_ms": null,
+      "fcp_ms": null,
+      "failed_a11y": [],
+      "top_opportunities": []
+    },
+    {
+      "mode": "desktop",
+      "page": "upload",
+      "url": "/custom-print",
+      "accessibility": 100,
+      "performance": null,
+      "lcp_ms": null,
+      "cls": null,
+      "tbt_ms": null,
+      "fcp_ms": null,
+      "failed_a11y": [],
+      "top_opportunities": []
+    }
+  ]
+}

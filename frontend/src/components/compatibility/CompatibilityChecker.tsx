@@ -61,7 +61,7 @@ export function CompatibilityChecker({
           {loading ? "Checking..." : "Check Compatibility"}
         </Button>
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-red-700 dark:text-red-300">{error}</p>}
       {result && (
         <div className="space-y-1 rounded-md border border-border bg-muted/40 p-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
