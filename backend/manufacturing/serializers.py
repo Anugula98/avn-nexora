@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from drf_spectacular.utils import extend_schema_field, inline_serializer
 from rest_framework import serializers
 
 from manufacturing.models import MaintenanceLog, Printer, PrintJob, PrintJobEvent, Spool
@@ -129,6 +130,13 @@ class PrintJobSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    @extend_schema_field(
+        inline_serializer(
+            "SuggestedPrinter",
+            fields={"id": serializers.CharField(), "name": serializers.CharField()},
+            allow_null=True,
+        )
+    )
     def get_suggested_printer(self, obj: PrintJob) -> dict[str, str] | None:
         suggested = suggest_compatible_printer(obj)
         if suggested is None:

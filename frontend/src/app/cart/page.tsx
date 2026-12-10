@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ApiError } from "@/services/api";
 import { addToCart, getCart, removeFromCart, saveCartItemForLater, type CartSummary } from "@/services/catalog";
@@ -113,8 +113,8 @@ export default function CartPage() {
               <span className="text-lg font-bold">Subtotal: </span>
               <span className="text-xl font-bold text-primary">₹{cart.subtotal_inr}</span>
             </div>
-            <Link href="/checkout">
-              <Button size="lg">Proceed to Checkout</Button>
+            <Link href="/checkout" className={buttonVariants({ size: "lg" })}>
+              Proceed to Checkout
             </Link>
           </div>
         </div>

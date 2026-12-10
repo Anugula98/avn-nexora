@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/services/api";
+import { AccessDenied, accessDeniedStatus, type DeniedStatus } from "@/components/layout/AccessDenied";
 import { adminAdjustStock, adminListStock } from "@/services/catalog";
 
 export default function AdminInventoryPage() {
@@ -14,6 +15,8 @@ export default function AdminInventoryPage() {
   const [warehouseId, setWarehouseId] = useState("");
   const [delta, setDelta] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [denied, setDenied] = useState<DeniedStatus | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   async function load() {
     try {
@@ -26,11 +29,12 @@ export default function AdminInventoryPage() {
   useEffect(() => {
     adminListStock()
       .then(setLevels)
-      .catch((err) =>
-        setError(
-          err instanceof ApiError ? err.message : "Inventory access requires Inventory Manager role."
-        )
-      );
+      .catch((err) => {
+        const status = accessDeniedStatus(err);
+        if (status) setDenied(status);
+        else setError(err instanceof ApiError ? err.message : "Could not load stock levels.");
+      })
+      .finally(() => setLoaded(true));
   }, []);
 
   async function handleAdjust(e: React.FormEvent) {
@@ -48,6 +52,8 @@ export default function AdminInventoryPage() {
       setError(err instanceof ApiError ? err.message : "Stock adjustment failed.");
     }
   }
+
+  if (denied) return <AccessDenied title="Inventory Management Cockpit" status={denied} />;
 
   return (
     <div className="space-y-6 py-4">
@@ -86,6 +92,16 @@ export default function AdminInventoryPage() {
             </tr>
           </thead>
           <tbody>
+            {!loaded && (
+              <tr>
+                <td colSpan={5} role="status" className="p-3 text-muted-foreground">Loading stock levels…</td>
+              </tr>
+            )}
+            {loaded && !error && levels.length === 0 && (
+              <tr>
+                <td colSpan={5} className="p-3 text-muted-foreground">No stock levels yet. Record opening stock to start.</td>
+              </tr>
+            )}
             {levels.map((lvl) => (
               <tr key={lvl.id} className="border-t border-border">
                 <td className="p-3">{lvl.variant_id}</td>

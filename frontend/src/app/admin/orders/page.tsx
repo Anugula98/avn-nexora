@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ApiError, apiRequest } from "@/services/api";
+import { ApiError, apiRequest, withQuery } from "@/services/api";
+import { AccessDenied, accessDeniedStatus, type DeniedStatus } from "@/components/layout/AccessDenied";
 
 interface AdminOrder {
   id: number;
@@ -18,11 +19,12 @@ export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [denied, setDenied] = useState<DeniedStatus | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   async function load(q = "") {
     try {
-      const qs = q ? `?q=${encodeURIComponent(q)}` : "";
-      setOrders(await apiRequest<AdminOrder[]>(`/admin/orders/${qs}`));
+      setOrders(await apiRequest<AdminOrder[]>(withQuery("/admin/orders/", { q })));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Order Manager role required.");
     }
@@ -31,9 +33,12 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     apiRequest<AdminOrder[]>("/admin/orders/")
       .then(setOrders)
-      .catch((err) =>
-        setError(err instanceof ApiError ? err.message : "Order Manager role required.")
-      );
+      .catch((err) => {
+        const status = accessDeniedStatus(err);
+        if (status) setDenied(status);
+        else setError(err instanceof ApiError ? err.message : "Could not load orders.");
+      })
+      .finally(() => setLoaded(true));
   }, []);
 
   async function handleShip(orderId: number) {
@@ -48,6 +53,8 @@ export default function AdminOrdersPage() {
       setError(err instanceof ApiError ? err.message : "Could not create shipment.");
     }
   }
+
+  if (denied) return <AccessDenied title="Order Management Cockpit" status={denied} />;
 
   return (
     <div className="space-y-6 py-4">
@@ -79,6 +86,16 @@ export default function AdminOrdersPage() {
             </tr>
           </thead>
           <tbody>
+            {!loaded && (
+              <tr>
+                <td colSpan={5} role="status" className="p-3 text-muted-foreground">Loading orders…</td>
+              </tr>
+            )}
+            {loaded && !error && orders.length === 0 && (
+              <tr>
+                <td colSpan={5} className="p-3 text-muted-foreground">No orders found.</td>
+              </tr>
+            )}
             {orders.map((o) => (
               <tr key={o.id} className="border-t border-border">
                 <td className="p-3 font-mono font-bold">{o.order_number}</td>

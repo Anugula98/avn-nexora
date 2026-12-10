@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, apiRequest } from "@/services/api";
+import { AccessDenied, accessDeniedStatus, type DeniedStatus } from "@/components/layout/AccessDenied";
 
 interface CouponItem {
   id: number;
@@ -25,6 +26,8 @@ export default function AdminMarketingPage() {
   const [value, setValue] = useState("10.00");
   const [minCart, setMinCart] = useState("0.00");
   const [error, setError] = useState<string | null>(null);
+  const [denied, setDenied] = useState<DeniedStatus | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   async function load() {
     try {
@@ -37,9 +40,12 @@ export default function AdminMarketingPage() {
   useEffect(() => {
     apiRequest<CouponItem[]>("/admin/promotions/coupons/")
       .then(setCoupons)
-      .catch((err) =>
-        setError(err instanceof ApiError ? err.message : "Marketing role required.")
-      );
+      .catch((err) => {
+        const status = accessDeniedStatus(err);
+        if (status) setDenied(status);
+        else setError(err instanceof ApiError ? err.message : "Could not load coupons.");
+      })
+      .finally(() => setLoaded(true));
   }, []);
 
   async function handleCreate(e: React.FormEvent) {
@@ -65,6 +71,8 @@ export default function AdminMarketingPage() {
       setError(err instanceof ApiError ? err.message : "Could not create coupon.");
     }
   }
+
+  if (denied) return <AccessDenied title="Marketing Cockpit — Coupons" status={denied} />;
 
   return (
     <div className="space-y-6 py-4">
@@ -116,6 +124,16 @@ export default function AdminMarketingPage() {
             </tr>
           </thead>
           <tbody>
+            {!loaded && (
+              <tr>
+                <td colSpan={6} role="status" className="p-3 text-muted-foreground">Loading coupons…</td>
+              </tr>
+            )}
+            {loaded && !error && coupons.length === 0 && (
+              <tr>
+                <td colSpan={6} className="p-3 text-muted-foreground">No coupons yet.</td>
+              </tr>
+            )}
             {coupons.map((c) => (
               <tr key={c.id} className="border-t border-border">
                 <td className="p-3 font-mono font-bold">{c.code}</td>

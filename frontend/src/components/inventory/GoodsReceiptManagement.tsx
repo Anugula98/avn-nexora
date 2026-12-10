@@ -38,7 +38,7 @@ export function GoodsReceiptManagement() {
                 <th className="px-3 py-2">PO ID</th>
                 <th className="px-3 py-2">Warehouse ID</th>
                 <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Received At</th>
+                <th className="px-3 py-2">Received</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -48,7 +48,7 @@ export function GoodsReceiptManagement() {
                   <td className="px-3 py-2">{grn.purchase_order}</td>
                   <td className="px-3 py-2">{grn.warehouse}</td>
                   <td className="px-3 py-2 uppercase">{grn.status}</td>
-                  <td className="px-3 py-2">{new Date(grn.received_at).toLocaleDateString()}</td>
+                  <td className="px-3 py-2">{new Date(grn.received_date).toLocaleDateString()}</td>
                 </tr>
               ))}
             </tbody>

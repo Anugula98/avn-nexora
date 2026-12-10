@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/services/api";
+import { AccessDenied, accessDeniedStatus, type DeniedStatus } from "@/components/layout/AccessDenied";
 import {
   assignPrintJob,
   completePrintJob,
@@ -29,6 +30,8 @@ export default function ManufacturingOperatorPage() {
   const [spools, setSpools] = useState<SpoolDto[]>([]);
   const [dashboard, setDashboard] = useState<ManufacturingDashboardDto | null>(null);
   const [error, setError] = useState("");
+  const [denied, setDenied] = useState<DeniedStatus | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [gramsMap, setGramsMap] = useState<Record<string, string>>({});
   const [hoursMap, setHoursMap] = useState<Record<string, string>>({});
@@ -61,9 +64,12 @@ export default function ManufacturingOperatorPage() {
         setSpools(s);
         setDashboard(d);
       })
-      .catch((err) =>
-        setError(err instanceof ApiError ? err.message : "Could not load manufacturing queue.")
-      );
+      .catch((err) => {
+        const status = accessDeniedStatus(err);
+        if (status) setDenied(status);
+        else setError(err instanceof ApiError ? err.message : "Could not load manufacturing queue.");
+      })
+      .finally(() => setLoaded(true));
   }, []);
 
   async function runAction(fn: () => Promise<void>) {
@@ -76,6 +82,8 @@ export default function ManufacturingOperatorPage() {
       setError(err instanceof ApiError ? err.message : "Action failed.");
     }
   }
+
+  if (denied) return <AccessDenied title="Manufacturing Operator Console" status={denied} />;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 space-y-6">
@@ -123,6 +131,12 @@ export default function ManufacturingOperatorPage() {
       )}
 
       <div className="space-y-4">
+        {!loaded && (
+          <p role="status" className="text-sm text-muted-foreground">Loading the print queue…</p>
+        )}
+        {loaded && !error && jobs.length === 0 && (
+          <p className="text-sm text-muted-foreground">No print jobs in the queue.</p>
+        )}
         {jobs.map((job) => (
           <div key={job.id} className="rounded-xl border border-border bg-surface p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

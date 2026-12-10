@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ApiError } from "@/services/api";
+import { ApiError, apiRequest } from "@/services/api";
+import { AccessDenied, accessDeniedStatus, type DeniedStatus } from "@/components/layout/AccessDenied";
 import { adminImportCsv } from "@/services/catalog";
 
 const CATALOG_CSV_TEMPLATE = [
@@ -18,6 +19,17 @@ export default function AdminProductsPage() {
   const [csvText, setCsvText] = useState("");
   const [result, setResult] = useState<{ imported: number; errors: { row: number; error: string }[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [access, setAccess] = useState<"checking" | "granted" | DeniedStatus>("checking");
+
+  useEffect(() => {
+    // The page loads no data, so ask the backend once whether this user may manage products.
+    let active = true;
+    apiRequest("/admin/catalog/products/").then(
+      () => { if (active) setAccess("granted"); },
+      (err) => { if (active) setAccess(accessDeniedStatus(err) ?? "granted"); },
+    );
+    return () => { active = false; };
+  }, []);
 
   function handleDownloadTemplate() {
     const blob = new Blob([CATALOG_CSV_TEMPLATE + "\n"], { type: "text/csv;charset=utf-8;" });
@@ -40,6 +52,13 @@ export default function AdminProductsPage() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "CSV import failed.");
     }
+  }
+
+  if (access === 401 || access === 403) {
+    return <AccessDenied title="Product Management Cockpit" status={access} />;
+  }
+  if (access === "checking") {
+    return <p role="status" className="py-4 text-sm text-muted-foreground">Checking access…</p>;
   }
 
   return (

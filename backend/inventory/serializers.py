@@ -6,13 +6,34 @@ from inventory.models import InventoryLevel, InventoryMovement, Supplier, Wareho
 class WarehouseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Warehouse
-        fields = ["id", "name", "code", "city", "state", "pin_code", "is_active"]
+        fields = [
+            "id",
+            "name",
+            "code",
+            "warehouse_type",
+            "city",
+            "state",
+            "pin_code",
+            "country_code",
+            "is_default",
+            "is_active",
+        ]
 
 
 class SupplierSerializer(serializers.ModelSerializer):
     class Meta:
         model = Supplier
-        fields = ["id", "name", "email", "phone", "gstin", "is_active"]
+        fields = [
+            "id",
+            "code",
+            "name",
+            "email",
+            "phone",
+            "gstin",
+            "contact_person",
+            "lead_time_days",
+            "is_active",
+        ]
 
 
 class StockLevelSerializer(serializers.ModelSerializer):

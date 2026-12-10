@@ -10,12 +10,13 @@ export interface Warehouse {
   id: number;
   code: string;
   name: string;
-  warehouse_type?: string;
+  warehouse_type: string;
   city: string;
   state: string;
-  country?: string;
+  pin_code: string;
+  country_code: string;
   is_active: boolean;
-  is_default?: boolean;
+  is_default: boolean;
 }
 
 export interface WarehouseLocation {
@@ -35,12 +36,15 @@ export interface StockPolicy {
   id: number;
   code: string;
   name: string;
-  fulfillment_mode: string;
+  tracking_method: string;
+  fulfillment_method: string;
   allow_backorder: boolean;
   allow_preorder: boolean;
-  track_batches: boolean;
-  track_serials: boolean;
-  lead_time_days: number;
+  reservation_enabled: boolean;
+  batch_tracking_enabled: boolean;
+  serial_tracking_enabled: boolean;
+  expiry_tracking_enabled: boolean;
+  is_active: boolean;
 }
 
 export interface InventoryLevel {
@@ -100,11 +104,9 @@ export interface Supplier {
   id: number;
   code: string;
   name: string;
-  contact_name: string;
+  contact_person: string;
   email: string;
   phone: string;
-  city: string;
-  state: string;
   gstin: string;
   lead_time_days: number;
   is_active: boolean;
@@ -128,7 +130,8 @@ export interface GoodsReceipt {
   warehouse: number;
   supplier_invoice_number: string;
   status: string;
-  received_at: string;
+  quality_status: string;
+  received_date: string;
 }
 
 export interface ReorderRule {

@@ -9,6 +9,16 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
     exclude: ["**/node_modules/**", "**/e2e/**"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/__tests__/**", "src/test/**", "src/services/generated/**", "src/services/contract/**", "src/**/*.d.ts"],
+      reporter: ["text-summary", "json-summary", "html"],
+      reportsDirectory: "./coverage",
+      // Starting floor from the first measured run (F2, 2026-12-10): 26.66 / 25.82 / 20.69 / 27.24.
+      // Raise these as coverage grows; never lower them to make CI pass.
+      thresholds: { statements: 26, branches: 25, functions: 20, lines: 27 },
+    },
   },
   resolve: {
     alias: {

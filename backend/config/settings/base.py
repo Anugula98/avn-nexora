@@ -826,6 +826,13 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "3D printing e-commerce and custom manufacturing platform API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # Separate request/response components so response types list every field the API
+    # always returns (frontend/openapi/schema.yml drives the typed client).
+    "COMPONENT_SPLIT_REQUEST": True,
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "common.openapi.mark_response_fields_required",
+    ],
     # One stable component name per shared choice set. Without these drf_spectacular
     # invents hash-suffixed names (e.g. "Status9feEnum") that change when choices change,
     # which breaks generated frontend clients. CI runs `spectacular --fail-on-warn`.

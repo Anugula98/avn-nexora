@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ReturnRequestForm, type OrderLine } from "@/components/storefront/ReturnRequestForm";
 import { ApiError, apiRequest } from "@/services/api";
@@ -56,8 +56,8 @@ export default function OrdersPage() {
     <div className="space-y-6 py-4">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">My Orders</h1>
-        <Link href="/shop">
-          <Button variant="outline">Continue Shopping</Button>
+        <Link href="/shop" className={buttonVariants({ variant: "outline" })}>
+          Continue Shopping
         </Link>
       </div>
       {error && (

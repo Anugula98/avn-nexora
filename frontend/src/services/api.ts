@@ -1,3 +1,33 @@
+import type { paths } from "./generated/schema";
+
+// Contract with the backend. `paths` is generated from backend/openapi (see docs/TESTING.md);
+// a call to a path the backend does not serve fails `npm run typecheck`.
+type Templated<S extends string> = S extends `${infer A}{${string}}${infer B}`
+  ? `${A}${string}${Templated<B>}`
+  : S;
+type StripApiV1<S> = S extends `/api/v1${infer Rest}` ? Rest : never;
+/** A backend path relative to the `/api/v1` base, e.g. `/catalog/products/${slug}/`. */
+export type ApiPath = Templated<StripApiV1<keyof paths & string>>;
+export type ApiPathWithQuery = ApiPath | `${ApiPath}?${string}`;
+
+/** Absolute URL for a typed backend path, for server-side `fetch` with a custom base. */
+export function apiUrl(base: string, path: ApiPathWithQuery): string {
+  return `${base.replace(/\/$/, "")}${path}`;
+}
+
+/** Append a query string to a typed backend path, dropping empty values. */
+export function withQuery(
+  path: ApiPath,
+  params: Record<string, string | number | undefined | null> = {}
+): ApiPathWithQuery {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") query.set(key, String(value));
+  }
+  const qs = query.toString();
+  return qs ? `${path}?${qs}` : path;
+}
+
 export class ApiError extends Error {
   status: number;
   details: Record<string, unknown> | null;
@@ -49,49 +79,84 @@ function extractErrorMessage(data: unknown, fallback: string): string {
   return fallback;
 }
 
+/** Default limit for one API call; a hung request otherwise leaves the page busy forever. */
+export const DEFAULT_TIMEOUT_MS = 30_000;
+export const NETWORK_ERROR_MESSAGE =
+  "Could not reach the server. Check your connection and try again.";
+export const TIMEOUT_ERROR_MESSAGE = "The server took too long to respond. Try again.";
+
+export interface ApiRequestOptions extends RequestInit {
+  /** Abort and throw `ApiError` (status 0) after this many milliseconds. */
+  timeoutMs?: number;
+}
+
 export async function apiRequest<T>(
-  path: string,
-  options: RequestInit = {}
+  path: ApiPathWithQuery,
+  options: ApiRequestOptions = {}
 ): Promise<T> {
-  const method = (options.method || "GET").toUpperCase();
-  const headers = new Headers(options.headers);
-  if (typeof options.body === "string" && !headers.has("Content-Type")) {
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, signal: callerSignal, ...init } = options;
+  const method = (init.method || "GET").toUpperCase();
+  const headers = new Headers(init.headers);
+  if (typeof init.body === "string" && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
-  if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
-    const csrfToken = await ensureCsrfToken();
-    if (csrfToken) {
-      headers.set("X-CSRFToken", csrfToken);
-    }
-  }
+  // One controller for both the timeout and the caller's own signal.
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  const forwardAbort = () => controller.abort();
+  if (callerSignal?.aborted) controller.abort();
+  callerSignal?.addEventListener("abort", forwardAbort, { once: true });
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    method,
-    headers,
-    credentials: "include",
-  });
-
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  let data: unknown = null;
   try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
+    if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+      const csrfToken = await ensureCsrfToken();
+      if (csrfToken) {
+        headers.set("X-CSRFToken", csrfToken);
+      }
+    }
 
-  if (!response.ok) {
-    const message = extractErrorMessage(data, `Request failed (${response.status})`);
-    throw new ApiError(
-      message,
-      response.status,
-      typeof data === "object" && data !== null ? (data as Record<string, unknown>) : null
-    );
-  }
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE}${path}`, {
+        ...init,
+        method,
+        headers,
+        credentials: "include",
+        signal: controller.signal,
+      });
+    } catch (err) {
+      if (callerSignal?.aborted) throw err; // the caller cancelled: not an error to show
+      throw new ApiError(timedOut ? TIMEOUT_ERROR_MESSAGE : NETWORK_ERROR_MESSAGE, 0);
+    }
 
-  return data as T;
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
+    let data: unknown = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok) {
+      const message = extractErrorMessage(data, `Request failed (${response.status})`);
+      throw new ApiError(
+        message,
+        response.status,
+        typeof data === "object" && data !== null ? (data as Record<string, unknown>) : null
+      );
+    }
+
+    return data as T;
+  } finally {
+    clearTimeout(timer);
+    callerSignal?.removeEventListener("abort", forwardAbort);
+  }
 }

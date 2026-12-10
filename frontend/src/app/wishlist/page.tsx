@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ApiError } from "@/services/api";
 import {
@@ -53,8 +53,8 @@ export default function WishlistPage() {
       {items.length === 0 ? (
         <Card className="text-center space-y-4">
           <p className="text-sm text-muted-foreground">No saved wishlist items.</p>
-          <Link href="/shop">
-            <Button>Explore Shop</Button>
+          <Link href="/shop" className={buttonVariants()}>
+            Explore Shop
           </Link>
         </Card>
       ) : (

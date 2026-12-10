@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -165,8 +165,8 @@ export default function AccountPage() {
             <CardTitle>Sign in required</CardTitle>
             <CardDescription>{error || "You must sign in to manage your account."}</CardDescription>
           </CardHeader>
-          <Link href="/login">
-            <Button className="w-full">Go to Sign In</Button>
+          <Link href="/login" className={buttonVariants({ className: "w-full" })}>
+            Go to Sign In
           </Link>
         </Card>
       </div>

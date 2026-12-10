@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { apiUrl } from "@/services/api";
 
 interface CmsPagePayload {
   title: string;
@@ -22,7 +23,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http:/
 
 async function fetchCmsPage(slug: string): Promise<CmsPagePayload | null> {
   try {
-    const res = await fetch(`${API_BASE}/cms/pages/${encodeURIComponent(slug)}/`, {
+    const res = await fetch(apiUrl(API_BASE, `/cms/pages/${encodeURIComponent(slug)}/`), {
       cache: "no-store",
     });
     if (!res.ok) return null;

@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { ApiError, apiRequest } from "@/services/api";
+import { type ApiPath, ApiError, apiRequest } from "@/services/api";
 
 export function AccountCollection<Item>({
   title, path, empty, action, children,
 }: {
   title: string;
-  path: string;
+  path: ApiPath;
   empty: string;
   action?: ReactNode;
   children: (items: Item[]) => ReactNode;

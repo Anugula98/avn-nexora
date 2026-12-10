@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/services/api";
+import { AccessDenied, accessDeniedStatus, type DeniedStatus } from "@/components/layout/AccessDenied";
 import {
   listAdminQuotes,
   type QuoteRequestDto,
@@ -14,6 +15,8 @@ export default function AdminQuotationsPage() {
   const [quotes, setQuotes] = useState<QuoteRequestDto[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
   const [error, setError] = useState("");
+  const [denied, setDenied] = useState<DeniedStatus | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [priceInputs, setPriceInputs] = useState<Record<string, string>>({});
   const [notesInputs, setNotesInputs] = useState<Record<string, string>>({});
 
@@ -27,10 +30,12 @@ export default function AdminQuotationsPage() {
         }
       })
       .catch((err) => {
-        if (active) {
-          setError(err instanceof ApiError ? err.message : "Could not load quotation queue.");
-        }
-      });
+        if (!active) return;
+        const status = accessDeniedStatus(err);
+        if (status) setDenied(status);
+        else setError(err instanceof ApiError ? err.message : "Could not load quotation queue.");
+      })
+      .finally(() => setLoaded(true));
     return () => {
       active = false;
     };
@@ -61,6 +66,8 @@ export default function AdminQuotationsPage() {
       setError(err instanceof ApiError ? err.message : "Could not reject quote.");
     }
   }
+
+  if (denied) return <AccessDenied title="Quotation Management" status={denied} />;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 space-y-6">
@@ -94,6 +101,12 @@ export default function AdminQuotationsPage() {
       )}
 
       <div className="space-y-4">
+        {!loaded && (
+          <p role="status" className="text-sm text-muted-foreground">Loading quote requests…</p>
+        )}
+        {loaded && !error && quotes.length === 0 && (
+          <p className="text-sm text-muted-foreground">No quote requests match this filter.</p>
+        )}
         {quotes.map((q) => (
           <div key={q.id} className="rounded-xl border border-border bg-surface p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

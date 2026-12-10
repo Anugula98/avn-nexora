@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from catalog.attribute_services import (
@@ -27,6 +28,41 @@ from catalog.models import (
     VariantAttributeValue,
     VariantCompatibility,
 )
+
+# --- Schema-only serializers -------------------------------------------------------------
+# Describe the dicts returned by SerializerMethodFields so the OpenAPI schema (and the typed
+# frontend client generated from it) knows their shape. Never used to (de)serialize data.
+
+
+class ResolvedAttributeSchemaSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    name = serializers.CharField()
+    value = serializers.CharField(help_text="Stored and returned as text for every data_type")
+    unit = serializers.CharField(allow_blank=True)
+    data_type = serializers.CharField()
+    group_code = serializers.CharField()
+    group_name = serializers.CharField()
+    group_position = serializers.IntegerField()
+    position = serializers.IntegerField(allow_null=True)
+    is_required = serializers.BooleanField()
+    is_filterable = serializers.BooleanField()
+    is_searchable = serializers.BooleanField()
+    is_comparable = serializers.BooleanField()
+    is_variant_attribute = serializers.BooleanField()
+    is_visible = serializers.BooleanField()
+    # The payload key is "source", which shadows Field.source for mypy only: DRF's metaclass
+    # moves declared fields off the class, so the serializer's own .source is unaffected.
+    source = serializers.CharField()  # type: ignore[assignment]
+
+
+class SpecificationGroupSchemaSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    name = serializers.CharField()
+    position = serializers.IntegerField()
+    attributes = ResolvedAttributeSchemaSerializer(many=True)
+
+
+STOCK_STATUS_FIELD = serializers.ChoiceField(choices=["in_stock", "out_of_stock"])
 
 
 class BrandSerializer(serializers.ModelSerializer):
@@ -83,11 +119,13 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "resolved_attributes",
         ]
 
+    @extend_schema_field(ResolvedAttributeSchemaSerializer(many=True))
     def get_resolved_attributes(self, obj: ProductVariant) -> list[dict[str, Any]]:
         if not self.context.get("include_variant_attributes"):
             return []
         return resolve_product_attributes(obj.product, obj)
 
+    @extend_schema_field(STOCK_STATUS_FIELD)
     def get_stock_status(self, obj: ProductVariant) -> str:
         stock_map: dict[int, dict[str, Any]] = self.context.get("stock_map", {})
         info = stock_map.get(obj.pk)
@@ -437,6 +475,7 @@ class ProductDetailSerializer(ProductListSerializer):
             "compatible_with",
         ]
 
+    @extend_schema_field(SpecificationGroupSchemaSerializer(many=True))
     def get_grouped_specifications(self, obj: Product) -> list[dict[str, Any]]:
         resolved = resolve_product_attributes(obj)
         return group_resolved_attributes(resolved)

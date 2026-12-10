@@ -30,27 +30,29 @@ export function isWebGLAvailable(): boolean {
   }
 }
 
-function LoadedModel({
-  signedUrl,
-  format,
-  scalePercent,
-  colorHex,
-}: {
-  signedUrl: string;
-  format: "stl" | "3mf" | "obj";
-  scalePercent: number;
-  colorHex: string;
-}) {
-  const [object, setObject] = useState<THREE.Object3D | null>(null);
+type LoadState = { object: THREE.Object3D | null; failed: boolean };
+
+/** Fetch and parse the model outside the canvas, so a failure can be shown as page text. */
+function useLoadedModel(
+  signedUrl: string | null,
+  format: ModelViewer3DProps["format"],
+  colorHex: string
+): LoadState {
+  const [state, setState] = useState<LoadState & { key: string }>({
+    object: null,
+    failed: false,
+    key: "",
+  });
+  const key = `${signedUrl}|${format}|${colorHex}`;
 
   useEffect(() => {
+    if (!signedUrl || !format || format === "step") return;
     let cancelled = false;
 
-    async function load() {
-      const response = await fetch(signedUrl, { credentials: "include" });
-      if (!response.ok) return;
+    async function load(): Promise<THREE.Object3D> {
+      const response = await fetch(signedUrl as string, { credentials: "include" });
+      if (!response.ok) throw new Error(`Model request failed (${response.status})`);
       const buffer = await response.arrayBuffer();
-      if (cancelled) return;
 
       let loadedObj: THREE.Object3D;
       if (format === "stl") {
@@ -80,26 +82,32 @@ function LoadedModel({
 
       // Normalize initial camera fit by centering bounding box on grid
       const box = new THREE.Box3().setFromObject(loadedObj);
+      if (box.isEmpty()) throw new Error("Model contains no geometry");
       const center = box.getCenter(new THREE.Vector3());
       loadedObj.position.sub(center);
       loadedObj.position.y += (box.max.y - box.min.y) / 2;
-
-      if (!cancelled) {
-        setObject(loadedObj);
-      }
+      return loadedObj;
     }
 
-    load().catch(() => {
-      if (!cancelled) setObject(null);
-    });
+    load().then(
+      (object) => {
+        if (!cancelled) setState({ object, failed: false, key });
+      },
+      () => {
+        if (!cancelled) setState({ object: null, failed: true, key });
+      }
+    );
 
     return () => {
       cancelled = true;
     };
-  }, [signedUrl, format, colorHex]);
+  }, [signedUrl, format, colorHex, key]);
 
-  if (!object) return null;
+  // A result for an earlier file is never shown for the current one.
+  return state.key === key ? state : { object: null, failed: false };
+}
 
+function LoadedModel({ object, scalePercent }: { object: THREE.Object3D; scalePercent: number }) {
   const factor = Math.max(0.05, scalePercent / 100);
   return <primitive object={object} scale={[factor, factor, factor]} />;
 }
@@ -119,6 +127,7 @@ export function ModelViewer3D({
     () => isWebGLAvailable(),
     () => true
   );
+  const model = useLoadedModel(webglSupported ? signedUrl : null, format, colorHex);
 
   if (!signedUrl || !format || format === "step") {
     return (
@@ -171,14 +180,17 @@ export function ModelViewer3D({
         <directionalLight position={[100, 150, 100]} intensity={1.1} />
         <directionalLight position={[-100, -50, -100]} intensity={0.4} />
         <Grid args={[350, 350]} cellSize={10} sectionSize={50} fadeDistance={450} />
-        <LoadedModel
-          signedUrl={signedUrl}
-          format={format}
-          scalePercent={scalePercent}
-          colorHex={colorHex}
-        />
+        {model.object && <LoadedModel object={model.object} scalePercent={scalePercent} />}
         <OrbitControls makeDefault enableDamping />
       </Canvas>
+      {model.failed && (
+        <div
+          role="alert"
+          className="absolute inset-x-3 top-3 rounded border border-red-500/40 bg-background/95 px-3 py-2 text-sm text-red-600 dark:text-red-400"
+        >
+          Could not load the 3D preview. Your file is saved; the dimensions below are still accurate.
+        </div>
+      )}
       {dimensionsMm && (
         <div className="pointer-events-none absolute bottom-3 left-3 rounded bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground shadow border border-border">
           {dimensionsMm.x} × {dimensionsMm.y} × {dimensionsMm.z} mm

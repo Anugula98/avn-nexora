@@ -1,4 +1,4 @@
-import { apiRequest } from "@/services/api";
+import { apiRequest, withQuery } from "@/services/api";
 
 export interface ResolvedVariantMedia {
   variant_id: number;
@@ -77,11 +77,9 @@ export const mediaApi = {
   listFolders: () => apiRequest<MediaFolder[]>("/admin/media/folders/"),
 
   listAssets: (params?: { folder?: string; q?: string }) => {
-    const query = new URLSearchParams();
-    if (params?.folder) query.set("folder", params.folder);
-    if (params?.q) query.set("q", params.q);
-    const qs = query.toString();
-    return apiRequest<MediaAsset[]>(`/admin/media/assets/${qs ? `?${qs}` : ""}`);
+    return apiRequest<MediaAsset[]>(
+      withQuery("/admin/media/assets/", { folder: params?.folder, q: params?.q })
+    );
   },
 
   requestSignedUpload: (payload: {

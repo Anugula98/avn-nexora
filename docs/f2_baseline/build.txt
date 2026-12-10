@@ -1,0 +1,66 @@
+
+> avn-nexora-frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 10.4s
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 14.0s
+  Running TypeScript ...
+  Finished TypeScript in 7.3s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/33) ...
+  Generating static pages using 3 workers (8/33) 
+  Generating static pages using 3 workers (16/33) 
+  Generating static pages using 3 workers (24/33) 
+✓ Generating static pages using 3 workers (33/33) in 1234ms
+  Finalizing page optimization ...
+
+Route (app)               Revalidate  Expire
+┌ ○ /                            30s      1y
+├ ○ /_not-found                  30s      1y
+├ ○ /account                     30s      1y
+├ ○ /account/invoices            30s      1y
+├ ○ /account/models              30s      1y
+├ ○ /account/returns             30s      1y
+├ ○ /admin/finance               30s      1y
+├ ○ /admin/inventory             30s      1y
+├ ○ /admin/manufacturing         30s      1y
+├ ○ /admin/marketing             30s      1y
+├ ○ /admin/orders                30s      1y
+├ ○ /admin/products              30s      1y
+├ ○ /admin/quotations            30s      1y
+├ ○ /b2b                         30s      1y
+├ ○ /blog                        30s      1y
+├ ƒ /blog/[slug]
+├ ○ /cart                        30s      1y
+├ ƒ /categories/[slug]
+├ ○ /checkout                    30s      1y
+├ ○ /compare                     30s      1y
+├ ○ /custom-print                30s      1y
+├ ○ /forgot-password             30s      1y
+├ ƒ /legal/[slug]
+├ ○ /login                       30s      1y
+├ ○ /orders                      30s      1y
+├ ƒ /pages/[slug]
+├ ○ /personalised                30s      1y
+├ ƒ /products/[slug]
+├ ○ /quotes                      30s      1y
+├ ƒ /quotes/[id]
+├ ○ /register                    30s      1y
+├ ○ /reset-password              30s      1y
+├ ○ /robots.txt
+├ ƒ /search
+├ ƒ /shop
+├ ƒ /sitemap.xml
+├ ○ /support                     30s      1y
+├ ƒ /tracking
+├ ○ /verify-email                30s      1y
+└ ○ /wishlist                    30s      1y
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

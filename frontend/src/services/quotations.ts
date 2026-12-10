@@ -1,4 +1,4 @@
-import { apiRequest } from "./api";
+import { apiRequest, withQuery } from "./api";
 
 export interface QuoteStatusHistoryDto {
   id: number;
@@ -134,8 +134,7 @@ export async function verifyQuotePayment(payload: {
 }
 
 export async function listAdminQuotes(statusFilter = ""): Promise<QuoteRequestDto[]> {
-  const query = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : "";
-  return apiRequest<QuoteRequestDto[]>(`/quotations/admin/${query}`);
+  return apiRequest<QuoteRequestDto[]>(withQuery("/quotations/admin/", { status: statusFilter }));
 }
 
 export async function sendAdminQuote(

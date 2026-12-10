@@ -1,0 +1,13 @@
+
+> avn-nexora-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 E:/Django/AVN_NEXORA_final/frontend
+
+
+ Test Files  3 passed (3)
+      Tests  38 passed (38)
+   Start at  15:32:18
+   Duration  36.00s (environment 53%, import 29%, setup 13%, tests 3%, transform 2%)
+

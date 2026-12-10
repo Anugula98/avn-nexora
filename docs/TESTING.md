@@ -71,3 +71,102 @@ Payments, invoices, refunds, shipments, returns, warranty registrations, coupon 
 order lines reference their parents through real foreign keys. Create real parent rows with
 `common.testing.make_order()` and `make_variant()` rather than inventing ids. Orders must satisfy
 `total = subtotal - discount + tax + shipping`.
+
+## Frontend baseline (F2, 2026-12-10)
+
+Recorded before any F2 change, on commit `3c2c5f1`, Windows 11, Node 22.15.1, npm 11.4.0.
+Raw output is in `docs/f2_baseline/`.
+
+| Step | Command | Exit | Result |
+|---|---|---|---|
+| Install | `npm ci` | 0 | 661 packages added, 0 vulnerabilities; 1 deprecation notice (`eslint@9.39.5` out of support) |
+| Type-check | `npm run typecheck` (`tsc --noEmit`) | 0 | No errors |
+| Lint | `npm run lint` (`eslint . --max-warnings=0`) | 0 | No errors or warnings |
+| Unit tests | `npm test` (`vitest run`) | 0 | 3 files, 38 tests passed, 0 failed, 0 skipped |
+| Build | `npm run build` (Next.js 16.5.0, Turbopack) | 0 | Compiled; 33 static pages generated; no warnings. Used the local `.env.local` |
+
+All four steps were already green at the baseline, so F2 step 2 ("fix in order") had nothing
+to fix. The gaps are coverage (3 test files for 36 page routes) and the absence of a typed API contract.
+
+(Correction: an earlier draft of this table said "37 pages"; `docs/f2_baseline/build.txt` shows
+33 static pages generated. The app has 36 `page.tsx` routes.)
+
+## Frontend after F2 (2026-12-10)
+
+| Step | Command | Exit | Result |
+|---|---|---|---|
+| Type-check | `npm run typecheck` | 0 | No errors, including the API contract checks |
+| Lint | `npm run lint` | 0 | No errors or warnings (`coverage/` is now ignored) |
+| Unit tests + coverage | `npm run test:coverage` | 0 | 11 files, 98 tests passed, 0 failed, 0 skipped |
+| Build | `npm run build` | 0 | 33 static pages; also passes with the API pointed at a closed port, as in CI |
+
+Coverage (v8, `src/**` excluding tests and generated code): statements 26.66%, branches 25.82%,
+functions 20.69%, lines 27.24%. `vitest.config.ts` fails the run below 26 / 25 / 20 / 27. Raise
+the floor as coverage grows; do not lower it to make CI pass.
+
+## Typed API contract
+
+The frontend's types for API paths and payloads come from the backend's OpenAPI schema.
+
+1. `frontend/openapi/schema.yml` is the committed schema. Regenerate it after any serializer or
+   URL change, using PostgreSQL settings (SQLite produces different integer ranges):
+   `cd backend && DJANGO_SETTINGS_MODULE=config.settings.ci python manage.py spectacular --file ../frontend/openapi/schema.yml --validate --fail-on-warn`
+2. `cd frontend && npm run api:types` regenerates `src/services/generated/schema.d.ts`.
+3. `npm run typecheck` then fails if the client disagrees with the server:
+   - `apiRequest`, `apiUrl` and `withQuery` accept only paths that exist in the schema.
+   - `src/services/contract/checks.ts` holds 31 `Agrees<ClientType, Schema[...]>` checks. A client
+     field missing on the server, or of a type the server does not send, is a compile error.
+   - `src/services/contract/negative.ts` proves the checks bite (`@ts-expect-error` cases).
+4. CI rebuilds both files and fails if either differs from the committed copy.
+
+Not covered by the contract:
+- JSON fields the server types as free-form (`unknown`): `key_features`, `option_schema`,
+  `option_values`, `analysis_result`, `scaled_dimensions_mm`. The client's shape for these is
+  unchecked.
+- The editorial endpoints under `/api/v2/cms/` (Wagtail), which are plain Django views and are
+  excluded from the schema.
+- Client types with no `Agrees` check yet (for example cart, wishlist, orders, returns,
+  invoices, coupons). Add a check when touching one.
+
+## Frontend test inventory (F2, 2026-12-10)
+
+"Covered" means a component or unit test exercises the feature in this repo. Every test below
+runs in jsdom with `fetch` mocked by `src/test/mockApi.ts`; no backend, browser or payment
+provider is involved. End-to-end tests are F3's job.
+
+| Feature | Route(s) | Tests | Status |
+|---|---|---|---|
+| API client errors | all | `api_client` (9): 401, 403, 404, 422, 500, 204, network failure, timeout, caller abort | Covered |
+| Checkout totals and GST split | `/checkout` | `checkout` (8): CGST+SGST, IGST, 400/422/500, network, 409 price change, confirmation | Covered. Not: 401/403, address prefill |
+| Payment | `/checkout`, `/quotes/[id]` | `checkout`: "online payment unavailable" with no key | Partial. Razorpay widget and verify flow untested; live provider externally blocked |
+| Custom print upload | `/custom-print` | `upload_errors` (5), `custom_print` (2) | Covered: init 400, PUT 413, complete 422, network failure |
+| 3D viewer | `/custom-print` | `model_viewer` (2), `upload_errors` (WebGL off) | Covered: no WebGL, failed fetch, unreadable file. The scene itself is not rendered in jsdom |
+| Customer quote | `/quotes/[id]` | `quote_page` (11): loading, 401/404/500, 422 on accept, accept, revision, no-action states | Covered. Not: paying an accepted quote |
+| Quote list | `/quotes` | none | Uncovered |
+| Staff cockpits (7) | `/admin/*` | `staff_access` (21): 401 sign-in, 403 refusal with no controls, empty states | Covered for access and empty states. Not: data rows, actions, 404/422/500 on actions |
+| Inventory staff components | `/admin/inventory` | `inventory_contract` (2): GRN dates, supplier columns | Partial |
+| Product detail variant switch | `/products/[slug]` | `app`: swatch changes SKU, price, stock | Partial. Page fetch, 404, out of stock untested |
+| Storefront home, header, theme | `/` | `app` (2) | Partial |
+| Login | `/login` | `app`: API error shown | Partial |
+| Catalog listing and categories | `/shop`, `/categories/[slug]` | none | Uncovered |
+| Search | `/search` | none | Uncovered |
+| Cart | `/cart` | none | Uncovered |
+| Wishlist | `/wishlist` | none | Uncovered |
+| Comparison | `/compare` | none | Uncovered |
+| Order tracking | `/tracking` | none | Uncovered |
+| Orders | `/orders` | none | Uncovered |
+| Invoices | `/account/invoices` | none | Uncovered |
+| Returns | `/account/returns` | none | Uncovered |
+| Saved models | `/account/models` | none | Uncovered |
+| Account | `/account` | none | Uncovered |
+| Personalised orders | `/personalised` | none | Uncovered |
+| B2B | `/b2b` | none | Uncovered |
+| Support | `/support` | none | Uncovered |
+| CMS pages, legal, blog | `/pages/[slug]`, `/legal/[slug]`, `/blog`, `/blog/[slug]` | none | Uncovered (server components) |
+| Register, password reset, email verification | `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | none | Uncovered |
+| Buttons that do nothing | all `src/**/*.tsx` | `no_dead_buttons` (2): static scan, fails CI on a new one | Covered |
+
+Of the 16 features the F2 plan names, 4 are covered (checkout, upload, quote detail, staff access)
+and 3 partly (catalog via product detail, payment, quote via detail only). Cart, wishlist,
+comparison, search, tracking, invoices, returns, personalised orders, B2B, support and CMS have
+no frontend tests.

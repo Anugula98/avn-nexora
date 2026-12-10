@@ -7,22 +7,25 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, apiRequest } from "@/services/api";
+import type { Schema } from "@/services/contract/agreement";
 import { PaymentCheckout, type CheckoutPayment } from "@/components/storefront/PaymentCheckout";
 import { listAddresses, type Address } from "@/services/auth";
 import { CART_CHANGED, getCartBadges } from "@/services/catalog";
 
-interface CheckoutSessionData {
-  session_token: string;
-  subtotal_inr: string;
-  discount_inr: string;
-  cgst_inr: string;
-  sgst_inr: string;
-  igst_inr: string;
-  tax_inr: string;
-  shipping_inr: string;
-  total_inr: string;
-  estimated_days: number;
-}
+// Derived from the backend contract (POST /checkout/sessions/ returns CheckoutSession).
+type CheckoutSessionData = Pick<
+  Schema["CheckoutSession"],
+  | "session_token"
+  | "subtotal_inr"
+  | "discount_inr"
+  | "cgst_inr"
+  | "sgst_inr"
+  | "igst_inr"
+  | "tax_inr"
+  | "shipping_inr"
+  | "total_inr"
+  | "estimated_days"
+>;
 
 interface ConfirmResult {
   order: { order_number: string; total_inr: string; status: string; lookup_token?: string };

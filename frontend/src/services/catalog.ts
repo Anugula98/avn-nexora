@@ -1,4 +1,4 @@
-import { apiRequest } from "./api";
+import { apiRequest, apiUrl } from "./api";
 
 export interface Brand {
   id: number;
@@ -183,7 +183,7 @@ export async function fetchProducts(
     if (v) qs.set(k, v);
   }
   const base = getServerApiBase();
-  const res = await fetch(`${base}/catalog/products/?${qs.toString()}`, {
+  const res = await fetch(apiUrl(base, `/catalog/products/?${qs.toString()}`), {
     cache: "no-store",
   });
   if (!res.ok) {
@@ -194,7 +194,7 @@ export async function fetchProducts(
 
 export async function fetchProductBySlug(slug: string): Promise<Product | null> {
   const base = getServerApiBase();
-  const res = await fetch(`${base}/catalog/products/${encodeURIComponent(slug)}/`, {
+  const res = await fetch(apiUrl(base, `/catalog/products/${encodeURIComponent(slug)}/`), {
     cache: "no-store",
   });
   if (!res.ok) return null;
@@ -203,14 +203,14 @@ export async function fetchProductBySlug(slug: string): Promise<Product | null> 
 
 export async function fetchCategories(): Promise<Category[]> {
   const base = getServerApiBase();
-  const res = await fetch(`${base}/catalog/categories/`, { cache: "no-store" });
+  const res = await fetch(apiUrl(base, "/catalog/categories/"), { cache: "no-store" });
   if (!res.ok) return [];
   return res.json() as Promise<Category[]>;
 }
 
 export async function fetchBrands(): Promise<Brand[]> {
   const base = getServerApiBase();
-  const res = await fetch(`${base}/catalog/brands/`, { cache: "no-store" });
+  const res = await fetch(apiUrl(base, "/catalog/brands/"), { cache: "no-store" });
   if (!res.ok) return [];
   return res.json() as Promise<Brand[]>;
 }
@@ -235,7 +235,7 @@ export interface ProductFacets {
 export async function fetchProductFacets(type: string, category?: string): Promise<ProductFacets> {
   const query = new URLSearchParams({ product_type: type });
   if (category) query.set("category", category);
-  const response = await fetch(`${getServerApiBase()}/catalog/facets/?${query}`, { next: { revalidate: 60 } });
+  const response = await fetch(apiUrl(getServerApiBase(), `/catalog/facets/?${query}`), { next: { revalidate: 60 } });
   return response.ok ? (response.json() as Promise<ProductFacets>) : {};
 }
 
@@ -301,7 +301,7 @@ export async function fetchProductCompatibilityBundle(
   slug: string
 ): Promise<ProductCompatibilityBundle | null> {
   const res = await fetch(
-    `${getServerApiBase()}/catalog/products/${encodeURIComponent(slug)}/compatible/`,
+    apiUrl(getServerApiBase(), `/catalog/products/${encodeURIComponent(slug)}/compatible/`),
     { cache: "no-store" }
   );
   if (!res.ok) return null;

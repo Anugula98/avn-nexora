@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { apiUrl } from "@/services/api";
 import { fetchCategories, fetchProducts } from "@/services/catalog";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [categories, products, cmsData] = await Promise.all([
     fetchCategories().catch(() => []),
     fetchProducts().catch(() => ({ results: [] })),
-    fetch(`${apiBase}/cms/sitemap/`, { next: { revalidate: 60 } })
+    fetch(apiUrl(apiBase, "/cms/sitemap/"), { next: { revalidate: 60 } })
       .then((r) => (r.ok ? r.json() : { entries: [] }))
       .catch(() => ({ entries: [] })),
   ]);

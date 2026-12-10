@@ -1,4 +1,4 @@
-import { apiRequest } from "./api";
+import { apiRequest, NETWORK_ERROR_MESSAGE } from "./api";
 
 export interface ModelAnalysisResult {
   bounding_box_mm?: { x: number; y: number; z: number };
@@ -195,14 +195,19 @@ export async function uploadFileToSignedUrl(
   file: File
 ): Promise<void> {
   const target = resolveUrl(uploadUrl);
-  const res = await fetch(target, {
-    method: "PUT",
-    headers: {
-      "Content-Type": file.type || "application/octet-stream",
-    },
-    body: file,
-    credentials: target.startsWith(API_BASE) ? "include" : "omit",
-  });
+  let res: Response;
+  try {
+    res = await fetch(target, {
+      method: "PUT",
+      headers: {
+        "Content-Type": file.type || "application/octet-stream",
+      },
+      body: file,
+      credentials: target.startsWith(API_BASE) ? "include" : "omit",
+    });
+  } catch {
+    throw new Error(NETWORK_ERROR_MESSAGE);
+  }
   if (!res.ok) {
     throw new Error(`Upload failed with status ${res.status}`);
   }

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError, apiRequest } from "@/services/api";
+import { AccessDenied, accessDeniedStatus, type DeniedStatus } from "@/components/layout/AccessDenied";
 
 interface GSTSummary {
   financial_year: string;
@@ -25,6 +26,7 @@ export default function AdminFinancePage() {
   const [summary, setSummary] = useState<GSTSummary | null>(null);
   const [mismatches, setMismatches] = useState<Mismatch[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [denied, setDenied] = useState<DeniedStatus | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -35,10 +37,14 @@ export default function AdminFinancePage() {
         setSummary(s);
         setMismatches(m);
       })
-      .catch((err) =>
-        setError(err instanceof ApiError ? err.message : "Finance role required.")
-      );
+      .catch((err) => {
+        const status = accessDeniedStatus(err);
+        if (status) setDenied(status);
+        else setError(err instanceof ApiError ? err.message : "Could not load finance data.");
+      });
   }, []);
+
+  if (denied) return <AccessDenied title="Finance Cockpit" status={denied} />;
 
   return (
     <div className="space-y-6 py-4">
