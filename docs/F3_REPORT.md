@@ -16,7 +16,7 @@ provider was called. Celery tasks ran **eagerly** locally because Redis 5 cannot
 python scripts/e2e_stack.py [--reuse] [--skip-build] [--eager-tasks]
 ```
 
-Starts PostgreSQL-backed Django (`config.settings.e2e`), the Celery worker, and the Next.js
+Starts PostgreSQL-backed Django (`config.settings.e2e`, gunicorn on Linux, the development server on Windows), the Celery worker, and the Next.js
 production build on http://localhost:3000, which proxies `/api/v1` to Django so the browser sees
 one origin. It refuses a database name without "e2e", recreates it, migrates, seeds clearly
 marked demo data (`seed_e2e`: `[DEMO]` products, 1000 units of stock, demo printer and spool, a
@@ -51,7 +51,82 @@ Axe baseline (30 of 36 scans finished; 6 timed out in the first version of the n
 
 ## 3. Final state
 
-RESULTS_PLACEHOLDER
+### End-to-end (local, Chromium, Windows; `--workers=2`, Celery eager, Django development server)
+
+**Every spec three times in a row (`--repeat-each=3`): 229 of 229 passed, 0 failed, 0 flaky, 0
+skipped** (31.2 min; `docs/f3_baseline/final_chromium_x3.txt` and `.json`). That covers the 10
+required journeys, the 3 browser-security specs, the rejected-file spec, 36 axe scans, the stack
+checks and the original specs.
+
+| Required journey | Spec |
+|---|---|
+| Guest browse → cart → checkout → pay → shipped → delivered | `journeys/purchase.spec.ts` |
+| Failed payment, then retry | `journeys/orders.spec.ts` |
+| Return with partial refund and credit note | `journeys/orders.spec.ts` |
+| Coupon use | `journeys/orders.spec.ts` |
+| Cancellation before shipment | `journeys/orders.spec.ts` |
+| Upload → preview → configure → quote → accept → pay → job → QC → ship | `journeys/custom-print.spec.ts` |
+| Personalised order with design approval (and one revision) | `journeys/personalised.spec.ts` |
+| B2B RFQ → PO → invoice | `journeys/b2b.spec.ts` |
+| Support ticket and reply | `journeys/support.spec.ts` |
+| Staff login with MFA | `journeys/orders.spec.ts` |
+
+Security in the browser (`security.spec.ts`): a customer gets the refusal on four staff pages and
+403 from the staff API; another customer's order, invoice and model file are refused (403/404) and
+guest tracking without the code shows an error; a correctly signed fresh file URL is accepted
+while an expired one (403, "expired") and a tampered one (403) are refused. A non-model upload
+shows "Invalid STL file: file is too small." (`custom-print.spec.ts`).
+
+### Browsers and widths (key journeys: purchase, custom print, support, security)
+
+Chromium, Firefox and WebKit at desktop (1280), tablet (820 or iPad) and phone (390 or Pixel 7 /
+iPhone 14): **53 of 55 passed**. Both failures were in WebKit at tablet size (iPad emulation);
+a re-run of that project twice gave 14 of 15 (defect 24, open). In an earlier full run every
+tablet and phone project passed (43 of 43).
+
+### Accessibility
+
+axe (WCAG 2.0/2.1 A and AA plus landmark and heading rules) on 18 key pages in light and dark
+themes: **36 scans, 0 violations of any impact** (`docs/f3_baseline/axe_after/`).
+
+Lighthouse 12.8.2, before → after (median of three runs after; one run before):
+
+| Mode | Page | Accessibility before → after | Performance before → after | LCP ms | TBT ms | CLS | FCP ms |
+|---|---|---|---|---|---|---|---|
+| mobile | home | 100 → 100 | 70 → 93 | 3756 → 3064 | 757 → 125 | 0 | 1366 |
+| mobile | category | 98 → 100 | 94 → 95 | 2314 → 2018 | 229 → 217 | 0 | 1361 |
+| mobile | product | 100 → 100 | 89 → 91 | 2782 → 2757 | 290 → 238 | 0 | 1368 |
+| mobile | checkout | 100 → 100 | not measured | – | – | – | – |
+| mobile | upload | 100 → 100 | not measured | – | – | – | – |
+| desktop | home | 100 → 100 | 100 → 100 | 648 → 660 | 13 → 15 | 0.003 | 373 |
+| desktop | category | 98 → 100 | 100 → 100 | 571 → 610 | 19 → 16 | 0.004 | 332 |
+| desktop | product | 100 → 100 | 100 → 100 | 607 → 464 | 14 → 18 | 0.004 | 333 |
+| desktop | checkout | 100 → 100 | not measured | – | – | – | – |
+| desktop | upload | 100 → 100 | not measured | – | – | – | – |
+
+Lighthouse ran before defects 19 and 20 were fixed (loading boundaries, hydration guard); it was not re-run after them.
+Accessibility is at least 98 on every page (target 90). Performance was measured for home,
+category and product; checkout and upload were measured for accessibility only, as the plan asks.
+
+### Load (Locust 2.48, 20 users, 2 minutes, `scripts/load/locustfile.py`)
+
+1,275 requests, 0 failures, 10.7 requests/s. Medians: home 9 ms (cached), product 1.9 s,
+category 1.7 s, search page 0.94 s, add to cart 0.9 s, checkout session 0.94 s, confirm order
+0.87 s; 95th percentile overall 2.6 s. Served by the Django development server and `next start`
+on one Windows machine, before defect 21 was fixed: relative figures only.
+Raw CSV: `docs/f3_baseline/load_*.csv`.
+
+### Other checks
+
+| Check | Result |
+|---|---|
+| Backend pytest (PostgreSQL 17.4) | 344 tests: 343 passed, 1 skipped (Razorpay test-mode keys not configured: externally blocked) |
+| Backend ruff / CI mypy scope | Pass / pass (115 files) |
+| `makemigrations --check` | No changes (no migration in F3) |
+| `spectacular --validate --fail-on-warn` | Pass. One intended change: the signed upload URL no longer lists cookie auth. Schema regenerated; generated TS types unchanged |
+| Frontend lint / typecheck | Pass / pass |
+| Vitest with coverage | 11 files, 99 tests passed in 6 consecutive runs. One earlier run had 1 failure I could not reproduce or identify (defect 26). Coverage 26.61 / 25.87 / 20.77 / 27.12 %, above the floor |
+| `npm run build` with no backend | Pass (33 static pages) |
 
 ## 4. Defects found
 
@@ -75,6 +150,14 @@ RESULTS_PLACEHOLDER
 | 16 | Info | The local venv had redis-py 5.2.1 although `pyproject.toml` pins `>=6.1,<7`; the Celery worker crashed on start | Environment | Venv upgraded to 6.4.0 (local only; CI installs from the pin) |
 | 17 | Info | Redis 5.0 cannot run the kombu 5.7 worker (Lua script failure) | Environment | `e2e_stack.py` checks the version and stops with a clear message; `--eager-tasks` for old Redis |
 | 18 | Info | `CELERY_BROKER_URL` in `.env` (Docker host `redis`) overrode the e2e settings | Environment | `config.settings.e2e` overrides the variable |
+| 19 | **High** (performance) | Product, category and shop pages are `force-dynamic` with no `loading.js`, so every product link in view prefetched a full server render. One `/shop` visit triggered a render per product; under parallel tests these queued for 10–35 s (trace), and navigations timed out | App | `loading.tsx` for `products/[slug]`, `categories/[slug]` and `shop`: prefetches stop at the shell (Next 16 docs, `Link` `prefetch`) and taps get instant feedback. The tablet journeys that timed out passed afterwards. Caching product pages would cut more but changes price/stock freshness: owner decision |
+| 20 | Medium | "Add to Cart" and "Buy Now" were enabled in the server HTML, so a tap before hydration was silently lost (seen once in 3 runs) | App | Disabled until hydrated (`useSyncExternalStore`). Gate then passed 229/229 |
+| 21 | Medium | A build made while the backend is unreachable pre-renders the CMS home page with the fallback ("AVN Nexora"); visitors see it until ISR revalidates (30 s). Seen once in 3 runs in the stack, and any deploy that builds without the API has the same effect | Stack / deployment | `e2e_stack.py` builds after Django is up. Deployment (Render/Docker) not changed: recorded for F4 |
+| 22 | Medium (environment) | The stack served Django with the single-process development server; under parallel browsers it stopped answering ("socket hang up") | Stack | gunicorn with 3 workers, as in `backend/Dockerfile`, wherever gunicorn runs (Linux, CI). Windows keeps the development server, hence `--workers=2` locally |
+| 23 | Low (staff a11y) | Quotation cockpit status filter in dark theme: near-invisible grey text on a light box (seen in a failure screenshot). Staff pages are outside the key-page axe scan | App | Not fixed |
+| 24 | Open | WebKit, iPad emulation only: after tapping a product link the product page sometimes never renders, though the product request returns 200 in under 0.5 s (2 of 55, then 1 of 15) | Unknown | Not fixed; cause not established. CI (Linux WebKit) will show whether it is platform-specific |
+| 25 | Info | Playwright's `webServer` runs through `cmd.exe` on Windows, which cannot run a relative `../venv/...` path | Test config | Paths resolved to absolute and quoted |
+| 26 | Unknown | One Vitest run had 1 failing test; the next six runs passed and the failing name was not captured | Unknown | Not reproduced |
 
 ## 5. Features with no screen (journeys proved through the API)
 
@@ -96,6 +179,8 @@ backend, untested as UI**:
 3. `frontend/test-results/` and `frontend/tsconfig.tsbuildinfo` are tracked in git and rewritten
    by every run. Untrack them and add them to `.gitignore`?
 4. TOTP replay (defect 11): fix now or schedule.
+5. Product pages are rendered on every request (`force-dynamic`, `no-store`). Short ISR caching would cut server load sharply but makes price and stock up to N seconds old (defect 19).
+6. Deployments should build the frontend with the API reachable, or revalidate the home page after deploy (defect 21).
 
 ## 7. Not verified
 
@@ -104,9 +189,31 @@ backend, untested as UI**:
   artifacts on failure) but only GitHub can run it. The acceptance criterion "all journeys pass
   three times in a row in CI" is **open until that run is green**.
 - The real Celery worker: never ran locally (Redis 5). Only CI on Redis 7 will exercise it.
+- Django under gunicorn in the stack: only used on Linux, so first exercised by CI.
+- Lighthouse and the load test after the last fixes (defects 19–22): not re-measured.
 - `docker compose` stack: Docker Desktop is not running on this machine.
 - Live Razorpay, Shiprocket/Delhivery and Cloudinary: **externally blocked** (no credentials;
   not simulated as success).
 - Load figures come from Django's development server and `next start` on one Windows machine.
   They show relative cost only; real targets need a staging environment.
 - Object storage in the stack is the local private store, not S3/Cloudinary.
+
+## 8. Files changed
+
+Backend: `config/settings/e2e.py` (new), `common/management/commands/seed_e2e.py` (new),
+`payments/e2e.py` (new), `payments/services.py`, `payments/urls.py`, `printing/views.py`,
+`manufacturing/services.py`, `manufacturing/views.py`, `catalog/services.py`; tests
+`payments/tests/test_e2e_checkout.py` (6), `catalog/tests/test_demo_visibility.py` (3),
+`manufacturing/tests/test_operator_console_list.py` (1), `printing/tests/test_printing_upload.py` (+1).
+
+Frontend: `next.config.ts`, `playwright.config.ts`, `package.json`/lock (`@axe-core/playwright`,
+`lighthouse`), `scripts/lighthouse.mjs`, `src/services/printing.ts`, `PaymentCheckout.tsx`,
+`ProductInteractive.tsx`, `CatalogListing.tsx`, `card.tsx`, `loading.tsx` for products,
+categories and shop, the support, orders, personalised, quotations and manufacturing pages, and
+the contrast/heading fixes across pages and components; `src/__tests__/upload_errors.test.tsx`
+(+1). E2E: `auth.setup.ts`, `stack.spec.ts`, `a11y.spec.ts`, `security.spec.ts`, `journeys/` (7
+files), `support/` (2), `fixtures/` (4), `phase2.spec.ts` (expectation corrected).
+
+Repository: `scripts/e2e_stack.py`, `scripts/load/locustfile.py`, `.github/workflows/ci.yml`
+(`e2e` job), `.gitignore`, `frontend/openapi/schema.yml`, `docs/TESTING.md`, this report and
+`docs/f3_baseline/`.

@@ -170,3 +170,44 @@ Of the 16 features the F2 plan names, 4 are covered (checkout, upload, quote det
 and 3 partly (catalog via product detail, payment, quote via detail only). Cart, wishlist,
 comparison, search, tracking, invoices, returns, personalised orders, B2B, support and CMS have
 no frontend tests.
+
+## End-to-end, accessibility and performance (F3, 2026-12-11)
+
+Full detail, defects and raw files: `docs/F3_REPORT.md` and `docs/f3_baseline/`.
+
+### Running
+
+```
+cd frontend
+npx playwright test                      # starts scripts/e2e_stack.py itself (fresh DB, seed, build)
+npx playwright test --project=chromium   # one project; add --repeat-each=3 for the CI gate
+PLAYWRIGHT_BASE_URL=http://localhost:3000 npx playwright test   # against a stack already running
+node scripts/lighthouse.mjs http://localhost:3000 out.json
+locust -f ../scripts/load/locustfile.py --host http://localhost:3000 --headless -u 20 -r 5 -t 2m
+```
+
+Needs PostgreSQL (`POSTGRES_*`) and Redis 6.2+ (`E2E_REDIS_URL`); with an older Redis set
+`E2E_STACK_ARGS=--eager-tasks`. On Windows set `E2E_PYTHON` to the venv's python.exe. Demo users,
+including MFA secrets, are in `frontend/e2e/fixtures/demo-users.json` (e2e only).
+
+### Baseline before any F3 fix (existing specs, Chromium, three runs)
+
+23 tests: 12 passed 3/3, 11 failed 0/3, 0 flaky. Failures: proxy redirect loop (4, app),
+nested `<main>` (2, app), missing `<h1>` (1, app), unpublished demo homepage (3, environment),
+outdated "Catalog" heading expectation (1, test).
+
+### After F3
+
+| Check | Result |
+|---|---|
+| Every Chromium spec three times in a row | 229/229 passed, 0 flaky |
+| Key journeys, Chromium/Firefox/WebKit × desktop/tablet/phone | 53/55 (both failures WebKit tablet, open) |
+| axe, 18 pages × light and dark | 0 violations of any impact (baseline: 2 critical, 9 serious) |
+| Lighthouse accessibility, home/category/product/checkout/upload | 100 on all, mobile and desktop (target 90) |
+| Lighthouse performance, mobile (median of 3) | home 93, category 95, product 91 (home was 70) |
+| Lighthouse performance, desktop | 100 on home, category, product |
+| Core Web Vitals (lab, mobile median) | LCP 3.06 s home, 2.02 s category, 2.76 s product; CLS 0; TBT 125–238 ms |
+| Locust, 20 users, 2 min | 0 failures, 10.7 req/s, median API ~0.9 s, product page 1.9 s |
+
+Lab figures from one Windows machine and Django's development server. Real performance and
+capacity targets need a staging environment sized like production.

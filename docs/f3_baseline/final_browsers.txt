@@ -295,10 +295,11 @@
 [WebServer] Published storefront page 3.
 [WebServer] E2E demo data ready.
 [WebServer] [e2e-stack] $ E:\Django\AVN_NEXORA_final\venv\Scripts\python.exe manage.py collectstatic --noinput -v 0
+[WebServer] [e2e-stack] gunicorn unavailable on this platform: using the Django development server
 [WebServer] Performing system checks...
 [WebServer] 
 [WebServer] System check identified no issues (0 silenced).
-[WebServer] December 10, 2026 - 23:31:23
+[WebServer] December 11, 2026 - 01:24:49
 [WebServer] Django version 5.2.17, using settings 'config.settings.e2e'
 [WebServer] Starting development server at http://127.0.0.1:8000/
 [WebServer] Quit the server with CTRL-BREAK.
@@ -313,235 +314,125 @@
 [WebServer] ▲ Next.js 16.5.0
 [WebServer] - Local:         http://localhost:3000
 [WebServer] - Network:       http://192.168.0.246:3000
-[WebServer] ✓ Ready in 6.6s
-[WebServer] ✓ Running next.config.ts took 212ms
+[WebServer] ✓ Ready in 5.9s
+[WebServer] ✓ Running next.config.ts took 535ms
 
-Running 57 tests using 3 workers
+Running 57 tests using 2 workers
 
 [WebServer] [e2e-stack] frontend is up (http://localhost:3000)
 [WebServer] [e2e-stack] stack ready: http://localhost:3000 (Ctrl+C to stop)
-  ok  1 [setup] › e2e\auth.setup.ts:11:1 › sign in every demo user once (4.1s)
-  x   2 [chromium-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (2.0m)
-  x   4 [chromium-tablet] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (3.0m)
-  x   3 [chromium-tablet] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (2.8m)
+  ok  1 [setup] › e2e\auth.setup.ts:11:1 › sign in every demo user once (4.0s)
+  ok  2 [chromium-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (33.5s)
+  ok  4 [chromium-tablet] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (10.9s)
+  ok  3 [chromium-tablet] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (45.3s)
 rejected-file message: Invalid STL file: file is too small.
-  ok  7 [chromium-tablet] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (13.0s)
-  ok  5 [chromium-tablet] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (14.3s)
-  ok  9 [chromium-tablet] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (9.4s)
-  ok 10 [chromium-tablet] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (4.3s)
-  ok  6 [chromium-mobile] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (56.7s)
-  ok  8 [chromium-mobile] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (29.4s)
+  ok  6 [chromium-tablet] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (7.7s)
+  ok  5 [chromium-tablet] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (6.7s)
+  ok  7 [chromium-tablet] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (4.9s)
+  ok  9 [chromium-tablet] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (3.7s)
+  ok  8 [chromium-mobile] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (38.4s)
+  ok 10 [chromium-mobile] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (27.0s)
 rejected-file message: Invalid STL file: file is too small.
-  ok 11 [chromium-mobile] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (5.2s)
-  ok 12 [chromium-mobile] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (7.9s)
-  ok 14 [chromium-mobile] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (7.3s)
-  ok 16 [chromium-mobile] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (7.3s)
-  ok 13 [chromium-mobile] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (20.9s)
-  ok 17 [firefox] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (31.1s)
-  ok 15 [firefox] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (1.4m)
+  ok 11 [chromium-mobile] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (6.5s)
+  ok 12 [chromium-mobile] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (11.0s)
+  ok 13 [chromium-mobile] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (7.4s)
+  ok 15 [chromium-mobile] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (6.7s)
+  ok 16 [chromium-mobile] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (5.2s)
+  ok 14 [firefox] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (38.6s)
 rejected-file message: Invalid STL file: file is too small.
-  ok 20 [firefox] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (10.6s)
-  ok 18 [firefox] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (49.9s)
-  ok 19 [firefox] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (6.7s)
-  ok 22 [firefox] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (5.6s)
-  ok 24 [firefox] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (2.7s)
-  ok 23 [firefox-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (32.0s)
-  ok 25 [firefox-tablet] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (19.6s)
-  ok 21 [firefox-tablet] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (46.4s)
+  ok 18 [firefox] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (4.3s)
+  ok 19 [firefox] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (6.5s)
+  ok 17 [firefox] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (36.6s)
+  ok 20 [firefox] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (6.1s)
+  ok 21 [firefox] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (3.5s)
+  ok 23 [firefox] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (1.6s)
+  ok 24 [firefox-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (24.0s)
+  ok 25 [firefox-tablet] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (7.7s)
+  ok 22 [firefox-tablet] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (39.7s)
 rejected-file message: Invalid STL file: file is too small.
-  ok 27 [firefox-tablet] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (2.4s)
-  ok 26 [firefox-tablet] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (4.2s)
-  ok 30 [firefox-tablet] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (3.0s)
-  ok 31 [firefox-tablet] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (2.1s)
-  ok 29 [firefox-mobile] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (19.7s)
-  ok 28 [firefox-mobile] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (35.3s)
+  ok 27 [firefox-tablet] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (5.8s)
+  ok 26 [firefox-tablet] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (7.0s)
+  ok 29 [firefox-tablet] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (4.4s)
+  ok 30 [firefox-tablet] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (1.9s)
+  ok 28 [firefox-mobile] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (38.9s)
 rejected-file message: Invalid STL file: file is too small.
-  ok 34 [firefox-mobile] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (2.6s)
-  ok 33 [firefox-mobile] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (16.1s)
-  ok 32 [firefox-mobile] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (3.6s)
-  ok 35 [firefox-mobile] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (2.2s)
-  ok 38 [firefox-mobile] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (1.4s)
-  ok 39 [webkit] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (10.6s)
-  ok 36 [webkit] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (26.4s)
-  ok 37 [webkit] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (55.6s)
-  ok 40 [webkit] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (15.4s)
+  ok 32 [firefox-mobile] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (4.3s)
+  ok 33 [firefox-mobile] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (12.0s)
+  ok 31 [firefox-mobile] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (33.4s)
+  ok 34 [firefox-mobile] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (7.5s)
+  ok 36 [firefox-mobile] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (4.4s)
+  ok 37 [firefox-mobile] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (1.6s)
+  ok 38 [webkit] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (30.9s)
+  ok 35 [webkit] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (1.1m)
 rejected-file message: Invalid STL file: file is too small.
-  ok 42 [webkit] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (13.6s)
-  ok 43 [webkit] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (12.8s)
-  ok 41 [webkit-tablet] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (51.1s)
-  ok 45 [webkit] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (5.1s)
+  ok 39 [webkit] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (21.7s)
+  ok 40 [webkit] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (9.1s)
+  ok 42 [webkit-tablet] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (45.7s)
 rejected-file message: Invalid STL file: file is too small.
-  x  44 [webkit-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (14.5s)
-  ok 46 [webkit-tablet] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (8.3s)
-  ok 47 [webkit-tablet] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (6.6s)
-  ok 50 [webkit-mobile] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (22.4s)
-  ok 48 [webkit-tablet] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (9.7s)
-  ok 52 [webkit-tablet] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (8.1s)
-  ok 51 [webkit-mobile] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (11.5s)
-  ok 53 [webkit-tablet] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (3.9s)
-  ok 49 [webkit-mobile] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (40.1s)
+  ok 43 [webkit-tablet] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (8.5s)
+  ok 41 [webkit] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (25.0s)
+  ok 45 [webkit] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (19.6s)
+  ok 46 [webkit] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (9.8s)
+  ok 47 [webkit-tablet] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (16.8s)
+  x  44 [webkit-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (1.6m)
+  ok 49 [webkit-mobile] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship (30.8s)
 rejected-file message: Invalid STL file: file is too small.
-  ok 55 [webkit-mobile] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (3.7s)
-  ok 54 [webkit-mobile] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (5.8s)
-  ok 56 [webkit-mobile] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (7.1s)
-  ok 57 [webkit-mobile] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (3.7s)
+  ok 50 [webkit-mobile] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message (5.1s)
+  x  48 [webkit-tablet] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (0ms)
+  -  52 [webkit-tablet] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused
+  -  53 [webkit-tablet] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires
+  ok 54 [webkit-mobile] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private (5.9s)
+  ok 51 [webkit-mobile] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered (1.2m)
+  ok 55 [webkit-mobile] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer (10.5s)
+  ok 56 [webkit-mobile] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused (8.7s)
+  ok 57 [webkit-mobile] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires (3.1s)
 
 
-  1) [chromium-tablet] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship 
-
-    Error: expect(locator).toBeVisible() failed
-
-    Locator: getByText(/Analysis: (ok|warning)/)
-    Expected: visible
-    Timeout: 30000ms
-    Error: element(s) not found
-
-    Call log:
-      - Expect "toBeVisible" getByText(/Analysis: (ok|warning)/) with timeout 30000ms
-      - waiting for getByText(/Analysis: (ok|warning)/)
-
-
-      13 |   await page.goto("/custom-print");
-      14 |   await page.locator("#model-file-input").setInputFiles(CUBE);
-    > 15 |   await expect(page.getByText(/Analysis: (ok|warning)/)).toBeVisible({ timeout: 30_000 });
-         |                                                          ^
-      16 |   await expect(page.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
-      17 |
-      18 |   // Configure and request a quote.
-        at E:\Django\AVN_NEXORA_final\frontend\e2e\journeys\custom-print.spec.ts:15:58
-
-    Tearing down "context" exceeded the test timeout of 120000ms.
-
-    Error: browserContext.close: Target page, context or browser has been closed
-
-    Error Context: test-results\journeys-custom-print-uplo-76e5c-ept-→-pay-→-job-→-QC-→-ship-chromium-tablet\error-context.md
-
-    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
-    test-results\journeys-custom-print-uplo-76e5c-ept-→-pay-→-job-→-QC-→-ship-chromium-tablet\trace.zip
-    Usage:
-
-        npx playwright show-trace test-results\journeys-custom-print-uplo-76e5c-ept-→-pay-→-job-→-QC-→-ship-chromium-tablet\trace.zip
-
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-  2) [chromium-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered 
-
-    Error: expect(locator).toBeVisible() failed
-
-    Locator: getByRole('heading', { name: /eSUN PLA\+/i, level: 1 })
-    Expected: visible
-    Timeout: 10000ms
-    Error: element(s) not found
-
-    Call log:
-      - Expect "toBeVisible" getByRole('heading', { name: /eSUN PLA\+/i, level: 1 }) with timeout 10000ms
-      - waiting for getByRole('heading', { name: /eSUN PLA\+/i, level: 1 })
-
-
-       at support\shop.ts:10
-
-       8 |   await page.goto("/shop");
-       9 |   await page.getByRole("link", { name: product }).first().click();
-    > 10 |   await expect(page.getByRole("heading", { level: 1, name: product })).toBeVisible();
-         |                                                                        ^
-      11 |   await page.getByRole("button", { name: /Add to Cart/i }).click();
-      12 |   await expect(page.getByRole("status")).toContainText("Added");
-      13 |
-        at guestCheckout (E:\Django\AVN_NEXORA_final\frontend\e2e\support\shop.ts:10:72)
-        at E:\Django\AVN_NEXORA_final\frontend\e2e\journeys\purchase.spec.ts:7:17
-
-    Tearing down "context" exceeded the test timeout of 90000ms.
-
-    Error: browserContext.close: Protocol error (Target.disposeBrowserContext): Failed to find context with id 69A1F43FD76D45F00123FBB10A786384
-
-    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
-    test-results\journeys-purchase-guest-br-9cff1-→-pay-→-shipped-→-delivered-chromium-tablet\test-failed-1.png
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    Error Context: test-results\journeys-purchase-guest-br-9cff1-→-pay-→-shipped-→-delivered-chromium-tablet\error-context.md
-
-    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
-    test-results\journeys-purchase-guest-br-9cff1-→-pay-→-shipped-→-delivered-chromium-tablet\trace.zip
-    Usage:
-
-        npx playwright show-trace test-results\journeys-purchase-guest-br-9cff1-→-pay-→-shipped-→-delivered-chromium-tablet\trace.zip
-
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-  3) [chromium-tablet] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private 
+  1) [webkit-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered 
 
     Test timeout of 90000ms exceeded.
 
-    Error: expect(locator).toBeVisible() failed
-
-    Locator: getByRole('listitem', { name: 'Ticket SUP-20261210-FC30F1B5' }).getByText('DEMO reply: please lower the retraction to 0.8 mm.')
-    Expected: visible
-    Timeout: 10000ms
-    Error: element(s) not found
-
+    Error: locator.click: Test timeout of 90000ms exceeded.
     Call log:
-      - Expect "toBeVisible" getByRole('listitem', { name: 'Ticket SUP-20261210-FC30F1B5' }).getByText('DEMO reply: please lower the retraction to 0.8 mm.') with timeout 10000ms
-      - waiting for getByRole('listitem', { name: 'Ticket SUP-20261210-FC30F1B5' }).getByText('DEMO reply: please lower the retraction to 0.8 mm.')
+      - waiting for getByRole('button', { name: 'Track order' })
+        - locator resolved to <button type="submit" class="store-button justify-self-start">Track order</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
 
 
-      25 |   await page.reload();
-      26 |   const item = page.getByRole("listitem", { name: `Ticket ${ticket.ticket_number}` });
-    > 27 |   await expect(item.getByText("DEMO reply: please lower the retraction to 0.8 mm.")).toBeVisible();
-         |                                                                                      ^
-      28 |   await expect(item.getByText("Support team")).toBeVisible();
-      29 |   await expect(page.getByText("suspect a worn gear")).toHaveCount(0);
-      30 | });
-        at E:\Django\AVN_NEXORA_final\frontend\e2e\journeys\support.spec.ts:27:86
+       at support\shop.ts:55
 
-    Tearing down "context" exceeded the test timeout of 90000ms.
-
-    Error Context: test-results\journeys-support-support-t-e49fe-internal-notes-stay-private-chromium-tablet\error-context.md
-
-    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
-    test-results\journeys-support-support-t-e49fe-internal-notes-stay-private-chromium-tablet\trace.zip
-    Usage:
-
-        npx playwright show-trace test-results\journeys-support-support-t-e49fe-internal-notes-stay-private-chromium-tablet\trace.zip
-
-    ────────────────────────────────────────────────────────────────────────────────────────────────
-
-  4) [webkit-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered 
-
-    Error: expect(locator).toBeVisible() failed
-
-    Locator: getByRole('heading', { name: /eSUN PLA\+/i, level: 1 })
-    Expected: visible
-    Timeout: 10000ms
-    Error: element(s) not found
-
-    Call log:
-      - Expect "toBeVisible" getByRole('heading', { name: /eSUN PLA\+/i, level: 1 }) with timeout 10000ms
-      - waiting for getByRole('heading', { name: /eSUN PLA\+/i, level: 1 })
-
-
-       at support\shop.ts:10
-
-       8 |   await page.goto("/shop");
-       9 |   await page.getByRole("link", { name: product }).first().click();
-    > 10 |   await expect(page.getByRole("heading", { level: 1, name: product })).toBeVisible();
-         |                                                                        ^
-      11 |   await page.getByRole("button", { name: /Add to Cart/i }).click();
-      12 |   await expect(page.getByRole("status")).toContainText("Added");
-      13 |
-        at guestCheckout (E:\Django\AVN_NEXORA_final\frontend\e2e\support\shop.ts:10:72)
-        at E:\Django\AVN_NEXORA_final\frontend\e2e\journeys\purchase.spec.ts:7:17
+      53 |   await page.getByLabel("Email for guest orders").fill(buyer.email);
+      54 |   await page.getByLabel("Guest tracking code").fill(order.token);
+    > 55 |   await page.getByRole("button", { name: "Track order" }).click();
+         |                                                           ^
+      56 | }
+      57 |
+        at trackAsGuest (E:\Django\AVN_NEXORA_final\frontend\e2e\support\shop.ts:55:59)
+        at E:\Django\AVN_NEXORA_final\frontend\e2e\journeys\purchase.spec.ts:10:3
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-purchase-guest-br-9cff1-→-pay-→-shipped-→-delivered-webkit-tablet\test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-purchase-guest-br-9cff1-→-pay-→-shipped-→-delivered-webkit-tablet\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\journeys-purchase-guest-br-9cff1-→-pay-→-shipped-→-delivered-webkit-tablet\test-failed-1.png
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    attachment #4: video (video/webm) ──────────────────────────────────────────────────────────────
     test-results\journeys-purchase-guest-br-9cff1-→-pay-→-shipped-→-delivered-webkit-tablet\video.webm
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
     Error Context: test-results\journeys-purchase-guest-br-9cff1-→-pay-→-shipped-→-delivered-webkit-tablet\error-context.md
 
-    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    attachment #6: trace (application/zip) ─────────────────────────────────────────────────────────
     test-results\journeys-purchase-guest-br-9cff1-→-pay-→-shipped-→-delivered-webkit-tablet\trace.zip
     Usage:
 
@@ -549,9 +440,59 @@ rejected-file message: Invalid STL file: file is too small.
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
-  4 failed
-    [chromium-tablet] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship 
-    [chromium-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered 
-    [chromium-tablet] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private 
+  2) [webkit-tablet] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer 
+
+    "beforeAll" hook timeout of 90000ms exceeded.
+
+      25 |   let owner: { orderNumber: string; fileId: string; invoiceId: number };
+      26 |
+    > 27 |   test.beforeAll(async ({ browser }) => {
+         |        ^
+      28 |     const page = await rolePage(browser, "customer");
+      29 |     const { orderNumber } = await guestCheckout(page, { ...demoBuyer("security"), email: demoUser("customer").email });
+      30 |     await payWithTestCheckout(page);
+        at E:\Django\AVN_NEXORA_final\frontend\e2e\security.spec.ts:27:8
+
+    Error: locator.click: Test ended.
+    Call log:
+      - waiting for getByRole('link', { name: /Proceed to Checkout/i })
+        - locator resolved to <a href="/checkout" class="inline-flex items-center justify-center rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:opacity-90 h-11 px-6">Proceed to Checkout</a>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+
+
+       at support\shop.ts:15
+
+      13 |
+      14 |   await page.goto("/cart");
+    > 15 |   await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
+         |                                                                  ^
+      16 |   await page.getByLabel("Email").fill(buyer.email);
+      17 |   await page.getByLabel("Recipient Name").fill(buyer.name);
+      18 |   await page.getByLabel("Phone").fill(buyer.phone);
+        at guestCheckout (E:\Django\AVN_NEXORA_final\frontend\e2e\support\shop.ts:15:66)
+        at E:\Django\AVN_NEXORA_final\frontend\e2e\security.spec.ts:29:29
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\security-a-customer-stays--5191e-s-are-refused-to-a-customer-webkit-tablet\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\security-a-customer-stays--5191e-s-are-refused-to-a-customer-webkit-tablet\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\security-a-customer-stays--5191e-s-are-refused-to-a-customer-webkit-tablet\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\security-a-customer-stays--5191e-s-are-refused-to-a-customer-webkit-tablet\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\security-a-customer-stays--5191e-s-are-refused-to-a-customer-webkit-tablet\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
     [webkit-tablet] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered 
-  53 passed (14.1m)
+    [webkit-tablet] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer 
+  2 did not run
+  53 passed (14.7m)

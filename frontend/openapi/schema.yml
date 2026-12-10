@@ -6689,7 +6689,6 @@ paths:
               type: object
               additionalProperties: {}
       security:
-      - cookieAuth: []
       - {}
       responses:
         '200':

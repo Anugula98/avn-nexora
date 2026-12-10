@@ -191,8 +191,17 @@ def main() -> None:
 
     procs: list[subprocess.Popen] = []
     try:
-        procs.append(subprocess.Popen(
-            [py, "manage.py", "runserver", "127.0.0.1:8000", "--noreload"], cwd=BACKEND, **popen_kw))
+        # Serve Django as production does (gunicorn, 3 workers, see backend/Dockerfile). gunicorn
+        # does not run on Windows, where the single-process development server is the fallback and
+        # parallel browser runs can overload it.
+        gunicorn = shutil.which("gunicorn", path=str(Path(py).parent))
+        if gunicorn and not WINDOWS:
+            server = [gunicorn, "config.wsgi:application", "--bind", "127.0.0.1:8000",
+                      "--workers", "3", "--timeout", "120"]
+        else:
+            log("gunicorn unavailable on this platform: using the Django development server")
+            server = [py, "manage.py", "runserver", "127.0.0.1:8000", "--noreload"]
+        procs.append(subprocess.Popen(server, cwd=BACKEND, **popen_kw))
         celery = shutil.which("celery", path=str(Path(py).parent)) or "celery"
         if not args.eager_tasks:
             # A single worker needs no peer handshake or gossip.
