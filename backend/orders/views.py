@@ -3,6 +3,8 @@ from __future__ import annotations
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -18,6 +20,7 @@ from orders.serializers import OrderSerializer
 class CustomerOrderListView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OrderSerializer(many=True))
     def get(self, request: Request) -> Response:
         orders = (
             Order.objects.filter(user_id=request.user.pk)
@@ -31,6 +34,7 @@ class AdminOrderListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(responses=OrderSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = (
             Order.objects.select_related("shipping_address")
@@ -47,6 +51,7 @@ class AdminOrderListView(APIView):
 class OrderDetailLookupView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OrderSerializer)
     def get(self, request: Request, order_number: str) -> Response:
         email = str(request.query_params.get("email", ""))
         token = str(request.query_params.get("token", ""))
@@ -67,6 +72,7 @@ class OrderDetailLookupView(APIView):
 class OrderCancelView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OrderSerializer)
     def post(self, request: Request, order_number: str) -> Response:
         order = get_object_or_404(Order, order_number=order_number, user_id=request.user.pk)
         try:
@@ -84,6 +90,7 @@ class AdminOrderTransitionView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OrderSerializer)
     def post(self, request: Request, order_id: int) -> Response:
         to_status = str(request.data.get("to_status", "")).strip()
         if not to_status:

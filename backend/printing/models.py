@@ -7,6 +7,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from common import db_constraints as dbc
+
 
 class PrintingStorageSettings(models.Model):
     """Singleton-style retention and upload limits for 3D model files."""
@@ -177,6 +179,9 @@ class PrintLayerHeight(models.Model):
 
     class Meta:
         ordering = ["sort_order", "height_mm"]
+        constraints = [
+            *dbc.positive("layer", "height_mm"),
+        ]
 
     def __str__(self) -> str:
         return self.label
@@ -256,6 +261,9 @@ class ModelConfiguration(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            *dbc.positive("modelcfg", "scale_percent"),
+        ]
 
     def __str__(self) -> str:
         return f"Config {self.id} for {self.model_file.original_name}"
@@ -398,3 +406,9 @@ class DesignRevision(models.Model):
 
     class Meta:
         ordering = ["revision_number", "created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["personalised_order", "revision_number"],
+                name="designrev_unique_number_per_order",
+            ),
+        ]

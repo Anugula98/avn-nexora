@@ -13,7 +13,7 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from accounts.rbac import ROLE_CUSTOMER, ROLE_INVENTORY_MANAGER, ensure_rbac_groups
 from catalog.models import Brand, Category, Product, ProductVariant
-from inventory.models import StockLevel, StockReservation, Warehouse
+from inventory.models import InventoryLevel, InventoryReservation, Warehouse
 from inventory.services import adjust_stock, release_expired_reservations, reserve_stock
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -55,9 +55,9 @@ def test_50_concurrent_reservations_for_last_unit() -> None:
         results = list(pool.map(attempt, range(50)))
 
     assert sum(results) == 1
-    level = StockLevel.objects.get(variant_id=var.pk, warehouse=wh)
+    level = InventoryLevel.objects.get(variant_id=var.pk, warehouse=wh)
     assert level.quantity_reserved == 1
-    assert level.available_quantity == 0
+    assert level.available_to_sell == 0
 
 
 def test_expired_reservation_released_and_low_stock_alert_sent() -> None:
@@ -69,7 +69,7 @@ def test_expired_reservation_released_and_low_stock_alert_sent() -> None:
 
     var, wh = _setup_variant_with_stock(qty=2, threshold=2)
     res = reserve_stock(variant_id=var.pk, owner_key="buyer-exp", quantity=1)
-    StockReservation.objects.filter(pk=res.pk).update(
+    InventoryReservation.objects.filter(pk=res.pk).update(
         expires_at=timezone.now() - timedelta(minutes=1)
     )
 
@@ -77,9 +77,9 @@ def test_expired_reservation_released_and_low_stock_alert_sent() -> None:
     released = release_expired_reservations()
     assert released == 1
 
-    level = StockLevel.objects.get(variant_id=var.pk, warehouse=wh)
+    level = InventoryLevel.objects.get(variant_id=var.pk, warehouse=wh)
     assert level.quantity_reserved == 0
-    assert level.available_quantity == 2
+    assert level.available_to_sell == 2
     assert len(mail.outbox) == 1
     assert "Low Stock Alert" in mail.outbox[0].subject
 

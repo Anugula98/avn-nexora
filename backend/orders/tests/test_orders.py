@@ -13,7 +13,7 @@ from audit.models import AuditLog
 from cart.models import Cart
 from cart.services import add_or_update_cart_item
 from catalog.models import Brand, Category, Product, ProductVariant
-from inventory.models import StockLevel, StockMovement, Warehouse
+from inventory.models import InventoryLevel, InventoryMovement, Warehouse
 from inventory.services import adjust_stock
 from orders.models import Order, OrderStatusHistory
 from orders.services import (
@@ -107,7 +107,7 @@ def test_atomic_order_creation_and_rollback_on_failure() -> None:
             )
 
     assert Order.objects.count() == 0
-    level = StockLevel.objects.get(variant_id=var.pk, warehouse=wh)
+    level = InventoryLevel.objects.get(variant_id=var.pk, warehouse=wh)
     assert level.quantity_on_hand == 5
     assert level.quantity_reserved == 2
 
@@ -120,8 +120,8 @@ def test_atomic_order_creation_and_rollback_on_failure() -> None:
     level.refresh_from_db()
     assert level.quantity_on_hand == 3
     assert level.quantity_reserved == 0
-    assert StockMovement.objects.filter(
-        variant_id=var.pk, movement_type=StockMovement.TYPE_SALE, reference_id=order.order_number
+    assert InventoryMovement.objects.filter(
+        variant_id=var.pk, movement_type="sale", reference_id=order.order_number
     ).exists()
     assert cart.items.count() == 0
 
@@ -137,12 +137,12 @@ def test_cancel_order_restores_stock_once_even_if_called_twice() -> None:
     cancel_order(order.pk, reason="Changed mind")
     cancel_order(order.pk, reason="Double click")
 
-    level = StockLevel.objects.get(variant_id=var.pk, warehouse=wh)
+    level = InventoryLevel.objects.get(variant_id=var.pk, warehouse=wh)
     assert level.quantity_on_hand == 5
     assert (
-        StockMovement.objects.filter(
+        InventoryMovement.objects.filter(
             variant_id=var.pk,
-            movement_type=StockMovement.TYPE_RESTOCK,
+            movement_type="sale_cancel",
             reference_id=order.order_number,
         ).count()
         == 1
@@ -150,7 +150,11 @@ def test_cancel_order_restores_stock_once_even_if_called_twice() -> None:
 
 
 def test_guest_cannot_view_another_persons_order() -> None:
-    order = Order.objects.create(customer_email="owner@avnnexora.in", total_inr=Decimal("1000.00"))
+    order = Order.objects.create(
+        customer_email="owner@avnnexora.in",
+        subtotal_inr=Decimal("1000.00"),
+        total_inr=Decimal("1000.00"),
+    )
     client = APIClient()
 
     # Wrong email / no token -> 404
@@ -192,3 +196,38 @@ def test_no_direct_order_status_assignment_outside_transition_service() -> None:
                         and "order" in target.value.id.lower()
                     ):
                         pytest.fail(f"Direct order.status assignment found in {py_file}")
+
+
+def test_cancel_order_with_non_catalogue_line_does_not_touch_stock() -> None:
+    """Quote-derived lines have no variant (variant_id NULL since F1; sentinel 0 before).
+
+    Cancelling such an order must not invent stock for a non-existent variant.
+    """
+    from orders.models import OrderLine
+
+    Warehouse.objects.get_or_create(code="WH-CANCEL", defaults={"name": "Cancel WH"})
+    order = Order.objects.create(
+        customer_email="quote-cancel@demo.avnnexora.invalid",
+        subtotal_inr=Decimal("500.00"),
+        total_inr=Decimal("500.00"),
+    )
+    OrderLine.objects.create(
+        order=order,
+        variant_id=None,
+        sku="QUOTE-Q1",
+        name="Custom print",
+        variant_title="Custom",
+        quantity=2,
+        unit_price_inr=Decimal("250.00"),
+        gst_rate=Decimal("0"),
+        hsn_code="998899",
+        line_total_inr=Decimal("500.00"),
+    )
+    levels_before = InventoryLevel.objects.count()
+
+    cancel_order(order.pk, reason="Customer withdrew")
+
+    order.refresh_from_db()
+    assert order.status == Order.STATUS_CANCELLED
+    assert InventoryLevel.objects.count() == levels_before
+    assert not InventoryMovement.objects.filter(reference_id=order.order_number).exists()

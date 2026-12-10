@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from accounts.rbac import ROLE_CUSTOMER, ROLE_FINANCE, ensure_rbac_groups
 from checkout.models import SellerSettings
+from common.testing import make_variant
 from invoices.models import CreditNote, Invoice, InvoiceCounter
 from invoices.services import (
     get_gst_summary,
@@ -76,7 +77,7 @@ def test_invoice_tax_split_immutability_credit_note_and_access_control(tmp_path,
     )
     OrderLine.objects.create(
         order=o_intra,
-        variant_id=1,
+        variant_id=make_variant("1000.00").pk,
         sku="INV-1",
         name="Filament",
         variant_title="1kg",

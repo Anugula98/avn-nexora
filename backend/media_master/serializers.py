@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from media_master.models import (
@@ -62,6 +63,8 @@ class MediaAssetSerializer(serializers.ModelSerializer):
         ]
 
 
+# catalog.serializers.ProductMediaSerializer already owns the "ProductMedia" schema component.
+@extend_schema_serializer(component_name="MediaMasterProductMedia")
 class ProductMediaSerializer(serializers.ModelSerializer):
     asset_code = serializers.CharField(source="media_asset.asset_code", read_only=True)
     secure_url = serializers.CharField(source="media_asset.secure_url", read_only=True)

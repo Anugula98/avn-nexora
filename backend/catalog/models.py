@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 from decimal import Decimal
@@ -7,6 +8,8 @@ from django.contrib.postgres.search import SearchVectorField
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+
+from common import db_constraints as dbc
 
 
 class Brand(models.Model):
@@ -76,6 +79,11 @@ class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
     short_description = models.CharField(max_length=320, blank=True, default="")
     description = models.TextField(blank=True, default="")
+    key_features = models.TextField(
+        blank=True,
+        default="",
+        help_text="Key features in HTML or plain text format.",
+    )
     image_url = models.URLField(max_length=500, blank=True, default="")
     thumbnail_url = models.URLField(max_length=500, blank=True, default="")
     datasheet_url = models.URLField(max_length=500, blank=True, default="")
@@ -114,6 +122,9 @@ class Product(models.Model):
                 name="cat_prod_cat_active_idx",
             ),
         ]
+        constraints = [
+            *dbc.percent("prod", "bundle_discount_percent"),
+        ]
 
     def __str__(self) -> str:
         return self.name
@@ -138,6 +149,12 @@ class ProductVariant(models.Model):
 
     class Meta:
         ordering = ["price_inr", "sku"]
+        constraints = [
+            *dbc.non_negative("variant", "price_inr", "mrp_inr", "sale_price_inr"),
+            *dbc.percent("variant", "gst_rate"),
+            dbc.lte("variant", "sale_price_inr", "price_inr"),
+            dbc.lte("variant", "price_inr", "mrp_inr"),
+        ]
 
     def clean(self) -> None:
         super().clean()

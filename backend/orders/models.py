@@ -3,8 +3,12 @@ from __future__ import annotations
 import secrets
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import models
+from django.db.models import F, Q
 from django.utils import timezone
+
+from common.db_constraints import non_negative, percent, positive
 
 
 def generate_order_number() -> str:
@@ -46,7 +50,16 @@ class Order(models.Model):
     lookup_token = models.CharField(
         max_length=64, unique=True, default=generate_lookup_token, db_index=True
     )
-    user_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
+    # Orders must outlive the buyer's account: deleting a user nulls the link and the
+    # customer_name / customer_email snapshot below keeps the legal record readable.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    customer_name = models.CharField(max_length=150, blank=True, default="")
     customer_email = models.EmailField(db_index=True)
     status = models.CharField(
         max_length=32, choices=STATUS_CHOICES, default=STATUS_PENDING_PAYMENT, db_index=True
@@ -62,8 +75,27 @@ class Order(models.Model):
     class Meta:
         ordering = ["-created_at", "-id"]
         indexes = [
-            models.Index(fields=["user_id", "-created_at"], name="ord_user_created_idx"),
+            models.Index(fields=["user", "-created_at"], name="ord_user_created_idx"),
             models.Index(fields=["status", "-created_at"], name="ord_status_created_idx"),
+        ]
+        constraints = [
+            *non_negative(
+                "ord", "subtotal_inr", "discount_inr", "tax_inr", "shipping_inr", "total_inr"
+            ),
+            # A coupon may also waive shipping, so the cap is subtotal + shipping.
+            models.CheckConstraint(
+                condition=Q(discount_inr__lte=F("subtotal_inr") + F("shipping_inr")),
+                name="ord_discount_lte_subtotal_plus_shipping",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    total_inr=F("subtotal_inr")
+                    - F("discount_inr")
+                    + F("tax_inr")
+                    + F("shipping_inr")
+                ),
+                name="ord_total_matches_components",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -72,7 +104,14 @@ class Order(models.Model):
 
 class OrderLine(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="lines")
-    variant_id = models.PositiveBigIntegerField(db_index=True)
+    # NULL for lines that do not come from the catalogue (custom-print quote orders).
+    variant = models.ForeignKey(
+        "catalog.ProductVariant",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
     sku = models.CharField(max_length=64)
     name = models.CharField(max_length=200)
     variant_title = models.CharField(max_length=150)
@@ -84,6 +123,25 @@ class OrderLine(models.Model):
 
     class Meta:
         ordering = ["id"]
+        constraints = [
+            *positive("ordline", "quantity"),
+            *non_negative("ordline", "unit_price_inr", "line_total_inr"),
+            *percent("ordline", "gst_rate"),
+            # Catalogue lines must be exact. Quote lines (no catalogue variant) store the
+            # quoted subtotal and a unit price rounded to the paisa, so they may drift by
+            # at most 1 paisa per unit.
+            models.CheckConstraint(
+                condition=(
+                    Q(variant__isnull=False, line_total_inr=F("quantity") * F("unit_price_inr"))
+                    | Q(
+                        variant__isnull=True,
+                        line_total_inr__gte=F("quantity") * (F("unit_price_inr") - Decimal("0.01")),
+                        line_total_inr__lte=F("quantity") * (F("unit_price_inr") + Decimal("0.01")),
+                    )
+                ),
+                name="ordline_line_total_matches_qty_x_unit",
+            ),
+        ]
 
 
 class OrderAddress(models.Model):

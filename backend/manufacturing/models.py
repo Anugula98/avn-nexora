@@ -8,6 +8,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from common import db_constraints as dbc
+
 
 class Printer(models.Model):
     """Registered 3D printer with admin-entered specifications and maintenance schedule."""
@@ -101,6 +103,15 @@ class Spool(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            *dbc.non_negative(
+                "spool",
+                "starting_weight_g",
+                "remaining_weight_g",
+                "low_weight_threshold_g",
+            ),
+            dbc.lte("spool", "remaining_weight_g", "starting_weight_g"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.spool_code} ({self.material_code} {self.remaining_weight_g}g)"
@@ -148,7 +159,9 @@ class PrintJob(models.Model):
         db_index=True,
     )
     source_type = models.CharField(max_length=24, choices=SOURCE_CHOICES, default=SOURCE_QUOTE)
-    order_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
+    order = models.ForeignKey(
+        "orders.Order", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     quote_id = models.UUIDField(null=True, blank=True, unique=True)
     personalised_order_id = models.UUIDField(null=True, blank=True, unique=True)
     model_file_id = models.UUIDField(null=True, blank=True)
@@ -227,6 +240,16 @@ class PrintJob(models.Model):
 
     class Meta:
         ordering = ["priority", "due_at", "created_at"]
+        constraints = [
+            *dbc.non_negative(
+                "printjob",
+                "wasted_grams",
+                "estimated_time_hours",
+                "actual_time_hours",
+                "estimated_grams",
+                "actual_grams",
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{self.job_number} ({self.status})"
@@ -334,3 +357,14 @@ class JobCostRecord(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            *dbc.non_negative(
+                "jobcost",
+                "material_cost_inr",
+                "machine_cost_inr",
+                "labour_cost_inr",
+                "total_actual_cost_inr",
+            ),
+        ]

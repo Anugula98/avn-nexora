@@ -212,7 +212,7 @@ def create_order_from_quote(
     unit_price = (subtotal_inr / Decimal(quantity)).quantize(Decimal("0.01"))
     OrderLine.objects.create(
         order=order,
-        variant_id=0,
+        variant_id=None,  # not a catalogue item
         sku=f"QUOTE-{quote_number}"[:64],
         name=item_name[:200],
         variant_title=variant_title[:150],
@@ -286,6 +286,8 @@ def cancel_order(
 
     order = transition(order.pk, Order.STATUS_CANCELLED, actor=actor, reason=reason)
     for line in order.lines.all():
+        if line.variant_id is None:  # quote/custom line: never took catalogue stock
+            continue
         restore_committed_stock(
             variant_id=line.variant_id,
             quantity=line.quantity,

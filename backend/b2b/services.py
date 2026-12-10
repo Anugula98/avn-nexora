@@ -702,7 +702,8 @@ def convert_purchase_order_to_order(
         variant = variants_map.get(int(line.variant_id)) if line.variant_id else None
         OrderLine.objects.create(
             order=order,
-            variant_id=int(line.variant_id or 0),
+            # Free-text PO lines have no catalogue variant: NULL, not a 0 sentinel.
+            variant_id=int(line.variant_id) if line.variant_id else None,
             sku=variant["sku"] if variant else "CUSTOM-PO",
             name=(variant["product_name"] if variant else line.description)[:200],
             variant_title=(variant["title"] if variant else "Custom / B2B")[:150],

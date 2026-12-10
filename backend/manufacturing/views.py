@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -48,10 +50,12 @@ class PrinterListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(responses=PrinterSerializer(many=True))
     def get(self, request: Request) -> Response:
         printers = Printer.objects.prefetch_related("maintenance_logs").all()
         return Response(PrinterSerializer(printers, many=True).data, status=status.HTTP_200_OK)
 
+    @extend_schema(request=PrinterSerializer, responses={201: PrinterSerializer})
     def post(self, request: Request) -> Response:
         serializer = PrinterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -63,12 +67,14 @@ class PrinterDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(responses=PrinterSerializer)
     def get(self, request: Request, printer_id: str) -> Response:
         printer = get_object_or_404(
             Printer.objects.prefetch_related("maintenance_logs"), id=printer_id
         )
         return Response(PrinterSerializer(printer).data, status=status.HTTP_200_OK)
 
+    @extend_schema(request=PrinterSerializer, responses=PrinterSerializer)
     def patch(self, request: Request, printer_id: str) -> Response:
         printer = get_object_or_404(Printer, id=printer_id)
         serializer = PrinterSerializer(printer, data=request.data, partial=True)
@@ -83,6 +89,7 @@ class PrinterMaintenanceLogView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=MaintenanceLogSerializer, responses={201: MaintenanceLogSerializer})
     def post(self, request: Request, printer_id: str) -> Response:
         printer = get_object_or_404(Printer, id=printer_id)
         serializer = MaintenanceLogSerializer(data=request.data)
@@ -101,10 +108,12 @@ class SpoolListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(responses=SpoolSerializer(many=True))
     def get(self, request: Request) -> Response:
         spools = Spool.objects.all()
         return Response(SpoolSerializer(spools, many=True).data, status=status.HTTP_200_OK)
 
+    @extend_schema(request=SpoolSerializer, responses={201: SpoolSerializer})
     def post(self, request: Request) -> Response:
         serializer = SpoolSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -119,6 +128,7 @@ class PrintJobQueueView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(responses=PrintJobSerializer(many=True))
     def get(self, request: Request) -> Response:
         jobs = get_production_queue()
         return Response(PrintJobSerializer(jobs, many=True).data, status=status.HTTP_200_OK)
@@ -128,6 +138,7 @@ class PrintJobAssignView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=AssignPrintJobSerializer, responses=PrintJobSerializer)
     def post(self, request: Request, job_id: str) -> Response:
         job = get_object_or_404(PrintJob, id=job_id)
         serializer = AssignPrintJobSerializer(data=request.data)
@@ -151,6 +162,7 @@ class PrintJobFromPersonalisedView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: PrintJobSerializer})
     def post(self, request: Request, order_id: str) -> Response:
         try:
             job = create_print_job_for_personalised_order(
@@ -169,6 +181,7 @@ class PrintJobStartView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=StartPrintJobSerializer, responses=PrintJobSerializer)
     def post(self, request: Request, job_id: str) -> Response:
         job = get_object_or_404(PrintJob, id=job_id)
         serializer = StartPrintJobSerializer(data=request.data)
@@ -192,6 +205,7 @@ class PrintJobPauseView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=PrintJobSerializer)
     def post(self, request: Request, job_id: str) -> Response:
         job = get_object_or_404(PrintJob, id=job_id)
         try:
@@ -209,6 +223,7 @@ class PrintJobCompleteView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=CompletePrintJobSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, job_id: str) -> Response:
         job = get_object_or_404(PrintJob, id=job_id)
         serializer = CompletePrintJobSerializer(data=request.data)
@@ -236,6 +251,7 @@ class PrintJobFailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=FailPrintJobSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, job_id: str) -> Response:
         job = get_object_or_404(PrintJob, id=job_id)
         serializer = FailPrintJobSerializer(data=request.data)
@@ -265,6 +281,7 @@ class PrintJobReprintView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: PrintJobSerializer})
     def post(self, request: Request, job_id: str) -> Response:
         job = get_object_or_404(PrintJob, id=job_id)
         try:
@@ -278,6 +295,7 @@ class PrintJobInspectView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=InspectPrintJobSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, job_id: str) -> Response:
         job = get_object_or_404(PrintJob, id=job_id)
         serializer = InspectPrintJobSerializer(data=request.data)
@@ -310,6 +328,7 @@ class PrintJobPackView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=PackPrintJobSerializer, responses=PrintJobSerializer)
     def post(self, request: Request, job_id: str) -> Response:
         job = get_object_or_404(PrintJob, id=job_id)
         serializer = PackPrintJobSerializer(data=request.data)
@@ -333,6 +352,7 @@ class OrderHandoffShippingView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
     def post(self, request: Request, order_id: int) -> Response:
         try:
             res = handoff_order_to_shipping(
@@ -352,6 +372,7 @@ class OrderMarginReportView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, order_id: int) -> Response:
         return Response(compute_order_margin_report(order_id), status=status.HTTP_200_OK)
 
@@ -360,6 +381,7 @@ class ManufacturingDashboardView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_manufacturing"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response(get_manufacturing_dashboard_metrics(), status=status.HTTP_200_OK)
 
@@ -367,6 +389,7 @@ class ManufacturingDashboardView(APIView):
 class CustomerOrderManufacturingStatusView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, order_id: int) -> Response:
         try:
             payload = get_customer_order_manufacturing_status(order_id=order_id, user=request.user)

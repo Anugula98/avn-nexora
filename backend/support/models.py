@@ -7,6 +7,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from common import db_constraints as dbc
+
 
 def generate_ticket_number() -> str:
     date_part = timezone.now().strftime("%Y%m%d")
@@ -277,6 +279,9 @@ class ServiceRequest(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            *dbc.non_negative("svcreq", "quoted_amount_inr"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.request_number} ({self.service_type}, {self.status})"

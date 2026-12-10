@@ -17,7 +17,7 @@ from integrations.payment import (
     ProviderPaymentStatus,
     RazorpayPaymentProvider,
 )
-from inventory.models import StockLevel, Warehouse
+from inventory.models import InventoryLevel, Warehouse
 from inventory.services import adjust_stock
 from orders.models import Order, OrderLine, OrderStatusHistory
 from payments.models import Payment, ReconciliationMismatch
@@ -31,7 +31,9 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 
 def _create_pending_order(amount: Decimal = Decimal("1500.00")) -> Order:
-    return Order.objects.create(customer_email="pay@avnnexora.in", total_inr=amount)
+    return Order.objects.create(
+        customer_email="pay@avnnexora.in", subtotal_inr=amount, total_inr=amount
+    )
 
 
 def test_tampered_signature_rejected_and_order_stays_unpaid() -> None:
@@ -172,7 +174,11 @@ def test_failed_payment_retry_and_unpaid_order_expiry() -> None:
     )
     adjust_stock(variant_id=var.pk, warehouse=wh, quantity_delta=5)
 
-    order = Order.objects.create(customer_email="exp@avnnexora.in", total_inr=Decimal("1000.00"))
+    order = Order.objects.create(
+        customer_email="exp@avnnexora.in",
+        subtotal_inr=Decimal("1000.00"),
+        total_inr=Decimal("1000.00"),
+    )
     OrderLine.objects.create(
         order=order,
         variant_id=var.pk,
@@ -197,7 +203,7 @@ def test_failed_payment_retry_and_unpaid_order_expiry() -> None:
     assert expired_count == 1
     order.refresh_from_db()
     assert order.status == Order.STATUS_CANCELLED
-    level = StockLevel.objects.get(variant_id=var.pk, warehouse=wh)
+    level = InventoryLevel.objects.get(variant_id=var.pk, warehouse=wh)
     assert level.quantity_on_hand == 7
 
 

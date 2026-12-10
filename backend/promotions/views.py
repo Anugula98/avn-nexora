@@ -3,6 +3,8 @@ from __future__ import annotations
 from decimal import Decimal
 
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -20,6 +22,7 @@ from promotions.serializers import CouponSerializer
 class ValidateCouponView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         code = str(request.data.get("code", "")).strip()
         raw_lines = request.data.get("lines", [])
@@ -53,9 +56,11 @@ class AdminCouponListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_marketing"
 
+    @extend_schema(responses=CouponSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(CouponSerializer(Coupon.objects.all(), many=True).data)
 
+    @extend_schema(request=CouponSerializer, responses={201: CouponSerializer})
     def post(self, request: Request) -> Response:
         serializer = CouponSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -75,10 +80,12 @@ class AdminCouponDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_marketing"
 
+    @extend_schema(responses=CouponSerializer)
     def get(self, request: Request, coupon_id: int) -> Response:
         coupon = get_object_or_404(Coupon, pk=coupon_id)
         return Response(CouponSerializer(coupon).data)
 
+    @extend_schema(request=CouponSerializer, responses=CouponSerializer)
     def patch(self, request: Request, coupon_id: int) -> Response:
         coupon = get_object_or_404(Coupon, pk=coupon_id)
         old_values = {"is_active": coupon.is_active, "value": str(coupon.value)}
@@ -96,6 +103,7 @@ class AdminCouponDetailView(APIView):
         )
         return Response(CouponSerializer(coupon).data)
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, coupon_id: int) -> Response:
         coupon = get_object_or_404(Coupon, pk=coupon_id)
         code = coupon.code

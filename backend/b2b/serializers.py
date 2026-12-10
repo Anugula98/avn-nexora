@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from b2b.models import (
@@ -208,6 +209,8 @@ class PurchaseOrderLineItemSerializer(serializers.ModelSerializer):
         ]
 
 
+# inventory.wms_serializers.PurchaseOrderSerializer (supplier POs) owns "PurchaseOrder".
+@extend_schema_serializer(component_name="B2BPurchaseOrder")
 class PurchaseOrderSerializer(serializers.ModelSerializer):
     lines = PurchaseOrderLineItemSerializer(many=True, read_only=True)
 

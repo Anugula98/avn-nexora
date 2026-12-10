@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from django.db import models
 
+from common.db_constraints import non_negative, positive
+
 
 class Payment(models.Model):
     STATUS_CREATED = "created"
@@ -18,7 +20,7 @@ class Payment(models.Model):
         (STATUS_REFUNDED, "Refunded"),
     ]
 
-    order_id = models.PositiveBigIntegerField(db_index=True)
+    order = models.ForeignKey("orders.Order", on_delete=models.PROTECT, related_name="+")
     provider = models.CharField(max_length=32, default="fake")
     provider_order_id = models.CharField(max_length=128, unique=True, db_index=True)
     provider_payment_id = models.CharField(max_length=128, blank=True, default="", db_index=True)
@@ -31,6 +33,7 @@ class Payment(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [*non_negative("pay", "amount_inr")]
 
 
 class PaymentEvent(models.Model):
@@ -46,7 +49,15 @@ class PaymentEvent(models.Model):
 
 
 class Refund(models.Model):
-    payment = models.ForeignKey(Payment, on_delete=models.CASCADE, related_name="refunds")
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="refunds")
+    # Set when the refund settles a return; at most one refund per return request.
+    return_request = models.ForeignKey(
+        "returns.ReturnRequest",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
     provider_refund_id = models.CharField(max_length=128, unique=True)
     idempotency_key = models.CharField(max_length=128, unique=True)
     amount_inr = models.DecimalField(max_digits=12, decimal_places=2)
@@ -56,6 +67,16 @@ class Refund(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        # The sum of refunds per payment is capped by a PostgreSQL trigger
+        # (see payments migrations): a CHECK constraint cannot see other rows.
+        constraints = [
+            *positive("refund", "amount_inr"),
+            models.UniqueConstraint(
+                fields=["return_request"],
+                condition=models.Q(return_request__isnull=False),
+                name="refund_one_per_return_request",
+            ),
+        ]
 
 
 class ReconciliationMismatch(models.Model):

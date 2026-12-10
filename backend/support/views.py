@@ -5,6 +5,8 @@ import secrets
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -53,6 +55,7 @@ from support.services import (
 class CustomerTicketListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=SupportTicketSerializer(many=True))
     def get(self, request: Request) -> Response:
         tickets = list_customer_tickets(user=request.user)
         return Response(
@@ -60,6 +63,7 @@ class CustomerTicketListCreateView(APIView):
             status=status.HTTP_200_OK,
         )
 
+    @extend_schema(request=CreateTicketSerializer, responses={201: SupportTicketSerializer})
     def post(self, request: Request) -> Response:
         serializer = CreateTicketSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -85,6 +89,7 @@ class CustomerTicketListCreateView(APIView):
 class CustomerTicketDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=SupportTicketSerializer)
     def get(self, request: Request, ticket_id: str) -> Response:
         ticket = get_object_or_404(SupportTicket, id=ticket_id)
         try:
@@ -100,6 +105,7 @@ class CustomerTicketDetailView(APIView):
 class TicketReplyView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=TicketReplySerializer, responses={201: TicketMessageSerializer})
     def post(self, request: Request, ticket_id: str) -> Response:
         ticket = get_object_or_404(SupportTicket, id=ticket_id)
         serializer = TicketReplySerializer(data=request.data)
@@ -125,6 +131,7 @@ class TicketAttachmentUploadView(APIView):
     permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: TicketAttachmentSerializer})
     def post(self, request: Request, ticket_id: str) -> Response:
         ticket = get_object_or_404(SupportTicket, id=ticket_id)
         upload = request.FILES.get("file")
@@ -148,6 +155,7 @@ class TicketAttachmentUploadView(APIView):
 class InboundEmailWebhookView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=InboundEmailSerializer, responses={201: TicketMessageSerializer})
     def post(self, request: Request) -> Response:
         expected_secret = getattr(settings, "SUPPORT_INBOUND_WEBHOOK_SECRET", "")
         provided_secret = request.headers.get("X-Support-Webhook-Secret", "")
@@ -181,6 +189,7 @@ class AdminTicketListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_support"
 
+    @extend_schema(responses=SupportTicketSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = SupportTicket.objects.all().prefetch_related("attachments")
         if status_q := request.query_params.get("status"):
@@ -201,6 +210,7 @@ class AdminTicketAssignView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_support"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=SupportTicketSerializer)
     def post(self, request: Request, ticket_id: str) -> Response:
         ticket = get_object_or_404(SupportTicket, id=ticket_id)
         assignee_id = request.data.get("assigned_to_id")
@@ -218,6 +228,7 @@ class AdminSLACheckView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_support"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         result = flag_sla_breaches()
         return Response(result, status=status.HTTP_200_OK)
@@ -227,10 +238,12 @@ class AdminCannedReplyListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_support"
 
+    @extend_schema(responses=CannedReplySerializer(many=True))
     def get(self, request: Request) -> Response:
         replies = CannedReply.objects.filter(is_active=True)
         return Response(CannedReplySerializer(replies, many=True).data, status=status.HTTP_200_OK)
 
+    @extend_schema(request=CannedReplySerializer, responses={201: CannedReplySerializer})
     def post(self, request: Request) -> Response:
         serializer = CannedReplySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -242,12 +255,16 @@ class AdminAssignmentRuleListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_support"
 
+    @extend_schema(responses=TicketAssignmentRuleSerializer(many=True))
     def get(self, request: Request) -> Response:
         rules = TicketAssignmentRule.objects.all()
         return Response(
             TicketAssignmentRuleSerializer(rules, many=True).data, status=status.HTTP_200_OK
         )
 
+    @extend_schema(
+        request=TicketAssignmentRuleSerializer, responses={201: TicketAssignmentRuleSerializer}
+    )
     def post(self, request: Request) -> Response:
         serializer = TicketAssignmentRuleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -264,10 +281,14 @@ class AdminAssignmentRuleListCreateView(APIView):
 class CustomerServiceRequestListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=ServiceRequestSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = ServiceRequest.objects.filter(customer=request.user).prefetch_related("history")
         return Response(ServiceRequestSerializer(qs, many=True).data, status=status.HTTP_200_OK)
 
+    @extend_schema(
+        request=CreateServiceRequestSerializer, responses={201: ServiceRequestSerializer}
+    )
     def post(self, request: Request) -> Response:
         serializer = CreateServiceRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -286,6 +307,7 @@ class CustomerServiceRequestListCreateView(APIView):
 class ServiceRequestDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=ServiceRequestSerializer)
     def get(self, request: Request, request_id: str) -> Response:
         srv = get_object_or_404(ServiceRequest, id=request_id)
         try:
@@ -298,6 +320,7 @@ class ServiceRequestDetailView(APIView):
 class ServiceRequestTransitionView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=TransitionServiceRequestSerializer, responses=ServiceRequestSerializer)
     def post(self, request: Request, request_id: str) -> Response:
         srv = get_object_or_404(ServiceRequest, id=request_id)
         serializer = TransitionServiceRequestSerializer(data=request.data)
@@ -325,6 +348,7 @@ class ServiceRequestTransitionView(APIView):
 class HelpArticleListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=HelpArticleSerializer(many=True))
     def get(self, request: Request) -> Response:
         articles = search_help_articles(
             query=request.query_params.get("q", ""),
@@ -337,6 +361,7 @@ class HelpArticleListView(APIView):
 class HelpArticleSuggestView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=HelpArticleSerializer(many=True))
     def get(self, request: Request) -> Response:
         articles = search_help_articles(
             query=request.query_params.get("q", ""),
@@ -350,6 +375,7 @@ class AdminHelpArticleCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_support"
 
+    @extend_schema(request=HelpArticleSerializer, responses={201: HelpArticleSerializer})
     def post(self, request: Request) -> Response:
         serializer = HelpArticleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -361,5 +387,6 @@ class AdminSupportReportView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_support"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response(get_support_cockpit_report(actor=request.user), status=status.HTTP_200_OK)

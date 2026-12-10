@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from django.db import models
 
+from common.db_constraints import non_negative, positive
+
 
 class Cart(models.Model):
     user_id = models.PositiveBigIntegerField(null=True, blank=True, unique=True, db_index=True)
@@ -24,6 +26,10 @@ class CartItem(models.Model):
     class Meta:
         unique_together = [("cart", "variant_id")]
         ordering = ["id"]
+        constraints = [
+            *positive("cartitem", "quantity"),
+            *non_negative("cartitem", "unit_price_snapshot"),
+        ]
 
 
 class WishlistItem(models.Model):

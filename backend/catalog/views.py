@@ -6,6 +6,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -65,6 +67,7 @@ def _build_stock_map_for_products(products: list[Product]) -> dict[int, dict[str
 class BrandListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=BrandSerializer(many=True))
     def get(self, request: Request) -> Response:
         brands = Brand.objects.filter(is_active=True)
         return Response(BrandSerializer(brands, many=True).data)
@@ -73,6 +76,7 @@ class BrandListView(APIView):
 class CategoryListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response(services.get_cached_active_categories())
 
@@ -80,6 +84,11 @@ class CategoryListView(APIView):
 class ProductListView(APIView):
     permission_classes = [AllowAny]
 
+    # APIView ignores pagination_class at runtime; drf_spectacular reads it to document
+    # the paginated envelope that get() builds by hand with PageNumberPagination.
+    pagination_class = PageNumberPagination
+
+    @extend_schema(responses=ProductListSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = services.search_products(dict(request.query_params.items()))
         paginator = PageNumberPagination()
@@ -95,6 +104,7 @@ class ProductListView(APIView):
 class ProductDetailView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=ProductDetailSerializer)
     def get(self, request: Request, slug: str) -> Response:
         product = get_object_or_404(
             services.public_products()
@@ -118,6 +128,7 @@ class ProductDetailView(APIView):
 class SearchSuggestionsView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         q = str(request.query_params.get("q", ""))
         if request.query_params.get("include_categories") == "1":
@@ -131,6 +142,7 @@ class SearchSuggestionsView(APIView):
 class ProductFacetsView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         product_type = request.query_params.get("product_type", "")
         category = request.query_params.get("category", "")
@@ -186,6 +198,7 @@ class ProductFacetsView(APIView):
 class ProductCompareView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         raw_ids = str(request.query_params.get("ids", "")).strip()
         try:
@@ -203,9 +216,11 @@ class AdminBrandListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=BrandSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(BrandSerializer(Brand.objects.all(), many=True).data)
 
+    @extend_schema(request=BrandSerializer, responses={201: BrandSerializer})
     def post(self, request: Request) -> Response:
         serializer = BrandSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -225,11 +240,13 @@ class AdminCategoryListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=CategorySerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             CategorySerializer(Category.objects.select_related("parent").all(), many=True).data
         )
 
+    @extend_schema(request=CategorySerializer, responses={201: CategorySerializer})
     def post(self, request: Request) -> Response:
         serializer = CategorySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -250,6 +267,11 @@ class AdminProductListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    # APIView ignores pagination_class at runtime; drf_spectacular reads it to document
+    # the paginated envelope that get() builds by hand with PageNumberPagination.
+    pagination_class = PageNumberPagination
+
+    @extend_schema(responses=ProductListSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = (
             Product.objects.select_related("brand", "category")
@@ -265,6 +287,7 @@ class AdminProductListCreateView(APIView):
             return paginator.get_paginated_response(serializer.data)
         return Response(serializer.data)
 
+    @extend_schema(request=AdminProductWriteSerializer, responses={201: ProductDetailSerializer})
     def post(self, request: Request) -> Response:
         serializer = AdminProductWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -294,10 +317,12 @@ class AdminProductDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=ProductDetailSerializer)
     def get(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         return Response(ProductDetailSerializer(product).data)
 
+    @extend_schema(request=AdminProductWriteSerializer, responses=ProductDetailSerializer)
     def patch(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         old_values = {"name": product.name, "is_active": product.is_active}
@@ -326,6 +351,7 @@ class AdminProductDetailView(APIView):
         )
         return Response(ProductDetailSerializer(product).data)
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         old_values = {"name": product.name, "slug": product.slug}
@@ -345,6 +371,7 @@ class AdminVariantCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=AdminVariantWriteSerializer, responses={201: ProductVariantSerializer})
     def post(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         serializer = AdminVariantWriteSerializer(data=request.data)
@@ -366,6 +393,7 @@ class AdminProductMediaUploadView(APIView):
     required_permission = "accounts.manage_product"
     parser_classes = [MultiPartParser, FormParser]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: ProductMediaSerializer})
     def post(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         file_obj = request.FILES.get("file")
@@ -396,6 +424,7 @@ class AdminProductCSVImportView(APIView):
     required_permission = "accounts.manage_product"
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         if "file" in request.FILES:
             csv_text = request.FILES["file"].read().decode("utf-8")
@@ -413,6 +442,7 @@ class AdminProductCSVExportView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> HttpResponse:
         csv_content = services.export_products_csv()
         response = HttpResponse(csv_content, content_type="text/csv")
@@ -423,6 +453,7 @@ class AdminProductCSVExportView(APIView):
 class PublicAttributeSchemaView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         product_type = str(request.query_params.get("product_type", "")).strip()
         groups = AttributeGroup.objects.filter(is_active=True).order_by("position", "name")
@@ -444,10 +475,12 @@ class AdminAttributeGroupListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=AttributeGroupSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = AttributeGroup.objects.all().order_by("position", "name")
         return Response(AttributeGroupSerializer(qs, many=True).data)
 
+    @extend_schema(request=AttributeGroupSerializer, responses={201: AttributeGroupSerializer})
     def post(self, request: Request) -> Response:
         serializer = AttributeGroupSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -459,6 +492,7 @@ class AdminAttributeGroupDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=AttributeGroupSerializer, responses=AttributeGroupSerializer)
     def patch(self, request: Request, group_id: int) -> Response:
         group = get_object_or_404(AttributeGroup, pk=group_id)
         serializer = AttributeGroupSerializer(group, data=request.data, partial=True)
@@ -466,6 +500,7 @@ class AdminAttributeGroupDetailView(APIView):
         serializer.save()
         return Response(serializer.data)
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, group_id: int) -> Response:
         group = get_object_or_404(AttributeGroup, pk=group_id)
         group.delete()
@@ -476,6 +511,11 @@ class AdminAttributeDefinitionListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    # APIView ignores pagination_class at runtime; drf_spectacular reads it to document
+    # the paginated envelope that get() builds by hand with PageNumberPagination.
+    pagination_class = PageNumberPagination
+
+    @extend_schema(responses=AttributeDefinitionSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = AttributeDefinition.objects.select_related("group").prefetch_related("options").all()
         if group_code := str(request.query_params.get("group", "")).strip():
@@ -488,6 +528,10 @@ class AdminAttributeDefinitionListCreateView(APIView):
             return paginator.get_paginated_response(serializer.data)
         return Response(serializer.data)
 
+    @extend_schema(
+        request=AttributeDefinitionSerializer,
+        responses={201: AttributeDefinitionSerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = AttributeDefinitionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -502,6 +546,7 @@ class AdminAttributeDefinitionDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=AttributeDefinitionSerializer, responses=AttributeDefinitionSerializer)
     def patch(self, request: Request, definition_id: int) -> Response:
         defn = get_object_or_404(AttributeDefinition, pk=definition_id)
         serializer = AttributeDefinitionSerializer(defn, data=request.data, partial=True)
@@ -509,6 +554,7 @@ class AdminAttributeDefinitionDetailView(APIView):
         serializer.save()
         return Response(serializer.data)
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, definition_id: int) -> Response:
         defn = get_object_or_404(AttributeDefinition, pk=definition_id)
         defn.delete()
@@ -519,12 +565,14 @@ class AdminAttributeOptionListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=AttributeOptionSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = AttributeOption.objects.select_related("attribute").all()
         if (attr_id := request.query_params.get("attribute", "")) and attr_id.isdigit():
             qs = qs.filter(attribute_id=int(attr_id))
         return Response(AttributeOptionSerializer(qs, many=True).data)
 
+    @extend_schema(request=AttributeOptionSerializer, responses={201: AttributeOptionSerializer})
     def post(self, request: Request) -> Response:
         serializer = AttributeOptionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -536,6 +584,7 @@ class AdminAttributeOptionDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=AttributeOptionSerializer, responses=AttributeOptionSerializer)
     def patch(self, request: Request, option_id: int) -> Response:
         opt = get_object_or_404(AttributeOption, pk=option_id)
         serializer = AttributeOptionSerializer(opt, data=request.data, partial=True)
@@ -543,6 +592,7 @@ class AdminAttributeOptionDetailView(APIView):
         serializer.save()
         return Response(serializer.data)
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, option_id: int) -> Response:
         opt = get_object_or_404(AttributeOption, pk=option_id)
         opt.delete()
@@ -553,12 +603,17 @@ class AdminProductTypeAttributeListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=ProductTypeAttributeSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = ProductTypeAttribute.objects.select_related("attribute").all()
         if pt := str(request.query_params.get("product_type", "")).strip():
             qs = qs.filter(product_type=pt)
         return Response(ProductTypeAttributeSerializer(qs, many=True).data)
 
+    @extend_schema(
+        request=ProductTypeAttributeSerializer,
+        responses={201: ProductTypeAttributeSerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = ProductTypeAttributeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -573,6 +628,7 @@ class AdminProductTypeAttributeDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=ProductTypeAttributeSerializer, responses=ProductTypeAttributeSerializer)
     def patch(self, request: Request, mapping_id: int) -> Response:
         mapping = get_object_or_404(ProductTypeAttribute, pk=mapping_id)
         serializer = ProductTypeAttributeSerializer(mapping, data=request.data, partial=True)
@@ -580,6 +636,7 @@ class AdminProductTypeAttributeDetailView(APIView):
         serializer.save()
         return Response(serializer.data)
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, mapping_id: int) -> Response:
         mapping = get_object_or_404(ProductTypeAttribute, pk=mapping_id)
         mapping.delete()
@@ -590,11 +647,13 @@ class AdminProductAttributeValueView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=AttributeValueSerializer(many=True))
     def get(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         vals = AttributeValue.objects.filter(product=product).select_related("definition__group")
         return Response(AttributeValueSerializer(vals, many=True).data)
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: AttributeValueSerializer})
     def post(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         code = str(request.data.get("code", "")).strip()
@@ -612,6 +671,7 @@ class AdminProductAttributeValueView(APIView):
             return Response({"detail": exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
         return Response(AttributeValueSerializer(av).data, status=status.HTTP_201_CREATED)
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         code = str(request.query_params.get("code", "")).strip()
@@ -627,11 +687,13 @@ class AdminVariantAttributeValueView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=VariantAttributeValueSerializer(many=True))
     def get(self, request: Request, variant_id: int) -> Response:
         variant = get_object_or_404(ProductVariant, pk=variant_id)
         vals = VariantAttributeValue.objects.filter(variant=variant).select_related("attribute")
         return Response(VariantAttributeValueSerializer(vals, many=True).data)
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: VariantAttributeValueSerializer})
     def post(self, request: Request, variant_id: int) -> Response:
         variant = get_object_or_404(ProductVariant, pk=variant_id)
         code = str(request.data.get("code", "")).strip()
@@ -649,6 +711,7 @@ class AdminVariantAttributeValueView(APIView):
             return Response({"detail": exc.messages[0]}, status=status.HTTP_400_BAD_REQUEST)
         return Response(VariantAttributeValueSerializer(vv).data, status=status.HTTP_201_CREATED)
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, variant_id: int) -> Response:
         variant = get_object_or_404(ProductVariant, pk=variant_id)
         code = str(request.query_params.get("code", "")).strip()
@@ -663,6 +726,7 @@ class AdminVariantAttributeValueView(APIView):
 class CompatibilityTypeListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=CompatibilityTypeSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = CompatibilityType.objects.filter(is_active=True).order_by("name")
         return Response(CompatibilityTypeSerializer(qs, many=True).data)
@@ -671,6 +735,7 @@ class CompatibilityTypeListView(APIView):
 class ProductCompatibleListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, slug: str) -> Response:
         product = get_object_or_404(
             services.public_products()
@@ -688,6 +753,7 @@ class ProductCompatibleListView(APIView):
 class CompatibilityCheckView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         src_slug = str(request.query_params.get("source_product", "")).strip()
         tgt_slug = str(request.query_params.get("target_product", "")).strip()
@@ -744,11 +810,16 @@ class AdminCompatibilityTypeListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=CompatibilityTypeSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             CompatibilityTypeSerializer(CompatibilityType.objects.all(), many=True).data
         )
 
+    @extend_schema(
+        request=CompatibilityTypeSerializer,
+        responses={201: CompatibilityTypeSerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = CompatibilityTypeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -760,6 +831,11 @@ class AdminProductCompatibilityListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    # APIView ignores pagination_class at runtime; drf_spectacular reads it to document
+    # the paginated envelope that get() builds by hand with PageNumberPagination.
+    pagination_class = PageNumberPagination
+
+    @extend_schema(responses=ProductCompatibilitySerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = ProductCompatibility.objects.select_related(
             "source_product", "target_product", "compatibility_type"
@@ -790,6 +866,10 @@ class AdminProductCompatibilityListCreateView(APIView):
             return paginator.get_paginated_response(serializer.data)
         return Response(serializer.data)
 
+    @extend_schema(
+        request=ProductCompatibilitySerializer,
+        responses={201: ProductCompatibilitySerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = ProductCompatibilitySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -805,6 +885,7 @@ class AdminProductCompatibilityVerifyView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=ProductCompatibilitySerializer)
     def post(self, request: Request, compat_id: int) -> Response:
         link = get_object_or_404(ProductCompatibility, pk=compat_id)
         status_val = str(request.data.get("verification_status", "")).strip()
@@ -827,6 +908,11 @@ class AdminVariantCompatibilityListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    # APIView ignores pagination_class at runtime; drf_spectacular reads it to document
+    # the paginated envelope that get() builds by hand with PageNumberPagination.
+    pagination_class = PageNumberPagination
+
+    @extend_schema(responses=VariantCompatibilitySerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = VariantCompatibility.objects.select_related(
             "source_variant", "target_variant", "compatibility_type"
@@ -841,6 +927,10 @@ class AdminVariantCompatibilityListCreateView(APIView):
             return paginator.get_paginated_response(serializer.data)
         return Response(serializer.data)
 
+    @extend_schema(
+        request=VariantCompatibilitySerializer,
+        responses={201: VariantCompatibilitySerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = VariantCompatibilitySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -856,6 +946,7 @@ class AdminVariantCompatibilityVerifyView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=VariantCompatibilitySerializer)
     def post(self, request: Request, compat_id: int) -> Response:
         link = get_object_or_404(VariantCompatibility, pk=compat_id)
         status_val = str(request.data.get("verification_status", "")).strip()
@@ -878,10 +969,15 @@ class AdminCompatibilityRuleListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=CompatibilityRuleSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = CompatibilityRule.objects.select_related("compatibility_type").all()
         return Response(CompatibilityRuleSerializer(qs, many=True).data)
 
+    @extend_schema(
+        request=CompatibilityRuleSerializer,
+        responses={201: CompatibilityRuleSerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = CompatibilityRuleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -894,6 +990,7 @@ class AdminCompatibilityRuleDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=CompatibilityRuleSerializer, responses=CompatibilityRuleSerializer)
     def patch(self, request: Request, rule_id: int) -> Response:
         rule = get_object_or_404(CompatibilityRule, pk=rule_id)
         serializer = CompatibilityRuleSerializer(rule, data=request.data, partial=True)
@@ -902,6 +999,7 @@ class AdminCompatibilityRuleDetailView(APIView):
         compatibility_services.invalidate_compatibility_cache()
         return Response(serializer.data)
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, rule_id: int) -> Response:
         rule = get_object_or_404(CompatibilityRule, pk=rule_id)
         rule.delete()

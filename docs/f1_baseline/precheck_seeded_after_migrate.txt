@@ -1,0 +1,6 @@
+Checked 397 constraints/foreign keys.
+constraints: 0 problem(s)
+foreign_keys: 0 problem(s)
+soft_links: 1 problem(s)
+  - {'model': 'returns.WarrantyClaim', 'field': 'support_ticket_id', 'target': 'support.SupportTicket', 'count': 0, 'type_mismatch': True, 'sample_pks': []}
+errors: 0 problem(s)

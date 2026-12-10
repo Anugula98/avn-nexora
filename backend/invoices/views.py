@@ -5,6 +5,8 @@ from pathlib import Path
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -19,6 +21,7 @@ from invoices.models import Invoice
 class CustomerInvoiceListView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         invoices = Invoice.objects.filter(user_id=request.user.pk).order_by("-pk")
         return Response(
@@ -30,6 +33,7 @@ class CustomerInvoiceListView(APIView):
 class InvoiceDownloadLinkView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, invoice_id: int) -> Response:
         invoice = get_object_or_404(Invoice, pk=invoice_id)
         is_finance = has_permission(request.user, "accounts.manage_finance")
@@ -45,6 +49,7 @@ class InvoiceDownloadLinkView(APIView):
 class InvoiceDownloadFileView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.BINARY)
     def get(self, request: Request) -> FileResponse | Response:
         token = str(request.query_params.get("token", "")).strip()
         try:
@@ -78,6 +83,7 @@ class AdminGSTSummaryView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_finance"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         fy = request.query_params.get("financial_year")
         return Response(services.get_gst_summary(financial_year=fy))
@@ -87,6 +93,7 @@ class AdminInvoiceRegisterCSVView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_finance"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> HttpResponse:
         csv_text = services.export_invoice_register_csv()
         res = HttpResponse(csv_text, content_type="text/csv")

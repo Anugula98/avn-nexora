@@ -7,7 +7,8 @@ from django.utils import timezone
 
 from catalog.models import Brand, Category, Product, ProductVariant
 from checkout.models import SellerSettings
-from inventory.models import StockLevel, Warehouse
+from common.testing import make_order, make_variant
+from inventory.models import InventoryLevel, Warehouse
 from inventory.services import adjust_stock
 from invoices.models import CreditNote
 from invoices.services import issue_invoice_for_order
@@ -134,7 +135,7 @@ def test_return_policy_window_ineligible_type_and_restock_only_after_inspection(
     approved = approve_return_request(return_id=ret.pk)
     assert approved.return_awb.startswith("RET-")
 
-    before_stock = StockLevel.objects.get(variant_id=prn_var.pk, warehouse=wh).quantity_on_hand
+    before_stock = InventoryLevel.objects.get(variant_id=prn_var.pk, warehouse=wh).quantity_on_hand
     decided = inspect_and_decide_return(
         return_id=ret.pk,
         decision="partial_refund",
@@ -144,7 +145,7 @@ def test_return_policy_window_ineligible_type_and_restock_only_after_inspection(
     )
     assert decided.status == "refunded"
     assert CreditNote.objects.filter(order_id=prn_order.pk).exists()
-    after_stock = StockLevel.objects.get(variant_id=prn_var.pk, warehouse=wh).quantity_on_hand
+    after_stock = InventoryLevel.objects.get(variant_id=prn_var.pk, warehouse=wh).quantity_on_hand
     assert after_stock == before_stock + 1
 
 
@@ -152,9 +153,10 @@ def test_warranty_claim_requires_registered_and_in_period_serial() -> None:
     with pytest.raises(ValidationError, match="not registered"):
         file_warranty_claim(serial_number="UNKNOWN-SN", issue_description="Motor noise")
 
+    variant = make_variant()
     register_warranty(
-        order_id=1,
-        variant_id=1,
+        order_id=make_order().pk,
+        variant_id=variant.pk,
         serial_number="SN-EXPIRED-1",
         customer_email="w@avnnexora.in",
         warranty_months=12,
@@ -164,11 +166,39 @@ def test_warranty_claim_requires_registered_and_in_period_serial() -> None:
         file_warranty_claim(serial_number="SN-EXPIRED-1", issue_description="Heater fault")
 
     register_warranty(
-        order_id=2,
-        variant_id=1,
+        order_id=make_order().pk,
+        variant_id=variant.pk,
         serial_number="SN-VALID-1",
         customer_email="w@avnnexora.in",
         warranty_months=12,
     )
     claim = file_warranty_claim(serial_number="SN-VALID-1", issue_description="Fan rattling")
     assert claim.status == "submitted"
+
+
+def test_return_of_custom_quote_line_never_touches_stock(tmp_path, settings) -> None:
+    """Quote/custom lines have no catalogue variant (NULL since F1, sentinel 0 before).
+
+    A return for one must be accepted like before, but restocking must skip it rather than
+    crash or invent stock for a variant that does not exist.
+    """
+    settings.MEDIA_ROOT = tmp_path
+    order, _var, _wh = _setup_delivered_order("printer")
+    OrderLine.objects.filter(order=order).update(variant_id=None, sku="QUOTE-Q-RET")
+    levels_before = InventoryLevel.objects.count()
+
+    ret = create_return_request(
+        order_id=order.pk,
+        items=[{"variant_id": None, "quantity": 1}],
+        reason="defective",
+    )
+    approve_return_request(return_id=ret.pk)
+    inspect_and_decide_return(
+        return_id=ret.pk,
+        decision="partial_refund",
+        refund_amount_inr=Decimal("100.00"),
+        restock_approved=True,
+        notes="Custom part",
+    )
+
+    assert InventoryLevel.objects.count() == levels_before

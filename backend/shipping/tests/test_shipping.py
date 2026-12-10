@@ -12,6 +12,7 @@ from cart.models import Cart
 from cart.services import add_or_update_cart_item
 from catalog.models import Brand, Category, Product, ProductVariant
 from checkout.services import create_checkout_session
+from common.testing import make_variant
 from inventory.models import Warehouse
 from inventory.services import adjust_stock
 from orders.models import Order, OrderLine
@@ -23,10 +24,14 @@ pytestmark = pytest.mark.django_db
 
 
 def _make_paid_order() -> Order:
-    order = Order.objects.create(customer_email="ship@avnnexora.in", total_inr=Decimal("1500.00"))
+    order = Order.objects.create(
+        customer_email="ship@avnnexora.in",
+        subtotal_inr=Decimal("1500.00"),
+        total_inr=Decimal("1500.00"),
+    )
     OrderLine.objects.create(
         order=order,
-        variant_id=1,
+        variant_id=make_variant("1500.00").pk,
         sku="SHIP-1",
         name="Part",
         variant_title="Std",

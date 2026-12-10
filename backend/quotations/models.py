@@ -8,6 +8,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from common import db_constraints as dbc
+
 
 def generate_quote_number() -> str:
     today = timezone.localdate().strftime("%Y%m%d")
@@ -106,12 +108,24 @@ class QuoteRequest(models.Model):
     staff_notes = models.TextField(blank=True)
     customer_notes = models.TextField(blank=True)
     expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
-    order_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
+    order = models.ForeignKey(
+        "orders.Order", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            *dbc.non_negative(
+                "quote",
+                "final_subtotal_inr",
+                "gst_amount_inr",
+                "shipping_inr",
+                "final_total_inr",
+            ),
+            *dbc.percent("quote", "gst_rate_percent"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.quote_number} ({self.status})"

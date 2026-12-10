@@ -5,7 +5,7 @@ from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F, Sum
+from django.db.models import F
 from django.utils import timezone
 
 from audit.services import record_audit_event
@@ -22,25 +22,9 @@ from inventory.models import (
     PurchaseOrderItem,
     ReorderRule,
     SerialNumber,
-    StockLevel,
     Warehouse,
     WarehouseLocation,
 )
-
-
-def _sync_legacy_stock_level(variant_id: int, warehouse: Warehouse) -> None:
-    """Keep legacy StockLevel synchronized with authoritative InventoryLevel sums."""
-    agg = InventoryLevel.objects.filter(variant_id=variant_id, warehouse=warehouse).aggregate(
-        on_hand=Sum("quantity_on_hand"),
-        reserved=Sum("quantity_reserved") + Sum("quantity_allocated"),
-    )
-    on_hand = int(agg.get("on_hand") or 0)
-    reserved = int(agg.get("reserved") or 0)
-    StockLevel.objects.update_or_create(
-        variant_id=variant_id,
-        warehouse=warehouse,
-        defaults={"quantity_on_hand": on_hand, "quantity_reserved": min(on_hand, reserved)},
-    )
 
 
 @transaction.atomic
@@ -85,7 +69,6 @@ def record_opening_stock(
         notes="Opening stock import",
         performed_by=actor if getattr(actor, "is_authenticated", False) else None,
     )
-    _sync_legacy_stock_level(variant_id, warehouse)
     return level
 
 
@@ -102,6 +85,10 @@ def approve_adjustment(adjustment: InventoryAdjustment, *, actor: Any) -> Invent
     new_qty = level.quantity_on_hand + adjustment.quantity
     if new_qty < 0:
         raise ValidationError("Adjustment would result in negative on-hand stock.")
+    if new_qty < level.quantity_reserved + level.quantity_allocated:
+        raise ValidationError(
+            "Adjustment would drop on-hand stock below quantity reserved by carts or orders."
+        )
     level.quantity_on_hand = new_qty
     level.save(update_fields=["quantity_on_hand", "updated_at"])
 
@@ -123,7 +110,6 @@ def approve_adjustment(adjustment: InventoryAdjustment, *, actor: Any) -> Invent
         notes=adjustment.reason,
         performed_by=actor if getattr(actor, "is_authenticated", False) else None,
     )
-    _sync_legacy_stock_level(adjustment.variant_id, adjustment.warehouse)
     record_audit_event(
         action="update",
         model_name="inventory.InventoryAdjustment",
@@ -170,7 +156,6 @@ def dispatch_transfer(transfer: InventoryTransfer, *, actor: Any) -> InventoryTr
             idempotency_key=f"tr-out-{transfer.pk}-{item.pk}",
             performed_by=actor if getattr(actor, "is_authenticated", False) else None,
         )
-        _sync_legacy_stock_level(item.variant_id, transfer.source_warehouse)
 
     transfer.status = InventoryTransfer.STATUS_IN_TRANSIT
     transfer.approved_by = actor if getattr(actor, "is_authenticated", False) else None
@@ -208,7 +193,6 @@ def receive_transfer(transfer: InventoryTransfer, *, actor: Any) -> InventoryTra
             idempotency_key=f"tr-in-{transfer.pk}-{item.pk}",
             performed_by=actor if getattr(actor, "is_authenticated", False) else None,
         )
-        _sync_legacy_stock_level(item.variant_id, transfer.destination_warehouse)
 
     transfer.status = InventoryTransfer.STATUS_RECEIVED
     transfer.received_at = timezone.now()
@@ -281,7 +265,6 @@ def receive_goods_against_po(
                 idempotency_key=f"grn-{grn.pk}-{po_item.pk}",
                 performed_by=actor if getattr(actor, "is_authenticated", False) else None,
             )
-            _sync_legacy_stock_level(po_item.variant_id, po.warehouse)
 
     all_done = all(
         i.received_quantity >= i.ordered_quantity for i in po.items.all()

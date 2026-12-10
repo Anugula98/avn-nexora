@@ -174,6 +174,15 @@ CELERY_BEAT_SCHEDULE = {
         "task": "manufacturing.tasks.check_printer_maintenance_reminders_task",
         "schedule": 86400.0,
     },
+    # F1: expired cart holds were never released automatically before this entry.
+    "release-expired-stock-reservations": {
+        "task": "inventory.tasks.release_expired_reservations_task",
+        "schedule": 300.0,
+    },
+    "check-soft-link-orphans": {
+        "task": "common.tasks.check_soft_link_orphans_task",
+        "schedule": 86400.0,
+    },
 }
 CELERY_TASK_ROUTES = {
     "printing.tasks.analyze_model_file": {"queue": "analysis"},
@@ -817,6 +826,21 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "3D printing e-commerce and custom manufacturing platform API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # One stable component name per shared choice set. Without these drf_spectacular
+    # invents hash-suffixed names (e.g. "Status9feEnum") that change when choices change,
+    # which breaks generated frontend clients. CI runs `spectacular --fail-on-warn`.
+    "ENUM_NAME_OVERRIDES": {
+        "ProductTypeEnum": "catalog.models.Product.PRODUCT_TYPES",
+        # catalog and tax share identical value/label pairs, so one component serves both.
+        "VerificationStatusEnum": "catalog.models.VerificationStatusChoices",
+        # InventoryAdjustment.status and MediaAsset.verification_status share this set.
+        "ApprovalStatusEnum": "inventory.models.InventoryAdjustment.STATUS_CHOICES",
+        "PublishStatusEnum": "cms.models.Page.STATUS_CHOICES",
+        "SupportTicketStatusEnum": "support.models.SupportTicket.STATUS_CHOICES",
+        "ServiceRequestStatusEnum": "support.models.ServiceRequest.STATUS_CHOICES",
+        "GoodsReceiptStatusEnum": "inventory.models.GoodsReceipt.STATUS_CHOICES",
+        "OrganisationRoleEnum": "b2b.models.OrganisationMembership.ROLE_CHOICES",
+    },
 }
 
 # Security baseline

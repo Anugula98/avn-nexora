@@ -13,7 +13,7 @@ from cart.models import Cart
 from cart.services import add_or_update_cart_item, get_cart_summary
 from catalog.models import Brand, Category, Product, ProductVariant
 from checkout.services import create_checkout_session
-from inventory.models import StockLevel, Warehouse
+from inventory.models import InventoryLevel, Warehouse
 from orders.models import Order
 
 User = get_user_model()
@@ -107,7 +107,7 @@ def test_b2b_registration_gstin_validation_isolation_and_tier_pricing():
         hsn_code="39169090",
     )
     wh = Warehouse.objects.create(name="Pune", code="PNQ")
-    StockLevel.objects.create(
+    InventoryLevel.objects.create(
         variant_id=variant.pk, warehouse=wh, quantity_on_hand=50, quantity_reserved=0
     )
 
@@ -173,11 +173,15 @@ def test_b2b_registration_gstin_validation_isolation_and_tier_pricing():
     Order.objects.create(
         user_id=org_a_user.pk,
         customer_email=org_a_user.email,
+        subtotal_inr=Decimal("1500.00"),
+        tax_inr=Decimal("270.00"),
         total_inr=Decimal("1770.00"),
     )
     Order.objects.create(
         user_id=org_b_user.pk,
         customer_email=org_b_user.email,
+        subtotal_inr=Decimal("4250.00"),
+        tax_inr=Decimal("765.00"),
         total_inr=Decimal("5015.00"),
     )
     orders_a = client_a.get(f"/api/v1/b2b/organisations/{org_a_id}/orders/")

@@ -12,6 +12,7 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from accounts.rbac import ROLE_CUSTOMER, ROLE_MARKETING, ensure_rbac_groups
 from audit.models import AuditLog
+from common.testing import make_order
 from promotions.models import Coupon
 from promotions.services import (
     CartLineInput,
@@ -108,13 +109,14 @@ def test_discount_per_line_sums_exactly_with_no_paise_lost() -> None:
 def test_concurrent_redemptions_and_release() -> None:
     coupon = _make_coupon(code="ONELEFT", total_limit=1, per_user_limit=5)
     lines = [CartLineInput(1, Decimal("1000.00"))]
+    order_ids = [make_order().pk for _ in range(2)]
 
     def attempt(idx: int) -> bool:
         try:
             redeem_coupon(
                 code=coupon.code,
                 lines=lines,
-                order_id=100 + idx,
+                order_id=order_ids[idx],
                 user_id=200 + idx,
             )
             return True
@@ -131,7 +133,7 @@ def test_concurrent_redemptions_and_release() -> None:
     assert coupon.times_redeemed == 1
 
     # Release redemption
-    winning_order_id = 100 if results[0] else 101
+    winning_order_id = order_ids[0] if results[0] else order_ids[1]
     released = release_coupon_redemption(order_id=winning_order_id)
     assert released == 1
     coupon.refresh_from_db()

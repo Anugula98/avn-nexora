@@ -9,6 +9,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from common import db_constraints as dbc
+
 
 class PricingConfigVersion(models.Model):
     """Immutable, versioned rate configuration for custom 3D printing quotes."""
@@ -80,6 +82,21 @@ class PricingConfigVersion(models.Model):
 
     class Meta:
         ordering = ["-version"]
+        constraints = [
+            *dbc.non_negative(
+                "pcv",
+                "machine_rate_per_hour_inr",
+                "electricity_rate_per_hour_inr",
+                "depreciation_rate_per_hour_inr",
+                "labour_per_unit_inr",
+                "packaging_per_unit_inr",
+                "minimum_charge_inr",
+                "default_throughput_cm3_per_hour",
+                "infill_shell_factor",
+                "markup_percent",
+            ),
+            *dbc.percent("pcv", "wastage_percent", "gst_rate_percent"),
+        ]
 
     def __str__(self) -> str:
         return f"Pricing v{self.version} ({'active' if self.is_active else 'archived'})"
@@ -107,6 +124,10 @@ class MaterialRate(models.Model):
     class Meta:
         unique_together = [("pricing_version", "material_code")]
         ordering = ["material_code"]
+        constraints = [
+            *dbc.positive("matrate", "density_g_per_cm3"),
+            *dbc.non_negative("matrate", "rate_per_gram_inr", "throughput_cm3_per_hour"),
+        ]
 
     def __str__(self) -> str:
         return f"v{self.pricing_version.version} {self.material_name}"
@@ -130,6 +151,9 @@ class FinishRate(models.Model):
     class Meta:
         unique_together = [("pricing_version", "finish_name")]
         ordering = ["finish_name"]
+        constraints = [
+            *dbc.non_negative("finrate", "rate_per_unit_inr"),
+        ]
 
     def __str__(self) -> str:
         return f"v{self.pricing_version.version} {self.finish_name}"
@@ -149,6 +173,9 @@ class QuantityBreak(models.Model):
     class Meta:
         unique_together = [("pricing_version", "min_quantity")]
         ordering = ["min_quantity"]
+        constraints = [
+            *dbc.percent("qtybreak", "discount_percent"),
+        ]
 
     def __str__(self) -> str:
         return f"v{self.pricing_version.version} {self.min_quantity}+ -> {self.discount_percent}%"
@@ -272,6 +299,11 @@ class PriceListItem(models.Model):
                 name="pli_list_var_eff_idx",
             ),
         ]
+        constraints = [
+            *dbc.non_negative("pli", "selling_price", "mrp", "minimum_selling_price"),
+            dbc.lte("pli", "minimum_selling_price", "selling_price"),
+            dbc.lte("pli", "selling_price", "mrp"),
+        ]
 
     def clean(self) -> None:
         if self.effective_to and self.effective_to < self.effective_from:
@@ -343,6 +375,10 @@ class QuantityPriceTier(models.Model):
     class Meta:
         db_table = "quantity_price_tiers"
         ordering = ["minimum_quantity"]
+        constraints = [
+            *dbc.percent("qpt", "discount_percentage"),
+            *dbc.non_negative("qpt", "fixed_unit_price"),
+        ]
 
     def clean(self) -> None:
         if self.minimum_quantity < 1:
@@ -418,6 +454,17 @@ class CostPrice(models.Model):
     class Meta:
         db_table = "cost_prices"
         ordering = ["-effective_from", "variant_id"]
+        constraints = [
+            *dbc.non_negative(
+                "cost",
+                "procurement_cost",
+                "manufacturing_cost",
+                "packaging_cost",
+                "shipping_cost",
+                "handling_cost",
+                "other_cost",
+            ),
+        ]
 
     @property
     def total_cost(self) -> Decimal:
@@ -474,6 +521,15 @@ class PriceHistory(models.Model):
     class Meta:
         db_table = "price_history"
         ordering = ["-changed_at", "-id"]
+        constraints = [
+            *dbc.non_negative(
+                "pricehist",
+                "previous_price",
+                "new_price",
+                "previous_mrp",
+                "new_mrp",
+            ),
+        ]
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         if not self._state.adding:
@@ -539,6 +595,9 @@ class CurrencyExchangeRate(models.Model):
     class Meta:
         db_table = "currency_exchange_rates"
         ordering = ["-effective_from"]
+        constraints = [
+            *dbc.positive("fxrate", "exchange_rate"),
+        ]
 
     def clean(self) -> None:
         if self.source_currency_id and self.source_currency_id == self.target_currency_id:

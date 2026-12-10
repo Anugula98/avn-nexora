@@ -4,6 +4,8 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -40,6 +42,7 @@ from tax.serializers import (
 class TaxJurisdictionListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=TaxJurisdictionSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = TaxJurisdiction.objects.filter(is_active=True).order_by("state_code")
         return Response(TaxJurisdictionSerializer(qs, many=True).data)
@@ -48,6 +51,7 @@ class TaxJurisdictionListView(APIView):
 class GSTINValidateView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         gstin = str(request.data.get("gstin", ""))
         return Response(services.validate_gstin_format(gstin))
@@ -56,6 +60,7 @@ class GSTINValidateView(APIView):
 class TaxEstimateView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         raw_amount = request.data.get("amount_inr", "0")
         raw_rate = request.data.get("gst_rate", "18")
@@ -117,6 +122,7 @@ class TaxEstimateView(APIView):
 class ProductTaxResolveView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, slug: str) -> Response:
         product = get_object_or_404(Product, slug=slug, is_active=True)
         sku = str(request.query_params.get("sku", "")).strip()
@@ -132,9 +138,11 @@ class AdminTaxCategoryListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=TaxCategorySerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(TaxCategorySerializer(TaxCategory.objects.all(), many=True).data)
 
+    @extend_schema(request=TaxCategorySerializer, responses={201: TaxCategorySerializer})
     def post(self, request: Request) -> Response:
         serializer = TaxCategorySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -147,11 +155,13 @@ class AdminTaxRateListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=TaxRateSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             TaxRateSerializer(TaxRate.objects.select_related("tax_category").all(), many=True).data
         )
 
+    @extend_schema(request=TaxRateSerializer, responses={201: TaxRateSerializer})
     def post(self, request: Request) -> Response:
         serializer = TaxRateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -167,11 +177,13 @@ class AdminHSNCodeListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=HSNCodeSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             HSNCodeSerializer(HSNCode.objects.select_related("tax_category").all(), many=True).data
         )
 
+    @extend_schema(request=HSNCodeSerializer, responses={201: HSNCodeSerializer})
     def post(self, request: Request) -> Response:
         serializer = HSNCodeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -187,11 +199,13 @@ class AdminSACCodeListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=SACCodeSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             SACCodeSerializer(SACCode.objects.select_related("tax_category").all(), many=True).data
         )
 
+    @extend_schema(request=SACCodeSerializer, responses={201: SACCodeSerializer})
     def post(self, request: Request) -> Response:
         serializer = SACCodeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -207,12 +221,17 @@ class AdminProductTaxMappingListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=ProductTaxMappingSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = ProductTaxMapping.objects.select_related(
             "product", "hsn_code", "sac_code", "tax_category"
         ).all()
         return Response(ProductTaxMappingSerializer(qs, many=True).data)
 
+    @extend_schema(
+        request=ProductTaxMappingSerializer,
+        responses={201: ProductTaxMappingSerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = ProductTaxMappingSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -228,12 +247,17 @@ class AdminVariantTaxMappingListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=VariantTaxMappingSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = VariantTaxMapping.objects.select_related(
             "variant", "hsn_code", "sac_code", "tax_category"
         ).all()
         return Response(VariantTaxMappingSerializer(qs, many=True).data)
 
+    @extend_schema(
+        request=VariantTaxMappingSerializer,
+        responses={201: VariantTaxMappingSerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = VariantTaxMappingSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -249,9 +273,11 @@ class AdminTaxRuleListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=TaxRuleSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(TaxRuleSerializer(TaxRule.objects.all(), many=True).data)
 
+    @extend_schema(request=TaxRuleSerializer, responses={201: TaxRuleSerializer})
     def post(self, request: Request) -> Response:
         serializer = TaxRuleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -272,6 +298,7 @@ class AdminTaxVerifyView(APIView):
         "variant_mapping": (VariantTaxMapping, VariantTaxMappingSerializer),
     }
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, kind: str, obj_id: int) -> Response:
         entry = self._MODEL_MAP.get(kind)
         if entry is None:
@@ -289,6 +316,7 @@ class AdminTaxReportsView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         report_kind = str(request.query_params.get("type", "sales_summary")).strip()
         if report_kind == "missing":

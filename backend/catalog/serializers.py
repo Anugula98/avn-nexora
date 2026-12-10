@@ -423,6 +423,7 @@ class ProductDetailSerializer(ProductListSerializer):
         fields = [
             *ProductListSerializer.Meta.fields,
             "description",
+            "key_features",
             "datasheet_url",
             "user_manual_url",
             "video_url",
@@ -457,6 +458,7 @@ class AdminProductWriteSerializer(serializers.ModelSerializer):
             "category",
             "short_description",
             "description",
+            "key_features",
             "image_url",
             "thumbnail_url",
             "datasheet_url",

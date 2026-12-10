@@ -1,5 +1,3 @@
-import csv
-import io
 from typing import Any
 
 from django.contrib import admin, messages
@@ -31,7 +29,6 @@ from inventory.models import (
     Warehouse,
     WarehouseLocation,
 )
-from inventory.services import adjust_stock
 from inventory.wms_csv import import_wms_csv_text
 from inventory.wms_services import approve_adjustment
 
@@ -114,8 +111,21 @@ class SupplierAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         return import_wms_csv_text("suppliers", csv_text, actor=request.user)
 
 
+class _FrozenLegacyAdmin(ModelAdmin):
+    """Read-only view of the legacy stock tables frozen by F1 (see inventory.services)."""
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return False
+
+    def has_delete_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return False
+
+
 @admin.register(StockLevel)
-class StockLevelAdmin(CSVAdminMixin, ModelAdmin):
+class StockLevelAdmin(_FrozenLegacyAdmin):
     list_display = (
         "variant_id",
         "warehouse",
@@ -125,67 +135,17 @@ class StockLevelAdmin(CSVAdminMixin, ModelAdmin):
         "reorder_threshold",
     )
     list_filter = ("warehouse",)
-    csv_columns = [
-        "warehouse_code",
-        "variant_id",
-        "quantity_delta",
-        "reorder_threshold",
-        "reason",
-    ]
-    csv_sample_row = ["BLR-01", "1", "25", "5", "Initial stock CSV import"]
-    csv_filename_prefix = "inventory_stock"
-
-    def get_csv_row(self, obj: StockLevel) -> list[str]:
-        return [
-            obj.warehouse.code,
-            str(obj.variant_id),
-            str(obj.quantity_on_hand),
-            str(obj.reorder_threshold),
-            "Snapshot export",
-        ]
-
-    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
-        reader = csv.DictReader(io.StringIO(csv_text))
-        count = 0
-        errors: list[str] = []
-        for idx, row in enumerate(reader, start=2):
-            code = (row.get("warehouse_code") or "").strip()
-            warehouse = Warehouse.objects.filter(code=code).first()
-            if not warehouse:
-                errors.append(f"Row {idx}: warehouse '{code}' not found.")
-                continue
-            try:
-                variant_id = int((row.get("variant_id") or "").strip())
-                delta = int((row.get("quantity_delta") or "0").strip())
-                thresh_raw = (row.get("reorder_threshold") or "").strip()
-                threshold = int(thresh_raw) if thresh_raw else None
-            except ValueError:
-                errors.append(f"Row {idx}: variant_id/quantity_delta must be integers.")
-                continue
-            try:
-                adjust_stock(
-                    variant_id=variant_id,
-                    warehouse=warehouse,
-                    quantity_delta=delta,
-                    reorder_threshold=threshold,
-                    reason=(row.get("reason") or "CSV stock import").strip(),
-                    actor=request.user,
-                )
-                count += 1
-            except Exception as exc:
-                errors.append(f"Row {idx}: {exc}")
-        return count, errors
 
 
 @admin.register(StockMovement)
-class StockMovementAdmin(CSVAdminMixin, ModelAdmin):
+class StockMovementAdmin(_FrozenLegacyAdmin):
     list_display = ("variant_id", "warehouse", "movement_type", "quantity_delta", "reference_id")
     list_filter = ("movement_type", "warehouse")
     search_fields = ("reference_id", "reason")
 
 
 @admin.register(StockReservation)
-class StockReservationAdmin(CSVAdminMixin, ModelAdmin):
+class StockReservationAdmin(_FrozenLegacyAdmin):
     list_display = ("variant_id", "warehouse", "owner_key", "quantity", "expires_at", "status")
     list_filter = ("status", "warehouse")
     search_fields = ("owner_key",)

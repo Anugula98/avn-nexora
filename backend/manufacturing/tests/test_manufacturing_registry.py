@@ -20,7 +20,7 @@ from accounts.rbac import (
 )
 from audit.models import AuditLog
 from catalog.models import Brand, Category, Product, ProductVariant
-from inventory.models import StockLevel, StockMovement, Warehouse
+from inventory.models import InventoryLevel, InventoryMovement, Warehouse
 from manufacturing.models import Printer, Spool
 from manufacturing.tasks import check_printer_maintenance_reminders_task
 
@@ -124,7 +124,7 @@ def test_spool_links_to_inventory_and_maintenance_reminders():
         hsn_code="39169090",
     )
     wh = Warehouse.objects.create(name="Pune Hub", code="PNQ-1")
-    StockLevel.objects.create(
+    InventoryLevel.objects.create(
         variant_id=variant.pk,
         warehouse=wh,
         quantity_on_hand=5,
@@ -151,8 +151,10 @@ def test_spool_links_to_inventory_and_maintenance_reminders():
     spool_data = spool_res.json()
     assert spool_data["remaining_weight_g"] == "1000.00"
     assert spool_data["inventory_movement_id"] is not None
-    assert StockLevel.objects.get(variant_id=variant.pk, warehouse=wh).quantity_on_hand == 4
-    assert StockMovement.objects.filter(pk=spool_data["inventory_movement_id"]).exists()
+    assert InventoryLevel.objects.get(variant_id=variant.pk, warehouse=wh).quantity_on_hand == 4
+    assert InventoryMovement.objects.filter(
+        pk=spool_data["inventory_movement_id"], movement_type="manufacturing_consumption"
+    ).exists()
     assert Spool.objects.filter(spool_code="SPL-001").exists()
 
     # Maintenance reminder fires when due date passes

@@ -1,0 +1,1702 @@
+{
+  "apps": {
+    "accounts": {
+      "Address": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "accounts_address",
+        "unique_together": []
+      },
+      "User": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "accounts_user",
+        "unique_together": []
+      }
+    },
+    "audit": {
+      "AuditLog": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "audit_auditlog",
+        "unique_together": []
+      }
+    },
+    "b2b": {
+      "BulkPriceTier": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [
+          "unit_price_inr"
+        ],
+        "rate_columns": [],
+        "table": "b2b_bulkpricetier",
+        "unique_together": [
+          [
+            "variant_id",
+            "min_quantity"
+          ]
+        ]
+      },
+      "EnterpriseEnquiry": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "b2b_enterpriseenquiry",
+        "unique_together": []
+      },
+      "Organisation": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "b2b_organisation",
+        "unique_together": []
+      },
+      "OrganisationMembership": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "spending_limit_inr"
+        ],
+        "rate_columns": [],
+        "table": "b2b_organisationmembership",
+        "unique_together": [
+          [
+            "organisation",
+            "user"
+          ]
+        ]
+      },
+      "OrganisationPriceListItem": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [
+          "negotiated_unit_price_inr"
+        ],
+        "rate_columns": [],
+        "table": "b2b_organisationpricelistitem",
+        "unique_together": [
+          [
+            "organisation",
+            "variant_id",
+            "min_quantity"
+          ]
+        ]
+      },
+      "PurchaseOrder": {
+        "constraints": [],
+        "integer_refs": [
+          "order_id"
+        ],
+        "money_columns": [
+          "total_inr"
+        ],
+        "rate_columns": [],
+        "table": "b2b_purchaseorder",
+        "unique_together": [
+          [
+            "organisation",
+            "po_number"
+          ]
+        ]
+      },
+      "PurchaseOrderLineItem": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [
+          "unit_price_inr",
+          "line_total_inr"
+        ],
+        "rate_columns": [],
+        "table": "b2b_purchaseorderlineitem",
+        "unique_together": []
+      },
+      "RFQAttachment": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "b2b_rfqattachment",
+        "unique_together": []
+      },
+      "RFQLineItem": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [
+          "target_unit_price_inr",
+          "quoted_unit_price_inr"
+        ],
+        "rate_columns": [],
+        "table": "b2b_rfqlineitem",
+        "unique_together": []
+      },
+      "RFQMessage": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "b2b_rfqmessage",
+        "unique_together": []
+      },
+      "RequestForQuote": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "quoted_total_inr"
+        ],
+        "rate_columns": [],
+        "table": "b2b_requestforquote",
+        "unique_together": []
+      }
+    },
+    "cart": {
+      "Cart": {
+        "constraints": [],
+        "integer_refs": [
+          "user_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "cart_cart",
+        "unique_together": []
+      },
+      "CartItem": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [
+          "unit_price_snapshot"
+        ],
+        "rate_columns": [],
+        "table": "cart_cartitem",
+        "unique_together": [
+          [
+            "cart",
+            "variant_id"
+          ]
+        ]
+      },
+      "WishlistItem": {
+        "constraints": [],
+        "integer_refs": [
+          "user_id",
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "cart_wishlistitem",
+        "unique_together": [
+          [
+            "user_id",
+            "variant_id"
+          ]
+        ]
+      }
+    },
+    "catalog": {
+      "AttributeDefinition": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "catalog_attributedefinition",
+        "unique_together": [
+          [
+            "product_type",
+            "code"
+          ]
+        ]
+      },
+      "AttributeGroup": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "catalog_attributegroup",
+        "unique_together": []
+      },
+      "AttributeOption": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "catalog_attributeoption",
+        "unique_together": [
+          [
+            "attribute",
+            "code"
+          ]
+        ]
+      },
+      "AttributeValue": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "catalog_attributevalue",
+        "unique_together": [
+          [
+            "product",
+            "definition"
+          ]
+        ]
+      },
+      "Brand": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "catalog_brand",
+        "unique_together": []
+      },
+      "BundleItem": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "catalog_bundleitem",
+        "unique_together": [
+          [
+            "bundle_product",
+            "variant"
+          ]
+        ]
+      },
+      "Category": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "catalog_category",
+        "unique_together": []
+      },
+      "CompatibilityRule": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "compatibility_rules",
+        "unique_together": []
+      },
+      "CompatibilityType": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "compatibility_types",
+        "unique_together": []
+      },
+      "Product": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [
+          "bundle_discount_percent"
+        ],
+        "table": "catalog_product",
+        "unique_together": []
+      },
+      "ProductCompatibility": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "product_compatibilities",
+        "unique_together": [
+          [
+            "source_product",
+            "target_product",
+            "compatibility_type"
+          ]
+        ]
+      },
+      "ProductMedia": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "catalog_productmedia",
+        "unique_together": []
+      },
+      "ProductTypeAttribute": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "catalog_producttypeattribute",
+        "unique_together": [
+          [
+            "product_type",
+            "attribute"
+          ]
+        ]
+      },
+      "ProductVariant": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "price_inr",
+          "mrp_inr",
+          "sale_price_inr"
+        ],
+        "rate_columns": [
+          "gst_rate"
+        ],
+        "table": "catalog_productvariant",
+        "unique_together": []
+      },
+      "VariantAttributeValue": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "catalog_variantattributevalue",
+        "unique_together": [
+          [
+            "variant",
+            "attribute"
+          ]
+        ]
+      },
+      "VariantCompatibility": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "variant_compatibilities",
+        "unique_together": [
+          [
+            "source_variant",
+            "target_variant",
+            "compatibility_type"
+          ]
+        ]
+      }
+    },
+    "checkout": {
+      "CheckoutSession": {
+        "constraints": [],
+        "integer_refs": [
+          "cart_id",
+          "user_id",
+          "confirmed_order_id"
+        ],
+        "money_columns": [
+          "subtotal_inr",
+          "discount_inr",
+          "cgst_inr",
+          "sgst_inr",
+          "igst_inr",
+          "tax_inr",
+          "shipping_inr",
+          "total_inr"
+        ],
+        "rate_columns": [],
+        "table": "checkout_checkoutsession",
+        "unique_together": []
+      },
+      "SellerSettings": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "checkout_sellersettings",
+        "unique_together": []
+      }
+    },
+    "cms": {
+      "Banner": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "cms_banner",
+        "unique_together": []
+      },
+      "BlogPost": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "cms_blogpost",
+        "unique_together": []
+      },
+      "NavigationItem": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "cms_navigationitem",
+        "unique_together": []
+      },
+      "Page": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "cms_page",
+        "unique_together": []
+      },
+      "RedirectRule": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "cms_redirectrule",
+        "unique_together": []
+      }
+    },
+    "common": {
+      "DeadLetterTask": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "common_deadlettertask",
+        "unique_together": []
+      },
+      "FeatureFlag": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "common_featureflag",
+        "unique_together": []
+      }
+    },
+    "editorial": {
+      "EditorialBlogIndexPage": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "editorial_editorialblogindexpage",
+        "unique_together": []
+      },
+      "EditorialBlogPostPage": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "editorial_editorialblogpostpage",
+        "unique_together": []
+      },
+      "EditorialHomePage": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "editorial_editorialhomepage",
+        "unique_together": []
+      },
+      "EditorialPage": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "editorial_editorialpage",
+        "unique_together": []
+      }
+    },
+    "inventory": {
+      "GoodsReceipt": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "goods_receipts",
+        "unique_together": []
+      },
+      "GoodsReceiptItem": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [
+          "unit_cost"
+        ],
+        "rate_columns": [],
+        "table": "goods_receipt_items",
+        "unique_together": []
+      },
+      "InventoryAdjustment": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "inventory_adjustments",
+        "unique_together": []
+      },
+      "InventoryBatch": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [
+          "unit_cost"
+        ],
+        "rate_columns": [],
+        "table": "inventory_batches",
+        "unique_together": [
+          [
+            "variant_id",
+            "warehouse",
+            "batch_number"
+          ]
+        ]
+      },
+      "InventoryLevel": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "inventory_levels",
+        "unique_together": [
+          [
+            "variant_id",
+            "warehouse",
+            "warehouse_location"
+          ]
+        ]
+      },
+      "InventoryMovement": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "inventory_movements",
+        "unique_together": []
+      },
+      "InventoryReservation": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id",
+          "cart_id",
+          "order_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "inventory_reservations",
+        "unique_together": []
+      },
+      "InventoryTransfer": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "inventory_transfers",
+        "unique_together": []
+      },
+      "InventoryTransferItem": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "inventory_transfer_items",
+        "unique_together": []
+      },
+      "PurchaseOrder": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "subtotal",
+          "tax_amount",
+          "shipping_amount",
+          "total_amount"
+        ],
+        "rate_columns": [],
+        "table": "purchase_orders",
+        "unique_together": []
+      },
+      "PurchaseOrderItem": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [
+          "unit_cost",
+          "tax_amount",
+          "total_amount"
+        ],
+        "rate_columns": [],
+        "table": "purchase_order_items",
+        "unique_together": []
+      },
+      "ReorderRule": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "reorder_rules",
+        "unique_together": [
+          [
+            "variant_id",
+            "warehouse"
+          ]
+        ]
+      },
+      "SerialNumber": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "serial_numbers",
+        "unique_together": [
+          [
+            "variant_id",
+            "serial_number"
+          ]
+        ]
+      },
+      "StockLevel": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "inventory_stocklevel",
+        "unique_together": [
+          [
+            "variant_id",
+            "warehouse"
+          ]
+        ]
+      },
+      "StockMovement": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "inventory_stockmovement",
+        "unique_together": []
+      },
+      "StockPolicy": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "stock_policies",
+        "unique_together": []
+      },
+      "StockReservation": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "inventory_stockreservation",
+        "unique_together": []
+      },
+      "Supplier": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "suppliers",
+        "unique_together": []
+      },
+      "SupplierProduct": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [
+          "procurement_price"
+        ],
+        "rate_columns": [],
+        "table": "supplier_products",
+        "unique_together": [
+          [
+            "supplier",
+            "variant_id"
+          ]
+        ]
+      },
+      "Warehouse": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "warehouses",
+        "unique_together": []
+      },
+      "WarehouseLocation": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "warehouse_locations",
+        "unique_together": [
+          [
+            "warehouse",
+            "code"
+          ]
+        ]
+      }
+    },
+    "invoices": {
+      "CreditNote": {
+        "constraints": [],
+        "integer_refs": [
+          "order_id"
+        ],
+        "money_columns": [
+          "amount_inr",
+          "cgst_inr",
+          "sgst_inr",
+          "igst_inr",
+          "tax_inr"
+        ],
+        "rate_columns": [],
+        "table": "invoices_creditnote",
+        "unique_together": []
+      },
+      "Invoice": {
+        "constraints": [],
+        "integer_refs": [
+          "order_id",
+          "user_id"
+        ],
+        "money_columns": [
+          "subtotal_inr",
+          "discount_inr",
+          "cgst_inr",
+          "sgst_inr",
+          "igst_inr",
+          "tax_inr",
+          "shipping_inr",
+          "total_inr"
+        ],
+        "rate_columns": [],
+        "table": "invoices_invoice",
+        "unique_together": []
+      },
+      "InvoiceCounter": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "invoices_invoicecounter",
+        "unique_together": [
+          [
+            "financial_year",
+            "doc_type"
+          ]
+        ]
+      }
+    },
+    "manufacturing": {
+      "JobCostRecord": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "material_cost_inr",
+          "machine_cost_inr",
+          "labour_cost_inr",
+          "total_actual_cost_inr"
+        ],
+        "rate_columns": [],
+        "table": "manufacturing_jobcostrecord",
+        "unique_together": []
+      },
+      "MaintenanceLog": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "manufacturing_maintenancelog",
+        "unique_together": []
+      },
+      "PackingChecklist": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "manufacturing_packingchecklist",
+        "unique_together": []
+      },
+      "PrintJob": {
+        "constraints": [],
+        "integer_refs": [
+          "order_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "manufacturing_printjob",
+        "unique_together": []
+      },
+      "PrintJobEvent": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "manufacturing_printjobevent",
+        "unique_together": []
+      },
+      "Printer": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "manufacturing_printer",
+        "unique_together": []
+      },
+      "QCChecklistTemplate": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "manufacturing_qcchecklisttemplate",
+        "unique_together": []
+      },
+      "QualityInspection": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "manufacturing_qualityinspection",
+        "unique_together": []
+      },
+      "Spool": {
+        "constraints": [],
+        "integer_refs": [
+          "inventory_variant_id",
+          "inventory_warehouse_id",
+          "inventory_movement_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "manufacturing_spool",
+        "unique_together": []
+      }
+    },
+    "media_master": {
+      "BrandMedia": {
+        "constraints": [
+          {
+            "name": "uniq_active_primary_brand_media",
+            "type": "UniqueConstraint"
+          }
+        ],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "brand_media",
+        "unique_together": []
+      },
+      "CategoryMedia": {
+        "constraints": [
+          {
+            "name": "uniq_active_primary_category_media",
+            "type": "UniqueConstraint"
+          }
+        ],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "category_media",
+        "unique_together": []
+      },
+      "MediaAsset": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "media_assets",
+        "unique_together": []
+      },
+      "MediaAssetTag": {
+        "constraints": [
+          {
+            "name": "uniq_media_asset_tag",
+            "type": "UniqueConstraint"
+          }
+        ],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "media_asset_tags",
+        "unique_together": []
+      },
+      "MediaFolder": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "media_folders",
+        "unique_together": []
+      },
+      "MediaTag": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "media_tags",
+        "unique_together": []
+      },
+      "MediaTransformation": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "media_transformations",
+        "unique_together": []
+      },
+      "MediaUploadHistory": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "media_upload_history",
+        "unique_together": []
+      },
+      "ProductMedia": {
+        "constraints": [
+          {
+            "name": "uniq_active_primary_product_media",
+            "type": "UniqueConstraint"
+          }
+        ],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "product_media",
+        "unique_together": []
+      },
+      "VariantMedia": {
+        "constraints": [
+          {
+            "name": "uniq_active_primary_variant_media",
+            "type": "UniqueConstraint"
+          }
+        ],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "variant_media",
+        "unique_together": []
+      }
+    },
+    "notifications": {
+      "EmailTemplate": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "notifications_emailtemplate",
+        "unique_together": []
+      },
+      "NotificationLog": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "notifications_notificationlog",
+        "unique_together": []
+      }
+    },
+    "orders": {
+      "Order": {
+        "constraints": [],
+        "integer_refs": [
+          "user_id"
+        ],
+        "money_columns": [
+          "subtotal_inr",
+          "discount_inr",
+          "tax_inr",
+          "shipping_inr",
+          "total_inr"
+        ],
+        "rate_columns": [],
+        "table": "orders_order",
+        "unique_together": []
+      },
+      "OrderAddress": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "orders_orderaddress",
+        "unique_together": []
+      },
+      "OrderLine": {
+        "constraints": [],
+        "integer_refs": [
+          "variant_id"
+        ],
+        "money_columns": [
+          "unit_price_inr",
+          "line_total_inr"
+        ],
+        "rate_columns": [
+          "gst_rate"
+        ],
+        "table": "orders_orderline",
+        "unique_together": []
+      },
+      "OrderStatusHistory": {
+        "constraints": [],
+        "integer_refs": [
+          "actor_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "orders_orderstatushistory",
+        "unique_together": []
+      }
+    },
+    "payments": {
+      "Payment": {
+        "constraints": [],
+        "integer_refs": [
+          "order_id"
+        ],
+        "money_columns": [
+          "amount_inr"
+        ],
+        "rate_columns": [],
+        "table": "payments_payment",
+        "unique_together": []
+      },
+      "PaymentEvent": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "payments_paymentevent",
+        "unique_together": []
+      },
+      "ReconciliationMismatch": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "payments_reconciliationmismatch",
+        "unique_together": []
+      },
+      "Refund": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "amount_inr"
+        ],
+        "rate_columns": [],
+        "table": "payments_refund",
+        "unique_together": []
+      }
+    },
+    "pricing": {
+      "CostPrice": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "procurement_cost",
+          "manufacturing_cost",
+          "packaging_cost",
+          "shipping_cost",
+          "handling_cost",
+          "other_cost"
+        ],
+        "rate_columns": [],
+        "table": "cost_prices",
+        "unique_together": []
+      },
+      "Currency": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "currencies",
+        "unique_together": []
+      },
+      "CurrencyExchangeRate": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [
+          "exchange_rate"
+        ],
+        "table": "currency_exchange_rates",
+        "unique_together": []
+      },
+      "CustomerPriceGroup": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "customer_price_groups",
+        "unique_together": []
+      },
+      "FinishRate": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [
+          "rate_per_unit_inr"
+        ],
+        "table": "pricing_finishrate",
+        "unique_together": [
+          [
+            "pricing_version",
+            "finish_name"
+          ]
+        ]
+      },
+      "MaterialRate": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [
+          "rate_per_gram_inr"
+        ],
+        "table": "pricing_materialrate",
+        "unique_together": [
+          [
+            "pricing_version",
+            "material_code"
+          ]
+        ]
+      },
+      "PriceHistory": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "previous_price",
+          "new_price"
+        ],
+        "rate_columns": [],
+        "table": "price_history",
+        "unique_together": []
+      },
+      "PriceList": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "price_lists",
+        "unique_together": []
+      },
+      "PriceListItem": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "selling_price",
+          "minimum_selling_price"
+        ],
+        "rate_columns": [],
+        "table": "price_list_items",
+        "unique_together": []
+      },
+      "PricingConfigVersion": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "labour_per_unit_inr",
+          "packaging_per_unit_inr",
+          "minimum_charge_inr"
+        ],
+        "rate_columns": [
+          "machine_rate_per_hour_inr",
+          "electricity_rate_per_hour_inr",
+          "depreciation_rate_per_hour_inr",
+          "wastage_percent",
+          "markup_percent",
+          "gst_rate_percent"
+        ],
+        "table": "pricing_pricingconfigversion",
+        "unique_together": []
+      },
+      "PricingRule": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "pricing_rules",
+        "unique_together": []
+      },
+      "QuantityBreak": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [
+          "discount_percent"
+        ],
+        "table": "pricing_quantitybreak",
+        "unique_together": [
+          [
+            "pricing_version",
+            "min_quantity"
+          ]
+        ]
+      },
+      "QuantityPriceTier": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "fixed_unit_price"
+        ],
+        "rate_columns": [
+          "discount_percentage"
+        ],
+        "table": "quantity_price_tiers",
+        "unique_together": []
+      }
+    },
+    "printing": {
+      "DesignRevision": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_designrevision",
+        "unique_together": []
+      },
+      "ModelConfiguration": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [
+          "scale_percent"
+        ],
+        "table": "printing_modelconfiguration",
+        "unique_together": []
+      },
+      "ModelFile": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_modelfile",
+        "unique_together": []
+      },
+      "PersonalisedAsset": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_personalisedasset",
+        "unique_together": []
+      },
+      "PersonalisedOrder": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_personalisedorder",
+        "unique_together": []
+      },
+      "PersonalisedProductType": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_personalisedproducttype",
+        "unique_together": []
+      },
+      "PrintColor": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_printcolor",
+        "unique_together": []
+      },
+      "PrintDeliveryOption": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_printdeliveryoption",
+        "unique_together": []
+      },
+      "PrintFinishOption": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_printfinishoption",
+        "unique_together": []
+      },
+      "PrintInfillOption": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_printinfilloption",
+        "unique_together": []
+      },
+      "PrintLayerHeight": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_printlayerheight",
+        "unique_together": []
+      },
+      "PrintMaterial": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_printmaterial",
+        "unique_together": []
+      },
+      "PrinterProfile": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_printerprofile",
+        "unique_together": []
+      },
+      "PrintingStorageSettings": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "printing_printingstoragesettings",
+        "unique_together": []
+      }
+    },
+    "promotions": {
+      "Coupon": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "value",
+          "min_cart_value_inr"
+        ],
+        "rate_columns": [],
+        "table": "promotions_coupon",
+        "unique_together": []
+      },
+      "CouponRedemption": {
+        "constraints": [],
+        "integer_refs": [
+          "order_id",
+          "user_id"
+        ],
+        "money_columns": [
+          "discount_inr"
+        ],
+        "rate_columns": [],
+        "table": "promotions_couponredemption",
+        "unique_together": [
+          [
+            "coupon",
+            "order_id"
+          ]
+        ]
+      }
+    },
+    "quotations": {
+      "QuotationSettings": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "quotations_quotationsettings",
+        "unique_together": []
+      },
+      "QuoteRequest": {
+        "constraints": [],
+        "integer_refs": [
+          "order_id"
+        ],
+        "money_columns": [
+          "final_subtotal_inr",
+          "gst_amount_inr",
+          "shipping_inr",
+          "final_total_inr"
+        ],
+        "rate_columns": [
+          "gst_rate_percent"
+        ],
+        "table": "quotations_quoterequest",
+        "unique_together": []
+      },
+      "QuoteStatusHistory": {
+        "constraints": [],
+        "integer_refs": [
+          "actor_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "quotations_quotestatushistory",
+        "unique_together": []
+      }
+    },
+    "returns": {
+      "ReturnPolicySettings": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "returns_returnpolicysettings",
+        "unique_together": []
+      },
+      "ReturnRequest": {
+        "constraints": [],
+        "integer_refs": [
+          "order_id",
+          "user_id"
+        ],
+        "money_columns": [
+          "refund_amount_inr"
+        ],
+        "rate_columns": [],
+        "table": "returns_returnrequest",
+        "unique_together": []
+      },
+      "WarrantyClaim": {
+        "constraints": [],
+        "integer_refs": [
+          "support_ticket_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "returns_warrantyclaim",
+        "unique_together": []
+      },
+      "WarrantyRegistration": {
+        "constraints": [],
+        "integer_refs": [
+          "user_id",
+          "order_id",
+          "variant_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "returns_warrantyregistration",
+        "unique_together": []
+      }
+    },
+    "shipping": {
+      "Shipment": {
+        "constraints": [],
+        "integer_refs": [
+          "order_id",
+          "warehouse_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "shipping_shipment",
+        "unique_together": []
+      },
+      "ShipmentItem": {
+        "constraints": [],
+        "integer_refs": [
+          "order_line_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "shipping_shipmentitem",
+        "unique_together": []
+      },
+      "ShippingRate": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [
+          "flat_rate_inr"
+        ],
+        "table": "shipping_shippingrate",
+        "unique_together": []
+      },
+      "TrackingEvent": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "shipping_trackingevent",
+        "unique_together": []
+      }
+    },
+    "support": {
+      "CannedReply": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "support_cannedreply",
+        "unique_together": []
+      },
+      "HelpArticle": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "support_helparticle",
+        "unique_together": []
+      },
+      "ServiceRequest": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [
+          "quoted_amount_inr"
+        ],
+        "rate_columns": [],
+        "table": "support_servicerequest",
+        "unique_together": []
+      },
+      "ServiceRequestStatusHistory": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "support_servicerequeststatushistory",
+        "unique_together": []
+      },
+      "SupportTicket": {
+        "constraints": [],
+        "integer_refs": [
+          "order_id",
+          "product_id",
+          "warranty_claim_id"
+        ],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "support_supportticket",
+        "unique_together": []
+      },
+      "TicketAssignmentRule": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "support_ticketassignmentrule",
+        "unique_together": []
+      },
+      "TicketAttachment": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "support_ticketattachment",
+        "unique_together": []
+      },
+      "TicketMessage": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "support_ticketmessage",
+        "unique_together": []
+      }
+    },
+    "tax": {
+      "HSNCode": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "hsn_codes",
+        "unique_together": []
+      },
+      "ProductTaxMapping": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "product_tax_mappings",
+        "unique_together": []
+      },
+      "SACCode": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "sac_codes",
+        "unique_together": []
+      },
+      "TaxCategory": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "tax_categories",
+        "unique_together": []
+      },
+      "TaxJurisdiction": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "tax_jurisdictions",
+        "unique_together": []
+      },
+      "TaxRate": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [
+          "gst_rate",
+          "cgst_rate",
+          "sgst_rate",
+          "utgst_rate",
+          "igst_rate",
+          "cess_rate"
+        ],
+        "table": "tax_rates",
+        "unique_together": []
+      },
+      "TaxRule": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "tax_rules",
+        "unique_together": []
+      },
+      "VariantTaxMapping": {
+        "constraints": [],
+        "integer_refs": [],
+        "money_columns": [],
+        "rate_columns": [],
+        "table": "variant_tax_mappings",
+        "unique_together": []
+      }
+    }
+  },
+  "totals": {
+    "apps": 24,
+    "constraints": 5,
+    "integer_refs": 55,
+    "models": 155,
+    "money_columns": 80
+  }
+}

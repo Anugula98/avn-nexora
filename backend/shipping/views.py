@@ -7,6 +7,8 @@ from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -22,6 +24,7 @@ class AdminShipmentCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
     def post(self, request: Request) -> Response:
         try:
             order_id = int(request.data["order_id"])
@@ -54,6 +57,7 @@ class AdminShipmentCreateView(APIView):
 class ShippingWebhookView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         expected_token = os.environ.get("SHIPROCKET_WEBHOOK_TOKEN", "").strip()
         if getattr(settings, "REQUIRE_SHIPPING_WEBHOOK_TOKEN", False) and not expected_token:
@@ -96,9 +100,11 @@ class ShippingWebhookView(APIView):
 class OrderTrackingView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, order_number: str) -> Response:
         return self.lookup(request, order_number, request.query_params)
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, order_number: str) -> Response:
         return self.lookup(request, order_number, request.data)
 

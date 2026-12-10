@@ -4,6 +4,9 @@ import secrets
 from decimal import Decimal
 
 from django.db import models
+from django.db.models import F, Q
+
+from common.db_constraints import non_negative
 
 
 def generate_session_token() -> str:
@@ -61,6 +64,36 @@ class CheckoutSession(models.Model):
     estimated_days = models.PositiveIntegerField(default=5)
     price_snapshot = models.JSONField(default=dict)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_OPEN)
-    confirmed_order_id = models.PositiveBigIntegerField(null=True, blank=True)
+    confirmed_order = models.ForeignKey(
+        "orders.Order", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            *non_negative(
+                "chk",
+                "subtotal_inr",
+                "discount_inr",
+                "cgst_inr",
+                "sgst_inr",
+                "igst_inr",
+                "tax_inr",
+                "shipping_inr",
+                "total_inr",
+            ),
+            models.CheckConstraint(
+                condition=Q(tax_inr=F("cgst_inr") + F("sgst_inr") + F("igst_inr")),
+                name="chk_tax_equals_gst_split",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    total_inr=F("subtotal_inr")
+                    - F("discount_inr")
+                    + F("tax_inr")
+                    + F("shipping_inr")
+                ),
+                name="chk_total_matches_components",
+            ),
+        ]

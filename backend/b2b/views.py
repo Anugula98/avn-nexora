@@ -3,6 +3,8 @@ from __future__ import annotations
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -66,6 +68,7 @@ from b2b.services import (
 class RegisterOrganisationView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=RegisterOrganisationSerializer, responses={201: OrganisationSerializer})
     def post(self, request: Request) -> Response:
         serializer = RegisterOrganisationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -79,6 +82,7 @@ class RegisterOrganisationView(APIView):
 class MyOrganisationView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         mem = get_user_membership(user=request.user)
         if mem is None:
@@ -95,6 +99,7 @@ class MyOrganisationView(APIView):
 class OrganisationPriceListView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OrganisationPriceListItemSerializer(many=True))
     def get(self, request: Request, org_id: str) -> Response:
         get_object_or_404(Organisation, id=org_id)
         try:
@@ -110,6 +115,7 @@ class OrganisationPriceListView(APIView):
 class OrganisationOrdersView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, org_id: str) -> Response:
         get_object_or_404(Organisation, id=org_id)
         try:
@@ -122,6 +128,7 @@ class OrganisationOrdersView(APIView):
 class OrganisationMemberAddView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=AddMemberSerializer, responses={201: OrganisationMembershipSerializer})
     def post(self, request: Request, org_id: str) -> Response:
         org = get_object_or_404(Organisation, id=org_id)
         serializer = AddMemberSerializer(data=request.data)
@@ -143,6 +150,7 @@ class AdminVerifyOrganisationView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OrganisationSerializer)
     def post(self, request: Request, org_id: str) -> Response:
         org = get_object_or_404(Organisation, id=org_id)
         new_status = str(request.data.get("status", Organisation.STATUS_VERIFIED))
@@ -161,6 +169,10 @@ class AdminOrganisationPriceListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(
+        request=OrganisationPriceListItemSerializer,
+        responses={201: OrganisationPriceListItemSerializer},
+    )
     def post(self, request: Request, org_id: str) -> Response:
         org = get_object_or_404(Organisation, id=org_id)
         serializer = OrganisationPriceListItemSerializer(data=request.data)
@@ -184,6 +196,7 @@ class AdminBulkPriceTierView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(request=BulkPriceTierSerializer, responses={201: BulkPriceTierSerializer})
     def post(self, request: Request) -> Response:
         serializer = BulkPriceTierSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -201,6 +214,7 @@ class AdminBulkPriceTierView(APIView):
 class OrganisationRFQListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=RequestForQuoteSerializer(many=True))
     def get(self, request: Request, org_id: str) -> Response:
         get_object_or_404(Organisation, id=org_id)
         try:
@@ -209,6 +223,7 @@ class OrganisationRFQListCreateView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
         return Response(RequestForQuoteSerializer(rfqs, many=True).data, status=status.HTTP_200_OK)
 
+    @extend_schema(request=SubmitRFQSerializer, responses={201: RequestForQuoteSerializer})
     def post(self, request: Request, org_id: str) -> Response:
         get_object_or_404(Organisation, id=org_id)
         serializer = SubmitRFQSerializer(data=request.data)
@@ -232,6 +247,7 @@ class AdminQuoteRFQView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(request=QuoteRFQSerializer, responses=RequestForQuoteSerializer)
     def post(self, request: Request, rfq_id: str) -> Response:
         rfq = get_object_or_404(RequestForQuote, id=rfq_id)
         serializer = QuoteRFQSerializer(data=request.data)
@@ -252,6 +268,7 @@ class AdminQuoteRFQView(APIView):
 class OrganisationRFQRespondView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=RequestForQuoteSerializer)
     def post(self, request: Request, org_id: str, rfq_id: str) -> Response:
         rfq = get_object_or_404(RequestForQuote, id=rfq_id, organisation_id=org_id)
         accept = bool(request.data.get("accept", True))
@@ -267,6 +284,7 @@ class OrganisationRFQRespondView(APIView):
 class OrganisationPOListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=PurchaseOrderSerializer(many=True))
     def get(self, request: Request, org_id: str) -> Response:
         get_object_or_404(Organisation, id=org_id)
         try:
@@ -275,6 +293,7 @@ class OrganisationPOListCreateView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
         return Response(PurchaseOrderSerializer(pos, many=True).data, status=status.HTTP_200_OK)
 
+    @extend_schema(request=CreatePurchaseOrderSerializer, responses={201: PurchaseOrderSerializer})
     def post(self, request: Request, org_id: str) -> Response:
         get_object_or_404(Organisation, id=org_id)
         serializer = CreatePurchaseOrderSerializer(data=request.data)
@@ -307,6 +326,7 @@ class OrganisationPOListCreateView(APIView):
 class OrganisationPOApproveView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=PurchaseOrderSerializer)
     def post(self, request: Request, org_id: str, po_id: str) -> Response:
         po = get_object_or_404(PurchaseOrder, id=po_id, organisation_id=org_id)
         approve = bool(request.data.get("approve", True))
@@ -328,6 +348,7 @@ class OrganisationPOApproveView(APIView):
 class OrganisationPOConvertView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, org_id: str, po_id: str) -> Response:
         po = get_object_or_404(PurchaseOrder, id=po_id, organisation_id=org_id)
         shipping_address = request.data.get("shipping_address")
@@ -355,6 +376,7 @@ class AdminOrganisationCreditTermsView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OrganisationSerializer)
     def post(self, request: Request, org_id: str) -> Response:
         org = get_object_or_404(Organisation, id=org_id)
         enabled = bool(request.data.get("credit_terms_enabled", False))
@@ -367,6 +389,7 @@ class AdminOrganisationCreditTermsView(APIView):
 class OrganisationRFQAttachmentView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: RFQAttachmentSerializer})
     def post(self, request: Request, org_id: str, rfq_id: str) -> Response:
         rfq = get_object_or_404(RequestForQuote, id=rfq_id, organisation_id=org_id)
         file_name = str(request.data.get("file_name", "")).strip()
@@ -388,6 +411,7 @@ class OrganisationRFQAttachmentView(APIView):
 class OrganisationRFQMessageView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=RFQMessageSerializer(many=True))
     def get(self, request: Request, org_id: str, rfq_id: str) -> Response:
         rfq = get_object_or_404(RequestForQuote, id=rfq_id, organisation_id=org_id)
         try:
@@ -399,6 +423,7 @@ class OrganisationRFQMessageView(APIView):
             status=status.HTTP_200_OK,
         )
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: RFQMessageSerializer})
     def post(self, request: Request, org_id: str, rfq_id: str) -> Response:
         rfq = get_object_or_404(RequestForQuote, id=rfq_id, organisation_id=org_id)
         try:
@@ -415,6 +440,7 @@ class OrganisationRFQMessageView(APIView):
 class OrganisationOrderInvoiceView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
     def post(self, request: Request, org_id: str, order_id: int) -> Response:
         get_object_or_404(Organisation, id=org_id)
         try:
@@ -427,6 +453,7 @@ class OrganisationOrderInvoiceView(APIView):
 class OrganisationStatementView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, org_id: str) -> Response | HttpResponse:
         get_object_or_404(Organisation, id=org_id)
         try:
@@ -446,6 +473,9 @@ class OrganisationStatementView(APIView):
 class EnterpriseEnquiryCreateView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        request=CreateEnterpriseEnquirySerializer, responses={201: EnterpriseEnquirySerializer}
+    )
     def post(self, request: Request) -> Response:
         serializer = CreateEnterpriseEnquirySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -457,6 +487,7 @@ class AdminEnterpriseEnquiryListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(responses=EnterpriseEnquirySerializer(many=True))
     def get(self, request: Request) -> Response:
         enquiries = EnterpriseEnquiry.objects.all()
         return Response(
@@ -469,6 +500,7 @@ class AdminEnterpriseEnquiryAssignView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=EnterpriseEnquirySerializer)
     def post(self, request: Request, enquiry_id: str) -> Response:
         enquiry = get_object_or_404(EnterpriseEnquiry, id=enquiry_id)
         assigned_to_id = request.data.get("assigned_to_id")
@@ -489,5 +521,6 @@ class AdminB2BReportView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response(get_b2b_cockpit_report(actor=request.user), status=status.HTTP_200_OK)

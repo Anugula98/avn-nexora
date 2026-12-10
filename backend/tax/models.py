@@ -8,6 +8,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from common import db_constraints as dbc
+
 
 class TaxTreatmentChoices(models.TextChoices):
     TAXABLE = "taxable", "Taxable"
@@ -82,6 +84,17 @@ class TaxRate(models.Model):
             models.Index(
                 fields=["tax_category", "is_active", "effective_from", "effective_to"],
                 name="tax_rate_cat_eff_idx",
+            ),
+        ]
+        constraints = [
+            *dbc.percent(
+                "taxrate",
+                "gst_rate",
+                "cgst_rate",
+                "sgst_rate",
+                "utgst_rate",
+                "igst_rate",
+                "cess_rate",
             ),
         ]
 

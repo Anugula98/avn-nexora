@@ -6,6 +6,8 @@ from pathlib import Path
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -13,6 +15,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
+from common.flags import flag_required
 from media_master import services
 from media_master.models import (
     BrandMedia,
@@ -37,10 +40,14 @@ from media_master.serializers import (
     VariantMediaSerializer,
 )
 
+# F1 scope decision: no mounted frontend page calls this API yet. Enable with
+# common.flags.set_flag("media_master_api", True) once the media UI ships.
+MEDIA_MASTER_FLAG = flag_required("media_master_api")
 
 class PublicVariantMediaResolveView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [MEDIA_MASTER_FLAG, AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, variant_id: int) -> Response:
         preset = str(request.query_params.get("preset", "product-detail"))
         try:
@@ -51,16 +58,18 @@ class PublicVariantMediaResolveView(APIView):
 
 
 class PublicMediaTransformationListView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [MEDIA_MASTER_FLAG, AllowAny]
 
+    @extend_schema(responses=MediaTransformationSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = MediaTransformation.objects.filter(is_active=True)
         return Response(MediaTransformationSerializer(qs, many=True).data)
 
 
 class CustomerPrivateMediaUploadView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [MEDIA_MASTER_FLAG, IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: MediaAssetSerializer})
     def post(self, request: Request) -> Response:
         upload = request.FILES.get("file")
         if upload is None:
@@ -110,12 +119,14 @@ class CustomerPrivateMediaUploadView(APIView):
 
 
 class AdminMediaFolderListCreateView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=MediaFolderSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(MediaFolderSerializer(MediaFolder.objects.all(), many=True).data)
 
+    @extend_schema(request=MediaFolderSerializer, responses={201: MediaFolderSerializer})
     def post(self, request: Request) -> Response:
         ser = MediaFolderSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -124,9 +135,10 @@ class AdminMediaFolderListCreateView(APIView):
 
 
 class AdminMediaAssetListView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=MediaAssetSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = MediaAsset.objects.select_related("folder").filter(is_active=True)
         folder = request.query_params.get("folder")
@@ -139,9 +151,10 @@ class AdminMediaAssetListView(APIView):
 
 
 class AdminSignedUploadView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         folder_path = str(request.data.get("folder_path", "avn-nexora/products/"))
         resource_type = str(request.data.get("resource_type", "image"))
@@ -158,9 +171,10 @@ class AdminSignedUploadView(APIView):
 
 
 class AdminRegisterAssetView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: MediaAssetSerializer})
     def post(self, request: Request) -> Response:
         folder = None
         folder_code = request.data.get("folder_code")
@@ -186,9 +200,10 @@ class AdminRegisterAssetView(APIView):
 
 
 class AdminSafeDeleteAssetView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, asset_id: int) -> Response:
         asset = get_object_or_404(MediaAsset, pk=asset_id)
         try:
@@ -199,13 +214,15 @@ class AdminSafeDeleteAssetView(APIView):
 
 
 class AdminProductMediaListCreateView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=ProductMediaSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = ProductMedia.objects.select_related("media_asset").all()[:200]
         return Response(ProductMediaSerializer(qs, many=True).data)
 
+    @extend_schema(request=ProductMediaSerializer, responses={201: ProductMediaSerializer})
     def post(self, request: Request) -> Response:
         ser = ProductMediaSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -214,13 +231,15 @@ class AdminProductMediaListCreateView(APIView):
 
 
 class AdminVariantMediaListCreateView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=VariantMediaSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = VariantMedia.objects.select_related("media_asset").all()[:200]
         return Response(VariantMediaSerializer(qs, many=True).data)
 
+    @extend_schema(request=VariantMediaSerializer, responses={201: VariantMediaSerializer})
     def post(self, request: Request) -> Response:
         ser = VariantMediaSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -229,13 +248,15 @@ class AdminVariantMediaListCreateView(APIView):
 
 
 class AdminCategoryMediaListCreateView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=CategoryMediaSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = CategoryMedia.objects.select_related("media_asset").all()[:200]
         return Response(CategoryMediaSerializer(qs, many=True).data)
 
+    @extend_schema(request=CategoryMediaSerializer, responses={201: CategoryMediaSerializer})
     def post(self, request: Request) -> Response:
         ser = CategoryMediaSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -244,13 +265,15 @@ class AdminCategoryMediaListCreateView(APIView):
 
 
 class AdminBrandMediaListCreateView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=BrandMediaSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = BrandMedia.objects.select_related("media_asset").all()[:200]
         return Response(BrandMediaSerializer(qs, many=True).data)
 
+    @extend_schema(request=BrandMediaSerializer, responses={201: BrandMediaSerializer})
     def post(self, request: Request) -> Response:
         ser = BrandMediaSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -259,14 +282,18 @@ class AdminBrandMediaListCreateView(APIView):
 
 
 class AdminMediaTransformationListCreateView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=MediaTransformationSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             MediaTransformationSerializer(MediaTransformation.objects.all(), many=True).data
         )
 
+    @extend_schema(
+        request=MediaTransformationSerializer, responses={201: MediaTransformationSerializer}
+    )
     def post(self, request: Request) -> Response:
         ser = MediaTransformationSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -275,12 +302,14 @@ class AdminMediaTransformationListCreateView(APIView):
 
 
 class AdminMediaTagListCreateView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=MediaTagSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(MediaTagSerializer(MediaTag.objects.all(), many=True).data)
 
+    @extend_schema(request=MediaTagSerializer, responses={201: MediaTagSerializer})
     def post(self, request: Request) -> Response:
         ser = MediaTagSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
@@ -289,9 +318,10 @@ class AdminMediaTagListCreateView(APIView):
 
 
 class AdminMediaHistoryListView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=MediaUploadHistorySerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             MediaUploadHistorySerializer(MediaUploadHistory.objects.all()[:200], many=True).data
@@ -299,8 +329,9 @@ class AdminMediaHistoryListView(APIView):
 
 
 class AdminMediaReportView(APIView):
-    permission_classes = [RBACPermission]
+    permission_classes = [MEDIA_MASTER_FLAG, RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response(services.get_media_reports())

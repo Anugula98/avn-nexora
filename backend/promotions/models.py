@@ -4,6 +4,9 @@ from decimal import Decimal
 from typing import Any
 
 from django.db import models
+from django.db.models import F, Q
+
+from common.db_constraints import non_negative
 
 
 class Coupon(models.Model):
@@ -35,6 +38,16 @@ class Coupon(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            *non_negative("coupon", "value", "min_cart_value_inr"),
+            models.CheckConstraint(
+                condition=~Q(discount_type="percentage") | Q(value__lte=100),
+                name="coupon_percentage_value_lte_100",
+            ),
+            models.CheckConstraint(
+                condition=Q(valid_until__gte=F("valid_from")), name="coupon_valid_window"
+            ),
+        ]
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.code = self.code.strip().upper()
@@ -54,7 +67,7 @@ class CouponRedemption(models.Model):
     ]
 
     coupon = models.ForeignKey(Coupon, on_delete=models.CASCADE, related_name="redemptions")
-    order_id = models.PositiveBigIntegerField(db_index=True)
+    order = models.ForeignKey("orders.Order", on_delete=models.PROTECT, related_name="+")
     user_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
     customer_email = models.EmailField(blank=True, default="")
     discount_inr = models.DecimalField(max_digits=12, decimal_places=2)
@@ -63,4 +76,12 @@ class CouponRedemption(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
-        unique_together = [("coupon", "order_id")]
+        unique_together = [("coupon", "order")]
+        constraints = [
+            *non_negative("couponred", "discount_inr"),
+            models.UniqueConstraint(
+                fields=["order"],
+                condition=Q(status="active"),
+                name="couponred_one_active_per_order",
+            ),
+        ]

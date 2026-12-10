@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -20,6 +22,7 @@ from payments.services import checkout_payment_payload, initiate_payment
 class CheckoutSessionCreateView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: CheckoutSessionSerializer})
     def post(self, request: Request) -> Response:
         cart = get_or_create_cart(request._request)
         customer_email = str(request.data.get("customer_email", "")).strip()
@@ -53,6 +56,7 @@ class CheckoutSessionCreateView(APIView):
 class CheckoutSessionConfirmView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, session_token: str) -> Response:
         provider = get_checkout_provider()
         if provider is None:
@@ -107,9 +111,11 @@ class AdminSellerSettingsView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_finance"
 
+    @extend_schema(responses=SellerSettingsSerializer)
     def get(self, request: Request) -> Response:
         return Response(SellerSettingsSerializer(services.get_seller_settings()).data)
 
+    @extend_schema(request=SellerSettingsSerializer, responses=SellerSettingsSerializer)
     def patch(self, request: Request) -> Response:
         settings_obj = services.get_seller_settings()
         serializer = SellerSettingsSerializer(settings_obj, data=request.data, partial=True)

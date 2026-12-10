@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -34,6 +36,7 @@ from cms.services import (
 class PublicBannerListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=BannerSerializer(many=True))
     def get(self, request: Request) -> Response:
         banners = get_active_banners(placement=request.query_params.get("placement", ""))
         return Response(BannerSerializer(banners, many=True).data, status=status.HTTP_200_OK)
@@ -42,6 +45,7 @@ class PublicBannerListView(APIView):
 class PublicNavigationListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=NavigationItemSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = NavigationItem.objects.filter(is_published=True)
         if loc := request.query_params.get("location"):
@@ -52,6 +56,7 @@ class PublicNavigationListView(APIView):
 class PublicPageDetailView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, slug: str) -> Response:
         get_object_or_404(Page, slug=slug)
         preview = request.query_params.get("preview") == "true"
@@ -68,6 +73,7 @@ class PublicPageDetailView(APIView):
 class PublicLegalListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=PageSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = Page.objects.filter(page_type=Page.TYPE_LEGAL, status=Page.STATUS_PUBLISHED)
         return Response(PageSerializer(qs, many=True).data, status=status.HTTP_200_OK)
@@ -76,6 +82,7 @@ class PublicLegalListView(APIView):
 class PublicBlogListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=BlogPostSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = BlogPost.objects.filter(status=BlogPost.STATUS_PUBLISHED)
         return Response(BlogPostSerializer(qs, many=True).data, status=status.HTTP_200_OK)
@@ -84,6 +91,7 @@ class PublicBlogListView(APIView):
 class PublicBlogDetailView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=BlogPostSerializer)
     def get(self, request: Request, slug: str) -> Response:
         get_object_or_404(BlogPost, slug=slug)
         preview = request.query_params.get("preview") == "true"
@@ -97,6 +105,7 @@ class PublicBlogDetailView(APIView):
 class PublicSitemapView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response({"entries": build_sitemap_entries()}, status=status.HTTP_200_OK)
 
@@ -104,6 +113,7 @@ class PublicSitemapView(APIView):
 class PublicRedirectResolveView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         rule = resolve_redirect(path=request.query_params.get("path", "/"))
         if rule is None:
@@ -115,11 +125,13 @@ class AdminPageListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(responses=PageSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             PageSerializer(Page.objects.all(), many=True).data, status=status.HTTP_200_OK
         )
 
+    @extend_schema(request=PageSerializer, responses={201: PageSerializer})
     def post(self, request: Request) -> Response:
         serializer = PageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -138,6 +150,7 @@ class AdminPageDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(request=PageSerializer, responses=PageSerializer)
     def patch(self, request: Request, page_id: str) -> Response:
         page = get_object_or_404(Page, id=page_id)
         serializer = PageSerializer(page, data=request.data, partial=True)
@@ -152,6 +165,7 @@ class AdminPageDetailView(APIView):
         )
         return Response(PageSerializer(updated).data, status=status.HTTP_200_OK)
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, page_id: str) -> Response:
         page = get_object_or_404(Page, id=page_id)
         page.delete()
@@ -162,6 +176,7 @@ class AdminPagePublishView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=PageSerializer)
     def post(self, request: Request, page_id: str) -> Response:
         page = get_object_or_404(Page, id=page_id)
         published = publish_page(page=page, actor=request.user)
@@ -172,12 +187,14 @@ class AdminBlogListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(responses=BlogPostSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             BlogPostSerializer(BlogPost.objects.all(), many=True).data,
             status=status.HTTP_200_OK,
         )
 
+    @extend_schema(request=BlogPostSerializer, responses={201: BlogPostSerializer})
     def post(self, request: Request) -> Response:
         serializer = BlogPostSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -189,6 +206,7 @@ class AdminBlogPublishView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=BlogPostSerializer)
     def post(self, request: Request, post_id: str) -> Response:
         post = get_object_or_404(BlogPost, id=post_id)
         published = publish_blog_post(post=post, actor=request.user)
@@ -199,11 +217,13 @@ class AdminBannerListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(responses=BannerSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             BannerSerializer(Banner.objects.all(), many=True).data, status=status.HTTP_200_OK
         )
 
+    @extend_schema(request=BannerSerializer, responses={201: BannerSerializer})
     def post(self, request: Request) -> Response:
         serializer = BannerSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -215,12 +235,14 @@ class AdminNavigationListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(responses=NavigationItemSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             NavigationItemSerializer(NavigationItem.objects.all(), many=True).data,
             status=status.HTTP_200_OK,
         )
 
+    @extend_schema(request=NavigationItemSerializer, responses={201: NavigationItemSerializer})
     def post(self, request: Request) -> Response:
         serializer = NavigationItemSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -232,12 +254,14 @@ class AdminRedirectListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(responses=RedirectRuleSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             RedirectRuleSerializer(RedirectRule.objects.all(), many=True).data,
             status=status.HTTP_200_OK,
         )
 
+    @extend_schema(request=RedirectRuleSerializer, responses={201: RedirectRuleSerializer})
     def post(self, request: Request) -> Response:
         serializer = RedirectRuleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -249,6 +273,7 @@ class AdminSeedLegalPagesView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=PageSerializer(many=True))
     def post(self, request: Request) -> Response:
         pages = seed_default_legal_pages(actor=request.user)
         return Response(PageSerializer(pages, many=True).data, status=status.HTTP_200_OK)

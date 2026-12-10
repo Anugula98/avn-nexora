@@ -4,6 +4,8 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -12,6 +14,7 @@ from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
 from catalog.models import ProductVariant
+from common.flags import flag_required
 from pricing import master_services
 from pricing.master_serializers import (
     CostPriceSerializer,
@@ -40,6 +43,7 @@ from pricing.models import (
 class CurrencyListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=CurrencySerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = Currency.objects.filter(is_active=True)
         return Response(CurrencySerializer(qs, many=True).data)
@@ -48,6 +52,7 @@ class CurrencyListView(APIView):
 class PublicCustomerPriceGroupListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=CustomerPriceGroupSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = CustomerPriceGroup.objects.filter(is_active=True, requires_approval=False)
         return Response(CustomerPriceGroupSerializer(qs, many=True).data)
@@ -56,6 +61,7 @@ class PublicCustomerPriceGroupListView(APIView):
 class SKUResolvePriceView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         sku = str(request.query_params.get("sku", "")).strip()
         if not sku:
@@ -80,10 +86,12 @@ class AdminPriceListListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=PriceListSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = PriceList.objects.select_related("currency", "customer_price_group").all()
         return Response(PriceListSerializer(qs, many=True).data)
 
+    @extend_schema(request=PriceListSerializer, responses={201: PriceListSerializer})
     def post(self, request: Request) -> Response:
         serializer = PriceListSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -99,6 +107,7 @@ class AdminPriceListItemListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=PriceListItemSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = PriceListItem.objects.select_related("price_list", "variant").all()
         if pl := str(request.query_params.get("price_list", "")).strip():
@@ -107,6 +116,7 @@ class AdminPriceListItemListCreateView(APIView):
             qs = qs.filter(variant__sku=sku)
         return Response(PriceListItemSerializer(qs, many=True).data)
 
+    @extend_schema(request=PriceListItemSerializer, responses={201: PriceListItemSerializer})
     def post(self, request: Request) -> Response:
         serializer = PriceListItemSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -132,11 +142,16 @@ class AdminQuantityPriceTierListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=QuantityPriceTierSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(
             QuantityPriceTierSerializer(QuantityPriceTier.objects.all(), many=True).data
         )
 
+    @extend_schema(
+        request=QuantityPriceTierSerializer,
+        responses={201: QuantityPriceTierSerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = QuantityPriceTierSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -152,10 +167,12 @@ class AdminCostPriceListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=CostPriceSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = CostPrice.objects.select_related("variant", "currency").all()
         return Response(CostPriceSerializer(qs, many=True).data)
 
+    @extend_schema(request=CostPriceSerializer, responses={201: CostPriceSerializer})
     def post(self, request: Request) -> Response:
         serializer = CostPriceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -170,6 +187,7 @@ class AdminPriceHistoryListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=PriceHistorySerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = PriceHistory.objects.select_related("variant", "price_list").all()[:200]
         return Response(PriceHistorySerializer(qs, many=True).data)
@@ -179,9 +197,11 @@ class AdminPricingRuleListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=PricingRuleSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(PricingRuleSerializer(PricingRule.objects.all(), many=True).data)
 
+    @extend_schema(request=PricingRuleSerializer, responses={201: PricingRuleSerializer})
     def post(self, request: Request) -> Response:
         serializer = PricingRuleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -194,15 +214,22 @@ class AdminPricingRuleListCreateView(APIView):
 
 
 class AdminCurrencyExchangeRateListCreateView(APIView):
-    permission_classes = [RBACPermission]
+    # F1 scope decision: no price calculation reads exchange rates yet, so the API is hidden
+    # until multi-currency pricing exists. Enable with set_flag("fx_exchange_rates_api", True).
+    permission_classes = [flag_required("fx_exchange_rates_api"), RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=CurrencyExchangeRateSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = CurrencyExchangeRate.objects.select_related(
             "source_currency", "target_currency"
         ).all()
         return Response(CurrencyExchangeRateSerializer(qs, many=True).data)
 
+    @extend_schema(
+        request=CurrencyExchangeRateSerializer,
+        responses={201: CurrencyExchangeRateSerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = CurrencyExchangeRateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -217,6 +244,7 @@ class AdminMarginCalculatorView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_product"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         sku = str(request.query_params.get("sku", "")).strip()
         if not sku:

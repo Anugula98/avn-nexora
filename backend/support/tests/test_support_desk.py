@@ -12,6 +12,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.rbac import ROLE_CUSTOMER, ROLE_SUPPORT_AGENT, ensure_rbac_groups
+from common.testing import make_order, make_variant
 from returns.services import file_warranty_claim, register_warranty
 from support.models import SupportTicket, TicketMessage
 
@@ -43,9 +44,10 @@ def test_support_ticket_email_thread_sla_attachments_and_isolation():
     c_agent.force_authenticate(user=agent)
 
     # Link warranty claim from Phase 2G
+    warranty_order = make_order()
     reg = register_warranty(
-        order_id=101,
-        variant_id=55,
+        order_id=warranty_order.pk,
+        variant_id=make_variant().pk,
         serial_number="SN-H2D-001",
         customer_email="custa@example.com",
         warranty_months=12,

@@ -1,0 +1,38 @@
+"""Small factories for tests that need *real* parent rows.
+
+Since F1, payments, invoices, refunds, shipments, returns, warranty registrations, coupon
+redemptions and order lines reference their parents through database foreign keys, so a
+test can no longer point at an order or variant id that does not exist.
+"""
+
+from __future__ import annotations
+
+import uuid
+from decimal import Decimal
+from typing import Any
+
+from django.apps import apps
+
+
+def make_variant(price: str = "100.00", **extra: Any) -> Any:
+    # apps.get_model keeps common/ free of direct cross-app model imports (modular monolith).
+    Brand = apps.get_model("catalog", "Brand")
+    Category = apps.get_model("catalog", "Category")
+    Product = apps.get_model("catalog", "Product")
+    ProductVariant = apps.get_model("catalog", "ProductVariant")
+
+    tag = uuid.uuid4().hex[:8]
+    brand = Brand.objects.create(name=f"TB-{tag}", slug=f"tb-{tag}")
+    cat = Category.objects.create(name=f"TC-{tag}", slug=f"tc-{tag}")
+    prod = Product.objects.create(name=f"TP-{tag}", slug=f"tp-{tag}", brand=brand, category=cat)
+    return ProductVariant.objects.create(
+        product=prod, sku=f"T-{tag}", title="Std", price_inr=Decimal(price), **extra
+    )
+
+
+def make_order(subtotal: str = "1000.00", tax: str = "0.00", **extra: Any) -> Any:
+    Order = apps.get_model("orders", "Order")
+
+    sub, tx = Decimal(subtotal), Decimal(tax)
+    extra.setdefault("customer_email", f"t-{uuid.uuid4().hex[:6]}@demo.avnnexora.invalid")
+    return Order.objects.create(subtotal_inr=sub, tax_inr=tx, total_inr=sub + tx, **extra)

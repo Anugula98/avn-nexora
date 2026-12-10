@@ -7,6 +7,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -32,6 +34,7 @@ def payment_unavailable():
 class InitiatePaymentView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, order_number: str) -> Response:
         if getattr(settings, "REQUIRE_RAZORPAY", False):
             if get_order_for_lookup(
@@ -62,6 +65,7 @@ class InitiatePaymentView(APIView):
 class VerifyPaymentView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         provider = get_checkout_provider()
         if provider is None:
@@ -100,6 +104,7 @@ class VerifyPaymentView(APIView):
 class PaymentWebhookView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         raw_body = request._request.body
         signature = str(request.META.get("HTTP_X_RAZORPAY_SIGNATURE", ""))
@@ -143,6 +148,7 @@ class AdminReconciliationListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_finance"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         rows = ReconciliationMismatch.objects.select_related("payment").all()[:100]
         return Response(

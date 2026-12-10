@@ -241,8 +241,14 @@ def issue_refund(
     idempotency_key: str,
     reason: str = "",
     provider: PaymentProvider | None = None,
+    return_request_id: int | None = None,
 ) -> Refund:
-    """Idempotently issue a full or partial refund; never exceed captured payment amount."""
+    """Idempotently issue a full or partial refund; never exceed captured payment amount.
+
+    The idempotency key is checked again after the payment row is locked: two concurrent
+    calls with the same key would otherwise both reach the provider before either insert
+    hit the unique index (double refund at the gateway).
+    """
     if amount_inr <= Decimal("0.00"):
         raise ValidationError("Refund amount must be greater than zero.")
 
@@ -261,7 +267,13 @@ def issue_refund(
                 .first()
             )
             if payment is None:
+                existing = Refund.objects.filter(idempotency_key=idempotency_key).first()
+                if existing is not None:  # fully refunded by a concurrent same-key call
+                    return existing
                 raise ValidationError("No refundable captured payment found for order.")
+            existing = Refund.objects.filter(idempotency_key=idempotency_key).first()
+            if existing is not None:
+                return existing
 
             already_refunded = sum((r.amount_inr for r in payment.refunds.all()), Decimal("0.00"))
             if already_refunded + amount_inr > payment.amount_inr:
@@ -274,6 +286,7 @@ def issue_refund(
                 payment=payment,
                 provider_refund_id=prov_refund_id,
                 idempotency_key=idempotency_key,
+                return_request_id=return_request_id,
                 amount_inr=amount_inr,
                 reason=reason[:255],
                 status="processed",

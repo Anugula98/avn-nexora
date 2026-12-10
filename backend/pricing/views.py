@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
@@ -22,6 +24,7 @@ from printing.services import ModelFilePermissionError, ModelFileStateError
 class PriceEstimateView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=PriceEstimateInputSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         serializer = PriceEstimateInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -64,6 +67,7 @@ class AdminPricingVersionListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(responses=PricingConfigVersionSerializer(many=True))
     def get(self, request: Request) -> Response:
         versions = PricingConfigVersion.objects.prefetch_related(
             "material_rates",
@@ -74,6 +78,9 @@ class AdminPricingVersionListCreateView(APIView):
             PricingConfigVersionSerializer(versions, many=True).data, status=status.HTTP_200_OK
         )
 
+    @extend_schema(
+        request=PricingConfigVersionSerializer, responses={201: PricingConfigVersionSerializer}
+    )
     def post(self, request: Request) -> Response:
         serializer = PricingConfigVersionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

@@ -310,3 +310,27 @@ def test_csv_import_allows_avn_draft_without_price() -> None:
     assert var.price_inr == Decimal("0.00")
     assert var.is_active is False
     assert var.product.is_active is False
+
+
+def test_product_key_features_html_and_text() -> None:
+    from catalog.serializers import AdminProductWriteSerializer, ProductDetailSerializer
+
+    brand, _ = Brand.objects.get_or_create(slug="kf-brand", defaults={"name": "KF Brand"})
+    cat, _ = Category.objects.get_or_create(slug="kf-cat", defaults={"name": "KF Cat"})
+
+    html_features = "<ul><li>CoreXY 500mm/s motion</li><li>Auto bed leveling</li></ul>"
+    ser = AdminProductWriteSerializer(
+        data={
+            "name": "KF Printer",
+            "slug": "kf-printer",
+            "product_type": Product.TYPE_PRINTER,
+            "brand": brand.pk,
+            "category": cat.pk,
+            "key_features": html_features,
+        }
+    )
+    assert ser.is_valid(), ser.errors
+    prod = ser.save()
+    assert prod.key_features == html_features
+    detail = ProductDetailSerializer(prod).data
+    assert detail["key_features"] == html_features

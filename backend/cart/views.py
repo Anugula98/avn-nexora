@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Sum
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -15,6 +17,7 @@ from cart.models import WishlistItem
 class CartView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         cart = services.get_or_create_cart(request._request)
         return Response(services.get_cart_summary(cart))
@@ -23,6 +26,7 @@ class CartView(APIView):
 class CartBadgeView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         cart = services.get_existing_cart(request._request)
         quantities = (
@@ -44,6 +48,7 @@ class CartBadgeView(APIView):
 class CartItemAddUpdateView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         try:
             variant_id = int(request.data["variant_id"])
@@ -64,6 +69,7 @@ class CartItemAddUpdateView(APIView):
 class CartItemDeleteView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def delete(self, request: Request, variant_id: int) -> Response:
         cart = services.get_or_create_cart(request._request)
         services.remove_cart_item(cart=cart, variant_id=variant_id)
@@ -73,6 +79,7 @@ class CartItemDeleteView(APIView):
 class CartItemSaveForLaterView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, variant_id: int) -> Response:
         cart = services.get_or_create_cart(request._request)
         try:
@@ -87,9 +94,11 @@ class CartItemSaveForLaterView(APIView):
 class WishlistListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response(services.list_wishlist(request.user.pk))
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
     def post(self, request: Request) -> Response:
         try:
             variant_id = int(request.data["variant_id"])
@@ -107,6 +116,7 @@ class WishlistListCreateView(APIView):
 class WishlistDeleteView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, variant_id: int) -> Response:
         services.remove_from_wishlist(user_id=request.user.pk, variant_id=variant_id)
         return Response(status=status.HTTP_204_NO_CONTENT)

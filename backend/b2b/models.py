@@ -8,6 +8,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from common import db_constraints as dbc
+
 
 def generate_rfq_number() -> str:
     date_part = timezone.now().strftime("%Y%m%d")
@@ -94,6 +96,9 @@ class OrganisationMembership(models.Model):
     class Meta:
         unique_together = [("organisation", "user")]
         ordering = ["created_at"]
+        constraints = [
+            *dbc.non_negative("orgmember", "spending_limit_inr"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.user} @ {self.organisation.legal_name} ({self.role})"
@@ -111,6 +116,9 @@ class BulkPriceTier(models.Model):
     class Meta:
         unique_together = [("variant_id", "min_quantity")]
         ordering = ["variant_id", "min_quantity"]
+        constraints = [
+            *dbc.non_negative("bulktier", "unit_price_inr"),
+        ]
 
 
 class OrganisationPriceListItem(models.Model):
@@ -130,6 +138,9 @@ class OrganisationPriceListItem(models.Model):
     class Meta:
         unique_together = [("organisation", "variant_id", "min_quantity")]
         ordering = ["variant_id", "min_quantity"]
+        constraints = [
+            *dbc.non_negative("orgpli", "negotiated_unit_price_inr"),
+        ]
 
 
 class RequestForQuote(models.Model):
@@ -192,6 +203,9 @@ class RequestForQuote(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            *dbc.non_negative("rfq", "quoted_total_inr"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.rfq_number} ({self.status})"
@@ -214,6 +228,9 @@ class RFQLineItem(models.Model):
 
     class Meta:
         ordering = ["id"]
+        constraints = [
+            *dbc.non_negative("rfqline", "target_unit_price_inr", "quoted_unit_price_inr"),
+        ]
 
 
 class PurchaseOrder(models.Model):
@@ -287,7 +304,9 @@ class PurchaseOrder(models.Model):
     total_inr = models.DecimalField(
         max_digits=12, decimal_places=2, default=Decimal("0.00")
     )
-    order_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
+    order = models.ForeignKey(
+        "orders.Order", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     document_name = models.CharField(max_length=255, blank=True, default="")
     document_key = models.CharField(max_length=255, blank=True, default="")
     notes = models.TextField(blank=True, default="")
@@ -297,6 +316,9 @@ class PurchaseOrder(models.Model):
     class Meta:
         unique_together = [("organisation", "po_number")]
         ordering = ["-created_at"]
+        constraints = [
+            *dbc.non_negative("b2bpo", "total_inr"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.po_number} @ {self.organisation.legal_name} ({self.status})"
@@ -316,6 +338,16 @@ class PurchaseOrderLineItem(models.Model):
 
     class Meta:
         ordering = ["id"]
+        constraints = [
+            *dbc.positive("b2bpoline", "quantity"),
+            *dbc.non_negative("b2bpoline", "unit_price_inr", "line_total_inr"),
+            models.CheckConstraint(
+                condition=models.Q(
+                    line_total_inr=models.F("quantity") * models.F("unit_price_inr")
+                ),
+                name="b2bpoline_line_total_matches_qty_x_unit",
+            ),
+        ]
 
 
 class RFQAttachment(models.Model):

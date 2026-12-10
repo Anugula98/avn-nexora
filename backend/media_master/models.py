@@ -8,6 +8,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from common import db_constraints as dbc
+
 MEDIA_ROLE_CHOICES = [
     ("primary", "Primary"),
     ("gallery", "Gallery"),
@@ -193,6 +195,9 @@ class MediaAsset(models.Model):
     class Meta:
         db_table = "media_assets"
         ordering = ["-created_at"]
+        constraints = [
+            *dbc.non_negative("mediaasset", "duration_seconds"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.asset_code} ({self.name})"

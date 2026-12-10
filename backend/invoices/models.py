@@ -3,7 +3,11 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
+from django.conf import settings
 from django.db import models
+from django.db.models import F, Q
+
+from common.db_constraints import non_negative, positive
 
 
 class InvoiceCounter(models.Model):
@@ -39,8 +43,16 @@ class ImmutableManager(models.Manager.from_queryset(ImmutableQuerySet)):  # type
 class Invoice(models.Model):
     invoice_number = models.CharField(max_length=40, unique=True, db_index=True)
     financial_year = models.CharField(max_length=16, db_index=True)
-    order_id = models.PositiveBigIntegerField(unique=True, db_index=True)
-    user_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
+    # One invoice per order, enforced by the one-to-one unique index.
+    order = models.OneToOneField("orders.Order", on_delete=models.PROTECT, related_name="+")
+    # Invoices outlive user accounts; customer_email + buyer_snapshot keep the record.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
     customer_email = models.EmailField()
     buyer_gstin = models.CharField(max_length=15, blank=True, default="")
     place_of_supply = models.CharField(max_length=100)
@@ -63,6 +75,32 @@ class Invoice(models.Model):
 
     class Meta:
         ordering = ["-issued_at", "-id"]
+        constraints = [
+            *non_negative(
+                "inv",
+                "subtotal_inr",
+                "discount_inr",
+                "cgst_inr",
+                "sgst_inr",
+                "igst_inr",
+                "tax_inr",
+                "shipping_inr",
+                "total_inr",
+            ),
+            models.CheckConstraint(
+                condition=Q(tax_inr=F("cgst_inr") + F("sgst_inr") + F("igst_inr")),
+                name="inv_tax_equals_gst_split",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    total_inr=F("subtotal_inr")
+                    - F("discount_inr")
+                    + F("tax_inr")
+                    + F("shipping_inr")
+                ),
+                name="inv_total_matches_components",
+            ),
+        ]
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         if not self._state.adding:
@@ -77,7 +115,7 @@ class CreditNote(models.Model):
     credit_note_number = models.CharField(max_length=40, unique=True, db_index=True)
     financial_year = models.CharField(max_length=16, db_index=True)
     invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="credit_notes")
-    order_id = models.PositiveBigIntegerField(db_index=True)
+    order = models.ForeignKey("orders.Order", on_delete=models.PROTECT, related_name="+")
     amount_inr = models.DecimalField(max_digits=12, decimal_places=2)
     cgst_inr = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
     sgst_inr = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
@@ -91,6 +129,16 @@ class CreditNote(models.Model):
 
     class Meta:
         ordering = ["-issued_at", "-id"]
+        # Sum of credit notes per invoice <= invoice total is enforced by a PostgreSQL
+        # trigger (see invoices migrations).
+        constraints = [
+            *positive("cn", "amount_inr"),
+            *non_negative("cn", "cgst_inr", "sgst_inr", "igst_inr", "tax_inr"),
+            models.CheckConstraint(
+                condition=Q(tax_inr=F("cgst_inr") + F("sgst_inr") + F("igst_inr")),
+                name="cn_tax_equals_gst_split",
+            ),
+        ]
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         if not self._state.adding:

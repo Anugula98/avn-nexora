@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -11,7 +13,7 @@ from accounts.rbac import RBACPermission
 from audit.services import record_audit_event
 from common.ratelimit import get_client_ip
 from inventory import services
-from inventory.models import StockLevel, StockMovement, Supplier, Warehouse
+from inventory.models import InventoryLevel, InventoryMovement, Supplier, Warehouse
 from inventory.serializers import (
     StockLevelSerializer,
     StockMovementSerializer,
@@ -24,9 +26,11 @@ class AdminWarehouseListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_inventory"
 
+    @extend_schema(responses=WarehouseSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(WarehouseSerializer(Warehouse.objects.all(), many=True).data)
 
+    @extend_schema(request=WarehouseSerializer, responses={201: WarehouseSerializer})
     def post(self, request: Request) -> Response:
         serializer = WarehouseSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -46,9 +50,11 @@ class AdminSupplierListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_inventory"
 
+    @extend_schema(responses=SupplierSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(SupplierSerializer(Supplier.objects.all(), many=True).data)
 
+    @extend_schema(request=SupplierSerializer, responses={201: SupplierSerializer})
     def post(self, request: Request) -> Response:
         serializer = SupplierSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -68,10 +74,12 @@ class AdminStockListAdjustView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_inventory"
 
+    @extend_schema(responses=StockLevelSerializer(many=True))
     def get(self, request: Request) -> Response:
-        levels = StockLevel.objects.select_related("warehouse", "supplier").all()
+        levels = InventoryLevel.objects.select_related("warehouse").all()
         return Response(StockLevelSerializer(levels, many=True).data)
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=StockLevelSerializer)
     def post(self, request: Request) -> Response:
         try:
             variant_id = int(request.data["variant_id"])
@@ -103,6 +111,7 @@ class AdminStockMovementListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_inventory"
 
+    @extend_schema(responses=StockMovementSerializer(many=True))
     def get(self, request: Request) -> Response:
-        movements = StockMovement.objects.select_related("warehouse").all()[:100]
+        movements = InventoryMovement.objects.select_related("warehouse").all()[:100]
         return Response(StockMovementSerializer(movements, many=True).data)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from celery import Task
+from celery import Task, shared_task
 
 from common.models import DeadLetterTask
 
@@ -53,3 +53,11 @@ class ReliableTask(Task):
             traceback_text=str(getattr(einfo, "traceback", "") or ""),
         )
         super().on_failure(exc, task_id, args, kwargs, einfo)
+
+
+@shared_task
+def check_soft_link_orphans_task() -> int:
+    """Daily integrity sweep over cross-app integer references (see common.integrity)."""
+    from common.integrity import report_soft_link_orphans
+
+    return report_soft_link_orphans()

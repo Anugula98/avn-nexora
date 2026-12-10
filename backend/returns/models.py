@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import models
+
+from common.db_constraints import non_negative
 
 
 class ReturnPolicySettings(models.Model):
@@ -37,8 +40,14 @@ class ReturnRequest(models.Model):
         (STATUS_REJECTED, "Rejected"),
     ]
 
-    order_id = models.PositiveBigIntegerField(db_index=True)
-    user_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
+    order = models.ForeignKey("orders.Order", on_delete=models.PROTECT, related_name="+")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
     customer_email = models.EmailField()
     items_json = models.JSONField(default=list)
     reason = models.CharField(max_length=255)
@@ -55,13 +64,16 @@ class ReturnRequest(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [*non_negative("ret", "refund_amount_inr")]
 
 
 class WarrantyRegistration(models.Model):
     user_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
     customer_email = models.EmailField()
-    order_id = models.PositiveBigIntegerField(db_index=True)
-    variant_id = models.PositiveBigIntegerField(db_index=True)
+    order = models.ForeignKey("orders.Order", on_delete=models.PROTECT, related_name="+")
+    variant = models.ForeignKey(
+        "catalog.ProductVariant", on_delete=models.PROTECT, related_name="+"
+    )
     serial_number = models.CharField(max_length=100, unique=True, db_index=True)
     warranty_months = models.PositiveIntegerField(default=12)
     purchased_at = models.DateTimeField()

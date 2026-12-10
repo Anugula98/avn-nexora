@@ -59,6 +59,8 @@ def create_return_request(
 
     eligible_types = {str(t).lower() for t in (policy.eligible_product_types or [])}
     for item in items:
+        if not item.get("variant_id"):  # quote/custom line: no catalogue product type to check
+            continue
         vid = int(item["variant_id"])
         v_info = get_variant_info(vid)
         if v_info is not None and v_info["product_type"].lower() not in eligible_types:
@@ -150,6 +152,7 @@ def inspect_and_decide_return(
         amount_inr=target_amount,
         idempotency_key=f"return:{req.pk}:{decision}",
         reason=notes or f"Return #{req.pk} {decision}",
+        return_request_id=req.pk,
     )
 
     inv_id = get_invoice_id_for_order(req.order_id)
@@ -162,10 +165,13 @@ def inspect_and_decide_return(
 
     if restock_approved:
         for item in req.items_json:
+            if not item.get("variant_id"):  # quote/custom line: nothing to restock
+                continue
             restore_committed_stock(
                 variant_id=int(item["variant_id"]),
                 quantity=int(item["quantity"]),
                 reference_id=f"RET-{req.pk}",
+                movement_type="customer_return",
             )
 
     req.restock_approved = restock_approved

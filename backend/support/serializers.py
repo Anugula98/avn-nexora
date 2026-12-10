@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from support.models import (
@@ -69,6 +70,7 @@ class SupportTicketSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    @extend_schema_field(TicketMessageSerializer(many=True))
     def get_messages(self, obj: SupportTicket) -> list[dict[str, object]]:
         include_internal = bool(self.context.get("include_internal", False))
         qs = obj.messages.all()

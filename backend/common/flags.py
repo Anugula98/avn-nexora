@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+from typing import Any
+
 from django.core.cache import cache
+from rest_framework.exceptions import NotFound
+from rest_framework.permissions import BasePermission
 
 from common.models import FeatureFlag
 
@@ -14,6 +18,9 @@ DEFAULT_FLAGS: tuple[tuple[str, str], ...] = (
     ("multi_vendor", "Multi-vendor marketplace support"),
     ("mfa_required", "Require TOTP MFA for user accounts"),
     ("bambu_lab_connector", "Optional Bambu Lab printer connector (off by default)"),
+    # F1 scope decisions: API surfaces with no consumer yet, hidden until a page uses them.
+    ("media_master_api", "Media Master HTTP API (Django admin screens stay available)"),
+    ("fx_exchange_rates_api", "Exchange-rate admin API (no price calculation reads FX yet)"),
 )
 
 
@@ -64,3 +71,19 @@ def list_flags() -> list[dict[str, object]]:
         }
         for flag in FeatureFlag.objects.all()
     ]
+
+
+class FeatureFlagPermission(BasePermission):
+    """Hide a view (404) while its feature flag is off. List it first in permission_classes."""
+
+    flag_name = ""
+
+    def has_permission(self, request: Any, view: Any) -> bool:
+        if not is_enabled(self.flag_name):
+            raise NotFound()
+        return True
+
+
+def flag_required(name: str) -> type[BasePermission]:
+    """Return a permission class gating a view on feature flag ``name``."""
+    return type(f"FlagRequired_{name}", (FeatureFlagPermission,), {"flag_name": name})

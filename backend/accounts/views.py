@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -42,6 +44,7 @@ def _rate_limit_response() -> Response:
 class CsrfCookieView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     @method_decorator(ensure_csrf_cookie)
     def get(self, request: Request) -> Response:
         return Response({"detail": "CSRF cookie set."}, status=status.HTTP_200_OK)
@@ -50,6 +53,9 @@ class CsrfCookieView(APIView):
 class RegisterView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        request=RegisterSerializer, responses={200: OpenApiTypes.OBJECT, 201: OpenApiTypes.OBJECT}
+    )
     def post(self, request: Request) -> Response:
         ip = get_client_ip(request)
         if is_rate_limited("register", ip, limit=5, window_seconds=60):
@@ -79,6 +85,7 @@ class RegisterView(APIView):
 class VerifyEmailView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=VerifyEmailSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         serializer = VerifyEmailSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -99,6 +106,7 @@ class VerifyEmailView(APIView):
 class LoginView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=LoginSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         ip = get_client_ip(request)
         email_key = str(request.data.get("email", "")).strip().lower()
@@ -124,6 +132,7 @@ class LoginView(APIView):
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         services.logout_user(
             request=request._request,
@@ -136,6 +145,7 @@ class LogoutView(APIView):
 class PasswordResetRequestView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=PasswordResetRequestSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         ip = get_client_ip(request)
         if is_rate_limited("password_reset", ip, limit=5, window_seconds=60):
@@ -153,6 +163,7 @@ class PasswordResetRequestView(APIView):
 class PasswordResetConfirmView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=PasswordResetConfirmSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         serializer = PasswordResetConfirmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -172,6 +183,7 @@ class PasswordResetConfirmView(APIView):
 class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response(
             {
@@ -181,6 +193,7 @@ class MeView(APIView):
             status=status.HTTP_200_OK,
         )
 
+    @extend_schema(request=ProfileUpdateSerializer, responses=OpenApiTypes.OBJECT)
     def patch(self, request: Request) -> Response:
         serializer = ProfileUpdateSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
@@ -197,10 +210,12 @@ class MeView(APIView):
 class AddressListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=AddressSerializer(many=True))
     def get(self, request: Request) -> Response:
         addresses = Address.objects.filter(user_id=request.user.pk)
         return Response(AddressSerializer(addresses, many=True).data, status=status.HTTP_200_OK)
 
+    @extend_schema(request=AddressSerializer, responses={201: AddressSerializer})
     def post(self, request: Request) -> Response:
         serializer = AddressSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -216,6 +231,7 @@ class AddressListCreateView(APIView):
 class AddressDeleteView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses={204: None})
     def delete(self, request: Request, address_id: int) -> Response:
         address = get_object_or_404(Address, pk=address_id, user=request.user)
         services.delete_address(
@@ -230,6 +246,7 @@ class AddressDeleteView(APIView):
 class MFASetupView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         data = services.setup_mfa(request.user)  # type: ignore[arg-type]
         return Response(data, status=status.HTTP_200_OK)
@@ -238,6 +255,7 @@ class MFASetupView(APIView):
 class MFAEnableView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=MFACodeSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         serializer = MFACodeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -256,6 +274,7 @@ class MFAEnableView(APIView):
 class MFADisableView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=MFACodeSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         serializer = MFACodeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -275,10 +294,12 @@ class AdminUserListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_user"
 
+    @extend_schema(responses=UserSerializer(many=True))
     def get(self, request: Request) -> Response:
         users = User.objects.prefetch_related("groups").all()
         return Response(UserSerializer(users, many=True).data, status=status.HTTP_200_OK)
 
+    @extend_schema(request=AdminUserCreateSerializer, responses={201: UserSerializer})
     def post(self, request: Request) -> Response:
         serializer = AdminUserCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -303,10 +324,12 @@ class AdminUserDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_user"
 
+    @extend_schema(responses=UserSerializer)
     def get(self, request: Request, user_id: int) -> Response:
         target = get_object_or_404(User, pk=user_id)
         return Response(UserSerializer(target).data, status=status.HTTP_200_OK)
 
+    @extend_schema(request=AdminUserUpdateSerializer, responses=UserSerializer)
     def patch(self, request: Request, user_id: int) -> Response:
         target = get_object_or_404(User, pk=user_id)
         serializer = AdminUserUpdateSerializer(data=request.data, partial=True)
@@ -328,6 +351,7 @@ class AdminAuditLogListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.view_auditlog"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response(list_audit_logs(limit=100), status=status.HTTP_200_OK)
 
@@ -336,9 +360,11 @@ class AdminFeatureFlagView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_featureflag"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response(list_flags(), status=status.HTTP_200_OK)
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def patch(self, request: Request) -> Response:
         name = str(request.data.get("name", "")).strip()
         if not name or "enabled" not in request.data:

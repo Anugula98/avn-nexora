@@ -1,0 +1,13 @@
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+.....................................................s.................. [ 96%]
+..........                                                               [100%]
+============================= slowest 5 durations =============================
+71.85s setup    accounts/tests/test_accounts.py::test_all_rbac_roles_exist
+8.97s teardown inventory/tests/test_inventory.py::test_50_concurrent_reservations_for_last_unit
+8.56s teardown pricing/tests/test_pricing_engine.py::test_property_price_never_decreases_as_weight_time_or_quantity_increases
+8.37s call     orders/tests/test_orders.py::test_no_direct_order_status_assignment_outside_transition_service
+6.15s call     invoices/tests/test_invoices.py::test_100_concurrent_invoice_numbers_are_sequential_and_gap_free
+=========================== short test summary info ===========================
+SKIPPED [1] payments\tests\test_payments.py:227: Razorpay test-mode keys not configured in environment.

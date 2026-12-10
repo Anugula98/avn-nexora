@@ -31,6 +31,21 @@ from media_master.models import (
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def _media_master_api_enabled() -> None:
+    """These tests cover the media_master feature itself, so they run with its API on.
+
+    Since F1 the API is hidden behind the ``media_master_api`` flag (default off);
+    common/tests/test_f1_scope_flags.py covers the hidden state.
+    """
+    from django.core.cache import cache
+
+    from common.flags import set_flag
+
+    cache.clear()
+    set_flag("media_master_api", True)
+
+
 def _make_catalog_entities(suffix: str = "1") -> tuple[Brand, Category, Product, ProductVariant]:
     brand, _ = Brand.objects.get_or_create(
         slug=f"mm-brand-{suffix}", defaults={"name": f"MM Brand {suffix}"}

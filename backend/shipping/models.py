@@ -4,6 +4,8 @@ from decimal import Decimal
 
 from django.db import models
 
+from common.db_constraints import non_negative, positive
+
 
 class Shipment(models.Model):
     STATUS_PENDING = "pending"
@@ -20,7 +22,8 @@ class Shipment(models.Model):
         (STATUS_FAILED, "Failed"),
     ]
 
-    order_id = models.PositiveBigIntegerField(unique=True, db_index=True)
+    # One shipment per order (one-to-one); lines are allocated through ShipmentItem.
+    order = models.OneToOneField("orders.Order", on_delete=models.PROTECT, related_name="+")
     awb_number = models.CharField(max_length=64, unique=True, null=True, blank=True)
     courier = models.CharField(max_length=80, blank=True, default="")
     warehouse_id = models.PositiveBigIntegerField(default=1)
@@ -38,8 +41,15 @@ class Shipment(models.Model):
 
 class ShipmentItem(models.Model):
     shipment = models.ForeignKey(Shipment, on_delete=models.CASCADE, related_name="items")
-    order_line_id = models.PositiveBigIntegerField()
+    order_line = models.ForeignKey("orders.OrderLine", on_delete=models.PROTECT, related_name="+")
     quantity = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            *positive("shipitem", "quantity"),
+            # Allocation table: an order line is allocated to at most one shipment row.
+            models.UniqueConstraint(fields=["order_line"], name="shipitem_one_per_order_line"),
+        ]
 
 
 class TrackingEvent(models.Model):
@@ -61,3 +71,6 @@ class ShippingRate(models.Model):
     flat_rate_inr = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("149.00"))
     estimated_days = models.PositiveIntegerField(default=5)
     is_active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [*non_negative("shiprate", "flat_rate_inr")]

@@ -5,6 +5,8 @@ import os
 
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -89,6 +91,7 @@ def _current_session_key(request: Request) -> str:
 class InitModelUploadView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=InitUploadSerializer, responses={201: OpenApiTypes.OBJECT})
     def post(self, request: Request) -> Response:
         serializer = InitUploadSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -120,6 +123,7 @@ class InitModelUploadView(APIView):
 class DirectModelUploadView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def put(self, request: Request, file_id: str) -> Response:
         model_file = get_object_or_404(ModelFile, id=file_id)
         token = str(request.query_params.get("token", ""))
@@ -141,6 +145,7 @@ class DirectModelUploadView(APIView):
 class CompleteModelUploadView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=ModelFileSerializer)
     def post(self, request: Request, file_id: str) -> Response:
         model_file = get_object_or_404(ModelFile, id=file_id)
         try:
@@ -160,6 +165,7 @@ class CompleteModelUploadView(APIView):
 class ModelFileListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=ModelFileSerializer(many=True))
     def get(self, request: Request) -> Response:
         files = list_model_files(user=request.user, session_key=_current_session_key(request))
         return Response(ModelFileSerializer(files, many=True).data, status=status.HTTP_200_OK)
@@ -168,6 +174,7 @@ class ModelFileListView(APIView):
 class ModelFileDetailView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=ModelFileSerializer)
     def get(self, request: Request, file_id: str) -> Response:
         model_file = get_object_or_404(ModelFile, id=file_id)
         try:
@@ -185,6 +192,7 @@ class ModelFileDetailView(APIView):
 class ModelFileDownloadUrlView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, file_id: str) -> Response:
         model_file = get_object_or_404(ModelFile, id=file_id)
         try:
@@ -204,6 +212,7 @@ class ModelFileDownloadUrlView(APIView):
 class SignedModelDownloadView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, file_id: str) -> HttpResponse:
         model_file = get_object_or_404(ModelFile, id=file_id)
         token = str(request.query_params.get("token", ""))
@@ -233,6 +242,7 @@ class SignedModelDownloadView(APIView):
 class ClaimGuestUploadsView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
         claimed = claim_guest_model_files(
             session_key=_current_session_key(request),
@@ -245,12 +255,17 @@ class AdminPrintingStorageSettingsView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(responses=PrintingStorageSettingsSerializer)
     def get(self, request: Request) -> Response:
         settings_obj = get_storage_settings()
         return Response(
             PrintingStorageSettingsSerializer(settings_obj).data, status=status.HTTP_200_OK
         )
 
+    @extend_schema(
+        request=PrintingStorageSettingsSerializer,
+        responses=PrintingStorageSettingsSerializer,
+    )
     def patch(self, request: Request) -> Response:
         settings_obj = get_storage_settings()
         serializer = PrintingStorageSettingsSerializer(
@@ -265,12 +280,14 @@ class AdminPrinterProfileListCreateView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(responses=PrinterProfileSerializer(many=True))
     def get(self, request: Request) -> Response:
         printers = list_printer_profiles()
         return Response(
             PrinterProfileSerializer(printers, many=True).data, status=status.HTTP_200_OK
         )
 
+    @extend_schema(request=PrinterProfileSerializer, responses={201: PrinterProfileSerializer})
     def post(self, request: Request) -> Response:
         serializer = PrinterProfileSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -282,6 +299,7 @@ class AdminPrinterProfileDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(request=PrinterProfileSerializer, responses=PrinterProfileSerializer)
     def patch(self, request: Request, printer_id: int) -> Response:
         printer = get_object_or_404(PrinterProfile, id=printer_id)
         serializer = PrinterProfileSerializer(printer, data=request.data, partial=True)
@@ -297,6 +315,7 @@ class AdminPrinterProfileDetailView(APIView):
 class PrintOptionsView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         opts = get_active_print_options()
         return Response(
@@ -322,6 +341,10 @@ class PrintOptionsView(APIView):
 class ConfigureModelFileView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        request=ConfigureModelInputSerializer,
+        responses={201: ModelConfigurationSerializer},
+    )
     def post(self, request: Request, file_id: str) -> Response:
         model_file = get_object_or_404(ModelFile, id=file_id)
         serializer = ConfigureModelInputSerializer(data=request.data)
@@ -355,6 +378,7 @@ class AdminPrintOptionView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
     def post(self, request: Request, option_kind: str) -> Response:
         entry = ADMIN_OPTION_MAP.get(option_kind)
         if not entry:
@@ -376,6 +400,7 @@ class AdminPrintOptionView(APIView):
 class PersonalisedProductTypeListView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=PersonalisedProductTypeSerializer(many=True))
     def get(self, request: Request) -> Response:
         types = PersonalisedProductType.objects.filter(is_active=True).order_by(
             "sort_order", "name"
@@ -388,6 +413,7 @@ class PersonalisedProductTypeListView(APIView):
 class PersonalisedOrderListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=PersonalisedOrderSerializer(many=True))
     def get(self, request: Request) -> Response:
         orders = PersonalisedOrder.objects.filter(customer=request.user).prefetch_related(
             "assets", "revisions"
@@ -396,6 +422,10 @@ class PersonalisedOrderListCreateView(APIView):
             PersonalisedOrderSerializer(orders, many=True).data, status=status.HTTP_200_OK
         )
 
+    @extend_schema(
+        request=CreatePersonalisedOrderSerializer,
+        responses={201: PersonalisedOrderSerializer},
+    )
     def post(self, request: Request) -> Response:
         serializer = CreatePersonalisedOrderSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -409,6 +439,7 @@ class PersonalisedOrderListCreateView(APIView):
 class PersonalisedOrderDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=PersonalisedOrderSerializer)
     def get(self, request: Request, order_id: str) -> Response:
         order = get_object_or_404(
             PersonalisedOrder.objects.prefetch_related("assets", "revisions"),
@@ -424,6 +455,7 @@ class PersonalisedOrderDetailView(APIView):
 class PersonalisedAssetUploadView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: PersonalisedAssetSerializer})
     def post(self, request: Request, order_id: str) -> Response:
         order = get_object_or_404(PersonalisedOrder, id=order_id)
         uploaded = request.FILES.get("file")
@@ -459,6 +491,7 @@ class PersonalisedAssetUploadView(APIView):
 class PersonalisedAssetDownloadUrlView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, asset_id: str) -> Response:
         asset = get_object_or_404(
             PersonalisedAsset.objects.select_related("personalised_order"), id=asset_id
@@ -475,6 +508,7 @@ class PersonalisedAssetDownloadUrlView(APIView):
 class PersonalisedAssetDownloadView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.BINARY)
     def get(self, request: Request, asset_id: str) -> HttpResponse:
         asset = get_object_or_404(
             PersonalisedAsset.objects.select_related("personalised_order"), id=asset_id
@@ -497,6 +531,7 @@ class PersonalisedAssetDownloadView(APIView):
 class PersonalisedApproveView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=PersonalisedOrderSerializer)
     def post(self, request: Request, order_id: str) -> Response:
         order = get_object_or_404(PersonalisedOrder, id=order_id)
         try:
@@ -515,6 +550,7 @@ class PersonalisedApproveView(APIView):
 class PersonalisedRevisionView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=PersonalisedOrderSerializer)
     def post(self, request: Request, order_id: str) -> Response:
         order = get_object_or_404(PersonalisedOrder, id=order_id)
         notes = str(request.data.get("notes", "")).strip()
@@ -535,6 +571,7 @@ class AdminPersonalisedPreviewUploadView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=PersonalisedOrderSerializer)
     def post(self, request: Request, order_id: str) -> Response:
         order = get_object_or_404(PersonalisedOrder, id=order_id)
         uploaded = request.FILES.get("file")
@@ -559,6 +596,7 @@ class AdminPersonalisedStartProductionView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=PersonalisedOrderSerializer)
     def post(self, request: Request, order_id: str) -> Response:
         order = get_object_or_404(PersonalisedOrder, id=order_id)
         try:

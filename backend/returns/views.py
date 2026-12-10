@@ -4,6 +4,8 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -33,6 +35,7 @@ class ReturnRequestInput(serializers.Serializer):
 class ReturnRequestCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         rows = ReturnRequest.objects.filter(user_id=request.user.pk)
         return Response(
@@ -48,6 +51,7 @@ class ReturnRequestCreateView(APIView):
             ]
         )
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
     @transaction.atomic
     def post(self, request: Request) -> Response:
         serializer = ReturnRequestInput(data=request.data)
@@ -93,6 +97,7 @@ class AdminReturnApproveView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, return_id: int) -> Response:
         try:
             req = services.approve_return_request(return_id=return_id, actor=request.user)
@@ -105,6 +110,7 @@ class AdminReturnInspectView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_finance"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, return_id: int) -> Response:
         decision = str(request.data.get("decision", "")).strip()
         try:
@@ -137,6 +143,7 @@ class AdminReturnInspectView(APIView):
 class WarrantyRegisterView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
     def post(self, request: Request) -> Response:
         try:
             order_id = int(request.data["order_id"])
@@ -168,6 +175,7 @@ class WarrantyRegisterView(APIView):
 class WarrantyClaimView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
     def post(self, request: Request) -> Response:
         serial = str(request.data.get("serial_number", "")).strip()
         issue = str(request.data.get("issue_description", "")).strip()

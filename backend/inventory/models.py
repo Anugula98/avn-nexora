@@ -8,6 +8,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
+from common import db_constraints as dbc
+
 
 class Warehouse(models.Model):
     TYPE_WAREHOUSE = "warehouse"
@@ -82,7 +84,27 @@ class Supplier(models.Model):
         return self.name
 
 
-class StockLevel(models.Model):
+class _FrozenLegacyStockModel(models.Model):
+    """Legacy stock tables, frozen by F1 schema hardening (inventory migration 0005).
+
+    InventoryLevel / InventoryReservation / InventoryMovement are the single source of
+    truth for stock. Existing rows were copied there by a data migration; these tables are
+    kept read-only for audit until the project owner approves dropping them.
+    """
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        raise PermissionError(
+            f"{type(self).__name__} is a frozen legacy table; write InventoryLevel instead."
+        )
+
+    def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
+        raise PermissionError(f"{type(self).__name__} is a frozen legacy table.")
+
+
+class StockLevel(_FrozenLegacyStockModel):
     variant_id = models.PositiveBigIntegerField(db_index=True)
     warehouse = models.ForeignKey(Warehouse, on_delete=models.CASCADE, related_name="stock_levels")
     supplier = models.ForeignKey(
@@ -105,7 +127,7 @@ class StockLevel(models.Model):
         return f"variant={self.variant_id}@{self.warehouse.code}: avail={self.available_quantity}"
 
 
-class StockMovement(models.Model):
+class StockMovement(_FrozenLegacyStockModel):
     TYPE_RESTOCK = "restock"
     TYPE_RESERVE = "reserve"
     TYPE_RELEASE = "release"
@@ -132,7 +154,7 @@ class StockMovement(models.Model):
         ordering = ["-created_at", "-id"]
 
 
-class StockReservation(models.Model):
+class StockReservation(_FrozenLegacyStockModel):
     STATUS_ACTIVE = "active"
     STATUS_RELEASED = "released"
     STATUS_CONSUMED = "consumed"
@@ -256,6 +278,22 @@ class InventoryLevel(models.Model):
         db_table = "inventory_levels"
         unique_together = [("variant_id", "warehouse", "warehouse_location")]
         ordering = ["variant_id", "warehouse_id"]
+        constraints = [
+            # unique_together above does not cover NULL locations (NULL != NULL in SQL),
+            # so the warehouse-level row needs its own partial unique index.
+            models.UniqueConstraint(
+                fields=["variant_id", "warehouse"],
+                condition=models.Q(warehouse_location__isnull=True),
+                name="invlevel_one_unlocated_row_per_wh",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    quantity_reserved__lte=models.F("quantity_on_hand")
+                    - models.F("quantity_allocated")
+                ),
+                name="invlevel_reserved_alloc_lte_on_hand",
+            ),
+        ]
 
     @property
     def available_to_sell(self) -> int:
@@ -312,6 +350,9 @@ class InventoryBatch(models.Model):
         unique_together = [("variant_id", "warehouse", "batch_number")]
         ordering = ["expiry_date", "received_date"]
         verbose_name_plural = "Inventory batches"
+        constraints = [
+            *dbc.non_negative("invbatch", "unit_cost"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.batch_number} (var={self.variant_id})"
@@ -379,6 +420,8 @@ class InventoryMovement(models.Model):
         ("reservation", "Reservation"),
         ("reservation_release", "Reservation Release"),
         ("allocation", "Allocation"),
+        ("sale", "Sale (order committed)"),
+        ("sale_cancel", "Sale Cancelled (restocked)"),
     ]
 
     variant_id = models.PositiveBigIntegerField(db_index=True)
@@ -423,17 +466,29 @@ class InventoryReservation(models.Model):
     STATUS_ALLOCATED = "allocated"
     STATUS_RELEASED = "released"
     STATUS_EXPIRED = "expired"
+    STATUS_CONSUMED = "consumed"
     STATUS_CHOICES = [
         (STATUS_ACTIVE, "Active"),
         (STATUS_ALLOCATED, "Allocated"),
         (STATUS_RELEASED, "Released"),
         (STATUS_EXPIRED, "Expired"),
+        (STATUS_CONSUMED, "Consumed by order"),
     ]
 
     variant_id = models.PositiveBigIntegerField(db_index=True)
     warehouse = models.ForeignKey(
         Warehouse, on_delete=models.CASCADE, related_name="inventory_reservations"
     )
+    # The exact stock row whose quantity_reserved this reservation holds.
+    inventory_level = models.ForeignKey(
+        "InventoryLevel",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="reservations",
+    )
+    # Cart owner ("user:<id>" or "session:<key>") for storefront reservations.
+    owner_key = models.CharField(max_length=128, blank=True, default="", db_index=True)
     cart_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
     order_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
     quantity = models.PositiveIntegerField()
@@ -588,6 +643,9 @@ class SupplierProduct(models.Model):
     class Meta:
         db_table = "supplier_products"
         unique_together = [("supplier", "variant_id")]
+        constraints = [
+            *dbc.non_negative("supprod", "procurement_price"),
+        ]
 
 
 class PurchaseOrder(models.Model):
@@ -634,6 +692,9 @@ class PurchaseOrder(models.Model):
     class Meta:
         db_table = "purchase_orders"
         ordering = ["-created_at"]
+        constraints = [
+            *dbc.non_negative("invpo", "subtotal", "tax_amount", "shipping_amount", "total_amount"),
+        ]
 
 
 class PurchaseOrderItem(models.Model):
@@ -650,6 +711,11 @@ class PurchaseOrderItem(models.Model):
 
     class Meta:
         db_table = "purchase_order_items"
+        constraints = [
+            *dbc.non_negative("invpoitem", "unit_cost", "tax_amount", "total_amount"),
+            *dbc.positive("invpoitem", "ordered_quantity"),
+            dbc.lte("invpoitem", "received_quantity", "ordered_quantity"),
+        ]
 
 
 class GoodsReceipt(models.Model):
@@ -698,3 +764,7 @@ class GoodsReceiptItem(models.Model):
 
     class Meta:
         db_table = "goods_receipt_items"
+        constraints = [
+            *dbc.non_negative("grnitem", "unit_cost"),
+            dbc.lte("grnitem", "accepted_quantity", "received_quantity"),
+        ]

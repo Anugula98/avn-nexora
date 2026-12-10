@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -16,6 +18,7 @@ class AdminEmailTemplateListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         templates = EmailTemplate.objects.all()
         return Response(
@@ -36,6 +39,7 @@ class AdminEmailTemplateDetailView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_content"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def patch(self, request: Request, event_key: str) -> Response:
         tpl = get_object_or_404(EmailTemplate, event_key=event_key)
         old_subj = tpl.subject_template
@@ -70,6 +74,7 @@ class AdminNotificationLogListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         logs = NotificationLog.objects.all()[:100]
         return Response(

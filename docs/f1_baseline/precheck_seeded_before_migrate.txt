@@ -1,0 +1,17 @@
+Checked 397 constraints/foreign keys.
+constraints: 1 problem(s)
+  - {'model': 'orders.OrderLine', 'constraint': 'ordline_line_total_matches_qty_x_unit', 'rows': ['3']}
+foreign_keys: 1 problem(s)
+  - {'model': 'orders.OrderLine', 'field': 'variant', 'orphan_pks': [3]}
+soft_links: 1 problem(s)
+  - {'model': 'returns.WarrantyClaim', 'field': 'support_ticket_id', 'target': 'support.SupportTicket', 'count': 0, 'type_mismatch': True, 'sample_pks': []}
+errors: 3 problem(s)
+  - inventory.InventoryReservation.inventory_level: column inventory_reservations.inventory_level_id does not exist
+LINE 1: ..."id" AS "pk" FROM "inventory_reservations" WHERE ("inventory...
+                                                             ^
+  - payments.Refund refund_one_per_return_request: column payments_refund.return_request_id does not exist
+LINE 1: SELECT "payments_refund"."return_request_id" AS "return_requ...
+               ^
+  - payments.Refund.return_request: column payments_refund.return_request_id does not exist
+LINE 1: ...efund"."id" AS "pk" FROM "payments_refund" WHERE ("payments_...
+                                                             ^

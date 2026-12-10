@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -34,12 +36,14 @@ from quotations.services import (
 class CustomerQuoteListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=QuoteRequestSerializer(many=True))
     def get(self, request: Request) -> Response:
         quotes = QuoteRequest.objects.filter(customer=request.user).prefetch_related(
             "status_history"
         )
         return Response(QuoteRequestSerializer(quotes, many=True).data, status=status.HTTP_200_OK)
 
+    @extend_schema(request=SubmitQuoteSerializer, responses={201: QuoteRequestSerializer})
     def post(self, request: Request) -> Response:
         serializer = SubmitQuoteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -60,6 +64,7 @@ class CustomerQuoteListCreateView(APIView):
 class CustomerQuoteDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses=QuoteRequestSerializer)
     def get(self, request: Request, quote_id: str) -> Response:
         quote = get_object_or_404(
             QuoteRequest.objects.prefetch_related("status_history"), id=quote_id
@@ -74,6 +79,7 @@ class CustomerQuoteDetailView(APIView):
 class CustomerQuoteAcceptView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=QuoteRequestSerializer)
     def post(self, request: Request, quote_id: str) -> Response:
         quote = get_object_or_404(QuoteRequest, id=quote_id)
         try:
@@ -88,6 +94,7 @@ class CustomerQuoteAcceptView(APIView):
 class CustomerQuoteRevisionView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=RequestRevisionSerializer, responses=QuoteRequestSerializer)
     def post(self, request: Request, quote_id: str) -> Response:
         quote = get_object_or_404(QuoteRequest, id=quote_id)
         serializer = RequestRevisionSerializer(data=request.data)
@@ -108,6 +115,7 @@ class CustomerQuoteRevisionView(APIView):
 class CustomerQuoteRejectView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=QuoteRequestSerializer)
     def post(self, request: Request, quote_id: str) -> Response:
         quote = get_object_or_404(QuoteRequest, id=quote_id)
         try:
@@ -124,6 +132,7 @@ class CustomerQuoteRejectView(APIView):
 class CustomerQuoteCheckoutView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=QuoteAddressSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, quote_id: str) -> Response:
         quote = get_object_or_404(QuoteRequest, id=quote_id)
         serializer = QuoteAddressSerializer(data=request.data)
@@ -150,6 +159,7 @@ class AdminQuoteListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(responses=QuoteRequestSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = QuoteRequest.objects.prefetch_related("status_history").all()
         status_filter = request.query_params.get("status")
@@ -162,6 +172,7 @@ class AdminQuoteReviewView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=QuoteRequestSerializer)
     def post(self, request: Request, quote_id: str) -> Response:
         quote = get_object_or_404(QuoteRequest, id=quote_id)
         try:
@@ -175,6 +186,7 @@ class AdminQuoteSendView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(request=SendManualQuoteSerializer, responses=QuoteRequestSerializer)
     def post(self, request: Request, quote_id: str) -> Response:
         quote = get_object_or_404(QuoteRequest, id=quote_id)
         serializer = SendManualQuoteSerializer(data=request.data)
@@ -194,6 +206,7 @@ class AdminQuoteRejectView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_quotation"
 
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=QuoteRequestSerializer)
     def post(self, request: Request, quote_id: str) -> Response:
         quote = get_object_or_404(QuoteRequest, id=quote_id)
         reason = str(request.data.get("reason", "Rejected by quotation manager"))

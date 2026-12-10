@@ -34,6 +34,7 @@ def test_order_cannot_ship_until_qc_passes_and_rework_path():
         customer_email=cust.email,
         status=Order.STATUS_PAID,
         subtotal_inr=Decimal("1000.00"),
+        tax_inr=Decimal("180.00"),
         total_inr=Decimal("1180.00"),
     )
     job = PrintJob.objects.create(
@@ -133,6 +134,7 @@ def test_margin_report_and_dashboard_match_manual_calculations():
         customer_email="buyer@example.com",
         status=Order.STATUS_PAID,
         subtotal_inr=Decimal("1000.00"),
+        tax_inr=Decimal("180.00"),
         total_inr=Decimal("1180.00"),
     )
     import uuid

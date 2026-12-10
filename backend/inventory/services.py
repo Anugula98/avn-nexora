@@ -1,3 +1,21 @@
+"""Stock services used by cart, checkout, orders, returns, admin and manufacturing.
+
+Single source of truth (F1 schema hardening): every function here reads and writes
+``InventoryLevel`` (quantities), ``InventoryReservation`` (cart holds) and
+``InventoryMovement`` (immutable ledger). The legacy ``StockLevel`` / ``StockMovement`` /
+``StockReservation`` tables are frozen and no longer read or written.
+
+Available-to-sell for a row is
+    on_hand - reserved - allocated - damaged - quarantine   (floored at 0)
+and the storefront figure for a variant is the sum over rows in active warehouses. The
+warehouse (WMS) views use the same rows, so both always agree.
+
+Ledger convention: on-hand changes are recorded with their signed quantity. Reservation
+and reservation-release movements also carry the reserved quantity (negative / positive)
+but do not change on-hand; exclude ``reservation`` and ``reservation_release`` types when
+reconciling the ledger against ``quantity_on_hand``.
+"""
+
 from __future__ import annotations
 
 import threading
@@ -8,13 +26,23 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.db import connection, transaction
-from django.db.models import F, Sum
+from django.db.models import F, IntegerField, QuerySet, Sum, Value
+from django.db.models.functions import Greatest
 from django.utils import timezone
 
 from accounts.services import get_role_emails
 from audit.services import record_audit_event
 from common.services import is_enabled as is_flag_enabled
-from inventory.models import StockLevel, StockMovement, StockReservation, Warehouse
+from inventory.models import (
+    InventoryLevel,
+    InventoryMovement,
+    InventoryReservation,
+    ReorderRule,
+    Warehouse,
+)
+
+DEFAULT_REORDER_POINT = 5
+NON_LEDGER_TYPES = ("reservation", "reservation_release")
 
 _sqlite_locks_guard = threading.Lock()
 _sqlite_variant_locks: dict[int, threading.Lock] = {}
@@ -27,25 +55,65 @@ def _get_variant_lock(variant_id: int) -> threading.Lock:
         return _sqlite_variant_locks[variant_id]
 
 
+def _ats_expression() -> Any:
+    return Greatest(
+        F("quantity_on_hand")
+        - F("quantity_reserved")
+        - F("quantity_allocated")
+        - F("quantity_damaged")
+        - F("quantity_quarantine"),
+        Value(0),
+        output_field=IntegerField(),
+    )
+
+
+def _sellable_levels() -> QuerySet[InventoryLevel]:
+    return InventoryLevel.objects.filter(warehouse__is_active=True)
+
+
+def _lock_levels(variant_id: int) -> list[InventoryLevel]:
+    """Lock this variant's rows in active warehouses (inventory rows only, not warehouses)."""
+    return list(
+        InventoryLevel.objects.select_for_update(of=("self",))
+        .filter(variant_id=variant_id, warehouse__is_active=True)
+        .order_by("-quantity_on_hand", "pk")
+    )
+
+
+def _actor_user(actor: Any) -> Any:
+    return actor if getattr(actor, "is_authenticated", False) else None
+
+
+def get_available_to_sell(variant_id: int) -> int:
+    """Storefront available quantity for one variant (same figure the WMS views show)."""
+    row = _sellable_levels().filter(variant_id=variant_id).aggregate(ats=Sum(_ats_expression()))
+    return int(row["ats"] or 0)
+
+
+def _reorder_points(variant_ids: list[int]) -> dict[int, int]:
+    points: dict[int, int] = {}
+    for rule in ReorderRule.objects.filter(variant_id__in=variant_ids, is_active=True):
+        points[int(rule.variant_id)] = points.get(int(rule.variant_id), 0) + rule.reorder_point
+    return points
+
+
 def get_stock_status_map(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
-    """Batch-fetch real stock availability for a list of variant IDs (1 query)."""
+    """Batch-fetch stock availability for a list of variant IDs."""
     if not variant_ids:
         return {}
     show_low_stock = is_flag_enabled("show_low_stock_count")
     rows = (
-        StockLevel.objects.filter(variant_id__in=variant_ids, warehouse__is_active=True)
+        _sellable_levels()
+        .filter(variant_id__in=variant_ids)
         .values("variant_id")
-        .annotate(
-            on_hand=Sum("quantity_on_hand"),
-            reserved=Sum("quantity_reserved"),
-            threshold=Sum("reorder_threshold"),
-        )
+        .annotate(ats=Sum(_ats_expression()))
     )
+    points = _reorder_points(variant_ids) if show_low_stock else {}
     result: dict[int, dict[str, Any]] = {}
     for row in rows:
         vid = int(row["variant_id"])
-        avail = max(0, int(row["on_hand"] or 0) - int(row["reserved"] or 0))
-        threshold = int(row["threshold"] or 0)
+        avail = int(row["ats"] or 0)
+        threshold = points.get(vid, DEFAULT_REORDER_POINT)
         low_count = avail if (show_low_stock and 0 < avail <= threshold) else None
         result[vid] = {
             "status": "in_stock" if avail > 0 else "out_of_stock",
@@ -56,15 +124,34 @@ def get_stock_status_map(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
 
 
 def get_in_stock_variant_ids() -> list[int]:
-    """Return IDs of variants with positive available stock."""
-    rows = (
-        StockLevel.objects.filter(warehouse__is_active=True)
-        .values("variant_id")
-        .annotate(on_hand=Sum("quantity_on_hand"), reserved=Sum("quantity_reserved"))
+    """Return IDs of variants with positive available-to-sell stock."""
+    rows = _sellable_levels().values("variant_id").annotate(ats=Sum(_ats_expression()))
+    return [int(r["variant_id"]) for r in rows if int(r["ats"] or 0) > 0]
+
+
+def _release_one(res: InventoryReservation, *, status: str, note: str) -> None:
+    if res.inventory_level_id is None:
+        # WMS-only reservation that never held a level row: just close it.
+        res.status = status
+        res.released_at = timezone.now()
+        res.save(update_fields=["status", "released_at"])
+        return
+    level = InventoryLevel.objects.select_for_update().get(pk=res.inventory_level_id)
+    level.quantity_reserved = max(0, level.quantity_reserved - res.quantity)
+    level.save(update_fields=["quantity_reserved", "updated_at"])
+    res.status = status
+    res.released_at = timezone.now()
+    res.save(update_fields=["status", "released_at"])
+    InventoryMovement.objects.create(
+        variant_id=res.variant_id,
+        warehouse_id=level.warehouse_id,
+        warehouse_location_id=level.warehouse_location_id,
+        movement_type="reservation_release",
+        quantity=res.quantity,
+        reference_type="cart",
+        reference_id=res.owner_key[:100],
+        notes=note,
     )
-    return [
-        int(r["variant_id"]) for r in rows if (int(r["on_hand"] or 0) - int(r["reserved"] or 0)) > 0
-    ]
 
 
 def reserve_stock(
@@ -73,56 +160,49 @@ def reserve_stock(
     owner_key: str,
     quantity: int,
     ttl_minutes: int = 15,
-) -> StockReservation:
+) -> InventoryReservation:
     """Atomically reserve stock for a cart/buyer using row-level locking."""
     if quantity <= 0:
         raise ValidationError("Quantity must be greater than zero.")
 
-    def _do_reserve() -> StockReservation:
+    def _do_reserve() -> InventoryReservation:
         with transaction.atomic():
             now = timezone.now()
-            expires_at = now + timedelta(minutes=ttl_minutes)
-
-            # Release any existing active reservation for this owner + variant first
-            existing_qs = StockReservation.objects.select_for_update().filter(
+            # Replace any existing active hold for this owner + variant.
+            existing = InventoryReservation.objects.select_for_update().filter(
                 variant_id=variant_id,
                 owner_key=owner_key,
-                status=StockReservation.STATUS_ACTIVE,
+                status=InventoryReservation.STATUS_ACTIVE,
             )
-            for old_res in existing_qs:
-                StockLevel.objects.filter(
-                    variant_id=variant_id, warehouse=old_res.warehouse
-                ).update(quantity_reserved=F("quantity_reserved") - old_res.quantity)
-                old_res.status = StockReservation.STATUS_RELEASED
-                old_res.save(update_fields=["status"])
+            for old in existing:
+                _release_one(old, status=InventoryReservation.STATUS_RELEASED, note="Replaced")
 
-            levels = list(
-                StockLevel.objects.select_for_update()
-                .filter(variant_id=variant_id, warehouse__is_active=True)
-                .order_by("-quantity_on_hand")
-            )
-            chosen = next((lvl for lvl in levels if lvl.available_quantity >= quantity), None)
+            levels = _lock_levels(variant_id)
+            chosen = next((lv for lv in levels if lv.available_to_sell >= quantity), None)
             if chosen is None:
                 raise ValidationError("Insufficient stock available.")
-
             chosen.quantity_reserved += quantity
             chosen.save(update_fields=["quantity_reserved", "updated_at"])
 
-            reservation = StockReservation.objects.create(
+            reservation = InventoryReservation.objects.create(
                 variant_id=variant_id,
-                warehouse=chosen.warehouse,
+                warehouse_id=chosen.warehouse_id,
+                inventory_level=chosen,
                 owner_key=owner_key,
                 quantity=quantity,
-                expires_at=expires_at,
-                status=StockReservation.STATUS_ACTIVE,
+                reserved_at=now,
+                expires_at=now + timedelta(minutes=ttl_minutes),
+                status=InventoryReservation.STATUS_ACTIVE,
             )
-            StockMovement.objects.create(
+            InventoryMovement.objects.create(
                 variant_id=variant_id,
-                warehouse=chosen.warehouse,
-                movement_type=StockMovement.TYPE_RESERVE,
-                quantity_delta=-quantity,
-                reason="Cart reservation",
-                reference_id=owner_key,
+                warehouse_id=chosen.warehouse_id,
+                warehouse_location_id=chosen.warehouse_location_id,
+                movement_type="reservation",
+                quantity=-quantity,
+                reference_type="cart",
+                reference_id=owner_key[:100],
+                notes="Cart reservation",
             )
             return reservation
 
@@ -135,28 +215,15 @@ def reserve_stock(
 @transaction.atomic
 def release_reservation(*, owner_key: str, variant_id: int | None = None) -> int:
     """Release active reservations for an owner key."""
-    qs = StockReservation.objects.select_for_update().filter(
-        owner_key=owner_key, status=StockReservation.STATUS_ACTIVE
+    qs = InventoryReservation.objects.select_for_update().filter(
+        owner_key=owner_key, status=InventoryReservation.STATUS_ACTIVE
     )
     if variant_id is not None:
         qs = qs.filter(variant_id=variant_id)
-
     released = 0
     for res in qs:
-        level = StockLevel.objects.select_for_update().get(
-            variant_id=res.variant_id, warehouse=res.warehouse
-        )
-        level.quantity_reserved = max(0, level.quantity_reserved - res.quantity)
-        level.save(update_fields=["quantity_reserved", "updated_at"])
-        res.status = StockReservation.STATUS_RELEASED
-        res.save(update_fields=["status"])
-        StockMovement.objects.create(
-            variant_id=res.variant_id,
-            warehouse=res.warehouse,
-            movement_type=StockMovement.TYPE_RELEASE,
-            quantity_delta=res.quantity,
-            reason="Cart reservation released",
-            reference_id=owner_key,
+        _release_one(
+            res, status=InventoryReservation.STATUS_RELEASED, note="Cart reservation released"
         )
         released += 1
     return released
@@ -164,52 +231,51 @@ def release_reservation(*, owner_key: str, variant_id: int | None = None) -> int
 
 @transaction.atomic
 def release_expired_reservations() -> int:
-    """Release all expired active stock reservations and check low-stock thresholds."""
-    now = timezone.now()
+    """Release all expired active reservations and check low-stock thresholds."""
     expired = list(
-        StockReservation.objects.select_for_update().filter(
-            status=StockReservation.STATUS_ACTIVE, expires_at__lte=now
+        InventoryReservation.objects.select_for_update().filter(
+            status=InventoryReservation.STATUS_ACTIVE,
+            expires_at__lte=timezone.now(),
+            inventory_level__isnull=False,
         )
     )
-    count = 0
     for res in expired:
-        level = StockLevel.objects.select_for_update().get(
-            variant_id=res.variant_id, warehouse=res.warehouse
+        _release_one(
+            res, status=InventoryReservation.STATUS_EXPIRED, note="Expired reservation released"
         )
-        level.quantity_reserved = max(0, level.quantity_reserved - res.quantity)
-        level.save(update_fields=["quantity_reserved", "updated_at"])
-        res.status = StockReservation.STATUS_RELEASED
-        res.save(update_fields=["status"])
-        StockMovement.objects.create(
-            variant_id=res.variant_id,
-            warehouse=res.warehouse,
-            movement_type=StockMovement.TYPE_RELEASE,
-            quantity_delta=res.quantity,
-            reason="Expired reservation released",
-            reference_id=res.owner_key,
-        )
-        count += 1
-
     check_low_stock_alerts()
-    return count
+    return len(expired)
+
+
+def _low_stock_rows() -> list[tuple[InventoryLevel, int, int]]:
+    rows = list(_sellable_levels().select_related("warehouse"))
+    rules = {
+        (r.variant_id, r.warehouse_id): r.reorder_point
+        for r in ReorderRule.objects.filter(is_active=True)
+    }
+    out = []
+    for lv in rows:
+        point = rules.get((lv.variant_id, lv.warehouse_id), DEFAULT_REORDER_POINT)
+        if lv.available_to_sell <= point:
+            out.append((lv, lv.available_to_sell, point))
+    return out
+
+
+def count_low_stock_variants() -> int:
+    return len({lv.variant_id for lv, _, _ in _low_stock_rows()})
 
 
 def check_low_stock_alerts() -> int:
-    """Notify Inventory Managers when any StockLevel drops to or below reorder_threshold."""
-    low_levels = [
-        lvl
-        for lvl in StockLevel.objects.select_related("warehouse").all()
-        if lvl.available_quantity <= lvl.reorder_threshold
-    ]
-    if not low_levels:
+    """Notify Inventory Managers when any row is at or below its reorder point."""
+    low = _low_stock_rows()
+    if not low:
         return 0
-
     recipients = get_role_emails("Inventory Manager")
     if recipients:
         lines = [
-            f"- variant_id={lvl.variant_id} @ {lvl.warehouse.code}: "
-            f"available={lvl.available_quantity} (threshold={lvl.reorder_threshold})"
-            for lvl in low_levels
+            f"- variant_id={lv.variant_id} @ {lv.warehouse.code}: "
+            f"available={ats} (reorder point={point})"
+            for lv, ats, point in low
         ]
         send_mail(
             subject="AVN Nexora Low Stock Alert",
@@ -219,7 +285,23 @@ def check_low_stock_alerts() -> int:
             recipient_list=recipients,
             fail_silently=True,
         )
-    return len(low_levels)
+    return len(low)
+
+
+def _warehouse_level_for_update(variant_id: int, warehouse: Warehouse) -> InventoryLevel:
+    """Lock (creating if needed) the warehouse-level row (no bin location)."""
+    level, _ = InventoryLevel.objects.select_for_update().get_or_create(
+        variant_id=variant_id,
+        warehouse=warehouse,
+        warehouse_location=None,
+        defaults={"quantity_on_hand": 0},
+    )
+    return level
+
+
+def get_reorder_point(variant_id: int, warehouse_id: int) -> int:
+    rule = ReorderRule.objects.filter(variant_id=variant_id, warehouse_id=warehouse_id).first()
+    return rule.reorder_point if rule else DEFAULT_REORDER_POINT
 
 
 @transaction.atomic
@@ -231,35 +313,37 @@ def adjust_stock(
     reorder_threshold: int | None = None,
     reason: str = "Manual stock adjustment",
     actor: Any = None,
-) -> StockLevel:
-    """Adjust stock on hand and write StockMovement + AuditLog."""
-    level, _ = StockLevel.objects.select_for_update().get_or_create(
-        variant_id=variant_id,
-        warehouse=warehouse,
-        defaults={"quantity_on_hand": 0, "quantity_reserved": 0},
-    )
+    movement_type: str | None = None,
+) -> InventoryLevel:
+    """Adjust on-hand stock on the warehouse-level row, write the ledger and audit log."""
+    level = _warehouse_level_for_update(variant_id, warehouse)
     old_qty = level.quantity_on_hand
     new_qty = old_qty + quantity_delta
-    if new_qty < level.quantity_reserved:
+    if new_qty < level.quantity_reserved + level.quantity_allocated:
         raise ValidationError("Stock on hand cannot drop below reserved quantity.")
     level.quantity_on_hand = new_qty
+    level.save(update_fields=["quantity_on_hand", "updated_at"])
     if reorder_threshold is not None:
-        level.reorder_threshold = reorder_threshold
-    level.save()
-
-    StockMovement.objects.create(
+        ReorderRule.objects.update_or_create(
+            variant_id=variant_id,
+            warehouse=warehouse,
+            defaults={"reorder_point": reorder_threshold},
+        )
+    movement = InventoryMovement.objects.create(
         variant_id=variant_id,
         warehouse=warehouse,
-        movement_type=(
-            StockMovement.TYPE_RESTOCK if quantity_delta > 0 else StockMovement.TYPE_ADJUSTMENT
-        ),
-        quantity_delta=quantity_delta,
-        reason=reason,
+        movement_type=movement_type
+        or ("adjustment_in" if quantity_delta >= 0 else "adjustment_out"),
+        quantity=quantity_delta,
+        reference_type="stock_adjustment",
+        notes=reason[:255],
+        performed_by=_actor_user(actor),
     )
+    level._last_movement_id = movement.pk  # type: ignore[attr-defined]
     if actor is not None:
         record_audit_event(
             action="update",
-            model_name="inventory.StockLevel",
+            model_name="inventory.InventoryLevel",
             object_id=str(level.pk),
             actor=actor,
             old_values={"quantity_on_hand": old_qty},
@@ -271,8 +355,7 @@ def adjust_stock(
 def list_active_warehouses() -> list[tuple[int, str, str]]:
     """Return (id, code, name) tuples for active warehouses."""
     return [
-        (w.pk, w.code, w.name)
-        for w in Warehouse.objects.filter(is_active=True).order_by("code")
+        (w.pk, w.code, w.name) for w in Warehouse.objects.filter(is_active=True).order_by("code")
     ]
 
 
@@ -283,12 +366,11 @@ def adjust_stock_by_warehouse_id(
     quantity_delta: int,
     reason: str = "Manual stock adjustment",
     actor: Any = None,
-) -> StockLevel:
+) -> InventoryLevel:
     """Adjust stock using warehouse_id without requiring cross-app Warehouse model import."""
-    warehouse = Warehouse.objects.get(pk=warehouse_id)
     return adjust_stock(
         variant_id=variant_id,
-        warehouse=warehouse,
+        warehouse=Warehouse.objects.get(pk=warehouse_id),
         quantity_delta=quantity_delta,
         reason=reason,
         actor=actor,
@@ -303,21 +385,16 @@ def consume_spool_from_inventory(
     reason: str,
     actor: Any = None,
 ) -> int:
-    """Deduct 1 spool unit from Phase 1 inventory and return the StockMovement ID."""
-    warehouse = Warehouse.objects.get(pk=warehouse_id)
-    adjust_stock(
+    """Deduct 1 spool unit from inventory and return the InventoryMovement ID."""
+    level = adjust_stock(
         variant_id=variant_id,
-        warehouse=warehouse,
+        warehouse=Warehouse.objects.get(pk=warehouse_id),
         quantity_delta=-1,
         reason=reason,
         actor=actor,
+        movement_type="manufacturing_consumption",
     )
-    movement = (
-        StockMovement.objects.filter(variant_id=variant_id, warehouse=warehouse)
-        .order_by("-id")
-        .first()
-    )
-    return int(movement.pk) if movement is not None else 0
+    return int(level._last_movement_id)  # type: ignore[attr-defined]
 
 
 @transaction.atomic
@@ -328,52 +405,49 @@ def commit_reservation(
     quantity: int,
     reference_id: str,
 ) -> int:
-    """Convert an active stock reservation into a committed sale movement."""
+    """Convert an active reservation into a committed sale; returns the warehouse ID."""
     res = (
-        StockReservation.objects.select_for_update()
+        InventoryReservation.objects.select_for_update()
         .filter(
             owner_key=owner_key,
             variant_id=variant_id,
-            status=StockReservation.STATUS_ACTIVE,
+            status=InventoryReservation.STATUS_ACTIVE,
+            inventory_level__isnull=False,
         )
         .first()
     )
-    if res is not None:
+    if res is not None and res.inventory_level_id is not None:  # filter guarantees the level
         if res.quantity < quantity:
             raise ValidationError("Reserved quantity is less than requested order quantity.")
-        level = StockLevel.objects.select_for_update().get(
-            variant_id=variant_id, warehouse=res.warehouse
-        )
+        level = InventoryLevel.objects.select_for_update().get(pk=res.inventory_level_id)
         if level.quantity_on_hand < quantity:
             raise ValidationError("Insufficient stock on hand.")
-        level.quantity_on_hand -= quantity
         level.quantity_reserved = max(0, level.quantity_reserved - res.quantity)
+        level.quantity_on_hand -= quantity
         level.save(update_fields=["quantity_on_hand", "quantity_reserved", "updated_at"])
-        res.status = StockReservation.STATUS_CONSUMED
-        res.save(update_fields=["status"])
-        warehouse = res.warehouse
+        res.status = InventoryReservation.STATUS_CONSUMED
+        res.released_at = timezone.now()
+        res.save(update_fields=["status", "released_at"])
     else:
-        levels = list(
-            StockLevel.objects.select_for_update()
-            .filter(variant_id=variant_id, warehouse__is_active=True)
-            .order_by("-quantity_on_hand")
-        )
-        chosen = next((lvl for lvl in levels if lvl.available_quantity >= quantity), None)
+        levels = _lock_levels(variant_id)
+        chosen = next((lv for lv in levels if lv.available_to_sell >= quantity), None)
         if chosen is None:
             raise ValidationError("Insufficient stock available to commit order.")
         chosen.quantity_on_hand -= quantity
         chosen.save(update_fields=["quantity_on_hand", "updated_at"])
-        warehouse = chosen.warehouse
+        level = chosen
 
-    StockMovement.objects.create(
+    InventoryMovement.objects.create(
         variant_id=variant_id,
-        warehouse=warehouse,
-        movement_type=StockMovement.TYPE_SALE,
-        quantity_delta=-quantity,
-        reason="Order placed",
+        warehouse_id=level.warehouse_id,
+        warehouse_location_id=level.warehouse_location_id,
+        movement_type="sale",
+        quantity=-quantity,
+        reference_type="order",
         reference_id=reference_id,
+        notes="Order placed",
     )
-    return int(warehouse.pk)
+    return int(level.warehouse_id)
 
 
 @transaction.atomic
@@ -382,45 +456,40 @@ def restore_committed_stock(
     variant_id: int,
     quantity: int,
     reference_id: str,
+    movement_type: str = "sale_cancel",
 ) -> None:
-    """Restore committed stock when an order is cancelled before shipment."""
-    sale_movement = (
-        StockMovement.objects.filter(
-            variant_id=variant_id,
-            movement_type=StockMovement.TYPE_SALE,
-            reference_id=reference_id,
+    """Put committed stock back (order cancelled before shipment, or an approved return)."""
+    sale = (
+        InventoryMovement.objects.filter(
+            variant_id=variant_id, movement_type="sale", reference_id=reference_id
         )
-        .select_related("warehouse")
+        .order_by("-created_at", "-id")
         .first()
     )
-    if sale_movement is not None:
-        warehouse = sale_movement.warehouse
+    if sale is not None:
+        warehouse = Warehouse.objects.get(pk=sale.warehouse_id)
     else:
-        existing_level = (
-            StockLevel.objects.filter(variant_id=variant_id, warehouse__is_active=True)
-            .select_related("warehouse")
-            .first()
-        )
-        if existing_level is not None:
-            warehouse = existing_level.warehouse
+        existing = _sellable_levels().filter(variant_id=variant_id).first()
+        if existing is not None:
+            warehouse = existing.warehouse
         else:
-            warehouse_fallback = Warehouse.objects.filter(is_active=True).first()
-            if warehouse_fallback is None:
+            fallback = Warehouse.objects.filter(is_active=True).first()
+            if fallback is None:
                 return
-            warehouse = warehouse_fallback
-
-    level, _ = StockLevel.objects.select_for_update().get_or_create(
-        variant_id=variant_id,
-        warehouse=warehouse,
-        defaults={"quantity_on_hand": 0, "quantity_reserved": 0},
-    )
+            warehouse = fallback
+    level = _warehouse_level_for_update(variant_id, warehouse)
     level.quantity_on_hand += quantity
     level.save(update_fields=["quantity_on_hand", "updated_at"])
-    StockMovement.objects.create(
+    InventoryMovement.objects.create(
         variant_id=variant_id,
         warehouse=warehouse,
-        movement_type=StockMovement.TYPE_RESTOCK,
-        quantity_delta=quantity,
-        reason="Order cancelled before shipment",
+        movement_type=movement_type,
+        quantity=quantity,
+        reference_type="order" if movement_type == "sale_cancel" else "return",
         reference_id=reference_id,
+        notes=(
+            "Order cancelled before shipment"
+            if movement_type == "sale_cancel"
+            else "Returned item restocked"
+        ),
     )
