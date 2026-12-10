@@ -829,6 +829,9 @@ SPECTACULAR_SETTINGS = {
     # Separate request/response components so response types list every field the API
     # always returns (frontend/openapi/schema.yml drives the typed client).
     "COMPONENT_SPLIT_REQUEST": True,
+    # Set explicitly: when guessed, drf-spectacular uses os.path.commonpath, which yields
+    # "\\api\\v1" on Windows, so operation ids and tags differed between Windows and CI.
+    "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
     "POSTPROCESSING_HOOKS": [
         "drf_spectacular.hooks.postprocess_schema_enums",
         "common.openapi.mark_response_fields_required",

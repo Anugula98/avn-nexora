@@ -1,0 +1,38 @@
+/* eslint-disable @next/next/no-img-element */
+"use client";
+
+import { ImagePlaceholder } from "@/components/media/ImagePlaceholder";
+
+export interface CloudinaryImageProps {
+  src?: string | null;
+  alt: string;
+  width: number;
+  height: number;
+  className?: string;
+  priority?: boolean;
+}
+
+export function CloudinaryImage({
+  src,
+  alt,
+  width,
+  height,
+  className = "",
+  priority = false,
+}: CloudinaryImageProps) {
+  if (!src) {
+    return <ImagePlaceholder label={alt} className={className} />;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
+      className={className}
+    />
+  );
+}

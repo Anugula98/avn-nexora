@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_audit_logs_retrieve"];
+        get: operations["admin_audit_logs_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -27,9 +27,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_attribute_definitions_list"];
+        get: operations["admin_catalog_attribute_definitions_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_attribute_definitions_create"];
+        post: operations["admin_catalog_attribute_definitions_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -46,10 +46,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["api_v1_admin_catalog_attribute_definitions_destroy"];
+        delete: operations["admin_catalog_attribute_definitions_destroy"];
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_catalog_attribute_definitions_partial_update"];
+        patch: operations["admin_catalog_attribute_definitions_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/catalog/attribute-groups/": {
@@ -59,9 +59,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_attribute_groups_list"];
+        get: operations["admin_catalog_attribute_groups_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_attribute_groups_create"];
+        post: operations["admin_catalog_attribute_groups_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -78,10 +78,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["api_v1_admin_catalog_attribute_groups_destroy"];
+        delete: operations["admin_catalog_attribute_groups_destroy"];
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_catalog_attribute_groups_partial_update"];
+        patch: operations["admin_catalog_attribute_groups_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/catalog/attribute-options/": {
@@ -91,9 +91,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_attribute_options_list"];
+        get: operations["admin_catalog_attribute_options_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_attribute_options_create"];
+        post: operations["admin_catalog_attribute_options_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -110,10 +110,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["api_v1_admin_catalog_attribute_options_destroy"];
+        delete: operations["admin_catalog_attribute_options_destroy"];
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_catalog_attribute_options_partial_update"];
+        patch: operations["admin_catalog_attribute_options_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/catalog/brands/": {
@@ -123,9 +123,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_brands_list"];
+        get: operations["admin_catalog_brands_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_brands_create"];
+        post: operations["admin_catalog_brands_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -139,9 +139,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_categories_list"];
+        get: operations["admin_catalog_categories_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_categories_create"];
+        post: operations["admin_catalog_categories_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -155,9 +155,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_compatibility_rules_list"];
+        get: operations["admin_catalog_compatibility_rules_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_compatibility_rules_create"];
+        post: operations["admin_catalog_compatibility_rules_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -174,10 +174,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["api_v1_admin_catalog_compatibility_rules_destroy"];
+        delete: operations["admin_catalog_compatibility_rules_destroy"];
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_catalog_compatibility_rules_partial_update"];
+        patch: operations["admin_catalog_compatibility_rules_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/catalog/compatibility-types/": {
@@ -187,9 +187,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_compatibility_types_list"];
+        get: operations["admin_catalog_compatibility_types_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_compatibility_types_create"];
+        post: operations["admin_catalog_compatibility_types_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -203,9 +203,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_product_compatibilities_list"];
+        get: operations["admin_catalog_product_compatibilities_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_product_compatibilities_create"];
+        post: operations["admin_catalog_product_compatibilities_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -221,7 +221,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_catalog_product_compatibilities_verify_create"];
+        post: operations["admin_catalog_product_compatibilities_verify_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -235,9 +235,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_product_type_attributes_list"];
+        get: operations["admin_catalog_product_type_attributes_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_product_type_attributes_create"];
+        post: operations["admin_catalog_product_type_attributes_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -254,10 +254,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["api_v1_admin_catalog_product_type_attributes_destroy"];
+        delete: operations["admin_catalog_product_type_attributes_destroy"];
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_catalog_product_type_attributes_partial_update"];
+        patch: operations["admin_catalog_product_type_attributes_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/catalog/products/": {
@@ -267,9 +267,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_products_list"];
+        get: operations["admin_catalog_products_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_products_create"];
+        post: operations["admin_catalog_products_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -283,13 +283,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_products_retrieve"];
+        get: operations["admin_catalog_products_retrieve"];
         put?: never;
         post?: never;
-        delete: operations["api_v1_admin_catalog_products_destroy"];
+        delete: operations["admin_catalog_products_destroy"];
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_catalog_products_partial_update"];
+        patch: operations["admin_catalog_products_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/catalog/products/{product_id}/attributes/": {
@@ -299,10 +299,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_products_attributes_list"];
+        get: operations["admin_catalog_products_attributes_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_products_attributes_create"];
-        delete: operations["api_v1_admin_catalog_products_attributes_destroy"];
+        post: operations["admin_catalog_products_attributes_create"];
+        delete: operations["admin_catalog_products_attributes_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -317,7 +317,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_catalog_products_media_create"];
+        post: operations["admin_catalog_products_media_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -333,7 +333,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_catalog_products_variants_create"];
+        post: operations["admin_catalog_products_variants_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -347,7 +347,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_products_export_csv_retrieve"];
+        get: operations["admin_catalog_products_export_csv_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -365,7 +365,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_catalog_products_import_csv_create"];
+        post: operations["admin_catalog_products_import_csv_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -379,9 +379,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_variant_compatibilities_list"];
+        get: operations["admin_catalog_variant_compatibilities_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_variant_compatibilities_create"];
+        post: operations["admin_catalog_variant_compatibilities_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -397,7 +397,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_catalog_variant_compatibilities_verify_create"];
+        post: operations["admin_catalog_variant_compatibilities_verify_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -411,10 +411,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_catalog_variants_attributes_list"];
+        get: operations["admin_catalog_variants_attributes_list"];
         put?: never;
-        post: operations["api_v1_admin_catalog_variants_attributes_create"];
-        delete: operations["api_v1_admin_catalog_variants_attributes_destroy"];
+        post: operations["admin_catalog_variants_attributes_create"];
+        delete: operations["admin_catalog_variants_attributes_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -427,13 +427,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_checkout_seller_settings_retrieve"];
+        get: operations["admin_checkout_seller_settings_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_checkout_seller_settings_partial_update"];
+        patch: operations["admin_checkout_seller_settings_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/flags/": {
@@ -443,13 +443,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_flags_retrieve"];
+        get: operations["admin_flags_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_flags_partial_update"];
+        patch: operations["admin_flags_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/inventory/adjustments/": {
@@ -459,9 +459,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_adjustments_list"];
+        get: operations["admin_inventory_adjustments_list"];
         put?: never;
-        post: operations["api_v1_admin_inventory_adjustments_create"];
+        post: operations["admin_inventory_adjustments_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -477,7 +477,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_inventory_adjustments_approve_create"];
+        post: operations["admin_inventory_adjustments_approve_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -491,9 +491,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_batches_list"];
+        get: operations["admin_inventory_batches_list"];
         put?: never;
-        post: operations["api_v1_admin_inventory_batches_create"];
+        post: operations["admin_inventory_batches_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -507,7 +507,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_goods_receipts_list"];
+        get: operations["admin_inventory_goods_receipts_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -523,7 +523,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_ledger_list"];
+        get: operations["admin_inventory_ledger_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -539,7 +539,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_levels_list"];
+        get: operations["admin_inventory_levels_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -555,9 +555,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_locations_list"];
+        get: operations["admin_inventory_locations_list"];
         put?: never;
-        post: operations["api_v1_admin_inventory_locations_create"];
+        post: operations["admin_inventory_locations_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -571,7 +571,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_movements_list"];
+        get: operations["admin_inventory_movements_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -587,9 +587,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_policies_list"];
+        get: operations["admin_inventory_policies_list"];
         put?: never;
-        post: operations["api_v1_admin_inventory_policies_create"];
+        post: operations["admin_inventory_policies_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -603,7 +603,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_purchase_orders_list"];
+        get: operations["admin_inventory_purchase_orders_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -619,9 +619,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_reorder_rules_list"];
+        get: operations["admin_inventory_reorder_rules_list"];
         put?: never;
-        post: operations["api_v1_admin_inventory_reorder_rules_create"];
+        post: operations["admin_inventory_reorder_rules_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -635,7 +635,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_reports_retrieve"];
+        get: operations["admin_inventory_reports_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -651,7 +651,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_reservations_list"];
+        get: operations["admin_inventory_reservations_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -667,9 +667,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_serials_list"];
+        get: operations["admin_inventory_serials_list"];
         put?: never;
-        post: operations["api_v1_admin_inventory_serials_create"];
+        post: operations["admin_inventory_serials_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -683,9 +683,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_stock_list"];
+        get: operations["admin_inventory_stock_list"];
         put?: never;
-        post: operations["api_v1_admin_inventory_stock_create"];
+        post: operations["admin_inventory_stock_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -699,9 +699,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_supplier_products_list"];
+        get: operations["admin_inventory_supplier_products_list"];
         put?: never;
-        post: operations["api_v1_admin_inventory_supplier_products_create"];
+        post: operations["admin_inventory_supplier_products_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -715,9 +715,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_suppliers_list"];
+        get: operations["admin_inventory_suppliers_list"];
         put?: never;
-        post: operations["api_v1_admin_inventory_suppliers_create"];
+        post: operations["admin_inventory_suppliers_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -731,7 +731,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_transfers_list"];
+        get: operations["admin_inventory_transfers_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -747,9 +747,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_inventory_warehouses_list"];
+        get: operations["admin_inventory_warehouses_list"];
         put?: never;
-        post: operations["api_v1_admin_inventory_warehouses_create"];
+        post: operations["admin_inventory_warehouses_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -763,7 +763,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_invoices_export_csv_retrieve"];
+        get: operations["admin_invoices_export_csv_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -779,7 +779,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_invoices_gst_summary_retrieve"];
+        get: operations["admin_invoices_gst_summary_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -795,7 +795,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_media_assets_list"];
+        get: operations["admin_media_assets_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -813,7 +813,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_media_assets_safe_delete_create"];
+        post: operations["admin_media_assets_safe_delete_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -829,7 +829,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_media_assets_register_create"];
+        post: operations["admin_media_assets_register_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -845,7 +845,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_media_assets_signed_upload_create"];
+        post: operations["admin_media_assets_signed_upload_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -859,9 +859,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_media_brands_list"];
+        get: operations["admin_media_brands_list"];
         put?: never;
-        post: operations["api_v1_admin_media_brands_create"];
+        post: operations["admin_media_brands_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -875,9 +875,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_media_categories_list"];
+        get: operations["admin_media_categories_list"];
         put?: never;
-        post: operations["api_v1_admin_media_categories_create"];
+        post: operations["admin_media_categories_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -891,9 +891,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_media_folders_list"];
+        get: operations["admin_media_folders_list"];
         put?: never;
-        post: operations["api_v1_admin_media_folders_create"];
+        post: operations["admin_media_folders_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -907,7 +907,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_media_history_list"];
+        get: operations["admin_media_history_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -923,9 +923,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_media_products_list"];
+        get: operations["admin_media_products_list"];
         put?: never;
-        post: operations["api_v1_admin_media_products_create"];
+        post: operations["admin_media_products_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -939,7 +939,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_media_reports_retrieve"];
+        get: operations["admin_media_reports_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -955,9 +955,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_media_tags_list"];
+        get: operations["admin_media_tags_list"];
         put?: never;
-        post: operations["api_v1_admin_media_tags_create"];
+        post: operations["admin_media_tags_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -971,9 +971,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_media_transformations_list"];
+        get: operations["admin_media_transformations_list"];
         put?: never;
-        post: operations["api_v1_admin_media_transformations_create"];
+        post: operations["admin_media_transformations_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -987,9 +987,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_media_variants_list"];
+        get: operations["admin_media_variants_list"];
         put?: never;
-        post: operations["api_v1_admin_media_variants_create"];
+        post: operations["admin_media_variants_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1003,7 +1003,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_notifications_logs_retrieve"];
+        get: operations["admin_notifications_logs_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1019,7 +1019,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_notifications_templates_retrieve"];
+        get: operations["admin_notifications_templates_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1041,7 +1041,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_notifications_templates_partial_update"];
+        patch: operations["admin_notifications_templates_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/orders/": {
@@ -1051,7 +1051,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_orders_list"];
+        get: operations["admin_orders_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1069,7 +1069,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_orders_transition_create"];
+        post: operations["admin_orders_transition_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1083,7 +1083,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_payments_reconciliation_retrieve"];
+        get: operations["admin_payments_reconciliation_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1099,9 +1099,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_pricing_cost_prices_list"];
+        get: operations["admin_pricing_cost_prices_list"];
         put?: never;
-        post: operations["api_v1_admin_pricing_cost_prices_create"];
+        post: operations["admin_pricing_cost_prices_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1115,9 +1115,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_pricing_exchange_rates_list"];
+        get: operations["admin_pricing_exchange_rates_list"];
         put?: never;
-        post: operations["api_v1_admin_pricing_exchange_rates_create"];
+        post: operations["admin_pricing_exchange_rates_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1131,7 +1131,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_pricing_history_list"];
+        get: operations["admin_pricing_history_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1147,7 +1147,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_pricing_margins_retrieve"];
+        get: operations["admin_pricing_margins_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1163,9 +1163,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_pricing_price_list_items_list"];
+        get: operations["admin_pricing_price_list_items_list"];
         put?: never;
-        post: operations["api_v1_admin_pricing_price_list_items_create"];
+        post: operations["admin_pricing_price_list_items_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1179,9 +1179,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_pricing_price_lists_list"];
+        get: operations["admin_pricing_price_lists_list"];
         put?: never;
-        post: operations["api_v1_admin_pricing_price_lists_create"];
+        post: operations["admin_pricing_price_lists_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1195,9 +1195,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_pricing_quantity_tiers_list"];
+        get: operations["admin_pricing_quantity_tiers_list"];
         put?: never;
-        post: operations["api_v1_admin_pricing_quantity_tiers_create"];
+        post: operations["admin_pricing_quantity_tiers_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1211,9 +1211,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_pricing_rules_list"];
+        get: operations["admin_pricing_rules_list"];
         put?: never;
-        post: operations["api_v1_admin_pricing_rules_create"];
+        post: operations["admin_pricing_rules_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1227,9 +1227,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_promotions_coupons_list"];
+        get: operations["admin_promotions_coupons_list"];
         put?: never;
-        post: operations["api_v1_admin_promotions_coupons_create"];
+        post: operations["admin_promotions_coupons_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1243,13 +1243,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_promotions_coupons_retrieve"];
+        get: operations["admin_promotions_coupons_retrieve"];
         put?: never;
         post?: never;
-        delete: operations["api_v1_admin_promotions_coupons_destroy"];
+        delete: operations["admin_promotions_coupons_destroy"];
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_promotions_coupons_partial_update"];
+        patch: operations["admin_promotions_coupons_partial_update"];
         trace?: never;
     };
     "/api/v1/admin/returns/{return_id}/approve/": {
@@ -1261,7 +1261,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_returns_approve_create"];
+        post: operations["admin_returns_approve_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1277,7 +1277,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_returns_inspect_create"];
+        post: operations["admin_returns_inspect_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1293,7 +1293,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_shipping_shipments_create"];
+        post: operations["admin_shipping_shipments_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1307,9 +1307,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_tax_categories_list"];
+        get: operations["admin_tax_categories_list"];
         put?: never;
-        post: operations["api_v1_admin_tax_categories_create"];
+        post: operations["admin_tax_categories_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1323,9 +1323,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_tax_hsn_list"];
+        get: operations["admin_tax_hsn_list"];
         put?: never;
-        post: operations["api_v1_admin_tax_hsn_create"];
+        post: operations["admin_tax_hsn_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1339,9 +1339,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_tax_product_mappings_list"];
+        get: operations["admin_tax_product_mappings_list"];
         put?: never;
-        post: operations["api_v1_admin_tax_product_mappings_create"];
+        post: operations["admin_tax_product_mappings_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1355,9 +1355,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_tax_rates_list"];
+        get: operations["admin_tax_rates_list"];
         put?: never;
-        post: operations["api_v1_admin_tax_rates_create"];
+        post: operations["admin_tax_rates_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1371,7 +1371,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_tax_reports_retrieve"];
+        get: operations["admin_tax_reports_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1387,9 +1387,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_tax_rules_list"];
+        get: operations["admin_tax_rules_list"];
         put?: never;
-        post: operations["api_v1_admin_tax_rules_create"];
+        post: operations["admin_tax_rules_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1403,9 +1403,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_tax_sac_list"];
+        get: operations["admin_tax_sac_list"];
         put?: never;
-        post: operations["api_v1_admin_tax_sac_create"];
+        post: operations["admin_tax_sac_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1419,9 +1419,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_tax_variant_mappings_list"];
+        get: operations["admin_tax_variant_mappings_list"];
         put?: never;
-        post: operations["api_v1_admin_tax_variant_mappings_create"];
+        post: operations["admin_tax_variant_mappings_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1437,7 +1437,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_admin_tax_verify_create"];
+        post: operations["admin_tax_verify_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1451,9 +1451,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_users_list"];
+        get: operations["admin_users_list"];
         put?: never;
-        post: operations["api_v1_admin_users_create"];
+        post: operations["admin_users_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1467,13 +1467,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_admin_users_retrieve"];
+        get: operations["admin_users_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["api_v1_admin_users_partial_update"];
+        patch: operations["admin_users_partial_update"];
         trace?: never;
     };
     "/api/v1/auth/addresses/": {
@@ -1483,9 +1483,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_auth_addresses_list"];
+        get: operations["auth_addresses_list"];
         put?: never;
-        post: operations["api_v1_auth_addresses_create"];
+        post: operations["auth_addresses_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1502,7 +1502,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["api_v1_auth_addresses_destroy"];
+        delete: operations["auth_addresses_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1515,7 +1515,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_auth_csrf_retrieve"];
+        get: operations["auth_csrf_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1533,7 +1533,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_auth_login_create"];
+        post: operations["auth_login_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1549,7 +1549,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_auth_logout_create"];
+        post: operations["auth_logout_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1563,13 +1563,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_auth_me_retrieve"];
+        get: operations["auth_me_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["api_v1_auth_me_partial_update"];
+        patch: operations["auth_me_partial_update"];
         trace?: never;
     };
     "/api/v1/auth/mfa/disable/": {
@@ -1581,7 +1581,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_auth_mfa_disable_create"];
+        post: operations["auth_mfa_disable_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1597,7 +1597,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_auth_mfa_enable_create"];
+        post: operations["auth_mfa_enable_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1613,7 +1613,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_auth_mfa_setup_create"];
+        post: operations["auth_mfa_setup_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1629,7 +1629,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_auth_password_reset_create"];
+        post: operations["auth_password_reset_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1645,7 +1645,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_auth_password_reset_confirm_create"];
+        post: operations["auth_password_reset_confirm_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1661,7 +1661,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_auth_register_create"];
+        post: operations["auth_register_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1677,7 +1677,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_auth_verify_email_create"];
+        post: operations["auth_verify_email_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1693,7 +1693,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_admin_bulk_tiers_create"];
+        post: operations["b2b_admin_bulk_tiers_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1707,7 +1707,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_b2b_admin_enquiries_list"];
+        get: operations["b2b_admin_enquiries_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1725,7 +1725,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_admin_enquiries_assign_create"];
+        post: operations["b2b_admin_enquiries_assign_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1741,7 +1741,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_admin_organisations_credit_terms_create"];
+        post: operations["b2b_admin_organisations_credit_terms_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1757,7 +1757,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_admin_organisations_prices_create"];
+        post: operations["b2b_admin_organisations_prices_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1773,7 +1773,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_admin_organisations_verify_create"];
+        post: operations["b2b_admin_organisations_verify_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1787,7 +1787,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_b2b_admin_reports_retrieve"];
+        get: operations["b2b_admin_reports_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1805,7 +1805,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_admin_rfqs_quote_create"];
+        post: operations["b2b_admin_rfqs_quote_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1821,7 +1821,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_enquiries_create"];
+        post: operations["b2b_enquiries_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1837,7 +1837,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_organisations_members_create"];
+        post: operations["b2b_organisations_members_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1851,7 +1851,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_b2b_organisations_orders_retrieve"];
+        get: operations["b2b_organisations_orders_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1869,7 +1869,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_organisations_orders_invoice_create"];
+        post: operations["b2b_organisations_orders_invoice_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1883,7 +1883,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_b2b_organisations_prices_list"];
+        get: operations["b2b_organisations_prices_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1899,9 +1899,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_b2b_organisations_purchase_orders_list"];
+        get: operations["b2b_organisations_purchase_orders_list"];
         put?: never;
-        post: operations["api_v1_b2b_organisations_purchase_orders_create"];
+        post: operations["b2b_organisations_purchase_orders_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1917,7 +1917,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_organisations_purchase_orders_approve_create"];
+        post: operations["b2b_organisations_purchase_orders_approve_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1933,7 +1933,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_organisations_purchase_orders_convert_create"];
+        post: operations["b2b_organisations_purchase_orders_convert_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1947,9 +1947,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_b2b_organisations_rfqs_list"];
+        get: operations["b2b_organisations_rfqs_list"];
         put?: never;
-        post: operations["api_v1_b2b_organisations_rfqs_create"];
+        post: operations["b2b_organisations_rfqs_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1965,7 +1965,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_organisations_rfqs_attachments_create"];
+        post: operations["b2b_organisations_rfqs_attachments_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1979,9 +1979,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_b2b_organisations_rfqs_messages_list"];
+        get: operations["b2b_organisations_rfqs_messages_list"];
         put?: never;
-        post: operations["api_v1_b2b_organisations_rfqs_messages_create"];
+        post: operations["b2b_organisations_rfqs_messages_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1997,7 +1997,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_organisations_rfqs_respond_create"];
+        post: operations["b2b_organisations_rfqs_respond_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2011,7 +2011,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_b2b_organisations_statement_retrieve"];
+        get: operations["b2b_organisations_statement_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2027,7 +2027,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_b2b_organisations_me_retrieve"];
+        get: operations["b2b_organisations_me_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2045,7 +2045,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_b2b_organisations_register_create"];
+        post: operations["b2b_organisations_register_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2059,7 +2059,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cart_retrieve"];
+        get: operations["cart_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2075,7 +2075,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cart_badges_retrieve"];
+        get: operations["cart_badges_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2093,7 +2093,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_cart_items_create"];
+        post: operations["cart_items_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2110,7 +2110,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["api_v1_cart_items_destroy"];
+        delete: operations["cart_items_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2125,7 +2125,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_cart_items_save_create"];
+        post: operations["cart_items_save_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2139,7 +2139,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_attributes_schema_retrieve"];
+        get: operations["catalog_attributes_schema_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2155,7 +2155,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_brands_list"];
+        get: operations["catalog_brands_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2171,7 +2171,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_categories_retrieve"];
+        get: operations["catalog_categories_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2187,7 +2187,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_compare_retrieve"];
+        get: operations["catalog_compare_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2203,7 +2203,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_compatibility_check_retrieve"];
+        get: operations["catalog_compatibility_check_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2219,7 +2219,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_compatibility_types_list"];
+        get: operations["catalog_compatibility_types_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2235,7 +2235,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_facets_retrieve"];
+        get: operations["catalog_facets_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2251,7 +2251,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_products_list"];
+        get: operations["catalog_products_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2267,7 +2267,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_products_retrieve"];
+        get: operations["catalog_products_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2283,7 +2283,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_products_compatible_retrieve"];
+        get: operations["catalog_products_compatible_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2299,7 +2299,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_catalog_search_suggestions_retrieve"];
+        get: operations["catalog_search_suggestions_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2317,7 +2317,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_checkout_sessions_create"];
+        post: operations["checkout_sessions_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2333,7 +2333,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_checkout_sessions_confirm_create"];
+        post: operations["checkout_sessions_confirm_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2347,9 +2347,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_admin_banners_list"];
+        get: operations["cms_admin_banners_list"];
         put?: never;
-        post: operations["api_v1_cms_admin_banners_create"];
+        post: operations["cms_admin_banners_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2363,9 +2363,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_admin_blog_list"];
+        get: operations["cms_admin_blog_list"];
         put?: never;
-        post: operations["api_v1_cms_admin_blog_create"];
+        post: operations["cms_admin_blog_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2381,7 +2381,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_cms_admin_blog_publish_create"];
+        post: operations["cms_admin_blog_publish_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2397,7 +2397,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_cms_admin_legal_seed_create"];
+        post: operations["cms_admin_legal_seed_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2411,9 +2411,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_admin_navigation_list"];
+        get: operations["cms_admin_navigation_list"];
         put?: never;
-        post: operations["api_v1_cms_admin_navigation_create"];
+        post: operations["cms_admin_navigation_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2427,9 +2427,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_admin_pages_list"];
+        get: operations["cms_admin_pages_list"];
         put?: never;
-        post: operations["api_v1_cms_admin_pages_create"];
+        post: operations["cms_admin_pages_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2446,10 +2446,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["api_v1_cms_admin_pages_destroy"];
+        delete: operations["cms_admin_pages_destroy"];
         options?: never;
         head?: never;
-        patch: operations["api_v1_cms_admin_pages_partial_update"];
+        patch: operations["cms_admin_pages_partial_update"];
         trace?: never;
     };
     "/api/v1/cms/admin/pages/{page_id}/publish/": {
@@ -2461,7 +2461,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_cms_admin_pages_publish_create"];
+        post: operations["cms_admin_pages_publish_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2475,9 +2475,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_admin_redirects_list"];
+        get: operations["cms_admin_redirects_list"];
         put?: never;
-        post: operations["api_v1_cms_admin_redirects_create"];
+        post: operations["cms_admin_redirects_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2491,7 +2491,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_banners_list"];
+        get: operations["cms_banners_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2507,7 +2507,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_blog_list"];
+        get: operations["cms_blog_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2523,7 +2523,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_blog_retrieve"];
+        get: operations["cms_blog_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2539,7 +2539,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_legal_list"];
+        get: operations["cms_legal_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2555,7 +2555,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_navigation_list"];
+        get: operations["cms_navigation_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2571,7 +2571,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_pages_retrieve"];
+        get: operations["cms_pages_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2587,7 +2587,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_redirects_resolve_retrieve"];
+        get: operations["cms_redirects_resolve_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2603,7 +2603,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_cms_sitemap_retrieve"];
+        get: operations["cms_sitemap_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2619,7 +2619,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_inventory_availability_retrieve"];
+        get: operations["inventory_availability_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2635,7 +2635,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_invoices_retrieve"];
+        get: operations["invoices_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2651,7 +2651,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_invoices_download_link_retrieve"];
+        get: operations["invoices_download_link_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2667,7 +2667,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_invoices_download_retrieve"];
+        get: operations["invoices_download_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2683,7 +2683,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_manufacturing_dashboard_retrieve"];
+        get: operations["manufacturing_dashboard_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2699,7 +2699,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_manufacturing_jobs_list"];
+        get: operations["manufacturing_jobs_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2717,7 +2717,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_jobs_assign_create"];
+        post: operations["manufacturing_jobs_assign_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2733,7 +2733,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_jobs_complete_create"];
+        post: operations["manufacturing_jobs_complete_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2749,7 +2749,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_jobs_fail_create"];
+        post: operations["manufacturing_jobs_fail_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2765,7 +2765,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_jobs_inspect_create"];
+        post: operations["manufacturing_jobs_inspect_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2781,7 +2781,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_jobs_pack_create"];
+        post: operations["manufacturing_jobs_pack_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2797,7 +2797,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_jobs_pause_create"];
+        post: operations["manufacturing_jobs_pause_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2813,7 +2813,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_jobs_reprint_create"];
+        post: operations["manufacturing_jobs_reprint_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2829,7 +2829,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_jobs_start_create"];
+        post: operations["manufacturing_jobs_start_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2845,7 +2845,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_jobs_from_personalised_create"];
+        post: operations["manufacturing_jobs_from_personalised_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2859,7 +2859,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_manufacturing_orders_customer_status_retrieve"];
+        get: operations["manufacturing_orders_customer_status_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2875,7 +2875,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_manufacturing_orders_margin_retrieve"];
+        get: operations["manufacturing_orders_margin_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2893,7 +2893,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_orders_ship_create"];
+        post: operations["manufacturing_orders_ship_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2907,9 +2907,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_manufacturing_printers_list"];
+        get: operations["manufacturing_printers_list"];
         put?: never;
-        post: operations["api_v1_manufacturing_printers_create"];
+        post: operations["manufacturing_printers_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2923,13 +2923,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_manufacturing_printers_retrieve"];
+        get: operations["manufacturing_printers_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["api_v1_manufacturing_printers_partial_update"];
+        patch: operations["manufacturing_printers_partial_update"];
         trace?: never;
     };
     "/api/v1/manufacturing/printers/{printer_id}/maintenance/": {
@@ -2941,7 +2941,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_manufacturing_printers_maintenance_create"];
+        post: operations["manufacturing_printers_maintenance_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2955,9 +2955,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_manufacturing_spools_list"];
+        get: operations["manufacturing_spools_list"];
         put?: never;
-        post: operations["api_v1_manufacturing_spools_create"];
+        post: operations["manufacturing_spools_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2973,7 +2973,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_media_customer_upload_create"];
+        post: operations["media_customer_upload_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2987,7 +2987,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_media_resolve_variant_retrieve"];
+        get: operations["media_resolve_variant_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3003,7 +3003,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_media_transformations_list"];
+        get: operations["media_transformations_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3019,7 +3019,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_orders_list"];
+        get: operations["orders_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3035,7 +3035,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_orders_retrieve"];
+        get: operations["orders_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3053,7 +3053,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_orders_cancel_create"];
+        post: operations["orders_cancel_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3067,9 +3067,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_orders_tracking_retrieve"];
+        get: operations["orders_tracking_retrieve"];
         put?: never;
-        post: operations["api_v1_orders_tracking_create"];
+        post: operations["orders_tracking_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3085,7 +3085,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_payments_orders_initiate_create"];
+        post: operations["payments_orders_initiate_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3101,7 +3101,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_payments_verify_create"];
+        post: operations["payments_verify_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3117,7 +3117,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_payments_webhook_create"];
+        post: operations["payments_webhook_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3131,9 +3131,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_pricing_admin_versions_list"];
+        get: operations["pricing_admin_versions_list"];
         put?: never;
-        post: operations["api_v1_pricing_admin_versions_create"];
+        post: operations["pricing_admin_versions_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3147,7 +3147,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_pricing_currencies_list"];
+        get: operations["pricing_currencies_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3163,7 +3163,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_pricing_customer_groups_list"];
+        get: operations["pricing_customer_groups_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3181,7 +3181,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_pricing_estimate_create"];
+        post: operations["pricing_estimate_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3195,7 +3195,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_pricing_resolve_retrieve"];
+        get: operations["pricing_resolve_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3213,7 +3213,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_printing_admin_options_create"];
+        post: operations["printing_admin_options_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3229,7 +3229,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_printing_admin_personalised_orders_preview_create"];
+        post: operations["printing_admin_personalised_orders_preview_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3245,7 +3245,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_printing_admin_personalised_orders_start_production_create"];
+        post: operations["printing_admin_personalised_orders_start_production_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3259,9 +3259,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_admin_printers_list"];
+        get: operations["printing_admin_printers_list"];
         put?: never;
-        post: operations["api_v1_printing_admin_printers_create"];
+        post: operations["printing_admin_printers_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3281,7 +3281,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["api_v1_printing_admin_printers_partial_update"];
+        patch: operations["printing_admin_printers_partial_update"];
         trace?: never;
     };
     "/api/v1/printing/admin/settings/": {
@@ -3291,13 +3291,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_admin_settings_retrieve"];
+        get: operations["printing_admin_settings_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["api_v1_printing_admin_settings_partial_update"];
+        patch: operations["printing_admin_settings_partial_update"];
         trace?: never;
     };
     "/api/v1/printing/files/": {
@@ -3307,7 +3307,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_files_list"];
+        get: operations["printing_files_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3323,7 +3323,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_files_retrieve"];
+        get: operations["printing_files_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3341,7 +3341,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_printing_files_complete_create"];
+        post: operations["printing_files_complete_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3357,7 +3357,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_printing_files_configure_create"];
+        post: operations["printing_files_configure_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3372,7 +3372,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["api_v1_printing_files_direct_upload_update"];
+        put: operations["printing_files_direct_upload_update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3387,7 +3387,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_files_download_url_retrieve"];
+        get: operations["printing_files_download_url_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3403,7 +3403,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_files_signed_download_retrieve"];
+        get: operations["printing_files_signed_download_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3421,7 +3421,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_printing_files_claim_create"];
+        post: operations["printing_files_claim_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3435,7 +3435,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_options_retrieve"];
+        get: operations["printing_options_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3451,7 +3451,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_personalised_assets_download_retrieve"];
+        get: operations["printing_personalised_assets_download_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3467,7 +3467,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_personalised_assets_download_url_retrieve"];
+        get: operations["printing_personalised_assets_download_url_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3483,9 +3483,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_personalised_orders_list"];
+        get: operations["printing_personalised_orders_list"];
         put?: never;
-        post: operations["api_v1_printing_personalised_orders_create"];
+        post: operations["printing_personalised_orders_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3499,7 +3499,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_personalised_orders_retrieve"];
+        get: operations["printing_personalised_orders_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3517,7 +3517,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_printing_personalised_orders_approve_create"];
+        post: operations["printing_personalised_orders_approve_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3533,7 +3533,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_printing_personalised_orders_assets_create"];
+        post: operations["printing_personalised_orders_assets_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3549,7 +3549,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_printing_personalised_orders_request_revision_create"];
+        post: operations["printing_personalised_orders_request_revision_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3563,7 +3563,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_printing_personalised_types_list"];
+        get: operations["printing_personalised_types_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3581,7 +3581,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_printing_uploads_init_create"];
+        post: operations["printing_uploads_init_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3597,7 +3597,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_promotions_validate_create"];
+        post: operations["promotions_validate_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3611,9 +3611,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_quotations_list"];
+        get: operations["quotations_list"];
         put?: never;
-        post: operations["api_v1_quotations_create"];
+        post: operations["quotations_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3627,7 +3627,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_quotations_retrieve"];
+        get: operations["quotations_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3645,7 +3645,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_quotations_accept_create"];
+        post: operations["quotations_accept_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3661,7 +3661,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_quotations_checkout_create"];
+        post: operations["quotations_checkout_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3677,7 +3677,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_quotations_reject_create"];
+        post: operations["quotations_reject_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3693,7 +3693,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_quotations_request_revision_create"];
+        post: operations["quotations_request_revision_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3707,7 +3707,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_quotations_admin_list"];
+        get: operations["quotations_admin_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3725,7 +3725,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_quotations_admin_quote_create"];
+        post: operations["quotations_admin_quote_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3741,7 +3741,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_quotations_admin_reject_create"];
+        post: operations["quotations_admin_reject_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3757,7 +3757,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_quotations_admin_review_create"];
+        post: operations["quotations_admin_review_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3771,9 +3771,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_returns_retrieve"];
+        get: operations["returns_retrieve"];
         put?: never;
-        post: operations["api_v1_returns_create"];
+        post: operations["returns_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3789,7 +3789,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_shipping_webhook_create"];
+        post: operations["shipping_webhook_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3803,9 +3803,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_support_admin_assignment_rules_list"];
+        get: operations["support_admin_assignment_rules_list"];
         put?: never;
-        post: operations["api_v1_support_admin_assignment_rules_create"];
+        post: operations["support_admin_assignment_rules_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3819,9 +3819,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_support_admin_canned_replies_list"];
+        get: operations["support_admin_canned_replies_list"];
         put?: never;
-        post: operations["api_v1_support_admin_canned_replies_create"];
+        post: operations["support_admin_canned_replies_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3837,7 +3837,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_support_admin_kb_create"];
+        post: operations["support_admin_kb_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3851,7 +3851,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_support_admin_reports_retrieve"];
+        get: operations["support_admin_reports_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3869,7 +3869,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_support_admin_sla_check_create"];
+        post: operations["support_admin_sla_check_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3883,7 +3883,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_support_admin_tickets_list"];
+        get: operations["support_admin_tickets_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3901,7 +3901,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_support_admin_tickets_assign_create"];
+        post: operations["support_admin_tickets_assign_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3917,7 +3917,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_support_inbound_email_create"];
+        post: operations["support_inbound_email_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3931,7 +3931,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_support_kb_list"];
+        get: operations["support_kb_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3947,7 +3947,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_support_kb_suggest_list"];
+        get: operations["support_kb_suggest_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3963,9 +3963,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_support_service_requests_list"];
+        get: operations["support_service_requests_list"];
         put?: never;
-        post: operations["api_v1_support_service_requests_create"];
+        post: operations["support_service_requests_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3979,7 +3979,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_support_service_requests_retrieve"];
+        get: operations["support_service_requests_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3997,7 +3997,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_support_service_requests_transition_create"];
+        post: operations["support_service_requests_transition_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4011,9 +4011,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_support_tickets_list"];
+        get: operations["support_tickets_list"];
         put?: never;
-        post: operations["api_v1_support_tickets_create"];
+        post: operations["support_tickets_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4027,7 +4027,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_support_tickets_retrieve"];
+        get: operations["support_tickets_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4045,7 +4045,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_support_tickets_attachments_create"];
+        post: operations["support_tickets_attachments_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4061,7 +4061,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_support_tickets_reply_create"];
+        post: operations["support_tickets_reply_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4077,7 +4077,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_tax_estimate_create"];
+        post: operations["tax_estimate_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4091,7 +4091,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_tax_jurisdictions_list"];
+        get: operations["tax_jurisdictions_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4107,7 +4107,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_tax_products_retrieve"];
+        get: operations["tax_products_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4125,7 +4125,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_tax_validate_gstin_create"];
+        post: operations["tax_validate_gstin_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4141,7 +4141,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_warranty_claims_create"];
+        post: operations["warranty_claims_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4157,7 +4157,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["api_v1_warranty_register_create"];
+        post: operations["warranty_register_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4171,9 +4171,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["api_v1_wishlist_retrieve"];
+        get: operations["wishlist_retrieve"];
         put?: never;
-        post: operations["api_v1_wishlist_create"];
+        post: operations["wishlist_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4190,7 +4190,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["api_v1_wishlist_destroy"];
+        delete: operations["wishlist_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -7882,7 +7882,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    api_v1_admin_audit_logs_retrieve: {
+    admin_audit_logs_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -7903,7 +7903,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_definitions_list: {
+    admin_catalog_attribute_definitions_list: {
         parameters: {
             query?: {
                 /** @description A page number within the paginated result set. */
@@ -7925,7 +7925,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_definitions_create: {
+    admin_catalog_attribute_definitions_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -7950,7 +7950,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_definitions_destroy: {
+    admin_catalog_attribute_definitions_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -7970,7 +7970,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_definitions_partial_update: {
+    admin_catalog_attribute_definitions_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -7997,7 +7997,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_groups_list: {
+    admin_catalog_attribute_groups_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -8016,7 +8016,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_groups_create: {
+    admin_catalog_attribute_groups_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8041,7 +8041,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_groups_destroy: {
+    admin_catalog_attribute_groups_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -8061,7 +8061,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_groups_partial_update: {
+    admin_catalog_attribute_groups_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -8088,7 +8088,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_options_list: {
+    admin_catalog_attribute_options_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -8107,7 +8107,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_options_create: {
+    admin_catalog_attribute_options_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8132,7 +8132,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_options_destroy: {
+    admin_catalog_attribute_options_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -8152,7 +8152,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_attribute_options_partial_update: {
+    admin_catalog_attribute_options_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -8179,7 +8179,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_brands_list: {
+    admin_catalog_brands_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -8198,7 +8198,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_brands_create: {
+    admin_catalog_brands_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8223,7 +8223,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_categories_list: {
+    admin_catalog_categories_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -8242,7 +8242,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_categories_create: {
+    admin_catalog_categories_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8267,7 +8267,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_compatibility_rules_list: {
+    admin_catalog_compatibility_rules_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -8286,7 +8286,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_compatibility_rules_create: {
+    admin_catalog_compatibility_rules_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8311,7 +8311,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_compatibility_rules_destroy: {
+    admin_catalog_compatibility_rules_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -8331,7 +8331,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_compatibility_rules_partial_update: {
+    admin_catalog_compatibility_rules_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -8358,7 +8358,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_compatibility_types_list: {
+    admin_catalog_compatibility_types_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -8377,7 +8377,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_compatibility_types_create: {
+    admin_catalog_compatibility_types_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8402,7 +8402,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_product_compatibilities_list: {
+    admin_catalog_product_compatibilities_list: {
         parameters: {
             query?: {
                 /** @description A page number within the paginated result set. */
@@ -8424,7 +8424,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_product_compatibilities_create: {
+    admin_catalog_product_compatibilities_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8449,7 +8449,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_product_compatibilities_verify_create: {
+    admin_catalog_product_compatibilities_verify_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8482,7 +8482,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_product_type_attributes_list: {
+    admin_catalog_product_type_attributes_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -8501,7 +8501,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_product_type_attributes_create: {
+    admin_catalog_product_type_attributes_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8526,7 +8526,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_product_type_attributes_destroy: {
+    admin_catalog_product_type_attributes_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -8546,7 +8546,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_product_type_attributes_partial_update: {
+    admin_catalog_product_type_attributes_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -8573,7 +8573,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_list: {
+    admin_catalog_products_list: {
         parameters: {
             query?: {
                 /** @description A page number within the paginated result set. */
@@ -8595,7 +8595,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_create: {
+    admin_catalog_products_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8620,7 +8620,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_retrieve: {
+    admin_catalog_products_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -8641,7 +8641,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_destroy: {
+    admin_catalog_products_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -8661,7 +8661,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_partial_update: {
+    admin_catalog_products_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -8688,7 +8688,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_attributes_list: {
+    admin_catalog_products_attributes_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -8709,7 +8709,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_attributes_create: {
+    admin_catalog_products_attributes_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8742,7 +8742,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_attributes_destroy: {
+    admin_catalog_products_attributes_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -8762,7 +8762,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_media_create: {
+    admin_catalog_products_media_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8792,7 +8792,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_variants_create: {
+    admin_catalog_products_variants_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8819,7 +8819,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_export_csv_retrieve: {
+    admin_catalog_products_export_csv_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -8840,7 +8840,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_products_import_csv_create: {
+    admin_catalog_products_import_csv_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8873,7 +8873,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_variant_compatibilities_list: {
+    admin_catalog_variant_compatibilities_list: {
         parameters: {
             query?: {
                 /** @description A page number within the paginated result set. */
@@ -8895,7 +8895,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_variant_compatibilities_create: {
+    admin_catalog_variant_compatibilities_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8920,7 +8920,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_variant_compatibilities_verify_create: {
+    admin_catalog_variant_compatibilities_verify_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -8953,7 +8953,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_variants_attributes_list: {
+    admin_catalog_variants_attributes_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -8974,7 +8974,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_variants_attributes_create: {
+    admin_catalog_variants_attributes_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9007,7 +9007,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_catalog_variants_attributes_destroy: {
+    admin_catalog_variants_attributes_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -9027,7 +9027,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_checkout_seller_settings_retrieve: {
+    admin_checkout_seller_settings_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -9046,7 +9046,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_checkout_seller_settings_partial_update: {
+    admin_checkout_seller_settings_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -9071,7 +9071,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_flags_retrieve: {
+    admin_flags_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -9092,7 +9092,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_flags_partial_update: {
+    admin_flags_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -9125,7 +9125,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_adjustments_list: {
+    admin_inventory_adjustments_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9144,7 +9144,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_adjustments_create: {
+    admin_inventory_adjustments_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9169,7 +9169,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_adjustments_approve_create: {
+    admin_inventory_adjustments_approve_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9202,7 +9202,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_batches_list: {
+    admin_inventory_batches_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9221,7 +9221,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_batches_create: {
+    admin_inventory_batches_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9246,7 +9246,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_goods_receipts_list: {
+    admin_inventory_goods_receipts_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9265,7 +9265,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_ledger_list: {
+    admin_inventory_ledger_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9284,7 +9284,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_levels_list: {
+    admin_inventory_levels_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9303,7 +9303,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_locations_list: {
+    admin_inventory_locations_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9322,7 +9322,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_locations_create: {
+    admin_inventory_locations_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9347,7 +9347,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_movements_list: {
+    admin_inventory_movements_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9366,7 +9366,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_policies_list: {
+    admin_inventory_policies_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9385,7 +9385,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_policies_create: {
+    admin_inventory_policies_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9410,7 +9410,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_purchase_orders_list: {
+    admin_inventory_purchase_orders_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9429,7 +9429,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_reorder_rules_list: {
+    admin_inventory_reorder_rules_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9448,7 +9448,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_reorder_rules_create: {
+    admin_inventory_reorder_rules_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9473,7 +9473,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_reports_retrieve: {
+    admin_inventory_reports_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -9494,7 +9494,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_reservations_list: {
+    admin_inventory_reservations_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9513,7 +9513,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_serials_list: {
+    admin_inventory_serials_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9532,7 +9532,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_serials_create: {
+    admin_inventory_serials_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9557,7 +9557,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_stock_list: {
+    admin_inventory_stock_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9576,7 +9576,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_stock_create: {
+    admin_inventory_stock_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9607,7 +9607,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_supplier_products_list: {
+    admin_inventory_supplier_products_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9626,7 +9626,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_supplier_products_create: {
+    admin_inventory_supplier_products_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9651,7 +9651,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_suppliers_list: {
+    admin_inventory_suppliers_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9670,7 +9670,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_suppliers_create: {
+    admin_inventory_suppliers_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9695,7 +9695,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_transfers_list: {
+    admin_inventory_transfers_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9714,7 +9714,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_warehouses_list: {
+    admin_inventory_warehouses_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9733,7 +9733,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_inventory_warehouses_create: {
+    admin_inventory_warehouses_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9758,7 +9758,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_invoices_export_csv_retrieve: {
+    admin_invoices_export_csv_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -9779,7 +9779,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_invoices_gst_summary_retrieve: {
+    admin_invoices_gst_summary_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -9800,7 +9800,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_assets_list: {
+    admin_media_assets_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9819,7 +9819,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_assets_safe_delete_create: {
+    admin_media_assets_safe_delete_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9854,7 +9854,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_assets_register_create: {
+    admin_media_assets_register_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9885,7 +9885,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_assets_signed_upload_create: {
+    admin_media_assets_signed_upload_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9918,7 +9918,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_brands_list: {
+    admin_media_brands_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9937,7 +9937,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_brands_create: {
+    admin_media_brands_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -9962,7 +9962,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_categories_list: {
+    admin_media_categories_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -9981,7 +9981,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_categories_create: {
+    admin_media_categories_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10006,7 +10006,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_folders_list: {
+    admin_media_folders_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10025,7 +10025,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_folders_create: {
+    admin_media_folders_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10050,7 +10050,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_history_list: {
+    admin_media_history_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10069,7 +10069,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_products_list: {
+    admin_media_products_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10088,7 +10088,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_products_create: {
+    admin_media_products_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10113,7 +10113,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_reports_retrieve: {
+    admin_media_reports_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -10134,7 +10134,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_tags_list: {
+    admin_media_tags_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10153,7 +10153,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_tags_create: {
+    admin_media_tags_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10178,7 +10178,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_transformations_list: {
+    admin_media_transformations_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10197,7 +10197,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_transformations_create: {
+    admin_media_transformations_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10222,7 +10222,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_variants_list: {
+    admin_media_variants_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10241,7 +10241,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_media_variants_create: {
+    admin_media_variants_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10266,7 +10266,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_notifications_logs_retrieve: {
+    admin_notifications_logs_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -10287,7 +10287,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_notifications_templates_retrieve: {
+    admin_notifications_templates_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -10308,7 +10308,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_notifications_templates_partial_update: {
+    admin_notifications_templates_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -10343,7 +10343,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_orders_list: {
+    admin_orders_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10362,7 +10362,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_orders_transition_create: {
+    admin_orders_transition_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10395,7 +10395,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_payments_reconciliation_retrieve: {
+    admin_payments_reconciliation_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -10416,7 +10416,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_cost_prices_list: {
+    admin_pricing_cost_prices_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10435,7 +10435,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_cost_prices_create: {
+    admin_pricing_cost_prices_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10460,7 +10460,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_exchange_rates_list: {
+    admin_pricing_exchange_rates_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10479,7 +10479,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_exchange_rates_create: {
+    admin_pricing_exchange_rates_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10504,7 +10504,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_history_list: {
+    admin_pricing_history_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10523,7 +10523,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_margins_retrieve: {
+    admin_pricing_margins_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -10544,7 +10544,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_price_list_items_list: {
+    admin_pricing_price_list_items_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10563,7 +10563,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_price_list_items_create: {
+    admin_pricing_price_list_items_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10588,7 +10588,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_price_lists_list: {
+    admin_pricing_price_lists_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10607,7 +10607,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_price_lists_create: {
+    admin_pricing_price_lists_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10632,7 +10632,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_quantity_tiers_list: {
+    admin_pricing_quantity_tiers_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10651,7 +10651,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_quantity_tiers_create: {
+    admin_pricing_quantity_tiers_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10676,7 +10676,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_rules_list: {
+    admin_pricing_rules_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10695,7 +10695,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_pricing_rules_create: {
+    admin_pricing_rules_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10720,7 +10720,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_promotions_coupons_list: {
+    admin_promotions_coupons_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10739,7 +10739,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_promotions_coupons_create: {
+    admin_promotions_coupons_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10764,7 +10764,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_promotions_coupons_retrieve: {
+    admin_promotions_coupons_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -10785,7 +10785,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_promotions_coupons_destroy: {
+    admin_promotions_coupons_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -10805,7 +10805,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_promotions_coupons_partial_update: {
+    admin_promotions_coupons_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -10832,7 +10832,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_returns_approve_create: {
+    admin_returns_approve_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10867,7 +10867,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_returns_inspect_create: {
+    admin_returns_inspect_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10902,7 +10902,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_shipping_shipments_create: {
+    admin_shipping_shipments_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10935,7 +10935,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_categories_list: {
+    admin_tax_categories_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10954,7 +10954,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_categories_create: {
+    admin_tax_categories_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -10979,7 +10979,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_hsn_list: {
+    admin_tax_hsn_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10998,7 +10998,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_hsn_create: {
+    admin_tax_hsn_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11023,7 +11023,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_product_mappings_list: {
+    admin_tax_product_mappings_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -11042,7 +11042,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_product_mappings_create: {
+    admin_tax_product_mappings_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11067,7 +11067,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_rates_list: {
+    admin_tax_rates_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -11086,7 +11086,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_rates_create: {
+    admin_tax_rates_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11111,7 +11111,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_reports_retrieve: {
+    admin_tax_reports_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -11132,7 +11132,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_rules_list: {
+    admin_tax_rules_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -11151,7 +11151,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_rules_create: {
+    admin_tax_rules_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11176,7 +11176,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_sac_list: {
+    admin_tax_sac_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -11195,7 +11195,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_sac_create: {
+    admin_tax_sac_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11220,7 +11220,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_variant_mappings_list: {
+    admin_tax_variant_mappings_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -11239,7 +11239,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_variant_mappings_create: {
+    admin_tax_variant_mappings_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11264,7 +11264,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_tax_verify_create: {
+    admin_tax_verify_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11300,7 +11300,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_users_list: {
+    admin_users_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -11319,7 +11319,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_users_create: {
+    admin_users_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11344,7 +11344,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_users_retrieve: {
+    admin_users_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -11365,7 +11365,7 @@ export interface operations {
             };
         };
     };
-    api_v1_admin_users_partial_update: {
+    admin_users_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -11392,7 +11392,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_addresses_list: {
+    auth_addresses_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -11411,7 +11411,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_addresses_create: {
+    auth_addresses_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11436,7 +11436,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_addresses_destroy: {
+    auth_addresses_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -11456,7 +11456,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_csrf_retrieve: {
+    auth_csrf_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -11477,7 +11477,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_login_create: {
+    auth_login_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11504,7 +11504,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_logout_create: {
+    auth_logout_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11537,7 +11537,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_me_retrieve: {
+    auth_me_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -11558,7 +11558,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_me_partial_update: {
+    auth_me_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -11585,7 +11585,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_mfa_disable_create: {
+    auth_mfa_disable_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11612,7 +11612,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_mfa_enable_create: {
+    auth_mfa_enable_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11639,7 +11639,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_mfa_setup_create: {
+    auth_mfa_setup_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11672,7 +11672,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_password_reset_create: {
+    auth_password_reset_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11699,7 +11699,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_password_reset_confirm_create: {
+    auth_password_reset_confirm_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11726,7 +11726,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_register_create: {
+    auth_register_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11763,7 +11763,7 @@ export interface operations {
             };
         };
     };
-    api_v1_auth_verify_email_create: {
+    auth_verify_email_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11790,7 +11790,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_admin_bulk_tiers_create: {
+    b2b_admin_bulk_tiers_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11815,7 +11815,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_admin_enquiries_list: {
+    b2b_admin_enquiries_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -11834,7 +11834,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_admin_enquiries_assign_create: {
+    b2b_admin_enquiries_assign_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11867,7 +11867,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_admin_organisations_credit_terms_create: {
+    b2b_admin_organisations_credit_terms_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11900,7 +11900,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_admin_organisations_prices_create: {
+    b2b_admin_organisations_prices_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11927,7 +11927,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_admin_organisations_verify_create: {
+    b2b_admin_organisations_verify_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -11960,7 +11960,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_admin_reports_retrieve: {
+    b2b_admin_reports_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -11981,7 +11981,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_admin_rfqs_quote_create: {
+    b2b_admin_rfqs_quote_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12008,7 +12008,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_enquiries_create: {
+    b2b_enquiries_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12033,7 +12033,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_members_create: {
+    b2b_organisations_members_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12060,7 +12060,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_orders_retrieve: {
+    b2b_organisations_orders_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12083,7 +12083,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_orders_invoice_create: {
+    b2b_organisations_orders_invoice_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12119,7 +12119,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_prices_list: {
+    b2b_organisations_prices_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -12140,7 +12140,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_purchase_orders_list: {
+    b2b_organisations_purchase_orders_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -12161,7 +12161,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_purchase_orders_create: {
+    b2b_organisations_purchase_orders_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12188,7 +12188,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_purchase_orders_approve_create: {
+    b2b_organisations_purchase_orders_approve_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12222,7 +12222,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_purchase_orders_convert_create: {
+    b2b_organisations_purchase_orders_convert_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12258,7 +12258,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_rfqs_list: {
+    b2b_organisations_rfqs_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -12279,7 +12279,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_rfqs_create: {
+    b2b_organisations_rfqs_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12306,7 +12306,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_rfqs_attachments_create: {
+    b2b_organisations_rfqs_attachments_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12340,7 +12340,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_rfqs_messages_list: {
+    b2b_organisations_rfqs_messages_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -12362,7 +12362,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_rfqs_messages_create: {
+    b2b_organisations_rfqs_messages_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12396,7 +12396,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_rfqs_respond_create: {
+    b2b_organisations_rfqs_respond_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12430,7 +12430,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_statement_retrieve: {
+    b2b_organisations_statement_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12453,7 +12453,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_me_retrieve: {
+    b2b_organisations_me_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12474,7 +12474,7 @@ export interface operations {
             };
         };
     };
-    api_v1_b2b_organisations_register_create: {
+    b2b_organisations_register_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12499,7 +12499,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cart_retrieve: {
+    cart_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12520,7 +12520,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cart_badges_retrieve: {
+    cart_badges_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12541,7 +12541,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cart_items_create: {
+    cart_items_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12574,7 +12574,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cart_items_destroy: {
+    cart_items_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -12594,7 +12594,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cart_items_save_create: {
+    cart_items_save_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12629,7 +12629,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_attributes_schema_retrieve: {
+    catalog_attributes_schema_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12650,7 +12650,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_brands_list: {
+    catalog_brands_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -12669,7 +12669,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_categories_retrieve: {
+    catalog_categories_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12690,7 +12690,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_compare_retrieve: {
+    catalog_compare_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12711,7 +12711,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_compatibility_check_retrieve: {
+    catalog_compatibility_check_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12732,7 +12732,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_compatibility_types_list: {
+    catalog_compatibility_types_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -12751,7 +12751,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_facets_retrieve: {
+    catalog_facets_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12772,7 +12772,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_products_list: {
+    catalog_products_list: {
         parameters: {
             query?: {
                 /** @description A page number within the paginated result set. */
@@ -12794,7 +12794,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_products_retrieve: {
+    catalog_products_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12815,7 +12815,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_products_compatible_retrieve: {
+    catalog_products_compatible_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12838,7 +12838,7 @@ export interface operations {
             };
         };
     };
-    api_v1_catalog_search_suggestions_retrieve: {
+    catalog_search_suggestions_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -12859,7 +12859,7 @@ export interface operations {
             };
         };
     };
-    api_v1_checkout_sessions_create: {
+    checkout_sessions_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12890,7 +12890,7 @@ export interface operations {
             };
         };
     };
-    api_v1_checkout_sessions_confirm_create: {
+    checkout_sessions_confirm_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12925,7 +12925,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_banners_list: {
+    cms_admin_banners_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -12944,7 +12944,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_banners_create: {
+    cms_admin_banners_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -12969,7 +12969,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_blog_list: {
+    cms_admin_blog_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -12988,7 +12988,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_blog_create: {
+    cms_admin_blog_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13013,7 +13013,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_blog_publish_create: {
+    cms_admin_blog_publish_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13046,7 +13046,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_legal_seed_create: {
+    cms_admin_legal_seed_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13077,7 +13077,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_navigation_list: {
+    cms_admin_navigation_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -13096,7 +13096,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_navigation_create: {
+    cms_admin_navigation_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13121,7 +13121,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_pages_list: {
+    cms_admin_pages_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -13140,7 +13140,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_pages_create: {
+    cms_admin_pages_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13165,7 +13165,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_pages_destroy: {
+    cms_admin_pages_destroy: {
         parameters: {
             query?: never;
             header?: never;
@@ -13185,7 +13185,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_pages_partial_update: {
+    cms_admin_pages_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -13212,7 +13212,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_pages_publish_create: {
+    cms_admin_pages_publish_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13245,7 +13245,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_redirects_list: {
+    cms_admin_redirects_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -13264,7 +13264,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_admin_redirects_create: {
+    cms_admin_redirects_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13289,7 +13289,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_banners_list: {
+    cms_banners_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -13308,7 +13308,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_blog_list: {
+    cms_blog_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -13327,7 +13327,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_blog_retrieve: {
+    cms_blog_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13348,7 +13348,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_legal_list: {
+    cms_legal_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -13367,7 +13367,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_navigation_list: {
+    cms_navigation_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -13386,7 +13386,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_pages_retrieve: {
+    cms_pages_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13409,7 +13409,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_redirects_resolve_retrieve: {
+    cms_redirects_resolve_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13430,7 +13430,7 @@ export interface operations {
             };
         };
     };
-    api_v1_cms_sitemap_retrieve: {
+    cms_sitemap_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13451,7 +13451,7 @@ export interface operations {
             };
         };
     };
-    api_v1_inventory_availability_retrieve: {
+    inventory_availability_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13474,7 +13474,7 @@ export interface operations {
             };
         };
     };
-    api_v1_invoices_retrieve: {
+    invoices_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13495,7 +13495,7 @@ export interface operations {
             };
         };
     };
-    api_v1_invoices_download_link_retrieve: {
+    invoices_download_link_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13518,7 +13518,7 @@ export interface operations {
             };
         };
     };
-    api_v1_invoices_download_retrieve: {
+    invoices_download_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13537,7 +13537,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_dashboard_retrieve: {
+    manufacturing_dashboard_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13558,7 +13558,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_jobs_list: {
+    manufacturing_jobs_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -13577,7 +13577,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_jobs_assign_create: {
+    manufacturing_jobs_assign_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13604,7 +13604,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_jobs_complete_create: {
+    manufacturing_jobs_complete_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13633,7 +13633,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_jobs_fail_create: {
+    manufacturing_jobs_fail_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13662,7 +13662,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_jobs_inspect_create: {
+    manufacturing_jobs_inspect_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13691,7 +13691,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_jobs_pack_create: {
+    manufacturing_jobs_pack_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13718,7 +13718,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_jobs_pause_create: {
+    manufacturing_jobs_pause_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13751,7 +13751,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_jobs_reprint_create: {
+    manufacturing_jobs_reprint_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13784,7 +13784,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_jobs_start_create: {
+    manufacturing_jobs_start_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13811,7 +13811,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_jobs_from_personalised_create: {
+    manufacturing_jobs_from_personalised_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13844,7 +13844,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_orders_customer_status_retrieve: {
+    manufacturing_orders_customer_status_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13867,7 +13867,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_orders_margin_retrieve: {
+    manufacturing_orders_margin_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13890,7 +13890,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_orders_ship_create: {
+    manufacturing_orders_ship_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13925,7 +13925,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_printers_list: {
+    manufacturing_printers_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -13944,7 +13944,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_printers_create: {
+    manufacturing_printers_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -13969,7 +13969,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_printers_retrieve: {
+    manufacturing_printers_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -13990,7 +13990,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_printers_partial_update: {
+    manufacturing_printers_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -14017,7 +14017,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_printers_maintenance_create: {
+    manufacturing_printers_maintenance_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14044,7 +14044,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_spools_list: {
+    manufacturing_spools_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -14063,7 +14063,7 @@ export interface operations {
             };
         };
     };
-    api_v1_manufacturing_spools_create: {
+    manufacturing_spools_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14088,7 +14088,7 @@ export interface operations {
             };
         };
     };
-    api_v1_media_customer_upload_create: {
+    media_customer_upload_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14119,7 +14119,7 @@ export interface operations {
             };
         };
     };
-    api_v1_media_resolve_variant_retrieve: {
+    media_resolve_variant_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -14142,7 +14142,7 @@ export interface operations {
             };
         };
     };
-    api_v1_media_transformations_list: {
+    media_transformations_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -14161,7 +14161,7 @@ export interface operations {
             };
         };
     };
-    api_v1_orders_list: {
+    orders_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -14180,7 +14180,7 @@ export interface operations {
             };
         };
     };
-    api_v1_orders_retrieve: {
+    orders_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -14201,7 +14201,7 @@ export interface operations {
             };
         };
     };
-    api_v1_orders_cancel_create: {
+    orders_cancel_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14234,7 +14234,7 @@ export interface operations {
             };
         };
     };
-    api_v1_orders_tracking_retrieve: {
+    orders_tracking_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -14257,7 +14257,7 @@ export interface operations {
             };
         };
     };
-    api_v1_orders_tracking_create: {
+    orders_tracking_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14292,7 +14292,7 @@ export interface operations {
             };
         };
     };
-    api_v1_payments_orders_initiate_create: {
+    payments_orders_initiate_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14327,7 +14327,7 @@ export interface operations {
             };
         };
     };
-    api_v1_payments_verify_create: {
+    payments_verify_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14360,7 +14360,7 @@ export interface operations {
             };
         };
     };
-    api_v1_payments_webhook_create: {
+    payments_webhook_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14393,7 +14393,7 @@ export interface operations {
             };
         };
     };
-    api_v1_pricing_admin_versions_list: {
+    pricing_admin_versions_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -14412,7 +14412,7 @@ export interface operations {
             };
         };
     };
-    api_v1_pricing_admin_versions_create: {
+    pricing_admin_versions_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14437,7 +14437,7 @@ export interface operations {
             };
         };
     };
-    api_v1_pricing_currencies_list: {
+    pricing_currencies_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -14456,7 +14456,7 @@ export interface operations {
             };
         };
     };
-    api_v1_pricing_customer_groups_list: {
+    pricing_customer_groups_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -14475,7 +14475,7 @@ export interface operations {
             };
         };
     };
-    api_v1_pricing_estimate_create: {
+    pricing_estimate_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14502,7 +14502,7 @@ export interface operations {
             };
         };
     };
-    api_v1_pricing_resolve_retrieve: {
+    pricing_resolve_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -14523,7 +14523,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_admin_options_create: {
+    printing_admin_options_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14558,7 +14558,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_admin_personalised_orders_preview_create: {
+    printing_admin_personalised_orders_preview_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14591,7 +14591,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_admin_personalised_orders_start_production_create: {
+    printing_admin_personalised_orders_start_production_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14624,7 +14624,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_admin_printers_list: {
+    printing_admin_printers_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -14643,7 +14643,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_admin_printers_create: {
+    printing_admin_printers_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14668,7 +14668,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_admin_printers_partial_update: {
+    printing_admin_printers_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -14695,7 +14695,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_admin_settings_retrieve: {
+    printing_admin_settings_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -14714,7 +14714,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_admin_settings_partial_update: {
+    printing_admin_settings_partial_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -14739,7 +14739,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_files_list: {
+    printing_files_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -14758,7 +14758,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_files_retrieve: {
+    printing_files_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -14779,7 +14779,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_files_complete_create: {
+    printing_files_complete_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14812,7 +14812,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_files_configure_create: {
+    printing_files_configure_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14839,7 +14839,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_files_direct_upload_update: {
+    printing_files_direct_upload_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -14874,7 +14874,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_files_download_url_retrieve: {
+    printing_files_download_url_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -14897,7 +14897,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_files_signed_download_retrieve: {
+    printing_files_signed_download_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -14920,7 +14920,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_files_claim_create: {
+    printing_files_claim_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -14953,7 +14953,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_options_retrieve: {
+    printing_options_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -14974,7 +14974,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_personalised_assets_download_retrieve: {
+    printing_personalised_assets_download_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -14995,7 +14995,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_personalised_assets_download_url_retrieve: {
+    printing_personalised_assets_download_url_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -15018,7 +15018,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_personalised_orders_list: {
+    printing_personalised_orders_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15037,7 +15037,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_personalised_orders_create: {
+    printing_personalised_orders_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15062,7 +15062,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_personalised_orders_retrieve: {
+    printing_personalised_orders_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -15083,7 +15083,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_personalised_orders_approve_create: {
+    printing_personalised_orders_approve_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15116,7 +15116,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_personalised_orders_assets_create: {
+    printing_personalised_orders_assets_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15149,7 +15149,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_personalised_orders_request_revision_create: {
+    printing_personalised_orders_request_revision_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15182,7 +15182,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_personalised_types_list: {
+    printing_personalised_types_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15201,7 +15201,7 @@ export interface operations {
             };
         };
     };
-    api_v1_printing_uploads_init_create: {
+    printing_uploads_init_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15228,7 +15228,7 @@ export interface operations {
             };
         };
     };
-    api_v1_promotions_validate_create: {
+    promotions_validate_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15261,7 +15261,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_list: {
+    quotations_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15280,7 +15280,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_create: {
+    quotations_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15305,7 +15305,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_retrieve: {
+    quotations_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -15326,7 +15326,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_accept_create: {
+    quotations_accept_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15359,7 +15359,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_checkout_create: {
+    quotations_checkout_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15388,7 +15388,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_reject_create: {
+    quotations_reject_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15421,7 +15421,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_request_revision_create: {
+    quotations_request_revision_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15448,7 +15448,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_admin_list: {
+    quotations_admin_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15467,7 +15467,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_admin_quote_create: {
+    quotations_admin_quote_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15494,7 +15494,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_admin_reject_create: {
+    quotations_admin_reject_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15527,7 +15527,7 @@ export interface operations {
             };
         };
     };
-    api_v1_quotations_admin_review_create: {
+    quotations_admin_review_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15560,7 +15560,7 @@ export interface operations {
             };
         };
     };
-    api_v1_returns_retrieve: {
+    returns_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -15581,7 +15581,7 @@ export interface operations {
             };
         };
     };
-    api_v1_returns_create: {
+    returns_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15614,7 +15614,7 @@ export interface operations {
             };
         };
     };
-    api_v1_shipping_webhook_create: {
+    shipping_webhook_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15647,7 +15647,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_admin_assignment_rules_list: {
+    support_admin_assignment_rules_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15666,7 +15666,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_admin_assignment_rules_create: {
+    support_admin_assignment_rules_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15691,7 +15691,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_admin_canned_replies_list: {
+    support_admin_canned_replies_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15710,7 +15710,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_admin_canned_replies_create: {
+    support_admin_canned_replies_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15735,7 +15735,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_admin_kb_create: {
+    support_admin_kb_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15760,7 +15760,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_admin_reports_retrieve: {
+    support_admin_reports_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -15781,7 +15781,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_admin_sla_check_create: {
+    support_admin_sla_check_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15814,7 +15814,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_admin_tickets_list: {
+    support_admin_tickets_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15833,7 +15833,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_admin_tickets_assign_create: {
+    support_admin_tickets_assign_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15866,7 +15866,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_inbound_email_create: {
+    support_inbound_email_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15891,7 +15891,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_kb_list: {
+    support_kb_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15910,7 +15910,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_kb_suggest_list: {
+    support_kb_suggest_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15929,7 +15929,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_service_requests_list: {
+    support_service_requests_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15948,7 +15948,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_service_requests_create: {
+    support_service_requests_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -15973,7 +15973,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_service_requests_retrieve: {
+    support_service_requests_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -15994,7 +15994,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_service_requests_transition_create: {
+    support_service_requests_transition_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -16021,7 +16021,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_tickets_list: {
+    support_tickets_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -16040,7 +16040,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_tickets_create: {
+    support_tickets_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -16065,7 +16065,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_tickets_retrieve: {
+    support_tickets_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -16086,7 +16086,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_tickets_attachments_create: {
+    support_tickets_attachments_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -16113,7 +16113,7 @@ export interface operations {
             };
         };
     };
-    api_v1_support_tickets_reply_create: {
+    support_tickets_reply_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -16140,7 +16140,7 @@ export interface operations {
             };
         };
     };
-    api_v1_tax_estimate_create: {
+    tax_estimate_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -16173,7 +16173,7 @@ export interface operations {
             };
         };
     };
-    api_v1_tax_jurisdictions_list: {
+    tax_jurisdictions_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -16192,7 +16192,7 @@ export interface operations {
             };
         };
     };
-    api_v1_tax_products_retrieve: {
+    tax_products_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -16215,7 +16215,7 @@ export interface operations {
             };
         };
     };
-    api_v1_tax_validate_gstin_create: {
+    tax_validate_gstin_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -16248,7 +16248,7 @@ export interface operations {
             };
         };
     };
-    api_v1_warranty_claims_create: {
+    warranty_claims_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -16281,7 +16281,7 @@ export interface operations {
             };
         };
     };
-    api_v1_warranty_register_create: {
+    warranty_register_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -16314,7 +16314,7 @@ export interface operations {
             };
         };
     };
-    api_v1_wishlist_retrieve: {
+    wishlist_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -16335,7 +16335,7 @@ export interface operations {
             };
         };
     };
-    api_v1_wishlist_create: {
+    wishlist_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -16368,7 +16368,7 @@ export interface operations {
             };
         };
     };
-    api_v1_wishlist_destroy: {
+    wishlist_destroy: {
         parameters: {
             query?: never;
             header?: never;

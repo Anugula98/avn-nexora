@@ -89,3 +89,15 @@ Other: `.github/workflows/ci.yml`, `docs/TESTING.md`, `docs/f2_baseline/` (new),
   externally blocked; no success was simulated.
 - **Real browser.** WebGL rendering, layout and the 3D scene are untested in a browser; jsdom
   only checks the fallbacks. E2E (Playwright) belongs to F3. Docker builds were not run.
+
+## 7. First CI run on GitHub (after push of `5aa7b47`)
+
+Two jobs failed; both were environment differences that local runs could not show.
+
+| # | Severity | Defect | Fix and proof |
+|---|---|---|---|
+| 13 | High | The root `.gitignore` rule `media/` (meant for uploads) also matched `frontend/src/components/media/`. The 18 Phase 13 media components and `OptimizedImage.test.tsx` (32 tests) were never in the repository. CI ran 66 tests instead of 98, and branch coverage fell to 23.82%, below the 25% floor | Rule anchored to `/media/` and `backend/media/`. **The 18 files must now be committed.** None is imported by committed code, which is why CI still built |
+| 14 | Medium | `schema.yml` differed between Windows and Linux. drf-spectacular guesses the path prefix with `os.path.commonpath`, which returns `\\api\\v1` on Windows, so no prefix was stripped: operation ids were `api_v1_*` locally and `v1_*` on CI | `SCHEMA_PATH_PREFIX` set explicitly. `common/tests/test_openapi_schema_portable.py` generates the schema with Windows and Linux path functions and requires identical output; it failed first (347 operations differed) and passes now. Operation ids are now `wishlist_retrieve` style, tagged by app |
+
+The F2 coverage floor was measured with the media test present, so it stays at 26/25/20/27; CI
+will meet it once the media files are committed.

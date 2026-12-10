@@ -17,7 +17,9 @@ htmlcov/
 coverage.xml
 db.sqlite3
 staticfiles/
-media/
+# Uploaded files only. An unanchored "media/" also hid frontend/src/components/media/.
+/media/
+backend/media/
 private_storage/
 
 # Node / Next.js
