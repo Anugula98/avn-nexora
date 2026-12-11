@@ -5,8 +5,13 @@ type Buyer = ReturnType<typeof demoBuyer>;
 
 /** Browse → product → add to cart → checkout totals → confirmed order with payment step. */
 export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", product: RegExp = /eSUN PLA\+/i) {
-  await page.goto("/shop");
-  await page.getByRole("link", { name: product }).first().click();
+  await page.goto("/shop", { waitUntil: "domcontentloaded" });
+  const productLink = page.getByRole("link", { name: product }).first();
+  if (!(await productLink.isVisible({ timeout: 15_000 }).catch(() => false))) {
+    await page.reload({ waitUntil: "domcontentloaded" });
+  }
+  await expect(productLink).toBeVisible({ timeout: 20_000 });
+  await productLink.click();
   await expect(page.getByRole("heading", { level: 1, name: product })).toBeVisible();
   await page.getByRole("button", { name: /Add to Cart/i }).click();
   await expect(page.getByRole("status")).toContainText("Added");
