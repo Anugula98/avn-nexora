@@ -42,3 +42,6 @@ Thumbs.db
 
 # Saved e2e sign-in sessions (frontend/e2e/auth.setup.ts)
 frontend/e2e/.auth/
+
+# Playwright HTML report (CI uploads it as an artifact)
+frontend/playwright-report/

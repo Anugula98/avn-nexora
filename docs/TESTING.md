@@ -190,6 +190,13 @@ Needs PostgreSQL (`POSTGRES_*`) and Redis 6.2+ (`E2E_REDIS_URL`); with an older 
 `E2E_STACK_ARGS=--eager-tasks`. On Windows set `E2E_PYTHON` to the venv's python.exe. Demo users,
 including MFA secrets, are in `frontend/e2e/fixtures/demo-users.json` (e2e only).
 
+### In CI
+
+The `e2e` job runs as seven parallel jobs, each with its own PostgreSQL 16, Redis 7, real Celery
+worker and stack: the Chromium gate (every spec three times, `--repeat-each=3`) in three shards,
+Chromium tablet/phone, Firefox, WebKit, and Lighthouse. On failure each job uploads
+`playwright-<suite>` with traces, screenshots, videos and the HTML report.
+
 ### Baseline before any F3 fix (existing specs, Chromium, three runs)
 
 23 tests: 12 passed 3/3, 11 failed 0/3, 0 flaky. Failures: proxy redirect loop (4, app),

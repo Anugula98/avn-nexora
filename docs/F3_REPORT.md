@@ -158,6 +158,7 @@ Raw CSV: `docs/f3_baseline/load_*.csv`.
 | 24 | Open | WebKit, iPad emulation only: after tapping a product link the product page sometimes never renders, though the product request returns 200 in under 0.5 s (2 of 55, then 1 of 15) | Unknown | Not fixed; cause not established. CI (Linux WebKit) will show whether it is platform-specific |
 | 25 | Info | Playwright's `webServer` runs through `cmd.exe` on Windows, which cannot run a relative `../venv/...` path | Test config | Paths resolved to absolute and quoted |
 | 26 | Unknown | One Vitest run had 1 failing test; the next six runs passed and the failing name was not captured | Unknown | Not reproduced |
+| 27 | High (CI) | The first CI e2e run (commit db185dd) hit the job's 90-minute limit while still in the three-run Chromium step, so it reported no result and uploaded no traces. All three suites (229 Chromium tests, the browser matrix, Lighthouse) ran one after another on one runner, and Django ran under gunicorn with 3 single-threaded workers: at most 3 requests at once against two browsers, server rendering and prefetches. With the real Celery worker on Redis 7 the Chromium suite passes locally (77/77, threaded development server), so the worker is not the cause. The CI log was not readable here (it needs repository admin rights) | CI | Seven parallel jobs: the three-run gate in 3 shards (each test still runs 3 times), Chromium tablet/phone, Firefox, WebKit and Lighthouse. gunicorn with 8 threads per worker. Playwright stops after 10 failures or 45 min so reports are always written, and traces upload on failure or cancellation |
 
 ## 5. Features with no screen (journeys proved through the API)
 
@@ -180,7 +181,8 @@ backend, untested as UI**:
    by every run. Untrack them and add them to `.gitignore`?
 4. TOTP replay (defect 11): fix now or schedule.
 5. Product pages are rendered on every request (`force-dynamic`, `no-store`). Short ISR caching would cut server load sharply but makes price and stock up to N seconds old (defect 19).
-6. Deployments should build the frontend with the API reachable, or revalidate the home page after deploy (defect 21).
+6. Production gunicorn (`backend/Dockerfile`, compose files) runs 3 single-threaded workers: 3 requests at once per instance. Consider `--threads` or more workers before launch (defect 27; F4).
+7. Deployments should build the frontend with the API reachable, or revalidate the home page after deploy (defect 21).
 
 ## 7. Not verified
 

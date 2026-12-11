@@ -1,0 +1,2385 @@
+[WebServer] [e2e-stack] database avn_nexora_e2e recreated
+[WebServer] [e2e-stack] $ E:\Django\AVN_NEXORA_final\venv\Scripts\python.exe manage.py migrate --noinput
+
+[WebServer] Operations to perform:
+[WebServer]   Apply all migrations: accounts, admin, audit, auth, b2b, cart, catalog, checkout, cms, common, contenttypes, editorial, inventory, invoices, manufacturing, media_master, notifications, orders, payments, pricing, printing, promotions, quotations, returns, sessions, shipping, support, taggit, tax, wagtailadmin, wagtailcore, wagtaildocs, wagtailembeds, wagtailforms, wagtailimages, wagtailredirects, wagtailsearch, wagtailusers
+
+[WebServer] Running migrations:
+
+[WebServer]   Applying contenttypes.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying contenttypes.0002_remove_content_type_name...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0002_alter_permission_name_max_length...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0003_alter_user_email_max_length...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0004_alter_user_username_opts...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0005_alter_user_last_login_null...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0006_require_contenttypes_0002...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0007_alter_validators_add_error_messages...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0008_alter_user_username_max_length...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0009_alter_user_last_name_max_length...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0010_alter_group_name_max_length...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0011_update_proxy_permissions...
+
+[WebServer]  OK
+[WebServer]   Applying auth.0012_alter_user_first_name_max_length...
+
+[WebServer]  OK
+[WebServer]   Applying accounts.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying accounts.0002_seed_rbac...
+
+[WebServer]  OK
+[WebServer]   Applying accounts.0003_seed_admin_rbac_group...
+
+[WebServer]  OK
+[WebServer]   Applying admin.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying admin.0002_logentry_remove_auto_add...
+
+[WebServer]  OK
+[WebServer]   Applying admin.0003_logentry_add_action_flag_choices...
+
+[WebServer]  OK
+[WebServer]   Applying audit.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying orders.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying orders.0002_order_ord_user_created_idx_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0002_search_gin_index...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0003_product_cat_prod_active_type_idx_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0004_brand_logo_url_category_image_url_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0005_product_thumbnail_url_product_user_manual_url...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0006_productvariant_sale_ends_at_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0007_alter_category_options_category_position...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0008_attributegroup_alter_attributedefinition_options_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0009_seed_attribute_groups...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0010_compatibilitytype_variantcompatibility_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0011_seed_compatibility_types...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0012_product_key_features...
+
+[WebServer]  OK
+[WebServer]   Applying orders.0003_f1_prepare_foreign_keys...
+
+[WebServer]  OK
+[WebServer]   Applying orders.0004_f1_foreign_key_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying catalog.0013_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying orders.0005_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying b2b.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying b2b.0002_purchaseorder_purchaseorderlineitem_requestforquote_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying b2b.0003_organisation_credit_terms_enabled_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying b2b.0004_f1_prepare_foreign_keys...
+
+[WebServer]  OK
+[WebServer]   Applying b2b.0005_f1_foreign_key_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying b2b.0006_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying cart.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying cart.0002_f1_db_constraints...
+
+[WebServer]  OK
+
+[WebServer]   Applying checkout.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying checkout.0002_sellersettings_bank_details_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying checkout.0003_f1_prepare_foreign_keys...
+
+[WebServer]  OK
+[WebServer]   Applying checkout.0004_f1_foreign_key_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying checkout.0005_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying cms.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying common.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying common.0002_seed_flags...
+
+[WebServer]  OK
+[WebServer]   Applying common.0003_deadlettertask...
+
+[WebServer]  OK
+[WebServer]   Applying common.0004_f1_scope_flags...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0001_squashed_0016_change_page_url_path_to_text_field...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0017_change_edit_page_permission_description...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0018_pagerevision_submitted_for_moderation_index...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0019_verbose_names_cleanup...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0020_add_index_on_page_first_published_at...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0021_capitalizeverbose...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0022_add_site_name...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0023_alter_page_revision_on_delete_behaviour...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0024_collection...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0025_collection_initial_data...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0026_group_collection_permission...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0027_fix_collection_path_collation...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0024_alter_page_content_type_on_delete_behaviour...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0028_merge...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0029_unicode_slugfield_dj19...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0030_index_on_pagerevision_created_at...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0031_add_page_view_restriction_types...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0032_add_bulk_delete_page_permission...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0033_remove_golive_expiry_help_text...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0034_page_live_revision...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0035_page_last_published_at...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0036_populate_page_last_published_at...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0037_set_page_owner_editable...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0038_make_first_published_at_editable...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0039_collectionviewrestriction...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0040_page_draft_title...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0041_group_collection_permissions_verbose_name_plural...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0042_index_on_pagerevision_approved_go_live_at...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0043_lock_fields...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0044_add_unlock_grouppagepermission...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0045_assign_unlock_grouppagepermission...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0046_site_name_remove_null...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0047_add_workflow_models...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0048_add_default_workflows...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0049_taskstate_finished_by...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0050_workflow_rejected_to_needs_changes...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0051_taskstate_comment...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0052_pagelogentry...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0053_locale_model...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0054_initial_locale...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0055_page_locale_fields...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0056_page_locale_fields_populate...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0057_page_locale_fields_notnull...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0058_page_alias_of...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0059_apply_collection_ordering...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0060_fix_workflow_unique_constraint...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0061_change_promote_tab_helpt_text_and_verbose_names...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0062_comment_models_and_pagesubscription...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0063_modellogentry...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0064_log_timestamp_indexes...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0065_log_entry_uuid...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0066_collection_management_permissions...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0067_alter_pagerevision_content_json...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0068_log_entry_empty_object...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0069_log_entry_jsonfield...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0070_rename_pagerevision_revision...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0071_populate_revision_content_type...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0072_alter_revision_content_type_notnull...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0073_page_latest_revision...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0074_revision_object_str...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0075_populate_latest_revision_and_revision_object_str...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0076_modellogentry_revision...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0077_alter_revision_user...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0078_referenceindex...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0079_rename_taskstate_page_revision...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0080_generic_workflowstate...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0081_populate_workflowstate_content_type...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0082_alter_workflowstate_content_type_notnull...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0083_workflowcontenttype...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0084_add_default_page_permissions...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0085_add_grouppagepermission_permission...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0086_populate_grouppagepermission_permission...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0087_alter_grouppagepermission_unique_together_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0088_fix_log_entry_json_timestamps...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0089_log_entry_data_json_null_to_object...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0090_remove_grouppagepermission_permission_type...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0091_remove_revision_submitted_for_moderation...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0092_alter_collectionviewrestriction_password_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0093_uploadedfile...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0094_alter_page_locale...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0095_groupsitepermission...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0096_referenceindex_referenceindex_source_object_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0097_baselogentry_uuid_action_timestamp_indexes...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailcore.0098_apitoken...
+
+[WebServer]  OK
+[WebServer]   Applying editorial.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying editorial.0002_editorialhomepage_announcement_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying manufacturing.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying manufacturing.0002_seed_bambu_lab_h2d...
+
+[WebServer]  OK
+[WebServer]   Applying manufacturing.0003_printjob...
+
+[WebServer]  OK
+[WebServer]   Applying manufacturing.0004_printjob_assigned_spool_printjob_completed_at_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying manufacturing.0005_qcchecklisttemplate_jobcostrecord_packingchecklist_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying inventory.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying inventory.0002_stockpolicy_supplier_billing_address_supplier_code_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying inventory.0003_seed_default_warehouse_and_policies...
+
+[WebServer]  OK
+[WebServer]   Applying inventory.0004_f1_reservation_fields...
+
+[WebServer]  OK
+[WebServer]   Applying inventory.0005_f1_merge_legacy_stock...
+
+[WebServer]  OK
+[WebServer]   Applying inventory.0006_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying invoices.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying invoices.0002_f1_prepare_foreign_keys...
+
+[WebServer]  OK
+[WebServer]   Applying invoices.0003_f1_foreign_key_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying invoices.0004_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying invoices.0005_f1_credit_note_total_cap_trigger...
+
+[WebServer]  OK
+[WebServer]   Applying manufacturing.0006_f1_prepare_foreign_keys...
+
+[WebServer]  OK
+[WebServer]   Applying manufacturing.0007_f1_foreign_key_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying manufacturing.0008_f1_db_constraints...
+
+[WebServer]  OK
+
+[WebServer]   Applying media_master.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying media_master.0002_seed_folders_and_transformations...
+
+[WebServer]  OK
+[WebServer]   Applying media_master.0003_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying notifications.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying returns.0001_initial...
+
+[WebServer]  OK
+
+[WebServer]   Applying returns.0002_alter_returnpolicysettings_eligible_product_types...
+
+[WebServer]  OK
+[WebServer]   Applying returns.0003_f1_prepare_foreign_keys...
+
+[WebServer]  OK
+[WebServer]   Applying returns.0004_f1_foreign_key_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying returns.0005_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying payments.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying payments.0002_f1_prepare_foreign_keys...
+
+[WebServer]  OK
+[WebServer]   Applying payments.0003_f1_foreign_key_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying payments.0004_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying payments.0005_f1_refund_total_cap_trigger...
+
+[WebServer]  OK
+[WebServer]   Applying pricing.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying pricing.0002_currency_customerpricegroup_pricingrule_costprice_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying pricing.0003_seed_inr_and_retail_prices...
+
+[WebServer]  OK
+[WebServer]   Applying pricing.0004_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying printing.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying printing.0002_printerprofile_modelfile_analysis_error_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying printing.0003_printdeliveryoption_printmaterial_printlayerheight_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying printing.0004_personalisedproducttype_personalisedorder_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying printing.0005_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying promotions.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying promotions.0002_f1_prepare_foreign_keys...
+
+[WebServer]  OK
+[WebServer]   Applying promotions.0003_f1_foreign_key_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying promotions.0004_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying quotations.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying quotations.0002_f1_prepare_foreign_keys...
+
+[WebServer]  OK
+[WebServer]   Applying quotations.0003_f1_foreign_key_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying quotations.0004_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying sessions.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying shipping.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying shipping.0002_f1_prepare_foreign_keys...
+
+[WebServer]  OK
+[WebServer]   Applying shipping.0003_f1_foreign_key_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying shipping.0004_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying support.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying support.0002_helparticle_servicerequest_and_more...
+
+[WebServer]  OK
+[WebServer]   Applying support.0003_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying taggit.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying taggit.0002_auto_20150616_2121...
+
+[WebServer]  OK
+[WebServer]   Applying taggit.0003_taggeditem_add_unique_index...
+
+[WebServer]  OK
+[WebServer]   Applying taggit.0004_alter_taggeditem_content_type_alter_taggeditem_tag...
+
+[WebServer]  OK
+[WebServer]   Applying taggit.0005_auto_20220424_2025...
+
+[WebServer]  OK
+[WebServer]   Applying taggit.0006_rename_taggeditem_content_type_object_id_taggit_tagg_content_8fc721_idx...
+
+[WebServer]  OK
+[WebServer]   Applying tax.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying tax.0002_seed_indian_jurisdictions_and_categories...
+
+[WebServer]  OK
+[WebServer]   Applying tax.0003_f1_db_constraints...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailadmin.0001_create_admin_access_permissions...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailadmin.0002_admin...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailadmin.0003_admin_managed...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailadmin.0004_editingsession...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailadmin.0005_editingsession_is_editing...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailadmin.0006_formstate...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0002_initial_data...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0003_add_verbose_names...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0004_capitalizeverbose...
+
+[WebServer]  OK
+
+[WebServer]   Applying wagtaildocs.0005_document_collection...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0006_copy_document_permissions_to_collections...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0005_alter_uploaded_by_user_on_delete_action...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0007_merge...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0008_document_file_size...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0009_document_verbose_name_plural...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0010_document_file_hash...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0011_add_choose_permissions...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0012_uploadeddocument...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0013_delete_uploadeddocument...
+
+[WebServer]  OK
+[WebServer]   Applying wagtaildocs.0014_alter_document_file_size...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailembeds.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailembeds.0002_add_verbose_names...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailembeds.0003_capitalizeverbose...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailembeds.0004_embed_verbose_name_plural...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailembeds.0005_specify_thumbnail_url_max_length...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailembeds.0006_add_embed_hash...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailembeds.0007_populate_hash...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailembeds.0008_allow_long_urls...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailembeds.0009_embed_cache_until...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailforms.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailforms.0002_add_verbose_names...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailforms.0003_capitalizeverbose...
+
+[WebServer]  OK
+
+[WebServer]   Applying wagtailforms.0004_add_verbose_name_plural...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailforms.0005_alter_formsubmission_form_data...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailimages.0001_squashed_0021...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailimages.0022_uploadedimage...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailimages.0023_add_choose_permissions...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailimages.0024_index_image_file_hash...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailimages.0025_alter_image_file_alter_rendition_file...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailimages.0026_delete_uploadedimage...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailimages.0027_image_description...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailredirects.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailredirects.0002_add_verbose_names...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailredirects.0003_make_site_field_editable...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailredirects.0004_set_unique_on_path_and_site...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailredirects.0005_capitalizeverbose...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailredirects.0006_redirect_increase_max_length...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailredirects.0007_add_autocreate_fields...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailredirects.0008_add_verbose_name_plural...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailsearch.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailsearch.0002_add_verbose_names...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailsearch.0003_remove_editors_pick...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailsearch.0004_querydailyhits_verbose_name_plural...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailsearch.0005_create_indexentry...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailsearch.0006_customise_indexentry...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailsearch.0007_delete_editorspick...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailsearch.0008_remove_query_and_querydailyhits_models...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailsearch.0009_remove_ngram_autocomplete...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailsearch.0010_add_text_fields...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0001_initial...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0002_add_verbose_name_on_userprofile...
+
+[WebServer]  OK
+
+[WebServer]   Applying wagtailusers.0003_add_verbose_names...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0004_capitalizeverbose...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0005_make_related_name_wagtail_specific...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0006_userprofile_prefered_language...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0007_userprofile_current_time_zone...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0008_userprofile_avatar...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0009_userprofile_verbose_name_plural...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0010_userprofile_updated_comments_notifications...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0011_userprofile_dismissibles...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0012_userprofile_theme...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0013_userprofile_density...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0014_userprofile_contrast...
+
+[WebServer]  OK
+[WebServer]   Applying wagtailusers.0015_userprofile_keyboard_shortcuts...
+
+[WebServer]  OK
+
+[WebServer] [e2e-stack] $ E:\Django\AVN_NEXORA_final\venv\Scripts\python.exe manage.py seed_e2e
+
+[WebServer] Seeded demo catalog across all 6 product types.
+
+[WebServer] Seeded printing options and printer profile.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[WebServer] Published storefront page 3.
+
+[WebServer] E2E demo data ready.
+
+[WebServer] [e2e-stack] $ E:\Django\AVN_NEXORA_final\venv\Scripts\python.exe manage.py collectstatic --noinput -v 0
+
+[WebServer] [e2e-stack] gunicorn unavailable on this platform: using the Django development server
+
+[WebServer] Performing system checks...
+[WebServer] 
+
+[WebServer] System check identified no issues (0 silenced).
+
+[WebServer] December 11, 2026 - 10:17:26
+[WebServer] Django version 5.2.17, using settings 'config.settings.e2e'
+[WebServer] Starting development server at http://127.0.0.1:8000/
+[WebServer] Quit the server with CTRL-BREAK.
+[WebServer] 
+
+[WebServer] WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+[WebServer] For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+
+[WebServer] [e2e-stack] backend is up (http://127.0.0.1:8000/healthz)
+
+
+[WebServer] [e2e-stack] $ npm.cmd run build
+
+[WebServer] 
+[WebServer] > avn-nexora-frontend@0.1.0 build
+[WebServer] > next build
+[WebServer] 
+
+[WebServer]  
+[WebServer]  -------------- celery@venkatesh v5.4.0 (opalescent)
+[WebServer] --- ***** ----- 
+[WebServer] -- ******* ---- Windows-11-10.0.26200-SP0 2026-12-11 10:17:29
+[WebServer] - *** --- * --- 
+[WebServer] - ** ---------- [config]
+[WebServer] - ** ---------- .> app:         avn_nexora:0x15b2bdc74d0
+[WebServer] - ** ---------- .> transport:   redis://:**@localhost:6380/5
+[WebServer] - ** ---------- .> results:     redis://localhost:6380/5
+[WebServer] - *** --- * --- .> concurrency: 4 (solo)
+[WebServer] -- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+[WebServer] --- ***** ----- 
+[WebServer]  -------------- [queues]
+[WebServer]                 .> analysis         exchange=analysis(direct) key=analysis
+[WebServer]                 .> celery           exchange=celery(direct) key=celery
+[WebServer] 
+
+
+
+[WebServer] ▲ Next.js 16.5.0 (Turbopack)
+
+[WebServer] - Environments: .env.local
+
+[WebServer] ✓ Running next.config.ts took 406ms
+
+[WebServer] - Experiments (use with caution):
+
+[WebServer]   ✓ inlineCss
+
+[WebServer] 
+
+[WebServer]   Creating an optimized production build ...
+
+[WebServer] ✓ Compiled successfully in 81s
+
+[WebServer]   Running TypeScript ...
+
+[WebServer]   Finished TypeScript in 38.2s ...
+
+[WebServer]   Collecting page data using 3 workers ...
+
+[WebServer]   Generating static pages using 3 workers (0/33) ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[WebServer]   Generating static pages using 3 workers (8/33) 
+
+[WebServer]   Generating static pages using 3 workers (16/33) 
+
+[WebServer]   Generating static pages using 3 workers (24/33) 
+
+
+[WebServer] ✓ Generating static pages using 3 workers (33/33) in 2.7s
+
+[WebServer]   Finalizing page optimization ...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[WebServer] 
+
+[WebServer] Route (app)               Revalidate  Expire
+[WebServer] ┌ ○ /                            30s      1y
+[WebServer] ├ ○ /_not-found                  30s      1y
+[WebServer] ├ ○ /account                     30s      1y
+[WebServer] ├ ○ /account/invoices            30s      1y
+[WebServer] ├ ○ /account/models              30s      1y
+[WebServer] ├ ○ /account/returns             30s      1y
+[WebServer] ├ ○ /admin/finance               30s      1y
+[WebServer] ├ ○ /admin/inventory             30s      1y
+[WebServer] ├ ○ /admin/manufacturing         30s      1y
+[WebServer] ├ ○ /admin/marketing             30s      1y
+[WebServer] ├ ○ /admin/orders                30s      1y
+[WebServer] ├ ○ /admin/products              30s      1y
+[WebServer] ├ ○ /admin/quotations            30s      1y
+[WebServer] ├ ○ /b2b                         30s      1y
+[WebServer] ├ ○ /blog                        30s      1y
+[WebServer] ├ ƒ /blog/[slug]
+[WebServer] ├ ○ /cart                        30s      1y
+[WebServer] ├ ƒ /categories/[slug]
+[WebServer] ├ ○ /checkout                    30s      1y
+[WebServer] ├ ○ /compare                     30s      1y
+[WebServer] ├ ○ /custom-print                30s      1y
+[WebServer] ├ ○ /forgot-password             30s      1y
+[WebServer] ├ ƒ /legal/[slug]
+[WebServer] ├ ○ /login                       30s      1y
+[WebServer] ├ ○ /orders                      30s      1y
+[WebServer] ├ ƒ /pages/[slug]
+[WebServer] ├ ○ /personalised                30s      1y
+[WebServer] ├ ƒ /products/[slug]
+[WebServer] ├ ○ /quotes                      30s      1y
+[WebServer] ├ ƒ /quotes/[id]
+[WebServer] ├ ○ /register                    30s      1y
+[WebServer] ├ ○ /reset-password              30s      1y
+[WebServer] ├ ○ /robots.txt
+[WebServer] ├ ƒ /search
+[WebServer] ├ ƒ /shop
+[WebServer] ├ ƒ /sitemap.xml
+[WebServer] ├ ○ /support                     30s      1y
+[WebServer] ├ ƒ /tracking
+[WebServer] ├ ○ /verify-email                30s      1y
+[WebServer] └ ○ /wishlist                    30s      1y
+[WebServer] 
+
+[WebServer] 
+[WebServer] ○  (Static)   prerendered as static content
+[WebServer] ƒ  (Dynamic)  server-rendered on demand
+[WebServer] 
+
+[WebServer] 
+[WebServer] > avn-nexora-frontend@0.1.0 start
+[WebServer] > next start -p 3000
+[WebServer] 
+
+[WebServer] ▲ Next.js 16.5.0
+
+[WebServer] - Local:         http://localhost:3000
+
+[WebServer] - Network:       http://192.168.0.246:3000
+
+[WebServer] ✓ Ready in 766ms
+
+[WebServer] ✓ Running next.config.ts took 91ms
+
+
+[WebServer] [e2e-stack] frontend is up (http://localhost:3000)
+
+[WebServer] [e2e-stack] stack ready: http://localhost:3000 (Ctrl+C to stop)
+
+
+
+Running 77 tests using 2 workers
+
+[1/77] [setup] › e2e\auth.setup.ts:11:1 › sign in every demo user once
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[2/77] [chromium] › e2e\accessibility.spec.ts:7:5 › Phase 6E – Accessibility & Responsive Layout › desktop & mobile accessibility baseline on /
+[3/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /
+
+
+
+[4/77] [chromium] › e2e\accessibility.spec.ts:7:5 › Phase 6E – Accessibility & Responsive Layout › desktop & mobile accessibility baseline on /shop
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[5/77] [chromium] › e2e\accessibility.spec.ts:7:5 › Phase 6E – Accessibility & Responsive Layout › desktop & mobile accessibility baseline on /checkout
+[6/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /shop
+
+
+[7/77] [chromium] › e2e\accessibility.spec.ts:7:5 › Phase 6E – Accessibility & Responsive Layout › desktop & mobile accessibility baseline on /custom-print
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[8/77] [chromium] › e2e\accessibility.spec.ts:7:5 › Phase 6E – Accessibility & Responsive Layout › desktop & mobile accessibility baseline on /login
+
+[9/77] [chromium] › e2e\accessibility.spec.ts:7:5 › Phase 6E – Accessibility & Responsive Layout › desktop & mobile accessibility baseline on /b2b
+[10/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › @category
+
+
+[11/77] [chromium] › e2e\accessibility.spec.ts:7:5 › Phase 6E – Accessibility & Responsive Layout › desktop & mobile accessibility baseline on /support
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[12/77] [chromium] › e2e\checkout.spec.ts:3:1 › guest checkout up to payment step
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[13/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › @product
+[14/77] [chromium] › e2e\journeys\b2b.spec.ts:22:1 › B2B: register → RFQ → quote → PO → approval → order → invoice
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[15/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /search?q=pla
+
+
+
+
+
+
+[16/77] [chromium] › e2e\journeys\custom-print.spec.ts:8:1 › upload → preview → configure → quote → accept → pay → job → QC → ship
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[17/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /cart
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[18/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /checkout
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[19/77] [chromium] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message
+
+
+
+
+
+
+
+
+
+
+
+
+[chromium] › e2e\journeys\custom-print.spec.ts:75:1 › a file that is not a 3D model is rejected with a clear message
+rejected-file message: Invalid STL file: file is too small.
+
+[20/77] [chromium] › e2e\journeys\orders.spec.ts:21:1 › failed payment, then a successful retry
+[21/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /custom-print
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[22/77] [chromium] › e2e\journeys\orders.spec.ts:28:1 › coupon created by marketing is applied at checkout
+[23/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /personalised
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[24/77] [chromium] › e2e\journeys\orders.spec.ts:45:1 › customer cancels before shipment
+[25/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /compare
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[26/77] [chromium] › e2e\journeys\orders.spec.ts:58:1 › return with a partial refund and a credit note
+[27/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /wishlist
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[28/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /tracking
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[29/77] [chromium] › e2e\journeys\orders.spec.ts:94:1 › staff sign-in requires the authenticator code
+[30/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /quotes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[31/77] [chromium] › e2e\journeys\personalised.spec.ts:8:1 › personalised order with a revision, then design approval
+
+
+
+
+
+
+
+
+
+
+
+
+[32/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /b2b
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[33/77] [chromium] › e2e\journeys\purchase.spec.ts:5:1 › guest browse → cart → checkout → pay → shipped → delivered
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[34/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /support
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[35/77] [chromium] › e2e\journeys\support.spec.ts:4:1 › support ticket, staff reply, and internal notes stay private
+
+
+
+
+
+
+
+
+
+
+[36/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /login
+
+
+
+
+
+
+
+
+
+
+
+
+
+[37/77] [chromium] › e2e\phase2.spec.ts:4:3 › Phase 2 End-to-End Journeys (fake providers) › a) browse -> cart -> checkout -> order created
+
+
+
+
+
+
+
+
+[38/77] [chromium] › e2e\phase2.spec.ts:11:3 › Phase 2 End-to-End Journeys (fake providers) › b) failed payment retry flow
+
+
+
+[39/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /register
+
+
+
+
+
+
+
+
+
+[40/77] [chromium] › e2e\phase2.spec.ts:16:3 › Phase 2 End-to-End Journeys (fake providers) › c) return and partial refund cockpit
+
+
+
+
+
+
+
+
+
+
+
+
+
+[41/77] [chromium] › e2e\phase2.spec.ts:21:3 › Phase 2 End-to-End Journeys (fake providers) › d) coupon entry at checkout
+
+
+
+
+
+
+
+
+
+
+[42/77] [chromium] › e2e\phase2.spec.ts:26:3 › Phase 2 End-to-End Journeys (fake providers) › e) order management cockpit for cancellation and shipment
+[43/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, light theme › /forgot-password
+
+
+
+
+
+
+
+
+[44/77] [chromium] › e2e\phase3c.spec.ts:4:3 › Phase 3C – Custom Print Upload, Preview & Configure › upload → preview → rescale → configure works on desktop and mobile
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[45/77] [chromium] › e2e\phase3e.spec.ts:4:3 › Phase 3E – Custom Print Quotation Workflow › upload → configure → request quote → review → accept → pay
+
+
+
+
+
+
+
+
+
+
+
+[46/77] [chromium] › e2e\phase4d.spec.ts:4:3 › Phase 4D – Paid Quote → Job → QC → Pack → Ship › operator console displays dashboard KPIs and job workflow controls
+
+[47/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /
+
+
+
+
+
+
+
+
+
+[48/77] [chromium] › e2e\phase5d.spec.ts:4:3 › Phase 5D – B2B Portal & Support Ticket Creation › B2B portal renders business registration and enterprise enquiry form
+
+
+
+
+
+
+
+
+
+
+
+
+[49/77] [chromium] › e2e\phase5d.spec.ts:11:3 › Phase 5D – B2B Portal & Support Ticket Creation › Support center renders KB search and ticket creation form
+
+
+
+
+
+
+
+
+
+
+
+[50/77] [chromium] › e2e\security.spec.ts:40:3 › a customer stays inside their own data › staff pages are refused to a customer
+
+[51/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /shop
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[52/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › @category
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[53/77] [chromium] › e2e\security.spec.ts:55:3 › a customer stays inside their own data › another customer's order, invoice and file are refused
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[54/77] [chromium] › e2e\security.spec.ts:67:3 › a customer stays inside their own data › a signed file URL works until it expires
+[55/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › @product
+
+
+
+
+
+[56/77] [chromium] › e2e\shop.spec.ts:3:1 › browse -> search -> open product -> pick variant -> add to cart
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[57/77] [chromium] › e2e\stack.spec.ts:6:3 › same-origin API proxy › GET reaches the backend without a redirect
+
+[58/77] [chromium] › e2e\stack.spec.ts:12:3 › same-origin API proxy › POST reaches the backend without a redirect
+
+
+[59/77] [chromium] › e2e\stack.spec.ts:17:3 › same-origin API proxy › pages still answer with and without a trailing slash
+
+
+
+
+
+
+
+
+[60/77] [chromium] › e2e\storefront.spec.ts:8:3 › published storefront at desktop width
+[61/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /search?q=pla
+
+
+
+
+
+
+[62/77] [chromium] › e2e\storefront.spec.ts:8:3 › published storefront at tablet width
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[63/77] [chromium] › e2e\storefront.spec.ts:8:3 › published storefront at mobile width
+
+
+
+
+
+
+
+
+[64/77] [chromium] › e2e\storefront.spec.ts:40:1 › header search preserves the query and cart shows its empty state
+
+
+[65/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /cart
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[66/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /checkout
+
+
+
+
+
+
+
+
+[67/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /custom-print
+
+
+
+
+
+
+
+
+
+[68/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /personalised
+
+
+
+
+
+
+
+
+
+[69/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /compare
+
+
+
+
+
+
+
+
+[70/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /wishlist
+
+
+
+
+
+
+
+
+
+[71/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /tracking
+
+
+
+
+
+
+
+
+[72/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /quotes
+
+
+
+
+
+
+
+
+
+[73/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /b2b
+
+
+
+
+
+
+
+
+[74/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /support
+
+
+
+
+
+
+
+
+
+[75/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /login
+
+
+
+
+
+
+
+
+[76/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /register
+
+
+
+
+
+
+
+[77/77] [chromium] › e2e\a11y.spec.ts:26:7 › axe, dark theme › /forgot-password
+
+
+
+
+
+
+
+  Slow test file: [chromium] › e2e\a11y.spec.ts (8.5m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  77 passed (12.9m)

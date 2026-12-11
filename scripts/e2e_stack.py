@@ -191,13 +191,16 @@ def main() -> None:
 
     procs: list[subprocess.Popen] = []
     try:
-        # Serve Django as production does (gunicorn, 3 workers, see backend/Dockerfile). gunicorn
+        # Serve Django with gunicorn, as production does (backend/Dockerfile). gunicorn
         # does not run on Windows, where the single-process development server is the fallback and
         # parallel browser runs can overload it.
         gunicorn = shutil.which("gunicorn", path=str(Path(py).parent))
         if gunicorn and not WINDOWS:
+            # Threads as well as processes: Next.js server rendering, link prefetches and two
+            # browsers need far more than 3 requests at once. Three single-threaded workers made
+            # the CI run queue behind slow page renders until it hit the job's time limit.
             server = [gunicorn, "config.wsgi:application", "--bind", "127.0.0.1:8000",
-                      "--workers", "3", "--timeout", "120"]
+                      "--workers", "3", "--threads", "8", "--timeout", "120"]
         else:
             log("gunicorn unavailable on this platform: using the Django development server")
             server = [py, "manage.py", "runserver", "127.0.0.1:8000", "--noreload"]

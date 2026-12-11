@@ -21,6 +21,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: process.env.CI ? 2 : 3,
   retries: 0, // a journey must pass first time: retries would hide flakiness
+  // In CI, stop early and still write reports: after 10 failures, or before the step's time limit.
+  maxFailures: process.env.CI ? 10 : 0,
+  globalTimeout: process.env.CI ? 45 * 60_000 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }], ["json", { outputFile: "test-results/results.json" }]] : "list",
   use: {
     baseURL,
