@@ -1,0 +1,83 @@
+"""Shared Django admin pieces for staff operations (staff work happens in Django admin).
+
+`StaffRBACMixin` lets staff use a model's admin with the same named RBAC permissions the API uses
+(``accounts.manage_order`` and so on), and gates admin actions on them via
+``@admin.action(permissions=["manage_order"])``.
+
+`LockedRecordsMixin` is for records that only the order, payment and returns services may write:
+no adding, deleting, CSV import, or editing fields by hand (except `editable_fields`), so a status
+or amount can never change without the stock, shipment, refund and audit work that goes with it.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from django.http import HttpRequest
+
+from accounts.rbac import has_permission
+
+
+class StaffRBACMixin:
+    #: Named permissions (any of them) that let staff open this admin, besides Django's own.
+    view_permissions: tuple[str, ...] = ()
+
+    def _has_any(self, request: HttpRequest, perms: tuple[str, ...]) -> bool:
+        return any(has_permission(request.user, p) for p in perms)
+
+    def has_view_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return super().has_view_permission(request, obj) or self._has_any(  # type: ignore[misc]
+            request, self.view_permissions
+        )
+
+    def has_module_permission(self, request: HttpRequest) -> bool:
+        return super().has_module_permission(request) or self._has_any(  # type: ignore[misc]
+            request, self.view_permissions
+        )
+
+    # Used by @admin.action(permissions=[...]).
+    def has_manage_order_permission(self, request: HttpRequest) -> bool:
+        return has_permission(request.user, "accounts.manage_order")
+
+    def has_manage_finance_permission(self, request: HttpRequest) -> bool:
+        return has_permission(request.user, "accounts.manage_finance")
+
+
+class LockedRecordsMixin:
+    #: Fields staff may still edit by hand (empty: the record is view-only).
+    editable_fields: tuple[str, ...] = ()
+
+    def has_add_permission(self, request: HttpRequest | None, obj: Any = None) -> bool:
+        return False
+
+    def has_delete_permission(self, request: HttpRequest | None, obj: Any = None) -> bool:
+        return False
+
+    def has_change_permission(self, request: HttpRequest | None, obj: Any = None) -> bool:
+        if not self.editable_fields or request is None:
+            return False
+        return bool(
+            super().has_change_permission(request, obj)  # type: ignore[misc]
+            or StaffRBACMixin._has_any(self, request, getattr(self, "view_permissions", ()))  # type: ignore[arg-type]
+        )
+
+    def get_readonly_fields(self, request: HttpRequest | None, obj: Any = None) -> list[str]:
+        model = self.model  # type: ignore[attr-defined]
+        return [f.name for f in model._meta.fields if f.name not in self.editable_fields]
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return 0, [
+            "Import is turned off here: these records are written only by the order, payment "
+            "and returns processes."
+        ]
+
+
+class ReadOnlyInlineMixin:
+    def has_add_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return False
+
+    def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return False
+
+    def has_delete_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return False

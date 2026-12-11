@@ -1,0 +1,53 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-6 py-4">
+  <div class="rounded-lg border border-base-200 bg-white p-6 shadow-xs dark:border-base-800 dark:bg-base-900">
+    <h1 class="text-xl font-semibold text-base-900 dark:text-base-100">{{ title }}</h1>
+
+    <dl class="mt-4 grid grid-cols-2 gap-2 text-sm">
+      <dt class="text-base-500">Customer</dt><dd>{{ req.customer_email }}</dd>
+      <dt class="text-base-500">Order total</dt><dd>INR {{ req.order.total_inr }}</dd>
+      <dt class="text-base-500">Reason</dt><dd>{{ req.reason }}</dd>
+      <dt class="text-base-500">Status</dt><dd>{{ req.get_status_display }}</dd>
+      <dt class="text-base-500">Items</dt>
+      <dd>{% for item in req.items_json %}variant {{ item.variant_id }} &times; {{ item.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+    </dl>
+
+    <form method="post" class="mt-6 space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="{{ action_checkbox_name }}" value="{{ req.pk }}" />
+      <input type="hidden" name="action" value="refund_return_action" />
+      <input type="hidden" name="apply" value="1" />
+
+      <fieldset class="space-y-2 text-sm">
+        <legend class="font-medium text-base-700 dark:text-base-300">Decision</legend>
+        <label class="flex items-center gap-2"><input type="radio" name="decision" value="partial_refund" checked /> Partial refund (amount below)</label>
+        <label class="flex items-center gap-2"><input type="radio" name="decision" value="full_refund" /> Full refund (INR {{ req.order.total_inr }})</label>
+        <label class="flex items-center gap-2"><input type="radio" name="decision" value="reject" /> Reject the return (no refund; order goes back to delivered)</label>
+      </fieldset>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="id_refund_amount_inr" class="block text-sm font-medium text-base-700 dark:text-base-300">Refund amount (INR, partial refund only)</label>
+          <input id="id_refund_amount_inr" type="number" step="0.01" min="0" name="refund_amount_inr"
+                 class="mt-1 block w-full rounded-md border border-base-300 bg-white px-3 py-2 text-sm dark:border-base-700 dark:bg-base-800" />
+        </div>
+        <div>
+          <label for="id_notes" class="block text-sm font-medium text-base-700 dark:text-base-300">Inspection notes</label>
+          <input id="id_notes" type="text" name="notes" maxlength="255"
+                 class="mt-1 block w-full rounded-md border border-base-300 bg-white px-3 py-2 text-sm dark:border-base-700 dark:bg-base-800" />
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="restock_approved" /> Item is resellable: put it back in stock</label>
+
+      <p class="text-xs text-base-500">The refund is sent to the payment provider straight away and cannot be undone here.</p>
+      <div class="flex items-center gap-3">
+        <button type="submit" class="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700">Confirm decision</button>
+        <a href="." class="text-sm font-medium text-base-500 hover:text-base-700">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

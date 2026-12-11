@@ -320,3 +320,24 @@ Database PostgreSQL 17.4; provider: fakes that behave like Razorpay (refunds sta
   decision). The customer "refund issued" email is sent when the refund is created, not when it
   settles. Razorpay's dashboard webhook must include the two refund events (staging step).
 
+## 14. Staging order test and staff work in Django admin (2026-12-12)
+
+Staging (Render + Neon, Razorpay test mode): order AVN-20261211-03F9F92E, ₹805.82 (₹599 PLA +
+CGST 53.91 + SGST 53.91 + ₹99 shipping), paid by the owner with a Razorpay test card; order Paid,
+payment pay_UAplPJRaQg6XlW. Not seen: invoice and emails (no worker, L-30); Razorpay webhook
+response (owner's dashboard). New findings: L-30 to L-35 in `LAUNCH_GATE.md`. Also: the storefront
+staff stock page lists each variant twice (warehouse row and shelf row) and loads slowly; product
+colour buttons have no accessible names.
+
+Owner decision: staff work happens in Django admin. Added (tests first,
+`orders/tests/test_staff_admin.py`, 13 tests; 11 failed before):
+- Orders: actions **Create shipment** and **Mark delivered** (need `manage_order`); status,
+  totals and lines are read-only; no adding.
+- Returns: **Approve return** (`manage_order`) and **Inspect and refund / reject**
+  (`manage_finance`; one return at a time; a form asks decision, amount, restock, notes).
+  Status and refund fields are read-only.
+- Payments, payment events, refunds: read-only. Reconciliation mismatches: only *resolved* editable.
+- CSV import is turned off for these records (it wrote rows straight into the tables).
+- Staff with the matching role can open these pages without extra Django model permissions.
+Full suite: 991 passed, 4 skipped (opt-in Razorpay sandbox tests), PostgreSQL 17.4, fake providers.
+

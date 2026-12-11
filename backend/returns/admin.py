@@ -1,7 +1,15 @@
-from django.contrib import admin
+from decimal import Decimal, InvalidOperation
+
+from django.contrib import admin, messages
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
+from django.core.exceptions import ValidationError
+from django.db.models import QuerySet
+from django.http import HttpRequest, HttpResponse
+from django.template.response import TemplateResponse
 from unfold.admin import ModelAdmin
 
 from common.admin_mixins import CSVAdminMixin
+from common.admin_ops import LockedRecordsMixin, StaffRBACMixin
 from returns.models import (
     ReturnPolicySettings,
     ReturnRequest,
@@ -16,9 +24,76 @@ class ReturnPolicySettingsAdmin(CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(ReturnRequest)
-class ReturnRequestAdmin(CSVAdminMixin, ModelAdmin):
-    list_display = ("order_id", "customer_email", "reason")
-    search_fields = ("customer_email", "reason")
+class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
+    """Returns move only through actions: approve (reverse pickup), then inspect and refund."""
+
+    view_permissions = ("accounts.manage_order", "accounts.manage_finance")
+    list_display = ("order", "customer_email", "reason", "status", "refund_amount_inr")
+    list_filter = ("status",)
+    search_fields = ("customer_email", "reason", "order__order_number")
+    actions = [*CSVAdminMixin.actions, "approve_return_action", "refund_return_action"]
+
+    @admin.action(description="Approve return (books reverse pickup)", permissions=["manage_order"])
+    def approve_return_action(
+        self, request: HttpRequest, queryset: QuerySet[ReturnRequest]
+    ) -> None:
+        from returns.services import approve_return_request
+
+        for req in queryset:
+            try:
+                req = approve_return_request(return_id=req.pk, actor=request.user)
+            except ValidationError as exc:
+                messages.error(request, f"Return #{req.pk}: {'; '.join(exc.messages)}")
+                continue
+            messages.success(request, f"Return #{req.pk}: approved, return AWB {req.return_awb}.")
+
+    @admin.action(description="Inspect and refund / reject", permissions=["manage_finance"])
+    def refund_return_action(
+        self, request: HttpRequest, queryset: QuerySet[ReturnRequest]
+    ) -> HttpResponse | None:
+        from returns.services import inspect_and_decide_return
+
+        if queryset.count() != 1:
+            messages.error(request, "Refund one return at a time: select a single return.")
+            return None
+        req = queryset.select_related("order").get()
+        if request.POST.get("apply"):
+            decision = request.POST.get("decision", "")
+            try:
+                amount = Decimal(request.POST.get("refund_amount_inr") or "0")
+            except InvalidOperation:
+                messages.error(request, "Refund amount must be a number, e.g. 100.00.")
+                return None
+            try:
+                req = inspect_and_decide_return(
+                    return_id=req.pk,
+                    decision=decision,
+                    refund_amount_inr=amount,
+                    restock_approved=request.POST.get("restock_approved") == "on",
+                    notes=(request.POST.get("notes") or "").strip(),
+                    actor=request.user,
+                )
+            except ValidationError as exc:
+                messages.error(request, f"Return #{req.pk}: {'; '.join(exc.messages)}")
+                return None
+            if req.status == ReturnRequest.STATUS_REJECTED:
+                messages.success(request, f"Return #{req.pk}: rejected.")
+            else:
+                messages.success(
+                    request,
+                    f"Return #{req.pk}: refund of INR {req.refund_amount_inr} sent to the payment "
+                    "provider. Its status is under Payments > Refunds (pending until the "
+                    "provider confirms).",
+                )
+            return None
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta,
+            "req": req,
+            "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            "title": f"Inspect return #{req.pk} ({req.order.order_number})",
+        }
+        return TemplateResponse(request, "admin/returns/refund_return.html", context)
 
 
 @admin.register(WarrantyRegistration)
