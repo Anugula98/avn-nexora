@@ -77,6 +77,12 @@ export default function B2BPortalPage() {
         }
       );
       setFeedback(`Registered ${res.legal_name} (${res.status}).`);
+      // Show the new organisation now: the one loaded with the page said there was none.
+      try {
+        setOrgData(await apiRequest<OrgSummary>("/b2b/organisations/me/"));
+      } catch {
+        /* the confirmation above still stands; the summary appears on the next visit */
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to register organisation.");
     }
