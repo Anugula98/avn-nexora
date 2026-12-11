@@ -19,6 +19,7 @@ database avn_nexora_e2e (E2E_POSTGRES_DB).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import shutil
 import signal
@@ -135,12 +136,23 @@ def stop(procs: list[subprocess.Popen]) -> None:
             if WINDOWS:
                 subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
             else:
-                os.killpg(p.pid, signal.SIGTERM)
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(p.pid, signal.SIGTERM)
+    # One shared deadline, well inside the 60 s Playwright allows (playwright.config.ts,
+    # gracefulShutdown) before it SIGKILLs this script and the cleanup with it.
+    deadline = time.monotonic() + 25
     for p in procs:
         try:
-            p.wait(timeout=20)
+            p.wait(timeout=max(0.0, deadline - time.monotonic()))
         except subprocess.TimeoutExpired:
-            p.kill()
+            # Kill the whole group: p.kill() alone would leave the children (gunicorn workers,
+            # next-server under npm) running and holding the caller's output pipe open.
+            if WINDOWS:
+                p.kill()
+            else:
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
 
 
 def main() -> None:
@@ -200,7 +212,8 @@ def main() -> None:
             # browsers need far more than 3 requests at once. Three single-threaded workers made
             # the CI run queue behind slow page renders until it hit the job's time limit.
             server = [gunicorn, "config.wsgi:application", "--bind", "127.0.0.1:8000",
-                      "--workers", "3", "--threads", "8", "--timeout", "120"]
+                      "--workers", "3", "--threads", "8", "--timeout", "120",
+                      "--graceful-timeout", "10"]
         else:
             log("gunicorn unavailable on this platform: using the Django development server")
             server = [py, "manage.py", "runserver", "127.0.0.1:8000", "--noreload"]

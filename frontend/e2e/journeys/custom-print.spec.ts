@@ -13,7 +13,22 @@ test("upload → preview → configure → quote → accept → pay → job → 
   await page.goto("/custom-print");
   await page.locator("#model-file-input").setInputFiles(CUBE);
   await expect(page.getByText(/Analysis: (ok|warning)/)).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
+  // The viewer needs WebGL. Browsers without it (headless Firefox on CI's GPU-less Linux runners)
+  // must get the labelled fallback with the model's dimensions instead: assert whichever applies.
+  const webgl = await page.evaluate(() => {
+    // Same test as isWebGLAvailable() in ModelViewer3D.tsx.
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext && (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
+    );
+  });
+  if (webgl) {
+    await expect(page.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
+  } else {
+    const fallback = page.getByRole("region", { name: "3D model preview fallback" });
+    await expect(fallback).toContainText("3D preview unavailable");
+    await expect(fallback).toContainText(/Scaled dimensions: [\d.]+ × [\d.]+ × [\d.]+ mm/);
+  }
 
   // Configure and request a quote.
   await page.getByLabel("Quantity").fill("2");

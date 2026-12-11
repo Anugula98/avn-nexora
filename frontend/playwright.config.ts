@@ -38,6 +38,10 @@ export default defineConfig({
         url: `${baseURL}/api/v1/catalog/products/`,
         reuseExistingServer: !process.env.CI,
         timeout: 20 * 60_000,
+        // Without this Playwright SIGKILLs the stack, which cannot then stop Django, the worker and
+        // Next.js (they run in their own process groups). They kept the output pipe open and the
+        // run hung for 45 minutes after the last test on Linux. Ignored on Windows.
+        gracefulShutdown: { signal: "SIGTERM", timeout: 60_000 },
         stdout: "pipe",
         stderr: "pipe",
       },

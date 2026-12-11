@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useId, useRef, useState, useSyncExternalStore } from "react";
+import React, { useId, useRef, useState } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import Link from "next/link";
 import { Package, X, ZoomIn } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -8,13 +9,12 @@ import { Button } from "@/components/ui/button";
 import { ApiError, resolvePublicBackendUrl } from "@/services/api";
 import { addToCart, addToWishlist, type Product } from "@/services/catalog";
 
-const noSubscribe = () => () => {};
 
 export function ProductInteractive({ product, preview = false }: { product: Product; preview?: boolean }) {
   const router = useRouter();
   const qtyId = useId();
   // False in the server HTML, true once hydrated: a click before hydration would be silently lost.
-  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const hydrated = useHydrated();
   const zoom = useRef<HTMLDialogElement>(null);
   const [selectedId, setSelectedId] = useState<number>(product.variants[0]?.id ?? 0);
   const minOrderQty = Math.max(1, product.min_order_quantity ?? 1);

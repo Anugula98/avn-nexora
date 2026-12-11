@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
 import { apiRequest } from "@/services/api";
 import { getCartBadges } from "@/services/catalog";
 
@@ -19,6 +20,8 @@ interface OrgSummary {
 
 export default function B2BPortalPage() {
   const [orgData, setOrgData] = useState<OrgSummary | null>(null);
+  // Both forms are in the pre-rendered HTML: keep them disabled until a submit can be handled.
+  const hydrated = useHydrated();
   const [legalName, setLegalName] = useState("");
   const [gstin, setGstin] = useState("");
   const [addressLine1, setAddressLine1] = useState("");
@@ -140,6 +143,7 @@ export default function B2BPortalPage() {
       <div className="grid gap-8 md:grid-cols-2">
         <form onSubmit={handleRegisterOrg} className="rounded-lg border p-5 space-y-3">
           <h2 className="text-xl font-semibold">Register Business Account</h2>
+          <fieldset disabled={!hydrated} className="space-y-3">
           <input
             className="w-full rounded border px-3 py-2 text-sm bg-transparent"
             placeholder="Legal Company Name"
@@ -190,10 +194,12 @@ export default function B2BPortalPage() {
           >
             Register Organisation
           </button>
+          </fieldset>
         </form>
 
         <form id="enterprise-enquiry" onSubmit={handleEnquiry} className="rounded-lg border p-5 space-y-3">
           <h2 className="text-xl font-semibold">Enterprise Enquiry</h2>
+          <fieldset disabled={!hydrated} className="space-y-3">
           <input
             className="w-full rounded border px-3 py-2 text-sm bg-transparent"
             placeholder="Company Name"
@@ -230,6 +236,7 @@ export default function B2BPortalPage() {
           >
             Submit Enquiry
           </button>
+          </fieldset>
         </form>
       </div>
     </div>
