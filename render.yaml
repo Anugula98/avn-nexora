@@ -1,0 +1,139 @@
+# Render Blueprint: AVN Nexora STAGING (database on Neon, not Render).
+# Runbook: docs/STAGING_RENDER.md. Spec: https://render.com/docs/blueprint-spec
+#
+# Values marked "sync: false" are entered in the Render dashboard when the Blueprint is created;
+# never put them in this file. Region singapore: nearest Render region to India; create the Neon
+# project in AWS ap-southeast-1 (Singapore) to keep database round trips short.
+
+services:
+  # Django API. The browser never calls it directly: the frontend proxies /api/v1 and /media.
+  - type: web
+    name: avn-staging-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: starter
+    branch: main
+    autoDeployTrigger: commit
+    healthCheckPath: /healthz
+    # Migrations run once per deploy, before traffic moves; a failed migration fails the deploy.
+    # They use Neon's direct (non-pooler) URL, as Neon recommends; the app uses the pooler.
+    # (Pre-deploy commands need a paid instance type: "starter" or above.)
+    preDeployCommand: >-
+      sh -c 'DATABASE_URL="${DATABASE_URL_DIRECT:-$DATABASE_URL}" python manage.py migrate --noinput'
+    dockerCommand: >-
+      sh -c 'exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}
+      --workers 2 --timeout 60'
+    envVars:
+      - fromGroup: avn-staging-shared
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost # Render's own host name is added from RENDER_EXTERNAL_HOSTNAME
+      - key: METRICS_TOKEN
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: avn-staging-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: avn-staging-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: keyvalue
+          name: avn-staging-redis
+          property: connectionString
+
+  # Celery worker for both queues ("celery" and "analysis") with the beat scheduler embedded (-B).
+  # One instance only: a second -B would run every scheduled job twice.
+  - type: worker
+    name: avn-staging-worker
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: starter
+    branch: main
+    autoDeployTrigger: commit
+    numInstances: 1
+    dockerCommand: >-
+      celery -A config worker -B -s /tmp/celerybeat-schedule -Q celery,analysis
+      --concurrency 2 --loglevel info
+    envVars:
+      - fromGroup: avn-staging-shared
+      - key: DJANGO_SECRET_KEY
+        fromService:
+          type: web
+          name: avn-staging-api
+          envVarKey: DJANGO_SECRET_KEY
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: avn-staging-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: avn-staging-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: keyvalue
+          name: avn-staging-redis
+          property: connectionString
+
+  # Next.js storefront: the public URL customers and Razorpay's checkout see.
+  - type: web
+    name: avn-staging-web
+    runtime: docker
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: starter
+    branch: main
+    autoDeployTrigger: commit
+    healthCheckPath: /
+    envVars:
+      # Build-time values (Render passes env vars to the Docker build as build arguments).
+      - key: INTERNAL_API_URL # https://<api service>.onrender.com/api/v1
+        sync: false
+      - key: NEXT_PUBLIC_API_URL # https://<this service>.onrender.com/api/v1
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL # https://<this service>.onrender.com
+        sync: false
+
+  # Celery broker and result backend. Free plan: 25 MB, no persistence; enough for staging.
+  - type: keyvalue
+    name: avn-staging-redis
+    region: singapore
+    plan: free
+    maxmemoryPolicy: noeviction # a broker must never drop queued tasks
+    ipAllowList: [] # internal connections only
+
+envVarGroups:
+  - name: avn-staging-shared
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: DB_CONNECT_TIMEOUT
+        value: "10" # Neon may need to wake a suspended compute
+      - key: DB_CONN_MAX_AGE
+        value: "300" # below Neon's 5-minute suspend timeout
+      - key: EMAIL_BACKEND # no mail provider yet: mails are written to the service log
+        value: django.core.mail.backends.console.EmailBackend
+      - key: ALLOW_UNSCANNED_UPLOADS # no ClamAV on staging; production must run it
+        value: "true"
+      - key: RAZORPAY_MODE
+        value: test
+      # Entered in the dashboard (Environment Groups) after the Blueprint is created:
+      # DATABASE_URL         Neon pooled connection string (host contains "-pooler"), sslmode=require
+      # DATABASE_URL_DIRECT  Neon direct connection string (no "-pooler"), for migrations
+      # CSRF_TRUSTED_ORIGINS, CORS_ALLOWED_ORIGINS  https://<web service>.onrender.com
+      # RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET  test mode only
+      # SHIPROCKET_WEBHOOK_TOKEN (required by production settings), SUPPORT_INBOUND_WEBHOOK_SECRET,
+      # CLOUDINARY_URL (required on Render: services share no disk; see the runbook), SENTRY_DSN

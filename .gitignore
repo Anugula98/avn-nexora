@@ -51,3 +51,6 @@ backups/
 
 # Deployment secrets mounted into containers (never commit)
 secrets/
+
+# SQLite is not used (F4); keep stray database files out of git
+*.sqlite3

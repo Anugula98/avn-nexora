@@ -16,7 +16,7 @@ Owners and dates for blocked items are in [`LAUNCH_GATE.md`](LAUNCH_GATE.md). Th
 
 | Integration | Implemented | Tested (fake) | Tested (live) | Externally blocked on |
 | --- | --- | --- | --- | --- |
-| Razorpay (payments, refunds) | Yes | Yes | No | Test-mode keys, then live keys and a webhook secret |
+| Razorpay (payments, refunds) | Yes | Yes | **Sandbox (test mode) only**: 4/4 on 2026-12-11 | Live keys; a public URL for webhooks; regenerate the committed test secret (L-24) |
 | Shiprocket (shipping) | Yes | Partly (selection and webhook flow only) | No | Shiprocket account and webhook token |
 | Delhivery (shipping, alternative) | Yes | Partly (selection and invalid-key handling only) | No | Delhivery API key |
 | Cloudinary (media, private 3D files) | Yes | Yes (mocked SDK) | No | Production Cloudinary account |
@@ -39,7 +39,7 @@ Owners and dates for blocked items are in [`LAUNCH_GATE.md`](LAUNCH_GATE.md). Th
   - The payment flows run against `FakePaymentProvider`: tampered signature, duplicate webhooks, a verify/webhook race, failure and retry, expiry, reconciliation, and refunds through returns (`payments/tests`, `returns/tests`, `common/tests/test_f1_schema_integrity.py`).
   - The Razorpay class runs against a fake HTTP layer (`integrations/tests/test_razorpay_contract.py`, added in F4). This covers the signature schemes and the requests for orders, refunds and lookups.
   - The e2e journeys run checkout with the e2e fake checkout.
-- **Tested (live):** no. `payments/tests/test_payments.py::test_razorpay_test_mode_order_creation` is **skipped** because no test-mode keys are set.
+- **Tested against the Razorpay sandbox (test mode), 2026-12-11:** `integrations/tests/test_razorpay_sandbox.py` (3 tests) and `payments/tests/test_payments.py::test_razorpay_test_mode_order_creation`, 4/4 passed: authentication, order creation and read-back, wrong secret refused with 401, unknown payment reported as an error. Opt-in: set `RAZORPAY_SANDBOX_KEY_ID` and `RAZORPAY_SANDBOX_KEY_SECRET` (the ordinary `RAZORPAY_*` variables are removed by the test settings so normal runs never call Razorpay; before F4 this meant the sandbox test could never run). **Not tested:** capturing a payment through the hosted checkout, webhooks from Razorpay, and refunds; all need a checkout session and, for webhooks, a public URL.
 - **Needs:**
   - `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`: test-mode first, then live.
   - `RAZORPAY_WEBHOOK_SECRET`.

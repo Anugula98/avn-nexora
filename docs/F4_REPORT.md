@@ -166,3 +166,42 @@ Nothing was deleted. These were created in F4 and can be removed on request:
 - The Docker volume `trivy-cache`.
 
 The temporary Redis container was already removed. Docker Desktop is still running.
+
+## 8. After the review (2026-12-11)
+
+On the owner's instruction:
+
+- **SQLite removed.** `backend/db_manual_test.sqlite3` deleted from git and disk; `*.sqlite3`
+  git-ignored. `config/settings/test.py` (the `pytest` default) and `manual_test.py` now use
+  PostgreSQL. Full suite under the default settings: **955 tests, 951 passed, 4 skipped** (the
+  opt-in sandbox tests), PostgreSQL 17.4.
+- **Razorpay test keys.** `.env` already held the keys the owner supplied (unchanged; git-ignored).
+  They were also **committed** as defaults in `manual_test.py` and in the archived
+  `LOCAL_DEPLOYMENT.md` (defect 28, Medium): removed from both files, still in git history, to be
+  regenerated (L-24).
+- **Defect 29 (Low, test):** the Razorpay sandbox test could never run, because the test and CI
+  settings remove `RAZORPAY_*` from the environment before the skip condition reads it. It now
+  uses `RAZORPAY_SANDBOX_KEY_ID`/`SECRET`. With them set: **4/4 sandbox tests passed** against
+  api.razorpay.com in test mode (order created and read back, wrong secret 401, unknown payment
+  reported). Capture, webhooks and refunds through the hosted checkout remain untested (L-01, L-02).
+
+## 9. Staging target: Render + Neon (2026-12-11)
+
+Owner chose Render (staging host) and Neon (database). Written and checked locally; **not
+deployed** (needs the accounts). Runbook: `docs/STAGING_RENDER.md`.
+
+- New `render.yaml` Blueprint: storefront, API (migrations as pre-deploy step on Neon's direct
+  URL), one Celery worker with beat, Key Value broker; Singapore region.
+- Settings (test-first, `common/tests/test_hosting_settings.py`, 10 tests that failed before):
+  Neon pooler disables server-side cursors; `DB_CONN_MAX_AGE`; Render host name allowed
+  automatically; `EMAIL_BACKEND` overridable for staging.
+- **Defect 30 (Medium):** with `CLAMAV_ENABLED` unset (the default), every upload except the EICAR
+  test file was treated as clean, silently, including under production settings. New system check:
+  error `avn.E001` under production settings unless ClamAV is on; explicit staging opt-out
+  `ALLOW_UNSCANNED_UPLOADS` gives warning `avn.W001`. CI's deploy check now sets `CLAMAV_ENABLED`.
+- **Defect 31 (Medium, deploy):** the frontend Dockerfile did not pass `INTERNAL_API_URL` to the
+  build, but Next writes the `/api/v1` rewrites into the build. On any host that builds the image
+  itself (Render), the storefront would have had no API proxy. Fixed; image built and the rewrites
+  checked in `routes-manifest.json`.
+- Backend suite: 961 passed, 4 skipped (opt-in sandbox), PostgreSQL 17.4. ruff, mypy (CI scope),
+  `makemigrations --check` clean.

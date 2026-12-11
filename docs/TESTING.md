@@ -243,3 +243,13 @@ pin existing behaviour):
 | `integrations/tests/test_razorpay_contract.py` | Razorpay signature schemes and requests, against a fake HTTP layer |
 
 The suite totals for the end of F4 are in `F4_REPORT.md`.
+
+### After the F4 review (2026-12-11)
+
+- SQLite is no longer used. `config.settings.test` (the `pytest` default) now uses PostgreSQL like
+  CI. Set `POSTGRES_HOST` (and the other `POSTGRES_*` variables) to a reachable server: the `.env`
+  value `postgres` is the docker compose host name. Result: 955 tests, 951 passed, 4 skipped (the
+  opt-in Razorpay sandbox tests).
+- Razorpay sandbox tests run only when asked:
+  `RAZORPAY_SANDBOX_KEY_ID=rzp_test_... RAZORPAY_SANDBOX_KEY_SECRET=... pytest integrations/tests/test_razorpay_sandbox.py payments/tests/test_payments.py::test_razorpay_test_mode_order_creation`
+  — 4/4 passed on 2026-12-11 with the project's test-mode keys.

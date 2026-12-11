@@ -24,11 +24,20 @@ _load_dotenv(BASE_DIR.parent / ".env")
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 DEBUG = False
 
-ALLOWED_HOSTS: list[str] = [
-    host.strip()
-    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-    if host.strip()
-]
+def allowed_hosts(environ: "os._Environ[str] | dict[str, str]") -> list[str]:
+    """DJANGO_ALLOWED_HOSTS, plus the public host name Render gives the service, if any."""
+    hosts = [
+        host.strip()
+        for host in environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+        if host.strip()
+    ]
+    render_host = environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+    if render_host and render_host not in hosts:
+        hosts.append(render_host)
+    return hosts
+
+
+ALLOWED_HOSTS: list[str] = allowed_hosts(os.environ)
 
 INSTALLED_APPS = [
     "unfold",
@@ -130,8 +139,16 @@ def database_config(environ: "os._Environ[str] | dict[str, str]") -> dict:
     options = {"connect_timeout": int(environ.get("DB_CONNECT_TIMEOUT", "5"))}
     url = environ.get("DATABASE_URL")
     if url:
-        config = dj_database_url.parse(url, conn_max_age=600, conn_health_checks=True)
+        config = dj_database_url.parse(
+            url,
+            conn_max_age=int(environ.get("DB_CONN_MAX_AGE", "600")),
+            conn_health_checks=True,
+        )
         config["OPTIONS"] = {**config.get("OPTIONS", {}), **options}
+        # Neon's "-pooler" endpoint is PgBouncer in transaction mode: server-side cursors
+        # (QuerySet.iterator()) cannot span its transactions. Migrations use the direct URL.
+        if "-pooler" in str(config.get("HOST", "")):
+            config["DISABLE_SERVER_SIDE_CURSORS"] = True
         return dict(config)
     return {
         "ENGINE": "django.db.backends.postgresql",
@@ -209,6 +226,11 @@ CELERY_BEAT_SCHEDULE = {
 # Shared secret the mail provider sends (X-Support-Webhook-Secret) to the inbound-email webhook.
 # Empty: only signed-in support agents can post to it.
 SUPPORT_INBOUND_WEBHOOK_SECRET = os.environ.get("SUPPORT_INBOUND_WEBHOOK_SECRET", "")
+
+# Upload malware scanning. Production sets REQUIRE_MALWARE_SCAN; common.checks then refuses to
+# start without ClamAV unless ALLOW_UNSCANNED_UPLOADS is set on purpose (e.g. a staging stack).
+REQUIRE_MALWARE_SCAN = False
+ALLOW_UNSCANNED_UPLOADS = os.environ.get("ALLOW_UNSCANNED_UPLOADS", "").lower() in ("true", "1")
 
 # Bearer token Prometheus must send to scrape /metrics; the endpoint is off when empty.
 METRICS_TOKEN = os.environ.get("METRICS_TOKEN", "")

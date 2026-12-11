@@ -22,7 +22,7 @@ Item statuses:
 
 | ID | Item | Why it is needed / evidence so far | Owner (role) | Proposed date | Status |
 | --- | --- | --- | --- | --- | --- |
-| L-01 | **Live-mode Razorpay order.** One real order paid with a real card or UPI in live mode, ending at Paid with an invoice. Run the skipped test-mode test first (`payments/tests/test_payments.py::test_razorpay_test_mode_order_creation`). | No keys in any environment. Fake-provider flows and the Razorpay contract tests pass (`INTEGRATIONS.md`) | Project owner (personally checks) | 2026-12-22 | Blocked: Razorpay test and live keys, webhook secret |
+| L-01 | **Live-mode Razorpay order.** One real order paid with a real card or UPI in live mode, ending at Paid with an invoice. Before that: one test-mode order paid through the hosted checkout on staging. | Test-mode keys work: 4/4 sandbox tests passed on 2026-12-11 (order created and read back, wrong secret refused, unknown payment reported). No live keys; no payment has been captured through the hosted checkout | Project owner (personally checks) | 2026-12-22 | Blocked: live keys; a staging URL Razorpay can send webhooks to |
 | L-02 | **Live refund.** Refund part of L-01 through the returns flow; check the money arrives and a credit note is issued. | Refunds are tested with the fake provider only | Project owner (personally checks) | 2026-12-22 | Blocked: L-01 |
 | L-03 | **Live Shiprocket test shipment.** Create and track a real shipment for L-01; receive a status webhook. | Shiprocket's HTTP requests are untested | Operations lead | 2026-12-23 | Blocked: Shiprocket account, pickup address, webhook token |
 | L-04 | **Production email.** SMTP configured; SPF, DKIM and DMARC set for the sending domain; order, invoice and password-reset mails received in a real inbox. | Tested with Django's in-memory backend only | Infrastructure lead | 2026-12-18 | Blocked: SMTP account, DNS access |
@@ -45,7 +45,7 @@ Item statuses:
 | ID | Decision | Owner (role) | Proposed date | Status |
 | --- | --- | --- | --- | --- |
 | L-18 | SMS: needed for launch? It is not implemented (`NullSMSProvider`); in India, SMS also needs DLT registration. | Product owner | 2026-12-18 | Open |
-| L-19 | `backend/db_manual_test.sqlite3` is tracked in git (test data only: 1 `example.com` user, 3 orders). Remove it from git? | Project owner | 2026-12-18 | Open: needs approval to delete |
+| L-19 | `backend/db_manual_test.sqlite3` tracked in git | Project owner | 2026-12-11 | **Done**: removed on the owner's instruction; SQLite no longer used anywhere |
 | L-20 | Keep `experimental.inlineCss`? Cache product pages briefly (ISR)? (F3 decisions 1 and 5) | Engineering lead | 2026-12-18 | Open |
 | L-21 | Should the OpenAPI schema and Swagger UI (`/api/schema/`, `/api/docs/`) be public in production? They list every route but no data. | Engineering lead | 2026-12-18 | Open |
 | L-22 | Shiprocket and Delhivery: pick one for launch, and verify its HTTP client against the provider's sandbox. | Operations lead | 2026-12-22 | Blocked: provider account |
@@ -59,3 +59,12 @@ Item statuses:
 | Local fault drills (database down, payment failure, stuck queue) | [`f4_evidence/fault_drill_report.json`](f4_evidence/fault_drill_report.json): PASS after fixes |
 | Schema rollback of every app | [`f4_evidence/rollback_rehearsal.md`](f4_evidence/rollback_rehearsal.md) |
 | Security pass: dependency audits, image scan, permission matrix over every API route, log and data scan | [`SECURITY.md`](SECURITY.md) |
+
+## Added after F4 review (2026-12-11)
+
+| ID | Item | Owner (role) | Proposed date | Status |
+| --- | --- | --- | --- | --- |
+| L-24 | **Regenerate the Razorpay test-mode key secret.** The test key ID and secret were committed in `backend/config/settings/manual_test.py` and `docs/LOCAL_DEPLOYMENT.md`; they are removed from the files but remain in git history. Regenerate them in the Razorpay dashboard (Test Mode → API Keys), update `.env`, and give the webhook its own secret instead of reusing the key secret. Never commit live keys. | Project owner | 2026-12-12 | Open |
+| L-25 | **Staging on Render + Neon.** Create the Neon project and the Render Blueprint (`render.yaml`), fill in the environment group, deploy, and confirm `/readyz`, the worker and beat (`docs/STAGING_RENDER.md`). Unblocks L-01, L-02, L-08 and the drills on staging. | Project owner (accounts); engineering (deploy) | 2026-12-15 | Open: config written and checked locally; needs the Render and Neon accounts |
+| L-26 | **ClamAV for production.** Production settings now refuse to start without `CLAMAV_ENABLED` (system check `avn.E001`; before, uploads were silently treated as clean). Run clamd as a Render private service and set `CLAMAV_HOST`. | Engineering | 2026-12-22 | Open |
+| L-27 | **Mail provider** for production (SMTP). Staging logs mails instead. | Project owner | 2026-12-22 | Open: provider being chosen |

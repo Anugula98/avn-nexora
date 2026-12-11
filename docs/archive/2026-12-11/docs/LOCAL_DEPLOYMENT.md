@@ -120,9 +120,9 @@ MODEL_3MF_MAX_COMPRESSION_RATIO=100.0
 
 # Payment Gateway (Test/Fake)
 # Use test credentials for development
-RAZORPAY_KEY_ID=rzp_test_Tu2CufrCVgqaFt
-RAZORPAY_KEY_SECRET=V76nAWCJRpwsbfYtCDHdoqaI
-RAZORPAY_WEBHOOK_SECRET=V76nAWCJRpwsbfYtCDHdoqaI
+RAZORPAY_KEY_ID=rzp_test_<your test key id>
+RAZORPAY_KEY_SECRET=<redacted in F4: set in .env>
+RAZORPAY_WEBHOOK_SECRET=<redacted in F4: set in .env>
 RAZORPAY_PAYMENT_PROVIDER=fake  # Use 'fake' for testing without real Razorpay calls
 
 # Shipping Provider (Fake for local)

@@ -230,14 +230,19 @@ def test_reconciliation_detects_mismatched_payment() -> None:
     ).exists()
 
 
+# Opt-in sandbox call. It used to read RAZORPAY_KEY_ID/SECRET, which the test and CI settings
+# remove from the environment so ordinary runs never reach Razorpay; so it could never run (F4).
+# Separate variable names keep it opt-in: integrations/tests/test_razorpay_sandbox.py.
 @pytest.mark.skipif(
-    not (os.environ.get("RAZORPAY_KEY_ID") and os.environ.get("RAZORPAY_KEY_SECRET")),
-    reason="Razorpay test-mode keys not configured in environment.",
+    not (
+        os.environ.get("RAZORPAY_SANDBOX_KEY_ID") and os.environ.get("RAZORPAY_SANDBOX_KEY_SECRET")
+    ),
+    reason="Razorpay sandbox keys not set (RAZORPAY_SANDBOX_KEY_ID / RAZORPAY_SANDBOX_KEY_SECRET).",
 )
 def test_razorpay_test_mode_order_creation() -> None:
     prov = RazorpayPaymentProvider(
-        key_id=os.environ["RAZORPAY_KEY_ID"],
-        key_secret=os.environ["RAZORPAY_KEY_SECRET"],
+        key_id=os.environ["RAZORPAY_SANDBOX_KEY_ID"],
+        key_secret=os.environ["RAZORPAY_SANDBOX_KEY_SECRET"],
     )
     res = prov.create_order(amount_paise=10000, currency="INR", receipt="test_rcpt")
     assert res.provider_order_id.startswith("order_")

@@ -8,6 +8,12 @@ RUN npm ci
 COPY . .
 ARG NEXT_PUBLIC_API_URL=http://localhost/api/v1
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# Read at build time: next.config.ts turns INTERNAL_API_URL into the /api/v1 and /media rewrites,
+# which are written into the build (routes-manifest.json). Empty = no rewrites (nginx in compose).
+ARG INTERNAL_API_URL=
+ENV INTERNAL_API_URL=$INTERNAL_API_URL
+ARG NEXT_PUBLIC_SITE_URL=
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 RUN npm run build
 
 FROM node:22-alpine AS runner

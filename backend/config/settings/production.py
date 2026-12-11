@@ -19,8 +19,11 @@ CSRF_COOKIE_SECURE = True
 REQUIRE_RAZORPAY = True
 REQUIRE_SHIPPING_WEBHOOK_TOKEN = True
 
-# Email via SMTP in production
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+REQUIRE_MALWARE_SCAN = True  # see common/checks.py
+
+# Email via SMTP. A stack with no mail provider yet (staging) may set EMAIL_BACKEND to
+# django.core.mail.backends.console.EmailBackend, which writes mails to the log instead.
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() in ("true", "1")
