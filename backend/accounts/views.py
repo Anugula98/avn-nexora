@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -48,7 +49,10 @@ class CsrfCookieView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
     @method_decorator(ensure_csrf_cookie)
     def get(self, request: Request) -> Response:
-        return Response({"detail": "CSRF cookie set."}, status=status.HTTP_200_OK)
+        return Response(
+            {"detail": "CSRF cookie set.", "csrfToken": get_token(request)},
+            status=status.HTTP_200_OK,
+        )
 
 
 class RegisterView(APIView):

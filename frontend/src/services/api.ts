@@ -48,6 +48,8 @@ export function resolvePublicBackendUrl(path: string) {
   return new URL(path, API_BASE).toString();
 }
 
+let cachedCsrfToken: string | null = null;
+
 function getCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(new RegExp(`(^|;\\s*)${name}=([^;]*)`));
@@ -55,13 +57,19 @@ function getCookie(name: string): string | null {
 }
 
 async function ensureCsrfToken(): Promise<string | null> {
-  let token = getCookie("csrftoken");
+  let token = getCookie("csrftoken") || cachedCsrfToken;
   if (!token) {
-    await fetch(`${API_BASE}/auth/csrf/`, {
+    const resp = await fetch(`${API_BASE}/auth/csrf/`, {
       method: "GET",
       credentials: "include",
     });
-    token = getCookie("csrftoken");
+    if (resp.ok) {
+      const data = (await resp.json().catch(() => null)) as { csrfToken?: string } | null;
+      if (data && typeof data.csrfToken === "string" && data.csrfToken) {
+        cachedCsrfToken = data.csrfToken;
+      }
+    }
+    token = getCookie("csrftoken") || cachedCsrfToken;
   }
   return token;
 }
@@ -132,6 +140,10 @@ export async function apiRequest<T>(
     } catch (err) {
       if (callerSignal?.aborted) throw err; // the caller cancelled: not an error to show
       throw new ApiError(timedOut ? TIMEOUT_ERROR_MESSAGE : NETWORK_ERROR_MESSAGE, 0);
+    }
+
+    if (response.status === 403 && !["GET", "HEAD", "OPTIONS"].includes(method)) {
+      cachedCsrfToken = null;
     }
 
     if (response.status === 204) {

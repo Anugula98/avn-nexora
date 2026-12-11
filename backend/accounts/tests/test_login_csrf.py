@@ -29,7 +29,9 @@ def test_login_without_csrf_token_is_refused(user):
 
 def test_login_with_csrf_token_succeeds(user):
     client = APIClient(enforce_csrf_checks=True)
-    client.get("/api/v1/auth/csrf/")
+    csrf_res = client.get("/api/v1/auth/csrf/")
+    assert csrf_res.status_code == 200
+    assert csrf_res.json()["csrfToken"]
     token = client.cookies["csrftoken"].value
     res = client.post("/api/v1/auth/login/", CREDS, format="json", HTTP_X_CSRFTOKEN=token)
     assert res.status_code == 200
