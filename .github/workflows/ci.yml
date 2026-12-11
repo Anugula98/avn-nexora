@@ -130,9 +130,37 @@ jobs:
         run: npm audit --audit-level=high
 
   e2e:
+    name: e2e (${{ matrix.suite }})
     runs-on: ubuntu-latest
     needs: [backend, frontend]
-    timeout-minutes: 90
+    timeout-minutes: 60
+    # Each suite gets its own runner and stack, so the suites run side by side. The Chromium gate
+    # (every spec three times in a row) is split into three shards: each test still runs three times.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: chromium-x3-shard-1
+            browsers: chromium
+            args: --project=setup --project=chromium --repeat-each=3 --shard=1/3
+          - suite: chromium-x3-shard-2
+            browsers: chromium
+            args: --project=setup --project=chromium --repeat-each=3 --shard=2/3
+          - suite: chromium-x3-shard-3
+            browsers: chromium
+            args: --project=setup --project=chromium --repeat-each=3 --shard=3/3
+          - suite: chromium-tablet-phone
+            browsers: chromium
+            args: --project=setup --project='chromium-*'
+          - suite: firefox
+            browsers: chromium firefox
+            args: --project=setup --project='firefox*'
+          - suite: webkit
+            browsers: chromium webkit
+            args: --project=setup --project='webkit*'
+          - suite: lighthouse
+            browsers: chromium
+            args: ""
     services:
       postgres:
         image: postgres:16-alpine
@@ -180,36 +208,35 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
-          npx playwright install --with-deps chromium firefox webkit
-      # Playwright starts scripts/e2e_stack.py (fresh database, demo seed, build, Django, the
-      # Celery worker on Redis 7 and Next.js) and stops it at the end of each command.
-      - name: Every spec in Chromium, three times in a row
+          npx playwright install --with-deps ${{ matrix.browsers }}
+      # Playwright starts scripts/e2e_stack.py (fresh database, demo seed, build, Django under
+      # gunicorn, the Celery worker on Redis 7 and Next.js) and stops it at the end.
+      - name: Playwright (${{ matrix.suite }})
+        if: matrix.suite != 'lighthouse'
+        timeout-minutes: 50
         working-directory: frontend
-        run: npx playwright test --project=setup --project=chromium --repeat-each=3
-      - name: Key journeys in Firefox and WebKit at desktop, tablet and phone widths
-        if: success()
+        run: npx playwright test ${{ matrix.args }}
+      - name: Lighthouse (accessibility, performance, Core Web Vitals)
+        if: matrix.suite == 'lighthouse'
+        timeout-minutes: 30
         working-directory: frontend
-        env:
-          E2E_STACK_ARGS: --skip-build
-        run: npx playwright test --project=setup --project='chromium-*' --project='firefox*' --project='webkit*'
+        run: |
+          python ../scripts/e2e_stack.py > ../e2e-stack.log 2>&1 &
+          for i in $(seq 1 120); do curl -fs http://localhost:3000/api/v1/catalog/products/ >/dev/null && break; sleep 5; done
+          node scripts/lighthouse.mjs http://localhost:3000 lighthouse-results.json
       - name: Upload traces, screenshots and videos
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-failures
+          name: playwright-${{ matrix.suite }}
           path: |
             frontend/test-results/
             frontend/playwright-report/
+            e2e-stack.log
+          if-no-files-found: ignore
           retention-days: 14
-      - name: Lighthouse (accessibility, performance, Core Web Vitals)
-        if: success()
-        working-directory: frontend
-        run: |
-          python ../scripts/e2e_stack.py --skip-build --reuse &
-          for i in $(seq 1 60); do curl -fs http://localhost:3000/api/v1/catalog/products/ >/dev/null && break; sleep 5; done
-          node scripts/lighthouse.mjs http://localhost:3000 lighthouse-results.json
       - name: Upload Lighthouse results
-        if: always()
+        if: always() && matrix.suite == 'lighthouse'
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse
