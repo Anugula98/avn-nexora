@@ -33,10 +33,18 @@ def sum_cap_trigger(
     parent_table: str,
     parent_amount: str,
     message: str,
+    exclude: tuple[str, str] | None = None,
 ) -> migrations.RunPython:
+    """`exclude=(column, value)` leaves child rows with that value out of the sum."""
     _ident(name, child_table, child_fk, child_amount, parent_table, parent_amount)
     if "'" in message:
         raise ValueError("message must not contain quotes")
+    where_extra, update_cols = "", f"{child_amount}, {child_fk}"
+    if exclude is not None:
+        column, value = exclude
+        _ident(column, value)
+        where_extra = f" AND {column} <> '{value}'"
+        update_cols += f", {column}"
     fn = f"{name}_fn"
     # Identifiers validated by _ident above; no user input reaches this SQL.
     create = f"""
@@ -53,7 +61,7 @@ BEGIN
     END IF;
     SELECT {parent_amount} INTO cap FROM {parent_table} WHERE id = parent_id FOR UPDATE;
     SELECT COALESCE(SUM({child_amount}), 0) INTO used FROM {child_table}
-     WHERE {child_fk} = parent_id;
+     WHERE {child_fk} = parent_id{where_extra};
     IF used > cap THEN
         RAISE EXCEPTION '{message}: % > % (parent id %)', used, cap, parent_id
             USING ERRCODE = '23514', CONSTRAINT = '{name}';
@@ -62,7 +70,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 DROP TRIGGER IF EXISTS {name} ON {child_table};
-CREATE TRIGGER {name} AFTER INSERT OR UPDATE OF {child_amount}, {child_fk} ON {child_table}
+CREATE TRIGGER {name} AFTER INSERT OR UPDATE OF {update_cols} ON {child_table}
     FOR EACH ROW EXECUTE FUNCTION {fn}();
 DROP TRIGGER IF EXISTS {name}_parent ON {parent_table};
 CREATE TRIGGER {name}_parent AFTER UPDATE OF {parent_amount} ON {parent_table}

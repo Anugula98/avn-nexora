@@ -112,6 +112,14 @@ def approve_return_request(
         actor=actor,
         new_values={"status": req.status, "return_awb": req.return_awb},
     )
+    from notifications.events import notify_order
+    from notifications.models import EmailTemplate
+
+    notify_order(
+        EmailTemplate.EVENT_RETURN_APPROVED,
+        Order.objects.get(pk=req.order_id),
+        return_awb=req.return_awb,
+    )
     return req
 
 

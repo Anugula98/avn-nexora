@@ -333,7 +333,7 @@ def test_inventory_level_cannot_reserve_more_than_on_hand_or_duplicate_row() -> 
 
 @pytest.mark.django_db(transaction=True)
 def test_concurrent_refunds_with_same_key_reach_provider_once() -> None:
-    from integrations.payment import FakePaymentProvider
+    from integrations.payment import FakePaymentProvider, ProviderRefund
     from payments.services import issue_refund
 
     order = _order("118.00")
@@ -343,10 +343,11 @@ def test_concurrent_refunds_with_same_key_reach_provider_once() -> None:
     barrier = threading.Barrier(2)
 
     class SlowProvider(FakePaymentProvider):
-        def refund(self, provider_payment_id: str, amount_paise: int) -> str:
+        # refund() returns id and status since L-29; the race under test is unchanged.
+        def refund(self, provider_payment_id: str, amount_paise: int) -> ProviderRefund:
             calls.append(amount_paise)
             threading.Event().wait(0.3)  # widen the race window
-            return f"rf_{uuid.uuid4().hex}"
+            return ProviderRefund(f"rf_{uuid.uuid4().hex}", status="processed")
 
     results: list[object] = []
 

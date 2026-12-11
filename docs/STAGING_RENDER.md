@@ -55,7 +55,7 @@ the pre-deploy command; check current prices on Render before creating.
 5. **Razorpay webhook** (test mode dashboard → Webhooks): URL
    `https://avn-staging-api.onrender.com/api/v1/payments/webhook/` (path from
    `docs/API_DOCUMENTATION.md`), secret = `RAZORPAY_WEBHOOK_SECRET`, events `payment.captured`,
-   `payment.failed`, `refund.processed`.
+   `payment.failed`, `refund.processed`, `refund.failed`.
 6. **Seed / admin user:** run `python manage.py createsuperuser` from the API service's *Shell*
    tab. Do not load the e2e demo users on a public URL.
 7. Run the staging checks in `LAUNCH_GATE.md`: paid test-mode order (L-01), refund (L-02),
@@ -122,3 +122,41 @@ Database: Neon (through the API); providers: none exercised.
 Not checked yet: signing in, an order paid in Razorpay test mode, refunds, webhooks, the worker
 and beat (Render logs), email in the log, uploads to Cloudinary. After the redeploy, check that
 signing in still works: it now needs `CSRF_TRUSTED_ORIGINS` to contain the storefront URL.
+
+### After the redeploy (2026-12-11)
+
+All checks above re-run: pass. Storefront headers now present (HSTS, nosniff,
+`X-Frame-Options: DENY`, referrer policy; no `X-Powered-By`); HTTP redirects to HTTPS. Login
+through the storefront: without a CSRF token 403; with token and the storefront `Origin`, the
+request reaches the password check (400 for an unknown account); with a foreign `Origin`, 403
+"does not match any trusted origins". So `CSRF_TRUSTED_ORIGINS` is set correctly.
+
+## Walkthrough: test-mode order and refund (done by the owner)
+
+Claude does not sign in or pay on staging; the owner does these steps and reports what they see.
+Use Razorpay **test mode** only (test cards and UPI from Razorpay's docs, "Test Card Details").
+
+**Before:** in Razorpay test mode → Webhooks, add
+`https://avn-nexora-backend.onrender.com/api/v1/payments/webhook/` with events
+`payment.captured`, `payment.failed`, `refund.processed` and `refund.failed`, and the same secret as `RAZORPAY_WEBHOOK_SECRET` on Render.
+
+1. **Order (L-01, test mode):** add a product to the cart, check out, pay with a test card or
+   test UPI. Expect: success page; the order shows **Paid** in the account and in the admin
+   (`/admin/` on the backend, Orders); an invoice exists; in Razorpay (test) the payment is
+   *Captured* and Webhooks shows the delivery with response 200.
+2. **Failed payment:** another order, choose the test "failure" option. Expect: order stays
+   *Pending payment*, the payment is *Failed*; after 30 minutes the order is cancelled and stock
+   released (beat job `expire-unpaid-orders`, worker log).
+3. **Refund (L-02).** Refunds go through returns: the order must be *Delivered*, and the return
+   policy allows only printer, scanner, accessory and spare part. Staging has only filament
+   products (16), so first either add an accessory product, or, for staging only, add
+   `filament` in Admin → Return policy settings. Then:
+   - mark the order shipped and delivered (staff tools, or the courier webhook with
+     `SHIPROCKET_WEBHOOK_TOKEN`);
+   - customer: request a return; staff: approve; finance: inspect with *full refund*.
+   Expect: a refund in Razorpay (test) for the full amount, a credit note, order *Refunded*.
+4. **Mail:** the order and refund mails appear in the API/worker logs on Render (console email).
+
+Report for each step: what you saw, the order number, and any error text. Do not paste keys,
+passwords or card numbers.
+

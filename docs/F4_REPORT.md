@@ -219,3 +219,104 @@ readiness (Neon reachable), HTTPS, API headers, proxy, robots and sitemap pass.
   `nosniff` (nginx adds them in compose, Render has no nginx), so checkout could be framed.
   `next.config.ts` now sets them and drops `X-Powered-By`; Vitest test failed, then passed.
 - **Defect 34 (Low):** unknown product URLs return 200, not 404. Open.
+- **After the redeploy:** both fixes confirmed live on staging (headers present; login refuses a
+  missing token or a foreign origin, accepts the storefront origin). All earlier checks pass.
+  Order and refund on staging are for the owner to run (walkthrough in `STAGING_RENDER.md`);
+  refunds need a returnable product type, and staging has filament only.
+
+## 11. Local end-to-end run with real Razorpay test mode (2026-12-11)
+
+First run of the storefront against Razorpay's real checkout (all automated e2e tests use a fake
+provider). Database: PostgreSQL 17.4, seeded e2e demo data (`avn_nexora_e2e`). Provider: Razorpay
+**test mode** (project test keys). Courier: fake provider + signed courier webhook. Mail: console.
+Driven by Claude in the browser pane (customer) and over the API (demo staff users).
+
+| Step | Result |
+| --- | --- |
+| Sign in, add accessory (₹1,899) to cart, checkout | Pass. Intra-state GST 9% + 9% (₹170.91 each), shipping ₹99, total ₹2,339.82 |
+| Razorpay checkout opens with the right amount, test-mode badge | Pass |
+| First attempt (netbanking) fails | Pass: order stays unpaid, customer can retry |
+| Pay with Razorpay test card (OTP page) | Pass: "Payment confirmed"; order **Paid**; Razorpay reports the payment `captured`, 233,982 paise; invoice `AVN-INV/2026-27/000001` ₹2,339.82 |
+| Ship and deliver (staff API + courier webhook) | Pass |
+| Customer requests a return in the storefront | Pass (return #1) |
+| Staff approves; finance inspects with **full** refund | **Fail**: HTTP 500 (defect 35); Razorpay refused with "invalid request sent" |
+| Finance inspects with a ₹500 partial refund | Pass: refund created at Razorpay (`pending`, normal in test mode), credit note `AVN-CN/2026-27/000001` ₹500, payment partially refunded, return and order refunded |
+| Order / payment / refund emails | **Fail**: none sent (defect 36) |
+
+- **Defect 35 (Medium):** a refund Razorpay refuses escaped as an HTTP 500 with no message, and
+  Razorpay's reason was lost. Test `returns/tests/test_refund_provider_error.py` failed, then
+  passed: `issue_refund` now raises a validation error with the provider's reason (staff see a
+  400 with it), records nothing, and also handles Razorpay being unreachable. Confirmed live: the
+  same call now returns 400 "Payment provider refused the refund: invalid request sent".
+- **Why the full refund was refused (not a code defect, unconfirmed):** a ₹1 refund on the same
+  payment was accepted (probe made directly, not through the app, so it is unrecorded in the app),
+  and over-refunds get a clear message, so the request format and keys are right. Most likely the
+  Razorpay test account's balance is lower than the amount, since the payment had not settled.
+  Check Razorpay dashboard (test mode) → balance and the refund attempts; retry after settlement.
+- **Defect 36 (High for launch):** no transactional email is ever sent. `notifications` has
+  templates for order placed, paid, shipped, delivered, return approved, refund issued and invoice
+  ready, but nothing calls `dispatch_notification` or `send_notification_task`. Open (new launch
+  gate item L-28).
+- **Defect 37 (Medium):** refunds are stored as `processed` as soon as Razorpay accepts them, but
+  Razorpay reported `pending`; `refund.processed` / `refund.failed` webhooks are not handled
+  (`process_payment_event` handles only `payment.captured` and `payment.failed`). A refund that
+  later fails at Razorpay would still show as processed. Open.
+- **Observation (Low):** after a partial refund the order status becomes **Refunded**, though
+  most of the amount was kept. Needs a business decision (e.g. "partially refunded").
+- Not covered locally: webhooks (Razorpay cannot reach localhost); the 30-minute expiry of an
+  unpaid order (covered by unit tests only).
+
+## 12. Customer emails wired (defect 36 / L-28, 2026-12-11)
+
+Tests first (`notifications/tests/test_order_emails.py`, 7 tests; the 4 that check emails are
+sent failed before the change). Database PostgreSQL 17.4; mail: Django's test outbox.
+
+| Event | Sent from | Email |
+| --- | --- | --- |
+| Payment captured (order → paid) | `orders.services.transition` | Payment confirmed, with total |
+| Invoice issued (first time only) | `invoices.services.issue_invoice_for_order` | Invoice ready, with invoice number |
+| Order shipped | `transition` | Shipped, with the AWB (or "to follow") |
+| Order delivered | `transition` | Delivered |
+| Return approved | `returns.services.approve_return_request` | Return approved, with return AWB |
+| Refund issued | `payments.services.issue_refund` | Refund issued, with amount |
+
+- Emails are queued only after the transaction commits (a rolled-back change sends nothing),
+  a repeated payment confirmation sends nothing, orders without an email address send nothing,
+  and a mail failure never undoes the order change (it is logged in `NotificationLog`). The Celery
+  task now retries a failed send 3 times with back-off; before, it gave up at once.
+- **Deliberately not sent:** "order placed" (unpaid checkouts are cancelled after 30 minutes, so
+  the payment confirmation serves as the order confirmation). Cancellation has no template.
+  The invoice email does not attach the PDF yet. All texts are the editable templates in the
+  admin (Email templates); their wording has not been reviewed.
+- Full backend suite: 971 passed, 4 skipped (opt-in sandbox); ruff and mypy (CI scope) clean.
+- Not verified: delivery through a real SMTP provider (none chosen yet, L-27). On staging the
+  mails appear in the API and worker logs (console backend).
+
+## 13. Refund status follows Razorpay (defect 37 / L-29, 2026-12-11)
+
+Tests first (`payments/tests/test_refund_status.py`, 7 tests; failed before, pass after).
+Database PostgreSQL 17.4; provider: fakes that behave like Razorpay (refunds start `pending`).
+
+- Refunds are stored with the status Razorpay returns (normally **pending**), no longer
+  `processed` straight away. Fake provider: `processed`.
+- Webhooks `refund.processed` and `refund.failed` are handled (refund id now stored on the event).
+  A **failed** refund: marked failed, the payment status is recomputed (a failed full refund
+  goes back to *captured*), finance is flagged in the reconciliation list
+  (`provider_status = refund_failed`), and an audit entry is written. A failed refund no longer
+  counts against the refund cap, in Python and in the database trigger, so it can be retried.
+- A refund webhook that arrives before the refund row is saved is kept unprocessed and retried
+  (5 times, back-off), not dropped.
+- The daily reconciliation job now asks Razorpay about refunds still pending, so refunds settle
+  even when webhooks are missed or cannot arrive (local, or a misconfigured webhook).
+- Migration `payments.0006_l29_refund_status`: new column, refund status choices, and the refund
+  cap trigger re-created to ignore failed refunds. Tested on an empty database (test run) and on
+  the seeded local database with a real refund; rolled back to 0005 (old trigger restored) and
+  re-applied.
+- Interface change: `PaymentProvider.refund()` returns `ProviderRefund(id, status)` instead of the
+  id; new `fetch_refund()`. Two tests updated to that interface only (the Razorpay contract test
+  now also checks the default status; the F1 race test's fake returns the new type), their
+  assertions otherwise unchanged.
+- Not done: the order status after a partial refund is still *refunded* (needs a business
+  decision). The customer "refund issued" email is sent when the refund is created, not when it
+  settles. Razorpay's dashboard webhook must include the two refund events (staging step).
+

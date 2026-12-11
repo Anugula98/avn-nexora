@@ -15,7 +15,7 @@ import hmac
 import json
 from unittest import mock
 
-from integrations.payment import RazorpayPaymentProvider
+from integrations.payment import ProviderRefund, RazorpayPaymentProvider
 
 KEY_ID, KEY_SECRET, WEBHOOK_SECRET = "rzp_test_contract", "contract-secret", "webhook-secret"
 
@@ -93,7 +93,8 @@ def test_order_creation_request():
 def test_refund_request():
     calls, patch = _capture({"id": "rfnd_1"})
     with patch:
-        assert provider().refund("pay_9", 5000) == "rfnd_1"
+        # refund() now returns id and status (L-29); Razorpay omitted status here -> pending
+        assert provider().refund("pay_9", 5000) == ProviderRefund("rfnd_1", status="pending")
     assert calls[0]["url"] == "https://api.razorpay.com/v1/payments/pay_9/refund"
     assert calls[0]["method"] == "POST" and calls[0]["body"] == {"amount": 5000}
 

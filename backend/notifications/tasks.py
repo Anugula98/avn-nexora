@@ -7,7 +7,10 @@ from celery import shared_task
 from notifications.services import dispatch_notification
 
 
-@shared_task(bind=True, max_retries=3, default_retry_delay=30)
+# Retries a failed send (SMTP down) up to 3 times, backing off; each attempt is logged.
+@shared_task(
+    bind=True, autoretry_for=(Exception,), max_retries=3, retry_backoff=30, retry_jitter=True
+)
 def send_notification_task(
     self: object,
     event_key: str,

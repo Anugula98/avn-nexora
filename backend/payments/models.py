@@ -41,6 +41,7 @@ class PaymentEvent(models.Model):
     event_type = models.CharField(max_length=64)
     provider_order_id = models.CharField(max_length=128, blank=True, default="", db_index=True)
     provider_payment_id = models.CharField(max_length=128, blank=True, default="")
+    provider_refund_id = models.CharField(max_length=128, blank=True, default="", db_index=True)
     processed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -49,6 +50,16 @@ class PaymentEvent(models.Model):
 
 
 class Refund(models.Model):
+    # Razorpay accepts a refund as "pending"; a webhook or reconciliation settles it.
+    STATUS_PENDING = "pending"
+    STATUS_PROCESSED = "processed"
+    STATUS_FAILED = "failed"
+    STATUS_CHOICES = [
+        (STATUS_PENDING, "Pending"),
+        (STATUS_PROCESSED, "Processed"),
+        (STATUS_FAILED, "Failed"),
+    ]
+
     payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="refunds")
     # Set when the refund settles a return; at most one refund per return request.
     return_request = models.ForeignKey(
@@ -62,12 +73,12 @@ class Refund(models.Model):
     idempotency_key = models.CharField(max_length=128, unique=True)
     amount_inr = models.DecimalField(max_digits=12, decimal_places=2)
     reason = models.CharField(max_length=255, blank=True, default="")
-    status = models.CharField(max_length=32, default="processed")
+    status = models.CharField(max_length=32, choices=STATUS_CHOICES, default=STATUS_PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-created_at"]
-        # The sum of refunds per payment is capped by a PostgreSQL trigger
+        # The sum of non-failed refunds per payment is capped by a PostgreSQL trigger
         # (see payments migrations): a CHECK constraint cannot see other rows.
         constraints = [
             *positive("refund", "amount_inr"),

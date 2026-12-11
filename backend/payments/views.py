@@ -19,7 +19,7 @@ from integrations.payment import get_checkout_provider
 from orders.services import get_order_for_lookup
 from payments import services
 from payments.models import ReconciliationMismatch
-from payments.tasks import process_payment_event_task
+from payments.tasks import EventNotReadyError, process_payment_event_task
 
 
 def payment_unavailable():
@@ -36,8 +36,10 @@ class InitiatePaymentView(APIView):
     def post(self, request: Request, order_number: str) -> Response:
         # Ownership is checked for every provider (F4): the order's owner, its email or its token.
         order = get_order_for_lookup(
-            order_number=order_number, user=request.user,
-            email=str(request.data.get("email", "")), token=str(request.data.get("token", "")),
+            order_number=order_number,
+            user=request.user,
+            email=str(request.data.get("email", "")),
+            token=str(request.data.get("token", "")),
         )
         if order is None:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
@@ -121,12 +123,14 @@ class PaymentWebhookView(APIView):
 
         event_type = str(payload.get("event", ""))
         entity = payload.get("payload", {}).get("payment", {}).get("entity", {})
+        refund = payload.get("payload", {}).get("refund", {}).get("entity", {})
         provider_order_id = str(entity.get("order_id", ""))
-        provider_payment_id = str(entity.get("id", ""))
+        provider_payment_id = str(entity.get("id", "") or refund.get("payment_id", ""))
+        provider_refund_id = str(refund.get("id", ""))
         idem_key = str(
             request.META.get("HTTP_X_RAZORPAY_EVENT_ID")
             or payload.get("event_id")
-            or f"{event_type}:{provider_order_id}:{provider_payment_id}"
+            or f"{event_type}:{provider_order_id}:{provider_payment_id}:{provider_refund_id}"
         )
 
         event, created = services.record_webhook_event(
@@ -134,11 +138,15 @@ class PaymentWebhookView(APIView):
             event_type=event_type,
             provider_order_id=provider_order_id,
             provider_payment_id=provider_payment_id,
+            provider_refund_id=provider_refund_id,
         )
         if not created or event is None:
             return Response({"status": "duplicate_ignored"}, status=status.HTTP_200_OK)
 
-        process_payment_event_task.delay(event.pk)
+        try:
+            process_payment_event_task.delay(event.pk)
+        except EventNotReadyError:
+            pass  # only when tasks run in-process: the event stays stored for reconciliation
         return Response({"status": "accepted"}, status=status.HTTP_200_OK)
 
 

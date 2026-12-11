@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import threading
+import urllib.error
 from datetime import timedelta
 from decimal import Decimal
 from typing import Any
@@ -10,6 +12,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
+from audit.services import record_audit_event
 from integrations.payment import (
     FakePaymentProvider,
     PaymentProvider,
@@ -53,6 +56,7 @@ def initiate_payment(
     provider: PaymentProvider | None = None,
 ) -> Payment:
     """Create or reuse a server-side Payment order for a pending_payment Order."""
+
     def create_or_reuse() -> Payment:
         with transaction.atomic():
             locked = Order.objects.select_for_update().get(pk=order.pk)
@@ -169,6 +173,7 @@ def record_webhook_event(
     event_type: str,
     provider_order_id: str,
     provider_payment_id: str = "",
+    provider_refund_id: str = "",
 ) -> tuple[PaymentEvent | None, bool]:
     """Store webhook event idempotently. Returns (event, created)."""
 
@@ -179,6 +184,7 @@ def record_webhook_event(
                 event_type=event_type,
                 provider_order_id=provider_order_id,
                 provider_payment_id=provider_payment_id,
+                provider_refund_id=provider_refund_id,
             )
             return event, True
         except IntegrityError:
@@ -205,6 +211,12 @@ def process_payment_event(event_id: int) -> bool:
         Payment.objects.filter(
             provider_order_id=event.provider_order_id, status=Payment.STATUS_CREATED
         ).update(status=Payment.STATUS_FAILED)
+    elif event.event_type in ("refund.processed", "refund.failed"):
+        status = event.event_type.split(".", 1)[1]
+        if not apply_refund_status(provider_refund_id=event.provider_refund_id, status=status):
+            # Webhook arrived before our refund row was committed: keep the event unprocessed
+            # so the task retry (or the daily reconciliation) settles it later.
+            return False
 
     event.processed = True
     event.save(update_fields=["processed"])
@@ -246,7 +258,78 @@ def reconcile_payments(*, provider: PaymentProvider | None = None) -> int:
                 provider_amount_paise=remote.amount_paise,
             )
             mismatches += 1
+    # Refunds still pending (a webhook was missed, or none can arrive): ask the provider.
+    for pending in Refund.objects.filter(status=Refund.STATUS_PENDING).exclude(
+        provider_refund_id=""
+    ):
+        remote_refund = prov.fetch_refund(pending.provider_refund_id)
+        if remote_refund.status in (Refund.STATUS_PROCESSED, Refund.STATUS_FAILED):
+            apply_refund_status(
+                provider_refund_id=pending.provider_refund_id, status=remote_refund.status
+            )
     return mismatches
+
+
+def _refunded_total(payment: Payment) -> Decimal:
+    """Money actually going back to the customer: every refund except failed ones."""
+    return sum(
+        (r.amount_inr for r in payment.refunds.exclude(status=Refund.STATUS_FAILED)),
+        Decimal("0.00"),
+    )
+
+
+def _payment_status_after_refunds(payment: Payment) -> str:
+    total = _refunded_total(payment)
+    if total <= 0:
+        return Payment.STATUS_CAPTURED
+    if total >= payment.amount_inr:
+        return Payment.STATUS_REFUNDED
+    return Payment.STATUS_PARTIALLY_REFUNDED
+
+
+@transaction.atomic
+def apply_refund_status(*, provider_refund_id: str, status: str) -> bool:
+    """Record the provider's final refund status. False if the refund is not known (yet).
+
+    A failed refund stops counting as refunded: the payment status is recomputed and finance
+    is flagged through a ReconciliationMismatch, since the customer has not been paid back.
+    """
+    refund = (
+        Refund.objects.select_for_update().filter(provider_refund_id=provider_refund_id).first()
+    )
+    if refund is None:
+        return False
+    if refund.status == status or refund.status == Refund.STATUS_FAILED:
+        return True  # duplicate, or already final
+    refund.status = status
+    refund.save(update_fields=["status"])
+    if status == Refund.STATUS_FAILED:
+        payment = Payment.objects.select_for_update().get(pk=refund.payment_id)
+        payment.status = _payment_status_after_refunds(payment)
+        payment.save(update_fields=["status", "updated_at"])
+        ReconciliationMismatch.objects.create(
+            payment=payment,
+            local_status=payment.status,
+            provider_status="refund_failed",
+            local_amount_paise=int(refund.amount_inr * 100),
+            provider_amount_paise=0,
+        )
+        record_audit_event(
+            action="update",
+            model_name="payments.Refund",
+            object_id=str(refund.pk),
+            new_values={"status": status, "provider_refund_id": provider_refund_id},
+        )
+    return True
+
+
+def _provider_error_reason(exc: urllib.error.HTTPError) -> str:
+    """Razorpay's error description from an HTTPError body, else the HTTP status."""
+    try:
+        body = json.loads(exc.read().decode("utf-8", errors="replace"))
+        return str(body["error"]["description"])
+    except Exception:  # noqa: BLE001 - any unreadable body falls back to the status line
+        return f"HTTP {exc.code}"
 
 
 def issue_refund(
@@ -290,21 +373,35 @@ def issue_refund(
             if existing is not None:
                 return existing
 
-            already_refunded = sum((r.amount_inr for r in payment.refunds.all()), Decimal("0.00"))
+            already_refunded = _refunded_total(payment)
             if already_refunded + amount_inr > payment.amount_inr:
                 raise ValidationError("Total refunded amount cannot exceed paid amount.")
 
             prov = provider or get_payment_provider()
-            prov_refund_id = prov.refund(payment.provider_payment_id, int(amount_inr * 100))
+            try:
+                prov_refund = prov.refund(payment.provider_payment_id, int(amount_inr * 100))
+            except urllib.error.HTTPError as exc:
+                # Razorpay explains a refused refund in the body; surface it instead of a 500.
+                raise ValidationError(
+                    f"Payment provider refused the refund: {_provider_error_reason(exc)}"
+                ) from exc
+            except urllib.error.URLError as exc:
+                raise ValidationError(
+                    f"Payment provider could not be reached; no refund was made: {exc.reason}"
+                ) from exc
 
             refund = Refund.objects.create(
                 payment=payment,
-                provider_refund_id=prov_refund_id,
+                provider_refund_id=prov_refund.provider_refund_id,
                 idempotency_key=idempotency_key,
                 return_request_id=return_request_id,
                 amount_inr=amount_inr,
                 reason=reason[:255],
-                status="processed",
+                status=(
+                    prov_refund.status
+                    if prov_refund.status in dict(Refund.STATUS_CHOICES)
+                    else Refund.STATUS_PENDING
+                ),
             )
             new_total_refunded = already_refunded + amount_inr
             payment.status = (
@@ -313,6 +410,14 @@ def issue_refund(
                 else Payment.STATUS_PARTIALLY_REFUNDED
             )
             payment.save(update_fields=["status", "updated_at"])
+            from notifications.events import notify_order
+            from notifications.models import EmailTemplate
+
+            notify_order(
+                EmailTemplate.EVENT_REFUND_ISSUED,
+                payment.order,
+                refund_amount_inr=refund.amount_inr,
+            )
             return refund
 
     if connection.vendor == "sqlite":

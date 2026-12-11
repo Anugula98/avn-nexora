@@ -67,6 +67,9 @@ def transition(
         old_values={"status": from_status},
         new_values={"status": to_status, "reason": reason},
     )
+    from notifications.events import notify_order_status
+
+    notify_order_status(order, to_status)
     return order
 
 

@@ -23,6 +23,12 @@ class ProviderOrder:
 
 
 @dataclass(frozen=True)
+class ProviderRefund:
+    provider_refund_id: str
+    status: str  # Razorpay: "pending", "processed" or "failed"
+
+
+@dataclass(frozen=True)
 class ProviderPaymentStatus:
     provider_payment_id: str
     status: str
@@ -49,8 +55,12 @@ class PaymentProvider(ABC):
         """Verify webhook payload HMAC signature."""
 
     @abstractmethod
-    def refund(self, provider_payment_id: str, amount_paise: int) -> str:
-        """Issue a full or partial refund and return provider refund ID."""
+    def refund(self, provider_payment_id: str, amount_paise: int) -> ProviderRefund:
+        """Issue a full or partial refund; return its provider id and initial status."""
+
+    @abstractmethod
+    def fetch_refund(self, provider_refund_id: str) -> ProviderRefund:
+        """Fetch a refund's current status (reconciliation when a webhook is missed)."""
 
     @abstractmethod
     def fetch_payment(self, provider_payment_id: str) -> ProviderPaymentStatus:
@@ -86,8 +96,11 @@ class FakePaymentProvider(PaymentProvider):
         expected = hmac.new(self.secret.encode(), raw_body, hashlib.sha256).hexdigest()
         return hmac.compare_digest(expected, signature)
 
-    def refund(self, provider_payment_id: str, amount_paise: int) -> str:
-        return f"rfnd_fake_{uuid.uuid4().hex[:10]}"
+    def refund(self, provider_payment_id: str, amount_paise: int) -> ProviderRefund:
+        return ProviderRefund(f"rfnd_fake_{uuid.uuid4().hex[:10]}", status="processed")
+
+    def fetch_refund(self, provider_refund_id: str) -> ProviderRefund:
+        return ProviderRefund(provider_refund_id, status="processed")
 
     def fetch_payment(self, provider_payment_id: str) -> ProviderPaymentStatus:
         return self.payments.get(
@@ -157,13 +170,17 @@ class RazorpayPaymentProvider(PaymentProvider):
         expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
         return hmac.compare_digest(expected, signature)
 
-    def refund(self, provider_payment_id: str, amount_paise: int) -> str:
+    def refund(self, provider_payment_id: str, amount_paise: int) -> ProviderRefund:
         data = self._request(
             "POST",
             f"/payments/{provider_payment_id}/refund",
             {"amount": amount_paise},
         )
-        return str(data["id"])
+        return ProviderRefund(str(data["id"]), status=str(data.get("status") or "pending"))
+
+    def fetch_refund(self, provider_refund_id: str) -> ProviderRefund:
+        data = self._request("GET", f"/refunds/{provider_refund_id}")
+        return ProviderRefund(str(data["id"]), status=str(data.get("status") or "pending"))
 
     def fetch_payment(self, provider_payment_id: str) -> ProviderPaymentStatus:
         data = self._request("GET", f"/payments/{provider_payment_id}")
@@ -201,5 +218,6 @@ __all__ = [
     "PaymentProvider",
     "ProviderOrder",
     "ProviderPaymentStatus",
+    "ProviderRefund",
     "get_payment_provider",
 ]

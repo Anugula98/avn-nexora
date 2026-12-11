@@ -601,6 +601,7 @@ erDiagram
         bigint id PK
         char provider_order_id
         char provider_payment_id
+        char provider_refund_id
     }
     payments_ReconciliationMismatch {
         bigint id PK

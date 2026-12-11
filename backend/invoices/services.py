@@ -155,7 +155,7 @@ def issue_invoice_for_order(
         render_simple_pdf(pdf_lines),
     )
 
-    return Invoice.objects.create(
+    invoice = Invoice.objects.create(
         invoice_number=inv_number,
         financial_year=fy,
         order_id=order_id,
@@ -177,6 +177,16 @@ def issue_invoice_for_order(
         total_in_words=words,
         pdf_path=pdf_path,
     )
+    from notifications.events import notify_order
+    from notifications.models import EmailTemplate
+    from orders.models import Order
+
+    notify_order(
+        EmailTemplate.EVENT_INVOICE_READY,
+        Order.objects.get(pk=order_id),
+        invoice_number=invoice.invoice_number,
+    )
+    return invoice
 
 
 def issue_credit_note(

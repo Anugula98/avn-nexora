@@ -112,3 +112,11 @@ Owners and dates for blocked items are in [`LAUNCH_GATE.md`](LAUNCH_GATE.md). Th
   - Requires `METRICS_TOKEN`. Prometheus must send `Authorization: Bearer <token>`. The endpoint answers 404 when no token is set; before F4 it was open to anyone.
   - Reports orders, failed payments, failed payment attempts (new), dead-letter tasks, print queue depth, SLA breaches, Celery broker reachability (new) and queue depth per Celery queue (new).
   - Alert rules are in `infrastructure/observability/prometheus-alerts.yml` (6 rules; F4 added broker-unreachable and queue-backlog alerts and moved the payment alert to failed attempts; `promtool check rules` passes). **No Prometheus scrape configuration or Alertmanager routing is in the repository**: whoever runs monitoring must add a scrape job named `avn-nexora-backend` with the bearer token, and route alerts to a person. Owner: see `LAUNCH_GATE.md`.
+
+### Razorpay local end-to-end run (2026-12-11)
+
+Real Razorpay test-mode checkout from the storefront on localhost: order paid with a test card,
+captured at Razorpay, invoice issued; a ₹500 partial refund through returns created a refund at
+Razorpay and a credit note. A full refund was refused by Razorpay ("invalid request sent"; likely
+the test account balance) and now fails with a clear 400 instead of a 500. Webhooks not covered
+(localhost). Details: `F4_REPORT.md` section 11.
