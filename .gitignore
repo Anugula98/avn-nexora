@@ -45,3 +45,9 @@ frontend/e2e/.auth/
 
 # Playwright HTML report (CI uploads it as an artifact)
 frontend/playwright-report/
+
+# Database dumps and drill reports (contain data; never commit)
+backups/
+
+# Deployment secrets mounted into containers (never commit)
+secrets/

@@ -1,50 +1,75 @@
-# AVN Nexora Security Baseline (v1)
+# Security
 
-## Authentication & Sessions
+Updated in F4 (2026-12-11). This document has two parts. Section 1 describes the security design. Sections 2 and 3 cover the F4 security pass: what was run, and every finding with its status. Credentials for third-party services are listed in [`INTEGRATIONS.md`](INTEGRATIONS.md).
 
-- Custom `User` model using `email` as the login identifier.
-- Session-based authentication with `HttpOnly`, `SameSite=Lax` cookies and CSRF protection (`X-CSRFToken`).
-- Production enforces `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS` (1 year, subdomains, preload), `SESSION_COOKIE_SECURE`, and `CSRF_COOKIE_SECURE`.
-- Password validation enforces minimum length (10 chars), attribute similarity, common password rejection, and numeric-only rejection.
-- Optional TOTP MFA (`pyotp`), controlled globally via the `mfa_required` feature flag or per-user enrollment.
+## 1. Design
 
-## Authorization (RBAC)
+- **Users and sessions:**
+  - Users are a custom `accounts.User` model; the email address is the login.
+  - Authentication uses Django sessions with CSRF protection; the frontend sends `X-CSRFToken`.
+  - Production enforces secure cookies, HSTS and an SSL redirect. CI checks this on every run with `manage.py check --deploy` under production settings.
+- **Passwords:** Django validators enforce a minimum of 10 characters, reject passwords similar to the user's details, reject common passwords and reject all-numeric ones.
+- **MFA:**
+  - TOTP (`pyotp`) is mandatory for the staff roles in `accounts/rbac.py::MFA_REQUIRED_ROLES`.
+  - Codes can be replayed for about 90 s. This is F3 defect 11, still open as launch gate L-15.
+- **Authorization:**
+  - The DRF default is `IsAuthenticated`.
+  - Staff endpoints use `RBACPermission` with a named `required_permission`; if none is declared, every request is refused.
+  - Public endpoints are listed, each with a reason, in `backend/common/tests/test_permission_matrix.py::PUBLIC`. Adding a route there is a reviewed decision.
+- **Guest access to orders:** a guest reaches an order only with its email address or its lookup token, through `orders.services.get_order_for_lookup`.
+  - Order numbers contain 32 random bits.
+  - Lookup tokens are 24 random bytes.
+- **Rate limits:** sign-in, registration and password reset are limited to 5 attempts per minute (`common/ratelimit.py`). Nginx `production.conf` adds limits at the proxy.
+- **Audit log:** `audit.AuditLog` is append-only in the application. It records account and role changes, feature-flag changes, and sign-in and sign-out.
+- **Uploads:**
+  - Uploaded 3D files are scanned by ClamAV.
+  - They are analysed in an isolated worker with resource limits and no internet access.
+  - They are served only through expiring signed links.
+- **Secrets:**
+  - Secrets come only from the environment.
+  - `.env`, `secrets/` and `backups/` are git-ignored; `.env` files and local data are also kept out of Docker build contexts (F4).
+- **Monitoring privacy:** Sentry runs with `send_default_pii=False`. `/metrics` needs a bearer token (F4).
 
-- Roles are implemented as Django `Group`s with explicit, named permissions:
-  `Super Admin`, `Product Manager`, `Inventory Manager`, `Order Manager`, `Quotation Manager`, `Manufacturing Operator`, `Finance`, `Support Agent`, `Marketing`, `Content Editor`, `Customer`.
-- Every admin API endpoint uses `RBACPermission` with an explicit `required_permission`.
-- **Default Deny:** Any endpoint using `RBACPermission` without a declared `required_permission` rejects all requests.
+## 2. F4 security pass: what was run (2026-12-11)
 
-## Rate Limiting
-
-- Cache/Redis-backed rate limiting protects `/api/v1/auth/login/`, `/api/v1/auth/register/`, and `/api/v1/auth/password-reset/`.
-
-## Auditability
-
-- `audit.AuditLog` is append-only at the application layer (`save()` blocks updates; `delete()` and queryset bulk `update()`/`delete()` raise errors).
-- Records user creation, profile/address updates, role changes, feature flag updates, and login/logout events with old and new JSON snapshots.
-
-## Dependency & Supply Chain Security
-
-- No hardcoded credentials; all secrets are injected via environment variables.
-- CI runs `pip-audit` (backend) and `npm audit` (frontend) on every pull request.
-
-## External Credentials Required for Live Operation (Phase 2)
-
-| Integration | Environment Variables | Notes |
+| Check | How | Result |
 | --- | --- | --- |
-| **Razorpay (Payments)** | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Sandbox keys for testing; live keys + webhook secret required for production. Never store card data. |
-| **Shiprocket (Shipping)** | `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_WEBHOOK_TOKEN` | Leave empty for `FakeShippingProvider` in local dev/tests. |
-| **SMTP (Transactional Email)** | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Required in `production.py` for order/invoice/return notifications. |
-| **Cloudinary (Media & Private 3D Assets)** | `CLOUDINARY_URL` or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER_PREFIX` | Required for persistent media and private 3D asset storage in production. |
-| **Support Inbound Email Webhook** | `SUPPORT_INBOUND_WEBHOOK_SECRET` | Required if routing inbound email replies to `/api/v1/support/inbound-email/`. |
+| Python dependencies | `pip-audit` on the backend environment | **No known vulnerabilities.** The project package itself is not on PyPI, so it was not audited |
+| npm dependencies | `npm audit`, all packages and `--omit=dev` | **0 vulnerabilities** in both |
+| Container images | Trivy 0.58.1 (`--scanners vuln --severity HIGH,CRITICAL`) on locally built `backend/Dockerfile` and `frontend/Dockerfile` images, before and after fixes | Frontend: 35 → **0**. Backend: 91 → 90, of which 89 have **no fix available** in Debian 13. Summary: [`f4_evidence/image_scan_summary.json`](f4_evidence/image_scan_summary.json) |
+| Permission matrix | `backend/common/tests/test_permission_matrix.py`. Routes are enumerated from the URL resolver, so new routes are covered automatically. Covers all 277 `api/` routes, with every method each one serves | **581 cases pass** (PostgreSQL 17.4): 362 anonymous cases and 217 customer-on-staff-route cases, plus 2 checks of the matrix itself. On its first run it caught 4 public routes missing from the allow-list (published CMS content; reviewed and added) |
+| Logs and stored data | `scripts/ops/secret_scan.py` over the backend, Celery and Next.js logs of two e2e runs at `LOG_LEVEL=DEBUG` (13,830 lines; 16 sign-ins, payments and refunds), and over all 651 text/JSON columns of the e2e database | **0 findings.** The scanner was first checked against a planted sample and found all 7 kinds: the known password, a card number, a CVV, a Razorpay key, a bearer token, a password hash and a password field. Report: [`f4_evidence/secret_scan_report.json`](f4_evidence/secret_scan_report.json) |
 
-## Phase 6B – OWASP Top 10 Security Review Findings
+The scan searched for: the demo password actually used by the e2e run; card numbers that pass a Luhn check; CVV values; Razorpay keys; bearer tokens; JWTs; private keys; AWS keys; Django password hashes outside `accounts_user.password`; and `password` fields with values.
 
-| ID | Category | Finding & Remediation | Severity | Status |
-| --- | --- | --- | --- | --- |
-| SEC-01 | A07: Identification & Auth Failures | Staff roles handling money or customer data (`Super Admin`, `Finance`, `Order Manager`, `Quotation Manager`, `Support Agent`) were not forced to use TOTP MFA. Enforced mandatory MFA enrollment at login and blocked MFA disablement for these roles (`accounts/rbac.py`, `accounts/services.py`). | High | Fixed & Tested |
-| SEC-02 | A03: Injection (XSS) | `JSON.stringify(page.structured_data)` inside `<script type="application/ld+json">` in SSR CMS/legal pages did not escape `<`, risking `</script>` breakout if an editor entered HTML tags in SEO fields. Escaped `<` as `\u003c` (`legal/[slug]/page.tsx`, `pages/[slug]/page.tsx`). | Medium | Fixed |
-| SEC-03 | A01: Broken Access Control (Open Redirect) | `RedirectRuleSerializer` and `BannerSerializer` accepted arbitrary `target_path` / `link_url` values. Enforced relative `/` paths on redirects and blocked `javascript:`, `data:`, `vbscript:` schemes (`cms/serializers.py`). | Medium | Fixed & Tested |
-| SEC-04 | A01: Broken Access Control (RBAC & IDOR) | Audited all admin and customer endpoints across all 19 apps. Verified `RBACPermission` default-deny and object-level isolation across orders, invoices, returns, printing, quotations, B2B, support, and CMS (`test_security_owasp_phase6b.py`). | High | Verified & Tested |
-| SEC-05 | A06: Vulnerable & Outdated Components | Ran `pip-audit` (`No known vulnerabilities found`) and `npm audit --audit-level=high` (`found 0 vulnerabilities`). | Low | Clean |
+## 3. Findings
+
+Severity is for production unless stated. "Fixed" means a test failed before the fix and passes after it, unless the entry says otherwise.
+
+| ID | Finding | Severity | Status |
+| --- | --- | --- | --- |
+| S-F4-01 | `/metrics` answered anyone, and Nginx proxies it publicly. It exposed order counts, payment failures and support figures. | Medium | **Fixed.** Bearer token `METRICS_TOKEN`; 404 when unset (`common/tests/test_observability_phase6d.py`) |
+| S-F4-02 | Starting a payment checked ownership only when `REQUIRE_RAZORPAY` was set. With the fake provider (staging, development) anyone with an order number could start a payment and read back the amount. Production sets `REQUIRE_RAZORPAY = True`, so production was not exposed. | Low (prod) / Medium (staging) | **Fixed.** `payments/tests/test_initiate_access.py`. The existing timeout test now sends the order token, because it tests the timeout path, not access |
+| S-F4-03 | The frontend container ran as root. | Medium | **Fixed.** `USER node` (checked with `docker run … id`); no automated test |
+| S-F4-04 | The frontend image had 35 HIGH/CRITICAL vulnerabilities, all in the npm bundled with `node:22-alpine`, which the server never uses. | Medium | **Fixed.** npm removed from the runtime image; rescan shows 0 |
+| S-F4-05 | No `.dockerignore`. Local builds copied `.venv`, `db_manual_test.sqlite3`, `media/`, `private_storage/` (customer uploads), caches and `.env.local` into the build context and the backend image. | Medium | **Fixed.** `.dockerignore` for backend and frontend; rebuilt image checked |
+| S-F4-06 | The backend image had `setuptools` 70.3.0 (CVE-2025-47273) from the base image. | Low | **Fixed** at runtime: 84.2.1 is installed. Trivy still sees the old copy in the base image layer, hidden by the upgrade |
+| S-F4-07 | The backend image has 89 HIGH and 1 CRITICAL OS-package vulnerabilities with no Debian fix yet. Most come from `linux-libc-dev` (kernel headers, not the running kernel), pulled in by `build-essential`; the rest are in util-linux, ncurses, perl, sqlite and systemd libraries. | Low (not reachable from the app as far as reviewed) | **Open.** A multi-stage build without `build-essential` would remove most of them. `apt-get upgrade` was added for future fixes |
+| S-F4-08 | `backend/db_manual_test.sqlite3` is tracked in git: test data, 1 `example.com` user (not a superuser) with a password hash, and 3 orders. | Low | **Open.** Removing it needs approval (launch gate L-19); it is now excluded from images |
+| S-F4-09 | Backend dependencies are installed from version ranges with no lock file, so an image can resolve different versions from the audited environment. | Low | **Open** (`DEPLOYMENT.md` D-F4-15) |
+| S-F4-10 | `SUPPORT_INBOUND_WEBHOOK_SECRET` was never read from the environment, so inbound email was always refused. It failed closed, so this was a functional problem, not an exposure. | Medium (functional) | **Fixed.** `support/tests/test_inbound_secret_setting.py` |
+| S-F4-11 | The earlier permission tests (`backend/config/tests/test_api_permissions.py` and `test_permissions.py`) were deleted on 2026-12-07 in commit fb24472, before F1. They imported `django.contrib.auth.models.User` and a non-existent `accounts.models.UserProfile`, so they could never have run. | Info | **Replaced** by the permission matrix |
+| S-F4-12 | The OpenAPI schema and Swagger UI are public. They list routes, not data. | Info | **Decision** L-21 |
+| S-F4-13 | The order lookup token is compared with `==`, not in constant time. The token has 192 random bits, so a remote timing attack is impractical. | Low | **Open.** Not fixed: there is no way to reproduce it with a failing test. Use `secrets.compare_digest` when that code is next changed |
+| S-F4-14 | If `RAZORPAY_WEBHOOK_SECRET` is empty, webhook checks fall back to the key secret. Razorpay signs webhooks with the webhook secret, so the effect is rejected webhooks, not accepted forgeries. | Low | **Open.** Set the secret (L-01) |
+| F3-11 | TOTP codes can be replayed for about 90 s. | Medium | **Open** (L-15) |
+
+### Phase 6B findings (before F1; not re-verified in F4 unless stated)
+
+| ID | Summary | Status in F4 |
+| --- | --- | --- |
+| SEC-01 | MFA forced for staff roles handling money or customer data | Not re-verified (code present: `accounts/rbac.py`) |
+| SEC-02 | JSON-LD `</script>` escaping in CMS and legal pages | Not re-verified |
+| SEC-03 | Open redirects and dangerous URL schemes blocked in CMS serializers | Not re-verified |
+| SEC-04 | RBAC default-deny and object isolation | Default-deny re-verified for every route by the permission matrix; object isolation is covered by per-feature tests |
+| SEC-05 | `pip-audit` and `npm audit` clean | Re-run in F4: clean |

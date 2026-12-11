@@ -1,58 +1,135 @@
-# AVN Nexora Deployment Guide
+# Deployment
 
-## Deployment Targets
+Rewritten in F4 (2026-12-11) from the files in this repository. Each statement says whether it
+was **run** in F4 or only **read** from configuration. Superseded guides (Render, local, the old
+production guide) are in [`archive/2026-12-11/`](archive/2026-12-11/README.md).
 
-1. **Docker Compose (Local / VPS / Staging):**
-   - Copy `.env.example` to `.env` and fill in secrets and integration keys.
-   - Start all services (`postgres`, `redis`, `backend`, `celery_worker`, `clamav`, `analysis_worker`, `frontend`, `nginx`):
-     ```bash
-     docker compose up --build -d
-     ```
-   - `analysis_worker` (built from `backend/Dockerfile.analysis`) and `clamav` run on the isolated `analysis_internal` (`internal: true`) network with CPU, memory, PID, and time limits and no outbound internet access.
-   - Verify health: `http://localhost/healthz` and `http://localhost/readyz`.
-2. **Render (Cloud PaaS):**
-   - Follow [RENDER_DEPLOYMENT.md](RENDER_DEPLOYMENT.md) for configuring PostgreSQL, Redis, `backend/Dockerfile`, `frontend/Dockerfile`, Celery worker, and Razorpay/Shiprocket/SMTP/Cloudinary environment variables.
+## What gets deployed
 
-## Scheduled Background Tasks (Celery)
+| Piece | Built from | Runs | Verified in F4 |
+| --- | --- | --- | --- |
+| Backend API | `backend/Dockerfile` (python:3.12-slim) | `migrate`, then `gunicorn config.wsgi --workers 3 --timeout 300` | Image built and scanned (run). Not deployed |
+| Celery worker | same image | `celery -A config worker -Q celery` | Read only |
+| Celery beat | same image | `celery -A config beat` | Schedule tested (`common/tests/test_beat_schedule.py`) |
+| Analysis worker | `backend/Dockerfile.analysis` | Worker on the `analysis` queue; isolated network; CPU, memory and PID limits; read-only root | Read only. **See defect D-F4-11 below** |
+| ClamAV | `clamav/clamav:1.4` | clamd on the isolated network | Read only |
+| Frontend | `frontend/Dockerfile` (node:22-alpine, Next standalone) | `node server.js` as user `node` | Image built, scanned, user and npm removal checked (run) |
+| Nginx | `nginx:1.27-alpine` with `infrastructure/nginx/default.conf` (compose) or `production.conf` | TLS, proxy, rate limits | Read only |
+| PostgreSQL / Redis | `postgres:16`, `redis:7` in compose | | CI uses the same versions (run in CI) |
 
-Ensure a Celery worker (and Celery Beat in production) runs the following periodic tasks:
-- `inventory.tasks.release_expired_reservations_task` (every 1–5 minutes)
-- `payments.tasks.expire_unpaid_orders_task` (every 5 minutes)
-- `payments.tasks.reconcile_payments_task` (daily)
-- `shipping.tasks.poll_shipment_tracking_task` (every 15 minutes)
-- `printing.tasks.cleanup_abandoned_model_files` (hourly via `CELERY_BEAT_SCHEDULE`)
-- `quotations.tasks.expire_stale_quotes_task` (periodic)
+`docker-compose.yml` starts all of these. `docker-compose.staging.yml` overrides the backend and beat to use `config.settings.production`, and adds Prometheus and Grafana. **Neither compose file was started in F4.**
 
-## Phase 3 Custom Printing & Analysis Configuration
+## Configuration
 
-- **Isolated Analysis Queue:** Run a dedicated worker on the `analysis` queue (`celery -A config worker -Q analysis --concurrency=1 --max-memory-per-child=524288 --time-limit=90 --soft-time-limit=60`).
-- **Environment Variables:**
-  - `CLOUDINARY_URL` (or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) and `CLOUDINARY_FOLDER_PREFIX` (defaults to `avn-nexora`) for product media, 3D models & personalised assets
-  - `CLAMAV_ENABLED` (`True` when `clamav` is running), `CLAMAV_HOST` (`clamav`), `CLAMAV_PORT` (`3310`), `CLAMAV_TIMEOUT_SECONDS` (`15`)
-  - `ANALYSIS_SOFT_TIME_LIMIT_SECONDS` (`60`), `ANALYSIS_TIME_LIMIT_SECONDS` (`90`)
-  - `MODEL_3MF_MAX_ENTRIES` (`256`), `MODEL_3MF_MAX_EXPANDED_BYTES` (`209715200`), `MODEL_3MF_MAX_COMPRESSION_RATIO` (`100.0`)
-- **Admin Setup Before Accepting Quotes:**
-  1. Configure `PrinterProfile` build volumes, `PrintMaterial` / `PrintColor` / `PrintLayerHeight` / `PrintInfillOption` / `PrintFinishOption` / `PrintDeliveryOption`, and `PersonalisedProductType` (in non-production dev/staging, run `python manage.py seed_printing_options`).
-  2. Publish an initial `PricingConfigVersion` via `/api/v1/pricing/admin/versions/` or Django Admin.
+- Copy `.env.example` to `.env` and fill it in. Never commit `.env` or anything in `secrets/`; both are git-ignored.
+- Every external credential, with its status, is listed in [`INTEGRATIONS.md`](INTEGRATIONS.md).
+- Core variables:
+  - `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DATABASE_URL` (or `POSTGRES_*`), `REDIS_URL` and `CELERY_BROKER_URL`.
+  - `SECURE_SSL_REDIRECT` and `NEXT_PUBLIC_SITE_URL`.
+  - `NEXT_PUBLIC_API_URL`: a build argument of the frontend image, baked in at build time.
+- Added in F4:
+  - `METRICS_TOKEN`: the bearer token Prometheus must send to `/metrics`. Without it, `/metrics` answers 404.
+  - `DB_CONNECT_TIMEOUT` (default 5 s): how long a database connection attempt may take before a request fails.
+  - `SUPPORT_INBOUND_WEBHOOK_SECRET`: documented before F4 but never actually read.
 
----
+## Periodic jobs (Celery beat)
 
-## Observability, Backups & Rollback (Phase 6D)
+`CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. All 8 jobs are checked by `common/tests/test_beat_schedule.py`.
 
-- **Sentry:** Set `SENTRY_DSN` (and optional `SENTRY_TRACES_SAMPLE_RATE`) in production environment variables; initialized in `backend/config/settings/production.py` with `send_default_pii=False`.
-- **Prometheus & Grafana:**
-  - Backend exposes `/metrics` in Prometheus text format (`avn_orders_total`, `avn_payment_failures_total`, `avn_dead_letter_tasks_total`, `avn_manufacturing_queue_depth`, `avn_support_sla_breached_total`).
-  - Alert rules: `infrastructure/observability/prometheus-alerts.yml`.
-  - Dashboard: `infrastructure/observability/grafana-dashboard.json`.
-- **Production Nginx & Staging:**
-  - Production HTTPS + rate limiting config: `infrastructure/nginx/production.conf`.
-  - Staging override mirroring production: `docker compose -f docker-compose.yml -f docker-compose.staging.yml up -d`.
-- **Backup & Restore Targets:**
-  - **RPO (Recovery Point Objective):** 15 minutes (continuous WAL archiving / scheduled snapshots).
-  - **RTO (Recovery Time Objective):** 30 minutes.
-  - Run `.\scripts\backup.ps1` for PostgreSQL dumps and `.\scripts\restore.ps1 -BackupSqlPath <path>` to restore.
-- **Migration & Rollback Procedure:**
-  1. Take a pre-deploy database snapshot via `.\scripts\backup.ps1`.
-  2. Run `python manage.py migrate --noinput`.
-  3. If a bad deployment occurs: roll back the container image tag, run `python manage.py migrate <app> <previous_migration>` if schema changes occurred, or restore from the pre-deploy backup.
-- **Verification Status:** Live clean-environment restore, staging fault drill (DB down, payment failure, stuck queue), and live rollback rehearsal are **pending / externally blocked** until a staging cluster is provisioned.
+| Job | Every |
+| --- | --- |
+| `inventory.tasks.release_expired_reservations_task` | 5 min |
+| `payments.tasks.expire_unpaid_orders_task` (added F4) | 5 min |
+| `shipping.tasks.poll_shipment_tracking_task` (added F4) | 15 min |
+| `printing.tasks.cleanup_abandoned_model_files` | 1 h |
+| `quotations.tasks.expire_stale_quotes_task` (added F4) | 1 h |
+| `payments.tasks.reconcile_payments_task` (added F4) | 1 day |
+| `manufacturing.tasks.check_printer_maintenance_reminders_task` | 1 day |
+| `common.tasks.check_soft_link_orphans_task` | 1 day |
+
+Exactly one beat process must run per environment.
+
+## Health and monitoring
+
+- **`/healthz`:** process liveness; always 200 while the process runs.
+- **`/readyz`:** checks PostgreSQL and the cache. Answers 503 with the failing check named.
+  - F4 fixed two problems. With `ATOMIC_REQUESTS` it raised instead of answering 503, and with no connect timeout one probe took 4 min 23 s when the database was unreachable.
+  - Measured in F4 against an unreachable database: answered 503 in 10.2 s (two addresses × 5 s).
+- **`/metrics`:** Prometheus text format, requires `Authorization: Bearer $METRICS_TOKEN`. The metrics are listed in `INTEGRATIONS.md`.
+- **Alert rules:** `infrastructure/observability/prometheus-alerts.yml`. Checked with `promtool check rules`.
+- **Staging Prometheus config:** `infrastructure/observability/prometheus.yml` (added F4), which scrapes `backend:8000/metrics` with the token in `secrets/metrics_token`. Checked with `promtool check config`; **not run against a live backend**.
+- No Alertmanager routing exists, so alerts reach nobody yet (Launch gate item L-11).
+- **Sentry:** set `SENTRY_DSN`.
+
+## Backups, restore and rollback
+
+### Tools
+
+- **`scripts/ops/restore_drill.py` (F4):**
+  - `pg_dump -Fc` the source database.
+  - Restore it into a **new, empty** database.
+  - Compare exact row counts per table.
+  - Run `migrate --check` and `check` on the copy.
+  - Run smoke checks: `/healthz`, `/readyz`, product listing, a customer sign-in, and reading every order and invoice.
+  - Writes a JSON report.
+- **`scripts/backup.ps1` and `scripts/restore.ps1` (older):**
+  - They dump plain SQL through `docker compose exec`.
+  - `restore.ps1` pipes it into the *existing* database, which fails or duplicates rows unless that database is empty.
+  - Prefer the drill script's method for real restores. The `.ps1` scripts were **not run** in F4.
+- **RPO 15 min / RTO 30 min:** these targets come from the earlier docs. **Nothing implements them:** there is no WAL archiving or scheduled backup in the repository. They are a decision for the project owner (Launch gate L-08).
+
+### Evidence from F4, run locally on 2026-12-11 (PostgreSQL 17.4)
+
+| Drill | Result | Evidence |
+| --- | --- | --- |
+| Backup → restore into a clean database → smoke checks | **PASS** | [`f4_evidence/restore_drill_report.json`](f4_evidence/restore_drill_report.json) |
+| Fault: database down | **PASS** (after two fixes) | [`f4_evidence/fault_drill_report.json`](f4_evidence/fault_drill_report.json) |
+| Fault: payment failure visible in metrics | **PASS** (after adding `avn_payment_failed_attempts_total`) | same file |
+| Fault: stuck queue (no worker; broker down) | **PASS** (after adding queue-depth and broker metrics) | same file |
+| Schema rollback (each app's latest migration down and up) | **PASS** | [`f4_evidence/rollback_rehearsal.md`](f4_evidence/rollback_rehearsal.md) |
+
+Restore drill details:
+
+- Source: `avn_nexora_e2e` after the e2e journeys ran. 210 tables, 2,000 rows.
+- The dump was 994,652 bytes.
+- Row counts matched in every table.
+- `migrate --check` and `check` passed on the copy.
+- Smoke checks: `/healthz` 200, `/readyz` 200, 7 products listed, customer sign-in 200, 8 orders and 8 invoices readable, ₹8,970.82 in captured payments.
+
+### Not done here: externally blocked (owners and dates in `LAUNCH_GATE.md`)
+
+- Restore of a **production-sized** backup on the production database server version.
+- Staging fault drills with real alert delivery.
+- A **deployment** rollback rehearsal on staging: previous images, previous frontend build and traffic switch.
+
+### Rollback procedure (written down, not rehearsed on staging)
+
+1. Before deploying: take a backup (`pg_dump -Fc`) and note the current image tags.
+2. Deploy. The backend container runs `migrate` on start.
+3. To roll back the code only: redeploy the previous image tags.
+4. If the release added migrations: first run `python manage.py migrate <app> <previous_migration>` for each app, using the new image, because it still has the migration files. Then redeploy the previous images. F4 showed every app's latest migration can be reversed on seeded data.
+5. If data was damaged: restore the pre-deploy backup into a new database, check it with `restore_drill.py`, then switch `DATABASE_URL`.
+
+## Known deployment defects and risks (F4)
+
+| ID | Finding | Severity | Status |
+| --- | --- | --- | --- |
+| D-F4-11 | In compose, `analysis_worker` reads uploaded files with `printing.storage.read_object_bytes`. With Cloudinary it needs the internet, but it is only on the `internal: true` network. With local storage it needs `private_storage`, but no volume is shared with the backend. **Custom-print analysis cannot work in either mode.** Found by reading the code, not by running it. | High | Open; needs a design decision (shared read-only volume, or restricted egress to Cloudinary). Launch gate L-12 |
+| D-F4-12 | The compose `backend` has no volume for `media/` or `private_storage/`. Uploads are lost whenever the container is recreated, unless Cloudinary is configured. | Medium | Open. L-12 |
+| D-F4-13 | Production gunicorn runs 3 single-threaded workers with a 300 s timeout, so three slow requests block the site. Carried over from F3. | Medium | Open; owner decision. L-13 |
+| D-F4-14 | `migrate` runs on every backend container start, so several replicas would race. | Low | Open. Run migrations as a separate release step when scaling beyond one replica |
+| D-F4-15 | The backend image keeps `build-essential` (a compiler) and installs from version ranges, with no lock file. | Low | Open. A multi-stage build and a lock file would fix both |
+| D-F4-16 | Staging Prometheus ran the image's default config: it scraped nothing and loaded no alerts. | Medium | Fixed (config file added; checked with `promtool` only) |
+
+## Repository and CI
+
+From the archived `github.md`.
+
+- **Repository:** GitHub, default branch `main`.
+- **Pushing:** if a push that changes `.github/workflows/ci.yml` is refused with "refusing to allow an OAuth App to create or update workflow … without `workflow` scope", refresh the token with `gh auth refresh -h github.com -s workflow`, or use a personal access token with the `repo` and `workflow` scopes.
+- **CI (`.github/workflows/ci.yml`):** runs on pushes and pull requests to `main`. Its jobs are:
+  - **backend:** ruff; mypy; migrations in sync with models; migrate an empty database plus the integrity precheck; the OpenAPI schema matches the committed copy; `check --deploy` with production settings; the ERD is current; pytest with coverage on PostgreSQL 16 and Redis 7; `pip-audit --skip-editable`.
+  - **frontend:** generated API types match the schema; lint; typecheck; Vitest with a coverage floor; production build; `npm audit --audit-level=high`.
+  - **docker-build.**
+  - **e2e:** 7 jobs, namely Chromium ×3 shards, tablet/phone, Firefox, WebKit and Lighthouse.
+- The last fully green run is listed in [`TESTING.md`](TESTING.md).

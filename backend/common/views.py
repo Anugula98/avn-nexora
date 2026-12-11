@@ -4,7 +4,7 @@ import logging
 from typing import Any
 
 from django.core.cache import cache
-from django.db import connections
+from django.db import connections, transaction
 from django.http import HttpRequest, JsonResponse
 
 logger = logging.getLogger(__name__)
@@ -24,11 +24,15 @@ def root_index(request: HttpRequest) -> JsonResponse:
     )
 
 
+# Probes run outside the request transaction (ATOMIC_REQUESTS) so that a database outage is
+# reported by /readyz as a 503 instead of failing before the view runs.
+@transaction.non_atomic_requests
 def healthz(request: HttpRequest) -> JsonResponse:
     """Liveness probe: confirms the Django process is up."""
     return JsonResponse({"status": "ok"}, status=200)
 
 
+@transaction.non_atomic_requests
 def readyz(request: HttpRequest) -> JsonResponse:
     """Readiness probe: verifies PostgreSQL and Redis/cache connectivity."""
     checks: dict[str, Any] = {"database": "ok", "cache": "ok"}

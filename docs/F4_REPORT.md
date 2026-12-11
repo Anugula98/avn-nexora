@@ -1,0 +1,168 @@
+# F4 report: documentation, operations evidence, security pass, launch gate
+
+Session date: 2026-12-11.
+
+Environment:
+
+- Windows 11, PostgreSQL 17.4 (local), Docker Desktop.
+- Redis 7 in Docker, used for the queue drill only.
+- Python 3.14 venv for tests; the images use 3.12.
+- Node 22.
+
+Nothing was committed or pushed.
+
+**Launch status: NO-GO** ([`LAUNCH_GATE.md`](LAUNCH_GATE.md)).
+
+## 1. Summary
+
+- **Documents:**
+  - The repository root now holds only `README.md` among documents. 17 root files and 15 overlapping `docs/` files were moved, not deleted, to [`archive/2026-12-11/`](archive/2026-12-11/README.md), with a dated note mapping each to its replacement.
+  - `docs/README.md` names the authoritative document for each topic. Domain documents not checked in F4 are labelled as such.
+- **Documents rewritten from verified facts:** `DEPLOYMENT.md`, `SECURITY.md`, `PRODUCTION_READINESS.md`, `TESTING.md` (F4 section), `IMPLEMENTATION_TRACKER.md` (F4 status block and corrected rows), and `cloudinary_configuration.md`.
+- **New documents:** `INTEGRATIONS.md` and `LAUNCH_GATE.md`.
+- **Generated documents:**
+  - `API_DOCUMENTATION.md` is now generated from the URL resolver by `backend/scripts/generate_api_docs.py`, with a `--check` mode. Before F4 it covered phases 0–2 only.
+  - `DATABASE_ERD.md` was checked with its generator (`--check`: up to date; 155 models, 24 apps).
+- **Operations evidence (local):**
+  - Backup and clean restore with smoke checks: PASS.
+  - Fault drills (database down, payment failure, stuck queue): PASS after fixes.
+  - Schema rollback of all 24 apps: PASS.
+  - Staging drills and a deployment rollback rehearsal are externally blocked; they have owners and dates in the launch gate.
+- **Security pass:**
+  - `pip-audit` and `npm audit` clean.
+  - Trivy image scan: frontend 35 → 0; backend: the one fixable finding was fixed, and 89 have no Debian fix yet.
+  - Permission matrix over every API route: 581 cases.
+  - Log and data scan: 0 findings.
+- **Defects:** 27 found. 15 fixed; 11 open, with a launch-gate item or recorded in `SECURITY.md`; 1 informational (section 3).
+
+## 2. Files changed
+
+**New**
+
+| File | Purpose |
+| --- | --- |
+| `scripts/ops/restore_drill.py` | Dump, restore into a new database, compare row counts, `migrate --check`, smoke checks, JSON report |
+| `scripts/ops/fault_drill.py` | Database down, payment failure, stuck queue and broker down; checks each is detected and reported |
+| `scripts/ops/secret_scan.py` | Searches logs and every text/JSON database column for known secrets, card numbers (Luhn), CVVs and credentials |
+| `backend/scripts/generate_api_docs.py` | Generates `docs/API_DOCUMENTATION.md`; `--check` reports drift |
+| `backend/common/tests/test_permission_matrix.py` | Anonymous and customer access to every API route |
+| `backend/common/tests/test_database_settings.py` | Connect timeout; `/readyz` answers 503 under `ATOMIC_REQUESTS` |
+| `backend/common/tests/test_beat_schedule.py` | Required periodic jobs are scheduled; scheduled tasks exist |
+| `backend/payments/tests/test_initiate_access.py` | Starting a payment needs access to the order |
+| `backend/support/tests/test_inbound_secret_setting.py` | The inbound-email secret is read from the environment |
+| `backend/integrations/tests/test_razorpay_contract.py` | Razorpay signatures and requests against a fake HTTP layer |
+| `backend/.dockerignore`, `frontend/.dockerignore` | Keep local data and secrets out of images |
+| `infrastructure/observability/prometheus.yml` | Staging scrape configuration with a bearer token, and rule loading |
+| `docs/INTEGRATIONS.md`, `docs/LAUNCH_GATE.md`, `docs/README.md`, `docs/F4_REPORT.md`, `docs/archive/2026-12-11/README.md` | Documentation |
+| `docs/f4_evidence/` | Restore, fault, rollback, secret-scan and image-scan evidence |
+
+**Modified**
+
+| File | Change |
+| --- | --- |
+| `backend/common/metrics.py` | Token authentication; broker reachability and queue depth; failed payment attempts |
+| `backend/common/views.py` | Probes run outside the request transaction |
+| `backend/config/settings/base.py` | `database_config()` with `connect_timeout`; `METRICS_TOKEN`; `SUPPORT_INBOUND_WEBHOOK_SECRET`; 4 periodic jobs added |
+| `backend/config/settings/ci.py`, `e2e.py` | `connect_timeout` |
+| `backend/payments/views.py` | Ownership check for every provider |
+| `backend/common/tests/test_observability_phase6d.py` | Existing test now sends the token (all its assertions kept); 7 new tests |
+| `backend/common/tests/test_performance_reliability_phase6c.py` | The timeout test now sends the order token (see defect 6) |
+| `backend/Dockerfile` | `apt-get upgrade`; upgrade `setuptools` |
+| `frontend/Dockerfile` | `npm ci`; npm removed from the runtime image; runs as `node` |
+| `docker-compose.staging.yml` | Mounts the Prometheus config and the token file |
+| `infrastructure/observability/prometheus-alerts.yml` | Payment alert on failed attempts; broker and queue alerts |
+| `.env.example` | `METRICS_TOKEN`, `DB_CONNECT_TIMEOUT`, `SENTRY_DSN`, `SUPPORT_INBOUND_WEBHOOK_SECRET` |
+| `.gitignore` | `backups/`, `secrets/` |
+| `backend/verify_providers.py`, `README.md`, `docs/ui_ux_audit.md`, `docs/ui_ux_implementation_tracker.md` | Links to moved documents |
+| `docs/DEPLOYMENT.md`, `SECURITY.md`, `PRODUCTION_READINESS.md`, `TESTING.md`, `IMPLEMENTATION_TRACKER.md`, `API_DOCUMENTATION.md`, `cloudinary_configuration.md` | See section 1 |
+| `docs/F3_REPORT.md` | The CI-green update from the end of F3 (still uncommitted at the start of F4) |
+
+**Moved:** 32 documents, with `git mv`, to `docs/archive/2026-12-11/`.
+
+**Migrations:** none added; none edited.
+
+## 3. Defects
+
+"Fixed (test)" means a test was written first, failed, and passes after the fix.
+
+| # | Defect | Severity | Status |
+| --- | --- | --- | --- |
+| 1 | No database connect timeout. With PostgreSQL unreachable, one `/readyz` took **4 min 23 s**, so every worker would block | High (availability) | Fixed (test). 503 in 10.2 s |
+| 2 | Four documented periodic jobs were never scheduled: unpaid-order expiry (stock and coupons stayed held), payment reconciliation (a lost webhook left a charged customer's order unpaid), shipment tracking and quote expiry | High | Fixed (test) |
+| 3 | In compose, the analysis worker cannot read uploaded files in either storage mode (no internet for Cloudinary; no shared volume for local storage) | High | **Open** (found by reading the code; L-12) |
+| 4 | `/metrics` was public through Nginx (orders, payment failures, support figures) | Medium (security) | Fixed (test) |
+| 5 | `/readyz` raised instead of answering 503 when the database was down under `ATOMIC_REQUESTS`. This affects the CI and e2e settings; production does not set it | Medium | Fixed (test) |
+| 6 | Starting a payment checked ownership only with `REQUIRE_RAZORPAY` set (production sets it; staging with the fake provider does not) | Low (prod) / Medium (staging) | Fixed (test). The timeout test in `test_performance_reliability_phase6c.py` posted `{}` and would now get 404. It tests the timeout path, so it now sends the order token; its assertions are unchanged |
+| 7 | A failed payment that was later retried successfully never appeared in the metrics or the alert | Medium | Fixed (test). New metric; alert moved to it |
+| 8 | A stopped worker or unreachable broker was invisible: no queue-depth or broker metric | Medium | Fixed (test) |
+| 9 | `SUPPORT_INBOUND_WEBHOOK_SECRET` was never read, so inbound email was always refused | Medium (functional) | Fixed (test) |
+| 10 | Staging Prometheus used the image's default config: it scraped nothing and loaded no alerts | Medium | Fixed (`promtool check config` only; not run) |
+| 11 | The frontend container ran as root | Medium (security) | Fixed (checked with `docker run … id`) |
+| 12 | The frontend image had 35 HIGH/CRITICAL vulnerabilities, all in the bundled npm | Medium | Fixed (rescan: 0) |
+| 13 | No `.dockerignore`. Local builds put the venv, a SQLite database, `media/`, `private_storage/` and caches into the backend image | Medium | Fixed (rebuilt image inspected) |
+| 14 | Compose backend has no volume for `media/` and `private_storage/` | Medium | **Open** (L-12) |
+| 15 | No scheduled backups; the RPO 15 min / RTO 30 min in the docs is not implemented | Medium | **Open** (L-08) |
+| 16 | `setuptools` CVE-2025-47273 in the backend image | Low | Fixed (84.2.1 installed) |
+| 17 | 89 HIGH and 1 CRITICAL OS-package vulnerabilities in the backend image with no Debian fix (mostly kernel headers pulled in by `build-essential`) | Low | **Open** (a multi-stage build would remove most) |
+| 18 | `backend/db_manual_test.sqlite3` is tracked in git (test data only) | Low | **Open**: needs approval to remove (L-19) |
+| 19 | Backend installs from version ranges with no lock file; the compiler ships in the image | Low | **Open** |
+| 20 | `scripts/restore.ps1` restores into the existing database (fails or duplicates unless it is empty) | Low | **Open**; documented, with `restore_drill.py` as the alternative |
+| 21 | `API_DOCUMENTATION.md` covered phases 0–2 only (about a third of the API) | Low (docs) | Fixed (generated, `--check`) |
+| 22 | The order lookup token is compared with `==` | Low | **Open** (cannot be reproduced with a test; see SECURITY S-F4-13) |
+| 23 | Razorpay webhook checks fall back to the key secret when the webhook secret is empty | Low | **Open** (set the secret; L-01) |
+| 24 | The old permission tests, deleted on 2026-12-07 before F1, could never have run (wrong user model, missing `UserProfile`) | Info | Replaced by the permission matrix |
+| 25 | E2E: the returns journey timed out once waiting for a product page (still "Loading…" after 10 s) during the run with DEBUG logging on | Low (test stability) | **Open**: not reproduced (re-run 6/6). Same symptom family as F3 defect 24 |
+| 26 | Shiprocket and Delhivery HTTP clients have no tests of the requests they send | Medium (test gap) | **Open** (needs provider sandboxes; L-22) |
+| 27 | Docs claimed unpaid-order expiry and reconciliation were "Tested: Yes" while production never ran them | Low (docs) | Fixed (tracker rows corrected) |
+
+## 4. Test counts
+
+| Suite | Result | Database and providers | Skips and notes |
+| --- | --- | --- | --- |
+| Backend pytest (all) | **952 tests: 951 passed, 1 skipped, 0 failed** (259 s) | PostgreSQL 17.4, `config.settings.ci`, eager Celery, fake or mocked providers, in-memory email | Skipped: `test_razorpay_test_mode_order_creation`, because Razorpay test-mode keys are not configured. F3 ended at 344; F4 added 608 |
+| Of which: permission matrix | 581 passed (362 anonymous, 217 customer-on-staff, 2 checks of the matrix itself) | as above | |
+| Re-run after a typing fix in two new test files | 588 passed (`test_beat_schedule.py`, `test_permission_matrix.py`) | as above | The full run above came before this change, which touched type annotations only |
+| Frontend Vitest | 100/100 | jsdom | No frontend source changed in F4 |
+| Frontend lint, `tsc` | clean | | |
+| Backend ruff; mypy (CI scope); `makemigrations --check`; ERD `--check`; API docs `--check`; `check --deploy` (production settings) | all clean | | mypy over the whole backend (not CI scope) reports 22 errors in 11 files, all predating F4 and outside the CI scope |
+| Playwright, Chromium, run 1 | 15/15 | e2e stack: PostgreSQL 17.4, eager Celery, Django development server, `next start`, e2e fake checkout | |
+| Playwright, Chromium, run 2 (DEBUG logging, for the log scan) | 14/15 | same | Defect 25 |
+| Playwright, `orders.spec.ts` re-run | 6/6 | same | |
+| Playwright: Firefox, WebKit, tablet/phone, Lighthouse | **not run in F4** | | Last green: CI run 48731266246 (F3) |
+| `promtool check rules` / `check config` | pass (6 rules) | prom/prometheus v3.1.0 / v2.54.1 | |
+
+## 5. Operations evidence
+
+See [`DEPLOYMENT.md`](DEPLOYMENT.md#backups-restore-and-rollback) and [`f4_evidence/`](f4_evidence/).
+
+- **Restore** (2026-12-11 07:13 UTC):
+  - `avn_nexora_e2e` dumped (994,652 bytes) and restored into a new database.
+  - 210 tables, 2,000 rows, 0 mismatches.
+  - Smoke checks all passed, including a customer sign-in.
+- **Fault drills** (07:43 UTC):
+  - Database down: `/healthz` 200; `/readyz` 503 in 10.2 s.
+  - Payment failure: `avn_payment_failed_attempts_total 1`, while the old metric showed 0.
+  - Stuck queue: 5 tasks with no worker gave `avn_celery_queue_depth{queue="celery"} 5`.
+  - Broker down: `avn_celery_broker_up 0`, with `/metrics` still answering in 2.9 s.
+- **Rollback:** the latest migration of each of 24 apps was reversed and re-applied, then `migrate --check` passed.
+
+## 6. Not verified
+
+- The `docker compose` stack was never started, so defects 3 and 14 come from reading the configuration. The Prometheus config was checked only with `promtool`.
+- Images were built locally with Docker Desktop. The CI `docker-build` job has not run the F4 Dockerfile changes, and **CI has not run on any F4 change** (needs a push).
+- No live third-party call (Razorpay, Shiprocket, Delhivery, Cloudinary, SMTP, clamd). All are externally blocked; see [`INTEGRATIONS.md`](INTEGRATIONS.md).
+- Firefox, WebKit, tablet/phone, Lighthouse and load tests were not re-run in F4.
+- The restore drill used e2e data (2,000 rows), not a production-sized database.
+- The `scripts/ops/*.py` tools have no unit tests of their own. The secret scanner was checked against a planted sample: all 7 kinds found, and 0 false positives on order numbers and timestamps.
+- **Owners and dates in `LAUNCH_GATE.md` are proposals.** The repository names no people, so every owner is a role.
+
+## 7. Left behind in this environment
+
+Nothing was deleted. These were created in F4 and can be removed on request:
+
+- The local database `avn_nexora_restore_drill`.
+- `backups/` (git-ignored): the dump, drill reports, e2e logs and JUnit XML.
+- Docker images `avn-backend:f4`, `avn-backend:f4b`, `avn-frontend:f4`, `avn-frontend:f4b`, `aquasec/trivy:0.58.1`, `prom/prometheus:v3.1.0` and `prom/prometheus:v2.54.1`.
+- The Docker volume `trivy-cache`.
+
+The temporary Redis container was already removed. Docker Desktop is still running.

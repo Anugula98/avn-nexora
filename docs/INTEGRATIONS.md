@@ -1,0 +1,114 @@
+# External integrations — status
+
+Single source of truth for every third-party service. Checked against the code on 2026-12-11 (F4).
+
+Status words:
+
+- **Implemented**: code exists and is wired in.
+- **Tested (fake)**: automated tests ran in F4 against a stand-in, such as a fake provider, a mocked HTTP layer, a mock socket server or Django's in-memory mail backend. The database was PostgreSQL 17.4 locally; CI uses PostgreSQL 16.
+- **Tested (live)**: a test called the real service. **None are tested live.**
+- **Externally blocked**: needs credentials or infrastructure this environment does not have.
+- **Not implemented**: no working code.
+
+Owners and dates for blocked items are in [`LAUNCH_GATE.md`](LAUNCH_GATE.md). They are role names and proposed dates until the project owner confirms them.
+
+## Summary
+
+| Integration | Implemented | Tested (fake) | Tested (live) | Externally blocked on |
+| --- | --- | --- | --- | --- |
+| Razorpay (payments, refunds) | Yes | Yes | No | Test-mode keys, then live keys and a webhook secret |
+| Shiprocket (shipping) | Yes | Partly (selection and webhook flow only) | No | Shiprocket account and webhook token |
+| Delhivery (shipping, alternative) | Yes | Partly (selection and invalid-key handling only) | No | Delhivery API key |
+| Cloudinary (media, private 3D files) | Yes | Yes (mocked SDK) | No | Production Cloudinary account |
+| Email out (SMTP) | Yes | Yes (in-memory backend) | No | SMTP provider account, SPF/DKIM for the sending domain |
+| Email in (support replies webhook) | Yes, plus an F4 fix | Yes (API tests) | No | Mail provider's inbound routing and a shared secret |
+| SMS | **Not implemented** (`NullSMSProvider` only) | n/a | n/a | Product decision: is SMS needed for launch? |
+| ClamAV (upload malware scan) | Yes | Yes (mock clamd socket and EICAR) | No | A running clamd (compose has a `clamav` service; not started in F4) |
+| Object storage | No S3-type store. Private files go to Cloudinary when configured, otherwise local disk | Yes (local disk and mocked Cloudinary) | No | Persistent storage decision (see below) |
+| Bambu Lab printers | **Manual only** (`ManualPrinterConnector`); no network connector | Yes (operator workflow tests) | n/a | Only if an automated connector is wanted (licence and terms; see `BAMBU_LAB_INTEGRATION.md`) |
+| Sentry (errors) | Yes (`production.py`, `send_default_pii=False`) | No | No | Sentry DSN |
+| Prometheus `/metrics` | Yes; F4 added token auth and queue depth | Yes (F4 tests and fault drill) | n/a | A Prometheus scraper with `METRICS_TOKEN`; alert rules |
+
+## Detail
+
+### Razorpay — `backend/integrations/payment.py` (`RazorpayPaymentProvider`)
+
+- **Code:** the REST API through `urllib` (no SDK). It covers order creation, checkout signature checks (HMAC-SHA256 of `order_id|payment_id` with the key secret), webhook signature checks (HMAC-SHA256 of the raw body with the webhook secret), refunds and payment lookup.
+- **Selection:** `get_checkout_provider()` uses Razorpay when both keys are set and the fake provider otherwise. `production.py` sets `REQUIRE_RAZORPAY = True`, so production refuses to take payments without keys.
+- **Tested (fake):**
+  - The payment flows run against `FakePaymentProvider`: tampered signature, duplicate webhooks, a verify/webhook race, failure and retry, expiry, reconciliation, and refunds through returns (`payments/tests`, `returns/tests`, `common/tests/test_f1_schema_integrity.py`).
+  - The Razorpay class runs against a fake HTTP layer (`integrations/tests/test_razorpay_contract.py`, added in F4). This covers the signature schemes and the requests for orders, refunds and lookups.
+  - The e2e journeys run checkout with the e2e fake checkout.
+- **Tested (live):** no. `payments/tests/test_payments.py::test_razorpay_test_mode_order_creation` is **skipped** because no test-mode keys are set.
+- **Needs:**
+  - `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`: test-mode first, then live.
+  - `RAZORPAY_WEBHOOK_SECRET`.
+  - The webhook URL `https://<site>/api/v1/payments/webhook/` registered in the Razorpay dashboard.
+- **Note:** if `RAZORPAY_WEBHOOK_SECRET` is empty, webhook verification falls back to the key secret. Razorpay signs with the webhook secret, so a missing secret shows up as rejected webhooks, not accepted forgeries. Set it.
+
+### Shiprocket — `backend/integrations/shipping.py` (`ShiprocketShippingProvider`)
+
+- **Code:** sign-in, serviceability, shipment creation and tracking through Shiprocket's REST API. Status updates arrive at `/api/v1/shipping/webhook/`, authenticated by `SHIPROCKET_WEBHOOK_TOKEN`.
+- **Tested (fake):**
+  - Provider selection (`integrations/tests/test_provider_selection.py`).
+  - Shipping state changes, duplicate webhooks, retry after a timeout, and checkout degrading when the provider times out, all with the fake or a mocked provider (`shipping/tests/test_shipping.py`).
+  - **The HTTP requests Shiprocket receives are not tested**, and I could not check them against Shiprocket's API here.
+- **Needs:** `DELIVERY_PROVIDER=shiprocket`, `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD` and `SHIPROCKET_WEBHOOK_TOKEN`, plus a pickup location configured in Shiprocket.
+
+### Delhivery — `backend/integrations/shipping.py` (`DelhiveryShippingProvider`)
+
+- **Tested (fake):** selection, and that an invalid key is handled (`test_provider_selection.py`). The request formats are not tested.
+- **Needs:** `DELIVERY_PROVIDER=delhivery` and `DELHIVERY_API_KEY`.
+
+### Cloudinary — `backend/common/cloudinary_storage.py`, `common/media_service.py`, `printing/storage.py`, `media_master`
+
+- **Code:** product and CMS media. It also stores private 3D files when `is_cloudinary_configured()` is true (Cloudinary `private_download_url`; local files use expiring signed download links). `repair_cloudinary_urls` fixes stored URLs.
+- **Tested (fake):** 10 test files patch the SDK or use local storage (common, media_master, printing, manufacturing, quotations).
+- **Needs:**
+  - `CLOUDINARY_URL`, or all of `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`.
+  - `CLOUDINARY_FOLDER_PREFIX` and `CLOUDINARY_ALLOWED_DOMAINS`.
+- See [`cloudinary_configuration.md`](cloudinary_configuration.md).
+
+### Email (outbound) — Django SMTP backend, configured in `production.py`
+
+- **Tested (fake):** 8 test files assert on `django.core.mail.outbox`: accounts, inventory alerts, manufacturing, notifications, quotations and support.
+- **Needs:** `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL`. Also SPF/DKIM/DMARC for the sending domain, and a test that a real message reaches an inbox.
+
+### Email (inbound support replies) — `/api/v1/support/inbound-email/`
+
+- **Access:** a signed-in support agent, or a mail provider sending `X-Support-Webhook-Secret`.
+- **F4 defect fixed:** no settings file read `SUPPORT_INBOUND_WEBHOOK_SECRET`, so setting it had no effect and the webhook refused every provider. It now comes from the environment (`support/tests/test_inbound_secret_setting.py`).
+- **Needs:** `SUPPORT_INBOUND_WEBHOOK_SECRET`, plus inbound routing at the mail provider.
+
+### SMS — `backend/integrations/sms.py`
+
+- **Not implemented:** only `NullSMSProvider`, which sends nothing.
+- **Needs:** a decision on whether SMS is needed for launch. If it is, a provider (for example MSG91 or Twilio), DLT registration for Indian sender IDs and templates, then the code.
+
+### ClamAV — `backend/printing/scanner.py`
+
+- **Code:** sends each uploaded 3D file to clamd using its INSTREAM command (`CLAMAV_ENABLED`, `CLAMAV_HOST`, `CLAMAV_PORT`, `CLAMAV_TIMEOUT`). Infected files are quarantined.
+- **Tested (fake):** `printing/tests/test_printing_analysis.py::test_eicar_and_clamd_quarantine` runs against a mock clamd socket server.
+- **Not done in F4:** a scan against a real clamd. `docker-compose.yml` defines `clamav` (clamav/clamav 1.4), but the compose stack was not started in this environment.
+
+### Object storage
+
+- **Current state:**
+  - Static files use WhiteNoise.
+  - `STORAGES["default"]` is `FileSystemStorage` (`MEDIA_ROOT`).
+  - Private 3D files go to Cloudinary when configured, otherwise to `PRIVATE_STORAGE_ROOT` on local disk.
+- **Launch risk:** on a host with an ephemeral disk, local media and private files are lost on every redeploy. Before launch, either configure Cloudinary for both, or mount a persistent volume and back it up. The `backups/` drill covers only the database.
+
+### Bambu Lab
+
+- **Current state:** only `ManualPrinterConnector`. Operators start, pause, complete and fail jobs by hand in the staff UI. There is no network connection to printers.
+- **Docs:** `BAMBU_LAB_INTEGRATION.md` describes the allowed options (Bambu Connect / Farm Manager, LAN developer mode); it was not re-verified in F4.
+- **Needs:** nothing for launch, unless automated dispatch is a launch requirement.
+
+### Monitoring
+
+- **Sentry:** set `SENTRY_DSN` (and optionally `SENTRY_TRACES_SAMPLE_RATE`). Not tested.
+- **Prometheus `/metrics`:**
+  - Requires `METRICS_TOKEN`. Prometheus must send `Authorization: Bearer <token>`. The endpoint answers 404 when no token is set; before F4 it was open to anyone.
+  - Reports orders, failed payments, failed payment attempts (new), dead-letter tasks, print queue depth, SLA breaches, Celery broker reachability (new) and queue depth per Celery queue (new).
+  - Alert rules are in `infrastructure/observability/prometheus-alerts.yml` (6 rules; F4 added broker-unreachable and queue-backlog alerts and moved the payment alert to failed attempts; `promtool check rules` passes). **No Prometheus scrape configuration or Alertmanager routing is in the repository**: whoever runs monitoring must add a scrape job named `avn-nexora-backend` with the bearer token, and route alerts to a person. Owner: see `LAUNCH_GATE.md`.

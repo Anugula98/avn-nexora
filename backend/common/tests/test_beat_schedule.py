@@ -1,0 +1,42 @@
+"""Every periodic job the platform relies on is scheduled, and every schedule names a real task.
+
+Before F4, CELERY_BEAT_SCHEDULE had 4 entries. Unpaid orders were never expired (their stock
+and coupon redemptions stayed held), payments were never reconciled with the gateway (a lost
+webhook left a charged customer with an unpaid order), shipments were never polled and stale
+quotes never expired, although docs/DEPLOYMENT.md listed all of them.
+"""
+
+from __future__ import annotations
+
+import pytest
+from django.conf import settings
+
+from config.celery import app
+
+# task -> longest acceptable interval in seconds
+REQUIRED = {
+    "payments.tasks.expire_unpaid_orders_task": 5 * 60,
+    "payments.tasks.reconcile_payments_task": 24 * 3600,
+    "shipping.tasks.poll_shipment_tracking_task": 30 * 60,
+    "quotations.tasks.expire_stale_quotes_task": 24 * 3600,
+    "inventory.tasks.release_expired_reservations_task": 5 * 60,
+    "printing.tasks.cleanup_abandoned_model_files": 3600,
+}
+
+
+def _scheduled() -> dict[str, float]:
+    entries: dict[str, dict[str, object]] = settings.CELERY_BEAT_SCHEDULE
+    return {str(e["task"]): float(str(e["schedule"])) for e in entries.values()}
+
+
+@pytest.mark.parametrize(("task", "max_interval"), REQUIRED.items())
+def test_required_periodic_task_is_scheduled(task, max_interval):
+    scheduled = _scheduled()
+    assert task in scheduled, f"{task} is not in CELERY_BEAT_SCHEDULE"
+    assert scheduled[task] <= max_interval
+
+
+def test_every_scheduled_task_exists():
+    app.loader.import_default_modules()
+    unknown = sorted(t for t in _scheduled() if t not in app.tasks)
+    assert not unknown, f"CELERY_BEAT_SCHEDULE names tasks that are not registered: {unknown}"

@@ -79,7 +79,9 @@ def test_graceful_degradation_when_razorpay_or_storage_down(tmp_path):
     with patch("payments.services.initiate_payment", side_effect=TimeoutError("Razorpay down")):
         res = APIClient().post(
             f"/api/v1/payments/orders/{order.order_number}/initiate/",
-            {},
+            # The order's token: starting a payment now always requires access to the order
+            # (payments/tests/test_initiate_access.py); this test is about the timeout path.
+            {"token": order.lookup_token},
             format="json",
         )
     assert res.status_code == 503

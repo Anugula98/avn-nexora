@@ -9,8 +9,10 @@ groups:
         annotations:
           summary: "AVN Nexora backend /readyz or /metrics unreachable"
 
+      # Failed attempts, including ones later retried successfully (F4: avn_payment_failures_total
+      # only counts payments that are still failed, so retried failures never raised this alert).
       - alert: PaymentFailureSpike
-        expr: increase(avn_payment_failures_total[15m]) > 5
+        expr: increase(avn_payment_failed_attempts_total[15m]) > 5
         for: 2m
         labels:
           severity: high
@@ -32,3 +34,20 @@ groups:
           severity: warning
         annotations:
           summary: "Manufacturing print job queue depth exceeds 25"
+
+      # F4 fault drill: a stopped worker or unreachable broker was invisible before these.
+      - alert: CeleryBrokerUnreachable
+        expr: avn_celery_broker_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend cannot read the Celery broker (Redis)"
+
+      - alert: CeleryQueueBacklog
+        expr: avn_celery_queue_depth > 100 or (avn_celery_queue_depth > 0 and deriv(avn_celery_queue_depth[10m]) > 0 and avn_celery_queue_depth offset 10m > 0)
+        for: 10m
+        labels:
+          severity: high
+        annotations:
+          summary: "Celery queue {{ $labels.queue }} is growing: is a worker running?"

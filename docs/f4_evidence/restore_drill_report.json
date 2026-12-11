@@ -1,0 +1,45 @@
+{
+  "started": "2026-12-11T07:13:40.791470+00:00",
+  "source": "avn_nexora_e2e",
+  "target": "avn_nexora_restore_drill",
+  "server_version": "17.4",
+  "pg_dump_version": "pg_dump (PostgreSQL) 17.4",
+  "dump_bytes": 994652,
+  "tables": 210,
+  "rows": 2000,
+  "count_mismatches": {},
+  "key_table_rows": {
+    "accounts_user": 13,
+    "catalog_product": 7,
+    "orders_order": 8,
+    "payments_payment": 7,
+    "invoices_invoice": 8,
+    "invoices_creditnote": 1,
+    "returns_returnrequest": 1,
+    "manufacturing_printjob": 1,
+    "b2b_organisation": 1
+  },
+  "migrate_check": "pass",
+  "django_check": "pass",
+  "smoke": {
+    "healthz": 200,
+    "readyz": 200,
+    "readyz_body": {
+      "status": "ok",
+      "checks": {
+        "database": "ok",
+        "cache": "ok"
+      }
+    },
+    "products_status": 200,
+    "products_listed": 7,
+    "orders_readable": 8,
+    "invoices_readable": 8,
+    "payments_captured_total": "8970.82",
+    "users": 13,
+    "active_products": 7,
+    "login_status": 200
+  },
+  "result": "PASS",
+  "finished": "2026-12-11T07:14:00.458012+00:00"
+}

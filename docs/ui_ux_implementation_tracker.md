@@ -28,6 +28,6 @@ Acceptance requires working routes, verified data and test evidence. See [the au
 
 - **Payment**: Razorpay via `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET`; falls back to `FakePaymentProvider` for local dev
 - **Shipping**: Delhivery + Shiprocket via `DELIVERY_PROVIDER` env var; falls back to `FakeShippingProvider` for local dev
-- **Documentation**: [docs/LOCAL_TESTING_GUIDE.md](LOCAL_TESTING_GUIDE.md) and [docs/QUICK_TESTING_REFERENCE.md](QUICK_TESTING_REFERENCE.md)
+- **Documentation**: [docs/TESTING.md](TESTING.md) and [docs/INTEGRATIONS.md](INTEGRATIONS.md) (the earlier local testing guides are archived in `docs/archive/2026-12-11/`)
 - **Tests**: 19 tests in `backend/integrations/tests/test_provider_selection.py` covering all scenarios
 

@@ -121,26 +121,30 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 # Database
-DATABASE_URL = os.environ.get("DATABASE_URL")
-if DATABASE_URL:
-    DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-            conn_health_checks=True,
-        ),
+def database_config(environ: "os._Environ[str] | dict[str, str]") -> dict:
+    """The default database, from DATABASE_URL or the POSTGRES_* variables.
+
+    connect_timeout makes a request fail fast (readiness answers 503) when PostgreSQL is down or
+    unreachable; without it each attempt waited about two minutes per address (F4 fault drill).
+    """
+    options = {"connect_timeout": int(environ.get("DB_CONNECT_TIMEOUT", "5"))}
+    url = environ.get("DATABASE_URL")
+    if url:
+        config = dj_database_url.parse(url, conn_max_age=600, conn_health_checks=True)
+        config["OPTIONS"] = {**config.get("OPTIONS", {}), **options}
+        return dict(config)
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": environ.get("POSTGRES_DB", "avn_nexora"),
+        "USER": environ.get("POSTGRES_USER", "avn_nexora"),
+        "PASSWORD": environ.get("POSTGRES_PASSWORD", ""),
+        "HOST": environ.get("POSTGRES_HOST", "postgres"),
+        "PORT": environ.get("POSTGRES_PORT", "5432"),
+        "OPTIONS": options,
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("POSTGRES_DB", "avn_nexora"),
-            "USER": os.environ.get("POSTGRES_USER", "avn_nexora"),
-            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
-            "HOST": os.environ.get("POSTGRES_HOST", "postgres"),
-            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
-        }
-    }
+
+
+DATABASES = {"default": database_config(os.environ)}
 
 # Cache & Redis
 REDIS_URL = os.environ.get("REDIS_URL", "redis://redis:6379/0")
@@ -183,7 +187,32 @@ CELERY_BEAT_SCHEDULE = {
         "task": "common.tasks.check_soft_link_orphans_task",
         "schedule": 86400.0,
     },
+    # F4: the four jobs below were documented but never scheduled
+    # (common/tests/test_beat_schedule.py).
+    "expire-unpaid-orders": {
+        "task": "payments.tasks.expire_unpaid_orders_task",
+        "schedule": 300.0,
+    },
+    "reconcile-payments": {
+        "task": "payments.tasks.reconcile_payments_task",
+        "schedule": 86400.0,
+    },
+    "poll-shipment-tracking": {
+        "task": "shipping.tasks.poll_shipment_tracking_task",
+        "schedule": 900.0,
+    },
+    "expire-stale-quotes": {
+        "task": "quotations.tasks.expire_stale_quotes_task",
+        "schedule": 3600.0,
+    },
 }
+# Shared secret the mail provider sends (X-Support-Webhook-Secret) to the inbound-email webhook.
+# Empty: only signed-in support agents can post to it.
+SUPPORT_INBOUND_WEBHOOK_SECRET = os.environ.get("SUPPORT_INBOUND_WEBHOOK_SECRET", "")
+
+# Bearer token Prometheus must send to scrape /metrics; the endpoint is off when empty.
+METRICS_TOKEN = os.environ.get("METRICS_TOKEN", "")
+
 CELERY_TASK_ROUTES = {
     "printing.tasks.analyze_model_file": {"queue": "analysis"},
 }

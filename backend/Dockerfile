@@ -5,13 +5,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# upgrade: take Debian security fixes newer than the base image (F4 image scan).
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml .
-RUN pip install --no-cache-dir --upgrade pip && \
+# setuptools: the base image's copy had CVE-2025-47273 (F4 image scan).
+RUN pip install --no-cache-dir --upgrade pip setuptools && \
     pip install --no-cache-dir .
 
 COPY . .

@@ -1,5 +1,20 @@
 # AVN Nexora Implementation Tracker
 
+## Status in F4 (2026-12-11): read this first
+
+The phase tables below were written before F1, phase by phase. Their "Tested: Yes" entries are
+the original authors' claims and do **not** say which database or providers were used. F4 did
+not re-derive every row; instead:
+
+- **Per-area status with F4 evidence** (database, providers, test counts, e2e journeys) is in
+  [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md). Where it and this file disagree, it wins.
+- Every backend test ran in F4: 952 tests, 951 passed, 1 skipped (live Razorpay, no keys), on
+  PostgreSQL 17.4 with fake/mocked providers (`TESTING.md`, `F4_REPORT.md`).
+- No row is tested against a live third-party service. Live checks are externally blocked and
+  listed with owners in [`LAUNCH_GATE.md`](LAUNCH_GATE.md); integrations in
+  [`INTEGRATIONS.md`](INTEGRATIONS.md).
+- Rows corrected in F4 say "F4" in their cells.
+
 ## Phase 0 – Foundations
 
 | Feature | Implemented | Tested | Pending | Externally blocked |
@@ -68,13 +83,13 @@
 | `RazorpayPaymentProvider` behind `PaymentProvider` (env keys only, no card data) | Yes | Yes (unit/fake) | - | Razorpay test-mode live API skipped without `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` |
 | Server-side signature verification & race-safe `paid` transition | Yes | Yes | - | - |
 | Idempotent webhook endpoint (raw body + Celery task) | Yes | Yes (5x parallel test) | - | - |
-| Failed payment retry, unpaid order expiry & daily reconciliation | Yes | Yes | - | - |
+| Failed payment retry, unpaid order expiry & daily reconciliation | Yes | Yes (F4: PostgreSQL 17.4, fake provider) | F4 fix: expiry and reconciliation were never scheduled in Celery beat; now scheduled and tested (`test_beat_schedule.py`) | - |
 
 ## Phase 2E – Shipping (Shiprocket)
 
 | Feature | Implemented | Tested | Pending | Externally blocked |
 | --- | --- | --- | --- | --- |
-| `ShiprocketShippingProvider` behind `ShippingProvider` (token cache, retries, PIN cache) | Yes | Yes (unit/fake) | - | Live Shiprocket API requires `SHIPROCKET_EMAIL`/`SHIPROCKET_PASSWORD` |
+| `ShiprocketShippingProvider` behind `ShippingProvider` (token cache, retries, PIN cache) | Yes | Partly: selection and flows with fake/mocked provider; the Shiprocket HTTP requests are not tested | - | Shiprocket account; live test shipment (LAUNCH_GATE L-03, L-22) |
 | `shipping` models (`Shipment`, `ShipmentItem`, `TrackingEvent`, `ShippingRate`) | Yes | Yes | - | - |
 | Shipment creation & idempotent retry from Order Management API | Yes | Yes | - | - |
 | Tracking webhook, polling task & customer tracking timeline | Yes | Yes | - | - |
@@ -103,7 +118,7 @@
 
 | Feature | Implemented | Tested | Pending | Externally blocked |
 | --- | --- | --- | --- | --- |
-| `notifications` (`EmailTemplate`, `NotificationLog`, Celery retries, pluggable `SMSProvider`) | Yes | Yes | - | - |
+| `notifications` (`EmailTemplate`, `NotificationLog`, Celery retries, pluggable `SMSProvider`) | Yes | Yes | SMS is not implemented: only `NullSMSProvider` (LAUNCH_GATE L-18) | Production SMTP (L-04) |
 | Customer `/orders` & Admin `/admin/orders`, `/admin/finance` cockpits | Yes | Yes (build + RBAC) | - | - |
 | Phase 2 Playwright E2E suites (`e2e/phase2.spec.ts`) | Yes | Yes (typecheck + build) | - | Live Playwright + Razorpay test-mode run requires running stack + keys |
 | Updated `API_DOCUMENTATION.md`, `DATABASE_ERD.md`, `SECURITY.md` | Yes | Yes | - | - |
@@ -123,7 +138,7 @@
 
 | Feature | Implemented | Tested | Pending | Externally blocked |
 | --- | --- | --- | --- | --- |
-| Dedicated `analysis` Celery queue, `Dockerfile.analysis` & `analysis_internal` isolated Docker network | Yes | - | - | Live Docker Compose container build/run blocked by Docker Desktop `auth.docker.io` proxy/CA |
+| Dedicated `analysis` Celery queue, `Dockerfile.analysis` & `analysis_internal` isolated Docker network | Yes | - | F4, by reading compose: the analysis worker cannot reach uploaded files in either storage mode (DEPLOYMENT.md D-F4-11, LAUNCH_GATE L-12) | Live Docker Compose container build/run blocked by Docker Desktop `auth.docker.io` proxy/CA |
 | ClamAV `zINSTREAM` malware scan & EICAR quarantine (`status=rejected`, `analysis_status=quarantined`) | Yes | Yes (EICAR + mock `clamd` TCP) | - | Live `clamav` container scan requires Docker Compose runtime |
 | 3MF zip-bomb protection (max entries, expanded size, compression ratio, path traversal) | Yes | Yes | - | - |
 | Trimesh analysis (bounding box, volume, surface area, triangles, watertightness, non-manifold edges, safe repair) | Yes | Yes (cube, cylinder, non-manifold, corrupted) | - | - |
@@ -276,9 +291,9 @@
 
 | Feature | Implemented | Tested | Pending | Externally blocked |
 | :--- | :--- | :--- | :--- | :--- |
-| Prometheus `/metrics` endpoint, alert rules (`prometheus-alerts.yml`), Grafana dashboard (`grafana-dashboard.json`), & Sentry production hook (`SENTRY_DSN`) | Yes | Yes (`/metrics` endpoint) | - | Live Sentry DSN & Prometheus/Grafana scrape in staging |
-| Backup & restore scripts (`scripts/backup.ps1`, `scripts/restore.ps1`) with RPO (15m) & RTO (30m) documented in `docs/DEPLOYMENT.md` | Yes | - | - | Live clean-environment restore drill requires provisioned staging DB |
-| Production Nginx HTTPS + rate limiting (`infrastructure/nginx/production.conf`), `docker-compose.staging.yml`, & rollback runbook | Yes | - | - | Live staging fault drill & rollback rehearsal require provisioned staging cluster |
+| Prometheus `/metrics` endpoint, alert rules (`prometheus-alerts.yml`), Grafana dashboard (`grafana-dashboard.json`), & Sentry production hook (`SENTRY_DSN`) | Yes | Yes (F4: token auth, queue depth, broker and failed-attempt metrics; `promtool` checks of rules and staging config) | F4: `/metrics` was public (fixed); staging Prometheus scraped nothing (fixed) | Scrape token, Alertmanager routing, Sentry DSN (L-11) |
+| Backup & restore scripts (`scripts/backup.ps1`, `scripts/restore.ps1`) with RPO (15m) & RTO (30m) documented in `docs/DEPLOYMENT.md` | Yes | Yes (F4, local: `scripts/ops/restore_drill.py` PASS; the `.ps1` scripts were not run) | No scheduled backups; RPO/RTO are targets only (L-08) | Production-size restore (L-08) |
+| Production Nginx HTTPS + rate limiting (`infrastructure/nginx/production.conf`), `docker-compose.staging.yml`, & rollback runbook | Yes | Local fault drills and schema rollback PASS (F4) | - | Staging fault drills and deployment rollback rehearsal (L-09, L-10) |
 
 ## Phase 6E – Accessibility, documentation and launch checklist
 

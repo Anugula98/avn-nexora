@@ -14,17 +14,9 @@
   ```
   Runs `pytest` with coverage enforcement (`--cov-fail-under=80` in `pyproject.toml`) and `vitest run`.
 
-- **Playwright End-to-End & Accessibility Suites:**
-  Requires running backend + frontend stack:
-  ```powershell
-  cd frontend
-  npx playwright test
-  ```
-  Covers `shop.spec.ts`, `checkout.spec.ts`, `phase2.spec.ts`, `phase3c.spec.ts`, `phase3e.spec.ts`, `phase4d.spec.ts`, `phase5d.spec.ts`, and `accessibility.spec.ts`.
+- **Playwright end-to-end, accessibility and Lighthouse:** see "End-to-end, accessibility and performance (F3)" below. Playwright starts its own stack (`scripts/e2e_stack.py`: fresh database, seed, Django, Celery, Next); there is no need to run one by hand. The journeys are in `frontend/e2e/journeys/` (purchase, orders, B2B, custom print, personalised, support); also `security.spec.ts`, `a11y.spec.ts`, `hydration.spec.ts` and the older page-level specs.
 
-- **Load Tests:**
-  - k6: `k6 run scripts/loadtest_k6.js`
-  - Locust: `locust -f scripts/locustfile.py`
+- **Load tests:** `k6 run scripts/loadtest_k6.js`, `locust -f scripts/locustfile.py`, and `scripts/load/` (F3). The F3 figures come from a Windows development machine; a staging run is launch gate L-13.
 
 ## Database integrity checks (F1)
 
@@ -207,8 +199,9 @@ outdated "Catalog" heading expectation (1, test).
 
 | Check | Result |
 |---|---|
-| Every Chromium spec three times in a row | 229/229 passed, 0 flaky |
-| Key journeys, Chromium/Firefox/WebKit × desktop/tablet/phone | 53/55 (both failures WebKit tablet, open) |
+| CI (run 48731266246, commit 0142f35) | All 7 e2e jobs green: every spec three times in Chromium, key journeys in Firefox and WebKit at three widths, Lighthouse |
+| Every Chromium spec three times in a row (local) | 229/229 passed, 0 flaky |
+| Key journeys, Chromium/Firefox/WebKit × desktop/tablet/phone (local, Windows) | 53/55 (both failures WebKit tablet on Windows; passed on CI) |
 | axe, 18 pages × light and dark | 0 violations of any impact (baseline: 2 critical, 9 serious) |
 | Lighthouse accessibility, home/category/product/checkout/upload | 100 on all, mobile and desktop (target 90) |
 | Lighthouse performance, mobile (median of 3) | home 93, category 95, product 91 (home was 70) |
@@ -218,3 +211,35 @@ outdated "Catalog" heading expectation (1, test).
 
 Lab figures from one Windows machine and Django's development server. Real performance and
 capacity targets need a staging environment sized like production.
+
+## Operations, security and integration checks (F4, 2026-12-11)
+
+All of these ran on 2026-12-11 against local PostgreSQL 17.4 with fake providers; Razorpay,
+Shiprocket, Delhivery, Cloudinary, SMTP and ClamAV were never called live (see `INTEGRATIONS.md`).
+Redis 7 (Docker) was used for the queue drill; everything else ran with eager Celery tasks.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Backup, clean restore, smoke checks | `python scripts/ops/restore_drill.py --source avn_nexora_e2e --target avn_nexora_restore_drill --login-email … --login-password …` | PASS ([evidence](f4_evidence/restore_drill_report.json)) |
+| Fault drills: database down, payment failure, stuck queue | `python scripts/ops/fault_drill.py --db avn_nexora_e2e --redis redis://localhost:6380/7` | PASS after fixes ([evidence](f4_evidence/fault_drill_report.json)) |
+| Schema rollback, every app | `migrate <app> <previous>` for each app, then `migrate` and `migrate --check` | 24/24 ([evidence](f4_evidence/rollback_rehearsal.md)) |
+| Permission matrix, every API route | `pytest common/tests/test_permission_matrix.py` | 581 passed |
+| Secrets and card data in logs and the database | `python scripts/ops/secret_scan.py --log … --db avn_nexora_e2e --known-secret-file …` | 0 findings ([evidence](f4_evidence/secret_scan_report.json)) |
+| Dependency audits | `pip-audit`; `npm audit`; `npm audit --omit=dev` | clean |
+| Image scan | Trivy 0.58.1, HIGH/CRITICAL | see `SECURITY.md` ([evidence](f4_evidence/image_scan_summary.json)) |
+| Alert rules and staging Prometheus config | `promtool check rules` / `promtool check config` | pass |
+
+New tests added in F4 (each written to fail first, except the Razorpay contract tests, which
+pin existing behaviour):
+
+| Test | Covers |
+| --- | --- |
+| `common/tests/test_permission_matrix.py` | Anonymous and customer access to every API route |
+| `common/tests/test_observability_phase6d.py` (extended) | `/metrics` token, broker queue depth, broker down, failed payment attempts |
+| `common/tests/test_database_settings.py` | Database connect timeout; `/readyz` answers 503 under `ATOMIC_REQUESTS` |
+| `common/tests/test_beat_schedule.py` | Every required periodic job is scheduled and every scheduled task exists |
+| `payments/tests/test_initiate_access.py` | Starting a payment needs access to the order, for every provider |
+| `support/tests/test_inbound_secret_setting.py` | The inbound-email secret is read from the environment |
+| `integrations/tests/test_razorpay_contract.py` | Razorpay signature schemes and requests, against a fake HTTP layer |
+
+The suite totals for the end of F4 are in `F4_REPORT.md`.

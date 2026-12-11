@@ -1,0 +1,48 @@
+{
+  "started": "2026-12-11T07:43:18.811204+00:00",
+  "drills": {
+    "database_down": {
+      "pass": true,
+      "healthz": {
+        "status": 200,
+        "body": {
+          "status": "ok"
+        },
+        "seconds": 0.8
+      },
+      "readyz": {
+        "status": 503,
+        "body": {
+          "status": "unavailable",
+          "checks": {
+            "database": "error: OperationalError",
+            "cache": "ok"
+          }
+        },
+        "seconds": 10.2
+      },
+      "metrics_status": 500,
+      "error": null
+    },
+    "payment_failure": {
+      "pass": true,
+      "metric": "avn_payment_failed_attempts_total 1",
+      "still_failed_payments": "avn_payment_failures_total 0",
+      "error": null
+    },
+    "stuck_queue": {
+      "pass": true,
+      "with_5_tasks_and_no_worker": {
+        "depth": "avn_celery_queue_depth{queue=\"celery\"} 5",
+        "broker_up": "avn_celery_broker_up 1"
+      },
+      "broker_down": {
+        "broker_up": "avn_celery_broker_up 0",
+        "metrics_status": 200,
+        "probe_seconds": 2.93
+      }
+    }
+  },
+  "result": "PASS",
+  "finished": "2026-12-11T07:43:57.148744+00:00"
+}

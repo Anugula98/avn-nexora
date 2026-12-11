@@ -62,4 +62,11 @@ source venv/bin/activate
 ## Architecture Overview
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/SECURITY.md), and [docs/IMPLEMENTATION_TRACKER.md](docs/IMPLEMENTATION_TRACKER.md).
+
+## Documentation and launch status
+
+All documentation lives in [`docs/`](docs/README.md); start with the index there. Launch status:
+**NO-GO** — see [docs/LAUNCH_GATE.md](docs/LAUNCH_GATE.md). Third-party services and the credentials
+they need: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md). Deployment, backups and rollback:
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 #

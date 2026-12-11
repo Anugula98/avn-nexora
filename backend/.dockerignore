@@ -1,0 +1,17 @@
+# Keep local state, data and secrets out of the image (F4 image scan).
+.venv/
+venv/
+**/__pycache__/
+*.pyc
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+build/
+*.egg-info/
+*.sqlite3
+media/
+private_storage/
+staticfiles/
+.env
+.env.*

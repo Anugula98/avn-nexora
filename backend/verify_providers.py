@@ -189,9 +189,8 @@ Payment: {type(payment_provider).__name__}
 
     print("""
 See documentation:
-  - Quick Reference: docs/QUICK_TESTING_REFERENCE.md
-  - Full Guide: docs/LOCAL_TESTING_GUIDE.md
-  - Provider Config: docs/PROVIDER_CONFIGURATION_SUMMARY.md
+  - Providers and their settings: docs/INTEGRATIONS.md
+  - Running the tests: docs/TESTING.md
 
 Run tests:
   $ pytest backend/integrations/tests/test_provider_selection.py -v

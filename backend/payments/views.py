@@ -4,7 +4,6 @@ import json
 
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from drf_spectacular.types import OpenApiTypes
@@ -17,7 +16,6 @@ from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
 from integrations.payment import get_checkout_provider
-from orders.models import Order
 from orders.services import get_order_for_lookup
 from payments import services
 from payments.models import ReconciliationMismatch
@@ -36,15 +34,15 @@ class InitiatePaymentView(APIView):
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, order_number: str) -> Response:
-        if getattr(settings, "REQUIRE_RAZORPAY", False):
-            if get_order_for_lookup(
-                order_number=order_number, user=request.user,
-                email=str(request.data.get("email", "")), token=str(request.data.get("token", "")),
-            ) is None:
-                return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
-            if get_checkout_provider() is None:
-                return payment_unavailable()
-        order = get_object_or_404(Order, order_number=order_number)
+        # Ownership is checked for every provider (F4): the order's owner, its email or its token.
+        order = get_order_for_lookup(
+            order_number=order_number, user=request.user,
+            email=str(request.data.get("email", "")), token=str(request.data.get("token", "")),
+        )
+        if order is None:
+            return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+        if getattr(settings, "REQUIRE_RAZORPAY", False) and get_checkout_provider() is None:
+            return payment_unavailable()
         try:
             payment = services.initiate_payment(order=order)
         except DjangoValidationError as exc:

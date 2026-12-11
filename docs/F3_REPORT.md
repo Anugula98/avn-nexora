@@ -8,7 +8,7 @@ Playwright 1.65 with Chromium, Firefox 159 and WebKit 27.2, Lighthouse 12.8.2, L
 and seeded by `scripts/e2e_stack.py`), the fake payment provider through the new e2e-only test
 checkout, the fake courier, local private file storage (no Cloudinary), locmem e-mail. No live
 provider was called. Celery tasks ran **eagerly** locally because Redis 5 cannot run the kombu
-5.7 worker; the CI job runs the real worker on Redis 7 (not yet run, see section 7).
+5.7 worker; CI runs the real worker on Redis 7 (green, section 3).
 
 ## 1. One-command stack
 
@@ -50,6 +50,22 @@ Axe baseline (30 of 36 scans finished; 6 timed out in the first version of the n
 2 critical, 9 serious, 12 moderate. Raw JSON: `docs/f3_baseline/axe/`.
 
 ## 3. Final state
+
+### CI (GitHub Actions, run 48731266246, commit 0142f35, 2026-12-11): all green
+
+Ubuntu, PostgreSQL 16, Redis 7, the real Celery worker, Django under gunicorn, fake providers.
+
+| Job | What it runs | Result |
+|---|---|---|
+| e2e (chromium-x3-shard-1/2/3) | every spec, three times each (`--repeat-each=3`, 3 shards) | passed |
+| e2e (chromium-tablet-phone) | key journeys at tablet and phone width | passed |
+| e2e (firefox) | key journeys, desktop, tablet, phone | passed |
+| e2e (webkit) | key journeys, desktop, tablet, phone | passed |
+| e2e (lighthouse) | `scripts/lighthouse.mjs` on home, category, product, checkout, upload | passed (scores in the `lighthouse` artifact; not read here, see section 7) |
+| backend, frontend, docker-build | unit tests, lint, types, schema, audit, image build | passed |
+
+Each e2e job took 3–4 minutes. This meets the acceptance criterion "all journeys pass three
+times in a row in CI".
 
 ### End-to-end (local, Chromium, Windows; `--workers=2`, Celery eager, Django development server)
 
@@ -155,7 +171,7 @@ Raw CSV: `docs/f3_baseline/load_*.csv`.
 | 21 | Medium | A build made while the backend is unreachable pre-renders the CMS home page with the fallback ("AVN Nexora"); visitors see it until ISR revalidates (30 s). Seen once in 3 runs in the stack, and any deploy that builds without the API has the same effect | Stack / deployment | `e2e_stack.py` builds after Django is up. Deployment (Render/Docker) not changed: recorded for F4 |
 | 22 | Medium (environment) | The stack served Django with the single-process development server; under parallel browsers it stopped answering ("socket hang up") | Stack | gunicorn with 3 workers, as in `backend/Dockerfile`, wherever gunicorn runs (Linux, CI). Windows keeps the development server, hence `--workers=2` locally |
 | 23 | Low (staff a11y) | Quotation cockpit status filter in dark theme: near-invisible grey text on a light box (seen in a failure screenshot). Staff pages are outside the key-page axe scan | App | Not fixed |
-| 24 | Open | WebKit, iPad emulation only: after tapping a product link the product page sometimes never renders, though the product request returns 200 in under 0.5 s (2 of 55, then 1 of 15) | Unknown | Not fixed; cause not established. CI (Linux WebKit) will show whether it is platform-specific |
+| 24 | Open | WebKit, iPad emulation only: after tapping a product link the product page sometimes never renders, though the product request returns 200 in under 0.5 s (2 of 55, then 1 of 15) | Unknown | Not fixed; cause not established. Not seen on CI: the WebKit job (Linux, including iPad size) passed, so it looks specific to WebKit on Windows |
 | 25 | Info | Playwright's `webServer` runs through `cmd.exe` on Windows, which cannot run a relative `../venv/...` path | Test config | Paths resolved to absolute and quoted |
 | 26 | Unknown | One Vitest run had 1 failing test; the next six runs passed and the failing name was not captured | Unknown | Not reproduced |
 | 27 | High (CI) | Every CI e2e run hung after its last test until the time limit ("Timed out waiting 2700s for the teardown"), so jobs reported failure, the first run (one job, 90 min) never reached the browser or Lighthouse steps, and the later run (7 jobs) finished its tests in 2–4 min and then sat for 45. Playwright's `webServer` default is to SIGKILL the stack's process group; the stack never got to clean up, and Django, the worker and Next.js (in their own process groups) kept Playwright's output pipe open. Windows was unaffected (`taskkill /T`). Reproduced in a Linux container with a stand-in stack: hung until the timeout without the fix, exited in 5 s with it. Confirmed on CI: each shard now stops within seconds of its last test | Test infrastructure | `gracefulShutdown: SIGTERM, 60 s` in `playwright.config.ts`; the stack stops its children within one 25 s deadline and SIGKILLs any process group still running. CI split into 7 parallel jobs (3 shards of the three-run gate, Chromium tablet/phone, Firefox, WebKit, Lighthouse); Playwright stops after 10 failures or 45 min; traces upload on failure or cancellation; gunicorn gets 8 threads per worker |
@@ -189,14 +205,10 @@ backend, untested as UI**:
 
 ## 7. Not verified
 
-- **The CI `e2e` job has not run yet.** It is written (PostgreSQL 16, Redis 7, real Celery worker,
-  every Chromium spec three times, the key journeys in nine browser/width projects, Lighthouse,
-  artifacts on failure) but only GitHub can run it. The acceptance criterion "all journeys pass
-  three times in a row in CI" is **open until that run is green**.
-- The real Celery worker: never ran locally (Redis 5). Only CI on Redis 7 will exercise it.
-- Django under gunicorn in the stack: only used on Linux, so first exercised by CI.
+- The Lighthouse figures from the CI run: the job passed, but its `lighthouse` artifact needs
+  repository access to download, so the table above still shows the local measurements.
 - Lighthouse and the load test after the last fixes (defects 19–22): not re-measured.
-- `docker compose` stack: Docker Desktop is not running on this machine.
+- `docker compose` stack: not started (CI only builds the images).
 - Live Razorpay, Shiprocket/Delhivery and Cloudinary: **externally blocked** (no credentials;
   not simulated as success).
 - Load figures come from Django's development server and `next start` on one Windows machine.

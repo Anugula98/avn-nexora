@@ -2,7 +2,8 @@ FROM node:22-alpine AS base
 
 WORKDIR /app
 COPY package.json package-lock.json* ./
-RUN npm install
+# npm ci installs exactly what package-lock.json records.
+RUN npm ci
 
 COPY . .
 ARG NEXT_PUBLIC_API_URL=http://localhost/api/v1
@@ -15,9 +16,16 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 
-COPY --from=base /app/.next/standalone ./
-COPY --from=base /app/.next/static ./.next/static
-COPY --from=base /app/public ./public
+# The server only needs node: drop the bundled npm (all 35 HIGH/CRITICAL findings of the
+# F4 image scan were in it) and run as the unprivileged "node" user.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+
+COPY --from=base --chown=node:node /app/.next/standalone ./
+COPY --from=base --chown=node:node /app/.next/static ./.next/static
+COPY --from=base --chown=node:node /app/public ./public
+
+USER node
 
 EXPOSE 3000
 CMD ["node", "server.js"]
