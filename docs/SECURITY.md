@@ -63,6 +63,8 @@ Severity is for production unless stated. "Fixed" means a test failed before the
 | S-F4-13 | The order lookup token is compared with `==`, not in constant time. The token has 192 random bits, so a remote timing attack is impractical. | Low | **Open.** Not fixed: there is no way to reproduce it with a failing test. Use `secrets.compare_digest` when that code is next changed |
 | S-F4-14 | If `RAZORPAY_WEBHOOK_SECRET` is empty, webhook checks fall back to the key secret. Razorpay signs webhooks with the webhook secret, so the effect is rejected webhooks, not accepted forgeries. | Low | **Open.** Set the secret (L-01) |
 | S-F4-15 | Razorpay **test-mode** key ID and secret were committed as defaults in `backend/config/settings/manual_test.py` and in `docs/LOCAL_DEPLOYMENT.md`. Test mode moves no real money, but anyone with the repository could use the sandbox account. The F4 secret scan searched logs and the database, not the repository, so it missed them. | Medium | **Removed from the files**; still in git history. **Regenerate the key secret** (L-24) |
+| S-F4-16 | Login accepted a POST without a CSRF token (login CSRF). Found on Render staging. | Medium | **Fixed** in code, test `accounts/tests/test_login_csrf.py`; needs redeploy |
+| S-F4-17 | Storefront pages on Render had no HSTS / `X-Frame-Options` / `nosniff` (nginx set them in compose only). | Medium | **Fixed** in `next.config.ts`; needs redeploy |
 | F3-11 | TOTP codes can be replayed for about 90 s. | Medium | **Open** (L-15) |
 
 ### Phase 6B findings (before F1; not re-verified in F4 unless stated)

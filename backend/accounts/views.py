@@ -7,6 +7,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -108,6 +109,9 @@ class LoginView(APIView):
 
     @extend_schema(request=LoginSerializer, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
+        # SessionAuthentication checks CSRF only for signed-in requests; login is anonymous, so
+        # check it here (login CSRF). Raises PermissionDenied -> 403 with a JSON "detail".
+        SessionAuthentication().enforce_csrf(request)
         ip = get_client_ip(request)
         email_key = str(request.data.get("email", "")).strip().lower()
         if is_rate_limited("login", f"{ip}:{email_key}", limit=5, window_seconds=60):

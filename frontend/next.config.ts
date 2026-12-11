@@ -6,6 +6,21 @@ const nextConfig: NextConfig = {
   // Django routes end in "/". Without this, Next strips the slash, Django redirects back to it,
   // and every API call through the /api/v1 rewrite below loops until the browser gives up.
   skipTrailingSlashRedirect: true,
+  // Security headers. nginx adds these in docker compose; on Render, Next serves pages itself.
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains; preload" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
   // F3 performance: the stylesheet was the main render-blocking request on mobile. Tailwind CSS is
   // small, so it is inlined into the HTML. Experimental in Next 16; see docs/F3_REPORT.md.
   experimental: {

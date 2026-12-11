@@ -4,8 +4,8 @@ Staging runs on [Render](https://render.com) from the Blueprint in [`render.yaml
 with the database on [Neon](https://neon.com). Mail is not set up yet: staging writes mails to the
 service log. Razorpay runs in **test mode** only.
 
-Status (2026-12-11): the Blueprint and settings are written and checked locally (see "What was
-verified"). **Nothing has been deployed yet**: that needs the Render and Neon accounts.
+Status (2026-12-11): **deployed** by the owner as `avn-nexora-frontend` and `avn-nexora-backend`
+(names differ from `render.yaml`). Results of the first checks: "Staging checks" below.
 
 ## What gets created
 
@@ -99,3 +99,26 @@ Django's default file storage (`MEDIA_ROOT`) have not been checked one by one fo
   `CLAMAV_ENABLED=True`, warns with `ALLOW_UNSCANNED_UPLOADS=true`.
 - Not tested against Neon or Render: connection through the Neon pooler, cold starts, Render's
   build, the pre-deploy command, Key Value, webhooks over the public URL.
+
+## Staging checks (2026-12-11, read-only, from outside)
+
+Storefront https://avn-nexora-frontend.onrender.com, API https://avn-nexora-backend.onrender.com.
+Database: Neon (through the API); providers: none exercised.
+
+| Check | Result |
+| --- | --- |
+| API `/healthz`, `/readyz` (database and cache) | 200, both `ok` |
+| `DEBUG` off (plain 404 page), HTTP → HTTPS redirect (301) | Pass |
+| API security headers (HSTS, nosniff, `X-Frame-Options: DENY`, referrer policy) | Pass |
+| `/metrics` not public | Pass (404: `METRICS_TOKEN` not set, so the endpoint is off) |
+| Storefront pages `/`, `/shop`, a product, `/cart`, `/checkout`, `/login`, `/account` | 200 |
+| Storefront `/api/v1` proxy to the API (product list, 16 products; CSRF cookie `Secure`, `SameSite=Lax`) | Pass |
+| `robots.txt` and `sitemap.xml` use the storefront URL | Pass |
+| Storefront security headers | **Fail** → fixed in code (defect 33); needs a redeploy |
+| Login checks the CSRF token | **Fail** → fixed in code (defect 32); needs a redeploy |
+| Unknown product URL returns 200 ("Product Not Found" page) instead of 404 | Open, Low (defect 34): search engines may index it |
+| Pagination `next` links point at the API host, not the storefront | Info: the storefront does not follow them |
+
+Not checked yet: signing in, an order paid in Razorpay test mode, refunds, webhooks, the worker
+and beat (Render logs), email in the log, uploads to Cloudinary. After the redeploy, check that
+signing in still works: it now needs `CSRF_TRUSTED_ORIGINS` to contain the storefront URL.

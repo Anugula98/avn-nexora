@@ -205,3 +205,17 @@ deployed** (needs the accounts). Runbook: `docs/STAGING_RENDER.md`.
   checked in `routes-manifest.json`.
 - Backend suite: 961 passed, 4 skipped (opt-in sandbox), PostgreSQL 17.4. ruff, mypy (CI scope),
   `makemigrations --check` clean.
+
+## 10. First checks on Render staging (2026-12-11)
+
+Read-only checks against the deployed staging (details: `docs/STAGING_RENDER.md`). API health,
+readiness (Neon reachable), HTTPS, API headers, proxy, robots and sitemap pass.
+
+- **Defect 32 (Medium, security):** `/auth/login/` accepted a POST with no CSRF token (DRF checks
+  CSRF only for signed-in requests): login CSRF. Test `accounts/tests/test_login_csrf.py` failed,
+  then passed after `LoginView` enforced the check. All callers (storefront, e2e helpers, restore
+  drill) already send the token. Other anonymous POSTs (register, password reset) are not changed.
+- **Defect 33 (Medium, security):** storefront pages on Render had no HSTS, `X-Frame-Options` or
+  `nosniff` (nginx adds them in compose, Render has no nginx), so checkout could be framed.
+  `next.config.ts` now sets them and drops `X-Powered-By`; Vitest test failed, then passed.
+- **Defect 34 (Low):** unknown product URLs return 200, not 404. Open.
