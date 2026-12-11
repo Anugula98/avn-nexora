@@ -67,6 +67,8 @@ jobs:
           DJANGO_SETTINGS_MODULE: config.settings.production
           DJANGO_SECRET_KEY: ci-deploy-check-only-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ
           ALLOWED_HOSTS: ci.example.invalid
+          # Production must scan uploads (common/checks.py, avn.E001); the check only reads the setting.
+          CLAMAV_ENABLED: "True"
         run: python manage.py check --deploy --fail-level WARNING
       - name: ERD document is current
         working-directory: backend
