@@ -213,7 +213,7 @@ def main() -> None:
             # the CI run queue behind slow page renders until it hit the job's time limit.
             server = [gunicorn, "config.wsgi:application", "--bind", "127.0.0.1:8000",
                       "--workers", "3", "--threads", "8", "--timeout", "120",
-                      "--graceful-timeout", "10"]
+                      "--graceful-timeout", "10", "--keep-alive", "10"]
         else:
             log("gunicorn unavailable on this platform: using the Django development server")
             server = [py, "manage.py", "runserver", "127.0.0.1:8000", "--noreload"]

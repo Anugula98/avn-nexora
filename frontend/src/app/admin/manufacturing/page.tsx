@@ -52,22 +52,33 @@ export default function ManufacturingOperatorPage() {
   }
 
   useEffect(() => {
-    Promise.all([
+    Promise.allSettled([
       listProductionJobs(),
       listPrinters(),
       listSpools(),
       getManufacturingDashboard(),
     ])
-      .then(([j, p, s, d]) => {
-        setJobs(j);
-        setPrinters(p);
-        setSpools(s);
-        setDashboard(d);
-      })
-      .catch((err) => {
-        const status = accessDeniedStatus(err);
-        if (status) setDenied(status);
-        else setError(err instanceof ApiError ? err.message : "Could not load manufacturing queue.");
+      .then((results) => {
+        const [j, p, s, d] = results;
+        const rejected = results.filter(
+          (r): r is PromiseRejectedResult => r.status === "rejected"
+        );
+        if (rejected.length > 0) {
+          const deniedErr = rejected.map((r) => accessDeniedStatus(r.reason)).find(Boolean);
+          if (deniedErr) {
+            setDenied(deniedErr);
+          } else {
+            const firstErr = rejected[0].reason;
+            setError(
+              firstErr instanceof ApiError ? firstErr.message : "Could not load manufacturing queue."
+            );
+          }
+          return;
+        }
+        if (j.status === "fulfilled") setJobs(j.value);
+        if (p.status === "fulfilled") setPrinters(p.value);
+        if (s.status === "fulfilled") setSpools(s.value);
+        if (d.status === "fulfilled") setDashboard(d.value);
       })
       .finally(() => setLoaded(true));
   }, []);

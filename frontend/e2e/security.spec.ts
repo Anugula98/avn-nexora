@@ -26,7 +26,14 @@ test.describe("a customer stays inside their own data", () => {
 
   test.beforeAll(async ({ browser }) => {
     const page = await rolePage(browser, "customer");
-    const { orderNumber } = await guestCheckout(page, { ...demoBuyer("security"), email: demoUser("customer").email });
+    const buyer = { ...demoBuyer("security"), email: demoUser("customer").email };
+    let orderNumber: string;
+    try {
+      ({ orderNumber } = await guestCheckout(page, buyer));
+    } catch {
+      // Another parallel Playwright project using the same demo customer can clear the shared cart mid-checkout.
+      ({ orderNumber } = await guestCheckout(page, buyer));
+    }
     await payWithTestCheckout(page);
     const fileId = await uploadModel(page);
     const invoices = async () => {
