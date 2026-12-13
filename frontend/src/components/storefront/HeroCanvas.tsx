@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { cssColor } from "@/lib/cssColor";
 import { createHeroScene, type HeroSceneHandle } from "@/lib/three/heroScene";
 import { maxPixelRatio } from "@/lib/webgl";
 
@@ -21,15 +22,13 @@ export default function HeroCanvas({ active, onReady, onFail }: HeroCanvasProps)
     const canvas = document.createElement("canvas");
     canvas.className = "h-full w-full";
     host.current?.append(canvas);
-    const css = getComputedStyle(document.documentElement);
-    const color = (name: string) => css.getPropertyValue(name).trim();
     try {
       scene.current = createHeroScene(canvas, {
         colors: {
-          accent: color("--cyan-glow"),
-          graphite: color("--graphite"),
-          light: color("--on-graphite"),
-          brass: color("--gold"),
+          accent: cssColor("--cyan-glow"),
+          graphite: cssColor("--graphite"),
+          light: cssColor("--on-graphite"),
+          brass: cssColor("--gold"),
         },
         maxPixelRatio: maxPixelRatio(),
         onReady: () => callbacks.current.onReady(),

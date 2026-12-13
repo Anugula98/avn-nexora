@@ -26,10 +26,10 @@ export function maxPixelRatio(): number {
 }
 
 /**
- * Whether to run 3D that the visitor did not ask for. Where this is false the static image stays:
+ * Whether storefront 3D runs on this device. Where this is false the static image stays:
  * reduced motion, data saver, low-power phones, and no (or only software-emulated) WebGL.
  */
-export function canRunDecorative3D(): boolean {
+export function canRun3D(): boolean {
   if (typeof window === "undefined") return false;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };

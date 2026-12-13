@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Pause, Play } from "lucide-react";
 import { useInView } from "@/hooks/useInView";
-import { canRunDecorative3D } from "@/lib/webgl";
+import { canRun3D } from "@/lib/webgl";
 
 const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
 
@@ -41,7 +41,7 @@ export function Hero3D({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (state !== "waiting" || !inView) return;
-    return whenIdle(() => setState(canRunDecorative3D() ? "loading" : "off"));
+    return whenIdle(() => setState(canRun3D() ? "loading" : "off"));
   }, [state, inView]);
 
   return (

@@ -89,6 +89,7 @@ export interface Product {
   datasheet_url?: string;
   user_manual_url?: string;
   video_url?: string;
+  model_3d_url?: string;
   highlights?: string[];
   warranty_months?: number;
   lead_time_days?: number;
