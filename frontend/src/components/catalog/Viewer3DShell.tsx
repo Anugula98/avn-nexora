@@ -3,12 +3,10 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import {
-  ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Maximize, Minimize, RotateCcw, ZoomIn, ZoomOut,
-  type LucideIcon,
-} from "lucide-react";
+import { Maximize, Minimize } from "lucide-react";
 import { Color, NeutralToneMapping } from "three";
 import type { OrbitControls as Controls } from "three-stdlib";
+import { CameraButtons, type CameraChange } from "@/components/three/CameraButtons";
 import { useInView } from "@/hooks/useInView";
 import { cssColor } from "@/lib/cssColor";
 import { maxPixelRatio } from "@/lib/webgl";
@@ -25,22 +23,6 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 
 const MIN_DISTANCE = 2.2;
 const MAX_DISTANCE = 9;
-
-function zoom(view: Controls, factor: number) {
-  const offset = view.object.position.clone().sub(view.target);
-  offset.setLength(Math.min(MAX_DISTANCE, Math.max(MIN_DISTANCE, offset.length() * factor)));
-  view.object.position.copy(view.target).add(offset);
-}
-
-const buttons: { name: string; icon: LucideIcon; change: (view: Controls) => void }[] = [
-  { name: "Rotate left", icon: ChevronLeft, change: (view) => view.setAzimuthalAngle(view.getAzimuthalAngle() - 0.4) },
-  { name: "Rotate right", icon: ChevronRight, change: (view) => view.setAzimuthalAngle(view.getAzimuthalAngle() + 0.4) },
-  { name: "Tilt up", icon: ChevronUp, change: (view) => view.setPolarAngle(view.getPolarAngle() - 0.25) },
-  { name: "Tilt down", icon: ChevronDown, change: (view) => view.setPolarAngle(view.getPolarAngle() + 0.25) },
-  { name: "Zoom in", icon: ZoomIn, change: (view) => zoom(view, 0.8) },
-  { name: "Zoom out", icon: ZoomOut, change: (view) => zoom(view, 1.25) },
-  { name: "Reset view", icon: RotateCcw, change: (view) => view.reset() },
-];
 
 /** Canvas, studio lighting, camera buttons and fullscreen, shared by the product page's 3D views. */
 export function Viewer3DShell({ label, status, children }: {
@@ -66,7 +48,7 @@ export function Viewer3DShell({ label, status, children }: {
     return () => document.removeEventListener("fullscreenchange", update);
   }, []);
 
-  function move(change: (view: Controls) => void) {
+  function move(change: CameraChange) {
     const view = controls.current;
     if (!view) return;
     setTouched(true);
@@ -112,18 +94,15 @@ export function Viewer3DShell({ label, status, children }: {
           />
         </Canvas>
         {status}
-        <div className="absolute inset-x-2 bottom-2 flex flex-wrap justify-center gap-1">
-          {buttons.map(({ name, icon: Icon, change }) => (
-            <button key={name} type="button" aria-label={name} title={name} onClick={() => move(change)} className="store-icon border border-border bg-surface">
-              <Icon size={16} aria-hidden="true" />
-            </button>
-          ))}
+        <div className="absolute inset-x-2 bottom-2">
+          <CameraButtons onChange={move}>
           <button
             type="button" onClick={toggleFullscreen} className="store-icon border border-border bg-surface"
             aria-label={fullscreen ? "Exit fullscreen" : "View fullscreen"} title={fullscreen ? "Exit fullscreen" : "View fullscreen"}
           >
             {fullscreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}
           </button>
+          </CameraButtons>
         </div>
       </SceneBoundary>
     </div>

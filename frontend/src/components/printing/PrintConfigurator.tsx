@@ -38,6 +38,7 @@ export function PrintConfigurator() {
 
   const [scaleUnit, setScaleUnit] = useState<"percent" | "mm">("percent");
   const [scalePercent, setScalePercent] = useState<number>(100);
+  const [printerId, setPrinterId] = useState<number>(0);
 
   const [materialId, setMaterialId] = useState<number>(0);
   const [colorId, setColorId] = useState<number>(0);
@@ -143,6 +144,9 @@ export function PrintConfigurator() {
     if (!options) return true;
     return checkFitsAnyPrinter(scaledDims, options.printers);
   }, [options, scaledDims]);
+
+  const printers = options?.printers ?? [];
+  const previewPrinter = printers.find((printer) => printer.id === printerId) ?? printers[0] ?? null;
 
   const plainWarnings = useMemo(() => {
     const list: string[] = [...(modelFile?.analysis_result?.warnings ?? [])];
@@ -344,6 +348,7 @@ export function PrintConfigurator() {
             colorHex={selectedColor?.hex_code ?? "#06B6D4"}
             dimensionsMm={scaledDims}
             fitsAnyPrinter={fitsAnyPrinter}
+            printer={previewPrinter}
           />
 
           {baseDims && (
@@ -375,6 +380,36 @@ export function PrintConfigurator() {
                   </button>
                 </div>
               </div>
+
+              {printers.length > 0 && (
+                <div>
+                  <label htmlFor="preview-printer" className="block text-xs font-medium text-muted-foreground mb-1">
+                    Show build volume of
+                  </label>
+                  <select
+                    id="preview-printer"
+                    value={previewPrinter?.id ?? 0}
+                    onChange={(e) => setPrinterId(Number(e.target.value))}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  >
+                    {printers.map((printer) => (
+                      <option key={printer.id} value={printer.id}>
+                        {printer.name} ({printer.build_volume_x_mm} × {printer.build_volume_y_mm} × {printer.build_volume_z_mm} mm)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <input
+                type="range"
+                aria-label="Scale slider (percent)"
+                min={5}
+                max={Math.max(300, Math.ceil(scalePercent))}
+                value={scalePercent}
+                onChange={(e) => setScalePercent(Number(e.target.value))}
+                className="w-full accent-primary"
+              />
 
               {scaleUnit === "percent" ? (
                 <div>

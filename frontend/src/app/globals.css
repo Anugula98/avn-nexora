@@ -31,6 +31,7 @@
   --on-graphite: #f8fafc;
   --on-graphite-muted: #c5d5e4;
   --gold: #d4af37;
+  --danger: #b91c1c;
   --store-gutter: clamp(1rem, 3.4vw, 3rem);
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
 }
@@ -44,6 +45,7 @@
   --accent-primary: #57d6eb;
   --accent-foreground: #101820;
   --border-subtle: #3a4e5e;
+  --danger: #f87171;
 }
 
 body {

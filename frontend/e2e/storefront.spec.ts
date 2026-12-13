@@ -66,3 +66,13 @@ test("footer shows policies and the year alongside the CMS link groups", async (
   await expect(footer.getByRole("link", { name: "Returns" })).toHaveAttribute("href", "/legal/returns");
   await expect(footer.getByText(`© ${new Date().getFullYear()} AVN Nexora`)).toBeVisible();
 });
+
+test("reduced motion keeps product photos and offers no 3D view", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/products/demo-pla-plus-filament");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "3D view" })).toHaveCount(0);
+  await expect(page.locator("main canvas")).toHaveCount(0);
+  await context.close();
+});

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockApi } from "@/test/mockApi";
 
@@ -20,7 +20,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function viewer() {
+function viewer(props: Partial<React.ComponentProps<typeof ModelViewer3D>> = {}) {
   return (
     <ModelViewer3D
       signedUrl={SIGNED}
@@ -29,6 +29,7 @@ function viewer() {
       colorHex="#06B6D4"
       dimensionsMm={{ x: 100, y: 50, z: 20 }}
       fitsAnyPrinter
+      {...props}
     />
   );
 }
@@ -45,5 +46,30 @@ describe("3D viewer when the model cannot be loaded", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 })));
     render(viewer());
     expect(await screen.findByRole("alert")).toHaveTextContent(/could not load the 3D preview/i);
+  });
+});
+
+describe("3D viewer controls", () => {
+  const printer = { id: 1, name: "Small One", build_volume_x_mm: 60, build_volume_y_mm: 110, build_volume_z_mm: 60 };
+
+  beforeEach(() => mockApi([{ path: /model\.stl/, status: 404, body: null }]));
+
+  it("names the chosen printer when only a larger one fits, and allows a 90 degree turn", () => {
+    const { rerender } = render(viewer({ printer }));
+    expect(screen.queryByText(/Too big/)).not.toBeInTheDocument(); // 100 x 50 fits turned on 60 x 110
+    rerender(viewer({ printer, dimensionsMm: { x: 200, y: 100, z: 40 } }));
+    expect(screen.getByText(/200 × 100 × 40 mm/)).toBeInTheDocument();
+    expect(screen.getByText(/Too big for Small One/)).toBeInTheDocument();
+    rerender(viewer({ printer, dimensionsMm: { x: 900, y: 900, z: 900 }, fitsAnyPrinter: false }));
+    expect(screen.getByText(/Exceeds build volume/)).toBeInTheDocument();
+  });
+
+  it("switches the display mode and explains the overhang colours", () => {
+    render(viewer());
+    fireEvent.click(screen.getByRole("button", { name: "Overhangs" }));
+    expect(screen.getByRole("button", { name: "Overhangs" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/usually need supports/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Wireframe" }));
+    expect(screen.queryByText(/usually need supports/)).not.toBeInTheDocument();
   });
 });
