@@ -282,7 +282,11 @@ def cancel_order(
     actor: Any = None,
     reason: str = "Cancelled before shipment",
 ) -> Order:
-    """Cancel an order before shipment and restore committed stock exactly once."""
+    """Cancel an order before shipment and restore committed stock exactly once.
+
+    A paid order is refunded in full once the cancellation has committed, so a payment provider
+    problem cannot block the cancellation: finance is flagged and can retry from Django admin.
+    """
     order = Order.objects.select_for_update().get(pk=order_id)
     if order.status == Order.STATUS_CANCELLED:
         return order
@@ -296,6 +300,9 @@ def cancel_order(
             quantity=line.quantity,
             reference_id=order.order_number,
         )
+    from payments.services import auto_refund_cancelled_order
+
+    transaction.on_commit(lambda: auto_refund_cancelled_order(order.pk))
     return order
 
 

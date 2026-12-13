@@ -19,6 +19,7 @@ interface OrderItem {
 export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   async function load() {
@@ -40,10 +41,16 @@ export default function OrdersPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  async function handleCancel(orderNumber: string) {
+  async function handleCancel(order: OrderItem) {
     setError(null);
+    setNotice(null);
     try {
-      await apiRequest(`/orders/${orderNumber}/cancel/`, { method: "POST" });
+      await apiRequest(`/orders/${order.order_number}/cancel/`, { method: "POST" });
+      setNotice(
+        order.status === "pending_payment"
+          ? `Order ${order.order_number} is cancelled.`
+          : `Order ${order.order_number} is cancelled. ₹${order.total_inr} will be refunded to the payment method you used.`
+      );
       await load();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not cancel order.");
@@ -65,6 +72,11 @@ export default function OrdersPage() {
           {error}
         </div>
       )}
+      {notice && (
+        <div role="status" className="rounded-md border border-green-500/40 bg-green-500/10 p-3 text-sm text-green-700 dark:text-green-300">
+          {notice}
+        </div>
+      )}
       {orders.length === 0 ? (
         <Card className="p-6 text-center text-sm text-muted-foreground">No orders found.</Card>
       ) : (
@@ -79,7 +91,7 @@ export default function OrdersPage() {
                 <Link href={`/tracking?order=${encodeURIComponent(o.order_number)}`} className="mt-2 inline-flex text-sm font-semibold text-primary underline">Track order</Link>
               </div>
               {["pending_payment", "paid", "processing"].includes(o.status) && (
-                <Button size="sm" variant="outline" onClick={() => handleCancel(o.order_number)}>
+                <Button size="sm" variant="outline" onClick={() => handleCancel(o)}>
                   Cancel Order
                 </Button>
               )}

@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -26,16 +28,38 @@ class OrderStatusHistoryInline(ReadOnlyInlineMixin, TabularInline):
     extra = 0
 
 
+class RefundDueFilter(admin.SimpleListFilter):
+    title = "refund due"
+    parameter_name = "refund_due"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        return [("yes", "Cancelled, customer not refunded yet")]
+
+    def queryset(self, request: HttpRequest, queryset: QuerySet[Order]) -> QuerySet[Order]:
+        if self.value() != "yes":
+            return queryset
+        from payments.models import Payment
+        from payments.services import REFUNDABLE_STATUSES
+
+        unpaid_back = Payment.objects.filter(status__in=REFUNDABLE_STATUSES).values("order_id")
+        return queryset.filter(status=Order.STATUS_CANCELLED, pk__in=unpaid_back)
+
+
 @admin.register(Order)
 class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     """Orders change only through actions that run the order rules (stock, shipment, audit)."""
 
     view_permissions = ("accounts.manage_order", "accounts.manage_finance")
     list_display = ("order_number", "customer_email", "status", "total_inr")
-    list_filter = ("status",)
+    list_filter = ("status", RefundDueFilter)
     search_fields = ("order_number", "customer_email", "lookup_token")
     inlines = [OrderLineInline, OrderStatusHistoryInline]
-    actions = [*CSVAdminMixin.actions, "create_shipment_action", "mark_delivered_action"]
+    actions = [
+        *CSVAdminMixin.actions,
+        "create_shipment_action",
+        "mark_delivered_action",
+        "refund_cancelled_action",
+    ]
 
     @admin.action(
         description="Create shipment (marks the order shipped)", permissions=["manage_order"]
@@ -82,6 +106,28 @@ class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
                 messages.error(request, f"{order.order_number}: {_error_text(exc)}")
                 continue
             messages.success(request, f"{order.order_number}: marked delivered.")
+
+    @admin.action(
+        description="Refund cancelled order in full (retry)", permissions=["manage_finance"]
+    )
+    def refund_cancelled_action(self, request: HttpRequest, queryset: QuerySet[Order]) -> None:
+        """Cancelling refunds automatically; this is for when that refund did not go through."""
+        from payments.services import refund_cancelled_order
+
+        for order in queryset:
+            try:
+                refund = refund_cancelled_order(order_id=order.pk, actor=request.user)
+            except ValidationError as exc:
+                messages.error(request, f"{order.order_number}: {_error_text(exc)}")
+                continue
+            if refund is None:
+                messages.warning(request, f"{order.order_number}: nothing left to refund.")
+            else:
+                messages.success(
+                    request,
+                    f"{order.order_number}: refund of INR {refund.amount_inr} sent to the "
+                    "payment provider.",
+                )
 
 
 @admin.register(OrderLine)

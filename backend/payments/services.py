@@ -133,6 +133,9 @@ def mark_payment_captured(
                 issue_invoice_for_order_task.delay(order.pk)
                 mark_quote_paid_for_order(order_id=order.pk, actor=actor)
                 create_print_job_for_paid_order(order_id=order.pk, actor=actor)
+            elif order.status == Order.STATUS_CANCELLED:
+                # Paid after the order was cancelled (or expired): give the money back.
+                transaction.on_commit(lambda: auto_refund_cancelled_order(order.pk))
             return payment
 
     if connection.vendor == "sqlite":
@@ -234,9 +237,14 @@ def expire_unpaid_orders(*, expiry_minutes: int = 30) -> int:
         Order.objects.filter(status=Order.STATUS_PENDING_PAYMENT, created_at__lte=cutoff)
     )
     count = 0
-    for order in stale_orders:
-        cancel_order(order.pk, reason="Unpaid order expired")
-        release_coupon_redemption(order_id=order.pk)
+    for stale in stale_orders:
+        with transaction.atomic():
+            # Checked again under the lock: the customer may have paid since the list was read.
+            order = Order.objects.select_for_update().get(pk=stale.pk)
+            if order.status != Order.STATUS_PENDING_PAYMENT:
+                continue
+            cancel_order(order.pk, reason="Unpaid order expired")
+            release_coupon_redemption(order_id=order.pk)
         count += 1
     return count
 
@@ -440,3 +448,80 @@ def issue_refund(
         with _get_pay_lock(f"refund:{order_id}"):
             return _do_refund()
     return _do_refund()
+
+
+REFUNDABLE_STATUSES = (Payment.STATUS_CAPTURED, Payment.STATUS_PARTIALLY_REFUNDED)
+
+
+def _credit_cancelled_order(order: Order, amount_inr: Decimal) -> None:
+    """Credit note for a refunded cancellation, if an invoice exists and is not credited yet."""
+    from invoices.models import CreditNote
+    from invoices.services import get_invoice_id_for_order, issue_credit_note
+
+    invoice_id = get_invoice_id_for_order(order.pk)
+    if invoice_id is None or CreditNote.objects.filter(invoice_id=invoice_id).exists():
+        return
+    try:
+        with transaction.atomic():
+            issue_credit_note(
+                invoice_id=invoice_id, amount_inr=amount_inr, reason="Order cancelled"
+            )
+    except Exception:  # noqa: BLE001 - the money has moved: never lose the refund record over this
+        logger.exception("No credit note for cancelled order %s", order.order_number)
+
+
+@transaction.atomic
+def refund_cancelled_order(*, order_id: int, actor: Any = None) -> Refund | None:
+    """Refund whatever is still captured on a cancelled order. None if nothing is left."""
+    order = Order.objects.get(pk=order_id)
+    if order.status != Order.STATUS_CANCELLED:
+        raise ValidationError("only cancelled orders can be refunded here; use Returns otherwise.")
+    payment = (
+        Payment.objects.select_for_update()
+        .filter(order_id=order_id, status__in=REFUNDABLE_STATUSES)
+        .first()
+    )
+    if payment is None:
+        return None
+    # A retry after a lost answer keeps its key (never pays twice). Once a refund is known to have
+    # failed, the next attempt needs a new key, or it would only return the failed one.
+    failed = payment.refunds.filter(status=Refund.STATUS_FAILED).count()
+    refund = issue_refund(
+        order_id=order_id,
+        amount_inr=payment.amount_inr - _refunded_total(payment),
+        idempotency_key=f"cancel:{payment.pk}:{failed}",
+        reason="Order cancelled",
+    )
+    _credit_cancelled_order(order, refund.amount_inr)
+    payment.mismatches.filter(
+        resolved=False, provider_status__in=("refund_due", "refund_failed")
+    ).update(resolved=True)
+    record_audit_event(
+        action="create",
+        model_name="payments.Refund",
+        object_id=str(refund.pk),
+        actor=actor,
+        new_values={"amount_inr": str(refund.amount_inr), "reason": refund.reason},
+    )
+    return refund
+
+
+def auto_refund_cancelled_order(order_id: int) -> None:
+    """Refund right after a cancellation. Never raises: a failure is flagged for finance."""
+    try:
+        refund_cancelled_order(order_id=order_id)
+    except Exception:  # noqa: BLE001 - the order is already cancelled; report, do not break
+        logger.exception("Cancelled order %s was not refunded", order_id)
+        payment = Payment.objects.filter(order_id=order_id, status__in=REFUNDABLE_STATUSES).first()
+        if payment is None:
+            return
+        ReconciliationMismatch.objects.get_or_create(
+            payment=payment,
+            provider_status="refund_due",
+            resolved=False,
+            defaults={
+                "local_status": payment.status,
+                "local_amount_paise": int((payment.amount_inr - _refunded_total(payment)) * 100),
+                "provider_amount_paise": 0,
+            },
+        )

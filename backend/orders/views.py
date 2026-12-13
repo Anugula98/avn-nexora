@@ -98,12 +98,13 @@ class AdminOrderTransitionView(APIView):
                 {"detail": "to_status is required."}, status=status.HTTP_400_BAD_REQUEST
             )
         try:
-            updated = services.transition(
-                order_id,
-                to_status,
-                actor=request.user,
-                reason=str(request.data.get("reason", "")),
-            )
+            reason = str(request.data.get("reason", ""))
+            if to_status == Order.STATUS_CANCELLED:  # also restores stock and refunds
+                updated = services.cancel_order(order_id, actor=request.user, reason=reason)
+            else:
+                updated = services.transition(
+                    order_id, to_status, actor=request.user, reason=reason
+                )
         except Order.DoesNotExist:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
         except DjangoValidationError as exc:
