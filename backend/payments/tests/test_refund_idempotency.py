@@ -14,6 +14,7 @@ import json
 import re
 import urllib.error
 from decimal import Decimal
+from email.message import Message
 from unittest import mock
 
 import pytest
@@ -37,7 +38,9 @@ class RazorpayServer:
 
     def _reject(self, code: int, description: str):
         body = json.dumps({"error": {"description": description}}).encode()
-        raise urllib.error.HTTPError("https://api.razorpay.com", code, "x", {}, io.BytesIO(body))
+        raise urllib.error.HTTPError(
+            "https://api.razorpay.com", code, "x", Message(), io.BytesIO(body)
+        )
 
     def urlopen(self, req, timeout=None):
         key = req.get_header("X-refund-idempotency")  # urllib capitalises header names like this
@@ -90,7 +93,7 @@ def refund(order, amount="100.00", key="return:1:partial_refund"):
         TimeoutError("The read operation timed out"),
         ConnectionResetError("Connection reset by peer"),
         urllib.error.URLError("timed out"),
-        urllib.error.HTTPError("https://x", 504, "Gateway Timeout", {}, io.BytesIO(b"")),
+        urllib.error.HTTPError("https://x", 504, "Gateway Timeout", Message(), io.BytesIO(b"")),
     ],
     ids=["read-timeout", "reset", "urlerror", "504"],
 )

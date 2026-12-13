@@ -27,11 +27,15 @@ User = get_user_model()
 
 
 def _export_stl_bytes(mesh: trimesh.Trimesh) -> bytes:
-    return bytes(mesh.export(file_type="stl"))
+    data = mesh.export(file_type="stl")
+    assert isinstance(data, bytes)
+    return data
 
 
 def _export_obj_bytes(mesh: trimesh.Trimesh) -> bytes:
-    return mesh.export(file_type="obj").encode("utf-8")
+    text = mesh.export(file_type="obj")
+    assert isinstance(text, str)
+    return text.encode("utf-8")
 
 
 @pytest.fixture

@@ -7,6 +7,7 @@ from typing import Any
 
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -620,20 +621,21 @@ def verify_product_compatibility(
     link.verified_by = actor if getattr(actor, "is_authenticated", False) else None
     link.verified_at = timezone.now()
     link.is_active = verification_status == VerificationStatusChoices.VERIFIED
-    link.save()
+    with transaction.atomic():
+        link.save()
+        record_audit_event(
+            action="update",
+            model_name="catalog.ProductCompatibility",
+            object_id=str(link.pk),
+            actor=actor,
+            old_values=old_values,
+            new_values={
+                "verification_status": link.verification_status,
+                "verification_source": link.verification_source,
+                "is_active": link.is_active,
+            },
+        )
     invalidate_compatibility_cache()
-    record_audit_event(
-        action="update",
-        model_name="catalog.ProductCompatibility",
-        object_id=str(link.pk),
-        actor=actor,
-        old_values=old_values,
-        new_values={
-            "verification_status": link.verification_status,
-            "verification_source": link.verification_source,
-            "is_active": link.is_active,
-        },
-    )
     return link
 
 
@@ -657,20 +659,21 @@ def verify_variant_compatibility(
     link.verified_by = actor if getattr(actor, "is_authenticated", False) else None
     link.verified_at = timezone.now()
     link.is_active = verification_status == VerificationStatusChoices.VERIFIED
-    link.save()
+    with transaction.atomic():
+        link.save()
+        record_audit_event(
+            action="update",
+            model_name="catalog.VariantCompatibility",
+            object_id=str(link.pk),
+            actor=actor,
+            old_values=old_values,
+            new_values={
+                "verification_status": link.verification_status,
+                "verification_source": link.verification_source,
+                "is_active": link.is_active,
+            },
+        )
     invalidate_compatibility_cache()
-    record_audit_event(
-        action="update",
-        model_name="catalog.VariantCompatibility",
-        object_id=str(link.pk),
-        actor=actor,
-        old_values=old_values,
-        new_values={
-            "verification_status": link.verification_status,
-            "verification_source": link.verification_source,
-            "is_active": link.is_active,
-        },
-    )
     return link
 
 

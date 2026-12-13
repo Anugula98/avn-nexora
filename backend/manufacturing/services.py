@@ -309,6 +309,7 @@ def get_operator_console_jobs() -> list[PrintJob]:
     )
 
 
+@transaction.atomic
 def create_print_job_for_paid_order(*, order_id: int, actor: Any = None) -> PrintJob | None:
     """Idempotently create a PrintJob when a custom-print quote order becomes paid."""
     ctx = get_paid_quote_job_context(order_id)
@@ -349,6 +350,7 @@ def create_print_job_for_paid_order(*, order_id: int, actor: Any = None) -> Prin
     return job
 
 
+@transaction.atomic
 def create_print_job_for_personalised_order(
     *,
     personalised_order_id: str,
@@ -515,6 +517,7 @@ def _refuse_if_order_cancelled(job: PrintJob) -> None:
         raise ValidationError("The order was cancelled: no more work on this print job.")
 
 
+@transaction.atomic
 def _cancel_job(job: PrintJob, *, actor: Any, notes: str) -> None:
     from_status = job.status
     job.status = PrintJob.STATUS_CANCELLED

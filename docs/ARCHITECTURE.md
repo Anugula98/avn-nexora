@@ -26,6 +26,28 @@ Django <-> PostgreSQL (:5432)
 Django <-> Redis (:6379) <-> Celery Worker
 ```
 
+## Transactions
+
+**Policy (2026-12-13): `ATOMIC_REQUESTS` is off in every environment.** Each service that changes more
+than one row opens its own `transaction.atomic()`. Before this, test, CI and e2e ran with one
+transaction per request while production did not, so tests could not see production's behaviour.
+
+Why off, rather than on everywhere:
+
+- Some requests must commit in steps. A cancellation commits before the refund is attempted, a failed
+  shipment or a rejected login must stay on record, and a webhook event is stored before it is processed.
+- Checkout, refunds and shipping call other companies' servers. A transaction per request would hold
+  database locks and connections while waiting for them.
+- Celery tasks never run inside a request transaction, so services need their own in any case.
+
+Rules, enforced by `common/transactionguard.py` (test: `common/tests/test_transaction_guard.py`):
+
+- Catch `IntegrityError` or `DatabaseError` only around a `with transaction.atomic():` block.
+  Otherwise PostgreSQL aborts the caller's whole transaction.
+- Write the audit row in the same transaction as the change it records.
+- A deliberate exception carries `# transaction-ok: <reason>` on the line.
+- Clear caches after the block, not inside it: another request could cache the old value again.
+
 ## Feature Flags
 
 Controlled via `common.flags` (PostgreSQL + Redis cache). Seeded disabled by default:

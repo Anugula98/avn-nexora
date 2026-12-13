@@ -49,12 +49,12 @@ def get_or_create_template(event_key: str) -> EmailTemplate:
         event_key,
         (f"AVN Nexora Notification ({event_key})", "Notification for {order_number}."),
     )
-    return EmailTemplate.objects.create(
+    # Not a plain create: two first emails of a kind at once must not collide.
+    tpl, _ = EmailTemplate.objects.get_or_create(
         event_key=event_key,
-        subject_template=subj,
-        body_template=body,
-        is_active=True,
+        defaults={"subject_template": subj, "body_template": body, "is_active": True},
     )
+    return tpl
 
 
 def dispatch_notification(

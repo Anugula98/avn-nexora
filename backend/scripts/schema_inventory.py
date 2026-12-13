@@ -67,7 +67,7 @@ def local_apps():
 
 
 def main() -> None:
-    out = {"apps": {}, "totals": {}}
+    out: dict[str, dict] = {"apps": {}, "totals": {}}
     n_models = n_constraints = n_money = n_intref = 0
     for cfg in local_apps():
         app_entry = {}

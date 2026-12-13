@@ -54,7 +54,7 @@ MONEY_HINTS = ("_inr", "price", "amount", "cost", "total", "subtotal", "discount
 
 def local_models() -> list[type[models.Model]]:
     base = Path(settings.BASE_DIR).resolve()
-    out = []
+    out: list[type[models.Model]] = []
     for cfg in apps.get_app_configs():
         if Path(cfg.path).resolve().parent == base:
             out.extend(cfg.get_models())
@@ -84,7 +84,7 @@ def diagram(app_labels: tuple[str, ...], all_models: list[type[models.Model]]) -
         if m._meta.app_label not in app_labels:
             continue
         lines.append(f"    {ent(m)} {{")
-        for f in m._meta.concrete_fields:
+        for f in m._meta.concrete_fields:  # type: ignore[attr-defined]
             key = ""
             if f.primary_key:
                 key = " PK"
@@ -108,7 +108,7 @@ def cross_app_fk_rows(all_models: list[type[models.Model]]) -> list[str]:
     rows = []
     user_model = apps.get_model(settings.AUTH_USER_MODEL)
     for m in all_models:
-        for f in m._meta.concrete_fields:
+        for f in m._meta.concrete_fields:  # type: ignore[attr-defined]
             if not f.is_relation or f.related_model is None:
                 continue
             target = f.related_model

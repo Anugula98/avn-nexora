@@ -18,6 +18,27 @@
 
 - **Load tests:** `k6 run scripts/loadtest_k6.js`, `locust -f scripts/locustfile.py`, and `scripts/load/` (F3). The F3 figures come from a Windows development machine; a staging run is launch gate L-13.
 
+### Test settings and transaction modes
+
+| Settings | Database | Use |
+| --- | --- | --- |
+| `config.settings.test` (default) | PostgreSQL from `POSTGRES_*` | The reference |
+| `config.settings.test_postgres` | PostgreSQL from `DATABASE_URL` | When only a URL is at hand. Never a hosted server |
+| `config.settings.ci` | PostgreSQL from `POSTGRES_*` | CI job `backend (PostgreSQL)` |
+| `config.settings.test_sqlite` | SQLite in memory | CI job `backend-sqlite`: a fast second opinion. `conftest.py` skips the tests that commit for real (locks, concurrency) |
+
+All run without a transaction per request, like production (see `ARCHITECTURE.md`, "Transactions").
+`TEST_ATOMIC_REQUESTS=1` switches to the other mode. CI runs the money tests that way too:
+
+```powershell
+$env:TEST_ATOMIC_REQUESTS = "1"; pytest payments orders checkout inventory returns invoices shipping promotions
+```
+
+`payments/tests/test_webhook_idempotency.py` runs each webhook case in both modes by itself.
+
+Install the versions pinned in `backend/pyproject.toml` before trusting a local run:
+`pip install -e "./backend[dev]"`.
+
 ## Database integrity checks (F1)
 
 Run these on PostgreSQL. SQLite skips the trigger and deferred-FK tests.
@@ -246,7 +267,7 @@ The suite totals for the end of F4 are in `F4_REPORT.md`.
 
 ### After the F4 review (2026-12-11)
 
-- SQLite is no longer used. `config.settings.test` (the `pytest` default) now uses PostgreSQL like
+- SQLite is no longer used (since 2026-12-13 only by the secondary CI job). `config.settings.test` (the `pytest` default) now uses PostgreSQL like
   CI. Set `POSTGRES_HOST` (and the other `POSTGRES_*` variables) to a reachable server: the `.env`
   value `postgres` is the docker compose host name. Result: 955 tests, 951 passed, 4 skipped (the
   opt-in Razorpay sandbox tests).

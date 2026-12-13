@@ -7,6 +7,7 @@ from typing import Any
 
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -396,19 +397,20 @@ def verify_tax_object(
     }
     obj.verification_status = verification_status
     obj.is_active = verification_status == TaxVerificationStatus.VERIFIED
-    obj.save()
+    with transaction.atomic():
+        obj.save()
+        record_audit_event(
+            action="update",
+            model_name=f"tax.{obj.__class__.__name__}",
+            object_id=str(obj.pk),
+            actor=actor,
+            old_values=old_values,
+            new_values={
+                "verification_status": obj.verification_status,
+                "is_active": obj.is_active,
+            },
+        )
     invalidate_tax_cache()
-    record_audit_event(
-        action="update",
-        model_name=f"tax.{obj.__class__.__name__}",
-        object_id=str(obj.pk),
-        actor=actor,
-        old_values=old_values,
-        new_values={
-            "verification_status": obj.verification_status,
-            "is_active": obj.is_active,
-        },
-    )
     return obj
 
 

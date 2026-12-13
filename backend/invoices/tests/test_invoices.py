@@ -1,3 +1,4 @@
+import time
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
@@ -137,3 +138,75 @@ def test_invoice_tax_split_immutability_credit_note_and_access_control(tmp_path,
     csv_res = f_client.get("/api/v1/admin/invoices/export-csv/")
     assert csv_res.status_code == 200
     assert inv.invoice_number.encode() in csv_res.content
+
+
+def _invoiced_number() -> int:
+    counter = InvoiceCounter.objects.filter(doc_type=InvoiceCounter.DOC_INVOICE).first()
+    return counter.last_number if counter else 0
+
+
+def test_failed_invoice_does_not_use_up_a_number(tmp_path, settings, monkeypatch) -> None:
+    """Numbers must be gap-free, so the number and the invoice commit together (PF2)."""
+    from orders.tests.test_staff_admin import _paid_order
+
+    settings.MEDIA_ROOT = tmp_path
+    order = _paid_order()  # paying issues invoice 1
+    before = _invoiced_number()
+    with connections["default"].cursor() as cursor:
+        cursor.execute("DELETE FROM invoices_invoice WHERE order_id = %s", [order.pk])
+
+    def broken(**kwargs: object) -> None:
+        raise RuntimeError("database went away")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Invoice.objects, "create", broken)
+        with pytest.raises(RuntimeError):
+            issue_invoice_for_order(order_id=order.pk)
+    assert _invoiced_number() == before
+
+
+def test_concurrent_invoicing_of_one_order_gives_one_invoice_and_no_gap(
+    tmp_path, settings, monkeypatch
+) -> None:
+    from invoices import services
+    from orders.tests.test_staff_admin import _paid_order
+
+    settings.MEDIA_ROOT = tmp_path
+    order = _paid_order()
+    before = _invoiced_number()
+    with connections["default"].cursor() as cursor:
+        cursor.execute("DELETE FROM invoices_invoice WHERE order_id = %s", [order.pk])
+
+    read_order = services.get_order_snapshot_for_invoice
+
+    def slow_read(order_id: int) -> dict:
+        time.sleep(0.3)  # every thread gets past the first "already invoiced?" check
+        return read_order(order_id)
+
+    monkeypatch.setattr(services, "get_order_snapshot_for_invoice", slow_read)
+
+    def issue(_: int) -> str:
+        try:
+            return issue_invoice_for_order(order_id=order.pk).invoice_number
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        numbers = set(pool.map(issue, range(5)))
+    assert len(numbers) == 1
+    assert _invoiced_number() == before + 1
+
+
+def test_refused_credit_note_does_not_use_up_a_number(tmp_path, settings) -> None:
+    """Two part credits can pass the first check; the database cap then refuses the second."""
+    from django.db import IntegrityError
+
+    from orders.tests.test_staff_admin import _paid_order
+
+    settings.MEDIA_ROOT = tmp_path
+    order = _paid_order()
+    invoice = issue_invoice_for_order(order_id=order.pk)
+    issue_credit_note(invoice_id=invoice.pk, amount_inr=invoice.total_inr, reason="full")
+    with pytest.raises(IntegrityError):
+        issue_credit_note(invoice_id=invoice.pk, amount_inr=Decimal("1.00"), reason="too much")
+    assert InvoiceCounter.objects.get(doc_type=InvoiceCounter.DOC_CREDIT_NOTE).last_number == 1

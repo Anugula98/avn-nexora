@@ -894,7 +894,7 @@ def get_b2b_cockpit_report(*, actor: Any) -> dict[str, Any]:
         "enquiries_total": EnterpriseEnquiry.objects.count(),
         "enquiries_by_status": enquiries_by_status,
     }
-    record_audit_event(
+    record_audit_event(  # transaction-ok: the only write
         action="view_b2b_report",
         model_name="b2b.Organisation",
         object_id="report",

@@ -38,7 +38,7 @@ class CustomerQuoteListCreateView(APIView):
 
     @extend_schema(responses=QuoteRequestSerializer(many=True))
     def get(self, request: Request) -> Response:
-        quotes = QuoteRequest.objects.filter(customer=request.user).prefetch_related(
+        quotes = QuoteRequest.objects.filter(customer_id=request.user.pk).prefetch_related(
             "status_history"
         )
         return Response(QuoteRequestSerializer(quotes, many=True).data, status=status.HTTP_200_OK)

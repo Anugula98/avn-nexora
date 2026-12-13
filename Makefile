@@ -16,5 +16,5 @@ test:
 	cd frontend && npm test
 
 lint:
-	cd backend && ruff check . && mypy accounts audit common catalog inventory cart config
+	cd backend && ruff check . && mypy .
 	cd frontend && npm run lint && npm run typecheck

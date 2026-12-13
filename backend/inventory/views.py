@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -31,6 +32,7 @@ class AdminWarehouseListCreateView(APIView):
         return Response(WarehouseSerializer(Warehouse.objects.all(), many=True).data)
 
     @extend_schema(request=WarehouseSerializer, responses={201: WarehouseSerializer})
+    @transaction.atomic
     def post(self, request: Request) -> Response:
         serializer = WarehouseSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -55,6 +57,7 @@ class AdminSupplierListCreateView(APIView):
         return Response(SupplierSerializer(Supplier.objects.all(), many=True).data)
 
     @extend_schema(request=SupplierSerializer, responses={201: SupplierSerializer})
+    @transaction.atomic
     def post(self, request: Request) -> Response:
         serializer = SupplierSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

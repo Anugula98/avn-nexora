@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -40,6 +41,7 @@ class AdminEmailTemplateDetailView(APIView):
     required_permission = "accounts.manage_content"
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    @transaction.atomic
     def patch(self, request: Request, event_key: str) -> Response:
         tpl = get_object_or_404(EmailTemplate, event_key=event_key)
         old_subj = tpl.subject_template

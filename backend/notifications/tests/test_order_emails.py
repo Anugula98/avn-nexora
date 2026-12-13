@@ -27,7 +27,7 @@ CUSTOMER = "ret@avnnexora.in"  # set by _setup_delivered_order
 
 
 def subjects() -> list[str]:
-    return [m.subject for m in mail.outbox]
+    return [str(m.subject) for m in mail.outbox]
 
 
 @pytest.fixture

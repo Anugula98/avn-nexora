@@ -187,13 +187,15 @@ def record_webhook_event(
 
     def _do_record() -> tuple[PaymentEvent | None, bool]:
         try:
-            event = PaymentEvent.objects.create(
-                idempotency_key=idempotency_key,
-                event_type=event_type,
-                provider_order_id=provider_order_id,
-                provider_payment_id=provider_payment_id,
-                provider_refund_id=provider_refund_id,
-            )
+            # Savepoint: without it a duplicate breaks the caller's whole transaction (PF1).
+            with transaction.atomic():
+                event = PaymentEvent.objects.create(
+                    idempotency_key=idempotency_key,
+                    event_type=event_type,
+                    provider_order_id=provider_order_id,
+                    provider_payment_id=provider_payment_id,
+                    provider_refund_id=provider_refund_id,
+                )
             return event, True
         except IntegrityError:
             return None, False
@@ -202,6 +204,11 @@ def record_webhook_event(
         with _get_pay_lock(f"evt:{idempotency_key}"):
             return _do_record()
     return _do_record()
+
+
+def get_unprocessed_event(idempotency_key: str) -> PaymentEvent | None:
+    """A stored event whose processing never finished, e.g. the broker was down."""
+    return PaymentEvent.objects.filter(idempotency_key=idempotency_key, processed=False).first()
 
 
 def process_payment_event(event_id: int) -> bool:

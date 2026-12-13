@@ -87,6 +87,8 @@ def _setup_configured_model(*, user) -> str:
     finish = PrintFinishOption.objects.filter(materials=pla).first()
     delivery = PrintDeliveryOption.objects.first()
 
+    assert color and lh and infill and finish and delivery
+
     client = APIClient()
     client.force_authenticate(user=user)
     cfg_res = client.post(

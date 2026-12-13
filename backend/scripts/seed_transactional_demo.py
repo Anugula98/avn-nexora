@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -133,7 +134,7 @@ def main() -> None:
             "discount_type": Coupon.TYPE_PERCENTAGE,
             "value": Decimal("10.00"),
             "valid_from": timezone.now(),
-            "valid_until": timezone.now() + timezone.timedelta(days=30),
+            "valid_until": timezone.now() + timedelta(days=30),
         },
     )
     CouponRedemption.objects.create(

@@ -18,7 +18,7 @@ from typing import Any
 from django.apps import apps
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from django.db import models
+from django.db import models, transaction
 from django.db.utils import DatabaseError
 
 from common.integrity import find_soft_link_orphans
@@ -54,7 +54,8 @@ class Command(BaseCommand):
             for constraint in model._meta.constraints:
                 checked += 1
                 try:
-                    bad = find_violations(model, constraint)
+                    with transaction.atomic():
+                        bad = find_violations(model, constraint)
                 except DatabaseError as exc:  # column not created yet on an old schema
                     report["errors"].append(f"{label} {constraint.name}: {exc}".strip())
                     continue
@@ -71,11 +72,12 @@ class Command(BaseCommand):
                     continue
                 checked += 1
                 target: Any = field.related_model
+                qs = model._default_manager.filter(**{f"{field.attname}__isnull": False}).exclude(
+                    **{f"{field.attname}__in": target._default_manager.values("pk")}
+                )
                 try:
-                    qs = model._default_manager.filter(
-                        **{f"{field.attname}__isnull": False}
-                    ).exclude(**{f"{field.attname}__in": target._default_manager.values("pk")})
-                    rows = list(qs.values_list("pk", flat=True)[:50])
+                    with transaction.atomic():
+                        rows = list(qs.values_list("pk", flat=True)[:50])
                 except DatabaseError as exc:
                     report["errors"].append(f"{label}.{field.name}: {exc}".strip())
                     continue

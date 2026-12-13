@@ -102,7 +102,7 @@ class RFQLineItemInputSerializer(serializers.Serializer):
 class SubmitRFQSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=200)
     notes = serializers.CharField(required=False, allow_blank=True, default="")
-    lines = RFQLineItemInputSerializer(many=True, min_length=1)
+    lines = RFQLineItemInputSerializer(many=True, min_length=1)  # type: ignore[call-arg]
 
 
 class RFQLineQuoteInputSerializer(serializers.Serializer):
@@ -111,7 +111,7 @@ class RFQLineQuoteInputSerializer(serializers.Serializer):
 
 
 class QuoteRFQSerializer(serializers.Serializer):
-    line_quotes = RFQLineQuoteInputSerializer(many=True, min_length=1)
+    line_quotes = RFQLineQuoteInputSerializer(many=True, min_length=1)  # type: ignore[call-arg]
     valid_until = serializers.DateTimeField(required=False, allow_null=True)
     notes = serializers.CharField(required=False, allow_blank=True, default="")
 

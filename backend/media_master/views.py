@@ -5,6 +5,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -93,28 +94,29 @@ class CustomerPrivateMediaUploadView(APIView):
 
         actor = request.user if request.user.is_authenticated else None
         folder = MediaFolder.objects.filter(code="customer-uploads-private").first()
-        asset = MediaAsset.objects.create(
-            asset_code=code,
-            name=Path(upload.name).name[:255],
-            folder=folder,
-            provider=MediaAsset.PROVIDER_LOCAL_PRIVATE,
-            public_id=f"customer_uploads/{code}{ext}",
-            resource_type=MediaAsset.RESOURCE_RAW,
-            delivery_type=MediaAsset.DELIVERY_PRIVATE,
-            format=ext.lstrip("."),
-            file_size_bytes=len(raw_bytes),
-            checksum=services.compute_sha256(raw_bytes),
-            original_filename=Path(upload.name).name[:255],
-            upload_status=MediaAsset.UPLOAD_UPLOADED,
-            uploaded_by=actor,
-        )
-        MediaUploadHistory.objects.create(
-            media_asset=asset,
-            operation=MediaUploadHistory.OP_UPLOAD,
-            new_public_id=asset.public_id,
-            status=MediaUploadHistory.STATUS_SUCCESS,
-            performed_by=actor,
-        )
+        with transaction.atomic():
+            asset = MediaAsset.objects.create(
+                asset_code=code,
+                name=Path(upload.name).name[:255],
+                folder=folder,
+                provider=MediaAsset.PROVIDER_LOCAL_PRIVATE,
+                public_id=f"customer_uploads/{code}{ext}",
+                resource_type=MediaAsset.RESOURCE_RAW,
+                delivery_type=MediaAsset.DELIVERY_PRIVATE,
+                format=ext.lstrip("."),
+                file_size_bytes=len(raw_bytes),
+                checksum=services.compute_sha256(raw_bytes),
+                original_filename=Path(upload.name).name[:255],
+                upload_status=MediaAsset.UPLOAD_UPLOADED,
+                uploaded_by=actor,
+            )
+            MediaUploadHistory.objects.create(
+                media_asset=asset,
+                operation=MediaUploadHistory.OP_UPLOAD,
+                new_public_id=asset.public_id,
+                status=MediaUploadHistory.STATUS_SUCCESS,
+                performed_by=actor,
+            )
         return Response(MediaAssetSerializer(asset).data, status=status.HTTP_201_CREATED)
 
 

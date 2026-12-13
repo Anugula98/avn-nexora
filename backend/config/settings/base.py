@@ -138,6 +138,9 @@ def database_config(environ: "os._Environ[str] | dict[str, str]") -> dict:
     unreachable; without it each attempt waited about two minutes per address (F4 fault drill).
     """
     options = {"connect_timeout": int(environ.get("DB_CONNECT_TIMEOUT", "5"))}
+    # One policy for every environment: no transaction per request; services open their own
+    # (docs/ARCHITECTURE.md, "Transactions").
+    atomic_requests = False
     url = environ.get("DATABASE_URL")
     if url:
         config = dj_database_url.parse(
@@ -146,6 +149,7 @@ def database_config(environ: "os._Environ[str] | dict[str, str]") -> dict:
             conn_health_checks=True,
         )
         config["OPTIONS"] = {**config.get("OPTIONS", {}), **options}
+        config["ATOMIC_REQUESTS"] = atomic_requests
         # Neon's "-pooler" endpoint is PgBouncer in transaction mode: server-side cursors
         # (QuerySet.iterator()) cannot span its transactions. Migrations use the direct URL.
         if "-pooler" in str(config.get("HOST", "")):
@@ -158,6 +162,7 @@ def database_config(environ: "os._Environ[str] | dict[str, str]") -> dict:
         "PASSWORD": environ.get("POSTGRES_PASSWORD", ""),
         "HOST": environ.get("POSTGRES_HOST", "postgres"),
         "PORT": environ.get("POSTGRES_PORT", "5432"),
+        "ATOMIC_REQUESTS": atomic_requests,
         "OPTIONS": options,
     }
 

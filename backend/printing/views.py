@@ -3,7 +3,9 @@ from __future__ import annotations
 import io
 import os
 
+from django.db import transaction
 from django.http import FileResponse, HttpResponse
+from django.http.response import HttpResponseBase
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -383,6 +385,7 @@ class AdminPrintOptionView(APIView):
     required_permission = "accounts.manage_quotation"
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
+    @transaction.atomic
     def post(self, request: Request, option_kind: str) -> Response:
         entry = ADMIN_OPTION_MAP.get(option_kind)
         if not entry:
@@ -419,7 +422,7 @@ class PersonalisedOrderListCreateView(APIView):
 
     @extend_schema(responses=PersonalisedOrderSerializer(many=True))
     def get(self, request: Request) -> Response:
-        orders = PersonalisedOrder.objects.filter(customer=request.user).prefetch_related(
+        orders = PersonalisedOrder.objects.filter(customer_id=request.user.pk).prefetch_related(
             "assets", "revisions"
         )
         return Response(
@@ -513,7 +516,7 @@ class PersonalisedAssetDownloadView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(responses=OpenApiTypes.BINARY)
-    def get(self, request: Request, asset_id: str) -> HttpResponse:
+    def get(self, request: Request, asset_id: str) -> HttpResponseBase:
         asset = get_object_or_404(
             PersonalisedAsset.objects.select_related("personalised_order"), id=asset_id
         )

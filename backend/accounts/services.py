@@ -153,7 +153,7 @@ def authenticate_and_login(
     user = authenticate(request, username=normalized_email, password=password)
 
     if user is None or not isinstance(user, User):
-        record_audit_event(
+        record_audit_event(  # transaction-ok: a rejected login must stay on record
             action="login_failed",
             model_name="accounts.User",
             actor_email=normalized_email,
@@ -170,7 +170,7 @@ def authenticate_and_login(
         raise ValidationError("Please verify your email address before logging in.")
 
     if user_requires_mfa(user) and not user.mfa_enabled:
-        record_audit_event(
+        record_audit_event(  # transaction-ok: a rejected login must stay on record
             action="login_failed",
             model_name="accounts.User",
             object_id=str(user.pk),
@@ -187,7 +187,7 @@ def authenticate_and_login(
     mfa_enforced = user.mfa_enabled or (is_flag_enabled("mfa_required") and bool(user.mfa_secret))
     if mfa_enforced:
         if not totp_code or not pyotp.TOTP(user.mfa_secret).verify(totp_code, valid_window=1):
-            record_audit_event(
+            record_audit_event(  # transaction-ok: a rejected login must stay on record
                 action="login_failed",
                 model_name="accounts.User",
                 object_id=str(user.pk),
@@ -207,7 +207,7 @@ def authenticate_and_login(
 
         merge_guest_cart(session_key=pre_login_session_key, user_id=user.pk)
         claim_guest_model_files(session_key=pre_login_session_key, user_id=user.pk)
-    record_audit_event(
+    record_audit_event(  # transaction-ok: a rejected login must stay on record
         action="login",
         model_name="accounts.User",
         object_id=str(user.pk),
@@ -228,7 +228,7 @@ def logout_user(
     """Record logout audit event and clear the session."""
     user = request.user
     if getattr(user, "is_authenticated", False):
-        record_audit_event(
+        record_audit_event(  # transaction-ok: the only write
             action="logout",
             model_name="accounts.User",
             object_id=str(user.pk),
@@ -336,6 +336,7 @@ def setup_mfa(user: User) -> dict[str, str]:
     return {"secret": secret, "provisioning_uri": uri}
 
 
+@transaction.atomic
 def enable_mfa(
     *,
     user: User,
@@ -363,6 +364,7 @@ def enable_mfa(
     return user
 
 
+@transaction.atomic
 def disable_mfa(
     *,
     user: User,

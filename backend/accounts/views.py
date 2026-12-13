@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -373,6 +374,7 @@ class AdminFeatureFlagView(APIView):
         return Response(list_flags(), status=status.HTTP_200_OK)
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    @transaction.atomic
     def patch(self, request: Request) -> Response:
         name = str(request.data.get("name", "")).strip()
         if not name or "enabled" not in request.data:

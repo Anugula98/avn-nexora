@@ -653,7 +653,7 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
         except (ValueError, InvalidOperation, Exception) as exc:
             errors.append({"row": row_num, "error": str(exc)})
 
-    record_audit_event(
+    record_audit_event(  # transaction-ok: rows commit one by one
         action="create",
         model_name="catalog.ProductCSVImport",
         actor=actor,

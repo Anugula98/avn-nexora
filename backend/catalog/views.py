@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -221,6 +222,7 @@ class AdminBrandListCreateView(APIView):
         return Response(BrandSerializer(Brand.objects.all(), many=True).data)
 
     @extend_schema(request=BrandSerializer, responses={201: BrandSerializer})
+    @transaction.atomic
     def post(self, request: Request) -> Response:
         serializer = BrandSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -250,16 +252,17 @@ class AdminCategoryListCreateView(APIView):
     def post(self, request: Request) -> Response:
         serializer = CategorySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        category = serializer.save()
+        with transaction.atomic():
+            category = serializer.save()
+            record_audit_event(
+                action="create",
+                model_name="catalog.Category",
+                object_id=str(category.pk),
+                actor=request.user,
+                new_values={"name": category.name, "slug": category.slug},
+                ip_address=get_client_ip(request),
+            )
         services.invalidate_catalog_cache()
-        record_audit_event(
-            action="create",
-            model_name="catalog.Category",
-            object_id=str(category.pk),
-            actor=request.user,
-            new_values={"name": category.name, "slug": category.slug},
-            ip_address=get_client_ip(request),
-        )
         return Response(CategorySerializer(category).data, status=status.HTTP_201_CREATED)
 
 
@@ -288,6 +291,7 @@ class AdminProductListCreateView(APIView):
         return Response(serializer.data)
 
     @extend_schema(request=AdminProductWriteSerializer, responses={201: ProductDetailSerializer})
+    @transaction.atomic
     def post(self, request: Request) -> Response:
         serializer = AdminProductWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -323,6 +327,7 @@ class AdminProductDetailView(APIView):
         return Response(ProductDetailSerializer(product).data)
 
     @extend_schema(request=AdminProductWriteSerializer, responses=ProductDetailSerializer)
+    @transaction.atomic
     def patch(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         old_values = {"name": product.name, "is_active": product.is_active}
@@ -352,6 +357,7 @@ class AdminProductDetailView(APIView):
         return Response(ProductDetailSerializer(product).data)
 
     @extend_schema(responses={204: None})
+    @transaction.atomic
     def delete(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         old_values = {"name": product.name, "slug": product.slug}
@@ -372,6 +378,7 @@ class AdminVariantCreateView(APIView):
     required_permission = "accounts.manage_product"
 
     @extend_schema(request=AdminVariantWriteSerializer, responses={201: ProductVariantSerializer})
+    @transaction.atomic
     def post(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
         serializer = AdminVariantWriteSerializer(data=request.data)
@@ -408,7 +415,7 @@ class AdminProductMediaUploadView(APIView):
             )
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
-        record_audit_event(
+        record_audit_event(  # transaction-ok: the file is already stored
             action="create",
             model_name="catalog.ProductMedia",
             object_id=str(media.pk),

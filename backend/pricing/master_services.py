@@ -5,6 +5,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from django.core.cache import cache
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -399,45 +400,46 @@ def update_price_list_item_with_history(
     prev_price = existing.selling_price if existing else None
     prev_mrp = existing.mrp if existing else None
 
-    if existing is not None:
-        existing.selling_price = new_selling_price
-        existing.mrp = new_mrp
-        existing.minimum_selling_price = minimum_selling_price
-        existing.effective_to = effective_to
-        existing.is_active = True
-        existing.save()
-        item = existing
-    else:
-        item = PriceListItem.objects.create(
-            price_list=price_list,
-            variant=variant,
-            selling_price=new_selling_price,
-            mrp=new_mrp,
-            minimum_selling_price=minimum_selling_price,
-            effective_from=eff_from,
-            effective_to=effective_to,
-            is_active=True,
-        )
+    with transaction.atomic():
+        if existing is not None:
+            existing.selling_price = new_selling_price
+            existing.mrp = new_mrp
+            existing.minimum_selling_price = minimum_selling_price
+            existing.effective_to = effective_to
+            existing.is_active = True
+            existing.save()
+            item = existing
+        else:
+            item = PriceListItem.objects.create(
+                price_list=price_list,
+                variant=variant,
+                selling_price=new_selling_price,
+                mrp=new_mrp,
+                minimum_selling_price=minimum_selling_price,
+                effective_from=eff_from,
+                effective_to=effective_to,
+                is_active=True,
+            )
 
-    if prev_price != new_selling_price or prev_mrp != new_mrp:
-        PriceHistory.objects.create(
-            variant=variant,
-            price_list=price_list,
-            previous_price=prev_price,
-            new_price=new_selling_price,
-            previous_mrp=prev_mrp,
-            new_mrp=new_mrp,
-            change_reason=reason,
-            changed_by=actor if getattr(actor, "is_authenticated", False) else None,
-        )
-        record_audit_event(
-            action="update" if prev_price is not None else "create",
-            model_name="pricing.PriceListItem",
-            object_id=str(item.pk),
-            actor=actor,
-            old_values={"selling_price": str(prev_price)} if prev_price is not None else None,
-            new_values={"selling_price": str(new_selling_price), "price_list": price_list.code},
-        )
+        if prev_price != new_selling_price or prev_mrp != new_mrp:
+            PriceHistory.objects.create(
+                variant=variant,
+                price_list=price_list,
+                previous_price=prev_price,
+                new_price=new_selling_price,
+                previous_mrp=prev_mrp,
+                new_mrp=new_mrp,
+                change_reason=reason,
+                changed_by=actor if getattr(actor, "is_authenticated", False) else None,
+            )
+            record_audit_event(
+                action="update" if prev_price is not None else "create",
+                model_name="pricing.PriceListItem",
+                object_id=str(item.pk),
+                actor=actor,
+                old_values={"selling_price": str(prev_price)} if prev_price is not None else None,
+                new_values={"selling_price": str(new_selling_price), "price_list": price_list.code},
+            )
     invalidate_pricing_cache()
     return item
 

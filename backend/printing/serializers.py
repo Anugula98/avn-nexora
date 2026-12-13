@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from decimal import Decimal
+
 from rest_framework import serializers
 
 from printing.models import (
@@ -150,7 +152,7 @@ class ConfigureModelInputSerializer(serializers.Serializer):
     supports_enabled = serializers.BooleanField(default=False)
     quantity = serializers.IntegerField(min_value=1, max_value=1000, default=1)
     scale_percent = serializers.DecimalField(
-        max_digits=7, decimal_places=2, min_value=5, max_value=5000, default=100
+        max_digits=7, decimal_places=2, min_value=5, max_value=5000, default=Decimal(100)
     )
     notes = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
 

@@ -64,12 +64,23 @@ def _write_private_pdf(rel_name: str, pdf_bytes: bytes) -> str:
     return str(dest)
 
 
+@transaction.atomic
 def issue_invoice_for_order(
     *,
     order_id: int,
     buyer_gstin: str = "",
 ) -> Invoice:
-    """Idempotently issue an immutable GST invoice PDF for a paid order."""
+    """Idempotently issue an immutable GST invoice PDF for a paid order.
+
+    One transaction: if the invoice is not saved, its number is given back (no gaps). The order
+    lock makes a second caller wait and then return the first caller's invoice.
+    """
+    from orders.models import Order
+
+    existing = Invoice.objects.filter(order_id=order_id).first()
+    if existing is not None:
+        return existing
+    order = Order.objects.select_for_update().get(pk=order_id)
     existing = Invoice.objects.filter(order_id=order_id).first()
     if existing is not None:
         return existing
@@ -179,16 +190,16 @@ def issue_invoice_for_order(
     )
     from notifications.events import notify_order
     from notifications.models import EmailTemplate
-    from orders.models import Order
 
     notify_order(
         EmailTemplate.EVENT_INVOICE_READY,
-        Order.objects.get(pk=order_id),
+        order,
         invoice_number=invoice.invoice_number,
     )
     return invoice
 
 
+@transaction.atomic
 def issue_credit_note(
     *,
     invoice_id: int,

@@ -11,6 +11,7 @@ from decimal import Decimal
 import pytest
 from django.contrib import admin
 from django.contrib.auth.models import Group
+from django.http import HttpRequest
 from django.test import Client
 from django.urls import reverse
 
@@ -106,9 +107,9 @@ def _media(tmp_path, settings):
 
 def test_order_status_and_totals_cannot_be_typed_in_admin() -> None:
     model_admin = admin.site._registry[Order]
-    readonly = set(model_admin.get_readonly_fields(None))
+    readonly = set(model_admin.get_readonly_fields(HttpRequest()))
     assert {"status", "total_inr", "subtotal_inr", "tax_inr", "shipping_inr"} <= readonly
-    assert model_admin.has_add_permission(None) is False
+    assert model_admin.has_add_permission(HttpRequest()) is False
 
 
 def test_ship_then_deliver_from_order_admin() -> None:
@@ -151,7 +152,7 @@ def _delivered_with_return(tag: str = "r") -> tuple[Order, ReturnRequest]:
     staff = _staff(ROLE_ORDER_MANAGER)
     _act(staff, "orders_order", "create_shipment_action", [order.pk])
     _act(staff, "orders_order", "mark_delivered_action", [order.pk])
-    line = order.lines.first()
+    line = order.lines.get()
     req = create_return_request(
         order_id=order.pk,
         items=[{"variant_id": line.variant_id, "quantity": 1}],
@@ -162,9 +163,9 @@ def _delivered_with_return(tag: str = "r") -> tuple[Order, ReturnRequest]:
 
 def test_return_status_cannot_be_typed_in_admin() -> None:
     model_admin = admin.site._registry[ReturnRequest]
-    readonly = set(model_admin.get_readonly_fields(None))
+    readonly = set(model_admin.get_readonly_fields(HttpRequest()))
     assert {"status", "refund_amount_inr", "return_awb", "order"} <= readonly
-    assert model_admin.has_add_permission(None) is False
+    assert model_admin.has_add_permission(HttpRequest()) is False
 
 
 def test_approve_and_partial_refund_from_return_admin() -> None:

@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 from django.core.exceptions import ValidationError
+from django.db import transaction
 
 from catalog.models import Brand, Category, Product, ProductVariant
 from media_master import services
@@ -60,181 +61,182 @@ def import_media_csv_text(
     for idx, raw in enumerate(reader, start=2):
         row = {k.strip(): (v.strip() if isinstance(v, str) else "") for k, v in raw.items() if k}
         try:
-            if dataset_type == "media_folders":
-                parent = None
-                if row.get("parent_folder_code"):
-                    parent = MediaFolder.objects.filter(code=row["parent_folder_code"]).first()
-                    if parent is None:
-                        raise ValidationError(
-                            f"Unknown parent_folder_code '{row['parent_folder_code']}'."
+            with transaction.atomic():  # a bad row must not break the ones after it
+                if dataset_type == "media_folders":
+                    parent = None
+                    if row.get("parent_folder_code"):
+                        parent = MediaFolder.objects.filter(code=row["parent_folder_code"]).first()
+                        if parent is None:
+                            raise ValidationError(
+                                f"Unknown parent_folder_code '{row['parent_folder_code']}'."
+                            )
+                    MediaFolder.objects.update_or_create(
+                        code=row["code"],
+                        defaults={
+                            "name": row["name"],
+                            "parent_folder": parent,
+                            "folder_path": row["folder_path"],
+                            "description": row.get("description", ""),
+                            "is_active": _bool(row.get("is_active"), True),
+                        },
+                    )
+                elif dataset_type == "media_transformations":
+                    params_raw = row.get("transformation_parameters", "{}") or "{}"
+                    MediaTransformation.objects.update_or_create(
+                        code=row["code"],
+                        defaults={
+                            "name": row["name"],
+                            "description": row.get("description", ""),
+                            "resource_type": row.get("resource_type") or MediaAsset.RESOURCE_IMAGE,
+                            "width": _int(row.get("width")),
+                            "height": _int(row.get("height")),
+                            "crop_mode": row.get("crop_mode", "fill"),
+                            "gravity": row.get("gravity", "auto"),
+                            "quality": row.get("quality", "auto"),
+                            "output_format": row.get("output_format", "auto"),
+                            "device_pixel_ratio": row.get("device_pixel_ratio", "auto"),
+                            "transformation_parameters": json.loads(params_raw),
+                            "is_active": _bool(row.get("is_active"), True),
+                        },
+                    )
+                elif dataset_type == "media_tags":
+                    MediaTag.objects.update_or_create(
+                        code=row["code"],
+                        defaults={
+                            "name": row["name"],
+                            "description": row.get("description", ""),
+                            "is_active": _bool(row.get("is_active"), True),
+                        },
+                    )
+                elif dataset_type == "media_assets":
+                    folder = None
+                    if row.get("folder_code"):
+                        folder = MediaFolder.objects.filter(code=row["folder_code"]).first()
+                        if folder is None:
+                            raise ValidationError(f"Unknown folder_code '{row['folder_code']}'.")
+                    secure_url = row.get("secure_url", "")
+                    if secure_url:
+                        services.validate_remote_url(
+                            secure_url,
+                            require_allowed_cloudinary_domain=(
+                                row.get("provider", MediaAsset.PROVIDER_CLOUDINARY)
+                                == MediaAsset.PROVIDER_CLOUDINARY
+                            ),
                         )
-                MediaFolder.objects.update_or_create(
-                    code=row["code"],
-                    defaults={
-                        "name": row["name"],
-                        "parent_folder": parent,
-                        "folder_path": row["folder_path"],
-                        "description": row.get("description", ""),
-                        "is_active": _bool(row.get("is_active"), True),
-                    },
-                )
-            elif dataset_type == "media_transformations":
-                params_raw = row.get("transformation_parameters", "{}") or "{}"
-                MediaTransformation.objects.update_or_create(
-                    code=row["code"],
-                    defaults={
-                        "name": row["name"],
-                        "description": row.get("description", ""),
-                        "resource_type": row.get("resource_type") or MediaAsset.RESOURCE_IMAGE,
-                        "width": _int(row.get("width")),
-                        "height": _int(row.get("height")),
-                        "crop_mode": row.get("crop_mode", "fill"),
-                        "gravity": row.get("gravity", "auto"),
-                        "quality": row.get("quality", "auto"),
-                        "output_format": row.get("output_format", "auto"),
-                        "device_pixel_ratio": row.get("device_pixel_ratio", "auto"),
-                        "transformation_parameters": json.loads(params_raw),
-                        "is_active": _bool(row.get("is_active"), True),
-                    },
-                )
-            elif dataset_type == "media_tags":
-                MediaTag.objects.update_or_create(
-                    code=row["code"],
-                    defaults={
-                        "name": row["name"],
-                        "description": row.get("description", ""),
-                        "is_active": _bool(row.get("is_active"), True),
-                    },
-                )
-            elif dataset_type == "media_assets":
-                folder = None
-                if row.get("folder_code"):
-                    folder = MediaFolder.objects.filter(code=row["folder_code"]).first()
-                    if folder is None:
-                        raise ValidationError(f"Unknown folder_code '{row['folder_code']}'.")
-                secure_url = row.get("secure_url", "")
-                if secure_url:
-                    services.validate_remote_url(
-                        secure_url,
-                        require_allowed_cloudinary_domain=(
-                            row.get("provider", MediaAsset.PROVIDER_CLOUDINARY)
-                            == MediaAsset.PROVIDER_CLOUDINARY
-                        ),
+                    asset, _ = MediaAsset.objects.update_or_create(
+                        asset_code=row["asset_code"],
+                        defaults={
+                            "name": row["name"],
+                            "folder": folder,
+                            "provider": row.get("provider") or MediaAsset.PROVIDER_CLOUDINARY,
+                            "cloudinary_asset_id": row.get("cloudinary_asset_id") or None,
+                            "public_id": row.get("public_id", ""),
+                            "secure_url": secure_url,
+                            "resource_type": row.get("resource_type") or MediaAsset.RESOURCE_IMAGE,
+                            "delivery_type": row.get("delivery_type") or MediaAsset.DELIVERY_UPLOAD,
+                            "format": row.get("format", ""),
+                            "width": _int(row.get("width")),
+                            "height": _int(row.get("height")),
+                            "checksum": row.get("checksum", ""),
+                            "alt_text": row.get("alt_text", ""),
+                            "title": row.get("title", ""),
+                            "copyright_owner": row.get("copyright_owner", ""),
+                            "license_type": row.get("license_type", ""),
+                            "usage_rights_status": (
+                                row.get("usage_rights_status") or MediaAsset.RIGHTS_PENDING
+                            ),
+                            "upload_status": row.get("upload_status") or MediaAsset.UPLOAD_UPLOADED,
+                            "verification_status": (
+                                row.get("verification_status") or MediaAsset.VERIFICATION_PENDING
+                            ),
+                            "is_active": _bool(row.get("is_active"), True),
+                        },
                     )
-                asset, _ = MediaAsset.objects.update_or_create(
-                    asset_code=row["asset_code"],
-                    defaults={
-                        "name": row["name"],
-                        "folder": folder,
-                        "provider": row.get("provider") or MediaAsset.PROVIDER_CLOUDINARY,
-                        "cloudinary_asset_id": row.get("cloudinary_asset_id") or None,
-                        "public_id": row.get("public_id", ""),
-                        "secure_url": secure_url,
-                        "resource_type": row.get("resource_type") or MediaAsset.RESOURCE_IMAGE,
-                        "delivery_type": row.get("delivery_type") or MediaAsset.DELIVERY_UPLOAD,
-                        "format": row.get("format", ""),
-                        "width": _int(row.get("width")),
-                        "height": _int(row.get("height")),
-                        "checksum": row.get("checksum", ""),
-                        "alt_text": row.get("alt_text", ""),
-                        "title": row.get("title", ""),
-                        "copyright_owner": row.get("copyright_owner", ""),
-                        "license_type": row.get("license_type", ""),
-                        "usage_rights_status": (
-                            row.get("usage_rights_status") or MediaAsset.RIGHTS_PENDING
-                        ),
-                        "upload_status": row.get("upload_status") or MediaAsset.UPLOAD_UPLOADED,
-                        "verification_status": (
-                            row.get("verification_status") or MediaAsset.VERIFICATION_PENDING
-                        ),
-                        "is_active": _bool(row.get("is_active"), True),
-                    },
-                )
-                MediaUploadHistory.objects.create(
-                    media_asset=asset,
-                    operation=MediaUploadHistory.OP_CSV_IMPORT,
-                    new_public_id=asset.public_id,
-                    status=MediaUploadHistory.STATUS_SUCCESS,
-                    performed_by=actor if getattr(actor, "is_authenticated", False) else None,
-                )
-            elif dataset_type == "media_asset_tags":
-                asset = MediaAsset.objects.get(asset_code=row["asset_code"])
-                tag = MediaTag.objects.get(code=row["tag_code"])
-                MediaAssetTag.objects.get_or_create(media_asset=asset, media_tag=tag)
-            elif dataset_type == "product_media":
-                product = Product.objects.get(slug=row["product_slug"])
-                asset = MediaAsset.objects.get(asset_code=row["asset_code"])
-                is_primary = _bool(row.get("is_primary"), False)
-                if is_primary:
-                    ProductMedia.objects.filter(product=product, is_primary=True).update(
-                        is_primary=False
+                    MediaUploadHistory.objects.create(
+                        media_asset=asset,
+                        operation=MediaUploadHistory.OP_CSV_IMPORT,
+                        new_public_id=asset.public_id,
+                        status=MediaUploadHistory.STATUS_SUCCESS,
+                        performed_by=actor if getattr(actor, "is_authenticated", False) else None,
                     )
-                ProductMedia.objects.update_or_create(
-                    product=product,
-                    media_asset=asset,
-                    media_role=row.get("media_role") or "gallery",
-                    defaults={
-                        "position": _int(row.get("position"), 0) or 0,
-                        "is_primary": is_primary,
-                        "is_active": _bool(row.get("is_active"), True),
-                    },
-                )
-            elif dataset_type == "variant_media":
-                variant = ProductVariant.objects.get(sku=row["variant_sku"])
-                asset = MediaAsset.objects.get(asset_code=row["asset_code"])
-                is_primary = _bool(row.get("is_primary"), False)
-                if is_primary:
-                    VariantMedia.objects.filter(variant=variant, is_primary=True).update(
-                        is_primary=False
+                elif dataset_type == "media_asset_tags":
+                    asset = MediaAsset.objects.get(asset_code=row["asset_code"])
+                    tag = MediaTag.objects.get(code=row["tag_code"])
+                    MediaAssetTag.objects.get_or_create(media_asset=asset, media_tag=tag)
+                elif dataset_type == "product_media":
+                    product = Product.objects.get(slug=row["product_slug"])
+                    asset = MediaAsset.objects.get(asset_code=row["asset_code"])
+                    is_primary = _bool(row.get("is_primary"), False)
+                    if is_primary:
+                        ProductMedia.objects.filter(product=product, is_primary=True).update(
+                            is_primary=False
+                        )
+                    ProductMedia.objects.update_or_create(
+                        product=product,
+                        media_asset=asset,
+                        media_role=row.get("media_role") or "gallery",
+                        defaults={
+                            "position": _int(row.get("position"), 0) or 0,
+                            "is_primary": is_primary,
+                            "is_active": _bool(row.get("is_active"), True),
+                        },
                     )
-                VariantMedia.objects.update_or_create(
-                    variant=variant,
-                    media_asset=asset,
-                    media_role=row.get("media_role") or "gallery",
-                    defaults={
-                        "position": _int(row.get("position"), 0) or 0,
-                        "is_primary": is_primary,
-                        "is_active": _bool(row.get("is_active"), True),
-                    },
-                )
-            elif dataset_type == "category_media":
-                cat = Category.objects.get(slug=row["category_slug"])
-                asset = MediaAsset.objects.get(asset_code=row["asset_code"])
-                role = row.get("media_role") or "primary"
-                is_primary = _bool(row.get("is_primary"), False)
-                if is_primary:
-                    CategoryMedia.objects.filter(
-                        category=cat, media_role=role, is_primary=True
-                    ).update(is_primary=False)
-                CategoryMedia.objects.update_or_create(
-                    category=cat,
-                    media_asset=asset,
-                    media_role=role,
-                    defaults={
-                        "position": _int(row.get("position"), 0) or 0,
-                        "is_primary": is_primary,
-                        "is_active": _bool(row.get("is_active"), True),
-                    },
-                )
-            elif dataset_type == "brand_media":
-                brand = Brand.objects.get(slug=row["brand_slug"])
-                asset = MediaAsset.objects.get(asset_code=row["asset_code"])
-                role = row.get("media_role") or "logo"
-                is_primary = _bool(row.get("is_primary"), False)
-                if is_primary:
-                    BrandMedia.objects.filter(
-                        brand=brand, media_role=role, is_primary=True
-                    ).update(is_primary=False)
-                BrandMedia.objects.update_or_create(
-                    brand=brand,
-                    media_asset=asset,
-                    media_role=role,
-                    defaults={
-                        "position": _int(row.get("position"), 0) or 0,
-                        "is_primary": is_primary,
-                        "is_active": _bool(row.get("is_active"), True),
-                    },
-                )
+                elif dataset_type == "variant_media":
+                    variant = ProductVariant.objects.get(sku=row["variant_sku"])
+                    asset = MediaAsset.objects.get(asset_code=row["asset_code"])
+                    is_primary = _bool(row.get("is_primary"), False)
+                    if is_primary:
+                        VariantMedia.objects.filter(variant=variant, is_primary=True).update(
+                            is_primary=False
+                        )
+                    VariantMedia.objects.update_or_create(
+                        variant=variant,
+                        media_asset=asset,
+                        media_role=row.get("media_role") or "gallery",
+                        defaults={
+                            "position": _int(row.get("position"), 0) or 0,
+                            "is_primary": is_primary,
+                            "is_active": _bool(row.get("is_active"), True),
+                        },
+                    )
+                elif dataset_type == "category_media":
+                    cat = Category.objects.get(slug=row["category_slug"])
+                    asset = MediaAsset.objects.get(asset_code=row["asset_code"])
+                    role = row.get("media_role") or "primary"
+                    is_primary = _bool(row.get("is_primary"), False)
+                    if is_primary:
+                        CategoryMedia.objects.filter(
+                            category=cat, media_role=role, is_primary=True
+                        ).update(is_primary=False)
+                    CategoryMedia.objects.update_or_create(
+                        category=cat,
+                        media_asset=asset,
+                        media_role=role,
+                        defaults={
+                            "position": _int(row.get("position"), 0) or 0,
+                            "is_primary": is_primary,
+                            "is_active": _bool(row.get("is_active"), True),
+                        },
+                    )
+                elif dataset_type == "brand_media":
+                    brand = Brand.objects.get(slug=row["brand_slug"])
+                    asset = MediaAsset.objects.get(asset_code=row["asset_code"])
+                    role = row.get("media_role") or "logo"
+                    is_primary = _bool(row.get("is_primary"), False)
+                    if is_primary:
+                        BrandMedia.objects.filter(
+                            brand=brand, media_role=role, is_primary=True
+                        ).update(is_primary=False)
+                    BrandMedia.objects.update_or_create(
+                        brand=brand,
+                        media_asset=asset,
+                        media_role=role,
+                        defaults={
+                            "position": _int(row.get("position"), 0) or 0,
+                            "is_primary": is_primary,
+                            "is_active": _bool(row.get("is_active"), True),
+                        },
+                    )
             processed += 1
         except Exception as exc:
             errors.append(f"Row {idx}: {exc}")

@@ -511,7 +511,7 @@ def get_support_cockpit_report(*, actor: Any) -> dict[str, Any]:
         "service_requests_by_status": service_by_status,
         "help_articles_published": HelpArticle.objects.filter(is_published=True).count(),
     }
-    record_audit_event(
+    record_audit_event(  # transaction-ok: the only write
         action="view_support_report",
         model_name="support.SupportTicket",
         object_id="report",

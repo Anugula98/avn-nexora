@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -61,6 +62,7 @@ class AdminCouponListCreateView(APIView):
         return Response(CouponSerializer(Coupon.objects.all(), many=True).data)
 
     @extend_schema(request=CouponSerializer, responses={201: CouponSerializer})
+    @transaction.atomic
     def post(self, request: Request) -> Response:
         serializer = CouponSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -86,6 +88,7 @@ class AdminCouponDetailView(APIView):
         return Response(CouponSerializer(coupon).data)
 
     @extend_schema(request=CouponSerializer, responses=CouponSerializer)
+    @transaction.atomic
     def patch(self, request: Request, coupon_id: int) -> Response:
         coupon = get_object_or_404(Coupon, pk=coupon_id)
         old_values = {"is_active": coupon.is_active, "value": str(coupon.value)}
@@ -104,6 +107,7 @@ class AdminCouponDetailView(APIView):
         return Response(CouponSerializer(coupon).data)
 
     @extend_schema(responses={204: None})
+    @transaction.atomic
     def delete(self, request: Request, coupon_id: int) -> Response:
         coupon = get_object_or_404(Coupon, pk=coupon_id)
         code = coupon.code

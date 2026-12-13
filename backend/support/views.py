@@ -283,7 +283,7 @@ class CustomerServiceRequestListCreateView(APIView):
 
     @extend_schema(responses=ServiceRequestSerializer(many=True))
     def get(self, request: Request) -> Response:
-        qs = ServiceRequest.objects.filter(customer=request.user).prefetch_related("history")
+        qs = ServiceRequest.objects.filter(customer_id=request.user.pk).prefetch_related("history")
         return Response(ServiceRequestSerializer(qs, many=True).data, status=status.HTTP_200_OK)
 
     @extend_schema(

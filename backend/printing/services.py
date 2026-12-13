@@ -234,7 +234,7 @@ def complete_model_upload(
         model_file.status = ModelFile.STATUS_REJECTED
         model_file.rejection_reason = str(exc)[:500]
         model_file.save(update_fields=["status", "rejection_reason", "updated_at"])
-        record_audit_event(
+        record_audit_event(  # transaction-ok: a rejection must stay on record
             action="reject_upload",
             model_name="printing.ModelFile",
             object_id=str(model_file.id),
@@ -266,7 +266,7 @@ def complete_model_upload(
             "updated_at",
         ]
     )
-    record_audit_event(
+    record_audit_event(  # transaction-ok: a rejection must stay on record
         action="complete_upload",
         model_name="printing.ModelFile",
         object_id=str(model_file.id),
@@ -335,6 +335,7 @@ def claim_guest_model_files(*, session_key: str, user_id: int) -> int:
     )
 
 
+@transaction.atomic
 def update_storage_settings(
     *,
     actor: Any,
@@ -443,7 +444,7 @@ def run_model_analysis(model_file_id: str) -> str:
                 "updated_at",
             ]
         )
-        record_audit_event(
+        record_audit_event(  # transaction-ok: the quarantine must stay on record
             action="quarantine_upload",
             model_name="printing.ModelFile",
             object_id=str(model_file.id),
@@ -486,6 +487,7 @@ def list_printer_profiles() -> list[PrinterProfile]:
     return list(PrinterProfile.objects.all().order_by("name"))
 
 
+@transaction.atomic
 def create_printer_profile(*, actor: Any, data: dict[str, Any]) -> PrinterProfile:
     printer = PrinterProfile.objects.create(**data)
     record_audit_event(
@@ -498,6 +500,7 @@ def create_printer_profile(*, actor: Any, data: dict[str, Any]) -> PrinterProfil
     return printer
 
 
+@transaction.atomic
 def update_printer_profile(
     *,
     printer: PrinterProfile,
@@ -572,6 +575,7 @@ def get_active_print_options() -> dict[str, Any]:
     }
 
 
+@transaction.atomic
 def configure_model_file(
     *,
     model_file: ModelFile,

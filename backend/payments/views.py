@@ -140,7 +140,11 @@ class PaymentWebhookView(APIView):
             provider_payment_id=provider_payment_id,
             provider_refund_id=provider_refund_id,
         )
-        if not created or event is None:
+        if not created:
+            # The gateway resends after an error. If the first delivery was stored but never
+            # processed, process it now; processing is idempotent, so an overlap is harmless.
+            event = services.get_unprocessed_event(idem_key)
+        if event is None:
             return Response({"status": "duplicate_ignored"}, status=status.HTTP_200_OK)
 
         try:

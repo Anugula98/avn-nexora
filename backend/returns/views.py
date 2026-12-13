@@ -25,7 +25,9 @@ class ReturnLineInput(serializers.Serializer):
 
 class ReturnRequestInput(serializers.Serializer):
     order_id = serializers.IntegerField(min_value=1)
-    items = ReturnLineInput(many=True, allow_empty=False, max_length=50)
+    items = ReturnLineInput(  # type: ignore[call-arg]
+        many=True, allow_empty=False, max_length=50
+    )
     reason = serializers.CharField(max_length=255)
     photo_urls = serializers.ListField(
         child=serializers.URLField(max_length=500), max_length=5, default=list,
@@ -64,7 +66,7 @@ class ReturnRequestCreateView(APIView):
         )
         if order is None:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
-        quantities = {}
+        quantities: dict[int | None, int] = {}
         for line in order.lines.all():
             quantities[line.variant_id] = quantities.get(line.variant_id, 0) + line.quantity
         for item in data["items"]:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.conf import settings
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -132,6 +133,7 @@ class AdminPageListCreateView(APIView):
         )
 
     @extend_schema(request=PageSerializer, responses={201: PageSerializer})
+    @transaction.atomic
     def post(self, request: Request) -> Response:
         serializer = PageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -151,6 +153,7 @@ class AdminPageDetailView(APIView):
     required_permission = "accounts.manage_content"
 
     @extend_schema(request=PageSerializer, responses=PageSerializer)
+    @transaction.atomic
     def patch(self, request: Request, page_id: str) -> Response:
         page = get_object_or_404(Page, id=page_id)
         serializer = PageSerializer(page, data=request.data, partial=True)

@@ -12,7 +12,7 @@ import openpyxl
 from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.admin.views.main import ChangeList
-from django.db import models
+from django.db import models, transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.template.response import TemplateResponse
@@ -227,7 +227,7 @@ class CSVAdminMixin:
                 new_values[k] = str(v)
             else:
                 new_values[k] = v
-        record_audit_event(
+        record_audit_event(  # transaction-ok: Django admin's own transaction
             action="update" if change else "create",
             model_name=f"{opts.app_label}.{opts.object_name}",
             object_id=str(obj.pk),
@@ -243,7 +243,7 @@ class CSVAdminMixin:
         super().delete_model(request, obj)  # type: ignore[misc]
         if opts.model_name == "auditlog":
             return
-        record_audit_event(
+        record_audit_event(  # transaction-ok: Django admin's own transaction
             action="delete",
             model_name=f"{opts.app_label}.{opts.object_name}",
             object_id=obj_id,
@@ -305,12 +305,13 @@ class CSVAdminMixin:
                         continue
                     field = field_map[col]
                     defaults[field.attname] = _coerce_field_value(field, raw_val or "")
-                if pk_raw:
-                    self.model.objects.update_or_create(  # type: ignore[attr-defined]
-                        pk=int(pk_raw), defaults=defaults
-                    )
-                else:
-                    self.model.objects.create(**defaults)  # type: ignore[attr-defined]
+                with transaction.atomic():  # a bad row must not break the ones after it
+                    if pk_raw:
+                        self.model.objects.update_or_create(  # type: ignore[attr-defined]
+                            pk=int(pk_raw), defaults=defaults
+                        )
+                    else:
+                        self.model.objects.create(**defaults)  # type: ignore[attr-defined]
                 imported += 1
             except Exception as exc:
                 errors.append(f"Row {idx}: {exc}")
