@@ -15,7 +15,7 @@
       <dd>{% for item in req.items_json %}variant {{ item.variant_id }} &times; {{ item.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
     </dl>
 
-    <form method="post" class="mt-6 space-y-4">
+    <form method="post" class="mt-6 space-y-4" id="refund-return-form">
       {% csrf_token %}
       <input type="hidden" name="{{ action_checkbox_name }}" value="{{ req.pk }}" />
       <input type="hidden" name="action" value="refund_return_action" />
@@ -50,4 +50,15 @@
     </form>
   </div>
 </div>
+<script>
+  // One click, one refund: block a second submit while the first is on its way.
+  document.getElementById("refund-return-form").addEventListener("submit", function (event) {
+    if (this.dataset.sent) { event.preventDefault(); return; }
+    this.dataset.sent = "1";
+    this.querySelector("button[type=submit]").textContent = "Sending…";
+  });
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) { window.location.reload(); }
+  });
+</script>
 {% endblock %}

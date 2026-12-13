@@ -53,10 +53,23 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
     ) -> HttpResponse | None:
         from returns.services import inspect_and_decide_return
 
-        if queryset.count() != 1:
+        selected = request.POST.getlist(ACTION_CHECKBOX_NAME)
+        if len(selected) != 1 or queryset.count() > 1:
             messages.error(request, "Refund one return at a time: select a single return.")
             return None
-        req = queryset.select_related("order").get()
+        # Not from `queryset`: it keeps the list's filters, and a return that was just refunded no
+        # longer matches "approved", so a second submit would look like a failure.
+        req = self.get_queryset(request).select_related("order").filter(pk=selected[0]).first()
+        if req is None:
+            messages.error(request, "That return no longer exists.")
+            return None
+        if req.status == ReturnRequest.STATUS_REFUNDED:
+            messages.warning(
+                request,
+                f"Return #{req.pk} is already refunded (INR {req.refund_amount_inr}). "
+                "Nothing more was sent.",
+            )
+            return None
         if request.POST.get("apply"):
             decision = request.POST.get("decision", "")
             try:

@@ -263,3 +263,24 @@ def test_csv_import_cannot_create_payment_records() -> None:
     )
     assert not Refund.objects.exists()
     assert "import is turned off" in resp.content.decode().lower()
+
+
+@pytest.mark.parametrize("query", ["", "?status__exact=approved"])
+def test_submitting_the_refund_form_twice_says_it_is_already_refunded(query) -> None:
+    """Staging, 2026-12-13: the second submit said "select a single return", as if it had failed."""
+    _, req = _delivered_with_return()
+    staff = _staff(ROLE_ORDER_MANAGER, ROLE_FINANCE)
+    _act(staff, "returns_returnrequest", "approve_return_action", [req.pk])
+    url = reverse("admin:returns_returnrequest_changelist") + query
+    form = {
+        "action": "refund_return_action",
+        "_selected_action": [str(req.pk)],
+        "apply": "1",
+        "decision": "partial_refund",
+        "refund_amount_inr": "100.00",
+    }
+    staff.post(url, form, follow=True)
+    page = staff.post(url, form, follow=True).content.decode()
+    assert Refund.objects.count() == 1
+    assert f"Return #{req.pk} is already refunded (INR 100.00)" in page
+    assert "select a single return" not in page
