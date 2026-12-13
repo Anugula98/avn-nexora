@@ -31,7 +31,10 @@ from payments.services import (
     apply_refund_status,
     expire_unpaid_orders,
     initiate_payment,
+    issue_refund,
     mark_payment_captured,
+    process_payment_event,
+    record_webhook_event,
 )
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -110,6 +113,34 @@ def test_payment_arriving_after_cancellation_is_refunded() -> None:
     order.refresh_from_db()
     assert order.status == Order.STATUS_CANCELLED
     assert Refund.objects.get().amount_inr == Decimal("500.00")
+
+
+@pytest.mark.parametrize(
+    ("refund_inr", "status"),
+    [("1180.00", Payment.STATUS_REFUNDED), ("100.00", Payment.STATUS_PARTIALLY_REFUNDED)],
+)
+def test_late_captured_webhook_does_not_undo_a_refund(refund_inr: str, status: str) -> None:
+    """Webhooks can be processed long after the refund, e.g. once a stopped worker restarts."""
+    order = _paid_order()
+    if status == Payment.STATUS_REFUNDED:
+        cancel_order(order.pk)
+    else:
+        issue_refund(order_id=order.pk, amount_inr=Decimal(refund_inr), idempotency_key="part")
+    payment = Payment.objects.get(order=order)
+    assert payment.status == status
+    event, _ = record_webhook_event(
+        idempotency_key="evt-late",
+        event_type="payment.captured",
+        provider_order_id=payment.provider_order_id,
+        provider_payment_id=payment.provider_payment_id,
+    )
+    assert event is not None
+    assert process_payment_event(event.pk)
+
+    payment.refresh_from_db()
+    assert payment.status == status
+    assert Refund.objects.get().amount_inr == Decimal(refund_inr)
+    assert not ReconciliationMismatch.objects.exists()
 
 
 def test_expiry_leaves_an_order_paid_in_the_meantime_alone() -> None:

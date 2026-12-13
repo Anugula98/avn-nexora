@@ -111,7 +111,8 @@ def mark_payment_captured(
             )
             if payment is None:
                 raise ValidationError("Payment order not found.")
-            if payment.status == Payment.STATUS_CAPTURED:
+            # Refunded counts too: a late or repeated webhook must not undo a refund.
+            if payment.status in (*REFUNDABLE_STATUSES, Payment.STATUS_REFUNDED):
                 return payment
 
             payment.provider_payment_id = provider_payment_id
