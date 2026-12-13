@@ -8,6 +8,7 @@ on:
 
 jobs:
   backend:
+    name: backend (PostgreSQL)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -38,7 +39,7 @@ jobs:
         run: ruff check .
       - name: Type-check (mypy)
         working-directory: backend
-        run: mypy accounts audit common catalog inventory cart config
+        run: mypy .
       - name: Migrations are in sync with models
         working-directory: backend
         env:
@@ -79,10 +80,35 @@ jobs:
         working-directory: backend
         env:
           DJANGO_SETTINGS_MODULE: config.settings.ci
-        run: pytest --cov=accounts --cov=audit --cov=common --cov=catalog --cov=inventory --cov=cart --cov-report=term-missing
+        run: pytest --cov=accounts --cov=audit --cov=common --cov=catalog --cov=inventory --cov=cart --cov-report=term-missing -rs
+      # Every environment runs without a transaction per request (docs/ARCHITECTURE.md). The money
+      # code must also work inside one.
+      - name: Money tests in the other transaction mode (PostgreSQL)
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.ci
+          TEST_ATOMIC_REQUESTS: "1"
+        run: pytest -rs payments orders checkout inventory returns invoices shipping promotions common/tests/test_transaction_guard.py
       - name: Security audit (pip-audit)
         working-directory: backend
         run: pip-audit --skip-editable
+
+  # Fast second opinion. PostgreSQL above is the reference; this skips concurrency tests.
+  backend-sqlite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Run tests (SQLite, in memory)
+        working-directory: backend
+        run: pytest --ds=config.settings.test_sqlite -rs
 
   frontend:
     runs-on: ubuntu-latest
