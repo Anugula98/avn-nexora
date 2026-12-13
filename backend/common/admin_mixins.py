@@ -23,7 +23,7 @@ from unfold.decorators import action
 
 from audit.services import record_audit_event
 
-_SKIP_FIELD_NAMES = {"password", "search_vector"}
+_SKIP_FIELD_NAMES = {"password", "mfa_secret", "search_vector"}
 
 
 def _is_exportable_field(field: models.Field[Any, Any]) -> bool:
@@ -145,6 +145,16 @@ class CSVAdminMixin:
         "export_all_csv_action",
         "export_all_xlsx_action",
     ]
+
+    def has_import_csv_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        """An import both adds and overwrites records, so it needs both permissions.
+
+        `@action(permissions=...)` hides the button and also refuses the URL itself.
+        """
+        return bool(
+            self.has_add_permission(request)  # type: ignore[attr-defined]
+            and self.has_change_permission(request)  # type: ignore[attr-defined]
+        )
 
     def get_list_display(self, request: HttpRequest) -> list[str]:
         cols = list(super().get_list_display(request))  # type: ignore[misc]
@@ -343,31 +353,33 @@ class CSVAdminMixin:
         rows = [self.get_csv_row(obj) for obj in queryset]
         return self._xlsx_response(f"{self.get_csv_filename_prefix()}_export.xlsx", rows)
 
-    @action(description="Export All CSV", url_path="export-all-csv")
+    @action(description="Export All CSV", url_path="export-all-csv", permissions=["view"])
     def export_all_csv_action(self, request: HttpRequest) -> HttpResponse:
         qs = self.get_queryset(request)  # type: ignore[attr-defined]
         rows = [self.get_csv_row(obj) for obj in qs]
         return self._csv_response(f"{self.get_csv_filename_prefix()}_all.csv", rows)
 
-    @action(description="Export All Excel", url_path="export-all-xlsx")
+    @action(description="Export All Excel", url_path="export-all-xlsx", permissions=["view"])
     def export_all_xlsx_action(self, request: HttpRequest) -> HttpResponse:
         qs = self.get_queryset(request)  # type: ignore[attr-defined]
         rows = [self.get_csv_row(obj) for obj in qs]
         return self._xlsx_response(f"{self.get_csv_filename_prefix()}_all.xlsx", rows)
 
-    @action(description="CSV Template", url_path="csv-template")
+    @action(description="CSV Template", url_path="csv-template", permissions=["view"])
     def download_template_action(self, request: HttpRequest) -> HttpResponse:
         sample = self.get_csv_sample_row()
         rows = [sample] if sample else []
         return self._csv_response(f"{self.get_csv_filename_prefix()}_template.csv", rows)
 
-    @action(description="Excel Template", url_path="xlsx-template")
+    @action(description="Excel Template", url_path="xlsx-template", permissions=["view"])
     def download_xlsx_template_action(self, request: HttpRequest) -> HttpResponse:
         sample = self.get_csv_sample_row()
         rows = [sample] if sample else []
         return self._xlsx_response(f"{self.get_csv_filename_prefix()}_template.xlsx", rows)
 
-    @action(description="Import CSV / Excel", url_path="import-csv")
+    @action(
+        description="Import CSV / Excel", url_path="import-csv", permissions=["import_csv"]
+    )
     def import_csv_action(self, request: HttpRequest) -> HttpResponse:
         opts = self.model._meta  # type: ignore[attr-defined]
         changelist_url = reverse(f"admin:{opts.app_label}_{opts.model_name}_changelist")
@@ -524,12 +536,12 @@ class CSVAdminMixin:
 class ActiveToggleMixin:
     """Reusable bulk activate / deactivate (soft-archive) actions for models with is_active."""
 
-    @admin.action(description="Activate selected")
+    @admin.action(description="Activate selected", permissions=["change"])
     def activate_selected(self, request: HttpRequest, queryset: QuerySet[Any]) -> None:
         updated = queryset.update(is_active=True)
         messages.success(request, f"Activated {updated} item(s).")
 
-    @admin.action(description="Deactivate / Archive selected")
+    @admin.action(description="Deactivate / Archive selected", permissions=["change"])
     def deactivate_selected(self, request: HttpRequest, queryset: QuerySet[Any]) -> None:
         updated = queryset.update(is_active=False)
         messages.success(request, f"Deactivated {updated} item(s).")

@@ -268,7 +268,7 @@ class InventoryAdjustmentAdmin(ModelAdmin):
     list_filter = ("status", "warehouse")
     actions = ["approve_selected_adjustments"]
 
-    @admin.action(description="Approve selected stock adjustments")
+    @admin.action(description="Approve selected stock adjustments", permissions=["change"])
     def approve_selected_adjustments(
         self, request: HttpRequest, queryset: QuerySet[InventoryAdjustment]
     ) -> None:

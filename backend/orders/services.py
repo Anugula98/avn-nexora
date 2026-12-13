@@ -284,6 +284,8 @@ def cancel_order(
 ) -> Order:
     """Cancel an order before shipment and restore committed stock exactly once.
 
+    Its print jobs that have not started are cancelled too; started ones are left for staff.
+
     A paid order is refunded in full once the cancellation has committed, so a payment provider
     problem cannot block the cancellation: finance is flagged and can retry from Django admin.
     """
@@ -300,7 +302,10 @@ def cancel_order(
             quantity=line.quantity,
             reference_id=order.order_number,
         )
+    from manufacturing.services import cancel_print_jobs_for_order
     from payments.services import auto_refund_cancelled_order
+
+    cancel_print_jobs_for_order(order_id=order.pk, actor=actor)
 
     transaction.on_commit(lambda: auto_refund_cancelled_order(order.pk))
     return order

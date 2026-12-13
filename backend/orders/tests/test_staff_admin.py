@@ -91,7 +91,7 @@ def _staff(*roles: str) -> Client:
     return client
 
 
-def _act(client: Client, model: str, action: str, ids: list[int], **extra: str):
+def _act(client: Client, model: str, action: str, ids: list[int] | list[str], **extra: str):
     return client.post(
         reverse(f"admin:{model}_changelist"),
         {"action": action, "_selected_action": [str(i) for i in ids], **extra},
@@ -262,7 +262,7 @@ def test_csv_import_cannot_create_payment_records() -> None:
         reverse("admin:payments_refund_import_csv_action"), {"csv_file": csv_file}, follow=True
     )
     assert not Refund.objects.exists()
-    assert "import is turned off" in resp.content.decode().lower()
+    assert resp.status_code == 403  # refused before the file is read, even for a superuser
 
 
 @pytest.mark.parametrize("query", ["", "?status__exact=approved"])

@@ -607,7 +607,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     def get_queryset(self, request: HttpRequest) -> QuerySet[Product]:
         return super().get_queryset(request).prefetch_related("variants", "media")
 
-    @action(description="Export All CSV", url_path="export-all-csv")
+    @action(description="Export All CSV", url_path="export-all-csv", permissions=["view"])
     def export_all_csv_action(self, request: HttpRequest) -> HttpResponse:
         resp = HttpResponse(export_products_csv(), content_type="text/csv")
         resp["Content-Disposition"] = 'attachment; filename="avn_nexora_products.csv"'
@@ -732,7 +732,10 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 )
             return copy
 
-    @action(description="View on Storefront", url_path="view-storefront")
+    def has_duplicate_permission(self, request: HttpRequest, object_id: Any = None) -> bool:
+        return self.has_add_permission(request)
+
+    @action(description="View on Storefront", url_path="view-storefront", permissions=["view"])
     def view_on_storefront_action(self, request: HttpRequest, object_id: str) -> HttpResponse:
         product = self.get_object(request, object_id)
         base = getattr(settings, "FRONTEND_URL", "http://localhost").rstrip("/")
@@ -740,7 +743,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             return HttpResponseRedirect(base)
         return HttpResponseRedirect(f"{base}/products/{product.slug}")
 
-    @action(description="Manage Variants", url_path="manage-variants")
+    @action(description="Manage Variants", url_path="manage-variants", permissions=["view"])
     def manage_variants_action(self, request: HttpRequest, object_id: str) -> HttpResponse:
         url = (
             reverse("admin:catalog_productvariant_changelist")
@@ -748,7 +751,11 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         )
         return HttpResponseRedirect(url)
 
-    @action(description="Duplicate Product", url_path="duplicate-product")
+    @action(
+        description="Duplicate Product",
+        url_path="duplicate-product",
+        permissions=["duplicate"],
+    )
     def duplicate_single_product_action(
         self, request: HttpRequest, object_id: str
     ) -> HttpResponse:
@@ -759,7 +766,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         messages.success(request, f"Created draft copy '{copy.name}'.")
         return HttpResponseRedirect(reverse("admin:catalog_product_change", args=[copy.pk]))
 
-    @admin.action(description="Duplicate selected products & variants")
+    @admin.action(description="Duplicate selected products & variants", permissions=["add"])
     def duplicate_products(self, request: HttpRequest, queryset: QuerySet[Product]) -> None:
         cloned = 0
         for src in queryset:
@@ -947,7 +954,9 @@ class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             '<a href="{}" style="color:#0891b2;font-weight:600;">Manage Tiers</a>', url
         )
 
-    @admin.action(description="Apply percentage discount from MRP / adjust prices")
+    @admin.action(
+        description="Apply percentage discount from MRP / adjust prices", permissions=["change"]
+    )
     def bulk_discount_action(
         self, request: HttpRequest, queryset: QuerySet[ProductVariant]
     ) -> HttpResponse | None:
@@ -985,7 +994,7 @@ class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         }
         return TemplateResponse(request, "admin/catalog/bulk_discount.html", context)
 
-    @admin.action(description="Quick adjust warehouse stock")
+    @admin.action(description="Quick adjust warehouse stock", permissions=["change"])
     def quick_stock_adjust_action(
         self, request: HttpRequest, queryset: QuerySet[ProductVariant]
     ) -> HttpResponse | None:
@@ -1425,7 +1434,7 @@ class ProductCompatibilityAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return import_compatibility_csv_text("product_compatibilities", csv_text)
 
-    @admin.action(description="Verify selected compatibility records")
+    @admin.action(description="Verify selected compatibility records", permissions=["change"])
     def mark_verified(
         self, request: HttpRequest, queryset: QuerySet[ProductCompatibility]
     ) -> None:
@@ -1440,7 +1449,7 @@ class ProductCompatibilityAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             count += 1
         messages.success(request, f"Verified {count} product compatibility record(s).")
 
-    @admin.action(description="Reject selected compatibility records")
+    @admin.action(description="Reject selected compatibility records", permissions=["change"])
     def mark_rejected(
         self, request: HttpRequest, queryset: QuerySet[ProductCompatibility]
     ) -> None:
@@ -1521,7 +1530,9 @@ class VariantCompatibilityAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return import_compatibility_csv_text("variant_compatibilities", csv_text)
 
-    @admin.action(description="Verify selected variant compatibility records")
+    @admin.action(
+        description="Verify selected variant compatibility records", permissions=["change"]
+    )
     def mark_verified(
         self, request: HttpRequest, queryset: QuerySet[VariantCompatibility]
     ) -> None:
@@ -1536,7 +1547,9 @@ class VariantCompatibilityAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             count += 1
         messages.success(request, f"Verified {count} variant compatibility record(s).")
 
-    @admin.action(description="Reject selected variant compatibility records")
+    @admin.action(
+        description="Reject selected variant compatibility records", permissions=["change"]
+    )
     def mark_rejected(
         self, request: HttpRequest, queryset: QuerySet[VariantCompatibility]
     ) -> None:

@@ -40,6 +40,15 @@ from quotations.services import get_paid_quote_job_context, get_quote_financial_
 
 logger = logging.getLogger(__name__)
 
+#: Started or made: if the order is cancelled, staff decide what happens to these.
+JOB_NEEDS_DECISION = (
+    PrintJob.STATUS_PRINTING,
+    PrintJob.STATUS_PAUSED,
+    PrintJob.STATUS_COMPLETED,
+    PrintJob.STATUS_QC_PASSED,
+    PrintJob.STATUS_PACKED,
+)
+
 
 @transaction.atomic
 def create_printer(*, actor: Any, data: dict[str, Any]) -> Printer:
@@ -286,6 +295,16 @@ def get_operator_console_jobs() -> list[PrintJob]:
             | Q(status=PrintJob.STATUS_PACKED) & ~Exists(shipped)
             | Q(status=PrintJob.STATUS_FAILED) & ~Exists(reprinted)
         )
+        .exclude(
+            # Nothing left for an operator to do once the order is cancelled, except stop a print.
+            order__status=Order.STATUS_CANCELLED,
+            status__in=[
+                PrintJob.STATUS_COMPLETED,
+                PrintJob.STATUS_QC_PASSED,
+                PrintJob.STATUS_PACKED,
+                PrintJob.STATUS_FAILED,
+            ],
+        )
         .order_by("priority", F("due_at").asc(nulls_last=True), "created_at")
     )
 
@@ -386,6 +405,9 @@ def assign_print_job(
     due_at: Any = None,
     actor: Any = None,
 ) -> PrintJob:
+    # Locked and re-read: saving the caller's copy could undo a cancellation made meanwhile.
+    job = PrintJob.objects.select_for_update().get(pk=job.pk)
+    _refuse_if_order_cancelled(job)
     dims = (job.settings_snapshot or {}).get("scaled_dimensions_mm")
     ok, reason = is_printer_compatible(
         printer=printer,
@@ -481,6 +503,78 @@ def _record_job_event(
     )
 
 
+def _order_cancelled(job: PrintJob) -> bool:
+    return (
+        job.order_id is not None
+        and Order.objects.filter(pk=job.order_id, status=Order.STATUS_CANCELLED).exists()
+    )
+
+
+def _refuse_if_order_cancelled(job: PrintJob) -> None:
+    if job.status == PrintJob.STATUS_CANCELLED or _order_cancelled(job):
+        raise ValidationError("The order was cancelled: no more work on this print job.")
+
+
+def _cancel_job(job: PrintJob, *, actor: Any, notes: str) -> None:
+    from_status = job.status
+    job.status = PrintJob.STATUS_CANCELLED
+    job.save(update_fields=["status", "updated_at"])
+    _record_job_event(
+        job=job,
+        from_status=from_status,
+        to_status=job.status,
+        action="cancel",
+        actor=actor,
+        notes=notes,
+    )
+    record_audit_event(
+        action="cancel_job",
+        model_name="manufacturing.PrintJob",
+        object_id=str(job.id),
+        actor=actor,
+        old_values={"status": from_status},
+        new_values={"status": job.status},
+    )
+
+
+@transaction.atomic
+def cancel_print_jobs_for_order(*, order_id: int, actor: Any = None) -> int:
+    """Cancel a cancelled order's jobs that have not started printing. Returns how many.
+
+    Jobs already printing or made are left alone, because filament has been used and the printer
+    may be running: staff find them in Django admin (filter "order cancelled") and decide.
+    """
+    jobs = list(
+        PrintJob.objects.select_for_update().filter(
+            order_id=order_id, status__in=[PrintJob.STATUS_QUEUED, PrintJob.STATUS_ASSIGNED]
+        )
+    )
+    for job in jobs:
+        _cancel_job(job, actor=actor, notes="Order cancelled before printing started.")
+    return len(jobs)
+
+
+@transaction.atomic
+def close_job_of_cancelled_order(*, job: PrintJob, actor: Any = None) -> PrintJob:
+    """Staff decision: stop or write off a started job whose order was cancelled."""
+    locked = PrintJob.objects.select_for_update().get(pk=job.pk)
+    if not _order_cancelled(locked):
+        raise ValidationError("Its order is not cancelled.")
+    if locked.status not in JOB_NEEDS_DECISION:
+        raise ValidationError(f"Nothing to stop: the job is already {locked.status}.")
+    on_printer = locked.status in (PrintJob.STATUS_PRINTING, PrintJob.STATUS_PAUSED)
+    _cancel_job(locked, actor=actor, notes="Closed by staff: order cancelled.")
+    if on_printer and locked.assigned_printer_id:
+        busy = PrintJob.objects.filter(
+            assigned_printer_id=locked.assigned_printer_id, status=PrintJob.STATUS_PRINTING
+        )
+        if not busy.exists():
+            Printer.objects.filter(
+                pk=locked.assigned_printer_id, status=Printer.STATUS_PRINTING
+            ).update(status=Printer.STATUS_AVAILABLE, updated_at=timezone.now())
+    return locked
+
+
 @transaction.atomic
 def start_print_job(
     *,
@@ -495,6 +589,7 @@ def start_print_job(
         .select_related("assigned_printer")
         .get(pk=job.pk)
     )
+    _refuse_if_order_cancelled(locked)
     if locked.assigned_printer is None:
         raise ValidationError("Assign a printer before starting the job.")
     if locked.status not in (PrintJob.STATUS_ASSIGNED, PrintJob.STATUS_PAUSED):
@@ -764,6 +859,7 @@ def fail_print_job(
 def reprint_failed_job(*, job: PrintJob, actor: Any = None) -> PrintJob:
     if job.status != PrintJob.STATUS_FAILED:
         raise ValidationError("Reprint can only be created from a failed job.")
+    _refuse_if_order_cancelled(job)
 
     snapshot = dict(job.settings_snapshot or {})
     snapshot["reprint_of_job_number"] = job.job_number
@@ -809,11 +905,12 @@ CUSTOMER_STATUS_MAP: dict[str, str] = {
     PrintJob.STATUS_FAILED: "Reprinting in Progress",
     PrintJob.STATUS_QC_PASSED: "Quality Check Passed",
     PrintJob.STATUS_PACKED: "Packed & Ready to Ship",
+    PrintJob.STATUS_CANCELLED: "Cancelled",
 }
 
 
 def _notify_customer_job_milestone(job: PrintJob, label: str) -> None:
-    if not job.order_id:
+    if not job.order_id or _order_cancelled(job):
         return
     summary = get_quote_financial_summary(job.order_id)
     if not summary or not summary.get("customer_email"):
@@ -898,6 +995,7 @@ def inspect_print_job(
         except ModelFileValidationError as exc:
             raise ValidationError(str(exc)) from exc
 
+    rework = not passed and not _order_cancelled(locked)
     inspection = QualityInspection.objects.create(
         job=locked,
         inspector=actor if getattr(actor, "is_authenticated", False) else None,
@@ -905,7 +1003,7 @@ def inspect_print_job(
         passed=passed,
         notes=notes.strip(),
         photo_key=photo_key,
-        rework_triggered=not passed,
+        rework_triggered=rework,
     )
 
     if passed:
@@ -940,8 +1038,10 @@ def inspect_print_job(
         to_status=locked.status,
         action="qc_fail",
         actor=actor,
-        notes=notes or "QC failed — rework triggered",
+        notes=notes or ("QC failed — rework triggered" if rework else "QC failed"),
     )
+    if not rework:  # nobody is waiting for a replacement
+        return inspection, None
     rework_job = reprint_failed_job(job=locked, actor=actor)
     return inspection, rework_job
 
@@ -959,6 +1059,7 @@ def pack_print_job(
     locked = PrintJob.objects.select_for_update().get(pk=job.pk)
     if locked.status != PrintJob.STATUS_QC_PASSED:
         raise ValidationError("Job must pass quality inspection before packing.")
+    _refuse_if_order_cancelled(locked)
 
     packing, _ = PackingChecklist.objects.update_or_create(
         job=locked,
@@ -1133,13 +1234,16 @@ def get_customer_order_manufacturing_status(*, order_id: int, user: Any) -> dict
     if order.user_id != user.pk:
         raise PermissionError("You do not have permission to view this order's production status.")
     jobs = list(PrintJob.objects.filter(order_id=order_id).order_by("-created_at"))
+    cancelled = order.status == Order.STATUS_CANCELLED
     return {
         "order_id": order_id,
         "jobs": [
             {
                 "job_number": j.job_number,
                 "status": j.status,
-                "customer_status": CUSTOMER_STATUS_MAP.get(j.status, j.status),
+                "customer_status": CUSTOMER_STATUS_MAP.get(
+                    PrintJob.STATUS_CANCELLED if cancelled else j.status, j.status
+                ),
                 "updated_at": j.updated_at.isoformat(),
             }
             for j in jobs

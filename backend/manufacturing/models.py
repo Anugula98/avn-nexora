@@ -140,6 +140,7 @@ class PrintJob(models.Model):
     STATUS_FAILED = "failed"
     STATUS_QC_PASSED = "qc_passed"
     STATUS_PACKED = "packed"
+    STATUS_CANCELLED = "cancelled"
     STATUS_CHOICES = [
         (STATUS_QUEUED, "Queued"),
         (STATUS_ASSIGNED, "Assigned"),
@@ -149,6 +150,7 @@ class PrintJob(models.Model):
         (STATUS_FAILED, "Failed"),
         (STATUS_QC_PASSED, "QC Passed"),
         (STATUS_PACKED, "Packed"),
+        (STATUS_CANCELLED, "Cancelled"),
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

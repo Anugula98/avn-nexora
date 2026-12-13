@@ -6488,9 +6488,10 @@ export interface components {
          *     * `failed` - Failed
          *     * `qc_passed` - QC Passed
          *     * `packed` - Packed
+         *     * `cancelled` - Cancelled
          * @enum {string}
          */
-        PrintJobStatusEnum: "queued" | "assigned" | "printing" | "paused" | "completed" | "failed" | "qc_passed" | "packed";
+        PrintJobStatusEnum: "queued" | "assigned" | "printing" | "paused" | "completed" | "failed" | "qc_passed" | "packed" | "cancelled";
         Printer: {
             /** Format: uuid */
             readonly id: string;

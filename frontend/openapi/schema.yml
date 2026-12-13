@@ -14291,6 +14291,7 @@ components:
       - failed
       - qc_passed
       - packed
+      - cancelled
       type: string
       description: |-
         * `queued` - Queued
@@ -14301,6 +14302,7 @@ components:
         * `failed` - Failed
         * `qc_passed` - QC Passed
         * `packed` - Packed
+        * `cancelled` - Cancelled
     Printer:
       type: object
       properties:

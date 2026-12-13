@@ -25,7 +25,7 @@ from tax.tax_csv import import_tax_csv_text
 
 
 class TaxVerifyMixin:
-    @admin.action(description="Verify & activate selected tax records")
+    @admin.action(description="Verify & activate selected tax records", permissions=["change"])
     def verify_selected(self, request: HttpRequest, queryset: QuerySet[Any]) -> None:
         count = 0
         for obj in queryset:
@@ -35,7 +35,7 @@ class TaxVerifyMixin:
             count += 1
         messages.success(request, f"Verified {count} tax record(s).")
 
-    @admin.action(description="Reject selected tax records")
+    @admin.action(description="Reject selected tax records", permissions=["change"])
     def reject_selected(self, request: HttpRequest, queryset: QuerySet[Any]) -> None:
         count = 0
         for obj in queryset:
