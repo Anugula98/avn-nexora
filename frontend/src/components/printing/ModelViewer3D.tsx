@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
 import { ThreeMFLoader } from "three/examples/jsm/loaders/3MFLoader.js";
+import { isWebGLAvailable } from "@/lib/webgl";
 
 interface ModelViewer3DProps {
   signedUrl: string | null;
@@ -15,19 +16,6 @@ interface ModelViewer3DProps {
   colorHex: string;
   dimensionsMm: { x: number; y: number; z: number } | null;
   fitsAnyPrinter: boolean;
-}
-
-export function isWebGLAvailable(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
-    );
-  } catch {
-    return false;
-  }
 }
 
 type LoadState = { object: THREE.Object3D | null; failed: boolean };

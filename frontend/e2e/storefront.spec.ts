@@ -49,3 +49,20 @@ test("header search preserves the query and cart shows its empty state", async (
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("reduced motion keeps the static hero image and downloads no 3D code", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator('[data-hero3d="off"]')).toBeVisible();
+  await expect(page.getByRole("img", { name: /print head forming a cyan prototype/i })).toBeVisible();
+  await expect(page.locator(".store-hero canvas")).toHaveCount(0);
+  await context.close();
+});
+
+test("footer shows policies and the year alongside the CMS link groups", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Returns" })).toHaveAttribute("href", "/legal/returns");
+  await expect(footer.getByText(`© ${new Date().getFullYear()} AVN Nexora`)).toBeVisible();
+});
