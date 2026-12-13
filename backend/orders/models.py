@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import secrets
 from decimal import Decimal
+from typing import Any
 
 from django.conf import settings
 from django.db import models
@@ -59,6 +60,8 @@ class Order(models.Model):
         on_delete=models.SET_NULL,
         related_name="+",
     )
+    # Filled in by save() when not given: the default seller.
+    seller = models.ForeignKey("checkout.Seller", on_delete=models.PROTECT, related_name="+")
     customer_name = models.CharField(max_length=150, blank=True, default="")
     customer_email = models.EmailField(db_index=True)
     status = models.CharField(
@@ -100,6 +103,13 @@ class Order(models.Model):
 
     def __str__(self) -> str:
         return f"{self.order_number} ({self.status})"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        if self.seller_id is None:
+            from checkout.sellers import get_default_seller
+
+            self.seller = get_default_seller()
+        super().save(*args, **kwargs)
 
 
 class OrderLine(models.Model):

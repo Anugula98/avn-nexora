@@ -13,6 +13,7 @@ from accounts.rbac import RBACPermission
 from cart.services import get_or_create_cart
 from checkout import services
 from checkout.models import CheckoutSession
+from checkout.sellers import get_default_seller, save_seller
 from checkout.serializers import CheckoutSessionSerializer, SellerSettingsSerializer
 from integrations.payment import get_checkout_provider
 from orders.serializers import OrderSerializer
@@ -113,12 +114,14 @@ class AdminSellerSettingsView(APIView):
 
     @extend_schema(responses=SellerSettingsSerializer)
     def get(self, request: Request) -> Response:
-        return Response(SellerSettingsSerializer(services.get_seller_settings()).data)
+        return Response(SellerSettingsSerializer(get_default_seller()).data)
 
     @extend_schema(request=SellerSettingsSerializer, responses=SellerSettingsSerializer)
     def patch(self, request: Request) -> Response:
-        settings_obj = services.get_seller_settings()
+        settings_obj = get_default_seller()
         serializer = SellerSettingsSerializer(settings_obj, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
+        for name, value in serializer.validated_data.items():
+            setattr(settings_obj, name, value)
+        save_seller(settings_obj, actor=request.user)
+        return Response(SellerSettingsSerializer(settings_obj).data)

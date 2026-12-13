@@ -6,7 +6,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from catalog.models import Brand, Category, Product, ProductVariant
-from checkout.models import SellerSettings
+from checkout.models import Seller
 from inventory.models import Warehouse
 from inventory.services import adjust_stock
 from orders.models import Order
@@ -17,7 +17,7 @@ pytestmark = pytest.mark.django_db
 
 
 def _setup_checkout_cart(client: APIClient, qty: int = 1) -> ProductVariant:
-    SellerSettings.objects.get_or_create(
+    Seller.objects.get_or_create(
         defaults={"state_name": "Karnataka", "state_code": "29"}
     )
     brand = Brand.objects.create(name="ChkBrand", slug=f"chk-brand-{qty}")

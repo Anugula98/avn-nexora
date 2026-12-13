@@ -8,7 +8,8 @@ from django.db import transaction
 
 from cart.services import get_cart_summary
 from catalog.services import get_variants_by_ids
-from checkout.models import CheckoutSession, SellerSettings
+from checkout.models import CheckoutSession
+from checkout.sellers import get_default_seller
 from checkout.tax import TaxLineInput, calculate_gst_for_lines
 from integrations.shipping import ShippingProvider, get_shipping_provider
 from orders.models import Order
@@ -28,27 +29,6 @@ class CheckoutChangedError(Exception):
         self.changes = changes
         self.session = session
         super().__init__("Cart prices or stock changed; please review and confirm.")
-
-
-def get_seller_settings() -> SellerSettings:
-    obj = SellerSettings.objects.first()
-    if obj is None:
-        obj = SellerSettings.objects.create()
-    return obj
-
-
-def get_seller_settings_dict() -> dict[str, Any]:
-    s = get_seller_settings()
-    return {
-        "legal_name": s.legal_name,
-        "gstin": s.gstin,
-        "state_name": s.state_name,
-        "state_code": s.state_code,
-        "address": s.address,
-        "bank_details": s.bank_details,
-        "invoice_footer": s.invoice_footer,
-        "requires_professional_review": s.requires_professional_review,
-    }
 
 
 def _compute_session_totals(
@@ -117,10 +97,10 @@ def _compute_session_totals(
         )
         for i in items
     ]
-    seller = get_seller_settings()
+    seller = get_default_seller()
     tax = calculate_gst_for_lines(
         lines=tax_lines,
-        seller_state=seller.state_name,
+        seller_state=seller.state_code,
         buyer_state=buyer_state,
     )
 

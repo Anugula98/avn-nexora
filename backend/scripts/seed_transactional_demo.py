@@ -33,7 +33,7 @@ from django.core.management import call_command  # noqa: E402
 from django.utils import timezone  # noqa: E402
 
 from catalog.models import ProductVariant  # noqa: E402
-from checkout.models import SellerSettings  # noqa: E402
+from checkout.models import Seller  # noqa: E402
 from inventory.models import Warehouse  # noqa: E402
 from inventory.services import adjust_stock  # noqa: E402
 from invoices.services import issue_credit_note, issue_invoice_for_order  # noqa: E402
@@ -86,7 +86,7 @@ def main() -> None:
         print("Demo transactional data already present; nothing to do.")
         return
     call_command("seed_demo_catalog")
-    SellerSettings.objects.get_or_create(defaults={"state_name": "Karnataka"})
+    Seller.objects.get_or_create(defaults={"state_name": "Karnataka"})
     wh = Warehouse.objects.filter(is_active=True).first() or Warehouse.objects.create(
         name="Demo WH", code="DEMO-WH", city="Bengaluru", state="Karnataka", pin_code="560001"
     )

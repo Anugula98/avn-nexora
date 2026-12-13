@@ -19,13 +19,14 @@ class InvoiceCounter(models.Model):
         (DOC_CREDIT_NOTE, "Credit Note"),
     ]
 
+    seller = models.ForeignKey("checkout.Seller", on_delete=models.PROTECT, related_name="+")
     financial_year = models.CharField(max_length=16)
     doc_type = models.CharField(max_length=20, choices=DOC_TYPES)
     prefix = models.CharField(max_length=20, default="AVN-INV")
     last_number = models.PositiveIntegerField(default=0)
 
     class Meta:
-        unique_together = [("financial_year", "doc_type")]
+        unique_together = [("seller", "financial_year", "doc_type")]
 
 
 class ImmutableQuerySet(models.QuerySet[Any]):
@@ -45,6 +46,8 @@ class Invoice(models.Model):
     financial_year = models.CharField(max_length=16, db_index=True)
     # One invoice per order, enforced by the one-to-one unique index.
     order = models.OneToOneField("orders.Order", on_delete=models.PROTECT, related_name="+")
+    # Always the order's seller. seller_snapshot keeps the details as they were when issued.
+    seller = models.ForeignKey("checkout.Seller", on_delete=models.PROTECT, related_name="+")
     # Invoices outlive user accounts; customer_email + buyer_snapshot keep the record.
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -105,6 +108,13 @@ class Invoice(models.Model):
     def save(self, *args: Any, **kwargs: Any) -> None:
         if not self._state.adding:
             raise PermissionError("Issued invoices are immutable and cannot be edited.")
+        if self.seller_id is None:
+            from checkout.sellers import get_default_seller
+            from orders.models import Order
+
+            # Not self.order: for a missing order the database must do the refusing.
+            order = Order.objects.filter(pk=self.order_id).only("seller_id").first()
+            self.seller_id = order.seller_id if order else get_default_seller().pk
         super().save(*args, **kwargs)
 
     def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:

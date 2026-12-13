@@ -2,37 +2,95 @@ from __future__ import annotations
 
 import secrets
 from decimal import Decimal
+from typing import Any
 
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import F, Q
 
 from common.db_constraints import non_negative
+from tax.states import GST_STATES, state_key
 
 
 def generate_session_token() -> str:
     return secrets.token_urlsafe(24)
 
 
-class SellerSettings(models.Model):
-    """Admin-editable seller tax & GST registration details (requires professional validation)."""
+class Seller(models.Model):
+    """A legal entity that sells: its details go on invoices and decide the GST split.
+
+    One seller today. Every order and invoice points at it, so a second legal entity can be added
+    later without touching old records.
+    """
 
     legal_name = models.CharField(max_length=200, default="AVN Nexora Manufacturing Pvt Ltd")
+    trade_name = models.CharField(max_length=200, blank=True, default="")
     gstin = models.CharField(max_length=15, blank=True, default="29AABCA0000A1Z5")
+    pan = models.CharField(
+        max_length=10,
+        blank=True,
+        default="",
+        validators=[RegexValidator(r"^[A-Z]{5}[0-9]{4}[A-Z]$", "Enter a PAN such as ABCDE1234F.")],
+    )
     state_name = models.CharField(max_length=100, default="Karnataka")
-    state_code = models.CharField(max_length=4, default="29")
+    state_code = models.CharField(
+        max_length=4, default="29", help_text="Two-digit GST state code. Decides CGST/SGST or IGST."
+    )
     address = models.TextField(default="Bengaluru, Karnataka, India")
     bank_details = models.TextField(
         blank=True, default="Bank details pending professional review"
+    )
+    invoice_prefix = models.CharField(
+        max_length=20,
+        unique=True,
+        default="AVN-INV",
+        help_text="Used from the next financial year: a year that has started keeps its series.",
+    )
+    credit_note_prefix = models.CharField(
+        max_length=20, unique=True, default="AVN-CN", help_text="As for the invoice prefix."
     )
     invoice_footer = models.CharField(
         max_length=255,
         default="Subject to Bengaluru jurisdiction. Tax settings require professional validation.",
     )
     requires_professional_review = models.BooleanField(default=True)
+    is_default = models.BooleanField(
+        default=False, editable=False, help_text="The seller used for new orders."
+    )
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["is_default"], condition=Q(is_default=True), name="seller_one_default"
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{self.legal_name} ({self.state_name})"
+
+    def clean(self) -> None:
+        """Refuse tax details that contradict each other."""
+        errors = {}
+        expected = GST_STATES.get(self.state_code)
+        if expected is None:
+            errors["state_code"] = "Unknown GST state code."
+        elif state_key(self.state_name) != state_key(self.state_code):
+            errors["state_code"] = f"State code {self.state_code} is {expected}."
+        if self.gstin and not self.gstin.startswith(self.state_code):
+            errors["gstin"] = "The GSTIN belongs to another state than the state code."
+        elif self.gstin and self.pan and self.gstin[2:12] != self.pan:
+            errors["pan"] = "The PAN does not match the one inside the GSTIN."
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        # There is always a default: the first seller becomes it, and the only one stays it.
+        if not self.is_default:
+            others = Seller.objects.filter(is_default=True).exclude(pk=self.pk)
+            self.is_default = not others.exists()
+        super().save(*args, **kwargs)
 
 
 class CheckoutSession(models.Model):

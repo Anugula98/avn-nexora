@@ -14,7 +14,8 @@ from django.core.exceptions import ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
 
-from checkout.services import get_seller_settings_dict
+from checkout.models import Seller
+from checkout.sellers import get_default_seller, seller_snapshot
 from checkout.tax import TaxLineInput, calculate_gst_for_lines
 from invoices.models import CreditNote, Invoice, InvoiceCounter
 from invoices.pdf import amount_to_inr_words, render_simple_pdf
@@ -28,23 +29,34 @@ _sqlite_counter_lock = threading.Lock()
 
 def get_financial_year(dt: datetime | None = None) -> str:
     """Return Indian financial year string (April–March), e.g., '2026-27'."""
-    d = dt or timezone.now()
+    d = timezone.localtime(dt)  # India's date, not UTC's: the year starts at midnight IST
     if d.month >= 4:
         return f"{d.year}-{(d.year + 1) % 100:02d}"
     return f"{d.year - 1}-{d.year % 100:02d}"
 
 
-def next_sequential_number(*, doc_type: str, financial_year: str | None = None) -> str:
-    """Generate gap-free sequential invoice or credit note number under concurrency."""
+def next_sequential_number(
+    *, doc_type: str, financial_year: str | None = None, seller: Seller | None = None
+) -> str:
+    """Generate gap-free sequential invoice or credit note number under concurrency.
+
+    Each seller has its own series per financial year. The prefix is fixed when a series starts.
+    """
     fy = financial_year or get_financial_year()
-    default_prefix = "AVN-INV" if doc_type == InvoiceCounter.DOC_INVOICE else "AVN-CN"
+    seller = seller or get_default_seller()
+    prefix = (
+        seller.invoice_prefix
+        if doc_type == InvoiceCounter.DOC_INVOICE
+        else seller.credit_note_prefix
+    )
 
     def _do_next() -> str:
         with transaction.atomic():
             counter, _ = InvoiceCounter.objects.select_for_update().get_or_create(
+                seller=seller,
                 financial_year=fy,
                 doc_type=doc_type,
-                defaults={"prefix": default_prefix, "last_number": 0},
+                defaults={"prefix": prefix, "last_number": 0},
             )
             counter.last_number += 1
             counter.save(update_fields=["last_number"])
@@ -80,13 +92,13 @@ def issue_invoice_for_order(
     existing = Invoice.objects.filter(order_id=order_id).first()
     if existing is not None:
         return existing
-    order = Order.objects.select_for_update().get(pk=order_id)
+    order = Order.objects.select_for_update(of=("self",)).select_related("seller").get(pk=order_id)
     existing = Invoice.objects.filter(order_id=order_id).first()
     if existing is not None:
         return existing
 
     order_data = get_order_snapshot_for_invoice(order_id)
-    seller = get_seller_settings_dict()
+    seller = seller_snapshot(order.seller)
     buyer_state = str(order_data["address"].get("state", seller["state_name"]))
     fy = get_financial_year()
 
@@ -114,12 +126,14 @@ def issue_invoice_for_order(
 
     tax_breakdown = calculate_gst_for_lines(
         lines=tax_inputs,
-        seller_state=str(seller["state_name"]),
+        seller_state=str(seller["state_code"]),
         buyer_state=buyer_state,
     )
     computed_total = subtotal - discount + tax_breakdown.total_tax_inr + shipping
 
-    inv_number = next_sequential_number(doc_type=InvoiceCounter.DOC_INVOICE, financial_year=fy)
+    inv_number = next_sequential_number(
+        doc_type=InvoiceCounter.DOC_INVOICE, financial_year=fy, seller=order.seller
+    )
     words = amount_to_inr_words(computed_total)
 
     pdf_lines = [
@@ -174,6 +188,7 @@ def issue_invoice_for_order(
         customer_email=order_data["customer_email"],
         buyer_gstin=buyer_gstin,
         place_of_supply=buyer_state,
+        seller=order.seller,
         seller_snapshot=seller,
         buyer_snapshot=order_data["address"],
         lines_snapshot=lines_snapshot,
@@ -207,7 +222,7 @@ def issue_credit_note(
     reason: str,
 ) -> CreditNote:
     """Issue a gap-free credit note linked to an existing invoice."""
-    invoice = Invoice.objects.get(pk=invoice_id)
+    invoice = Invoice.objects.select_related("seller").get(pk=invoice_id)
     if amount_inr <= Decimal("0.00") or amount_inr > invoice.total_inr:
         raise ValidationError("Credit note amount must be between 0 and invoice total.")
 
@@ -218,7 +233,9 @@ def issue_credit_note(
     tax = cgst + sgst + igst
 
     fy = get_financial_year()
-    cn_number = next_sequential_number(doc_type=InvoiceCounter.DOC_CREDIT_NOTE, financial_year=fy)
+    cn_number = next_sequential_number(
+        doc_type=InvoiceCounter.DOC_CREDIT_NOTE, financial_year=fy, seller=invoice.seller
+    )
     pdf_path = _write_private_pdf(
         f"{cn_number.replace('/', '_')}.pdf",
         render_simple_pdf(

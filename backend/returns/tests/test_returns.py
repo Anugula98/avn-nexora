@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from catalog.models import Brand, Category, Product, ProductVariant
-from checkout.models import SellerSettings
+from checkout.models import Seller
 from common.testing import make_order, make_variant
 from inventory.models import InventoryLevel, Warehouse
 from inventory.services import adjust_stock
@@ -30,7 +30,7 @@ pytestmark = pytest.mark.django_db
 def _setup_delivered_order(
     product_type: str = "printer",
 ) -> tuple[Order, ProductVariant, Warehouse]:
-    SellerSettings.objects.get_or_create(defaults={"state_name": "Karnataka"})
+    Seller.objects.get_or_create(defaults={"state_name": "Karnataka"})
     brand = Brand.objects.create(name=f"RetB-{product_type}", slug=f"ret-b-{product_type}")
     cat = Category.objects.create(name=f"RetC-{product_type}", slug=f"ret-c-{product_type}")
     prod = Product.objects.create(

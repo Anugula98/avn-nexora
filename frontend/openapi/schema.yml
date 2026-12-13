@@ -13336,9 +13336,16 @@ components:
           type: string
           minLength: 1
           maxLength: 200
+        trade_name:
+          type: string
+          maxLength: 200
         gstin:
           type: string
           maxLength: 15
+        pan:
+          type: string
+          pattern: ^[A-Z]{5}[0-9]{4}[A-Z]$
+          maxLength: 10
         state_name:
           type: string
           minLength: 1
@@ -13346,12 +13353,24 @@ components:
         state_code:
           type: string
           minLength: 1
+          description: Two-digit GST state code. Decides CGST/SGST or IGST.
           maxLength: 4
         address:
           type: string
           minLength: 1
         bank_details:
           type: string
+        invoice_prefix:
+          type: string
+          minLength: 1
+          description: 'Used from the next financial year: a year that has started
+            keeps its series.'
+          maxLength: 20
+        credit_note_prefix:
+          type: string
+          minLength: 1
+          description: As for the invoice prefix.
+          maxLength: 20
         invoice_footer:
           type: string
           minLength: 1
@@ -16215,19 +16234,36 @@ components:
         legal_name:
           type: string
           maxLength: 200
+        trade_name:
+          type: string
+          maxLength: 200
         gstin:
           type: string
           maxLength: 15
+        pan:
+          type: string
+          pattern: ^[A-Z]{5}[0-9]{4}[A-Z]$
+          maxLength: 10
         state_name:
           type: string
           maxLength: 100
         state_code:
           type: string
+          description: Two-digit GST state code. Decides CGST/SGST or IGST.
           maxLength: 4
         address:
           type: string
         bank_details:
           type: string
+        invoice_prefix:
+          type: string
+          description: 'Used from the next financial year: a year that has started
+            keeps its series.'
+          maxLength: 20
+        credit_note_prefix:
+          type: string
+          description: As for the invoice prefix.
+          maxLength: 20
         invoice_footer:
           type: string
           maxLength: 255
@@ -16235,11 +16271,15 @@ components:
           type: boolean
       required:
       - legal_name
+      - trade_name
       - gstin
+      - pan
       - state_name
       - state_code
       - address
       - bank_details
+      - invoice_prefix
+      - credit_note_prefix
       - invoice_footer
       - requires_professional_review
     SendManualQuoteRequest:

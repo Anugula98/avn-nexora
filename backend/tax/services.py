@@ -23,6 +23,7 @@ from tax.models import (
     TaxVerificationStatus,
     VariantTaxMapping,
 )
+from tax.states import state_key
 
 PAISA = Decimal("0.01")
 HUNDRED = Decimal("100")
@@ -348,7 +349,7 @@ def calculate_gst_breakdown(
             and buyer_jur.jurisdiction_type == JurisdictionTypeChoices.UT_WITHOUT_LEGISLATURE
         )
     else:
-        same_state = seller_state.strip().lower() == buyer_state.strip().lower()
+        same_state = state_key(seller_state) == state_key(buyer_state)
         is_utgst = False
 
     cgst_inr = Decimal("0.00")

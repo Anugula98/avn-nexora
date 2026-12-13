@@ -6131,11 +6131,18 @@ export interface components {
         };
         PatchedSellerSettingsRequest: {
             legal_name?: string;
+            trade_name?: string;
             gstin?: string;
+            pan?: string;
             state_name?: string;
+            /** @description Two-digit GST state code. Decides CGST/SGST or IGST. */
             state_code?: string;
             address?: string;
             bank_details?: string;
+            /** @description Used from the next financial year: a year that has started keeps its series. */
+            invoice_prefix?: string;
+            /** @description As for the invoice prefix. */
+            credit_note_prefix?: string;
             invoice_footer?: string;
             requires_professional_review?: boolean;
         };
@@ -7148,11 +7155,18 @@ export interface components {
         };
         SellerSettings: {
             legal_name: string;
+            trade_name: string;
             gstin: string;
+            pan: string;
             state_name: string;
+            /** @description Two-digit GST state code. Decides CGST/SGST or IGST. */
             state_code: string;
             address: string;
             bank_details: string;
+            /** @description Used from the next financial year: a year that has started keeps its series. */
+            invoice_prefix: string;
+            /** @description As for the invoice prefix. */
+            credit_note_prefix: string;
             invoice_footer: string;
             requires_professional_review: boolean;
         };

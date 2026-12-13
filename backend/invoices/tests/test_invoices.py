@@ -10,7 +10,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from accounts.rbac import ROLE_CUSTOMER, ROLE_FINANCE, ensure_rbac_groups
-from checkout.models import SellerSettings
+from checkout.models import Seller
 from common.testing import make_variant
 from invoices.models import CreditNote, Invoice, InvoiceCounter
 from invoices.services import (
@@ -44,7 +44,7 @@ def test_100_concurrent_invoice_numbers_are_sequential_and_gap_free() -> None:
 def test_invoice_tax_split_immutability_credit_note_and_access_control(tmp_path, settings) -> None:
     settings.MEDIA_ROOT = tmp_path
     ensure_rbac_groups()
-    SellerSettings.objects.create(state_name="Karnataka", state_code="29")
+    Seller.objects.create(state_name="Karnataka", state_code="29")
 
     owner = User.objects.create_user(
         email="owner2f@avnnexora.in", password="StrongPassword!2026", is_email_verified=True

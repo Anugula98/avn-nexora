@@ -4,7 +4,7 @@
 
 * Apps with models: **24**
 * Models: **155**
-* Named database constraints (CHECK / partial UNIQUE): **154**
+* Named database constraints (CHECK / partial UNIQUE): **155**
 * Database: PostgreSQL 16 in CI (verified locally on PostgreSQL 17.4).
 * Triggers (PostgreSQL only): `refund_total_lte_paid` (sum of refunds per payment <= amount paid) and `creditnote_total_lte_invoice` (sum of credit notes per invoice <= invoice total).
 * Stock single source of truth: `InventoryLevel` / `InventoryReservation` / `InventoryMovement`. Legacy `StockLevel` / `StockMovement` / `StockReservation` are frozen read-only (data copied by `inventory.0005_f1_merge_legacy_stock`).
@@ -536,7 +536,7 @@ erDiagram
         decimal total_inr
         fk confirmed_order_id FK
     }
-    checkout_SellerSettings {
+    checkout_Seller {
         bigint id PK
     }
     invoices_CreditNote {
@@ -552,6 +552,7 @@ erDiagram
     invoices_Invoice {
         bigint id PK
         fk order_id FK
+        fk seller_id FK
         fk user_id FK
         decimal subtotal_inr
         decimal discount_inr
@@ -564,10 +565,12 @@ erDiagram
     }
     invoices_InvoiceCounter {
         bigint id PK
+        fk seller_id FK
     }
     orders_Order {
         bigint id PK
         fk user_id FK
+        fk seller_id FK
         decimal subtotal_inr
         decimal discount_inr
         decimal tax_inr
@@ -658,7 +661,10 @@ erDiagram
     invoices_CreditNote }o--|| orders_Order : "order"
     invoices_Invoice |o--|| orders_Order : "order"
     invoices_Invoice }o--|o accounts_User : "user"
+    invoices_Invoice }o--|| checkout_Seller : "seller"
+    invoices_InvoiceCounter }o--|| checkout_Seller : "seller"
     orders_Order }o--|o accounts_User : "user"
+    orders_Order }o--|| checkout_Seller : "seller"
     orders_OrderAddress |o--|| orders_Order : "order"
     orders_OrderLine }o--|o catalog_ProductVariant : "variant"
     orders_OrderLine }o--|| orders_Order : "order"
@@ -1257,7 +1263,9 @@ Money and legal records reference their parents with real foreign keys (`PROTECT
 | `inventory.PurchaseOrder.requested_by` | accounts.User | Foreign key (SET_NULL, nullable) | Enforced by PostgreSQL |
 | `invoices.CreditNote.order` | orders.Order | Foreign key (PROTECT) | Enforced by PostgreSQL |
 | `invoices.Invoice.order` | orders.Order | Foreign key (PROTECT) | Enforced by PostgreSQL |
+| `invoices.Invoice.seller` | checkout.Seller | Foreign key (PROTECT) | Enforced by PostgreSQL |
 | `invoices.Invoice.user` | accounts.User | Foreign key (SET_NULL, nullable) | Enforced by PostgreSQL |
+| `invoices.InvoiceCounter.seller` | checkout.Seller | Foreign key (PROTECT) | Enforced by PostgreSQL |
 | `manufacturing.MaintenanceLog.performed_by` | accounts.User | Foreign key (SET_NULL, nullable) | Enforced by PostgreSQL |
 | `manufacturing.PackingChecklist.packed_by` | accounts.User | Foreign key (SET_NULL, nullable) | Enforced by PostgreSQL |
 | `manufacturing.PrintJob.assigned_operator` | accounts.User | Foreign key (SET_NULL, nullable) | Enforced by PostgreSQL |
@@ -1270,6 +1278,7 @@ Money and legal records reference their parents with real foreign keys (`PROTECT
 | `media_master.MediaUploadHistory.performed_by` | accounts.User | Foreign key (SET_NULL, nullable) | Enforced by PostgreSQL |
 | `media_master.ProductMedia.product` | catalog.Product | Foreign key (CASCADE) | Enforced by PostgreSQL |
 | `media_master.VariantMedia.variant` | catalog.ProductVariant | Foreign key (CASCADE) | Enforced by PostgreSQL |
+| `orders.Order.seller` | checkout.Seller | Foreign key (PROTECT) | Enforced by PostgreSQL |
 | `orders.Order.user` | accounts.User | Foreign key (SET_NULL, nullable) | Enforced by PostgreSQL |
 | `orders.OrderLine.variant` | catalog.ProductVariant | Foreign key (PROTECT, nullable) | Enforced by PostgreSQL |
 | `payments.Payment.order` | orders.Order | Foreign key (PROTECT) | Enforced by PostgreSQL |
@@ -1365,6 +1374,7 @@ Money and legal records reference their parents with real foreign keys (`PROTECT
 | `catalog.VariantAttributeValue` | 1 | unique(variant,attribute) |
 | `catalog.VariantCompatibility` | 1 | unique(source_variant,target_variant,compatibility_type) |
 | `checkout.CheckoutSession` | 10 | `chk_subtotal_inr_gte0`, `chk_discount_inr_gte0`, `chk_cgst_inr_gte0`, `chk_sgst_inr_gte0`, `chk_igst_inr_gte0`, `chk_tax_inr_gte0`, `chk_shipping_inr_gte0`, `chk_total_inr_gte0`, `chk_tax_equals_gst_split`, `chk_total_matches_components` |
+| `checkout.Seller` | 1 | `seller_one_default` |
 | `inventory.GoodsReceiptItem` | 2 | `grnitem_unit_cost_gte0`, `grnitem_accepted_quantity_lte_received_quantity` |
 | `inventory.InventoryBatch` | 2 | `invbatch_unit_cost_gte0`, unique(variant_id,warehouse,batch_number) |
 | `inventory.InventoryLevel` | 3 | `invlevel_one_unlocated_row_per_wh`, `invlevel_reserved_alloc_lte_on_hand`, unique(variant_id,warehouse,warehouse_location) |
@@ -1377,7 +1387,7 @@ Money and legal records reference their parents with real foreign keys (`PROTECT
 | `inventory.WarehouseLocation` | 1 | unique(warehouse,code) |
 | `invoices.CreditNote` | 6 | `cn_amount_inr_gt0`, `cn_cgst_inr_gte0`, `cn_sgst_inr_gte0`, `cn_igst_inr_gte0`, `cn_tax_inr_gte0`, `cn_tax_equals_gst_split` |
 | `invoices.Invoice` | 10 | `inv_subtotal_inr_gte0`, `inv_discount_inr_gte0`, `inv_cgst_inr_gte0`, `inv_sgst_inr_gte0`, `inv_igst_inr_gte0`, `inv_tax_inr_gte0`, `inv_shipping_inr_gte0`, `inv_total_inr_gte0`, `inv_tax_equals_gst_split`, `inv_total_matches_components` |
-| `invoices.InvoiceCounter` | 1 | unique(financial_year,doc_type) |
+| `invoices.InvoiceCounter` | 1 | unique(seller,financial_year,doc_type) |
 | `manufacturing.JobCostRecord` | 4 | `jobcost_material_cost_inr_gte0`, `jobcost_machine_cost_inr_gte0`, `jobcost_labour_cost_inr_gte0`, `jobcost_total_actual_cost_inr_gte0` |
 | `manufacturing.PrintJob` | 5 | `printjob_wasted_grams_gte0`, `printjob_estimated_time_hours_gte0`, `printjob_actual_time_hours_gte0`, `printjob_estimated_grams_gte0`, `printjob_actual_grams_gte0` |
 | `manufacturing.Spool` | 4 | `spool_starting_weight_g_gte0`, `spool_remaining_weight_g_gte0`, `spool_low_weight_threshold_g_gte0`, `spool_remaining_weight_g_lte_starting_weight_g` |

@@ -18,7 +18,7 @@ from django.urls import reverse
 from accounts.models import User
 from accounts.rbac import ROLE_FINANCE, ROLE_ORDER_MANAGER, ensure_rbac_groups
 from catalog.models import Brand, Category, Product, ProductVariant
-from checkout.models import SellerSettings
+from checkout.models import Seller
 from inventory.models import Warehouse
 from inventory.services import adjust_stock
 from orders.models import Order, OrderAddress, OrderLine
@@ -32,7 +32,7 @@ pytestmark = pytest.mark.django_db
 
 
 def _paid_order(tag: str = "a") -> Order:
-    SellerSettings.objects.get_or_create(defaults={"state_name": "Karnataka"})
+    Seller.objects.get_or_create(defaults={"state_name": "Karnataka"})
     brand = Brand.objects.create(name=f"SB-{tag}", slug=f"sb-{tag}")
     cat = Category.objects.create(name=f"SC-{tag}", slug=f"sc-{tag}")
     prod = Product.objects.create(
