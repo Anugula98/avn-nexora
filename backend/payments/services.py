@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import http.client
 import json
+import logging
 import threading
 import urllib.error
 from datetime import timedelta
@@ -23,6 +25,8 @@ from orders.models import Order
 from orders.services import cancel_order, transition
 from payments.models import Payment, PaymentEvent, ReconciliationMismatch, Refund
 from promotions.services import release_coupon_redemption
+
+logger = logging.getLogger(__name__)
 
 _sqlite_db_lock = threading.Lock()
 
@@ -379,15 +383,27 @@ def issue_refund(
 
             prov = provider or get_payment_provider()
             try:
-                prov_refund = prov.refund(payment.provider_payment_id, int(amount_inr * 100))
-            except urllib.error.HTTPError as exc:
-                # Razorpay explains a refused refund in the body; surface it instead of a 500.
+                prov_refund = prov.refund(
+                    payment.provider_payment_id,
+                    int(amount_inr * 100),
+                    idempotency_key=idempotency_key,
+                )
+            except (OSError, http.client.HTTPException, ValueError, KeyError) as exc:
+                # HTTPError, URLError, timeouts and resets are all OSErrors.
+                if isinstance(exc, urllib.error.HTTPError) and exc.code < 500:
+                    # Razorpay explains a refused refund in the body; surface it, not a 500.
+                    reason_text = _provider_error_reason(exc)
+                    logger.warning("Refund refused for order %s: %s", order_id, reason_text)
+                    raise ValidationError(
+                        f"Payment provider refused the refund: {reason_text}"
+                    ) from exc
+                # No usable answer: the refund may exist at the provider. A retry is safe because
+                # it carries the same idempotency key.
+                logger.error("Refund outcome unknown for order %s", order_id, exc_info=True)
                 raise ValidationError(
-                    f"Payment provider refused the refund: {_provider_error_reason(exc)}"
-                ) from exc
-            except urllib.error.URLError as exc:
-                raise ValidationError(
-                    f"Payment provider could not be reached; no refund was made: {exc.reason}"
+                    "The payment provider did not confirm the refund, so it may have gone "
+                    "through. Try again with the same decision and amount: the customer will "
+                    "not be refunded twice."
                 ) from exc
 
             refund = Refund.objects.create(

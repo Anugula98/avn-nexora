@@ -12,7 +12,7 @@ from decimal import Decimal
 import pytest
 from django.core.exceptions import ValidationError
 
-from integrations.payment import FakePaymentProvider
+from integrations.payment import FakePaymentProvider, ProviderRefund
 from payments.models import Payment, Refund
 from payments.services import issue_refund
 from returns.tests.test_returns import _setup_delivered_order
@@ -23,7 +23,9 @@ REASON = "Your account does not have enough balance to carry out the refund oper
 
 
 class RefusingProvider(FakePaymentProvider):
-    def refund(self, provider_payment_id: str, amount_paise: int) -> str:
+    def refund(
+        self, provider_payment_id: str, amount_paise: int, *, idempotency_key: str
+    ) -> ProviderRefund:
         body = json.dumps({"error": {"code": "BAD_REQUEST_ERROR", "description": REASON}})
         raise urllib.error.HTTPError(
             "https://api.razorpay.com/v1/payments/x/refund",

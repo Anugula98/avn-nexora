@@ -344,7 +344,9 @@ def test_concurrent_refunds_with_same_key_reach_provider_once() -> None:
 
     class SlowProvider(FakePaymentProvider):
         # refund() returns id and status since L-29; the race under test is unchanged.
-        def refund(self, provider_payment_id: str, amount_paise: int) -> ProviderRefund:
+        def refund(
+            self, provider_payment_id: str, amount_paise: int, *, idempotency_key: str
+        ) -> ProviderRefund:
             calls.append(amount_paise)
             threading.Event().wait(0.3)  # widen the race window
             return ProviderRefund(f"rf_{uuid.uuid4().hex}", status="processed")

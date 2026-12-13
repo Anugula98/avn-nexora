@@ -55,8 +55,13 @@ class PaymentProvider(ABC):
         """Verify webhook payload HMAC signature."""
 
     @abstractmethod
-    def refund(self, provider_payment_id: str, amount_paise: int) -> ProviderRefund:
-        """Issue a full or partial refund; return its provider id and initial status."""
+    def refund(
+        self, provider_payment_id: str, amount_paise: int, *, idempotency_key: str
+    ) -> ProviderRefund:
+        """Issue a full or partial refund; return its provider id and initial status.
+
+        Repeating a call with the same `idempotency_key` must never refund twice.
+        """
 
     @abstractmethod
     def fetch_refund(self, provider_refund_id: str) -> ProviderRefund:
@@ -96,7 +101,9 @@ class FakePaymentProvider(PaymentProvider):
         expected = hmac.new(self.secret.encode(), raw_body, hashlib.sha256).hexdigest()
         return hmac.compare_digest(expected, signature)
 
-    def refund(self, provider_payment_id: str, amount_paise: int) -> ProviderRefund:
+    def refund(
+        self, provider_payment_id: str, amount_paise: int, *, idempotency_key: str
+    ) -> ProviderRefund:
         return ProviderRefund(f"rfnd_fake_{uuid.uuid4().hex[:10]}", status="processed")
 
     def fetch_refund(self, provider_refund_id: str) -> ProviderRefund:
@@ -130,7 +137,13 @@ class RazorpayPaymentProvider(PaymentProvider):
         self.webhook_secret = webhook_secret
         self.timeout_seconds = timeout_seconds
 
-    def _request(self, method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
+    def _request(
+        self,
+        method: str,
+        path: str,
+        payload: dict[str, Any] | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> Any:
         auth = base64.b64encode(f"{self.key_id}:{self.key_secret}".encode()).decode()
         data = json.dumps(payload).encode() if payload is not None else None
         req = urllib.request.Request(  # noqa: S310
@@ -140,6 +153,7 @@ class RazorpayPaymentProvider(PaymentProvider):
             headers={
                 "Authorization": f"Basic {auth}",
                 "Content-Type": "application/json",
+                **(extra_headers or {}),
             },
         )
         with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:  # noqa: S310
@@ -170,11 +184,17 @@ class RazorpayPaymentProvider(PaymentProvider):
         expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
         return hmac.compare_digest(expected, signature)
 
-    def refund(self, provider_payment_id: str, amount_paise: int) -> ProviderRefund:
+    def refund(
+        self, provider_payment_id: str, amount_paise: int, *, idempotency_key: str
+    ) -> ProviderRefund:
+        # Razorpay allows only letters, digits, "-" and "_" in the key, so hash ours. The payment
+        # id keeps keys apart when several environments share one Razorpay account.
+        key = hashlib.sha256(f"{provider_payment_id}:{idempotency_key}".encode()).hexdigest()[:40]
         data = self._request(
             "POST",
             f"/payments/{provider_payment_id}/refund",
             {"amount": amount_paise},
+            {"X-Refund-Idempotency": key},
         )
         return ProviderRefund(str(data["id"]), status=str(data.get("status") or "pending"))
 

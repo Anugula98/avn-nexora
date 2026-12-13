@@ -94,7 +94,8 @@ def test_refund_request():
     calls, patch = _capture({"id": "rfnd_1"})
     with patch:
         # refund() now returns id and status (L-29); Razorpay omitted status here -> pending
-        assert provider().refund("pay_9", 5000) == ProviderRefund("rfnd_1", status="pending")
+        result = provider().refund("pay_9", 5000, idempotency_key="return:1:partial_refund")
+    assert result == ProviderRefund("rfnd_1", status="pending")
     assert calls[0]["url"] == "https://api.razorpay.com/v1/payments/pay_9/refund"
     assert calls[0]["method"] == "POST" and calls[0]["body"] == {"amount": 5000}
 

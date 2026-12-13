@@ -29,7 +29,9 @@ class PendingProvider(FakePaymentProvider):
         super().__init__()
         self.remote = remote
 
-    def refund(self, provider_payment_id: str, amount_paise: int) -> ProviderRefund:
+    def refund(
+        self, provider_payment_id: str, amount_paise: int, *, idempotency_key: str
+    ) -> ProviderRefund:
         return ProviderRefund(f"rfnd_test_{uuid.uuid4().hex[:10]}", status="pending")
 
     def fetch_refund(self, provider_refund_id: str) -> ProviderRefund:

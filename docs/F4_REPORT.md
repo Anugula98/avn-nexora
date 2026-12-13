@@ -341,3 +341,24 @@ Owner decision: staff work happens in Django admin. Added (tests first,
 - Staff with the matching role can open these pages without extra Django model permissions.
 Full suite: 991 passed, 4 skipped (opt-in Razorpay sandbox tests), PostgreSQL 17.4, fake providers.
 
+## 15. Staging refund result and double-refund fix (2026-12-13)
+
+Staging, Razorpay test mode: the owner confirmed a partial refund of INR 100 in Django admin.
+Refund `rfnd_UBRqcbzWQSrlkP` saved as pending, payment partially refunded, return #1 and the order
+refunded. An earlier confirm left no trace in the app; its cause is unknown, so the number of
+refunds on the payment must be checked in Razorpay. No webhook has been accepted (L-37).
+
+Defect (high, L-36), found by reading the code and reproduced by test: when Razorpay made a refund
+but its answer was lost (read timeout, reset, 5xx) or our transaction rolled back, no refund was
+saved and a retry refunded again. Timeouts also escaped as HTTP 500, and some messages said "no
+refund was made" when that was not known.
+
+- Each refund request carries `X-Refund-Idempotency`: a hash of the payment id and our own key.
+- With no usable answer, staff are told the refund may have gone through and that retrying with the
+  same decision and amount is safe. Refused and unconfirmed refunds are now logged.
+- Tests: `payments/tests/test_refund_idempotency.py`, 7 tests, all failed before. They use the real
+  Razorpay client against a stand-in server that follows Razorpay's documentation.
+- `PaymentProvider.refund()` now requires `idempotency_key`. Four existing test files were adapted
+  to the new signature; their assertions are unchanged.
+- Unverified: behaviour against Razorpay itself. Its documentation does not say whether a refused
+  refund (for example low balance) can be retried with the same key.
