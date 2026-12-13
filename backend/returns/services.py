@@ -10,6 +10,8 @@ from django.utils import timezone
 
 from audit.services import record_audit_event
 from catalog.services import get_variant_info
+from events.models import EventType
+from events.services import emit
 from integrations.shipping import get_shipping_provider
 from inventory.services import restore_committed_stock
 from invoices.services import get_invoice_id_for_order, issue_credit_note
@@ -35,6 +37,7 @@ def get_return_policy() -> ReturnPolicySettings:
     return policy
 
 
+@transaction.atomic
 def create_return_request(
     *,
     order_id: int,
@@ -68,7 +71,7 @@ def create_return_request(
                 f"Product type '{v_info['product_type']}' is not eligible for return."
             )
 
-    return ReturnRequest.objects.create(
+    req = ReturnRequest.objects.create(
         order_id=order_id,
         user_id=order_data["user_id"],
         customer_email=order_data["customer_email"],
@@ -77,6 +80,12 @@ def create_return_request(
         photo_urls=photo_urls or [],
         status=ReturnRequest.STATUS_REQUESTED,
     )
+    emit(
+        EventType.RETURN_REQUESTED,
+        req,
+        {"order_id": order_id, "order_number": order_data["order_number"], "lines": len(items)},
+    )
+    return req
 
 
 @transaction.atomic

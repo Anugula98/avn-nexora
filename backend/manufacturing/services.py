@@ -15,6 +15,8 @@ from django.utils import timezone
 
 from accounts.rbac import ROLE_MANUFACTURING_OPERATOR, ROLE_SUPER_ADMIN
 from audit.services import record_audit_event
+from events.models import EventType
+from events.services import emit
 from inventory.services import consume_spool_from_inventory
 from manufacturing.connectors import PrinterConnector, get_printer_connector
 from manufacturing.models import (
@@ -755,6 +757,17 @@ def complete_print_job(
             "actual_grams": str(actual_grams),
             "low_spool_alert": low_spool_alert,
         },
+    )
+    emit(
+        EventType.PRINT_JOB_COMPLETED,
+        locked,
+        {
+            "job_number": locked.job_number,
+            "order_id": locked.order_id,
+            "actual_grams": actual_grams,
+            "actual_time_hours": actual_time_hours,
+        },
+        actor=actor,
     )
     return locked, low_spool_alert
 

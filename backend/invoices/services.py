@@ -17,6 +17,8 @@ from django.utils import timezone
 from checkout.models import Seller
 from checkout.sellers import get_default_seller, seller_snapshot
 from checkout.tax import TaxLineInput, calculate_gst_for_lines
+from events.models import EventType
+from events.services import emit
 from invoices.models import CreditNote, Invoice, InvoiceCounter
 from invoices.pdf import amount_to_inr_words, render_simple_pdf
 from orders.services import get_order_snapshot_for_invoice
@@ -202,6 +204,17 @@ def issue_invoice_for_order(
         total_inr=computed_total,
         total_in_words=words,
         pdf_path=pdf_path,
+    )
+    emit(
+        EventType.INVOICE_ISSUED,
+        invoice,
+        {
+            "invoice_number": invoice.invoice_number,
+            "order_id": invoice.order_id,
+            "seller_id": invoice.seller_id,
+            "tax_inr": invoice.tax_inr,
+            "total_inr": invoice.total_inr,
+        },
     )
     from notifications.events import notify_order
     from notifications.models import EmailTemplate

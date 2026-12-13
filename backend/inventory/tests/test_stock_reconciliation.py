@@ -80,6 +80,7 @@ def test_a_mismatch_alerts_and_is_not_corrected(
     ]
     assert reconcile_stock_task() == 1
     assert "stock_mismatch" in caplog.text
+    assert "RC-1" in caplog.text
     assert mailoutbox[0].to == [manager.email]
     assert f"shows 7, should be {expected}" in mailoutbox[0].body
     level.refresh_from_db()

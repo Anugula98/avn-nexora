@@ -9,6 +9,8 @@ from django.db import transaction
 from audit.services import record_audit_event
 from cart.services import clear_cart_items, get_cart_summary
 from catalog.services import get_variants_by_ids
+from events.models import EventType
+from events.services import emit
 from inventory.services import commit_reservation, restore_committed_stock
 from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory, SalesChannel
 
@@ -32,6 +34,26 @@ def get_default_channel() -> SalesChannel:
         defaults={"name": "Website", "type": SalesChannel.Type.WEB},
     )
     return channel
+
+
+def emit_order_placed(order: Order, *, actor: Any = None) -> None:
+    emit(
+        EventType.ORDER_PLACED,
+        order,
+        {
+            "order_number": order.order_number,
+            "channel": order.channel.code,
+            "total_inr": order.total_inr,
+        },
+        actor=actor,
+    )
+
+
+#: Status changes that other parts of the system are told about.
+EVENT_FOR_STATUS = {
+    Order.STATUS_PAID: EventType.ORDER_PAID,
+    Order.STATUS_CANCELLED: EventType.ORDER_CANCELLED,
+}
 
 
 @transaction.atomic
@@ -76,6 +98,17 @@ def transition(
         old_values={"status": from_status},
         new_values={"status": to_status, "reason": reason},
     )
+    if to_status in EVENT_FOR_STATUS:
+        emit(
+            EVENT_FOR_STATUS[to_status],
+            order,
+            {
+                "order_number": order.order_number,
+                "from_status": from_status,
+                "total_inr": order.total_inr,
+            },
+            actor=actor,
+        )
     from notifications.events import notify_order_status
 
     notify_order_status(order, to_status)
@@ -186,6 +219,7 @@ def create_order_from_cart(
             "total_inr": str(order.total_inr),
         },
     )
+    emit_order_placed(order, actor=actor)
     clear_cart_items(cart.pk)
     return order
 
@@ -263,6 +297,7 @@ def create_order_from_quote(
             "total_inr": str(order.total_inr),
         },
     )
+    emit_order_placed(order, actor=actor)
     return order
 
 

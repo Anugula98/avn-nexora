@@ -18,7 +18,11 @@ from inventory.services import adjust_stock
 from orders.models import Order, OrderLine
 from orders.services import transition
 from shipping.models import Shipment, TrackingEvent
-from shipping.services import create_shipment_for_order, poll_active_shipments
+from shipping.services import (
+    create_shipment_for_order,
+    poll_active_shipments,
+    record_tracking_event,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -156,3 +160,14 @@ def test_checkout_degrades_gracefully_on_shipping_provider_timeout() -> None:
     )
     assert session.shipping_inr == Decimal("149.00")
     assert session.estimated_days == 5
+
+
+def test_a_late_courier_update_does_not_undo_a_delivery() -> None:
+    shipment = create_shipment_for_order(order_id=_make_paid_order().pk)
+    assert shipment.awb_number
+    for status in ("delivered", "in_transit"):
+        record_tracking_event(
+            awb_number=shipment.awb_number, courier_status=status, event_key=f"late-{status}"
+        )
+    shipment.refresh_from_db()
+    assert shipment.status == Shipment.STATUS_DELIVERED

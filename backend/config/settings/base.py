@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     "common.apps.CommonConfig",
     "accounts.apps.AccountsConfig",
     "audit.apps.AuditConfig",
+    "events.apps.EventsConfig",
     "catalog.apps.CatalogConfig",
     "tax.apps.TaxConfig",
     "inventory.apps.InventoryConfig",
@@ -205,6 +206,10 @@ CELERY_BEAT_SCHEDULE = {
     "release-expired-stock-reservations": {
         "task": "inventory.tasks.release_expired_reservations_task",
         "schedule": 300.0,
+    },
+    "publish-domain-events": {
+        "task": "events.tasks.publish_events_task",
+        "schedule": 60.0,
     },
     "reconcile-stock-ledger": {
         "task": "inventory.tasks.reconcile_stock_task",
@@ -858,6 +863,11 @@ UNFOLD = {
                         "title": "Audit Logs",
                         "icon": "history",
                         "link": reverse_lazy("admin:audit_auditlog_changelist"),
+                    },
+                    {
+                        "title": "Domain Events",
+                        "icon": "bolt",
+                        "link": reverse_lazy("admin:events_domainevent_changelist"),
                     },
                 ],
             },

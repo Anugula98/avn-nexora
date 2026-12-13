@@ -13,6 +13,7 @@ from accounts.rbac import ROLE_CUSTOMER, ROLE_ORDER_MANAGER, ensure_rbac_groups
 from audit.models import AuditLog
 from b2b.models import PurchaseOrder, RequestForQuote
 from catalog.models import Brand, Category, Product, ProductVariant
+from events.models import DomainEvent
 from orders.models import Order
 
 User = get_user_model()
@@ -284,6 +285,8 @@ def test_rfq_to_po_approval_and_order_conversion_flow():
     assert order.lines.first().sku == "MOT-BLDC-01"
     assert PurchaseOrder.objects.get(pk=po_id).status == PurchaseOrder.STATUS_CONVERTED
     assert AuditLog.objects.filter(action="convert_po_to_order").exists()
+    events = DomainEvent.objects.order_by("id").values_list("event_type", "aggregate_id")
+    assert list(events) == [("quote.accepted", rfq_id), ("order.placed", str(order_id))]
 
 
 @pytest.mark.django_db

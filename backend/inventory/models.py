@@ -5,7 +5,7 @@ from typing import Any
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 from common import db_constraints as dbc
@@ -415,6 +415,10 @@ class SerialNumber(models.Model):
         return f"SN {self.serial_number} (var={self.variant_id})"
 
 
+#: Cart holds: recorded as movements, but on-hand stock does not change.
+NON_LEDGER_TYPES = ("reservation", "reservation_release")
+
+
 class InventoryMovement(models.Model):
     MOVEMENT_TYPES = [
         ("opening_stock", "Opening Stock"),
@@ -469,7 +473,25 @@ class InventoryMovement(models.Model):
     def save(self, *args: Any, **kwargs: Any) -> None:
         if not self._state.adding:
             raise PermissionError("InventoryMovement ledger entries are immutable.")
-        super().save(*args, **kwargs)
+        from events.models import EventType
+        from events.services import emit
+
+        # Here and not in each service: every stock change writes exactly one movement.
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if self.movement_type not in NON_LEDGER_TYPES:
+                emit(
+                    EventType.STOCK_MOVED,
+                    self,
+                    {
+                        "variant_id": self.variant_id,
+                        "warehouse_id": self.warehouse_id,
+                        "movement_type": self.movement_type,
+                        "quantity": self.quantity,
+                        "reference_type": self.reference_type,
+                    },
+                    actor=self.performed_by,
+                )
 
     def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
         raise PermissionError("InventoryMovement ledger entries cannot be deleted.")

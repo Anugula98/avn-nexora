@@ -12,6 +12,8 @@ from django.utils import timezone
 
 from accounts.rbac import has_permission
 from audit.services import record_audit_event
+from events.models import EventType
+from events.services import emit
 from integrations.payment import PaymentProvider, get_checkout_provider
 from orders.services import create_order_from_quote, get_order_by_id
 from payments.services import checkout_payment_payload, initiate_payment
@@ -122,6 +124,13 @@ def transition_quote(
         old_values={"status": from_status},
         new_values={"status": to_status, "reason": reason},
     )
+    if to_status == QuoteRequest.STATUS_ACCEPTED:
+        emit(
+            EventType.QUOTE_ACCEPTED,
+            locked,
+            {"quote_number": locked.quote_number, "total_inr": locked.final_total_inr},
+            actor=actor,
+        )
     return locked
 
 

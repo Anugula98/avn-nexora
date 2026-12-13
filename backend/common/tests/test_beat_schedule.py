@@ -22,6 +22,7 @@ REQUIRED = {
     "inventory.tasks.release_expired_reservations_task": 5 * 60,
     "printing.tasks.cleanup_abandoned_model_files": 3600,
     "inventory.tasks.reconcile_stock_task": 24 * 3600,
+    "events.tasks.publish_events_task": 60,
 }
 
 

@@ -42,7 +42,6 @@ from inventory.models import (
 )
 
 DEFAULT_REORDER_POINT = 5
-NON_LEDGER_TYPES = ("reservation", "reservation_release")
 
 _sqlite_locks_guard = threading.Lock()
 _sqlite_variant_locks: dict[int, threading.Lock] = {}

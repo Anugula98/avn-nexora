@@ -15,6 +15,8 @@ from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from audit.services import record_audit_event
+from events.models import EventType
+from events.services import emit
 from integrations.payment import (
     FakePaymentProvider,
     PaymentProvider,
@@ -442,6 +444,16 @@ def issue_refund(
                 else Payment.STATUS_PARTIALLY_REFUNDED
             )
             payment.save(update_fields=["status", "updated_at"])
+            emit(
+                EventType.REFUND_ISSUED,
+                refund,
+                {
+                    "order_id": order_id,
+                    "payment_id": payment.pk,
+                    "amount_inr": refund.amount_inr,
+                    "status": refund.status,  # the provider may still report a failure later
+                },
+            )
             from notifications.events import notify_order
             from notifications.models import EmailTemplate
 

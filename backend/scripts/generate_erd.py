@@ -32,7 +32,13 @@ from common.integrity import SOFT_LINKS, USER  # noqa: E402
 OUT = Path(settings.BASE_DIR).parent / "docs" / "DATABASE_ERD.md"
 
 DOMAINS: dict[str, tuple[str, ...]] = {
-    "Identity, audit and platform": ("accounts", "audit", "common", "notifications"),
+    "Identity, audit and platform": (
+        "accounts",
+        "audit",
+        "events",
+        "common",
+        "notifications",
+    ),
     "Catalogue, content and media": ("catalog", "cms", "editorial", "media_master"),
     "Pricing, tax and promotions": ("pricing", "tax", "promotions"),
     "Storefront commerce": (

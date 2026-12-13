@@ -72,3 +72,31 @@ corrects anything.
 `StockLevel`, `StockMovement` and `StockReservation` are frozen. The models refuse every write, and a
 test fails if any file outside `LEGACY_STOCK_FILES`
 (`inventory/tests/test_stock_reconciliation.py`) names them.
+
+## Domain events
+
+`events.DomainEvent` is an outbox: a service calls `emit()` inside the transaction that makes the
+change, so both are saved or neither is. `emit()` refuses to run outside a transaction.
+
+| Event | Written by |
+| --- | --- |
+| `order.placed` | Cart checkout, quote order, B2B purchase order conversion |
+| `order.paid`, `order.cancelled` | `orders.services.transition` |
+| `shipment.created`, `shipment.delivered` | `shipping/services.py` (and "Mark delivered" in admin) |
+| `refund.issued` | `payments.services.issue_refund`; the provider can still report a failure later |
+| `invoice.issued` | `invoices.services.issue_invoice_for_order` |
+| `stock.moved` | `InventoryMovement.save`, except cart holds |
+| `return.requested` | `returns.services.create_return_request` |
+| `quote.accepted` | Print quotes and B2B quotes |
+| `print_job.completed` | `manufacturing.services.complete_print_job` |
+
+Payloads hold ids, numbers, amounts and statuses. `emit()` refuses keys that look like secrets, card
+data or personal data. Events cannot be edited or deleted; only the publisher's own fields change.
+Nothing removes old events yet.
+
+`events.tasks.publish_events_task` runs every minute and gives each event to the handlers in
+`events/handlers.py` (only logging for now). A failed handler is retried after 1, 2, 4 … up to 60
+minutes, without end; `attempts` and `last_error` show in Django admin under Domain Events. Handlers
+that already finished are not run again. A later event can be handled before an earlier one that
+failed, so handlers must not rely on order. A handler that calls another system must send `event_id`
+with it, because a crash right after the call means it is repeated.

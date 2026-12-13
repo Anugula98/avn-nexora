@@ -34,10 +34,11 @@ production guide) are in [`archive/2026-12-11/`](archive/2026-12-11/README.md).
 
 ## Periodic jobs (Celery beat)
 
-`CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. All 9 jobs are checked by `common/tests/test_beat_schedule.py`.
+`CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. All 10 jobs are checked by `common/tests/test_beat_schedule.py`.
 
 | Job | Every |
 | --- | --- |
+| `events.tasks.publish_events_task` (added P1.4; logs only) | 1 min |
 | `inventory.tasks.release_expired_reservations_task` | 5 min |
 | `inventory.tasks.reconcile_stock_task` (added P1.3; alerts only) | 1 day |
 | `payments.tasks.expire_unpaid_orders_task` (added F4) | 5 min |

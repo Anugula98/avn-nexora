@@ -28,9 +28,11 @@ from b2b.models import (
     RFQMessage,
 )
 from catalog.services import get_variants_by_ids
+from events.models import EventType
+from events.services import emit
 from invoices.services import get_invoices_for_order_ids, issue_invoice_for_order
 from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory
-from orders.services import list_orders_for_user_ids
+from orders.services import emit_order_placed, list_orders_for_user_ids
 
 GSTIN_REGEX = re.compile(r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$")
 PIN_REGEX = re.compile(r"^\d{6}$")
@@ -474,6 +476,13 @@ def respond_to_rfq(*, rfq: RequestForQuote, user: Any, accept: bool) -> RequestF
             actor=user,
             new_values={"status": rfq.status},
         )
+        if accept:
+            emit(
+                EventType.QUOTE_ACCEPTED,
+                rfq,
+                {"quote_number": rfq.rfq_number, "total_inr": rfq.quoted_total_inr},
+                actor=user,
+            )
     return rfq
 
 
@@ -738,6 +747,7 @@ def convert_purchase_order_to_order(
             "channel": order.channel.code,
         },
     )
+    emit_order_placed(order, actor=actor)
     return po, order
 
 

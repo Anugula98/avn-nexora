@@ -21,6 +21,7 @@ from cart.models import Cart
 from cart.services import add_or_update_cart_item
 from common.testing import make_order, make_variant
 from inventory.models import (
+    NON_LEDGER_TYPES,
     InventoryAdjustment,
     InventoryLevel,
     InventoryMovement,
@@ -34,7 +35,6 @@ from inventory.models import (
     WarehouseLocation,
 )
 from inventory.services import (
-    NON_LEDGER_TYPES,
     adjust_stock,
     commit_reservation,
     get_available_to_sell,

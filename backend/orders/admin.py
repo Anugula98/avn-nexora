@@ -5,7 +5,6 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest
-from django.utils import timezone
 from unfold.admin import ModelAdmin, TabularInline
 
 from common.admin_mixins import CSVAdminMixin
@@ -101,6 +100,7 @@ class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     @admin.action(description="Mark delivered", permissions=["manage_order"])
     def mark_delivered_action(self, request: HttpRequest, queryset: QuerySet[Order]) -> None:
         from shipping.models import Shipment
+        from shipping.services import mark_shipment_delivered
 
         for order in queryset:
             if order.status != Order.STATUS_SHIPPED:
@@ -118,9 +118,14 @@ class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
                         actor=request.user,
                         reason="Marked delivered in admin",
                     )
-                    Shipment.objects.filter(order_id=order.pk).update(
-                        status=Shipment.STATUS_DELIVERED, updated_at=timezone.now()
+                    shipment = (
+                        Shipment.objects.select_for_update()
+                        .filter(order_id=order.pk)
+                        .exclude(status=Shipment.STATUS_DELIVERED)
+                        .first()
                     )
+                    if shipment is not None:
+                        mark_shipment_delivered(shipment, actor=request.user)
             except ValidationError as exc:
                 messages.error(request, f"{order.order_number}: {_error_text(exc)}")
                 continue

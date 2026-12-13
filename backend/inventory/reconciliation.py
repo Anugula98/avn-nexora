@@ -17,8 +17,12 @@ from django.db.models import F, IntegerField, OuterRef, QuerySet, Subquery, Sum,
 from django.db.models.functions import Coalesce
 
 from accounts.services import get_role_emails
-from inventory.models import InventoryLevel, InventoryMovement, InventoryReservation
-from inventory.services import NON_LEDGER_TYPES
+from inventory.models import (
+    NON_LEDGER_TYPES,
+    InventoryLevel,
+    InventoryMovement,
+    InventoryReservation,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -107,7 +111,8 @@ def report_stock_mismatches() -> int:
     if not found:
         return 0
     for row in found:
-        logger.error("stock_mismatch", extra=row)
+        # In the message: the JSON log format drops extra fields.
+        logger.error("stock_mismatch %s", row)
     recipients = get_role_emails("Inventory Manager")
     if recipients:
         lines = [

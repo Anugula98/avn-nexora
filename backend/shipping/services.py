@@ -6,6 +6,8 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from audit.services import record_audit_event
+from events.models import EventType
+from events.services import emit
 from integrations.shipping import ShippingProvider, get_shipping_provider
 from manufacturing.services import assert_order_ready_to_ship
 from orders.models import Order
@@ -18,6 +20,21 @@ COURIER_TO_ORDER_STATUS: dict[str, str] = {
     "out_for_delivery": Order.STATUS_SHIPPED,
     "delivered": Order.STATUS_DELIVERED,
 }
+
+
+def _shipment_payload(shipment: Shipment) -> dict[str, Any]:
+    return {
+        "order_id": shipment.order_id,
+        "courier": shipment.courier,
+        "awb_number": shipment.awb_number,
+    }
+
+
+def mark_shipment_delivered(shipment: Shipment, *, actor: Any = None) -> None:
+    """For a locked shipment that is not delivered yet."""
+    shipment.status = Shipment.STATUS_DELIVERED
+    shipment.save(update_fields=["status", "updated_at"])
+    emit(EventType.SHIPMENT_DELIVERED, shipment, _shipment_payload(shipment), actor=actor)
 
 
 def create_shipment_for_order(
@@ -112,6 +129,7 @@ def create_shipment_for_order(
             actor=actor,
             new_values={"awb": shipment.awb_number, "courier": shipment.courier},
         )
+        emit(EventType.SHIPMENT_CREATED, shipment, _shipment_payload(shipment), actor=actor)
     return shipment
 
 
@@ -141,11 +159,14 @@ def record_tracking_event(
                 location=location,
                 description=description,
             )
-            if normalized == "delivered":
-                shipment.status = Shipment.STATUS_DELIVERED
-            elif normalized in ("picked_up", "in_transit", "out_for_delivery"):
-                shipment.status = Shipment.STATUS_IN_TRANSIT
-            shipment.save(update_fields=["status", "updated_at"])
+            # Courier updates can arrive late or twice: delivered stays delivered.
+            shipment = Shipment.objects.select_for_update().get(pk=shipment.pk)
+            if shipment.status != Shipment.STATUS_DELIVERED:
+                if normalized == "delivered":
+                    mark_shipment_delivered(shipment)
+                elif normalized in ("picked_up", "in_transit", "out_for_delivery"):
+                    shipment.status = Shipment.STATUS_IN_TRANSIT
+                    shipment.save(update_fields=["status", "updated_at"])
 
             if mapped:
                 order = Order.objects.select_for_update().get(pk=shipment.order_id)
