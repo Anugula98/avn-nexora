@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -24,7 +24,7 @@ class CustomerOrderListView(APIView):
     def get(self, request: Request) -> Response:
         orders = (
             Order.objects.filter(user_id=request.user.pk)
-            .select_related("shipping_address")
+            .select_related("shipping_address", "channel")
             .prefetch_related("lines", "status_history")
         )
         return Response(OrderSerializer(orders, many=True).data)
@@ -34,15 +34,20 @@ class AdminOrderListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_order"
 
-    @extend_schema(responses=OrderSerializer(many=True))
+    @extend_schema(
+        parameters=[OpenApiParameter("channel", str, description="Sales channel code")],
+        responses=OrderSerializer(many=True),
+    )
     def get(self, request: Request) -> Response:
         qs = (
-            Order.objects.select_related("shipping_address")
+            Order.objects.select_related("shipping_address", "channel")
             .prefetch_related("lines", "status_history")
             .all()
         )
         if status_filter := str(request.query_params.get("status", "")).strip():
             qs = qs.filter(status=status_filter)
+        if channel := str(request.query_params.get("channel", "")).strip():
+            qs = qs.filter(channel__code=channel)
         if q := str(request.query_params.get("q", "")).strip():
             qs = qs.filter(Q(order_number__icontains=q) | Q(customer_email__icontains=q))
         return Response(OrderSerializer(qs[:100], many=True).data)

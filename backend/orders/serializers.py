@@ -43,6 +43,9 @@ class OrderStatusHistorySerializer(serializers.ModelSerializer):
 
 
 class OrderSerializer(serializers.ModelSerializer):
+    channel: serializers.SlugRelatedField = serializers.SlugRelatedField(
+        slug_field="code", read_only=True
+    )
     lines = OrderLineSerializer(many=True, read_only=True)
     shipping_address = OrderAddressSerializer(read_only=True)
     status_history = OrderStatusHistorySerializer(many=True, read_only=True)
@@ -54,6 +57,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "order_number",
             "lookup_token",
             "customer_email",
+            "channel",
             "status",
             "subtotal_inr",
             "discount_inr",

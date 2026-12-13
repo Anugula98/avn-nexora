@@ -2277,6 +2277,12 @@ paths:
   /api/v1/admin/orders/:
     get:
       operationId: admin_orders_list
+      parameters:
+      - in: query
+        name: channel
+        schema:
+          type: string
+        description: Sales channel code
       tags:
       - admin
       security:
@@ -12308,6 +12314,9 @@ components:
           type: string
           format: email
           maxLength: 254
+        channel:
+          type: string
+          readOnly: true
         status:
           $ref: '#/components/schemas/OrderStatusEnum'
         subtotal_inr:
@@ -12357,6 +12366,7 @@ components:
       - order_number
       - lookup_token
       - customer_email
+      - channel
       - status
       - subtotal_inr
       - discount_inr

@@ -10,7 +10,7 @@ from unfold.admin import ModelAdmin, TabularInline
 
 from common.admin_mixins import CSVAdminMixin
 from common.admin_ops import LockedRecordsMixin, ReadOnlyInlineMixin, StaffRBACMixin
-from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory
+from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory, SalesChannel
 from orders.services import transition
 
 
@@ -45,13 +45,32 @@ class RefundDueFilter(admin.SimpleListFilter):
         return queryset.filter(status=Order.STATUS_CANCELLED, pk__in=unpaid_back)
 
 
+class ChannelFilter(admin.SimpleListFilter):
+    """Unlike the built-in filter, this one also shows while there is only one channel."""
+
+    title = "channel"
+    parameter_name = "channel"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        return [(c.code, c.name) for c in SalesChannel.objects.all()]
+
+    def queryset(self, request: HttpRequest, queryset: QuerySet[Order]) -> QuerySet[Order]:
+        return queryset.filter(channel__code=self.value()) if self.value() else queryset
+
+
+@admin.register(SalesChannel)
+class SalesChannelAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
+    view_permissions = ("accounts.manage_order",)
+    list_display = ("code", "name", "type", "is_active")
+
+
 @admin.register(Order)
 class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     """Orders change only through actions that run the order rules (stock, shipment, audit)."""
 
     view_permissions = ("accounts.manage_order", "accounts.manage_finance")
-    list_display = ("order_number", "customer_email", "status", "total_inr")
-    list_filter = ("status", RefundDueFilter)
+    list_display = ("order_number", "customer_email", "channel", "status", "total_inr")
+    list_filter = ("status", ChannelFilter, RefundDueFilter)
     search_fields = ("order_number", "customer_email", "lookup_token")
     inlines = [OrderLineInline, OrderStatusHistoryInline]
     actions = [

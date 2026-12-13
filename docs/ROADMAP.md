@@ -10,9 +10,9 @@ named), *pending*, *externally blocked*.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| PF1 Webhook idempotency | Tested | 2026-12-13, commit `17242ba`. PostgreSQL 17.4, fake provider, both transaction modes: `payments/tests/test_webhook_idempotency.py`, `common/tests/test_transaction_guard.py` |
+| PF1 Webhook idempotency | Tested | 2026-12-13, commit `499a363`. PostgreSQL 17.4, fake provider, both transaction modes: `payments/tests/test_webhook_idempotency.py`, `common/tests/test_transaction_guard.py` |
 | PF2 One transaction policy | Tested | Same commit. [`ARCHITECTURE.md`](ARCHITECTURE.md), "Transactions" |
-| PF3 Lint and CI | Implemented | ruff and mypy clean locally; the new CI jobs have not run on GitHub yet |
+| PF3 Lint and CI | Tested | ruff and mypy clean; all 11 GitHub CI jobs passed on `9c6a77f` (2026-12-13) |
 | PF4 Skipped tests | Tested | 4 Razorpay sandbox tests passed in test mode on 2026-12-13; skipped without keys |
 | PF5 Seller review | Done | Input to P1.1 |
 
@@ -20,8 +20,8 @@ named), *pending*, *externally blocked*.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| P1.1 Seller | Tested | 2026-12-13. PostgreSQL 17.4, fake provider: full suite 1102 passed, 4 skipped. `checkout/tests/test_seller.py`; migrations run on an empty database and on one seeded with the previous code, including rollback. Not yet on staging |
-| P1.2 Sales channel | Pending | |
+| P1.1 Seller | Tested | 2026-12-13. PostgreSQL 17.4, fake provider: full suite 1102 passed, 4 skipped. `checkout/tests/test_seller.py`; migrations run on an empty database and on one seeded with the previous code, including rollback. Live on staging as `9c6a77f`: seller record and an existing order checked by reading pages; no invoice has been issued there |
+| P1.2 Sales channel | Tested | 2026-12-14. PostgreSQL 17.4, fake provider: full suite 1114 passed, 4 skipped. `orders/tests/test_sales_channel.py`; migrations run on an empty database and on one seeded with the previous code, including rollback. Not yet on staging |
 | P1.3 Single stock ledger check | Pending | |
 | P1.4 Domain events | Pending | |
 | P1.5 Accounting export | Pending | |

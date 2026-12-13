@@ -732,7 +732,11 @@ def convert_purchase_order_to_order(
         model_name="b2b.PurchaseOrder",
         object_id=str(po.id),
         actor=actor,
-        new_values={"order_id": order.pk, "order_number": order.order_number},
+        new_values={
+            "order_id": order.pk,
+            "order_number": order.order_number,
+            "channel": order.channel.code,
+        },
     )
     return po, order
 

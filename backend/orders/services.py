@@ -10,7 +10,7 @@ from audit.services import record_audit_event
 from cart.services import clear_cart_items, get_cart_summary
 from catalog.services import get_variants_by_ids
 from inventory.services import commit_reservation, restore_committed_stock
-from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory
+from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory, SalesChannel
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     Order.STATUS_PENDING_PAYMENT: {Order.STATUS_PAID, Order.STATUS_CANCELLED},
@@ -23,6 +23,15 @@ ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     Order.STATUS_CANCELLED: set(),
     Order.STATUS_REFUNDED: set(),
 }
+
+
+def get_default_channel() -> SalesChannel:
+    """The channel of an order that names none: the website."""
+    channel, _ = SalesChannel.objects.get_or_create(
+        code=SalesChannel.WEBSITE,
+        defaults={"name": "Website", "type": SalesChannel.Type.WEB},
+    )
+    return channel
 
 
 @transaction.atomic
@@ -85,6 +94,7 @@ def create_order_from_cart(
     tax_inr: Decimal = Decimal("0.00"),
     shipping_inr: Decimal = Decimal("0.00"),
     total_inr: Decimal | None = None,
+    channel: SalesChannel | None = None,
 ) -> Order:
     """Create an order from a reserved cart and commit stock in one transaction."""
     summary = get_cart_summary(cart)
@@ -101,6 +111,7 @@ def create_order_from_cart(
 
     order = Order.objects.create(
         user_id=user_id,
+        channel=channel or get_default_channel(),
         customer_email=customer_email.strip().lower(),
         subtotal_inr=subtotal,
         discount_inr=discount_inr,
@@ -169,7 +180,11 @@ def create_order_from_cart(
         object_id=str(order.pk),
         actor=actor,
         actor_email=customer_email.strip().lower(),
-        new_values={"order_number": order.order_number, "total_inr": str(order.total_inr)},
+        new_values={
+            "order_number": order.order_number,
+            "channel": order.channel.code,
+            "total_inr": str(order.total_inr),
+        },
     )
     clear_cart_items(cart.pk)
     return order
@@ -191,10 +206,12 @@ def create_order_from_quote(
     shipping_inr: Decimal,
     total_inr: Decimal,
     actor: Any = None,
+    channel: SalesChannel | None = None,
 ) -> Order:
     """Create a pending_payment Order for an accepted custom print quotation."""
     order = Order.objects.create(
         user_id=user_id,
+        channel=channel or get_default_channel(),
         customer_email=customer_email.strip().lower(),
         subtotal_inr=subtotal_inr,
         discount_inr=Decimal("0.00"),
@@ -242,6 +259,7 @@ def create_order_from_quote(
         new_values={
             "order_number": order.order_number,
             "quote_number": quote_number,
+            "channel": order.channel.code,
             "total_inr": str(order.total_inr),
         },
     )
@@ -261,12 +279,17 @@ def list_orders_for_user_ids(user_ids: list[int]) -> list[dict[str, Any]]:
     """Return summary orders placed by the given user IDs (for B2B org isolation)."""
     if not user_ids:
         return []
-    orders = Order.objects.filter(user_id__in=user_ids).order_by("-created_at")
+    orders = (
+        Order.objects.filter(user_id__in=user_ids)
+        .select_related("channel")
+        .order_by("-created_at")
+    )
     return [
         {
             "id": o.pk,
             "order_number": o.order_number,
             "user_id": o.user_id,
+            "channel": o.channel.code,
             "status": o.status,
             "total_inr": str(o.total_inr),
             "created_at": o.created_at.isoformat(),
@@ -320,7 +343,7 @@ def get_order_for_lookup(
 ) -> Order | None:
     """Resolve an order only if authenticated owner, matching email, or matching token."""
     order = (
-        Order.objects.select_related("shipping_address")
+        Order.objects.select_related("shipping_address", "channel")
         .prefetch_related("lines", "status_history")
         .filter(order_number=order_number)
         .first()

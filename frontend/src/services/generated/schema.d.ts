@@ -5722,6 +5722,7 @@ export interface components {
             lookup_token: string;
             /** Format: email */
             customer_email: string;
+            readonly channel: string;
             status: components["schemas"]["OrderStatusEnum"];
             /** Format: decimal */
             subtotal_inr: string;
@@ -10360,7 +10361,10 @@ export interface operations {
     };
     admin_orders_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Sales channel code */
+                channel?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

@@ -22,6 +22,30 @@ def generate_lookup_token() -> str:
     return secrets.token_urlsafe(24)
 
 
+class SalesChannel(models.Model):
+    """Where an order came from. A label only: no rule in the code depends on it."""
+
+    WEBSITE = "website"
+
+    class Type(models.TextChoices):
+        WEB = "web", "Web"
+        POS = "pos", "Point of sale"
+        B2B = "b2b", "B2B"
+        MARKETPLACE = "marketplace", "Marketplace"
+        MANUAL = "manual", "Manual"
+
+    code = models.SlugField(max_length=32, unique=True)
+    name = models.CharField(max_length=100)
+    type = models.CharField(max_length=16, choices=Type.choices)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["code"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class Order(models.Model):
     STATUS_PENDING_PAYMENT = "pending_payment"
     STATUS_PAID = "paid"
@@ -62,6 +86,8 @@ class Order(models.Model):
     )
     # Filled in by save() when not given: the default seller.
     seller = models.ForeignKey("checkout.Seller", on_delete=models.PROTECT, related_name="+")
+    # Filled in by save() when not given: the website.
+    channel = models.ForeignKey(SalesChannel, on_delete=models.PROTECT, related_name="+")
     customer_name = models.CharField(max_length=150, blank=True, default="")
     customer_email = models.EmailField(db_index=True)
     status = models.CharField(
@@ -109,6 +135,10 @@ class Order(models.Model):
             from checkout.sellers import get_default_seller
 
             self.seller = get_default_seller()
+        if self.channel_id is None:
+            from orders.services import get_default_channel
+
+            self.channel = get_default_channel()
         super().save(*args, **kwargs)
 
 
