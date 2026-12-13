@@ -15,9 +15,16 @@ import {
   fetchProductBySlug,
   fetchProductCompatibilityBundle,
   fetchProducts,
+  PRODUCT_PAGE_CACHE,
 } from "@/services/catalog";
 
-export const dynamic = "force-dynamic";
+// Built on the first visit and then reused, so most visitors get a cached page.
+// Price and stock are refreshed in the browser (useLiveStock).
+export const revalidate = 60;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -25,7 +32,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await fetchProductBySlug(slug);
+  const product = await fetchProductBySlug(slug, PRODUCT_PAGE_CACHE);
   if (!product) return { title: "Product Not Found | AVN Nexora" };
   return {
     title: product.meta_title || `${product.name} | AVN Nexora`,
@@ -40,20 +47,20 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await fetchProductBySlug(slug);
+  const product = await fetchProductBySlug(slug, PRODUCT_PAGE_CACHE);
   if (!product) notFound();
 
   const needsPrinterSelector = ["filament", "resin", "accessory", "spare_part"].includes(
     product.product_type
   );
   const [related, compatibility, printers] = await Promise.all([
-    fetchProducts({ category: product.category_slug, product_type: product.product_type }).then(
+    fetchProducts({ category: product.category_slug, product_type: product.product_type }, PRODUCT_PAGE_CACHE).then(
       (result) => result.results.filter((item) => item.id !== product.id).slice(0, 4),
       () => []
     ),
-    fetchProductCompatibilityBundle(slug).catch(() => null),
+    fetchProductCompatibilityBundle(slug, PRODUCT_PAGE_CACHE).catch(() => null),
     needsPrinterSelector
-      ? fetchProducts({ product_type: "printer" }).then(
+      ? fetchProducts({ product_type: "printer" }, PRODUCT_PAGE_CACHE).then(
           (result) => result.results.map((p) => ({ slug: p.slug, name: p.name })),
           () => []
         )

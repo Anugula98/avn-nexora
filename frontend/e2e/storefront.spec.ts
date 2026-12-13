@@ -76,3 +76,16 @@ test("reduced motion keeps product photos and offers no 3D view", async ({ brows
   await expect(page.locator("main canvas")).toHaveCount(0);
   await context.close();
 });
+
+test("an open product page follows stock changes", async ({ page }) => {
+  // The page itself is cached; the browser asks the API for the current stock.
+  await page.route("**/api/v1/catalog/products/demo-pla-plus-filament/", async (route) => {
+    const response = await route.fetch();
+    const product = await response.json();
+    for (const variant of product.variants) variant.stock_status = "out_of_stock";
+    await route.fulfill({ response, json: product });
+  });
+  await page.goto("/products/demo-pla-plus-filament");
+  await expect(page.getByText("Out of Stock", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add to Cart" })).toBeDisabled();
+});

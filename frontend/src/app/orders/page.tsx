@@ -5,7 +5,11 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ReturnRequestForm, type OrderLine } from "@/components/storefront/ReturnRequestForm";
+import { usePolling } from "@/hooks/usePolling";
 import { ApiError, apiRequest } from "@/services/api";
+
+/** Nothing more happens to an order in these states without the customer acting. */
+const FINISHED = ["cancelled", "refunded", "returned", "delivered"];
 
 interface OrderItem {
   id: number;
@@ -40,6 +44,11 @@ export default function OrdersPage() {
       )
       .finally(() => setLoading(false));
   }, []);
+
+  usePolling(async (signal) => {
+    const latest = await apiRequest<OrderItem[]>("/orders/", { signal });
+    if (!signal.aborted) setOrders(latest);
+  }, orders.some((order) => !FINISHED.includes(order.status)));
 
   async function handleCancel(order: OrderItem) {
     setError(null);
@@ -86,7 +95,7 @@ export default function OrdersPage() {
               <div>
                 <p className="font-mono font-bold">{o.order_number}</p>
                 <p className="text-xs text-muted-foreground">
-                  Status: <span className="font-semibold text-foreground">{o.status}</span> • ₹{o.total_inr}
+                  Status: <span aria-live="polite" className="font-semibold text-foreground">{o.status}</span> • ₹{o.total_inr}
                 </p>
                 <Link href={`/tracking?order=${encodeURIComponent(o.order_number)}`} className="mt-2 inline-flex text-sm font-semibold text-primary underline">Track order</Link>
               </div>

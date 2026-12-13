@@ -3,6 +3,7 @@
 import React, { useId, useRef, useState } from "react";
 import { useCanRun3D } from "@/hooks/useCanRun3D";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useLiveStock } from "@/hooks/useLiveStock";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Package, Rotate3d, X, ZoomIn } from "lucide-react";
@@ -33,7 +34,8 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
 
-  const selected = product.variants.find((v) => v.id === selectedId) || product.variants[0];
+  const variants = useLiveStock(preview ? null : product.slug, product.variants);
+  const selected = variants.find((v) => v.id === selectedId) || variants[0];
   const [imageId, setImageId] = useState<number | null>(null);
   const variantImage = product.media.find((media) => media.variant_id === selected?.id);
   const primaryImage = product.media.find((media) => media.is_primary) ?? product.media[0];
@@ -172,6 +174,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
                 )}
               </div>
               <span
+                aria-live="polite"
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
                   selected.stock_status === "in_stock"
                     ? "bg-primary/15 text-primary"
