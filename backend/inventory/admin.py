@@ -1,11 +1,14 @@
+from collections.abc import Callable
 from typing import Any
 
 from django.contrib import admin, messages
+from django.core.exceptions import ValidationError
 from django.db.models import QuerySet
 from django.http import HttpRequest
 from unfold.admin import ModelAdmin, TabularInline
 
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
+from common.admin_ops import LockedRecordsMixin
 from inventory.models import (
     GoodsReceipt,
     GoodsReceiptItem,
@@ -30,7 +33,7 @@ from inventory.models import (
     WarehouseLocation,
 )
 from inventory.wms_csv import import_wms_csv_text
-from inventory.wms_services import approve_adjustment
+from inventory.wms_services import approve_adjustment, dispatch_transfer, receive_transfer
 
 
 @admin.register(Warehouse)
@@ -111,8 +114,27 @@ class SupplierAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         return import_wms_csv_text("suppliers", csv_text, actor=request.user)
 
 
-class _FrozenLegacyAdmin(ModelAdmin):
-    """Read-only view of the legacy stock tables frozen by F1 (see inventory.services)."""
+def _still(obj: Any, status: str) -> bool:
+    """False once a record has moved stock: it is history then, and the admin locks it."""
+    return obj is None or obj.status == status
+
+
+def _run_each(
+    request: HttpRequest, queryset: QuerySet[Any], service: Callable[..., Any], done: str
+) -> None:
+    count = 0
+    for obj in queryset:
+        try:
+            service(obj, actor=request.user)
+            count += 1
+        except ValidationError as exc:
+            messages.error(request, f"{obj}: {'; '.join(exc.messages)}")
+    if count:
+        messages.success(request, done.format(count))
+
+
+class _ViewOnlyAdmin(ModelAdmin):
+    """Records that only the stock services write."""
 
     def has_add_permission(self, request: HttpRequest) -> bool:
         return False
@@ -125,7 +147,9 @@ class _FrozenLegacyAdmin(ModelAdmin):
 
 
 @admin.register(StockLevel)
-class StockLevelAdmin(_FrozenLegacyAdmin):
+class StockLevelAdmin(_ViewOnlyAdmin):
+    """Legacy table, frozen by F1 (see inventory.services)."""
+
     list_display = (
         "variant_id",
         "warehouse",
@@ -138,14 +162,18 @@ class StockLevelAdmin(_FrozenLegacyAdmin):
 
 
 @admin.register(StockMovement)
-class StockMovementAdmin(_FrozenLegacyAdmin):
+class StockMovementAdmin(_ViewOnlyAdmin):
+    """Legacy table, frozen by F1 (see inventory.services)."""
+
     list_display = ("variant_id", "warehouse", "movement_type", "quantity_delta", "reference_id")
     list_filter = ("movement_type", "warehouse")
     search_fields = ("reference_id", "reason")
 
 
 @admin.register(StockReservation)
-class StockReservationAdmin(_FrozenLegacyAdmin):
+class StockReservationAdmin(_ViewOnlyAdmin):
+    """Legacy table, frozen by F1 (see inventory.services)."""
+
     list_display = ("variant_id", "warehouse", "owner_key", "quantity", "expires_at", "status")
     list_filter = ("status", "warehouse")
     search_fields = ("owner_key",)
@@ -179,7 +207,17 @@ class StockPolicyAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(InventoryLevel)
-class InventoryLevelAdmin(CSVAdminMixin, ModelAdmin):
+class InventoryLevelAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
+    """Quantities change through adjustments, transfers and orders, which write the ledger.
+
+    Damaged and quarantined units stay on hand but are not sold; staff mark them here.
+    """
+
+    editable_fields = ("stock_policy", "quantity_damaged", "quantity_quarantine")
+
+    def has_import_csv_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        # The import records opening stock in the ledger, so it stays although adding is off.
+        return ModelAdmin.has_add_permission(self, request) and self.has_change_permission(request)
     list_display = (
         "variant_id",
         "warehouse",
@@ -195,6 +233,16 @@ class InventoryLevelAdmin(CSVAdminMixin, ModelAdmin):
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return import_wms_csv_text("inventory_levels", csv_text, actor=request.user)
+
+    def save_model(
+        self, request: HttpRequest, obj: InventoryLevel, form: Any, change: bool
+    ) -> None:
+        # Keep what a sale or cart changed since this page was loaded.
+        current = InventoryLevel.objects.select_for_update().get(pk=obj.pk)
+        for field in self.model._meta.concrete_fields:
+            if field.name not in form.changed_data:
+                setattr(obj, field.attname, getattr(current, field.attname))
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(InventoryBatch)
@@ -226,7 +274,7 @@ class SerialNumberAdmin(CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(InventoryMovement)
-class InventoryMovementAdmin(ModelAdmin):
+class InventoryMovementAdmin(_ViewOnlyAdmin):
     list_display = (
         "variant_id",
         "warehouse",
@@ -239,18 +287,9 @@ class InventoryMovementAdmin(ModelAdmin):
     list_filter = ("movement_type", "warehouse")
     search_fields = ("variant_id", "reference_id", "idempotency_key")
 
-    def has_add_permission(self, request: HttpRequest) -> bool:
-        return False
-
-    def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
-        return False
-
-    def has_delete_permission(self, request: HttpRequest, obj: Any = None) -> bool:
-        return False
-
 
 @admin.register(InventoryReservation)
-class InventoryReservationAdmin(ModelAdmin):
+class InventoryReservationAdmin(_ViewOnlyAdmin):
     list_display = ("variant_id", "warehouse", "quantity", "status", "expires_at")
     list_filter = ("status", "warehouse")
 
@@ -267,26 +306,50 @@ class InventoryAdjustmentAdmin(ModelAdmin):
     )
     list_filter = ("status", "warehouse")
     actions = ["approve_selected_adjustments"]
+    readonly_fields = ("status", "requested_by", "approved_by", "approved_at")
+
+    def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return _still(obj, InventoryAdjustment.STATUS_PENDING) and super().has_change_permission(
+            request, obj
+        )
+
+    def has_delete_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return _still(obj, InventoryAdjustment.STATUS_PENDING) and super().has_delete_permission(
+            request, obj
+        )
+
+    def save_model(
+        self, request: HttpRequest, obj: InventoryAdjustment, form: Any, change: bool
+    ) -> None:
+        if not change:
+            obj.requested_by = request.user  # type: ignore[assignment]
+        super().save_model(request, obj, form, change)
 
     @admin.action(description="Approve selected stock adjustments", permissions=["change"])
     def approve_selected_adjustments(
         self, request: HttpRequest, queryset: QuerySet[InventoryAdjustment]
     ) -> None:
-        count = 0
-        for adj in queryset.filter(status=InventoryAdjustment.STATUS_PENDING):
-            approve_adjustment(adj, actor=request.user)
-            count += 1
-        messages.success(request, f"Approved {count} adjustment(s).")
+        _run_each(
+            request,
+            queryset.filter(status=InventoryAdjustment.STATUS_PENDING),
+            approve_adjustment,
+            "Approved {} adjustment(s).",
+        )
 
 
 class InventoryTransferItemInline(TabularInline):
     model = InventoryTransferItem
     extra = 1
+    readonly_fields = ("dispatched_quantity", "received_quantity", "damaged_quantity")
 
 
 @admin.register(InventoryTransfer)
 class InventoryTransferAdmin(ModelAdmin):
+    """Stock moves when a transfer is dispatched and received, never by typing a status."""
+
     inlines = [InventoryTransferItemInline]
+    actions = ["dispatch_selected", "receive_selected"]
+    readonly_fields = ("status", "requested_by", "approved_by", "dispatched_at", "received_at")
     list_display = (
         "transfer_number",
         "source_warehouse",
@@ -295,6 +358,35 @@ class InventoryTransferAdmin(ModelAdmin):
         "created_at",
     )
     list_filter = ("status",)
+
+    def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return _still(obj, InventoryTransfer.STATUS_DRAFT) and super().has_change_permission(
+            request, obj
+        )
+
+    def has_delete_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return _still(obj, InventoryTransfer.STATUS_DRAFT) and super().has_delete_permission(
+            request, obj
+        )
+
+    def save_model(
+        self, request: HttpRequest, obj: InventoryTransfer, form: Any, change: bool
+    ) -> None:
+        if not change:
+            obj.requested_by = request.user  # type: ignore[assignment]
+        super().save_model(request, obj, form, change)
+
+    @admin.action(description="Dispatch (takes stock from the source)", permissions=["change"])
+    def dispatch_selected(
+        self, request: HttpRequest, queryset: QuerySet[InventoryTransfer]
+    ) -> None:
+        _run_each(request, queryset, dispatch_transfer, "Dispatched {} transfer(s).")
+
+    @admin.action(description="Receive (adds stock at the destination)", permissions=["change"])
+    def receive_selected(
+        self, request: HttpRequest, queryset: QuerySet[InventoryTransfer]
+    ) -> None:
+        _run_each(request, queryset, receive_transfer, "Received {} transfer(s).")
 
 
 @admin.register(ReorderRule)
@@ -356,7 +448,9 @@ class GoodsReceiptItemInline(TabularInline):
 
 
 @admin.register(GoodsReceipt)
-class GoodsReceiptAdmin(ModelAdmin):
+class GoodsReceiptAdmin(_ViewOnlyAdmin):
+    """Written by receive_goods_against_po(); a receipt typed here would not reach stock."""
+
     inlines = [GoodsReceiptItemInline]
     list_display = (
         "receipt_number",

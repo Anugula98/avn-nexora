@@ -180,6 +180,7 @@ def inspect_and_decide_return(
                 quantity=int(item["quantity"]),
                 reference_id=f"RET-{req.pk}",
                 movement_type="customer_return",
+                order_number=str(order_data["order_number"]),
             )
 
     req.restock_approved = restock_approved

@@ -84,13 +84,27 @@ class Supplier(models.Model):
         return self.name
 
 
+class _FrozenQuerySet(models.QuerySet[Any]):
+    """Bulk writes skip save() and delete(), so they are refused here as well."""
+
+    def _refuse(self, *args: Any, **kwargs: Any) -> Any:
+        raise PermissionError(f"{self.model.__name__} is a frozen legacy table.")
+
+    update = bulk_create = bulk_update = delete = _refuse
+
+
 class _FrozenLegacyStockModel(models.Model):
     """Legacy stock tables, frozen by F1 schema hardening (inventory migration 0005).
 
     InventoryLevel / InventoryReservation / InventoryMovement are the single source of
     truth for stock. Existing rows were copied there by a data migration; these tables are
     kept read-only for audit until the project owner approves dropping them.
+
+    Only the files in LEGACY_STOCK_FILES (inventory/tests/test_stock_reconciliation.py) may
+    mention these models.
     """
+
+    objects = _FrozenQuerySet.as_manager()
 
     class Meta:
         abstract = True

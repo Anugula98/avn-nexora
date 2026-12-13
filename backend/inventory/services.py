@@ -457,17 +457,26 @@ def restore_committed_stock(
     quantity: int,
     reference_id: str,
     movement_type: str = "sale_cancel",
+    order_number: str = "",
 ) -> None:
-    """Put committed stock back (order cancelled before shipment, or an approved return)."""
+    """Put committed stock back (order cancelled before shipment, or an approved return).
+
+    It goes to the warehouse the order was sold from. ``order_number`` names the order when
+    ``reference_id`` is something else, such as a return.
+    """
     sale = (
         InventoryMovement.objects.filter(
-            variant_id=variant_id, movement_type="sale", reference_id=reference_id
+            variant_id=variant_id,
+            movement_type="sale",
+            reference_id=order_number or reference_id,
         )
         .order_by("-created_at", "-id")
         .first()
     )
     if sale is not None:
         warehouse = Warehouse.objects.get(pk=sale.warehouse_id)
+    elif movement_type == "sale_cancel":
+        return  # the order never took stock (converted B2B purchase order): nothing to put back
     else:
         existing = _sellable_levels().filter(variant_id=variant_id).first()
         if existing is not None:

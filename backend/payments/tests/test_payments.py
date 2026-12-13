@@ -18,7 +18,7 @@ from integrations.payment import (
     RazorpayPaymentProvider,
 )
 from inventory.models import InventoryLevel, Warehouse
-from inventory.services import adjust_stock
+from inventory.services import adjust_stock, commit_reservation
 from orders.models import Order, OrderLine, OrderStatusHistory
 from payments.models import Payment, ReconciliationMismatch
 from payments.services import (
@@ -191,6 +191,11 @@ def test_failed_payment_retry_and_unpaid_order_expiry() -> None:
         hsn_code="3916",
         line_total_inr=Decimal("2000.00"),
     )
+    commit_reservation(  # as checkout does
+        owner_key="test", variant_id=var.pk, quantity=2, reference_id=order.order_number
+    )
+    level = InventoryLevel.objects.get(variant_id=var.pk, warehouse=wh)
+    assert level.quantity_on_hand == 3
 
     p1 = initiate_payment(order=order)
     Payment.objects.filter(pk=p1.pk).update(status=Payment.STATUS_FAILED)
@@ -203,8 +208,8 @@ def test_failed_payment_retry_and_unpaid_order_expiry() -> None:
     assert expired_count == 1
     order.refresh_from_db()
     assert order.status == Order.STATUS_CANCELLED
-    level = InventoryLevel.objects.get(variant_id=var.pk, warehouse=wh)
-    assert level.quantity_on_hand == 7
+    level.refresh_from_db()
+    assert level.quantity_on_hand == 5
 
 
 def test_reconciliation_detects_mismatched_payment() -> None:

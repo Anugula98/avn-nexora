@@ -206,6 +206,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "inventory.tasks.release_expired_reservations_task",
         "schedule": 300.0,
     },
+    "reconcile-stock-ledger": {
+        "task": "inventory.tasks.reconcile_stock_task",
+        "schedule": 86400.0,
+    },
     "check-soft-link-orphans": {
         "task": "common.tasks.check_soft_link_orphans_task",
         "schedule": 86400.0,
@@ -401,7 +405,7 @@ UNFOLD = {
                     {
                         "title": "Stock Levels",
                         "icon": "stacked_bar_chart",
-                        "link": reverse_lazy("admin:inventory_stocklevel_changelist"),
+                        "link": reverse_lazy("admin:inventory_inventorylevel_changelist"),
                     },
                 ],
             },

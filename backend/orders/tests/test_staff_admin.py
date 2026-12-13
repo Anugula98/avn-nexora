@@ -20,7 +20,7 @@ from accounts.rbac import ROLE_FINANCE, ROLE_ORDER_MANAGER, ensure_rbac_groups
 from catalog.models import Brand, Category, Product, ProductVariant
 from checkout.models import Seller
 from inventory.models import Warehouse
-from inventory.services import adjust_stock
+from inventory.services import adjust_stock, commit_reservation
 from orders.models import Order, OrderAddress, OrderLine
 from payments.models import Payment, PaymentEvent, ReconciliationMismatch, Refund
 from payments.services import initiate_payment, mark_payment_captured
@@ -71,6 +71,9 @@ def _paid_order(tag: str = "a") -> Order:
         gst_rate=Decimal("18.00"),
         hsn_code="8477",
         line_total_inr=Decimal("1000.00"),
+    )
+    commit_reservation(  # as checkout does
+        owner_key="test", variant_id=var.pk, quantity=1, reference_id=order.order_number
     )
     pay = initiate_payment(order=order)
     mark_payment_captured(provider_order_id=pay.provider_order_id, provider_payment_id=f"pay_{tag}")

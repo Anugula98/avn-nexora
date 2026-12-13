@@ -74,6 +74,7 @@ def record_opening_stock(
 
 @transaction.atomic
 def approve_adjustment(adjustment: InventoryAdjustment, *, actor: Any) -> InventoryAdjustment:
+    adjustment = InventoryAdjustment.objects.select_for_update().get(pk=adjustment.pk)
     if adjustment.status != InventoryAdjustment.STATUS_PENDING:
         raise ValidationError("Adjustment is already processed.")
     level, _ = InventoryLevel.objects.select_for_update().get_or_create(
@@ -122,13 +123,17 @@ def approve_adjustment(adjustment: InventoryAdjustment, *, actor: Any) -> Invent
 
 @transaction.atomic
 def dispatch_transfer(transfer: InventoryTransfer, *, actor: Any) -> InventoryTransfer:
+    transfer = InventoryTransfer.objects.select_for_update().get(pk=transfer.pk)
     if transfer.status != InventoryTransfer.STATUS_DRAFT:
         raise ValidationError("Only draft transfers can be dispatched.")
     for item in transfer.items.all():
-        src_level = InventoryLevel.objects.select_for_update().filter(
-            variant_id=item.variant_id, warehouse=transfer.source_warehouse
-        ).first()
-        if src_level is None or src_level.available_to_sell < item.requested_quantity:
+        rows = (
+            InventoryLevel.objects.select_for_update()
+            .filter(variant_id=item.variant_id, warehouse=transfer.source_warehouse)
+            .order_by("-quantity_on_hand", "pk")
+        )
+        src_level = next((r for r in rows if r.available_to_sell >= item.requested_quantity), None)
+        if src_level is None:
             raise ValidationError(f"Insufficient available stock for variant {item.variant_id}.")
         src_level.quantity_on_hand -= item.requested_quantity
         src_level.save(update_fields=["quantity_on_hand", "updated_at"])
@@ -148,6 +153,7 @@ def dispatch_transfer(transfer: InventoryTransfer, *, actor: Any) -> InventoryTr
         InventoryMovement.objects.create(
             variant_id=item.variant_id,
             warehouse=transfer.source_warehouse,
+            warehouse_location_id=src_level.warehouse_location_id,
             batch=item.batch,
             movement_type="transfer_out",
             quantity=-item.requested_quantity,
@@ -166,6 +172,7 @@ def dispatch_transfer(transfer: InventoryTransfer, *, actor: Any) -> InventoryTr
 
 @transaction.atomic
 def receive_transfer(transfer: InventoryTransfer, *, actor: Any) -> InventoryTransfer:
+    transfer = InventoryTransfer.objects.select_for_update().get(pk=transfer.pk)
     if transfer.status != InventoryTransfer.STATUS_IN_TRANSIT:
         raise ValidationError("Only in-transit transfers can be received.")
     for item in transfer.items.all():
@@ -291,7 +298,8 @@ def get_inventory_reports() -> dict[str, Any]:
     for lv in levels:
         total_units += lv.quantity_on_hand
         ats = lv.available_to_sell
-        total_ats += ats
+        if lv.warehouse.is_active:  # as on the storefront
+            total_ats += ats
         rule = rules.get((lv.variant_id, lv.warehouse_id))
         if ats == 0:
             out_of_stock.append({"variant_id": lv.variant_id, "warehouse": lv.warehouse.code})

@@ -56,3 +56,19 @@ Controlled via `common.flags` (PostgreSQL + Redis cache). Seeded disabled by def
 - `digital_marketplace`
 - `multi_vendor`
 - `mfa_required`
+
+## Stock ledger
+
+`InventoryLevel` holds the quantities, `InventoryReservation` the cart holds and `InventoryMovement`
+the immutable ledger. Only `inventory/services.py` and `inventory/wms_services.py` change on-hand or
+reserved quantities, and each change writes one movement (`inventory/tests/test_stock_paths.py`).
+Moving stock to another warehouse writes two: one out, one in. Django admin can edit only the damaged
+and quarantined quantities, which block units from sale without changing on-hand.
+
+`inventory.tasks.reconcile_stock_task` runs daily. It compares on-hand with the ledger and reserved
+with the active holds, logs `stock_mismatch` errors and emails the Inventory Managers. It never
+corrects anything.
+
+`StockLevel`, `StockMovement` and `StockReservation` are frozen. The models refuse every write, and a
+test fails if any file outside `LEGACY_STOCK_FILES`
+(`inventory/tests/test_stock_reconciliation.py`) names them.
