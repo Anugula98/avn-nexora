@@ -97,7 +97,7 @@ export function Viewer3DShell({ label, status, children }: {
         <div className="absolute inset-x-2 bottom-2">
           <CameraButtons onChange={move}>
           <button
-            type="button" onClick={toggleFullscreen} className="store-icon border border-border bg-surface"
+            type="button" onClick={toggleFullscreen} className="store-icon !h-9 !w-9 border border-border bg-surface"
             aria-label={fullscreen ? "Exit fullscreen" : "View fullscreen"} title={fullscreen ? "Exit fullscreen" : "View fullscreen"}
           >
             {fullscreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}

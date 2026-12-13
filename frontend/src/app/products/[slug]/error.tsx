@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/button";
 
 /** The shop's API did not answer; the product itself may be fine. */
 export default function ProductError({ reset }: { reset: () => void }) {
@@ -10,8 +9,8 @@ export default function ProductError({ reset }: { reset: () => void }) {
       <h1 className="text-2xl font-bold">This product could not be loaded</h1>
       <p className="text-sm text-muted-foreground">The shop is busy or restarting. Please try again in a moment.</p>
       <div className="flex justify-center gap-3">
-        <Button type="button" onClick={reset}>Try again</Button>
-        <Link href="/shop" className={buttonVariants({ variant: "outline" })}>Back to shop</Link>
+        <button type="button" onClick={reset} className="store-button">Try again</button>
+        <Link href="/shop" className="store-button store-button-secondary">Back to shop</Link>
       </div>
     </div>
   );

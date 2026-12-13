@@ -74,10 +74,6 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
   panel(colors.accent, 7, 1.5, 7, [-6, 2, -3]);
   panel(colors.accent, 4, 1.5, 7, [6, 2, -4]);
   panel(colors.light, 2.5, 3, 5, [5, 2, 6]);
-  const pmrem = new PMREMGenerator(renderer);
-  const environment = keep(pmrem.fromScene(studio, 0.03));
-  pmrem.dispose();
-  scene.environment = environment.texture;
   scene.environmentIntensity = 0.85;
 
   const key = new DirectionalLight(colors.light, 1.7);
@@ -211,8 +207,32 @@ export function createHeroScene(canvas: HTMLCanvasElement, options: HeroSceneOpt
   let sampled = 0;
   let sampledMs = 0;
 
+  // Prepared in steps, with shaders compiled in the background: in one go it froze the page for
+  // almost a second on an integrated GPU.
+  let wanted = false;
+  let prepared = false;
+  const pause = () => new Promise((resolve) => setTimeout(resolve));
+  async function prepare() {
+    await pause();
+    if (disposed) return;
+    const pmrem = new PMREMGenerator(renderer);
+    scene.environment = keep(pmrem.fromScene(studio)).texture;
+    pmrem.dispose();
+    await pause();
+    if (disposed) return;
+    await renderer.compileAsync(scene, camera);
+    if (disposed) return;
+    prepared = true;
+    setActive(wanted);
+  }
+  prepare().catch(() => {
+    if (!disposed) options.onFail();
+  });
+
   function setActive(active: boolean) {
     if (disposed) return;
+    wanted = active;
+    if (!prepared) return;
     if (active && !frame) {
       last = 0;
       frame = requestAnimationFrame(draw);

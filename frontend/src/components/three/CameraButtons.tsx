@@ -35,7 +35,7 @@ export function CameraButtons({ onChange, children }: {
       {buttons.map(({ name, icon: Icon, change }) => (
         <button
           key={name} type="button" aria-label={name} title={name}
-          onClick={() => onChange(change)} className="store-icon border border-border bg-surface"
+          onClick={() => onChange(change)} className="store-icon !h-9 !w-9 border border-border bg-surface"
         >
           <Icon size={16} aria-hidden="true" />
         </button>
