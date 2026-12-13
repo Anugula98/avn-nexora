@@ -1,0 +1,114 @@
+import React from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { Footer } from "@/components/layout/Footer";
+import { ProductGallery } from "@/components/media/ProductGallery";
+import { StorefrontHome } from "@/components/storefront/StorefrontHome";
+import { siteJsonLd } from "@/lib/site";
+import type { Product } from "@/services/catalog";
+import type { Storefront } from "@/services/storefront";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+afterEach(() => vi.unstubAllEnvs());
+
+const home: Storefront = {
+  title: "AVN Nexora", subtitle: "", description: "", seoTitle: "", seoDescription: "",
+  announcement: [], navigation: [], footer: [],
+  sections: [
+    { id: "hero", kind: "hero", title: "Build" },
+    { id: "cats", kind: "categories", title: "Categories", layout: "grid", links: [
+      { label: "3D Printers", href: "/categories/3d-printers" },
+      { label: "Filaments", href: "/shop?product_type=filament" },
+      { label: "Own image", href: "/categories/resins", image_url: "https://example.invalid/own.png" },
+      { label: "Unknown", href: "/categories/constructor" },
+    ] },
+  ],
+};
+
+describe("footer", () => {
+  const groups = [{ label: "CMS group", href: "/cms", children: [] }];
+
+  it("keeps policies, payment methods and the year when the CMS supplies the groups", () => {
+    render(<Footer groups={groups} />);
+    expect(screen.getByRole("link", { name: "Shipping" })).toHaveAttribute("href", "/legal/shipping");
+    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/legal/terms");
+    expect(screen.getByText(/UPI, card/)).toBeInTheDocument();
+    expect(screen.getByText(`© ${new Date().getFullYear()} AVN Nexora`)).toBeInTheDocument();
+  });
+
+  it("shows business details only when they are configured", () => {
+    const { unmount } = render(<Footer groups={groups} />);
+    expect(screen.queryByText(/GSTIN/)).not.toBeInTheDocument();
+    unmount();
+    vi.stubEnv("NEXT_PUBLIC_GSTIN", "TEST-GSTIN");
+    vi.stubEnv("NEXT_PUBLIC_CONTACT_PHONE", "+91 00000 00000");
+    vi.stubEnv("NEXT_PUBLIC_SOCIAL_YOUTUBE", "https://example.invalid/channel");
+    vi.stubEnv("NEXT_PUBLIC_SOCIAL_X", "javascript:alert(1)");
+    render(<Footer groups={groups} />);
+    expect(screen.getByText("GSTIN: TEST-GSTIN")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "+91 00000 00000" })).toHaveAttribute("href", "tel:+910000000000");
+    expect(screen.getByRole("link", { name: "YouTube" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "X" })).not.toBeInTheDocument();
+  });
+});
+
+describe("home page", () => {
+  it("shows the trust strip on the home page only, and promises free shipping only when configured", () => {
+    const { rerender } = render(<StorefrontHome home={home} />);
+    expect(screen.queryByText("Secure payments")).not.toBeInTheDocument();
+    rerender(<StorefrontHome home={home} landing />);
+    expect(screen.getByText("Secure payments")).toBeInTheDocument();
+    expect(screen.queryByText("Free shipping")).not.toBeInTheDocument();
+    vi.stubEnv("NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD", "4999");
+    rerender(<StorefrontHome home={{ ...home }} landing />);
+    expect(screen.getByText(/On orders above ₹4,999/)).toBeInTheDocument();
+  });
+
+  it("maps category links to photos and reveals a photo only once it has loaded", () => {
+    const { container } = render(<StorefrontHome home={home} />);
+    const photos = [...container.querySelectorAll<HTMLImageElement>(".store-tile-photo")];
+    expect(photos.map((photo) => photo.src)).toEqual([
+      expect.stringContaining("categories/3d-printers.png"),
+      expect.stringContaining("categories/filaments.png"),
+      "https://example.invalid/own.png",
+    ]);
+    expect(photos[0]).toHaveAttribute("data-loaded", "false");
+    fireEvent.load(photos[0]);
+    expect(photos[0]).toHaveAttribute("data-loaded", "true");
+    fireEvent.error(photos[0]);
+    expect(photos[0]).toHaveAttribute("data-loaded", "false");
+  });
+
+  it("describes the organisation at the site origin, even if the configured URL has a path", () => {
+    const [organization, website] = siteJsonLd("https://shop.example/api/v1")["@graph"];
+    expect(organization.url).toBe("https://shop.example");
+    expect(website["@type"]).toBe("WebSite");
+  });
+});
+
+describe("product images", () => {
+  const product: Product = {
+    id: 1, name: "Printer", slug: "printer", product_type: "printer", brand_name: "B", brand_slug: "b",
+    category_name: "C", category_slug: "c", short_description: "", is_demo: true, is_bundle: false,
+    bundle_discount_percent: "0.00", variants: [], media: [], image_url: "https://example.invalid/p.png",
+  };
+
+  it("shows whole product shots and fills the frame for lifestyle photos", () => {
+    const { rerender } = render(<ProductCard product={product} />);
+    expect(screen.getByRole("img", { name: "Printer" })).toHaveClass("object-contain");
+    rerender(<ProductCard product={{ ...product, image_url: "https://example.invalid/lifestyle/p.png" }} />);
+    expect(screen.getByRole("img", { name: "Printer" })).toHaveClass("object-cover");
+    rerender(<ProductCard product={{ ...product, product_type: "printed_product" }} />);
+    expect(screen.getByRole("img", { name: "Printer" })).toHaveClass("object-cover");
+  });
+
+  it("uses theme colours in the gallery and marks the selected thumbnail", () => {
+    const { container } = render(<ProductGallery productName="P" items={[
+      { id: 1, url: "/a.png", alt: "Front" }, { id: 2, url: "/b.png", alt: "Back" },
+    ]} />);
+    expect(container.innerHTML).not.toMatch(/slate-|bg-white/);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("button", { name: "Back" })).toHaveAttribute("aria-pressed", "true");
+  });
+});

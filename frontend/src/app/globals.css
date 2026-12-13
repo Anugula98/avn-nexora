@@ -28,6 +28,8 @@
   --border-subtle: #d0d5dd;
   --cyan-glow: #06b6d4;
   --graphite: #101820;
+  --on-graphite: #f8fafc;
+  --on-graphite-muted: #c5d5e4;
   --gold: #d4af37;
   --store-gutter: clamp(1rem, 3.4vw, 3rem);
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
@@ -133,7 +135,10 @@ h1, h2, h3 { font-family: var(--font-display); }
 .store-footer-title { display: inline-block; font: 700 1rem var(--font-display); margin-bottom: 0.75rem; }
 .store-footer li { color: var(--text-muted); margin-bottom: 0.45rem; font-size: 0.84rem; }
 .store-footer a:hover { color: var(--accent-primary); }
-.store-footer-bottom { border-top: 1px solid var(--border-subtle); color: var(--text-muted); margin-top: 2rem; padding: 1rem 0; font-size: 0.8rem; }
+.store-footer-bottom { border-top: 1px solid var(--border-subtle); color: var(--text-muted); margin-top: 2rem; padding: 1.25rem 0; font-size: 0.8rem; display: grid; gap: 0.75rem; }
+.store-footer-row { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; font-style: normal; }
+.store-footer-row li { margin: 0; font-size: inherit; }
+.store-footer-row a { display: inline-block; padding-block: 0.25rem; overflow-wrap: anywhere; }
 
 .store-home { display: grid; gap: clamp(1.2rem, 3.5vw, 3.25rem); }
 .store-section { display: grid; position: relative; }
@@ -176,6 +181,21 @@ h1, h2, h3 { font-family: var(--font-display); }
 .store-tile span:not(.store-tile-icon) { color: var(--text-muted); font-size: 0.8rem; }
 .store-tile-icon { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; margin-bottom: 0.45rem; border-radius: 0.35rem; background: var(--bg-muted); color: var(--accent-primary); }
 .store-tile-arrow { position: absolute; top: 1.3rem; right: 1.1rem; color: var(--accent-primary); }
+.store-section-links[data-kind="categories"] .store-tile { min-height: 10rem; overflow: hidden; isolation: isolate; }
+.store-tile-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.store-tile-photo[data-loaded="true"] { visibility: visible; }
+/* Scrim: at least 78% graphite behind the text keeps it above 4.5:1 even on a white photo. */
+.store-tile:has(.store-tile-photo[data-loaded="true"]) { align-content: end; color: var(--on-graphite); background: var(--graphite); }
+.store-tile:has(.store-tile-photo[data-loaded="true"])::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, color-mix(in srgb, var(--graphite) 92%, transparent), color-mix(in srgb, var(--graphite) 78%, transparent) 45%, color-mix(in srgb, var(--graphite) 25%, transparent)); }
+.store-tile:has(.store-tile-photo[data-loaded="true"]) span:not(.store-tile-icon) { color: var(--on-graphite-muted); }
+.store-tile:has(.store-tile-photo[data-loaded="true"]) .store-tile-icon { display: none; }
+.store-tile:has(.store-tile-photo[data-loaded="true"]) .store-tile-arrow { box-sizing: content-box; padding: 0.35rem; border-radius: 0.35rem; color: var(--cyan-glow); background: var(--graphite); top: 0.85rem; right: 0.85rem; }
+.store-trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; }
+.store-trust li { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.9rem 1rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 0.5rem; }
+.store-trust svg { flex-shrink: 0; color: var(--accent-primary); }
+.store-trust strong, .store-trust span { display: block; }
+.store-trust strong { font: 700 0.95rem var(--font-display); }
+.store-trust span { margin-top: 0.2rem; color: var(--text-muted); font-size: 0.8rem; }
 .store-section-products { grid-column: 1 / -1; margin-top: 1rem; }
 .store-empty { display: grid; justify-items: start; gap: 1.5rem; padding-block: clamp(3rem, 10vw, 8rem); }
 
@@ -189,9 +209,10 @@ h1, h2, h3 { font-family: var(--font-display); }
 @media (max-width: 47.5rem) {
   .store-section[data-layout="split"][data-image="true"], .store-footer-grid { grid-template-columns: 1fr; }
   .store-section[data-layout="split"] .store-section-image { min-height: auto; aspect-ratio: 3 / 2; }
-  .store-section-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .store-section-links, .store-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 42rem) {
+  .store-trust li { flex-direction: column; gap: 0.4rem; }
   .store-masthead { grid-template-columns: 1fr auto; gap: 0.65rem; padding-block: 0.7rem; }
   .store-search { grid-row: 2; grid-column: 1 / -1; }
   .store-actions { gap: 0; }

@@ -26,7 +26,7 @@ export function ProductGallery({ items, productName }: ProductGalleryProps) {
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="relative aspect-square overflow-hidden rounded-xl border border-border bg-surface">
         <CloudinaryImage
           src={current.url}
           alt={current.alt || productName}
@@ -36,7 +36,7 @@ export function ProductGallery({ items, productName }: ProductGalleryProps) {
           className="h-full w-full object-contain"
         />
         {current.isGenericIllustration ? (
-          <span className="absolute bottom-2 left-2 rounded bg-slate-900/80 px-2 py-0.5 text-[11px] text-white">
+          <span className="absolute bottom-2 left-2 rounded border border-border bg-surface px-2 py-0.5 text-[11px] text-foreground">
             Generic product illustration
           </span>
         ) : null}
@@ -47,14 +47,16 @@ export function ProductGallery({ items, productName }: ProductGalleryProps) {
             <button
               key={item.id}
               type="button"
+              aria-label={item.alt || `Product image ${idx + 1}`}
+              aria-pressed={idx === selectedIndex}
               onClick={() => setSelectedIndex(idx)}
               className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border ${
-                idx === selectedIndex ? "border-slate-900 ring-1 ring-slate-900" : "border-slate-200"
+                idx === selectedIndex ? "border-primary ring-1 ring-primary" : "border-border"
               }`}
             >
               <CloudinaryImage
                 src={item.url}
-                alt={item.alt}
+                alt=""
                 width={200}
                 height={200}
                 className="h-full w-full object-cover"

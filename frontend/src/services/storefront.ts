@@ -5,6 +5,8 @@ export interface StorefrontLink {
   label: string;
   href: string;
   description?: string;
+  /** Set on category links only. */
+  image_url?: string;
   children?: StorefrontLink[];
 }
 
