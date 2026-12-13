@@ -8330,6 +8330,13 @@ components:
           type: string
           format: uri
           maxLength: 500
+        model_3d_url:
+          type: string
+          format: uri
+          title: 3D model URL
+          description: Optional .glb file on Cloudinary (upload it as a raw file).
+            Adds a 3D view to the product page.
+          maxLength: 500
         highlights: {}
         warranty_months:
           type: integer
@@ -12983,6 +12990,13 @@ components:
           type: string
           format: uri
           maxLength: 500
+        model_3d_url:
+          type: string
+          format: uri
+          title: 3D model URL
+          description: Optional .glb file on Cloudinary (upload it as a raw file).
+            Adds a 3D view to the product page.
+          maxLength: 500
         highlights: {}
         warranty_months:
           type: integer
@@ -14739,6 +14753,13 @@ components:
           type: string
           format: uri
           maxLength: 500
+        model_3d_url:
+          type: string
+          format: uri
+          title: 3D model URL
+          description: Optional .glb file on Cloudinary (upload it as a raw file).
+            Adds a 3D view to the product page.
+          maxLength: 500
         highlights: {}
         weight_grams:
           type: integer
@@ -14795,6 +14816,7 @@ components:
       - datasheet_url
       - user_manual_url
       - video_url
+      - model_3d_url
       - highlights
       - weight_grams
       - dimensions_cm

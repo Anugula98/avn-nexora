@@ -50,7 +50,7 @@ test("header search preserves the query and cart shows its empty state", async (
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("reduced motion keeps the static hero image and downloads no 3D code", async ({ browser }) => {
+test("reduced motion keeps the static hero image", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto("/");
