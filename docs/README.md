@@ -22,7 +22,7 @@
 
 These describe requirements and individual domains. They were **not checked against the code in F4**. Where they disagree with the documents above, the documents above win.
 
-- **Requirements and design:** `PRD.md`, `FRD.md`, `TRD.md`, `ARCHITECTURE.md`, `FEATURE_MATRIX.md`, `design_system.md`, `frontend_component_catalog.md`, `storefront_architecture.md`, `ui_ux_audit.md`, `ui_ux_implementation_tracker.md`.
+- **Requirements and design:** `PRD.md`, `FRD.md`, `TRD.md`, `ARCHITECTURE.md`, `ACCOUNTING_EXPORT.md`, `FEATURE_MATRIX.md`, `design_system.md`, `frontend_component_catalog.md`, `storefront_architecture.md`, `ui_ux_audit.md`, `ui_ux_implementation_tracker.md`.
 - **Guides:** `ADMIN_GUIDE.md`, `USER_GUIDE.md`, `wagtail_cms_guide.md`, `csv_import_order.md`, `catalog_import_template.csv`.
 - **GST:** the `gst_*.md` files.
 - **Inventory and warehouse:** the `inventory_*.md` files, plus `stock_reservation.md`, `warehouse_management.md` and `procurement_management.md`.

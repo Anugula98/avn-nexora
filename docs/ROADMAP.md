@@ -24,7 +24,7 @@ named), *pending*, *externally blocked*.
 | P1.2 Sales channel | Tested | 2026-12-14. PostgreSQL 17.4, fake provider: full suite 1114 passed, 4 skipped. `orders/tests/test_sales_channel.py`; migrations run on an empty database and on one seeded with the previous code, including rollback. Not yet on staging |
 | P1.3 Single stock ledger check | Tested | 2026-12-14. PostgreSQL 17.4, fake provider: full suite 1153 passed, 4 skipped. `inventory/tests/test_stock_paths.py`, `inventory/tests/test_stock_reconciliation.py`. No migrations. The daily check needs the background worker (L-30), so it does not run on staging yet. Open: L-48, L-49, L-50 |
 | P1.4 Domain events | Tested | 2026-12-14. PostgreSQL 17.4, fake provider: full suite 1173 passed, 4 skipped. `events/tests/test_events.py`. Migration `events/0001` tested on an empty and a seeded database, with rollback. The publisher needs the background worker (L-30): until it runs, events are saved but stay unprocessed. Old events are not cleaned up yet |
-| P1.5 Accounting export | Pending | |
+| P1.5 Accounting export | Tested | 2026-12-14. PostgreSQL 17.4, fake provider: full suite 1193 passed, 4 skipped. `accounting/tests/test_accounting_export.py`, `ACCOUNTING_EXPORT.md`. Migrations `accounting/0001`, `payments/0007`, `payments/0008` tested on an empty and a seeded database, with rollback. Needs the background worker (L-30) and an accountant's review of the formats |
 
 ## Later
 

@@ -28,6 +28,7 @@ class Payment(models.Model):
     currency = models.CharField(max_length=8, default="INR")
     status = models.CharField(max_length=32, choices=STATUS_CHOICES, default=STATUS_CREATED)
     raw_response_ref = models.CharField(max_length=128, blank=True, default="")
+    captured_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

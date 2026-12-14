@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "audit.apps.AuditConfig",
     "events.apps.EventsConfig",
+    "accounting.apps.AccountingConfig",
     "catalog.apps.CatalogConfig",
     "tax.apps.TaxConfig",
     "inventory.apps.InventoryConfig",
@@ -668,6 +669,11 @@ UNFOLD = {
                         "title": "Invoices",
                         "icon": "receipt_long",
                         "link": reverse_lazy("admin:invoices_invoice_changelist"),
+                    },
+                    {
+                        "title": "Accounting Exports",
+                        "icon": "table_view",
+                        "link": reverse_lazy("admin:accounting_accountingexport_changelist"),
                     },
                     {
                         "title": "Shipments",
