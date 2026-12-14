@@ -88,6 +88,7 @@ def test_two_requests_at_once_cannot_both_use_a_code(user: User) -> None:
 def test_the_code_that_turned_mfa_on_cannot_log_in_or_turn_it_off(
     user: User, clock: list[int]
 ) -> None:
+    services.reset_mfa(user=user)
     services.setup_mfa(user)
     enabling = code(user, STEP)
     services.enable_mfa(user=user, code=enabling)
@@ -101,5 +102,6 @@ def test_the_code_that_turned_mfa_on_cannot_log_in_or_turn_it_off(
 def test_a_new_secret_starts_afresh(user: User) -> None:
     assert login(user, code(user, STEP + 1)) == 200
     user.refresh_from_db()
+    services.reset_mfa(user=user)
     services.setup_mfa(user)
     assert services.use_totp_code(user, code(user, STEP))

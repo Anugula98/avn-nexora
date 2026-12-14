@@ -192,7 +192,8 @@ def authenticate_and_login(
             user_agent=user_agent,
         )
         raise ValidationError(
-            "MFA enrollment is required for staff roles handling money or customer data."
+            "MFA enrollment is required for staff roles handling money or customer data. "
+            "Sign in to the admin site once to set it up."
         )
 
     mfa_enforced = user.mfa_enabled or (is_flag_enabled("mfa_required") and bool(user.mfa_secret))
@@ -215,6 +216,10 @@ def authenticate_and_login(
 
     pre_login_session_key = request.session.session_key if hasattr(request, "session") else None
     login(request, user)
+    if mfa_enforced:
+        from accounts.two_step import mark_done
+
+        mark_done(request)
     if pre_login_session_key:
         from cart.services import merge_guest_cart
         from printing.services import claim_guest_model_files
@@ -369,12 +374,85 @@ def use_totp_code(user: User, code: str) -> bool:
 
 def setup_mfa(user: User) -> dict[str, str]:
     """Generate a new TOTP secret and provisioning URI for the user."""
+    if user.mfa_enabled:
+        # Otherwise an open session would be enough to replace the second step.
+        raise ValidationError("Two-step login is already on. Turn it off with a code first.")
     secret = pyotp.random_base32()
     user.mfa_secret = secret
     user.mfa_last_used_step = None  # codes of the old secret no longer work at all
     user.save(update_fields=["mfa_secret", "mfa_last_used_step"])
-    uri = pyotp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="AVN Nexora")
-    return {"secret": secret, "provisioning_uri": uri}
+    return {"secret": secret, "provisioning_uri": totp_app_link(user, secret)}
+
+
+def totp_app_link(user: User, secret: str) -> str:
+    return str(pyotp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="AVN Nexora"))
+
+
+def finish_two_step_login(
+    *,
+    user: User,
+    code: str,
+    new_secret: str = "",
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> None:
+    """The second step after a password. ``new_secret`` sets two-step login up with this code."""
+    with transaction.atomic():
+        locked = User.objects.select_for_update().get(pk=user.pk)
+        accepted = True
+        if new_secret:
+            if locked.mfa_enabled and locked.mfa_secret:
+                raise ValidationError("Two-step login was set up just now. Reload this page.")
+            old_values = _user_snapshot(locked)
+            locked.mfa_secret, locked.mfa_last_used_step = new_secret, None
+            locked.save(update_fields=["mfa_secret", "mfa_last_used_step"])
+            accepted = use_totp_code(locked, code)
+            if accepted:
+                locked.mfa_enabled = True
+                locked.save(update_fields=["mfa_enabled"])
+                record_audit_event(
+                    action="update",
+                    model_name="accounts.User",
+                    object_id=str(user.pk),
+                    actor=user,
+                    actor_email=user.email,
+                    old_values=old_values,
+                    new_values=_user_snapshot(locked),
+                    ip_address=ip_address,
+                    user_agent=user_agent,
+                )
+            else:
+                transaction.set_rollback(True)
+        else:
+            accepted = use_totp_code(locked, code)
+    record_audit_event(  # transaction-ok: a rejected login must stay on record
+        action="login" if accepted else "login_failed",
+        model_name="accounts.User",
+        object_id=str(user.pk),
+        actor=user,
+        actor_email=user.email,
+        new_values=None if accepted else {"reason": "invalid_mfa"},
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    if not accepted:
+        raise ValidationError(INVALID_TOTP_MESSAGE)
+
+
+@transaction.atomic
+def reset_mfa(*, user: User) -> None:
+    """Turn two-step login off, for someone who lost their phone (server command only)."""
+    old_values = _user_snapshot(user)
+    user.mfa_enabled, user.mfa_secret, user.mfa_last_used_step = False, "", None
+    user.save(update_fields=["mfa_enabled", "mfa_secret", "mfa_last_used_step"])
+    record_audit_event(
+        action="update",
+        model_name="accounts.User",
+        object_id=str(user.pk),
+        actor_email="reset_two_step command",
+        old_values=old_values,
+        new_values=_user_snapshot(user),
+    )
 
 
 @transaction.atomic
