@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/catalog/ProductCard";
 import { Footer } from "@/components/layout/Footer";
 import { ProductGallery } from "@/components/media/ProductGallery";
 import { StorefrontHome } from "@/components/storefront/StorefrontHome";
-import { siteJsonLd } from "@/lib/site";
+import { categoryImageUrl, SHARE_IMAGE, siteJsonLd } from "@/lib/site";
 import type { Product } from "@/services/catalog";
 import type { Storefront } from "@/services/storefront";
 
@@ -78,6 +78,11 @@ describe("home page", () => {
     expect(photos[0]).toHaveAttribute("data-loaded", "true");
     fireEvent.error(photos[0]);
     expect(photos[0]).toHaveAttribute("data-loaded", "false");
+  });
+
+  it("puts a version in picture addresses, so a replaced picture is not served from the CDN's memory", () => {
+    expect(categoryImageUrl("filaments")).toMatch(/\/v\d+\/avn-nexora\/categories\/filaments\.png$/);
+    expect(SHARE_IMAGE.url).toMatch(/\/v\d+\/avn-nexora\/CMS\/og-share\.png$/);
   });
 
   it("describes the organisation at the site origin, even if the configured URL has a path", () => {

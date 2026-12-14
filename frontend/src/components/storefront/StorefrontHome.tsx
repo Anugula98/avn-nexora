@@ -16,7 +16,7 @@ const categoryTiles = {
   "3d-scanners": { image: categoryImageUrl("3d-scanners"), icon: ScanLine },
   filaments: { image: categoryImageUrl("filaments"), icon: Layers3 },
   resins: { image: categoryImageUrl("resins"), icon: Package },
-  resin: { image: categoryImageUrl("resin"), icon: Package },
+  resin: { image: categoryImageUrl("resins"), icon: Package },
   accessories: { image: categoryImageUrl("accessories"), icon: Wrench },
   "spare-parts": { image: categoryImageUrl("spare-parts"), icon: Box },
   "3d-printing-services": { image: categoryImageUrl("3d-printing-services"), icon: PenTool },
