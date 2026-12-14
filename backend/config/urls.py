@@ -7,6 +7,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
+from accounts.two_step import two_step_view
 from common.metrics import prometheus_metrics_view
 from common.views import healthz, readyz, root_index
 from editorial.api import api_router as wagtail_api_router
@@ -18,6 +19,7 @@ urlpatterns = [
     path("healthz", healthz, name="healthz"),
     path("readyz", readyz, name="readyz"),
     path("metrics", prometheus_metrics_view, name="prometheus-metrics"),
+    path("admin/two-step/", two_step_view, name="staff-two-step"),
     path("admin/", admin.site.urls),
     path("cms-admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),

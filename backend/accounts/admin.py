@@ -19,7 +19,7 @@ class UserAdmin(CSVAdminMixin, ModelAdmin):
     readonly_fields = ("last_login",)
     exclude = ("mfa_secret",)
     #: Whoever can set these can give themselves any access, so only superusers may.
-    access_fields = ("is_superuser", "is_staff", "groups", "user_permissions")
+    access_fields = ("is_superuser", "is_staff", "groups", "user_permissions", "mfa_enabled")
 
     def get_readonly_fields(self, request: HttpRequest, obj: Any = None) -> list[str]:
         fields = list(super().get_readonly_fields(request, obj))

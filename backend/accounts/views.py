@@ -276,7 +276,10 @@ class MFASetupView(APIView):
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request) -> Response:
-        data = services.setup_mfa(request.user)  # type: ignore[arg-type]
+        try:
+            data = services.setup_mfa(request.user)  # type: ignore[arg-type]
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(data, status=status.HTTP_200_OK)
 
 

@@ -11,7 +11,10 @@ Updated in session A5 (2026-12-14). Section 1 describes the security design. Sec
 - **Passwords:** Django validators enforce a minimum of 10 characters, reject passwords similar to the user's details, reject common passwords and reject all-numeric ones.
 - **MFA:**
   - TOTP (`pyotp`) is mandatory for the staff roles in `accounts/rbac.py::MFA_REQUIRED_ROLES`.
-  - Codes can be replayed for about 90 s. This is F3 defect 11, still open as launch gate L-15.
+  - Each code works once. `User.mfa_last_used_step` stores the 30-second step of the last accepted code, and only a newer one is accepted, also when two requests arrive together. One step of clock drift either way is allowed.
+  - The Django admin and Wagtail login pages only check the password. `accounts/two_step.py` marks such a session as pending: until the code is entered at `/admin/two-step/`, the visitor counts as signed out everywhere, including the API. Five attempts a minute are allowed.
+  - Staff without two-step login set it up on their first sign-in, so whoever signs in first with the password chooses the phone. Give new staff a fresh password, and let them sign in straight away.
+  - The secret cannot be replaced while two-step login is on. Only superusers can turn it off for someone else.
 - **Authorization:**
   - The DRF default is `IsAuthenticated`.
   - Staff endpoints use `RBACPermission` with a named `required_permission`; if none is declared, every request is refused.
@@ -113,7 +116,8 @@ Severity is for production unless stated. "Fixed" means a test failed before the
 | S-F4-15 | Razorpay **test-mode** key ID and secret were committed as defaults in `backend/config/settings/manual_test.py` and in `docs/LOCAL_DEPLOYMENT.md`. Test mode moves no real money, but anyone with the repository could use the sandbox account. The F4 secret scan searched logs and the database, not the repository, so it missed them. | Medium | **Removed from the files** (the last copy in A5, S-A5-05); still in git history. **Regenerate the key secret** (L-24) |
 | S-F4-16 | Login accepted a POST without a CSRF token (login CSRF). Found on Render staging. | Medium | **Fixed** in code, test `accounts/tests/test_login_csrf.py`; needs redeploy |
 | S-F4-17 | Storefront pages on Render had no HSTS / `X-Frame-Options` / `nosniff` (nginx set them in compose only). | Medium | **Fixed** in `next.config.ts`; needs redeploy |
-| F3-11 | TOTP codes can be replayed for about 90 s. | Medium | **Open** (L-15) |
+| F3-11 | TOTP codes can be replayed for about 90 s. | Medium | **Fixed** (L-15). `accounts/tests/test_totp_single_use.py` |
+| S-L55 | The Django admin and Wagtail login pages accepted a password alone, also for accounts with two-step login on, and that session worked for the staff API. An open session could also replace the two-step secret. | High | **Fixed** (L-55). `accounts/tests/test_two_step_staff.py` |
 
 ### Phase 6B findings (before F1; not re-verified in F4 unless stated)
 
