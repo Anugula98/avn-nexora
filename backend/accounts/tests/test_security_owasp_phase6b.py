@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 import uuid
 
 import pyotp
@@ -51,7 +52,7 @@ def test_staff_mfa_required_for_sensitive_roles():
         {
             "email": "finmfa@example.com",
             "password": "StrongPassword!2026",
-            "totp_code": pyotp.TOTP(mfa_data["secret"]).now(),
+            "totp_code": pyotp.TOTP(mfa_data["secret"]).at(int(time.time()), 1),  # each works once
         },
         format="json",
     )

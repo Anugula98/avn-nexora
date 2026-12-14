@@ -1,4 +1,5 @@
 import re
+import time
 
 import pyotp
 import pytest
@@ -194,7 +195,7 @@ def test_totp_mfa_flow() -> None:
         {
             "email": "mfa@avnnexora.in",
             "password": "StrongPassword!2026",
-            "totp_code": pyotp.TOTP(secret).now(),
+            "totp_code": pyotp.TOTP(secret).at(int(time.time()), 1),  # each code works once
         },
         format="json",
     )

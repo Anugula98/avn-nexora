@@ -23,7 +23,7 @@ from unfold.decorators import action
 
 from audit.services import record_audit_event
 
-_SKIP_FIELD_NAMES = {"password", "mfa_secret", "search_vector"}
+_SKIP_FIELD_NAMES = {"password", "mfa_secret", "mfa_last_used_step", "search_vector"}
 
 
 def _is_exportable_field(field: models.Field[Any, Any]) -> bool:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 import pyotp
@@ -12,10 +13,11 @@ from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.db import DatabaseError, transaction
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.http import HttpRequest
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from pyotp.utils import strings_equal
 
 from accounts.models import Address, User
 from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, ensure_rbac_groups, user_requires_mfa
@@ -26,6 +28,11 @@ logger = logging.getLogger(__name__)
 
 EMAIL_VERIFY_SALT = "accounts.email_verify"
 EMAIL_VERIFY_MAX_AGE_SECONDS = 86400
+TOTP_STEP_SECONDS = 30
+INVALID_TOTP_MESSAGE = (
+    "Invalid TOTP verification code. Each code works once: if you just used this one, "
+    "wait for the next."
+)
 
 
 def _user_snapshot(user: User) -> dict[str, Any]:
@@ -190,7 +197,7 @@ def authenticate_and_login(
 
     mfa_enforced = user.mfa_enabled or (is_flag_enabled("mfa_required") and bool(user.mfa_secret))
     if mfa_enforced:
-        if not totp_code or not pyotp.TOTP(user.mfa_secret).verify(totp_code, valid_window=1):
+        if not use_totp_code(user, totp_code):
             record_audit_event(  # transaction-ok: a rejected login must stay on record
                 action="login_failed",
                 model_name="accounts.User",
@@ -201,7 +208,10 @@ def authenticate_and_login(
                 ip_address=ip_address,
                 user_agent=user_agent,
             )
-            raise ValidationError("Valid TOTP MFA code is required.")
+            raise ValidationError(
+                "Valid TOTP MFA code is required. Each code works once: if you just used "
+                "this one, wait for the next."
+            )
 
     pre_login_session_key = request.session.session_key if hasattr(request, "session") else None
     login(request, user)
@@ -331,11 +341,38 @@ def confirm_password_reset(
     return user
 
 
+def _current_totp_step() -> int:
+    return int(time.time()) // TOTP_STEP_SECONDS
+
+
+def use_totp_code(user: User, code: str) -> bool:
+    """Accept a code once. The code before and after the current one allow for clock drift."""
+    if not user.mfa_secret or not code:
+        return False
+    totp = pyotp.TOTP(user.mfa_secret, interval=TOTP_STEP_SECONDS)
+    now = _current_totp_step()
+    step = next(
+        (s for s in (now + 1, now, now - 1) if strings_equal(code, totp.generate_otp(s))), None
+    )
+    if step is None:
+        return False
+    # One statement checks and records, so two requests at once cannot both use the code.
+    used = User.objects.filter(
+        Q(mfa_last_used_step__isnull=True) | Q(mfa_last_used_step__lt=step),
+        pk=user.pk,
+        mfa_secret=user.mfa_secret,
+    ).update(mfa_last_used_step=step)
+    if used:
+        user.mfa_last_used_step = step
+    return bool(used)
+
+
 def setup_mfa(user: User) -> dict[str, str]:
     """Generate a new TOTP secret and provisioning URI for the user."""
     secret = pyotp.random_base32()
     user.mfa_secret = secret
-    user.save(update_fields=["mfa_secret"])
+    user.mfa_last_used_step = None  # codes of the old secret no longer work at all
+    user.save(update_fields=["mfa_secret", "mfa_last_used_step"])
     uri = pyotp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="AVN Nexora")
     return {"secret": secret, "provisioning_uri": uri}
 
@@ -349,8 +386,8 @@ def enable_mfa(
     user_agent: str = "",
 ) -> User:
     """Verify TOTP code and enable MFA for the user."""
-    if not user.mfa_secret or not pyotp.TOTP(user.mfa_secret).verify(code, valid_window=1):
-        raise ValidationError("Invalid TOTP verification code.")
+    if not use_totp_code(user, code):
+        raise ValidationError(INVALID_TOTP_MESSAGE)
     old_values = _user_snapshot(user)
     user.mfa_enabled = True
     user.save(update_fields=["mfa_enabled"])
@@ -381,8 +418,8 @@ def disable_mfa(
         raise ValidationError(
             "Cannot disable MFA for staff roles handling money or customer data."
         )
-    if not user.mfa_secret or not pyotp.TOTP(user.mfa_secret).verify(code, valid_window=1):
-        raise ValidationError("Invalid TOTP verification code.")
+    if not use_totp_code(user, code):
+        raise ValidationError(INVALID_TOTP_MESSAGE)
     old_values = _user_snapshot(user)
     user.mfa_enabled = False
     user.mfa_secret = ""
