@@ -26,7 +26,13 @@ named), *pending*, *externally blocked*.
 | P1.4 Domain events | Tested | 2026-12-14. PostgreSQL 17.4, fake provider: full suite 1173 passed, 4 skipped. `events/tests/test_events.py`. Migration `events/0001` tested on an empty and a seeded database, with rollback. The publisher needs the background worker (L-30): until it runs, events are saved but stay unprocessed. Old events are not cleaned up yet |
 | P1.5 Accounting export | Tested | 2026-12-14. PostgreSQL 17.4, fake provider: full suite 1193 passed, 4 skipped. `accounting/tests/test_accounting_export.py`, `ACCOUNTING_EXPORT.md`. Migrations `accounting/0001`, `payments/0007`, `payments/0008` tested on an empty and a seeded database, with rollback. Needs the background worker (L-30) and an accountant's review of the formats |
 
+## Phase A, session A2
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| A2 Regression: API contract, shop and browser tests | Tested locally; CI pending | 2026-12-14. PostgreSQL 17.4, fake providers: every Chromium spec passed three times in a row (289), axe clean, Lighthouse accessibility 100. One open failure: purchase on WebKit iPad, seen only on Windows. [`TESTING.md`](TESTING.md), "Regression session A2". The requirement to pass three times in CI is unproven until this is pushed |
+
 ## Later
 
-Sessions A2 to A6, then gate G-A, Phase B, gate G-B and Phase C (C1 to C6), all pending. POS, offline
+Sessions A3 to A6, then gate G-A, Phase B, gate G-B and Phase C (C1 to C6), all pending. POS, offline
 sync, cycle counts, marketplaces and multi-vendor are backlog items and stay behind feature flags.

@@ -3,24 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { apiRequest } from "@/services/api";
 import { getCartBadges } from "@/services/catalog";
-
-interface HelpArticle {
-  id: string;
-  title: string;
-  category: string;
-  summary: string;
-  body: string;
-}
-
-interface SupportTicket {
-  id: string;
-  ticket_number: string;
-  subject: string;
-  category: string;
-  status: string;
-  // The customer API already leaves out internal staff notes.
-  messages?: { id: string; direction: "inbound" | "outbound"; body: string; created_at: string }[];
-}
+import type { HelpArticle, SupportTicket } from "@/services/responses";
 
 export default function SupportCenterPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -66,11 +49,12 @@ export default function SupportCenterPage() {
         if (!active || !badges.authenticated) return;
         apiRequest<SupportTicket[]>("/support/tickets/")
           .then((res) => {
-            if (active) setTickets(res);
+            // Keep a ticket created while this list was on its way.
+            if (active) setTickets((shown) => [
+              ...shown.filter((ticket) => !res.some((listed) => listed.id === ticket.id)), ...res,
+            ]);
           })
-          .catch(() => {
-            if (active) setTickets([]);
-          });
+          .catch(() => undefined);
       },
       () => undefined,
     );

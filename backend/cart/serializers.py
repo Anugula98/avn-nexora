@@ -1,0 +1,43 @@
+"""Response shapes of the cart API, published in the OpenAPI schema for the typed client.
+
+The views return the dictionaries built in ``cart.services``; ``test_response_contract.py``
+checks that those match these shapes.
+"""
+
+from rest_framework import serializers
+
+
+class CartItemSerializer(serializers.Serializer):
+    variant_id = serializers.IntegerField()
+    sku = serializers.CharField()
+    title = serializers.CharField()
+    product_name = serializers.CharField()
+    product_slug = serializers.CharField()
+    quantity = serializers.IntegerField()
+    unit_price_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
+    gst_rate = serializers.DecimalField(max_digits=5, decimal_places=2)
+    line_total_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
+    stock_status = serializers.CharField()
+
+
+class CartSummarySerializer(serializers.Serializer):
+    cart_id = serializers.IntegerField()
+    items = CartItemSerializer(many=True)  # type: ignore[assignment]
+    subtotal_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
+    warnings = serializers.ListField(child=serializers.CharField())
+
+
+class CartBadgesSerializer(serializers.Serializer):
+    authenticated = serializers.BooleanField()
+    cart_count = serializers.IntegerField()
+    wishlist_count = serializers.IntegerField()
+
+
+class WishlistItemSerializer(serializers.Serializer):
+    variant_id = serializers.IntegerField()
+    sku = serializers.CharField()
+    title = serializers.CharField()
+    product_name = serializers.CharField()
+    product_slug = serializers.CharField()
+    price_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
+    stock_status = serializers.CharField()

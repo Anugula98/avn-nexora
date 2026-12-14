@@ -13,6 +13,7 @@ from accounts.rbac import RBACPermission
 from cart.services import get_or_create_cart
 from checkout import services
 from checkout.models import CheckoutSession
+from checkout.response_schemas import ConfirmedCheckoutSerializer
 from checkout.sellers import get_default_seller, save_seller
 from checkout.serializers import CheckoutSessionSerializer, SellerSettingsSerializer
 from integrations.payment import get_checkout_provider
@@ -57,7 +58,7 @@ class CheckoutSessionCreateView(APIView):
 class CheckoutSessionConfirmView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=ConfirmedCheckoutSerializer)
     def post(self, request: Request, session_token: str) -> Response:
         provider = get_checkout_provider()
         if provider is None:

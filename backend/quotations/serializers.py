@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from payments.serializers import CheckoutPaymentSerializer
 from quotations.models import QuoteRequest, QuoteStatusHistory
 
 
@@ -90,3 +91,16 @@ class QuoteAddressSerializer(serializers.Serializer):
     city = serializers.CharField(max_length=100)
     state = serializers.CharField(max_length=100)
     pin_code = serializers.RegexField(regex=r"^\d{6}$")
+
+
+class QuotePaymentSerializer(CheckoutPaymentSerializer):
+    provider = serializers.CharField()
+    amount_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class QuoteCheckoutSerializer(serializers.Serializer):
+    quote_id = serializers.UUIDField()
+    quote_number = serializers.CharField()
+    order_id = serializers.IntegerField()
+    order_number = serializers.CharField()
+    payment = QuotePaymentSerializer()

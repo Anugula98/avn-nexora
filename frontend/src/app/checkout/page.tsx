@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, apiRequest } from "@/services/api";
 import type { Schema } from "@/services/contract/agreement";
-import { PaymentCheckout, type CheckoutPayment } from "@/components/storefront/PaymentCheckout";
+import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
 import { listAddresses, type Address } from "@/services/auth";
+import type { ConfirmedCheckout } from "@/services/responses";
 import { CART_CHANGED, getCartBadges } from "@/services/catalog";
 
 // Derived from the backend contract (POST /checkout/sessions/ returns CheckoutSession).
@@ -27,11 +28,6 @@ type CheckoutSessionData = Pick<
   | "estimated_days"
 >;
 
-interface ConfirmResult {
-  order: { order_number: string; total_inr: string; status: string; lookup_token?: string };
-  payment: CheckoutPayment;
-}
-
 export default function CheckoutPage() {
   const [email, setEmail] = useState("");
   const [recipientName, setRecipientName] = useState("");
@@ -45,7 +41,7 @@ export default function CheckoutPage() {
 
   const [session, setSession] = useState<CheckoutSessionData | null>(null);
   const [changes, setChanges] = useState<string[]>([]);
-  const [confirmed, setConfirmed] = useState<ConfirmResult | null>(null);
+  const [confirmed, setConfirmed] = useState<ConfirmedCheckout | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<Address[]>([]);
@@ -116,7 +112,7 @@ export default function CheckoutPage() {
     setError(null);
     setBusy(true);
     try {
-      const res = await apiRequest<ConfirmResult>(
+      const res = await apiRequest<ConfirmedCheckout>(
         `/checkout/sessions/${session.session_token}/confirm/`,
         {
           method: "POST",

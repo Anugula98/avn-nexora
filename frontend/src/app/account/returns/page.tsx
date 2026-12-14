@@ -2,14 +2,7 @@
 
 import Link from "next/link";
 import { AccountCollection } from "@/components/storefront/AccountCollection";
-
-interface CustomerReturn {
-  id: number;
-  order_id: number;
-  status: string;
-  return_awb: string;
-  refund_amount_inr: string;
-}
+import type { CustomerReturn } from "@/services/responses";
 
 export default function AccountReturnsPage() {
   return (

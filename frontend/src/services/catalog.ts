@@ -155,6 +155,12 @@ export interface CartSummary {
   warnings: string[];
 }
 
+export interface CartBadges {
+  authenticated?: boolean;
+  cart_count: number;
+  wishlist_count: number;
+}
+
 export interface WishlistItem {
   variant_id: number;
   sku: string;
@@ -340,7 +346,7 @@ export async function getCart(): Promise<CartSummary> {
 export const CART_CHANGED = "avn-cart-changed";
 
 export function getCartBadges(signal?: AbortSignal) {
-  return apiRequest<{ authenticated?: boolean; cart_count: number; wishlist_count: number }>(
+  return apiRequest<CartBadges>(
     "/cart/badges/",
     { signal },
   );

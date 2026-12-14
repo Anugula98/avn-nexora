@@ -1,0 +1,18 @@
+C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\scenes.py:24: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\scenes.py:297: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  s.world.use_nodes = True
+03:28.625  render           | Saved: 'C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\final\3d-printers.png'
+RENDERED 3d-printers
+06:13.766  render           | Saved: 'C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\final\3d-scanners.png'
+RENDERED 3d-scanners
+09:11.156  render           | Saved: 'C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\final\filaments.png'
+RENDERED filaments
+12:22.781  render           | Saved: 'C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\final\resins.png'
+RENDERED resins
+15:19.344  render           | Saved: 'C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\final\accessories.png'
+RENDERED accessories
+18:26.516  render           | Saved: 'C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\final\spare-parts.png'
+RENDERED spare-parts
+21:19.281  render           | Saved: 'C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\final\3d-printing-services.png'
+RENDERED 3d-printing-services

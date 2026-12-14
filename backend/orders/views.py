@@ -24,7 +24,7 @@ class CustomerOrderListView(APIView):
     def get(self, request: Request) -> Response:
         orders = (
             Order.objects.filter(user_id=request.user.pk)
-            .select_related("shipping_address", "channel")
+            .select_related("shipping_address", "channel", "seller")
             .prefetch_related("lines", "status_history")
         )
         return Response(OrderSerializer(orders, many=True).data)
@@ -40,7 +40,7 @@ class AdminOrderListView(APIView):
     )
     def get(self, request: Request) -> Response:
         qs = (
-            Order.objects.select_related("shipping_address", "channel")
+            Order.objects.select_related("shipping_address", "channel", "seller")
             .prefetch_related("lines", "status_history")
             .all()
         )

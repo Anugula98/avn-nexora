@@ -5,15 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ApiError, apiRequest, withQuery } from "@/services/api";
+import type { AdminOrder } from "@/services/responses";
 import { AccessDenied, accessDeniedStatus, type DeniedStatus } from "@/components/layout/AccessDenied";
-
-interface AdminOrder {
-  id: number;
-  order_number: string;
-  customer_email: string;
-  status: string;
-  total_inr: string;
-}
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);

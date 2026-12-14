@@ -44,6 +44,18 @@ test.describe("a customer stays inside their own data", () => {
     owner = { orderNumber, fileId, invoiceId: (await invoices())[0].id };
   });
 
+  test("the owner sees who sold the goods on their order and invoice", async ({ page }) => {
+    await useRole(page, "customer");
+    await page.goto("/orders");
+    const order = page.getByRole("group", { name: `Order ${owner.orderNumber}` });
+    await expect(order.getByText(/^Sold by .+ GSTIN \w{15}$/)).toBeVisible();
+
+    await page.goto("/account/invoices");
+    const invoice = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Download invoice" }) }).first();
+    await expect(invoice.getByText(/^Sold by /)).toBeVisible();
+    await expect(invoice.getByText(/₹[\d.]+/)).toBeVisible();
+  });
+
   test("staff pages are refused to a customer", async ({ page }) => {
     await useRole(page, "customer2");
     for (const [route, title] of [

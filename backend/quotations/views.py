@@ -14,6 +14,7 @@ from printing.services import ModelFilePermissionError, ModelFileStateError
 from quotations.models import QuoteRequest
 from quotations.serializers import (
     QuoteAddressSerializer,
+    QuoteCheckoutSerializer,
     QuoteRequestSerializer,
     RequestRevisionSerializer,
     SendManualQuoteSerializer,
@@ -132,7 +133,7 @@ class CustomerQuoteRejectView(APIView):
 class CustomerQuoteCheckoutView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(request=QuoteAddressSerializer, responses=OpenApiTypes.OBJECT)
+    @extend_schema(request=QuoteAddressSerializer, responses=QuoteCheckoutSerializer)
     def post(self, request: Request, quote_id: str) -> Response:
         quote = get_object_or_404(QuoteRequest, id=quote_id)
         serializer = QuoteAddressSerializer(data=request.data)

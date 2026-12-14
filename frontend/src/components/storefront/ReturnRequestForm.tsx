@@ -1,17 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 import { apiRequest } from "@/services/api";
 
 export type OrderLine = {
   id: number;
-  variant_id: number;
+  /** Null for custom prints, which have no catalogue variant. */
+  variant_id: number | null;
   name: string;
   variant_title: string;
   quantity: number;
 };
 
-export function ReturnRequestForm({ order, lines }: { order: number; lines: OrderLine[] }) {
+export function ReturnRequestForm({ order, lines: ordered }: { order: number; lines: OrderLine[] }) {
+  // The returns API identifies an item by its variant, so custom prints cannot be returned online.
+  const lines = ordered.filter((line) => line.variant_id !== null);
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -41,6 +45,14 @@ export function ReturnRequestForm({ order, lines }: { order: number; lines: Orde
     } finally {
       setBusy(false);
     }
+  }
+
+  if (!lines.length) {
+    return (
+      <p className="w-full border-t border-border pt-3 text-sm text-muted-foreground">
+        Custom prints cannot be returned online. <Link href="/support" className="font-semibold text-primary underline">Contact support</Link> if something is wrong.
+      </p>
+    );
   }
 
   return (

@@ -4,31 +4,24 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ReturnRequestForm, type OrderLine } from "@/components/storefront/ReturnRequestForm";
+import { ReturnRequestForm } from "@/components/storefront/ReturnRequestForm";
+import { SoldBy } from "@/components/storefront/SoldBy";
 import { usePolling } from "@/hooks/usePolling";
 import { ApiError, apiRequest } from "@/services/api";
+import type { CustomerOrder } from "@/services/responses";
 
 /** Nothing more happens to an order in these states without the customer acting. */
 const FINISHED = ["cancelled", "refunded", "returned", "delivered"];
 
-interface OrderItem {
-  id: number;
-  order_number: string;
-  status: string;
-  total_inr: string;
-  created_at: string;
-  lines: OrderLine[];
-}
-
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   async function load() {
     try {
-      setOrders(await apiRequest<OrderItem[]>("/orders/"));
+      setOrders(await apiRequest<CustomerOrder[]>("/orders/"));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Sign in to view your orders.");
     } finally {
@@ -37,7 +30,7 @@ export default function OrdersPage() {
   }
 
   useEffect(() => {
-    apiRequest<OrderItem[]>("/orders/")
+    apiRequest<CustomerOrder[]>("/orders/")
       .then(setOrders)
       .catch((err) =>
         setError(err instanceof ApiError ? err.message : "Sign in to view your orders.")
@@ -46,11 +39,11 @@ export default function OrdersPage() {
   }, []);
 
   usePolling(async (signal) => {
-    const latest = await apiRequest<OrderItem[]>("/orders/", { signal });
+    const latest = await apiRequest<CustomerOrder[]>("/orders/", { signal });
     if (!signal.aborted) setOrders(latest);
   }, orders.some((order) => !FINISHED.includes(order.status)));
 
-  async function handleCancel(order: OrderItem) {
+  async function handleCancel(order: CustomerOrder) {
     setError(null);
     setNotice(null);
     try {
@@ -86,7 +79,7 @@ export default function OrdersPage() {
           {notice}
         </div>
       )}
-      {orders.length === 0 ? (
+      {orders.length === 0 ? !error && (
         <Card className="p-6 text-center text-sm text-muted-foreground">No orders found.</Card>
       ) : (
         <div className="space-y-4">
@@ -97,6 +90,7 @@ export default function OrdersPage() {
                 <p className="text-xs text-muted-foreground">
                   Status: <span aria-live="polite" className="font-semibold text-foreground">{o.status}</span> • ₹{o.total_inr}
                 </p>
+                <SoldBy seller={o.seller} />
                 <Link href={`/tracking?order=${encodeURIComponent(o.order_number)}`} className="mt-2 inline-flex text-sm font-semibold text-primary underline">Track order</Link>
               </div>
               {["pending_payment", "paid", "processing"].includes(o.status) && (

@@ -127,10 +127,15 @@ The frontend's types for API paths and payloads come from the backend's OpenAPI 
 2. `cd frontend && npm run api:types` regenerates `src/services/generated/schema.d.ts`.
 3. `npm run typecheck` then fails if the client disagrees with the server:
    - `apiRequest`, `apiUrl` and `withQuery` accept only paths that exist in the schema.
-   - `src/services/contract/checks.ts` holds 31 `Agrees<ClientType, Schema[...]>` checks. A client
-     field missing on the server, or of a type the server does not send, is a compile error.
+   - `src/services/contract/checks.ts` compares each client type with the schema. A client field
+     missing on the server, or of a type the server does not send, is a compile error. Prefer
+     `ResponseOf<path, method>` or `RowOf<path>` over a schema name: they also fail when the endpoint
+     answers with something else, or publishes no shape at all.
    - `src/services/contract/negative.ts` proves the checks bite (`@ts-expect-error` cases).
 4. CI rebuilds both files and fails if either differs from the committed copy.
+5. `backend/common/tests/test_response_contract.py` calls the cart, checkout, order, tracking, return,
+   invoice, finance and organisation endpoints and validates the real answers against the schema, so
+   the schema itself cannot drift from what the server sends.
 
 Not covered by the contract:
 - JSON fields the server types as free-form (`unknown`): `key_features`, `option_schema`,
@@ -138,8 +143,9 @@ Not covered by the contract:
   unchecked.
 - The editorial endpoints under `/api/v2/cms/` (Wagtail), which are plain Django views and are
   excluded from the schema.
-- Client types with no `Agrees` check yet (for example cart, wishlist, orders, returns,
-  invoices, coupons). Add a check when touching one.
+- Endpoints that still publish a free-form object: catalogue facets, suggestions, comparison and
+  compatibility, the inventory, media and manufacturing summaries, and some B2B statements. Give the
+  view a response serializer and add a check when touching one.
 
 ## Frontend test inventory (F2, 2026-12-10)
 
@@ -274,3 +280,58 @@ The suite totals for the end of F4 are in `F4_REPORT.md`.
 - Razorpay sandbox tests run only when asked:
   `RAZORPAY_SANDBOX_KEY_ID=rzp_test_... RAZORPAY_SANDBOX_KEY_SECRET=... pytest integrations/tests/test_razorpay_sandbox.py payments/tests/test_payments.py::test_razorpay_test_mode_order_creation`
   — 4/4 passed on 2026-12-11 with the project's test-mode keys.
+
+## Regression session A2 (2026-12-14)
+
+Local, Windows 11, 4 logical processors, PostgreSQL 17.4, fake payment and courier providers, Celery
+tasks in-process, Django's development server. Not yet run on GitHub CI. Code under test: `4d6d60e`
+(includes the 3D storefront merge) plus the A2 changes.
+
+### Baseline, before any A2 change
+
+| Check | Result |
+| --- | --- |
+| Every spec, Chromium, once | 82 passed, 0 failed |
+| Key journeys, the other browsers and sizes | 56 passed, 1 failed: purchase on WebKit iPad |
+
+An earlier baseline attempt was stopped and discarded: it ran next to other tests and timed out.
+
+### After A2
+
+| Check | Result |
+| --- | --- |
+| Every spec, Chromium, three times in a row | 289 passed, 0 failed, 0 flaky |
+| Key journeys, the other browsers and sizes | 64 passed, 1 failed: purchase on WebKit iPad |
+| Purchase on WebKit iPad alone, five times | 5 passed |
+| axe, 25 pages in light and dark (5 need sign-in) | 0 violations of any impact |
+| Lighthouse accessibility, 5 pages, mobile and desktop | 100 on all (target 90) |
+| Shop unit tests (Vitest) | 165 passed, 0 skipped |
+| Backend, PostgreSQL | 1209 passed, 4 skipped (need Razorpay test keys), 1 failed: it pinned the old operation name `wishlist_retrieve`. Corrected to `wishlist_list` and rerun on PostgreSQL |
+| Backend, SQLite | 1097 passed, 117 skipped (PostgreSQL only) |
+
+Lighthouse performance, median of three runs:
+
+| Page | Mobile score | Mobile LCP | Mobile blocking time | Desktop score |
+| --- | --- | --- | --- | --- |
+| Home | 90 | 2.54 s | 347 ms | 87 |
+| Category | 85 | 3.09 s | 359 ms | 99 |
+| Product | 90 | 1.01 s | 411 ms | 100 |
+
+Against F3 the mobile scores are lower (93, 95, 91) and so is desktop home (100): the 3D home page and
+viewers add script work. Both were measured on the same kind of machine, not a controlled one.
+
+### Failures and their cause
+
+| Failure | Kind | Outcome |
+| --- | --- | --- |
+| A new support ticket vanished when the customer's ticket list arrived after it (1 of 3 runs) | Application | Fixed; `src/__tests__/support_page.test.tsx` |
+| The return form offered custom prints, which the returns API always refuses | Application | Fixed: custom prints are left out, with a link to support |
+| The orders page said "No orders found" when loading had failed | Application | Fixed |
+| Tracking showed an empty tracking number before the courier had issued one | Application | Fixed |
+| The schema gave the wrong answer for removing a cart item (204 instead of 200 with the cart) | Application (schema) | Fixed |
+| axe on signed-in pages waited for text inside the closed cart drawer | Test (new in A2) | Fixed |
+| Purchase on WebKit iPad stops responding, at a different step each time | Environment, probably | Open since F3 (`F3_REPORT.md`, 24). Seen only on Windows; the Linux CI job passed in F3. Cause not established |
+
+The payment journey now also sends the gateway's webhook twice and checks that the second is ignored and
+the order is marked paid once. The channel filter and finance exports are staff work, so they live in
+Django admin and are covered by backend tests, not by shop component tests.
