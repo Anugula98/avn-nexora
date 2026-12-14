@@ -7,13 +7,14 @@ test("guest browse → cart → checkout → pay → shipped → delivered", asy
   const order = await guestCheckout(page, buyer);
   const paid = await payWithTestCheckout(page);
 
-  // The gateway also reports the payment, and sends the same event twice.
+  // The gateway also reports the payment, and sends the same event again.
   const event = {
     id: `evt_${order.orderNumber}`, type: "payment.captured",
     orderId: paid.provider_order_id, paymentId: paid.provider_payment_id,
   };
   expect(await paymentWebhook(request, event)).toBe("accepted");
-  expect(await paymentWebhook(request, event)).toBe("duplicate_ignored");
+  // A repeat is accepted again until the worker has processed the first one, then ignored.
+  await expect.poll(() => paymentWebhook(request, event), { timeout: 30_000 }).toBe("duplicate_ignored");
   const lookup = await request.get(`/api/v1/orders/${order.orderNumber}/`, {
     params: { email: buyer.email, token: order.token },
   });

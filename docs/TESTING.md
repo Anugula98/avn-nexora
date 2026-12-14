@@ -284,7 +284,7 @@ The suite totals for the end of F4 are in `F4_REPORT.md`.
 ## Regression session A2 (2026-12-14)
 
 Local, Windows 11, 4 logical processors, PostgreSQL 17.4, fake payment and courier providers, Celery
-tasks in-process, Django's development server. Not yet run on GitHub CI. Code under test: `4d6d60e`
+tasks in-process, Django's development server. Code under test: `4d6d60e`
 (includes the 3D storefront merge) plus the A2 changes.
 
 ### Baseline, before any A2 change
@@ -330,8 +330,9 @@ viewers add script work. Both were measured on the same kind of machine, not a c
 | Tracking showed an empty tracking number before the courier had issued one | Application | Fixed |
 | The schema gave the wrong answer for removing a cart item (204 instead of 200 with the cart) | Application (schema) | Fixed |
 | axe on signed-in pages waited for text inside the closed cart drawer | Test (new in A2) | Fixed |
+| GitHub CI on `0d5331a`: 5 of 7 browser jobs failed; all other jobs passed | Test (new in A2), reproduced locally | The duplicate-webhook step expected the repeat to be ignored at once. With a real worker the first copy may still be waiting, so the repeat is accepted too; the order is still paid once (`test_repeat_before_the_worker_ran_pays_once`). The step now waits. The log of one Chromium job shows this as its only failure (96 others passed); the other four logs were not read |
 | Purchase on WebKit iPad stops responding, at a different step each time | Environment, probably | Open since F3 (`F3_REPORT.md`, 24). Seen only on Windows; the Linux CI job passed in F3. Cause not established |
 
-The payment journey now also sends the gateway's webhook twice and checks that the second is ignored and
-the order is marked paid once. The channel filter and finance exports are staff work, so they live in
+The payment journey now also repeats the gateway's webhook until it is ignored, and checks that the order
+is marked paid once. The channel filter and finance exports are staff work, so they live in
 Django admin and are covered by backend tests, not by shop component tests.

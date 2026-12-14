@@ -16,6 +16,7 @@ import pytest
 from django.db import connections, transaction
 from rest_framework.test import APIClient
 
+from common.testing import make_order
 from common.testing_modes import MODES, set_transaction_mode
 from integrations.payment import FakePaymentProvider
 from invoices.models import Invoice, InvoiceCounter
@@ -156,3 +157,21 @@ def test_resent_webhook_is_processed_if_the_first_delivery_broke_off(mode) -> No
     order.refresh_from_db()
     assert order.status == Order.STATUS_PAID
     assert PaymentEvent.objects.get().processed is True
+
+
+def test_repeat_before_the_worker_ran_pays_once(mode, monkeypatch) -> None:
+    """A repeat can arrive while the first copy still waits for the worker: both are queued."""
+    queued: list[int] = []
+    monkeypatch.setattr(process_payment_event_task, "delay", queued.append)
+    order = make_order(status=Order.STATUS_PENDING_PAYMENT)
+    payment = initiate_payment(order=order, provider=FakePaymentProvider())
+    ids = {"order_id": payment.provider_order_id, "payment_id": "pay_busy_worker"}
+    assert [_post("payment.captured", **ids) for _ in range(2)] == [200, 200]
+    assert len(queued) == 2
+    assert PaymentEvent.objects.count() == 1
+
+    for event_id in queued:
+        process_payment_event_task(event_id)
+    order.refresh_from_db()
+    assert order.status == Order.STATUS_PAID
+    assert OrderStatusHistory.objects.filter(order=order, to_status="paid").count() == 1

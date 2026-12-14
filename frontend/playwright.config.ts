@@ -24,7 +24,7 @@ export default defineConfig({
   // In CI, stop early and still write reports: after 10 failures, or before the step's time limit.
   maxFailures: process.env.CI ? 10 : 0,
   globalTimeout: process.env.CI ? 45 * 60_000 : 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }], ["json", { outputFile: "test-results/results.json" }]] : "list",
+  reporter: process.env.CI ? [["list"], ["github"], ["html", { open: "never" }], ["json", { outputFile: "test-results/results.json" }]] : "list",
   use: {
     baseURL,
     trace: "retain-on-failure",
