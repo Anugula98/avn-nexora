@@ -16,10 +16,12 @@
 - Customer 3D files and personalised designs (`printing`): private files with their own access rules.
 - Wagtail images: pictures inside CMS pages.
 
-## Being retired
+## Removed tables
 
-These tables are no longer used by the website or shown in the admin, or are used only by the hidden `media_master_api` endpoints. Migration `media_master/0005` copied their pictures and left every row in place. Drop them in a later release, once the live data is checked:
+Migration `media_master/0006` drops the tables that `MediaLink` replaced: both `ProductMedia` tables, `VariantMedia`, `CategoryMedia`, `BrandMedia`, `MediaFolder`, `MediaTag`, `MediaAssetTag`, `MediaTransformation` and `MediaUploadHistory`.
 
-`catalog.ProductMedia`, `media_master.ProductMedia`, `VariantMedia`, `CategoryMedia`, `BrandMedia`, `MediaFolder`, `MediaTag`, `MediaAssetTag`, `MediaTransformation`, `MediaUploadHistory`.
+Before it drops anything, it stops if one of them holds data that is stored nowhere else: a picture that `0005` did not copy, a folder or image size that staff added, a tag, or upload history. The message counts the rows. Back up the database, check the rows, then run `migrate` again with the environment variable `DROP_OLD_MEDIA_TABLES=1` to delete them.
 
-Keep the `media_master_api` flag off until then: its product, variant, category and brand endpoints still write to the old tables.
+The previous release reads the dropped `media_assets.folder_id` column, so restart the backend and workers with the new code straight after `migrate`.
+
+Reversing the migration recreates the tables empty. To get rows back, restore the backup.

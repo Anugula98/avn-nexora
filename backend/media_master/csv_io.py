@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import csv
 import io
-import json
 from typing import Any
 
 from django.core.exceptions import ValidationError
@@ -12,20 +11,11 @@ from catalog.models import Brand, Category, Product, ProductVariant
 from media_master import services
 from media_master.models import (
     MediaAsset,
-    MediaAssetTag,
-    MediaFolder,
     MediaLink,
-    MediaTag,
-    MediaTransformation,
-    MediaUploadHistory,
 )
 
 VALID_MEDIA_CSV_TYPES = {
-    "media_folders",
-    "media_transformations",
-    "media_tags",
     "media_assets",
-    "media_asset_tags",
     "product_media",
     "variant_media",
     "category_media",
@@ -60,9 +50,7 @@ def _int(val: str | None, default: int | None = None) -> int | None:
     return int(val.strip())
 
 
-def import_media_csv_text(
-    dataset_type: str, csv_text: str, *, actor: Any = None
-) -> tuple[int, list[str]]:
+def import_media_csv_text(dataset_type: str, csv_text: str) -> tuple[int, list[str]]:
     if dataset_type not in VALID_MEDIA_CSV_TYPES:
         raise ValidationError(f"Unsupported dataset type: {dataset_type}")
 
@@ -74,58 +62,7 @@ def import_media_csv_text(
         row = {k.strip(): (v.strip() if isinstance(v, str) else "") for k, v in raw.items() if k}
         try:
             with transaction.atomic():  # a bad row must not break the ones after it
-                if dataset_type == "media_folders":
-                    parent = None
-                    if row.get("parent_folder_code"):
-                        parent = MediaFolder.objects.filter(code=row["parent_folder_code"]).first()
-                        if parent is None:
-                            raise ValidationError(
-                                f"Unknown parent_folder_code '{row['parent_folder_code']}'."
-                            )
-                    MediaFolder.objects.update_or_create(
-                        code=row["code"],
-                        defaults={
-                            "name": row["name"],
-                            "parent_folder": parent,
-                            "folder_path": row["folder_path"],
-                            "description": row.get("description", ""),
-                            "is_active": _bool(row.get("is_active"), True),
-                        },
-                    )
-                elif dataset_type == "media_transformations":
-                    params_raw = row.get("transformation_parameters", "{}") or "{}"
-                    MediaTransformation.objects.update_or_create(
-                        code=row["code"],
-                        defaults={
-                            "name": row["name"],
-                            "description": row.get("description", ""),
-                            "resource_type": row.get("resource_type") or MediaAsset.RESOURCE_IMAGE,
-                            "width": _int(row.get("width")),
-                            "height": _int(row.get("height")),
-                            "crop_mode": row.get("crop_mode", "fill"),
-                            "gravity": row.get("gravity", "auto"),
-                            "quality": row.get("quality", "auto"),
-                            "output_format": row.get("output_format", "auto"),
-                            "device_pixel_ratio": row.get("device_pixel_ratio", "auto"),
-                            "transformation_parameters": json.loads(params_raw),
-                            "is_active": _bool(row.get("is_active"), True),
-                        },
-                    )
-                elif dataset_type == "media_tags":
-                    MediaTag.objects.update_or_create(
-                        code=row["code"],
-                        defaults={
-                            "name": row["name"],
-                            "description": row.get("description", ""),
-                            "is_active": _bool(row.get("is_active"), True),
-                        },
-                    )
-                elif dataset_type == "media_assets":
-                    folder = None
-                    if row.get("folder_code"):
-                        folder = MediaFolder.objects.filter(code=row["folder_code"]).first()
-                        if folder is None:
-                            raise ValidationError(f"Unknown folder_code '{row['folder_code']}'.")
+                if dataset_type == "media_assets":
                     secure_url = row.get("secure_url", "")
                     if secure_url:
                         services.validate_remote_url(
@@ -135,11 +72,10 @@ def import_media_csv_text(
                                 == MediaAsset.PROVIDER_CLOUDINARY
                             ),
                         )
-                    asset, _ = MediaAsset.objects.update_or_create(
+                    MediaAsset.objects.update_or_create(
                         asset_code=row["asset_code"],
                         defaults={
                             "name": row["name"],
-                            "folder": folder,
                             "provider": row.get("provider") or MediaAsset.PROVIDER_CLOUDINARY,
                             "cloudinary_asset_id": row.get("cloudinary_asset_id") or None,
                             "public_id": row.get("public_id", ""),
@@ -164,17 +100,6 @@ def import_media_csv_text(
                             "is_active": _bool(row.get("is_active"), True),
                         },
                     )
-                    MediaUploadHistory.objects.create(
-                        media_asset=asset,
-                        operation=MediaUploadHistory.OP_CSV_IMPORT,
-                        new_public_id=asset.public_id,
-                        status=MediaUploadHistory.STATUS_SUCCESS,
-                        performed_by=actor if getattr(actor, "is_authenticated", False) else None,
-                    )
-                elif dataset_type == "media_asset_tags":
-                    asset = MediaAsset.objects.get(asset_code=row["asset_code"])
-                    tag = MediaTag.objects.get(code=row["tag_code"])
-                    MediaAssetTag.objects.get_or_create(media_asset=asset, media_tag=tag)
                 elif dataset_type in _LINK_TARGETS:
                     field, column, lookup = _LINK_TARGETS[dataset_type]
                     target = _LINK_MODELS[field].objects.get(**{lookup: row[column].strip()})
@@ -205,67 +130,11 @@ def export_media_csv_text(dataset_type: str) -> str:
     buf = io.StringIO()
     writer = csv.writer(buf)
 
-    if dataset_type == "media_folders":
-        writer.writerow(
-            ["code", "name", "parent_folder_code", "folder_path", "description", "is_active"]
-        )
-        for f in MediaFolder.objects.select_related("parent_folder").all():
-            writer.writerow(
-                [
-                    f.code,
-                    f.name,
-                    f.parent_folder.code if f.parent_folder else "",
-                    f.folder_path,
-                    f.description,
-                    f.is_active,
-                ]
-            )
-    elif dataset_type == "media_transformations":
-        writer.writerow(
-            [
-                "code",
-                "name",
-                "description",
-                "resource_type",
-                "width",
-                "height",
-                "crop_mode",
-                "gravity",
-                "quality",
-                "output_format",
-                "device_pixel_ratio",
-                "transformation_parameters",
-                "is_active",
-            ]
-        )
-        for t in MediaTransformation.objects.all():
-            writer.writerow(
-                [
-                    t.code,
-                    t.name,
-                    t.description,
-                    t.resource_type,
-                    t.width or "",
-                    t.height or "",
-                    t.crop_mode,
-                    t.gravity,
-                    t.quality,
-                    t.output_format,
-                    t.device_pixel_ratio,
-                    json.dumps(t.transformation_parameters),
-                    t.is_active,
-                ]
-            )
-    elif dataset_type == "media_tags":
-        writer.writerow(["code", "name", "description", "is_active"])
-        for tag in MediaTag.objects.all():
-            writer.writerow([tag.code, tag.name, tag.description, tag.is_active])
-    elif dataset_type == "media_assets":
+    if dataset_type == "media_assets":
         writer.writerow(
             [
                 "asset_code",
                 "name",
-                "folder_code",
                 "provider",
                 "cloudinary_asset_id",
                 "public_id",
@@ -286,12 +155,11 @@ def export_media_csv_text(dataset_type: str) -> str:
                 "is_active",
             ]
         )
-        for a in MediaAsset.objects.select_related("folder").all():
+        for a in MediaAsset.objects.all():
             writer.writerow(
                 [
                     a.asset_code,
                     a.name,
-                    a.folder.code if a.folder else "",
                     a.provider,
                     a.cloudinary_asset_id or "",
                     a.public_id,
@@ -312,10 +180,6 @@ def export_media_csv_text(dataset_type: str) -> str:
                     a.is_active,
                 ]
             )
-    elif dataset_type == "media_asset_tags":
-        writer.writerow(["asset_code", "tag_code"])
-        for mat in MediaAssetTag.objects.select_related("media_asset", "media_tag").all():
-            writer.writerow([mat.media_asset.asset_code, mat.media_tag.code])
     elif dataset_type in _LINK_TARGETS:
         field, column, lookup = _LINK_TARGETS[dataset_type]
         writer.writerow([column, "asset_code", "media_role", "position", "is_primary", "is_active"])

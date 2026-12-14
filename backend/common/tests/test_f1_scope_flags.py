@@ -1,6 +1,6 @@
 """F1 scope decision: API surfaces with no consumer are hidden behind feature flags.
 
-* ``media_master_api`` - the 16 media_master HTTP endpoints (public resolve, customer upload,
+* ``media_master_api`` - the 7 media_master HTTP endpoints (public resolve, customer upload,
   admin library). No mounted frontend page calls them; the Django admin screens stay available.
 * ``fx_exchange_rates_api`` - the exchange-rate admin endpoint. No price calculation reads
   CurrencyExchangeRate, so editing rates through the API has no effect today.
@@ -20,9 +20,8 @@ from common.flags import is_enabled, set_flag
 pytestmark = pytest.mark.django_db
 
 MEDIA_URLS = [
-    "/api/v1/media/transformations/",
     "/api/v1/admin/media/assets/",
-    "/api/v1/admin/media/folders/",
+    "/api/v1/admin/media/reports/",
 ]
 FX_URL = "/api/v1/admin/pricing/exchange-rates/"
 

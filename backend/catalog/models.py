@@ -224,32 +224,6 @@ class ProductVariant(models.Model):
         return f"{self.sku} ({self.title})"
 
 
-class ProductMedia(models.Model):
-    """Replaced by ``media_master.MediaLink``. Unused; kept until its copied rows are checked."""
-
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="media")
-    variant = models.ForeignKey(
-        ProductVariant,
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="media",
-    )
-    image_url = models.CharField(max_length=500)
-    thumb_url = models.CharField(max_length=500, blank=True, default="")
-    medium_url = models.CharField(max_length=500, blank=True, default="")
-    alt_text = models.CharField(max_length=255, blank=True, default="")
-    sort_order = models.PositiveIntegerField(default=0)
-    is_primary = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-is_primary", "sort_order", "id"]
-
-    def __str__(self) -> str:
-        return f"Media for {self.product.slug}"
-
-
 class AttributeGroup(models.Model):
     code = models.SlugField(max_length=64, unique=True)
     name = models.CharField(max_length=120, unique=True)

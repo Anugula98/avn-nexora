@@ -9,19 +9,9 @@ urlpatterns = [
         name="media-public-resolve-variant",
     ),
     path(
-        "media/transformations/",
-        views.PublicMediaTransformationListView.as_view(),
-        name="media-public-transformations",
-    ),
-    path(
         "media/customer-upload/",
         views.CustomerPrivateMediaUploadView.as_view(),
         name="media-customer-upload",
-    ),
-    path(
-        "admin/media/folders/",
-        views.AdminMediaFolderListCreateView.as_view(),
-        name="admin-media-folders",
     ),
     path(
         "admin/media/assets/",
@@ -42,41 +32,6 @@ urlpatterns = [
         "admin/media/assets/<int:asset_id>/safe-delete/",
         views.AdminSafeDeleteAssetView.as_view(),
         name="admin-media-safe-delete",
-    ),
-    path(
-        "admin/media/products/",
-        views.AdminProductMediaListCreateView.as_view(),
-        name="admin-media-products",
-    ),
-    path(
-        "admin/media/variants/",
-        views.AdminVariantMediaListCreateView.as_view(),
-        name="admin-media-variants",
-    ),
-    path(
-        "admin/media/categories/",
-        views.AdminCategoryMediaListCreateView.as_view(),
-        name="admin-media-categories",
-    ),
-    path(
-        "admin/media/brands/",
-        views.AdminBrandMediaListCreateView.as_view(),
-        name="admin-media-brands",
-    ),
-    path(
-        "admin/media/transformations/",
-        views.AdminMediaTransformationListCreateView.as_view(),
-        name="admin-media-transformations",
-    ),
-    path(
-        "admin/media/tags/",
-        views.AdminMediaTagListCreateView.as_view(),
-        name="admin-media-tags",
-    ),
-    path(
-        "admin/media/history/",
-        views.AdminMediaHistoryListView.as_view(),
-        name="admin-media-history",
     ),
     path(
         "admin/media/reports/",

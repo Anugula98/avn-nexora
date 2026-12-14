@@ -1,5 +1,7 @@
 # Cloudinary Media Master Implementation Tracker
 
+> History of the first build. Most of its tables, endpoints and screens have since been removed; see `media_architecture.md`.
+
 | Component | Status | Notes |
 | --- | --- | --- |
 | 10 Media Master Models (`media_master`) | Completed | `backend/media_master/models.py` |

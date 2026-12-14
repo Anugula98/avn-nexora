@@ -77,7 +77,6 @@ PUBLIC: dict[str, set[str]] = {
     "api/v1/pricing/customer-groups/": {"get"},
     "api/v1/pricing/resolve/": {"get"},
     "api/v1/media/resolve/variant/<int:variant_id>/": {"get"},
-    "api/v1/media/transformations/": {"get"},
     # Guest cart and checkout (scoped to the visitor's session).
     "api/v1/cart/": {"get"},
     "api/v1/cart/badges/": {"get"},

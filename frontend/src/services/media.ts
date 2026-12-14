@@ -3,27 +3,17 @@ import { apiRequest, withQuery } from "@/services/api";
 export interface ResolvedVariantMedia {
   variant_id: number;
   sku: string;
-  source: "variant" | "product_fallback" | "category_placeholder" | "website_placeholder" | "none";
+  source: "variant" | "product_fallback" | "category_placeholder" | "none";
   is_generic_illustration: boolean;
   asset_code: string;
   url: string;
   alt_text: string;
 }
 
-export interface MediaFolder {
-  id: number;
-  code: string;
-  name: string;
-  folder_path: string;
-  is_active: boolean;
-}
-
 export interface MediaAsset {
   id: number;
   asset_code: string;
   name: string;
-  folder: number | null;
-  folder_path: string;
   provider: string;
   public_id: string;
   secure_url: string;
@@ -74,13 +64,8 @@ export const mediaApi = {
       `/media/resolve/variant/${variantId}/?preset=${encodeURIComponent(preset)}`
     ),
 
-  listFolders: () => apiRequest<MediaFolder[]>("/admin/media/folders/"),
-
-  listAssets: (params?: { folder?: string; q?: string }) => {
-    return apiRequest<MediaAsset[]>(
-      withQuery("/admin/media/assets/", { folder: params?.folder, q: params?.q })
-    );
-  },
+  listAssets: (params?: { q?: string }) =>
+    apiRequest<MediaAsset[]>(withQuery("/admin/media/assets/", { q: params?.q })),
 
   requestSignedUpload: (payload: {
     folder_path: string;
@@ -94,18 +79,6 @@ export const mediaApi = {
 
   registerAsset: (payload: Record<string, unknown>) =>
     apiRequest<MediaAsset>("/admin/media/assets/register/", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-
-  mapVariantMedia: (payload: {
-    variant: number;
-    media_asset: number;
-    media_role?: string;
-    position?: number;
-    is_primary?: boolean;
-  }) =>
-    apiRequest("/admin/media/variants/", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

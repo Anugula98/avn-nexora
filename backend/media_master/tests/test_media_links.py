@@ -1,25 +1,22 @@
 from __future__ import annotations
 
 import io
-from importlib import import_module
 from typing import Any
 
 import pytest
 from django.contrib.admin.sites import site
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import IntegrityError, connection, transaction
-from django.db.migrations.loader import MigrationLoader
+from django.db import IntegrityError, transaction
 from django.test import Client
 from django.urls import reverse
 from PIL import Image
 
 from accounts.models import User
 from catalog.models import Brand, Category, Product, ProductVariant
-from catalog.models import ProductMedia as OldProductMedia
 from catalog.serializers import ProductListSerializer
 from common.media_service import ImageUrl, MediaService
 from media_master.library import asset_for_url
-from media_master.models import CategoryMedia, MediaAsset, MediaLink
+from media_master.models import MediaAsset, MediaLink
 
 pytestmark = pytest.mark.django_db
 CDN = "https://res.cloudinary.com/demo/image/upload"
@@ -121,49 +118,6 @@ def test_database_refuses_a_link_with_two_places(product: Product) -> None:
         MediaLink.objects.filter(pk=link.pk).update(brand=product.brand)
 
 
-def test_migration_copies_older_pictures_once_and_keeps_the_old_rows(product: Product) -> None:
-    variant = ProductVariant.objects.create(
-        product=product, sku="DEMO-2", title="Blue", price_inr="1.00"
-    )
-    for name, main, target in (
-        ("old-a", True, None),
-        ("old-b", True, None),
-        ("blue", False, variant),
-    ):
-        OldProductMedia.objects.create(
-            product=product,
-            variant=target,
-            image_url=f"{CDN}/v1/{name}.png",
-            thumb_url=f"{CDN}/w_300/v1/{name}.png",
-            alt_text=name,
-            is_primary=main,
-        )
-    Product.objects.filter(pk=product.pk).update(image_url=f"{CDN}/v1/unused.png")
-    Brand.objects.filter(pk=product.brand_id).update(logo_url=f"{CDN}/v1/logo.png")
-    accessories = Category.objects.create(name="Accessories", slug="accessories")
-    CategoryMedia.objects.create(category=accessories, media_asset=picture("own"), is_primary=True)
-
-    migration = import_module("media_master.migrations.0005_copy_pictures_to_links")
-    # The models as they are while migrating: no signals and no custom save().
-    state = MigrationLoader(connection).project_state([("media_master", "0004_media_link")])
-    for _ in range(2):
-        migration.copy_pictures(state.apps, None)
-
-    links = MediaLink.objects.filter(product=product)
-    assert [(link.alt_text, link.media_type, link.is_primary) for link in links.order_by("id")] == [
-        ("old-a", "product", True),
-        ("old-b", "product", False),
-        ("blue", "variant", False),
-    ]
-    assert url_of(product).endswith("/old-a.png")
-    assert MediaAsset.objects.filter(secure_url__endswith="/unused.png").exists()
-    assert url_of(accessories).endswith("/own.png")  # the website's default never replaces it
-    assert "/avn-nexora/categories/filaments.png" in url_of(product.category)
-    assert MediaLink.objects.filter(brand=product.brand).count() == 1
-    assert MediaLink.objects.filter(site_slot="share_image").count() == 1
-    assert OldProductMedia.objects.count() == 3
-
-
 @pytest.fixture
 def staff(client: Client) -> Client:
     client.force_login(
@@ -259,15 +213,13 @@ def test_bulk_deactivate_updates_the_catalogue(staff: Client, product: Product) 
         assert bool(url_of(product.category)) is shown
 
 
-def test_picture_screens_open_and_the_old_ones_are_gone(staff: Client, product: Product) -> None:
+def test_picture_screens_open(staff: Client, product: Product) -> None:
     MediaLink.objects.create(product=product, media_asset=picture("a"), is_primary=True)
     for name in ("media_master_mediaasset", "media_master_medialink", "catalog_product"):
         assert staff.get(reverse(f"admin:{name}_changelist")).status_code == 200
         assert staff.get(reverse(f"admin:{name}_add")).status_code == 200
     product_page = reverse("admin:catalog_product_change", args=[product.pk])
     assert staff.get(product_page).status_code == 200
-    assert not site.is_registered(OldProductMedia)
-    assert not site.is_registered(CategoryMedia)
 
 
 def test_duplicating_a_product_keeps_its_gallery(product: Product) -> None:

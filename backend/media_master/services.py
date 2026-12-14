@@ -17,19 +17,13 @@ from django.db.models import Count, Sum
 
 from audit.services import record_audit_event
 from catalog.models import Brand, Category, Product, ProductVariant
+from common.cloudinary_storage import resized_image_url
 from common.media_service import MediaService
 from common.upload_checks import UploadRejectedError, check_pdf, check_picture, is_private_folder
 from media_master.library import main_link
 from media_master.models import (
-    BrandMedia,
-    CategoryMedia,
     MediaAsset,
-    MediaFolder,
     MediaLink,
-    MediaTransformation,
-    MediaUploadHistory,
-    ProductMedia,
-    VariantMedia,
 )
 
 PUBLIC_ALLOWED_EXTENSIONS = {
@@ -187,6 +181,17 @@ def verify_cloudinary_webhook_signature(
 
 
 @transaction.atomic
+def audit_new_asset(asset: MediaAsset, *, actor: Any, operation: str) -> None:
+    record_audit_event(
+        action="create",
+        model_name="media_master.MediaAsset",
+        object_id=str(asset.pk),
+        actor=actor,
+        new_values={"public_id": asset.public_id, "operation": operation},
+    )
+
+
+@transaction.atomic
 def register_existing_asset(
     *,
     asset_code: str,
@@ -194,7 +199,6 @@ def register_existing_asset(
     public_id: str,
     secure_url: str,
     cloudinary_asset_id: str | None = None,
-    folder: MediaFolder | None = None,
     resource_type: str = MediaAsset.RESOURCE_IMAGE,
     delivery_type: str = MediaAsset.DELIVERY_UPLOAD,
     checksum: str = "",
@@ -215,7 +219,6 @@ def register_existing_asset(
     asset = MediaAsset.objects.create(
         asset_code=asset_code,
         name=name,
-        folder=folder,
         provider=MediaAsset.PROVIDER_CLOUDINARY,
         cloudinary_asset_id=cloudinary_asset_id or None,
         public_id=public_id,
@@ -227,13 +230,7 @@ def register_existing_asset(
         uploaded_by=actor if getattr(actor, "is_authenticated", False) else None,
         **extra,
     )
-    MediaUploadHistory.objects.create(
-        media_asset=asset,
-        operation=MediaUploadHistory.OP_REGISTER,
-        new_public_id=public_id,
-        status=MediaUploadHistory.STATUS_SUCCESS,
-        performed_by=actor if getattr(actor, "is_authenticated", False) else None,
-    )
+    audit_new_asset(asset, actor=actor, operation="register")
     return asset
 
 
@@ -242,7 +239,7 @@ def upload_asset_to_cloudinary(
     file_obj: Any,
     asset_code: str,
     name: str,
-    folder: MediaFolder | None = None,
+    folder_path: str = "avn-nexora/website/uploads",
     resource_type: str = MediaAsset.RESOURCE_IMAGE,
     delivery_type: str = MediaAsset.DELIVERY_UPLOAD,
     actor: Any = None,
@@ -255,7 +252,7 @@ def upload_asset_to_cloudinary(
     if MediaAsset.objects.filter(checksum=checksum, is_active=True).exists():
         raise ValidationError(f"Duplicate file content detected (checksum {checksum[:12]}...).")
 
-    folder_path = folder.folder_path.rstrip("/") if folder else "avn-nexora/website/uploads"
+    folder_path = folder_path.rstrip("/")
     refuse_public_file_in_private_folder(folder_path, delivery_type)
     try:
         result = cloudinary.uploader.upload(
@@ -275,7 +272,6 @@ def upload_asset_to_cloudinary(
             asset = MediaAsset.objects.create(
                 asset_code=asset_code,
                 name=name,
-                folder=folder,
                 provider=MediaAsset.PROVIDER_CLOUDINARY,
                 cloudinary_asset_id=result.get("asset_id") or None,
                 public_id=public_id,
@@ -292,13 +288,7 @@ def upload_asset_to_cloudinary(
                 upload_status=MediaAsset.UPLOAD_UPLOADED,
                 uploaded_by=actor if getattr(actor, "is_authenticated", False) else None,
             )
-            MediaUploadHistory.objects.create(
-                media_asset=asset,
-                operation=MediaUploadHistory.OP_UPLOAD,
-                new_public_id=public_id,
-                status=MediaUploadHistory.STATUS_SUCCESS,
-                performed_by=actor if getattr(actor, "is_authenticated", False) else None,
-            )
+            audit_new_asset(asset, actor=actor, operation="upload")
             return asset
     except Exception:
         # Compensating rollback if DB persistence fails after Cloudinary upload succeeded
@@ -323,13 +313,6 @@ def safe_delete_asset(
     asset.is_active = False
     asset.upload_status = MediaAsset.UPLOAD_DELETED
     asset.save(update_fields=["is_active", "upload_status", "updated_at"])
-    MediaUploadHistory.objects.create(
-        media_asset=asset,
-        operation=MediaUploadHistory.OP_DELETE,
-        previous_public_id=prev_pid,
-        status=MediaUploadHistory.STATUS_SUCCESS,
-        performed_by=actor if getattr(actor, "is_authenticated", False) else None,
-    )
     record_audit_event(
         action="delete",
         model_name="media_master.MediaAsset",
@@ -339,46 +322,36 @@ def safe_delete_asset(
     )
 
 
-def build_transformed_url(asset: MediaAsset, transformation: MediaTransformation | None) -> str:
-    if not asset.secure_url:
-        return ""
-    if not transformation or asset.provider != MediaAsset.PROVIDER_CLOUDINARY:
-        return asset.secure_url
-    parts: list[str] = []
-    if transformation.width:
-        parts.append(f"w_{transformation.width}")
-    if transformation.height:
-        parts.append(f"h_{transformation.height}")
-    if transformation.crop_mode:
-        parts.append(f"c_{transformation.crop_mode}")
-    if transformation.gravity:
-        parts.append(f"g_{transformation.gravity}")
-    if transformation.quality:
-        parts.append(f"q_{transformation.quality}")
-    if transformation.output_format:
-        parts.append(f"f_{transformation.output_format}")
-    if transformation.device_pixel_ratio:
-        parts.append(f"dpr_{transformation.device_pixel_ratio}")
-    if not parts:
-        return asset.secure_url
-    marker = "/upload/"
-    if marker in asset.secure_url:
-        prefix, rest = asset.secure_url.split(marker, 1)
-        return f"{prefix}{marker}{','.join(parts)}/{rest}"
-    return asset.secure_url
+# Named sizes: width, height and how the picture is fitted.
+IMAGE_PRESETS = {
+    "product-card": "w_400,h_400,c_fill,g_auto",
+    "product-thumbnail": "w_200,h_200,c_fill,g_auto",
+    "product-detail": "w_1200,h_1200,c_limit",
+    "product-zoom": "w_1600,h_1600,c_limit",
+    "category-card": "w_800,h_800,c_fill,g_auto",
+    "category-banner": "w_1920,h_600,c_fill,g_auto",
+    "homepage-banner": "w_1920,h_800,c_fill,g_auto",
+    "mobile-banner": "w_1080,h_1350,c_fill,g_auto",
+    "brand-logo": "w_256,h_256,c_fit",
+    "colour-swatch": "w_80,h_80,c_fill,g_auto",
+}
+
+
+def build_preset_url(asset: MediaAsset, preset: str) -> str:
+    """The picture at a named size, or the original for an unknown size or another host."""
+    size = IMAGE_PRESETS.get(preset)
+    return (resized_image_url(asset.secure_url, size) if size else "") or asset.secure_url
 
 
 def resolve_variant_image(
-    variant_id: int, *, transformation_code: str = "product-detail"
+    variant_id: int, *, preset: str = "product-detail"
 ) -> dict[str, Any]:
-    """Resolve image with priority: variant -> product -> category -> website placeholder."""
+    """Resolve image with priority: variant -> product -> category."""
     variant = ProductVariant.objects.select_related("product", "product__category").filter(
         pk=variant_id
     ).first()
     if variant is None:
         raise ValidationError(f"Variant {variant_id} not found.")
-
-    preset = MediaTransformation.objects.filter(code=transformation_code, is_active=True).first()
 
     for source, generic, name, target in (
         ("variant", False, f"{variant.product.name} - {variant.title}", {"variant": variant}),
@@ -403,47 +376,36 @@ def resolve_variant_image(
                 "source": source,
                 "is_generic_illustration": generic,
                 "asset_code": link.media_asset.asset_code,
-                "url": build_transformed_url(link.media_asset, preset),
+                "url": build_preset_url(link.media_asset, preset),
                 "alt_text": link.alt_text or link.media_asset.alt_text or name,
             }
 
-    placeholder = MediaAsset.objects.filter(
-        folder__code="website-placeholders", is_active=True
-    ).first()
     return {
         "variant_id": variant.pk,
         "sku": variant.sku,
-        "source": "website_placeholder" if placeholder else "none",
+        "source": "none",
         "is_generic_illustration": True,
-        "asset_code": placeholder.asset_code if placeholder else "",
-        "url": build_transformed_url(placeholder, preset) if placeholder else "",
+        "asset_code": "",
+        "url": "",
         "alt_text": variant.product.name,
     }
 
 
 def get_media_reports() -> dict[str, Any]:
+    def places_with_picture(media_type: str, *, main_only: bool = False) -> int:
+        links = MediaLink.objects.live().filter(media_type=media_type)
+        if main_only:
+            links = links.filter(is_primary=True)
+        return links.values(f"{media_type}_id").distinct().count()
+
     total_products = Product.objects.count()
-    products_with_primary = (
-        ProductMedia.objects.filter(is_primary=True, is_active=True)
-        .values("product_id")
-        .distinct()
-        .count()
-    )
+    products_with_primary = places_with_picture(MediaLink.TYPE_PRODUCT, main_only=True)
     total_variants = ProductVariant.objects.count()
-    variants_with_primary = (
-        VariantMedia.objects.filter(is_primary=True, is_active=True)
-        .values("variant_id")
-        .distinct()
-        .count()
-    )
+    variants_with_primary = places_with_picture(MediaLink.TYPE_VARIANT, main_only=True)
     total_categories = Category.objects.count()
-    categories_with_media = (
-        CategoryMedia.objects.filter(is_active=True).values("category_id").distinct().count()
-    )
+    categories_with_media = places_with_picture(MediaLink.TYPE_CATEGORY)
     total_brands = Brand.objects.count()
-    brands_with_media = (
-        BrandMedia.objects.filter(is_active=True).values("brand_id").distinct().count()
-    )
+    brands_with_media = places_with_picture(MediaLink.TYPE_BRAND)
 
     duplicate_checksums = list(
         MediaAsset.objects.exclude(checksum="")
@@ -451,17 +413,7 @@ def get_media_reports() -> dict[str, Any]:
         .annotate(c=Count("id"))
         .filter(c__gt=1)
     )
-    unused_assets = (
-        MediaAsset.objects.filter(
-            is_active=True,
-            product_mappings__isnull=True,
-            variant_mappings__isnull=True,
-            category_mappings__isnull=True,
-            brand_mappings__isnull=True,
-        )
-        .distinct()
-        .count()
-    )
+    unused_assets = MediaAsset.objects.filter(is_active=True, links__isnull=True).count()
     storage_sum = MediaAsset.objects.filter(is_active=True).aggregate(
         total=Sum("file_size_bytes")
     )["total"]

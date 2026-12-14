@@ -852,86 +852,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/media/brands/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin_media_brands_list"];
-        put?: never;
-        post: operations["admin_media_brands_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/media/categories/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin_media_categories_list"];
-        put?: never;
-        post: operations["admin_media_categories_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/media/folders/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin_media_folders_list"];
-        put?: never;
-        post: operations["admin_media_folders_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/media/history/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin_media_history_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/media/products/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin_media_products_list"];
-        put?: never;
-        post: operations["admin_media_products_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/media/reports/": {
         parameters: {
             query?: never;
@@ -942,54 +862,6 @@ export interface paths {
         get: operations["admin_media_reports_retrieve"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/media/tags/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin_media_tags_list"];
-        put?: never;
-        post: operations["admin_media_tags_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/media/transformations/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin_media_transformations_list"];
-        put?: never;
-        post: operations["admin_media_transformations_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/media/variants/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin_media_variants_list"];
-        put?: never;
-        post: operations["admin_media_variants_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2996,22 +2868,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/media/transformations/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["media_transformations_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/orders/": {
         parameters: {
             query?: never;
@@ -4617,31 +4473,6 @@ export interface components {
             description: string;
             is_active: boolean;
         };
-        BrandMedia: {
-            readonly id: number;
-            brand: number;
-            media_asset: number;
-            readonly asset_code: string;
-            readonly secure_url: string;
-            /** @default logo */
-            media_role: components["schemas"]["MediaRoleEnum"];
-            position: number;
-            /** @default false */
-            is_primary: boolean;
-            /** @default true */
-            is_active: boolean;
-        };
-        BrandMediaRequest: {
-            brand: number;
-            media_asset: number;
-            /** @default logo */
-            media_role: components["schemas"]["MediaRoleEnum"];
-            position?: number;
-            /** @default false */
-            is_primary: boolean;
-            /** @default true */
-            is_active: boolean;
-        };
         BrandRequest: {
             name: string;
             slug: string;
@@ -4734,31 +4565,6 @@ export interface components {
          * @enum {string}
          */
         CategoryEnum: "order" | "product" | "technical" | "installation" | "repair" | "warranty";
-        CategoryMedia: {
-            readonly id: number;
-            category: number;
-            media_asset: number;
-            readonly asset_code: string;
-            readonly secure_url: string;
-            /** @default primary */
-            media_role: components["schemas"]["MediaRoleEnum"];
-            position: number;
-            /** @default false */
-            is_primary: boolean;
-            /** @default true */
-            is_active: boolean;
-        };
-        CategoryMediaRequest: {
-            category: number;
-            media_asset: number;
-            /** @default primary */
-            media_role: components["schemas"]["MediaRoleEnum"];
-            position?: number;
-            /** @default false */
-            is_primary: boolean;
-            /** @default true */
-            is_active: boolean;
-        };
         CategoryRequest: {
             name: string;
             slug: string;
@@ -5597,8 +5403,6 @@ export interface components {
             readonly id: number;
             asset_code: string;
             name: string;
-            folder: number | null;
-            readonly folder_path: string;
             provider: components["schemas"]["ProviderEnum"];
             cloudinary_asset_id: string | null;
             public_id: string;
@@ -5635,142 +5439,6 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
-        MediaFolder: {
-            readonly id: number;
-            code: string;
-            name: string;
-            folder_path: string;
-            description: string;
-            is_active: boolean;
-            /** Format: date-time */
-            readonly created_at: string;
-            /** Format: date-time */
-            readonly updated_at: string;
-            parent_folder: number | null;
-        };
-        MediaFolderRequest: {
-            code: string;
-            name: string;
-            folder_path: string;
-            description?: string;
-            is_active?: boolean;
-            parent_folder?: number | null;
-        };
-        MediaMasterProductMedia: {
-            readonly id: number;
-            product: number;
-            media_asset: number;
-            readonly asset_code: string;
-            readonly secure_url: string;
-            media_role: components["schemas"]["MediaRoleEnum"];
-            position: number;
-            /** @default false */
-            is_primary: boolean;
-            /** @default true */
-            is_active: boolean;
-            /** Format: date-time */
-            readonly created_at: string;
-            /** Format: date-time */
-            readonly updated_at: string;
-        };
-        MediaMasterProductMediaRequest: {
-            product: number;
-            media_asset: number;
-            media_role?: components["schemas"]["MediaRoleEnum"];
-            position?: number;
-            /** @default false */
-            is_primary: boolean;
-            /** @default true */
-            is_active: boolean;
-        };
-        /**
-         * @description * `primary` - Primary
-         *     * `gallery` - Gallery
-         *     * `thumbnail` - Thumbnail
-         *     * `front_view` - Front View
-         *     * `rear_view` - Rear View
-         *     * `side_view` - Side View
-         *     * `detail_view` - Detail View
-         *     * `colour_swatch` - Colour Swatch
-         *     * `lifestyle` - Lifestyle
-         *     * `feature_image` - Feature Image
-         *     * `banner` - Banner
-         *     * `mobile_banner` - Mobile Banner
-         *     * `logo` - Logo
-         *     * `icon` - Icon
-         *     * `video` - Video
-         *     * `video_thumbnail` - Video Thumbnail
-         *     * `instruction_manual` - Instruction Manual
-         *     * `technical_datasheet` - Technical Datasheet
-         *     * `certificate` - Certificate
-         *     * `preview_360` - 360 Preview
-         * @enum {string}
-         */
-        MediaRoleEnum: "primary" | "gallery" | "thumbnail" | "front_view" | "rear_view" | "side_view" | "detail_view" | "colour_swatch" | "lifestyle" | "feature_image" | "banner" | "mobile_banner" | "logo" | "icon" | "video" | "video_thumbnail" | "instruction_manual" | "technical_datasheet" | "certificate" | "preview_360";
-        MediaTag: {
-            readonly id: number;
-            code: string;
-            name: string;
-            description: string;
-            is_active: boolean;
-        };
-        MediaTagRequest: {
-            code: string;
-            name: string;
-            description?: string;
-            is_active?: boolean;
-        };
-        MediaTransformation: {
-            readonly id: number;
-            code: string;
-            name: string;
-            description: string;
-            resource_type: components["schemas"]["ResourceTypeEnum"];
-            width: number | null;
-            height: number | null;
-            crop_mode: string;
-            gravity: string;
-            quality: string;
-            output_format: string;
-            device_pixel_ratio: string;
-            transformation_parameters: unknown;
-            is_active: boolean;
-        };
-        MediaTransformationRequest: {
-            code: string;
-            name: string;
-            description?: string;
-            resource_type?: components["schemas"]["ResourceTypeEnum"];
-            width?: number | null;
-            height?: number | null;
-            crop_mode?: string;
-            gravity?: string;
-            quality?: string;
-            output_format?: string;
-            device_pixel_ratio?: string;
-            transformation_parameters?: unknown;
-            is_active?: boolean;
-        };
-        MediaUploadHistory: {
-            readonly id: number;
-            operation: components["schemas"]["OperationEnum"];
-            previous_public_id: string;
-            new_public_id: string;
-            status: components["schemas"]["MediaUploadHistoryStatusEnum"];
-            error_message: string;
-            request_reference: string;
-            /** Format: date-time */
-            readonly created_at: string;
-            media_asset: number | null;
-            performed_by: number | null;
-        };
-        /**
-         * @description * `success` - Success
-         *     * `failed` - Failed
-         *     * `pending` - Pending
-         * @enum {string}
-         */
-        MediaUploadHistoryStatusEnum: "success" | "failed" | "pending";
         ModelConfiguration: {
             /** Format: uuid */
             readonly id: string;
@@ -5880,17 +5548,6 @@ export interface components {
         };
         /** @enum {unknown} */
         NullEnum: null;
-        /**
-         * @description * `upload` - Upload
-         *     * `register` - Register Existing
-         *     * `replace` - Replace
-         *     * `sync` - Sync
-         *     * `delete` - Delete
-         *     * `csv_import` - CSV Import
-         *     * `retry` - Retry
-         * @enum {string}
-         */
-        OperationEnum: "upload" | "register" | "replace" | "sync" | "delete" | "csv_import" | "retry";
         Order: {
             readonly id: number;
             readonly order_number: string;
@@ -8045,33 +7702,6 @@ export interface components {
             verification_status?: components["schemas"]["VerificationStatusEnum"];
             verification_source?: string;
             is_active?: boolean;
-        };
-        VariantMedia: {
-            readonly id: number;
-            variant: number;
-            media_asset: number;
-            readonly asset_code: string;
-            readonly secure_url: string;
-            media_role: components["schemas"]["MediaRoleEnum"];
-            position: number;
-            /** @default false */
-            is_primary: boolean;
-            /** @default true */
-            is_active: boolean;
-            /** Format: date-time */
-            readonly created_at: string;
-            /** Format: date-time */
-            readonly updated_at: string;
-        };
-        VariantMediaRequest: {
-            variant: number;
-            media_asset: number;
-            media_role?: components["schemas"]["MediaRoleEnum"];
-            position?: number;
-            /** @default false */
-            is_primary: boolean;
-            /** @default true */
-            is_active: boolean;
         };
         VariantTaxMapping: {
             readonly id: number;
@@ -10231,201 +9861,6 @@ export interface operations {
             };
         };
     };
-    admin_media_brands_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BrandMedia"][];
-                };
-            };
-        };
-    };
-    admin_media_brands_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BrandMediaRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["BrandMediaRequest"];
-                "multipart/form-data": components["schemas"]["BrandMediaRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BrandMedia"];
-                };
-            };
-        };
-    };
-    admin_media_categories_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryMedia"][];
-                };
-            };
-        };
-    };
-    admin_media_categories_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CategoryMediaRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["CategoryMediaRequest"];
-                "multipart/form-data": components["schemas"]["CategoryMediaRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryMedia"];
-                };
-            };
-        };
-    };
-    admin_media_folders_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaFolder"][];
-                };
-            };
-        };
-    };
-    admin_media_folders_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MediaFolderRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["MediaFolderRequest"];
-                "multipart/form-data": components["schemas"]["MediaFolderRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaFolder"];
-                };
-            };
-        };
-    };
-    admin_media_history_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaUploadHistory"][];
-                };
-            };
-        };
-    };
-    admin_media_products_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaMasterProductMedia"][];
-                };
-            };
-        };
-    };
-    admin_media_products_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MediaMasterProductMediaRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["MediaMasterProductMediaRequest"];
-                "multipart/form-data": components["schemas"]["MediaMasterProductMediaRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaMasterProductMedia"];
-                };
-            };
-        };
-    };
     admin_media_reports_retrieve: {
         parameters: {
             query?: never;
@@ -10443,138 +9878,6 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
-                };
-            };
-        };
-    };
-    admin_media_tags_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaTag"][];
-                };
-            };
-        };
-    };
-    admin_media_tags_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MediaTagRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["MediaTagRequest"];
-                "multipart/form-data": components["schemas"]["MediaTagRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaTag"];
-                };
-            };
-        };
-    };
-    admin_media_transformations_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaTransformation"][];
-                };
-            };
-        };
-    };
-    admin_media_transformations_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MediaTransformationRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["MediaTransformationRequest"];
-                "multipart/form-data": components["schemas"]["MediaTransformationRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaTransformation"];
-                };
-            };
-        };
-    };
-    admin_media_variants_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VariantMedia"][];
-                };
-            };
-        };
-    };
-    admin_media_variants_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VariantMediaRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["VariantMediaRequest"];
-                "multipart/form-data": components["schemas"]["VariantMediaRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VariantMedia"];
                 };
             };
         };
@@ -14472,25 +13775,6 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
-                };
-            };
-        };
-    };
-    media_transformations_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MediaTransformation"][];
                 };
             };
         };

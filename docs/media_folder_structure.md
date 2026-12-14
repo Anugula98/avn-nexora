@@ -1,6 +1,6 @@
 # Media Folder Structure
 
-Seeded by migration `0002_seed_folders_and_transformations`:
+Folder names used in Cloudinary. They are a convention, not a table:
 
 - `avn-nexora/products/` (`3d-printers/`, `3d-scanners/`, `filaments/`, `resins/`, `accessories/`, `spare-parts/`, `3d-printed-products/`, `services/`)
 - `avn-nexora/categories/` (`icons/`, `banners/`)
