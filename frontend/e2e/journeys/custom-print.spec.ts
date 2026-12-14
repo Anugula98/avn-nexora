@@ -16,7 +16,7 @@ test("upload → preview → configure → quote → accept → pay → job → 
   // The viewer needs WebGL. Browsers without it (headless Firefox on CI's GPU-less Linux runners)
   // must get the labelled fallback with the model's dimensions instead: assert whichever applies.
   const webgl = await page.evaluate(() => {
-    // Same test as isWebGLAvailable() in ModelViewer3D.tsx.
+    // Same test as isWebGLAvailable() in src/lib/webgl.ts.
     const canvas = document.createElement("canvas");
     return Boolean(
       window.WebGLRenderingContext && (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")),
@@ -24,6 +24,16 @@ test("upload → preview → configure → quote → accept → pay → job → 
   });
   if (webgl) {
     await expect(page.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
+    // The size shown on the preview follows the scale slider.
+    const viewer = page.getByRole("region", { name: "Interactive 3D model viewer" });
+    const size = viewer.getByText(/[\d.]+ × [\d.]+ × [\d.]+ mm/);
+    const original = (await size.textContent())!;
+    await page.getByLabel("Scale slider (percent)").fill("200");
+    await expect(size).not.toHaveText(original);
+    await page.getByLabel("Scale slider (percent)").fill("100");
+    await expect(size).toHaveText(original);
+    await page.getByRole("button", { name: "Overhangs" }).click();
+    await expect(page.getByText(/usually need supports/)).toBeVisible();
   } else {
     const fallback = page.getByRole("region", { name: "3D model preview fallback" });
     await expect(fallback).toContainText("3D preview unavailable");

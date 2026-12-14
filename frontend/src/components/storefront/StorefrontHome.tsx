@@ -4,6 +4,7 @@ import { ArrowRight, Box, Layers3, Package, PenTool, Printer, ScanLine, Wrench, 
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { categoryImageUrl } from "@/lib/site";
 import { CategoryTileImage } from "./CategoryTileImage";
+import { Hero3D } from "./Hero3D";
 import { TrustStrip } from "./TrustStrip";
 import {
   editorialImageUrl, type Storefront, type StorefrontLink, type StorefrontImage, type StorefrontSection,
@@ -110,7 +111,9 @@ export function StorefrontHome({ home, landing = false }: { home: Storefront; la
                 )}
               </div>
             ) : null}
-            <SectionImage section={section} priority={hero} />
+            {landing && hero && (section.image || section.mobileImage)
+              ? <Hero3D><SectionImage section={section} priority /></Hero3D>
+              : <SectionImage section={section} priority={hero} />}
             {useLinkGrid && !!section.links?.length && (
               <ul className="store-section-links" data-kind={section.kind}>
                 {section.links.map((item) => {

@@ -49,3 +49,43 @@ test("header search preserves the query and cart shows its empty state", async (
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("reduced motion keeps the static hero image", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator('[data-hero3d="off"]')).toBeVisible();
+  await expect(page.getByRole("img", { name: /print head forming a cyan prototype/i })).toBeVisible();
+  await expect(page.locator(".store-hero canvas")).toHaveCount(0);
+  await context.close();
+});
+
+test("footer shows policies and the year alongside the CMS link groups", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Returns" })).toHaveAttribute("href", "/legal/returns");
+  await expect(footer.getByText(`© ${new Date().getFullYear()} AVN Nexora`)).toBeVisible();
+});
+
+test("reduced motion keeps product photos and offers no 3D view", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/products/demo-pla-plus-filament");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "3D view" })).toHaveCount(0);
+  await expect(page.locator("main canvas")).toHaveCount(0);
+  await context.close();
+});
+
+test("an open product page follows stock changes", async ({ page }) => {
+  // The page itself is cached; the browser asks the API for the current stock.
+  await page.route("**/api/v1/catalog/products/demo-pla-plus-filament/", async (route) => {
+    const response = await route.fetch();
+    const product = await response.json();
+    for (const variant of product.variants) variant.stock_status = "out_of_stock";
+    await route.fulfill({ response, json: product });
+  });
+  await page.goto("/products/demo-pla-plus-filament");
+  await expect(page.getByText("Out of Stock", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add to Cart" })).toBeDisabled();
+});

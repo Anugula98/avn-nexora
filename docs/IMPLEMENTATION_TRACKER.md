@@ -302,3 +302,15 @@ not re-derive every row; instead:
 | Playwright accessibility & mobile/desktop responsive spec (`frontend/e2e/accessibility.spec.ts`) | Yes | Yes (lint + typecheck) | - | Live Playwright + Lighthouse & screen-reader pass requires running stack |
 | Full documentation suite (`PRD.md`, `FRD.md`, `TRD.md`, `ADMIN_GUIDE.md`, `USER_GUIDE.md`, `TESTING.md`) | Yes | - | - | - |
 | `PRODUCTION_READINESS.md` feature matrix, named blocker owners/dates, & launch sign-off checklist | Yes | - | - | Live credentials, CA/legal sign-off, DPDP review, & live order/refund walkthrough |
+
+## Storefront 3D and UI upgrade (2026-12-14)
+
+Tested on a local production build with demo data: PostgreSQL 17, Chromium on an Intel HD 630 GPU, fake providers.
+
+| Feature | Implemented | Tested | Pending | Externally blocked |
+| :--- | :--- | :--- | :--- | :--- |
+| Storefront polish: theme tokens, footer, share image, category tiles, trust strip | Yes | Yes (unit, e2e) | - | Category and share images are not on Cloudinary yet; business contact, GSTIN and social `NEXT_PUBLIC_*` values |
+| 3D home page hero with image fallback | Yes | Yes (unit, e2e fallback, GPU browser) | Playback on a real phone | - |
+| Product 3D model field, viewer and filament colour preview | Yes | Yes (backend, unit, GPU browser) | Resin bottle not checked in a browser | GLB model files |
+| Custom-print viewer: build volume, overhangs, wireframe, worker parsing | Yes | Yes (unit, e2e, 75 MB STL in a GPU browser) | 3MF files from real slicers | - |
+| Live stock and order status by polling; cached product pages | Yes | Yes (unit, e2e) | Server-Sent Events, see `frontend_component_catalog.md` | Needs an async API service |

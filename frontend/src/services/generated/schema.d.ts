@@ -4253,6 +4253,12 @@ export interface components {
             user_manual_url?: string;
             /** Format: uri */
             video_url?: string;
+            /**
+             * 3D model URL
+             * Format: uri
+             * @description Optional .glb file on Cloudinary (upload it as a raw file). Adds a 3D view to the product page.
+             */
+            model_3d_url?: string;
             highlights?: unknown;
             warranty_months?: number;
             lead_time_days?: number;
@@ -5991,6 +5997,12 @@ export interface components {
             user_manual_url?: string;
             /** Format: uri */
             video_url?: string;
+            /**
+             * 3D model URL
+             * Format: uri
+             * @description Optional .glb file on Cloudinary (upload it as a raw file). Adds a 3D view to the product page.
+             */
+            model_3d_url?: string;
             highlights?: unknown;
             warranty_months?: number;
             lead_time_days?: number;
@@ -6643,6 +6655,12 @@ export interface components {
             user_manual_url: string;
             /** Format: uri */
             video_url: string;
+            /**
+             * 3D model URL
+             * Format: uri
+             * @description Optional .glb file on Cloudinary (upload it as a raw file). Adds a 3D view to the product page.
+             */
+            model_3d_url: string;
             highlights: unknown;
             weight_grams: number | null;
             dimensions_cm: string;

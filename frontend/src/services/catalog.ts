@@ -89,6 +89,7 @@ export interface Product {
   datasheet_url?: string;
   user_manual_url?: string;
   video_url?: string;
+  model_3d_url?: string;
   highlights?: string[];
   warranty_months?: number;
   lead_time_days?: number;
@@ -175,29 +176,34 @@ export function getServerApiBase(): string {
   return process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost/api/v1";
 }
 
+/** How long a product page is reused; `useLiveStock` keeps price and stock current meanwhile. */
+export const PRODUCT_PAGE_CACHE: RequestInit = { next: { revalidate: 60 } };
+
 export async function fetchProducts(
-  params: Record<string, string | undefined> = {}
+  params: Record<string, string | undefined> = {},
+  init: RequestInit = { cache: "no-store" }
 ): Promise<PaginatedProducts> {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
     if (v) qs.set(k, v);
   }
   const base = getServerApiBase();
-  const res = await fetch(apiUrl(base, `/catalog/products/?${qs.toString()}`), {
-    cache: "no-store",
-  });
+  const res = await fetch(apiUrl(base, `/catalog/products/?${qs.toString()}`), init);
   if (!res.ok) {
     return { count: 0, next: null, previous: null, results: [] };
   }
   return res.json() as Promise<PaginatedProducts>;
 }
 
-export async function fetchProductBySlug(slug: string): Promise<Product | null> {
+export async function fetchProductBySlug(
+  slug: string,
+  init: RequestInit = { cache: "no-store" }
+): Promise<Product | null> {
   const base = getServerApiBase();
-  const res = await fetch(apiUrl(base, `/catalog/products/${encodeURIComponent(slug)}/`), {
-    cache: "no-store",
-  });
-  if (!res.ok) return null;
+  const res = await fetch(apiUrl(base, `/catalog/products/${encodeURIComponent(slug)}/`), init);
+  if (res.status === 404) return null;
+  // Not "not found": a cached page must not turn into a 404 because the API was busy.
+  if (!res.ok) throw new Error(`Product request failed (${res.status})`);
   return res.json() as Promise<Product>;
 }
 
@@ -298,11 +304,12 @@ export interface CompatibilityCheckResult {
 }
 
 export async function fetchProductCompatibilityBundle(
-  slug: string
+  slug: string,
+  init: RequestInit = { cache: "no-store" }
 ): Promise<ProductCompatibilityBundle | null> {
   const res = await fetch(
     apiUrl(getServerApiBase(), `/catalog/products/${encodeURIComponent(slug)}/compatible/`),
-    { cache: "no-store" }
+    init
   );
   if (!res.ok) return null;
   return res.json() as Promise<ProductCompatibilityBundle>;

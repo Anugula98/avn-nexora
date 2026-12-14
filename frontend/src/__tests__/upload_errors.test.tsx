@@ -1,6 +1,8 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+// Loaded up front: the first import of three.js is slow and would count against a test's time limit.
+import "@/components/printing/ModelViewer3D";
 import { PrintConfigurator } from "@/components/printing/PrintConfigurator";
 import type { ModelFileDto, PrintOptionsResponse } from "@/services/printing";
 import { mockApi, type MockRoute } from "@/test/mockApi";

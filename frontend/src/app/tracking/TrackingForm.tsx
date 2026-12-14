@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { usePolling } from "@/hooks/usePolling";
 import { apiRequest } from "@/services/api";
 
 interface TrackingResult {
@@ -14,26 +15,47 @@ interface TrackingResult {
   };
 }
 
+/** What the visitor typed, kept in memory so the status can be refreshed. */
+interface Lookup { number: string; email: string; token: string }
+
+const FINISHED = ["delivered", "cancelled", "refunded", "returned"];
+
+// POST keeps the email and tracking code out of URLs and server logs.
+function fetchTracking({ number, email, token }: Lookup, signal?: AbortSignal) {
+  return apiRequest<TrackingResult>(`/orders/${encodeURIComponent(number)}/tracking/`, {
+    method: "POST", body: JSON.stringify({ email, token }), cache: "no-store", signal,
+  });
+}
+
 const field = "min-h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
 
 export function TrackingForm({ initialOrder }: { initialOrder: string }) {
   const [result, setResult] = useState<TrackingResult | null>(null);
+  const [lookup, setLookup] = useState<Lookup | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  usePolling(async (signal) => {
+    if (!lookup) return;
+    const latest = await fetchTracking(lookup, signal);
+    // Ignore an answer for an order the visitor has since replaced.
+    if (!signal.aborted) setResult((shown) => (shown?.order_number === latest.order_number ? latest : shown));
+  }, result !== null && !FINISHED.includes(result.order_status));
 
   async function track(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const number = String(form.get("order")).trim();
-    const email = String(form.get("email")).trim();
-    const token = String(form.get("token")).trim();
+    const next: Lookup = {
+      number: String(form.get("order")).trim(),
+      email: String(form.get("email")).trim(),
+      token: String(form.get("token")).trim(),
+    };
     setBusy(true);
     setResult(null);
     setError("");
     try {
-      setResult(await apiRequest<TrackingResult>(`/orders/${encodeURIComponent(number)}/tracking/`, {
-        method: "POST", body: JSON.stringify({ email, token }), cache: "no-store",
-      }));
+      setResult(await fetchTracking(next));
+      setLookup(next);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Tracking is temporarily unavailable.");
     } finally {

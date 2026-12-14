@@ -9,6 +9,32 @@
 | `ProductCard`, `QuickProduct`, `ProductInteractive` | Product browsing, preview, variant selection and purchase actions |
 | `PrintConfigurator` | Existing upload, preview, configuration and quotation flow |
 | `PaymentCheckout` | Hosted checkout and verified payment status |
-| `TrackingForm` | Order and shipment lookup with guest credentials or authenticated ownership |
+| `TrackingForm` | Order and shipment lookup with guest credentials or authenticated ownership; refreshes itself until the order is finished |
+| `TrustStrip`, `CategoryTileImage` | Home page delivery, warranty, payment and support facts; category tile picture with an icon when the image is missing |
+| `Hero3D`, `HeroCanvas` | Animated printer over the home page image, with a pause button. The image stays in the page and is what visitors see first |
+| `ProductViewer3D`, `MaterialPreview3D`, `Viewer3DShell` | "3D view" of a product: its GLB model, or a spool/bottle in the chosen variant's colour and finish |
+| `ModelViewer3D` | Custom-print preview: printer build volume, red outline when too big, live size, overhang and wireframe modes |
+| `CameraButtons` | Rotate, tilt, zoom and reset buttons, so every 3D view works without a mouse |
+
+## 3D rules
+
+- Load every canvas with `dynamic(..., { ssr: false })`; never import three.js from code in the main bundle.
+- `canRun3D()` (`src/lib/webgl.ts`) decides whether storefront 3D runs. Reduced motion, data saver, phones with four cores
+  or fewer, and missing or software-only WebGL keep the static image. The custom-print viewer needs only plain WebGL.
+- Pixel ratio is capped by `maxPixelRatio()`: 1.5 on phones, 2 elsewhere. `useInView()` pauses off-screen canvases and hidden tabs.
+- Read colours with `cssColor("--token")`; do not write them into scene code.
+- The hero imports from `three/src/Three.js` to stay under 150 kB gzip. Keep it separate from the react-three-fiber viewers.
+- STL, OBJ and 3MF files are parsed in a Web Worker (`src/lib/three/modelParser.ts`). three's own 3MF loader is the fallback.
+- A product's model is set in Django admin ("3D model URL"): an HTTPS `.glb` on an allowed Cloudinary host.
+  The Draco decoder is served from `public/draco/`.
+
+## Live data
+
+- `usePolling(refresh, enabled)` runs every 30 seconds while the tab is visible and at once when the visitor returns.
+- `useLiveStock(slug, variants)` keeps price and stock current. Product pages themselves are cached for up to 60 seconds, so
+  anything that must be exact belongs in this hook. The cart and checkout always check stock on the server.
+- **Follow-up: Server-Sent Events.** The API runs on two or three synchronous Gunicorn workers and each open stream would occupy
+  one, so a few visitors could block the shop. Streams need an ASGI (or other async) service first; then only `usePolling`
+  callers have to change, with polling kept as the fallback.
 
 The visual primitives live in `frontend/src/components/ui`. Site-wide tokens and the storefront layout live in `frontend/src/app/globals.css`.

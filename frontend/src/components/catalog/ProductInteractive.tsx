@@ -1,13 +1,24 @@
 "use client";
 
 import React, { useId, useRef, useState } from "react";
+import { useCanRun3D } from "@/hooks/useCanRun3D";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useLiveStock } from "@/hooks/useLiveStock";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Package, X, ZoomIn } from "lucide-react";
+import { Package, Rotate3d, X, ZoomIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ApiError, resolvePublicBackendUrl } from "@/services/api";
 import { addToCart, addToWishlist, type Product } from "@/services/catalog";
+import { product3DView } from "@/lib/filament";
+
+const loading3D = () => (
+  <p role="status" className="grid h-full place-items-center bg-muted text-sm text-muted-foreground">Loading 3D view…</p>
+);
+// three.js is downloaded only when a visitor opens the 3D view.
+const ProductViewer3D = dynamic(() => import("./ProductViewer3D"), { ssr: false, loading: loading3D });
+const MaterialPreview3D = dynamic(() => import("./MaterialPreview3D"), { ssr: false, loading: loading3D });
 
 
 export function ProductInteractive({ product, preview = false }: { product: Product; preview?: boolean }) {
@@ -23,7 +34,8 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState<boolean>(false);
 
-  const selected = product.variants.find((v) => v.id === selectedId) || product.variants[0];
+  const variants = useLiveStock(preview ? null : product.slug, product.variants);
+  const selected = variants.find((v) => v.id === selectedId) || variants[0];
   const [imageId, setImageId] = useState<number | null>(null);
   const variantImage = product.media.find((media) => media.variant_id === selected?.id);
   const primaryImage = product.media.find((media) => media.is_primary) ?? product.media[0];
@@ -42,6 +54,10 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
     selectedPrice !== null && selectedMrp !== null && Number.isFinite(selectedMrp) && selectedMrp > selectedPrice
       ? Math.round(((selectedMrp - selectedPrice) / selectedMrp) * 100)
       : 0;
+  const view3D = preview ? null : product3DView(product, selected);
+  const can3D = useCanRun3D(view3D !== null);
+  const [wants3D, setWants3D] = useState(false);
+  const show3D = wants3D && can3D && view3D !== null;
   const Title = preview ? "h2" : "h1";
 
   async function handleAddToCart(buyNow = false) {
@@ -75,15 +91,27 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div className="space-y-3">
-        <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md border border-border bg-muted">
+        <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md border border-border bg-muted">
           {activeImageSrc ? (
-            <button type="button" className="relative h-full w-full" aria-label="Enlarge product image" onClick={() => zoom.current?.showModal()}>
+            <button type="button" className="relative h-full w-full" inert={show3D} aria-label="Enlarge product image" onClick={() => zoom.current?.showModal()}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={activeImageSrc} alt={activeAlt} className="h-full w-full object-contain" />
               <span className="absolute bottom-3 right-3 rounded bg-surface p-2"><ZoomIn size={20} aria-hidden="true" /></span>
             </button>
           ) : (
             <Package size={42} className="text-muted-foreground" aria-hidden="true" />
+          )}
+          {show3D && (
+            <div className="absolute inset-0">
+              {view3D.kind === "model" ? (
+                <ProductViewer3D url={view3D.url} name={product.name} />
+              ) : (
+                <MaterialPreview3D
+                  shape={view3D.shape} colour={view3D.colour} finish={view3D.finish}
+                  label={`3D colour preview: ${selected?.title ?? product.name}`}
+                />
+              )}
+            </div>
           )}
         </div>
         {activeFullSrc && (
@@ -95,21 +123,29 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
             <img src={activeFullSrc} loading="lazy" alt={activeAlt} className="max-h-[72vh] w-full object-contain" />
           </dialog>
         )}
-        {product.media.length > 1 && (
+        {(product.media.length > 1 || can3D) && (
           <div className="flex flex-wrap gap-2">
             {product.media.map((m, index) => (
               <button
                 key={m.id}
                 type="button"
                 aria-label={m.alt_text || `Product image ${index + 1}`}
-                aria-pressed={m.id === activeImage?.id}
-                onClick={() => setImageId(m.id)}
-                className="h-16 w-16 overflow-hidden rounded border border-border bg-muted"
+                aria-pressed={!show3D && m.id === activeImage?.id}
+                onClick={() => { setImageId(m.id); setWants3D(false); }}
+                className="h-16 w-16 overflow-hidden rounded border border-border bg-muted aria-pressed:border-primary"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={resolvePublicBackendUrl(m.thumb_url || m.image_url)} alt="" className="h-full w-full object-cover" />
               </button>
             ))}
+            {can3D && (
+              <button
+                type="button" aria-label="3D view" aria-pressed={show3D} onClick={() => setWants3D(!show3D)}
+                className="grid h-16 w-16 place-items-center content-center gap-0.5 rounded border border-border bg-surface text-xs font-bold text-foreground aria-pressed:border-primary aria-pressed:text-primary"
+              >
+                <Rotate3d size={22} aria-hidden="true" />3D
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -138,6 +174,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
                 )}
               </div>
               <span
+                aria-live="polite"
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
                   selected.stock_status === "in_stock"
                     ? "bg-primary/15 text-primary"

@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
+from catalog.validators import validate_model_3d_url
 from common import db_constraints as dbc
 
 
@@ -89,6 +90,17 @@ class Product(models.Model):
     datasheet_url = models.URLField(max_length=500, blank=True, default="")
     user_manual_url = models.URLField(max_length=500, blank=True, default="")
     video_url = models.URLField(max_length=500, blank=True, default="")
+    model_3d_url = models.URLField(
+        "3D model URL",
+        max_length=500,
+        blank=True,
+        default="",
+        validators=[validate_model_3d_url],
+        help_text=(
+            "Optional .glb file on Cloudinary (upload it as a raw file). "
+            "Adds a 3D view to the product page."
+        ),
+    )
     highlights = models.JSONField(default=list, blank=True)
     warranty_months = models.PositiveIntegerField(default=12)
     lead_time_days = models.PositiveIntegerField(default=2)

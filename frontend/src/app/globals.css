@@ -31,6 +31,7 @@
   --on-graphite: #f8fafc;
   --on-graphite-muted: #c5d5e4;
   --gold: #d4af37;
+  --danger: #b91c1c;
   --store-gutter: clamp(1rem, 3.4vw, 3rem);
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
 }
@@ -44,6 +45,7 @@
   --accent-primary: #57d6eb;
   --accent-foreground: #101820;
   --border-subtle: #3a4e5e;
+  --danger: #f87171;
 }
 
 body {
@@ -167,6 +169,10 @@ h1, h2, h3 { font-family: var(--font-display); }
 .store-section-image img { display: block; width: 100%; height: auto; }
 .store-section[data-layout="split"] .store-section-image { position: relative; min-height: 18rem; }
 .store-section[data-layout="split"] .store-section-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.store-hero-media { position: relative; display: grid; min-width: 0; min-height: 0; }
+.store-hero-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s ease; }
+[data-hero3d="playing"] .store-hero-canvas { opacity: 1; }
+.store-hero-toggle { position: absolute; right: 0.75rem; bottom: 0.75rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.35rem; color: var(--on-graphite); background: color-mix(in srgb, var(--graphite) 80%, transparent); }
 .store-cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.45rem; }
 .store-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.6rem 1rem; border-radius: 0.35rem; background: var(--accent-primary); color: var(--accent-foreground); font-size: 0.86rem; font-weight: 700; }
 .store-button:hover { filter: brightness(0.9); }
