@@ -70,6 +70,8 @@ jobs:
           ALLOWED_HOSTS: ci.example.invalid
           # Production must scan uploads (common/checks.py, avn.E001); the check only reads the setting.
           CLAMAV_ENABLED: "True"
+          # No Cloudinary account in CI (avn.W002).
+          ALLOW_LOCAL_FILE_STORAGE: "True"
         run: python manage.py check --deploy --fail-level WARNING
       - name: ERD document is current
         working-directory: backend
