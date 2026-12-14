@@ -288,3 +288,17 @@ jobs:
         run: |
           cp .env.example .env
           docker compose build
+      # Fails on a HIGH or CRITICAL finding that has a fix. Findings without a fix are listed in the
+      # log; the written exception for them is in docs/SECURITY.md.
+      - name: Scan our images for known vulnerabilities (Trivy)
+        run: |
+          failed=0
+          trivy() {
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache \
+              aquasec/trivy:0.58.1 image --scanners vuln --severity HIGH,CRITICAL "$@"
+          }
+          for image in $(docker compose config --images | grep -E -- '-(backend|analysis_worker|frontend)$' | sort -u); do
+            trivy "$image"
+            trivy --quiet --ignore-unfixed --exit-code 1 "$image" || failed=1
+          done
+          exit $failed
