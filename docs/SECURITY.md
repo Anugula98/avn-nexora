@@ -1,6 +1,6 @@
 # Security
 
-Updated in F4 (2026-12-11). This document has two parts. Section 1 describes the security design. Sections 2 and 3 cover the F4 security pass: what was run, and every finding with its status. Credentials for third-party services are listed in [`INTEGRATIONS.md`](INTEGRATIONS.md).
+Updated in session A5 (2026-12-14). Section 1 describes the security design. Section 2 is the A5 security pass: what was run, every finding, and the written exceptions. Section 3 is the earlier pass (F4, 2026-12-11) with the status of each finding today. Credentials for third-party services are listed in [`INTEGRATIONS.md`](INTEGRATIONS.md).
 
 ## 1. Design
 
@@ -16,6 +16,8 @@ Updated in F4 (2026-12-11). This document has two parts. Section 1 describes the
   - The DRF default is `IsAuthenticated`.
   - Staff endpoints use `RBACPermission` with a named `required_permission`; if none is declared, every request is refused.
   - Public endpoints are listed, each with a reason, in `backend/common/tests/test_permission_matrix.py::PUBLIC`. Adding a route there is a reviewed decision.
+- **One customer's records:** `backend/common/tests/test_access_by_role.py` creates one record of every kind for a customer, then tries every route on it as a visitor, another customer, another company's admin and unrelated staff. A new route with an id fails that test until it is added.
+- **Company (B2B) accounts:** members see each other's orders, so only staff add members. A buyer types the prices of a purchase order, so it becomes an order without staff only at quoted or catalogue prices (A5).
 - **Guest access to orders:** a guest reaches an order only with its email address or its lookup token, through `orders.services.get_order_for_lookup`.
   - Order numbers contain 32 random bits.
   - Lookup tokens are 24 random bytes.
@@ -28,9 +30,54 @@ Updated in F4 (2026-12-11). This document has two parts. Section 1 describes the
 - **Secrets:**
   - Secrets come only from the environment.
   - `.env`, `secrets/` and `backups/` are git-ignored; `.env` files and local data are also kept out of Docker build contexts (F4).
-- **Monitoring privacy:** Sentry runs with `send_default_pii=False`. `/metrics` needs a bearer token (F4).
+- **Monitoring privacy:** Sentry gets no request bodies, cookies, headers, query strings or variables (`backend/config/sentry.py`, A4). `/metrics` needs a bearer token (F4), and nginx refuses it (A4).
 
-## 2. F4 security pass: what was run (2026-12-11)
+## 2. Session A5 security pass (2026-12-14)
+
+### What was run
+
+PostgreSQL 17.4, fake payment and courier providers.
+
+| Check | Result |
+| --- | --- |
+| `pip-audit`, backend packages | No known vulnerabilities, apart from `pip` itself in the local test environment (CI and the image upgrade it) |
+| `npm audit`, all packages and `--omit=dev` | 0 vulnerabilities |
+| Container images | **Not scanned here**: Docker was off. A Trivy scan of the three images is now part of CI and fails on a HIGH or CRITICAL finding that has a fix. First result after the next push. |
+| All 273 API routes: visitor, and customer on staff routes | `common/tests/test_permission_matrix.py`: passed |
+| All staff routes for each of the 11 staff roles | `common/tests/test_access_by_role.py`: passed after fixes |
+| Every route with an id, as four strangers | Same file: passed after fixes |
+| `check --deploy` with production settings | No issues, nothing silenced. CI fails on any warning |
+| API schema | Builds with no warnings. CI fails on a warning or a stale copy |
+| Logs and stored data, `scripts/ops/secret_scan.py` | No secret or card data in the logs of the A4 and A5 browser runs (7,638 lines, A5 at DEBUG) and 645 database columns. One match was checked by hand: a test search text that ends in a timestamp. [`a5_evidence/secret_scan_report.json`](a5_evidence/secret_scan_report.json) |
+| Tracked files, for keys and tokens | One Razorpay test key with its secret in an archived document: S-A5-05 |
+
+### Findings
+
+Each "Fixed" has a test in `test_access_by_role.py` that failed before the fix, unless stated.
+
+| ID | Finding | Severity | Status |
+| --- | --- | --- | --- |
+| S-A5-01 | **Any customer could read another customer's orders and email address.** Registering a company made them its admin, even before verification. They could then attach any customer by number, without that person being asked; the answer showed the email address, and the company pages listed that person's orders. | **High** | **Fixed.** Only staff add members. An invitation the person accepts would let companies do it again: L-53 |
+| S-A5-02 | **A company could set its own prices.** A purchase order takes prices typed by the buyer, and the company's own approver could turn it into an order to pay at those prices (tested: a ₹1,500 item at ₹1). Needed a company verified by staff. | **High** | **Fixed.** Without staff, only prices from an accepted quote, or not below the catalogue or agreed price, become an order |
+| S-A5-03 | A customer could register a warranty on anyone's order, for a product never bought, with any length. | Medium | **Fixed.** Own paid order, product in that order, length from the catalogue |
+| S-A5-04 | Anyone signed in could file a warranty claim with another customer's serial number. | Low | **Fixed** |
+| S-A5-05 | The Razorpay test key and its secret were still in `docs/archive/2026-12-11/docs/PROVIDER_CONFIGURATION_SUMMARY.md`. F4 reported them removed from the files. | Medium | **Removed**; no automated test. Still in git history: L-24 |
+| S-A5-06 | Four routes answered 500 instead of 404 for an unknown number (approve and inspect a return, ship an order, production status). | Low | **Fixed** |
+| S-A5-07 | Both backend images contained a compiler and its packages, which caused most of the open HIGH findings. One of them opens files from strangers. | Low | **Fixed** in the Dockerfiles: every package has a ready-made Linux version. First result after the next push. |
+| S-A5-08 | A company member can request a tax invoice for an order that is not paid yet. Needed for credit terms, but prepaid orders are not excluded. | Low | **Open**: L-54, a question for the accountant |
+
+### Written exceptions
+
+| What | Why it stays | Owner | Until |
+| --- | --- | --- | --- |
+| HIGH and CRITICAL findings in Debian packages of the backend images that have **no fix** from Debian (89 HIGH and 1 CRITICAL in F4, before the compiler was removed) | There is nothing to install. As far as reviewed in F4, the app does not use them. CI fails as soon as a fix exists | Project owner (**approval pending**) | Review before launch, then monthly |
+
+No other critical or high finding is open. Open medium findings: one-time codes can be replayed for about 90 s
+(L-15), and the test key in git history (L-24).
+
+## 3. Earlier security pass: F4 (2026-12-11)
+
+### What was run
 
 | Check | How | Result |
 | --- | --- | --- |
@@ -42,7 +89,7 @@ Updated in F4 (2026-12-11). This document has two parts. Section 1 describes the
 
 The scan searched for: the demo password actually used by the e2e run; card numbers that pass a Luhn check; CVV values; Razorpay keys; bearer tokens; JWTs; private keys; AWS keys; Django password hashes outside `accounts_user.password`; and `password` fields with values.
 
-## 3. Findings
+### Findings of F4
 
 Severity is for production unless stated. "Fixed" means a test failed before the fix and passes after it, unless the entry says otherwise.
 
@@ -54,7 +101,7 @@ Severity is for production unless stated. "Fixed" means a test failed before the
 | S-F4-04 | The frontend image had 35 HIGH/CRITICAL vulnerabilities, all in the npm bundled with `node:22-alpine`, which the server never uses. | Medium | **Fixed.** npm removed from the runtime image; rescan shows 0 |
 | S-F4-05 | No `.dockerignore`. Local builds copied `.venv`, `db_manual_test.sqlite3`, `media/`, `private_storage/` (customer uploads), caches and `.env.local` into the build context and the backend image. | Medium | **Fixed.** `.dockerignore` for backend and frontend; rebuilt image checked |
 | S-F4-06 | The backend image had `setuptools` 70.3.0 (CVE-2025-47273) from the base image. | Low | **Fixed** at runtime: 84.2.1 is installed. Trivy still sees the old copy in the base image layer, hidden by the upgrade |
-| S-F4-07 | The backend image has 89 HIGH and 1 CRITICAL OS-package vulnerabilities with no Debian fix yet. Most come from `linux-libc-dev` (kernel headers, not the running kernel), pulled in by `build-essential`; the rest are in util-linux, ncurses, perl, sqlite and systemd libraries. | Low (not reachable from the app as far as reviewed) | **Open.** A multi-stage build without `build-essential` would remove most of them. `apt-get upgrade` was added for future fixes |
+| S-F4-07 | The backend image has 89 HIGH and 1 CRITICAL OS-package vulnerabilities with no Debian fix yet. Most come from `linux-libc-dev` (kernel headers, not the running kernel), pulled in by `build-essential`; the rest are in util-linux, ncurses, perl, sqlite and systemd libraries. | Low (not reachable from the app as far as reviewed) | **Compiler removed in A5** (S-A5-07). The rest has a written exception in section 2 |
 | S-F4-08 | `backend/db_manual_test.sqlite3` was tracked in git: test data, 1 `example.com` user (not a superuser) with a password hash, and 3 orders. | Low | **Fixed.** Removed from git and disk on the owner's instruction; `*.sqlite3` is git-ignored |
 | S-F4-09 | Backend dependencies are installed from version ranges with no lock file, so an image can resolve different versions from the audited environment. | Low | **Open** (`DEPLOYMENT.md` D-F4-15) |
 | S-F4-10 | `SUPPORT_INBOUND_WEBHOOK_SECRET` was never read from the environment, so inbound email was always refused. It failed closed, so this was a functional problem, not an exposure. | Medium (functional) | **Fixed.** `support/tests/test_inbound_secret_setting.py` |
@@ -62,7 +109,7 @@ Severity is for production unless stated. "Fixed" means a test failed before the
 | S-F4-12 | The OpenAPI schema and Swagger UI are public. They list routes, not data. | Info | **Decision** L-21 |
 | S-F4-13 | The order lookup token is compared with `==`, not in constant time. The token has 192 random bits, so a remote timing attack is impractical. | Low | **Open.** Not fixed: there is no way to reproduce it with a failing test. Use `secrets.compare_digest` when that code is next changed |
 | S-F4-14 | If `RAZORPAY_WEBHOOK_SECRET` is empty, webhook checks fall back to the key secret. Razorpay signs webhooks with the webhook secret, so the effect is rejected webhooks, not accepted forgeries. | Low | **Open.** Set the secret (L-01) |
-| S-F4-15 | Razorpay **test-mode** key ID and secret were committed as defaults in `backend/config/settings/manual_test.py` and in `docs/LOCAL_DEPLOYMENT.md`. Test mode moves no real money, but anyone with the repository could use the sandbox account. The F4 secret scan searched logs and the database, not the repository, so it missed them. | Medium | **Removed from the files**; still in git history. **Regenerate the key secret** (L-24) |
+| S-F4-15 | Razorpay **test-mode** key ID and secret were committed as defaults in `backend/config/settings/manual_test.py` and in `docs/LOCAL_DEPLOYMENT.md`. Test mode moves no real money, but anyone with the repository could use the sandbox account. The F4 secret scan searched logs and the database, not the repository, so it missed them. | Medium | **Removed from the files** (the last copy in A5, S-A5-05); still in git history. **Regenerate the key secret** (L-24) |
 | S-F4-16 | Login accepted a POST without a CSRF token (login CSRF). Found on Render staging. | Medium | **Fixed** in code, test `accounts/tests/test_login_csrf.py`; needs redeploy |
 | S-F4-17 | Storefront pages on Render had no HSTS / `X-Frame-Options` / `nosniff` (nginx set them in compose only). | Medium | **Fixed** in `next.config.ts`; needs redeploy |
 | F3-11 | TOTP codes can be replayed for about 90 s. | Medium | **Open** (L-15) |

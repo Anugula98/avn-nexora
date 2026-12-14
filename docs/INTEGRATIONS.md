@@ -1,6 +1,6 @@
 # External integrations — status
 
-Single source of truth for every third-party service. Checked against the code on 2026-12-11 (F4).
+Single source of truth for every third-party service. Checked against the code on 2026-12-11 (F4), summary updated 2026-12-14 (A5).
 
 Status words:
 
@@ -14,17 +14,20 @@ Owners and dates for blocked items are in [`LAUNCH_GATE.md`](LAUNCH_GATE.md). Th
 
 ## Summary
 
-| Integration | Implemented | Tested (fake) | Tested (live) | Externally blocked on |
+Razorpay, shipping, Cloudinary, email, SMS, ClamAV and storage rows checked in session A5 (2026-12-14). "Fake" tests ran
+in that session on PostgreSQL 17.4.
+
+| Integration | Implemented | Tested with a fake | Tested live | Status and what is needed |
 | --- | --- | --- | --- | --- |
-| Razorpay (payments, refunds) | Yes | Yes | **Sandbox (test mode) only**: 4/4 on 2026-12-11 | Live keys; a public URL for webhooks; regenerate the committed test secret (L-24) |
-| Shiprocket (shipping) | Yes | Partly (selection and webhook flow only) | No | Shiprocket account and webhook token |
-| Delhivery (shipping, alternative) | Yes | Partly (selection and invalid-key handling only) | No | Delhivery API key |
-| Cloudinary (media, private 3D files) | Yes | Yes (mocked SDK) | No | Production Cloudinary account |
-| Email out (SMTP) | Yes | Yes (in-memory backend) | No | SMTP provider account, SPF/DKIM for the sending domain |
-| Email in (support replies webhook) | Yes, plus an F4 fix | Yes (API tests) | No | Mail provider's inbound routing and a shared secret |
-| SMS | **Not implemented** (`NullSMSProvider` only) | n/a | n/a | Product decision: is SMS needed for launch? |
-| ClamAV (upload malware scan) | Yes | Yes (mock clamd socket and EICAR) | No | A running clamd (compose has a `clamav` service; not started in F4) |
-| Object storage | No S3-type store. Private files go to Cloudinary when configured, otherwise local disk | Yes (local disk and mocked Cloudinary) | No | Persistent storage decision (see below) |
+| Razorpay (payments, refunds) | Yes | Yes | Test mode only: order, card payment and partial refund (2026-12-11); a webhook on staging (2026-12-13). **No real money yet** | **Externally blocked** (L-01, L-02): live keys, webhook address and its own secret. Replace the published test key (L-24) |
+| Shiprocket (shipping) | Yes | Partly: choosing the provider and status updates. Its real requests are **untested** | No | **Externally blocked** (L-03, L-22): account, webhook token, pickup address |
+| Delhivery (shipping, alternative) | Yes | Partly: choosing the provider and a refused key. Its real requests are **untested** | No | **Externally blocked** (L-22): API key. Pick one of the two for launch |
+| Cloudinary (pictures, private customer files) | Yes | Yes (A3) | No | **Externally blocked** (L-05): account. Check its file size limit (L-51) |
+| Email out (SMTP) | Yes | Yes (kept in memory; staging writes it to the log) | No | **Externally blocked** (L-04, L-27): mail provider, SPF/DKIM/DMARC for the domain |
+| Email in (support replies) | Yes | Yes | No | **Externally blocked** (L-17): mail provider's inbound routing and a shared secret |
+| SMS | **No**, sends nothing (`NullSMSProvider`) | n/a | n/a | Decision L-18. If needed: provider, DLT registration, then the code |
+| ClamAV (virus scan of uploads) | Yes | Yes (a stand-in scanner and the EICAR test file) | No | **Externally blocked** (L-23, L-26): a running scanner. Production refuses to start without it |
+| Object storage | No S3-type store. Private files go to Cloudinary when set up, otherwise to the local disk | Yes (both, A3) | No | **Externally blocked** (L-05): Cloudinary, or a disk that survives a redeploy, with backups |
 | Bambu Lab printers | **Manual only** (`ManualPrinterConnector`); no network connector | Yes (operator workflow tests) | n/a | Only if an automated connector is wanted (licence and terms; see `BAMBU_LAB_INTEGRATION.md`) |
 | Sentry (errors) | Yes (`config/sentry.py`; no customer data is sent). Before A4 the package was missing, so it never worked | Yes (A4, with a stand-in) | No | Sentry DSN |
 | Prometheus `/metrics` | Yes; F4 added token auth and queue depth | Yes (F4 tests and fault drill) | n/a | A Prometheus scraper with `METRICS_TOKEN`; alert rules |

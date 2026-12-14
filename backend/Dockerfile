@@ -6,15 +6,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # upgrade: take Debian security fixes newer than the base image (F4 image scan).
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
-    build-essential \
-    libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
+# No compiler: every dependency has a ready-made wheel (psycopg[binary] brings its own libpq). The
+# compiler's packages were most of the open HIGH findings.
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml .
-# setuptools: the base image's copy had CVE-2025-47273 (F4 image scan).
-RUN pip install --no-cache-dir --upgrade pip setuptools && \
-    pip install --no-cache-dir .
+# setuptools: not used at run time, and the base image's copy had CVE-2025-47273 (F4 image scan).
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir . && \
+    pip uninstall -y setuptools wheel
 
 COPY . .
 

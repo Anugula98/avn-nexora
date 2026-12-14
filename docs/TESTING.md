@@ -383,7 +383,7 @@ on staging except reading `/metrics` (404 on both hosts).
 | Shop unit tests, types, lint | 185 passed; clean |
 | Chromium, every spec once | 98 passed |
 | Backup and restore, outages, rollback | PASS; results and timings in [`DEPLOYMENT.md`](DEPLOYMENT.md) |
-| Alert rules | Every rule uses a metric that exists. The `promtool` tests run in CI and were **not run here** (Docker was off) |
+| Alert rules | Every rule uses a metric that exists. The `promtool` checks and tests passed in GitHub CI (run 49304196763, commit `0800177`, all 11 jobs green) |
 
 The backend total is lower than in A3 because the branch that removed the old media tables, merged the
 same day, also removed their tests. Two tests now run the background jobs after the commit, as a real
@@ -398,3 +398,22 @@ cd frontend && DRILL_DIR=<folder> node e2e/ops/outage_drill.mjs report.json
 python scripts/ops/rollback_rehearsal.py --dir <folder> --report report.json
 python scripts/ops/drill_stack.py down --dir <folder>
 ```
+
+## Session A5: security pass (2026-12-14)
+
+PostgreSQL 17.4, fake payment and courier providers, demo data.
+
+| Check | Result |
+| --- | --- |
+| `common/tests/test_access_by_role.py` on the code before A5 | Failed for company members, own prices, warranty (2) and four server errors |
+| Backend, PostgreSQL, full | 1289 passed, 4 skipped (Razorpay test keys not set). |
+| Backend, SQLite, full | 1165 passed, 128 skipped |
+| Money and company tests with a transaction per request | 294 passed, 1 skipped |
+| Shop unit tests, types, lint | 185 passed; clean |
+| Browser, Chromium, every spec once | 97 of 98 passed. The guest purchase failed once: the local database took over 5 s to accept a connection on a busy computer. Repeated five times with the company journey: 5 of 5 each. |
+| Secrets and card data in logs and database | No secret or card data in the logs of the A4 and A5 browser runs (7,638 lines, A5 at DEBUG) and 645 database columns. One match was checked by hand: a test search text that ends in a timestamp. [`a5_evidence/secret_scan_report.json`](a5_evidence/secret_scan_report.json) |
+| Container images | Not built or scanned here (Docker was off); CI does both |
+
+Two tests and one browser test were changed, because they relied on the holes fixed in A5. In
+`b2b/tests/test_b2b_rfq_po.py` and `e2e/journeys/b2b.spec.ts`, staff now add company members. In the first, staff also turn the
+purchase order with typed prices into an order.

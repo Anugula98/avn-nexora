@@ -44,6 +44,7 @@ from manufacturing.services import (
     start_print_job,
     update_printer,
 )
+from orders.models import Order
 
 
 class PrinterListCreateView(APIView):
@@ -354,6 +355,7 @@ class OrderHandoffShippingView(APIView):
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
     def post(self, request: Request, order_id: int) -> Response:
+        get_object_or_404(Order, pk=order_id)
         try:
             res = handoff_order_to_shipping(
                 order_id=order_id,
@@ -391,6 +393,7 @@ class CustomerOrderManufacturingStatusView(APIView):
 
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, order_id: int) -> Response:
+        get_object_or_404(Order, pk=order_id)
         try:
             payload = get_customer_order_manufacturing_status(order_id=order_id, user=request.user)
         except PermissionError as exc:

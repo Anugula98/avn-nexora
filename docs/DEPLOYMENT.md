@@ -274,7 +274,7 @@ and Render's traffic switch (L-10).
 | D-F4-12 | The compose `backend` has no volume for `media/` or `private_storage/`. Uploads are lost whenever the container is recreated, unless Cloudinary is configured. | Medium | Open. L-12 |
 | D-F4-13 | Production gunicorn runs 3 single-threaded workers with a 300 s timeout, so three slow requests block the site. Carried over from F3. | Medium | Open; owner decision. L-13 |
 | D-F4-14 | `migrate` runs on every backend container start, so several replicas would race. | Low | Open. Run migrations as a separate release step when scaling beyond one replica |
-| D-F4-15 | The backend image keeps `build-essential` (a compiler) and installs from version ranges, with no lock file. | Low | Open. A multi-stage build and a lock file would fix both |
+| D-F4-15 | The backend image kept `build-essential` (a compiler) and installs from version ranges, with no lock file. | Low | Compiler removed in A5. Open: a lock file |
 | D-F4-16 | Staging Prometheus ran the image's default config: it scraped nothing and loaded no alerts. | Medium | Fixed (config file added; checked with `promtool` only) |
 
 ## Repository and CI

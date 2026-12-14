@@ -131,7 +131,7 @@ docker-compose up
 
 ```bash
 # 1. Update .env:
-RAZORPAY_KEY_ID=rzp_test_xxx...
+RAZORPAY_KEY_ID=<removed: see L-24>...
 RAZORPAY_KEY_SECRET=xxx...
 RAZORPAY_WEBHOOK_SECRET=xxx...
 
@@ -215,8 +215,8 @@ RAZORPAY_KEY_SECRET=
 ### Example 2: Payment Integration
 ```bash
 DELIVERY_PROVIDER=fake
-RAZORPAY_KEY_ID=rzp_test_KLiNNgaFLe3pVA
-RAZORPAY_KEY_SECRET=mwNjPfKe8sYZ3qLo
+RAZORPAY_KEY_ID=<removed: see L-24>
+RAZORPAY_KEY_SECRET=<removed: see L-24>
 RAZORPAY_WEBHOOK_SECRET=webhook_secret_xyz
 ```
 
@@ -232,8 +232,8 @@ RAZORPAY_KEY_SECRET=
 ```bash
 DELIVERY_PROVIDER=delhivery
 DELHIVERY_API_KEY=ab12cd34ef56gh78
-RAZORPAY_KEY_ID=rzp_test_KLiNNgaFLe3pVA
-RAZORPAY_KEY_SECRET=mwNjPfKe8sYZ3qLo
+RAZORPAY_KEY_ID=<removed: see L-24>
+RAZORPAY_KEY_SECRET=<removed: see L-24>
 RAZORPAY_WEBHOOK_SECRET=webhook_secret_xyz
 ```
 

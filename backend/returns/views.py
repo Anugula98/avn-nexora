@@ -216,6 +216,7 @@ class AdminReturnApproveView(APIView):
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, return_id: int) -> Response:
+        get_object_or_404(ReturnRequest, pk=return_id)
         try:
             req = services.approve_return_request(return_id=return_id, actor=request.user)
         except DjangoValidationError as exc:
@@ -236,6 +237,7 @@ class AdminReturnInspectView(APIView):
             return Response(
                 {"detail": "Invalid refund_amount_inr."}, status=status.HTTP_400_BAD_REQUEST
             )
+        get_object_or_404(ReturnRequest, pk=return_id)
         try:
             req = services.inspect_and_decide_return(
                 return_id=return_id,
@@ -271,14 +273,16 @@ class WarrantyRegisterView(APIView):
                 {"detail": "order_id, variant_id, and serial_number are required."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        reg = services.register_warranty(
-            order_id=order_id,
-            variant_id=variant_id,
-            serial_number=serial,
-            customer_email=getattr(request.user, "email", ""),
-            user_id=request.user.pk,
-            warranty_months=int(request.data.get("warranty_months", 12)),
-        )
+        order = get_object_or_404(Order, pk=order_id, user_id=request.user.pk)
+        try:
+            reg = services.register_customer_warranty(
+                order=order,
+                variant_id=variant_id,
+                serial_number=serial,
+                customer_email=getattr(request.user, "email", ""),
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(
             {
                 "id": reg.pk,
@@ -302,7 +306,9 @@ class WarrantyClaimView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            claim = services.file_warranty_claim(serial_number=serial, issue_description=issue)
+            claim = services.file_warranty_claim(
+                serial_number=serial, issue_description=issue, user_id=request.user.pk
+            )
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response({"id": claim.pk, "status": claim.status}, status=status.HTTP_201_CREATED)

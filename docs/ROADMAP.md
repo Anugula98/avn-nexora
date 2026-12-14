@@ -42,9 +42,16 @@ named), *pending*, *externally blocked*.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| A4 Operations evidence | Tested locally; CI pending; staging parts externally blocked (L-08 to L-11, L-30) | 2026-12-14. Restore, four outages and a rollback PASS on a local stack: [`DEPLOYMENT.md`](DEPLOYMENT.md), `a4_evidence/`. PostgreSQL 17.4, fake providers: full suite 1262 passed, 4 skipped. No migrations. Open: L-52 |
+| A4 Operations evidence | Tested; staging parts externally blocked (L-08 to L-11, L-30) | 2026-12-14, commit `0800177`: all 11 GitHub CI jobs passed. Restore, four outages and a rollback PASS on a local stack: [`DEPLOYMENT.md`](DEPLOYMENT.md), `a4_evidence/`. PostgreSQL 17.4, fake providers: full suite 1262 passed, 4 skipped. No migrations. Open: L-52 |
+
+## Phase A, session A5
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| A5 Security pass and documentation | Tested; image scan and CI pending | 2026-12-14. PostgreSQL 17.4, fake providers: 1289 passed, 4 skipped (Razorpay test keys not set). Two high findings fixed (company accounts). [`SECURITY.md`](SECURITY.md) section 2, `common/tests/test_access_by_role.py`. No migrations. Open: L-15, L-24, L-53, L-54, and the owner's approval of the exception for Debian packages without a fix |
+| A6 Owner handoff checklist | Pending | |
 
 ## Later
 
-Sessions A5 and A6, then gate G-A, Phase B, gate G-B and Phase C (C1 to C6), all pending. POS, offline
+Session A6, then gate G-A, Phase B, gate G-B and Phase C (C1 to C6), all pending. POS, offline
 sync, cycle counts, marketplaces and multi-vendor are backlog items and stay behind feature flags.

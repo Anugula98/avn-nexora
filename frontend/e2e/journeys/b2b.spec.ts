@@ -43,11 +43,8 @@ test("B2B: register → RFQ → quote → PO → approval → order → invoice"
 
   const approver = await rolePage(browser, "b2bapprover");
   const approverId = (await api(approver, "GET", "/auth/me/")).user.id;
-  const csrf = (await buyer.context().cookies()).find((c) => c.name === "csrftoken")!.value;
-  const added = await buyer.request.post(`/api/v1/b2b/organisations/${org.id}/members/`, {
-    headers: { "X-CSRFToken": csrf }, data: { user_id: approverId, role: "approver" },
-  });
-  expect([201, 400], await added.text()).toContain(added.status()); // 400: already a member from an earlier run
+  // Staff add members: a company admin who could do it was able to read any customer's orders.
+  await api(staff, "POST", `/b2b/organisations/${org.id}/members/`, { user_id: approverId, role: "approver" });
 
   const products = await (await buyer.request.get("/api/v1/catalog/products/")).json();
   const variant = products.results.find((p: { variants: unknown[] }) => p.variants.length).variants[0];

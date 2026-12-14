@@ -273,12 +273,42 @@ def register_warranty(
     )
 
 
+@transaction.atomic
+def register_customer_warranty(
+    *, order: Order, variant_id: int, serial_number: str, customer_email: str
+) -> WarrantyRegistration:
+    """Register a product the customer bought. Its warranty length comes from the catalogue."""
+    if order.status in (Order.STATUS_PENDING_PAYMENT, Order.STATUS_CANCELLED):
+        raise ValidationError("A warranty can be registered once the order is paid.")
+    line = order.lines.filter(variant_id=variant_id).select_related("variant__product").first()
+    if line is None or line.variant is None:
+        raise ValidationError("This product is not part of the order.")
+    serial = serial_number.strip().upper()
+    if not serial:
+        raise ValidationError("serial_number is required.")
+    if WarrantyRegistration.objects.filter(serial_number=serial).exists():
+        raise ValidationError("This serial number is already registered.")
+    return register_warranty(
+        order_id=order.pk,
+        variant_id=variant_id,
+        serial_number=serial,
+        customer_email=customer_email,
+        user_id=order.user_id,
+        warranty_months=line.variant.product.warranty_months,
+    )
+
+
 def file_warranty_claim(
     *,
     serial_number: str,
     issue_description: str,
+    user_id: int | None = None,
 ) -> WarrantyClaim:
-    reg = WarrantyRegistration.objects.filter(serial_number=serial_number.strip().upper()).first()
+    """With `user_id` (a customer's request) only that customer's registrations count."""
+    registrations = WarrantyRegistration.objects.filter(serial_number=serial_number.strip().upper())
+    if user_id is not None:
+        registrations = registrations.filter(user_id=user_id)
+    reg = registrations.first()
     if reg is None:
         raise ValidationError("Serial number is not registered for warranty.")
     if timezone.now() > reg.expires_at:

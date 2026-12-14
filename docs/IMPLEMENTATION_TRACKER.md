@@ -1,6 +1,13 @@
 # AVN Nexora Implementation Tracker
 
-## Status in F4 (2026-12-11): read this first
+## Status in session A5 (2026-12-14)
+
+- The status per area, with the tests that ran, is in [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md). Phase A
+  and later work is in [`ROADMAP.md`](ROADMAP.md). Where they disagree with the tables below, they win.
+- A5 ran every backend test and the Chromium browser tests; no outside service was called.
+- Rows corrected in A5 say "A5" in their cells. The others were not checked one by one.
+
+## Status in F4 (2026-12-11)
 
 The phase tables below were written before F1, phase by phase. Their "Tested: Yes" entries are
 the original authors' claims and do **not** say which database or providers were used. F4 did
@@ -229,7 +236,7 @@ not re-derive every row; instead:
 | `b2b` app: `Organisation`, `OrganisationMembership` (`buyer`, `approver`, `admin`), staff verification | Yes | Yes | - | - |
 | Indian GSTIN format validation (format-only; no external GST DB lookup) | Yes | Yes | - | Live GST portal / government API verification not configured |
 | `BulkPriceTier` & `OrganisationPriceListItem` negotiated pricing via `get_effective_unit_price` in cart, checkout & orders | Yes | Yes | - | - |
-| Strict B2B data isolation (403 for non-members on price list & org orders) | Yes | Yes | - | - |
+| Strict B2B data isolation (403 for non-members on price list & org orders) | Yes | Yes. **A5:** a hole was fixed: a company admin could attach any customer and read their orders. Only staff add members now | Invitations (L-53) | - |
 
 ## Phase 5B – RFQ, purchase orders and approvals
 

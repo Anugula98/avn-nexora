@@ -65,9 +65,9 @@ def _setup_b2b_context():
     assert reg.status_code == 201
     org_id = reg.json()["id"]
 
-    # Add buyer and approver members
+    # Staff add the buyer and the approver (a company admin no longer can: S-A5-01)
     assert (
-        c_admin_a.post(
+        c_staff.post(
             f"/api/v1/b2b/organisations/{org_id}/members/",
             {"user_id": buyer_a.pk, "role": "buyer"},
             format="json",
@@ -75,7 +75,7 @@ def _setup_b2b_context():
         == 201
     )
     assert (
-        c_admin_a.post(
+        c_staff.post(
             f"/api/v1/b2b/organisations/{org_id}/members/",
             {"user_id": approver_a.pk, "role": "approver"},
             format="json",
@@ -371,7 +371,7 @@ def test_rfq_thread_attachments_spending_limits_b2b_invoice_and_enquiries():
     # Set spending limit of 5000 INR on buyer_a
     buyer_user = User.objects.get(email="buyera@example.com")
     assert (
-        ctx["c_admin_a"]
+        ctx["c_staff"]
         .post(
             f"/api/v1/b2b/organisations/{org_id}/members/",
             {"user_id": buyer_user.pk, "role": "buyer", "spending_limit_inr": "5000.00"},
@@ -406,7 +406,8 @@ def test_rfq_thread_attachments_spending_limits_b2b_invoice_and_enquiries():
     assert big_po.json()["status"] == PurchaseOrder.STATUS_PENDING_APPROVAL
 
     # Convert small PO -> Order -> B2B Invoice with buyer_gstin & CSV statement
-    conv = ctx["c_approver_a"].post(
+    # (by staff: the price was typed by the buyer, S-A5-02)
+    conv = ctx["c_staff"].post(
         f"/api/v1/b2b/organisations/{org_id}/purchase-orders/{small_po.json()['id']}/convert/",
         {},
         format="json",

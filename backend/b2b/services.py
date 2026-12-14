@@ -165,10 +165,11 @@ def add_organisation_member(
     role: str,
     spending_limit_inr: Decimal | None = None,
 ) -> OrganisationMembership:
+    # Members see each other's orders and email, and the person added is not asked. A company
+    # admin could therefore read any customer's orders by trying user numbers (docs/SECURITY.md,
+    # S-A5-01). Until people can accept an invitation, staff add members after checking.
     if not has_permission(actor, "accounts.manage_order"):
-        actor_mem = get_user_membership(user=actor, organisation_id=str(organisation.id))
-        if actor_mem is None or actor_mem.role != OrganisationMembership.ROLE_ADMIN:
-            raise PermissionError("Only an organisation admin or staff can manage members.")
+        raise PermissionError("Please contact us to add a member to your company account.")
 
     membership, _ = OrganisationMembership.objects.update_or_create(
         organisation=organisation,
@@ -661,6 +662,34 @@ def approve_purchase_order(
     return po
 
 
+def _assert_prices_agreed(po: PurchaseOrder) -> None:
+    """Refuse prices the shop never agreed to: the buyer types the prices of a purchase order.
+
+    Agreed means quoted by staff (RFQ), or not below what the catalogue charges this buyer.
+    """
+    if po.rfq_id is not None:
+        return
+    lines = list(po.lines.all())
+    variants = get_variants_by_ids([int(line.variant_id) for line in lines if line.variant_id])
+    for line in lines:
+        variant = variants.get(int(line.variant_id)) if line.variant_id else None
+        if (
+            variant is None
+            or not variant["is_active"]
+            or line.unit_price_inr
+            < get_effective_unit_price(
+                variant_id=variant["id"],
+                quantity=line.quantity,
+                base_price_inr=variant["price_inr"],
+                user_id=po.created_by_id,
+            )
+        ):
+            raise ValidationError(
+                f"The price of '{line.description}' is not confirmed yet. "
+                "Request a quote, or ask us to place this order for you."
+            )
+
+
 @transaction.atomic
 def convert_purchase_order_to_order(
     *,
@@ -682,6 +711,8 @@ def convert_purchase_order_to_order(
         raise ValidationError("Only an approved Purchase Order can be converted to an Order.")
     if po.order_id is not None:
         raise ValidationError("Purchase Order has already been converted to an Order.")
+    if not has_permission(actor, "accounts.manage_order"):
+        _assert_prices_agreed(po)
 
     po_lines = list(po.lines.all())
     variant_ids = [int(line.variant_id) for line in po_lines if line.variant_id]
