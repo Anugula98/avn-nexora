@@ -70,6 +70,10 @@ jobs:
           ALLOWED_HOSTS: ci.example.invalid
           # Production must scan uploads (common/checks.py, avn.E001); the check only reads the setting.
           CLAMAV_ENABLED: "True"
+          # Production needs a courier login (avn.E003); the check only sees that these are set.
+          SHIPROCKET_EMAIL: ci@example.invalid
+          SHIPROCKET_PASSWORD: ci-not-a-real-login
+          SHIPROCKET_PICKUP_LOCATION: ci
           # No Cloudinary account in CI (avn.W002).
           ALLOW_LOCAL_FILE_STORAGE: "True"
         run: python manage.py check --deploy --fail-level WARNING
