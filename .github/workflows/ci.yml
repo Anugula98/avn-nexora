@@ -278,6 +278,12 @@ jobs:
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
+      - name: Alert rules are valid and fire when they should
+        run: |
+          for command in "check rules prometheus-alerts.yml" "test rules prometheus-alerts.test.yml"; do
+            docker run --rm -v "$PWD/infrastructure/observability:/rules:ro" -w /rules \
+              --entrypoint promtool prom/prometheus:v2.54.1 $command
+          done
       - name: Build Docker images
         run: |
           cp .env.example .env
