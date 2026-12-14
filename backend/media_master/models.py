@@ -395,7 +395,7 @@ class MediaLink(models.Model):
         )
 
     def _set_type(self) -> None:
-        if self.variant_id:
+        if self.variant is not None:
             self.media_type = self.TYPE_VARIANT
             self.product_id = self.variant.product_id
         elif self.product_id:
