@@ -99,8 +99,8 @@ def mirror_main_picture(link: MediaLink) -> None:
     values = {url_field: main.image_url if main else ""}
     if thumb_field:
         values[thumb_field] = main.thumb_url if main else ""
-    model = MediaLink._meta.get_field(link.media_type).related_model
-    model._default_manager.filter(pk=target_id).update(**values)  # type: ignore[union-attr]
+    model: Any = MediaLink._meta.get_field(link.media_type).related_model
+    model._default_manager.filter(pk=target_id).update(**values)
 
 
 def follow_picture_field(media_type: str, instance: Any) -> None:

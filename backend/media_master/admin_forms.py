@@ -127,7 +127,7 @@ class MediaLinkInline(TabularInline):
     verbose_name_plural = "pictures"
     autocomplete_fields = ("media_asset",)
     readonly_fields = ("preview",)
-    fields = (
+    fields: tuple[str, ...] = (
         "preview", "upload_image", "media_asset", "alt_text", "position", "is_primary", "is_active",
     )
 

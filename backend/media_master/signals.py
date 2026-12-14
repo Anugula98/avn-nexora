@@ -9,7 +9,7 @@ from catalog.models import Brand, Category, Product
 from media_master.library import MIRRORED_FIELDS, follow_picture_field, mirror_main_picture
 from media_master.models import MediaAsset, MediaLink
 
-_TYPES = {
+_TYPES: dict[type, str] = {
     Product: MediaLink.TYPE_PRODUCT,
     Category: MediaLink.TYPE_CATEGORY,
     Brand: MediaLink.TYPE_BRAND,

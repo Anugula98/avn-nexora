@@ -99,11 +99,17 @@ def test_a_failed_save_never_breaks_a_placed_order(
     assert not Address.objects.exists()
 
 
-def test_database_allows_one_default_and_migration_repairs_older_rows(user: User) -> None:
-    older = Address.objects.create(user=user, is_default=True, **HOME)
+def test_database_allows_one_default(user: User) -> None:
+    Address.objects.create(user=user, is_default=True, **HOME)
     with pytest.raises(IntegrityError), transaction.atomic():
         Address.objects.create(user=user, is_default=True, **HOME)
 
+
+@pytest.mark.skipif(
+    connection.vendor != "postgresql", reason="SQLite cannot drop a constraint in a transaction"
+)
+def test_migration_keeps_one_default_for_older_rows(user: User) -> None:
+    older = Address.objects.create(user=user, is_default=True, **HOME)
     constraint = Address._meta.constraints[0]
     with connection.schema_editor() as editor:  # undone when the test rolls back
         editor.remove_constraint(Address, constraint)
