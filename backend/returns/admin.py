@@ -1,4 +1,5 @@
 from decimal import Decimal, InvalidOperation
+from typing import Any
 
 from django.contrib import admin, messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
@@ -6,11 +7,15 @@ from django.core.exceptions import ValidationError
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
-from unfold.admin import ModelAdmin
+from django.utils.html import format_html
+from unfold.admin import ModelAdmin, TabularInline
 
+from accounts.rbac import has_permission
 from common.admin_mixins import CSVAdminMixin
 from common.admin_ops import LockedRecordsMixin, StaffRBACMixin
+from common.private_files import private_file_link
 from returns.models import (
+    ReturnPhoto,
     ReturnPolicySettings,
     ReturnRequest,
     WarrantyClaim,
@@ -23,6 +28,26 @@ class ReturnPolicySettingsAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("return_window_days", "requires_legal_review", "updated_at")
 
 
+class ReturnPhotoInline(TabularInline):
+    model = ReturnPhoto
+    extra = 0
+    can_delete = False
+    fields = readonly_fields = ("file_name", "size_bytes", "created_at", "open_file")
+
+    @admin.display(description="Photo")
+    def open_file(self, obj: ReturnPhoto) -> str:
+        link = private_file_link("returns-photo-download", obj.pk)
+        return format_html('<a href="{}">Download</a>', link["download_url"])
+
+    def has_add_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return False
+
+    def has_view_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return has_permission(request.user, "accounts.manage_order") or has_permission(
+            request.user, "accounts.manage_finance"
+        )
+
+
 @admin.register(ReturnRequest)
 class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     """Returns move only through actions: approve (reverse pickup), then inspect and refund."""
@@ -31,6 +56,7 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
     list_display = ("order", "customer_email", "reason", "status", "refund_amount_inr")
     list_filter = ("status",)
     search_fields = ("customer_email", "reason", "order__order_number")
+    inlines = [ReturnPhotoInline]
     actions = [*CSVAdminMixin.actions, "approve_return_action", "refund_return_action"]
 
     @admin.action(description="Approve return (books reverse pickup)", permissions=["manage_order"])

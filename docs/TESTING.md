@@ -320,6 +320,9 @@ Lighthouse performance, median of three runs:
 Against F3 the mobile scores are lower (93, 95, 91) and so is desktop home (100): the 3D home page and
 viewers add script work. Both were measured on the same kind of machine, not a controlled one.
 
+GitHub CI (run 49248704768, commit `c2b3d53`): all 11 jobs passed, including every Chromium spec three
+times in a row, Firefox, WebKit with iPad size, tablet, phone and Lighthouse, with a real Celery worker.
+
 ### Failures and their cause
 
 | Failure | Kind | Outcome |
@@ -336,3 +339,29 @@ viewers add script work. Both were measured on the same kind of machine, not a c
 The payment journey now also repeats the gateway's webhook until it is ignored, and checks that the order
 is marked paid once. The channel filter and finance exports are staff work, so they live in
 Django admin and are covered by backend tests, not by shop component tests.
+
+## Session A3: Cloudinary and file handling (2026-12-14)
+
+PostgreSQL 17.4 on Windows, fake payment and courier providers, an in-memory stand-in for Cloudinary.
+**No live Cloudinary account was used** (launch gate L-05), and ClamAV was off.
+
+| Check | Result |
+| --- | --- |
+| New backend tests on the code before A3 | 26 of 28 failed (most for the gaps below, a few for mistakes in the test setup, since corrected) |
+| Backend, PostgreSQL, full | 1274 passed, 4 skipped (need Razorpay test keys) |
+| Backend, SQLite, full | 1158 passed, 120 skipped |
+| Shop unit tests, types, lint | 181 passed; clean |
+| Chromium, every spec once (2 workers) | 97 passed, 1 failed (header cart) |
+| Storefront, checkout, orders and security specs, three times, 2 workers | 44 passed, 2 failed |
+| Storefront, checkout, orders and security specs, three times, 1 worker | 58 passed |
+| Migration `returns/0006` | Empty database; seeded database forwards, back and forwards |
+| Invoices rebuilt from the record | 3 of 3 seeded invoices identical to the stored file |
+| Secret search, tracked files and all git history | No Cloudinary key. The Razorpay **test** key is in history (L-24). The built shop contains no Cloudinary credential names |
+
+The two kinds of browser failure: one checkout failed while the local PostgreSQL refused connections for
+some seconds (also seen in A2's logs). The header cart test clicked "Cart" and no drawer opened, twice;
+the likely cause is a click before the page is interactive, which is not confirmed. A3 did not change
+that code.
+
+The main test is `backend/common/tests/test_private_files.py`: it uploads every private file type and
+fails if one gets a public Cloudinary address.

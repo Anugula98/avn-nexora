@@ -4,10 +4,12 @@ import secrets
 
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.http.response import HttpResponseBase
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
@@ -15,11 +17,18 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission, has_permission
+from common.private_files import (
+    PrivateFileLinkSerializer,
+    check_private_file_token,
+    private_file_link,
+    private_file_response,
+)
 from support.models import (
     CannedReply,
     ServiceRequest,
     SupportTicket,
     TicketAssignmentRule,
+    TicketAttachment,
     TicketMessage,
 )
 from support.serializers import (
@@ -46,10 +55,24 @@ from support.services import (
     get_support_cockpit_report,
     ingest_inbound_email,
     list_customer_tickets,
+    read_attachment,
     reply_to_ticket,
     search_help_articles,
     transition_service_request,
 )
+
+ATTACHMENT_DOWNLOAD = "support-attachment-download"
+
+
+def _visible_attachment(request: Request, attachment_id: int) -> TicketAttachment:
+    attachment = get_object_or_404(
+        TicketAttachment.objects.select_related("ticket"), pk=attachment_id
+    )
+    try:
+        assert_ticket_access(ticket=attachment.ticket, user=request.user)
+    except PermissionError as exc:
+        raise PermissionDenied(str(exc)) from exc
+    return attachment
 
 
 class CustomerTicketListCreateView(APIView):
@@ -142,7 +165,6 @@ class TicketAttachmentUploadView(APIView):
                 ticket=ticket,
                 user=request.user,
                 file_name=upload.name,
-                content_type=getattr(upload, "content_type", "application/octet-stream"),
                 payload=upload.read(),
             )
         except PermissionError as exc:
@@ -150,6 +172,35 @@ class TicketAttachmentUploadView(APIView):
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(TicketAttachmentSerializer(att).data, status=status.HTTP_201_CREATED)
+
+
+class TicketAttachmentLinkView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=PrivateFileLinkSerializer)
+    def get(self, request: Request, attachment_id: int) -> Response:
+        attachment = _visible_attachment(request, attachment_id)
+        return Response(private_file_link(ATTACHMENT_DOWNLOAD, attachment.pk))
+
+
+class TicketAttachmentDownloadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        parameters=[OpenApiParameter("token", str, required=True)], responses=OpenApiTypes.BINARY
+    )
+    def get(self, request: Request, attachment_id: int) -> HttpResponseBase:
+        check_private_file_token(
+            str(request.query_params.get("token", "")), ATTACHMENT_DOWNLOAD, attachment_id
+        )
+        attachment = _visible_attachment(request, attachment_id)
+        try:
+            content = read_attachment(attachment)
+        except FileNotFoundError as exc:
+            raise NotFound("The file is no longer available.") from exc
+        return private_file_response(
+            content, name=attachment.file_name, content_type=attachment.content_type
+        )
 
 
 class InboundEmailWebhookView(APIView):

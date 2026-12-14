@@ -17,6 +17,9 @@ from django.utils import timezone
 
 from accounts.rbac import has_permission
 from audit.services import record_audit_event
+from printing.services import check_customer_file
+from printing.storage import read_object_bytes, save_private_object
+from printing.validators import ModelFileValidationError
 from support.models import (
     HelpArticle,
     ServiceRequest,
@@ -60,11 +63,35 @@ DANGEROUS_ATTACHMENT_MAGIC: tuple[tuple[bytes, str], ...] = (
 TICKET_NUMBER_RE = re.compile(r"(SUP-\d{8}-[A-F0-9]{8})", re.IGNORECASE)
 
 
-def _save_private_attachment(storage_key: str, payload: bytes) -> None:
-    root = Path(settings.MEDIA_ROOT) / "private_support"
-    dest = root / storage_key
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_bytes(payload)
+# The stored type is ours, from the extension, because a browser can claim anything.
+ATTACHMENT_CONTENT_TYPES = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".log": "text/plain",
+}
+ATTACHMENT_SIGNATURES: dict[str, tuple[bytes, ...]] = {
+    ".png": (b"\x89PNG\r\n\x1a\n",),
+    ".jpg": (b"\xff\xd8\xff",),
+    ".jpeg": (b"\xff\xd8\xff",),
+    ".webp": (b"RIFF",),
+    ".pdf": (b"%PDF-",),
+    ".3mf": (b"PK\x03\x04",),
+}
+
+
+def read_attachment(attachment: TicketAttachment) -> bytes:
+    if attachment.storage_key.startswith("support/"):
+        return read_object_bytes(attachment.storage_key)
+    # Saved before A3, under the media folder.
+    root = (Path(settings.MEDIA_ROOT) / "private_support").resolve()
+    path = (root / attachment.storage_key).resolve()
+    if not path.is_relative_to(root):
+        raise FileNotFoundError("File not found in storage.")
+    return path.read_bytes()
 
 
 def validate_ticket_attachment(*, file_name: str, payload: bytes) -> str:
@@ -81,6 +108,9 @@ def validate_ticket_attachment(*, file_name: str, payload: bytes) -> str:
     for magic, reason in DANGEROUS_ATTACHMENT_MAGIC:
         if payload.startswith(magic):
             raise ValidationError(reason)
+    signatures = ATTACHMENT_SIGNATURES.get(ext)
+    if signatures and not payload.startswith(signatures):
+        raise ValidationError(f"The file content does not match its '{ext}' extension.")
     return clean_name
 
 
@@ -171,22 +201,26 @@ def add_ticket_attachment(
     ticket: SupportTicket,
     user: Any,
     file_name: str,
-    content_type: str,
     payload: bytes,
     message: TicketMessage | None = None,
 ) -> TicketAttachment:
     assert_ticket_access(ticket=ticket, user=user)
     clean_name = validate_ticket_attachment(file_name=file_name, payload=payload)
+    ext = Path(clean_name).suffix.lower()
+    try:
+        check_customer_file(payload)
+    except ModelFileValidationError as exc:
+        raise ValidationError(str(exc)) from exc
     digest = hashlib.sha256(payload).hexdigest()
-    storage_key = f"{ticket.id}/{uuid.uuid4().hex}_{clean_name}"
-    _save_private_attachment(storage_key, payload)
+    storage_key = f"support/{ticket.id}/{uuid.uuid4().hex}{ext}"
+    save_private_object(storage_key, payload)
 
     att = TicketAttachment.objects.create(
         ticket=ticket,
         message=message,
         uploaded_by=user if getattr(user, "is_authenticated", False) else None,
         file_name=clean_name,
-        content_type=content_type or "application/octet-stream",
+        content_type=ATTACHMENT_CONTENT_TYPES.get(ext, "application/octet-stream"),
         size_bytes=len(payload),
         storage_key=storage_key,
         sha256=digest,

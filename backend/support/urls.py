@@ -16,6 +16,8 @@ from support.views import (
     InboundEmailWebhookView,
     ServiceRequestDetailView,
     ServiceRequestTransitionView,
+    TicketAttachmentDownloadView,
+    TicketAttachmentLinkView,
     TicketAttachmentUploadView,
     TicketReplyView,
 )
@@ -36,6 +38,16 @@ urlpatterns = [
         "support/tickets/<uuid:ticket_id>/attachments/",
         TicketAttachmentUploadView.as_view(),
         name="support-ticket-attachments",
+    ),
+    path(
+        "support/attachments/<int:attachment_id>/download-link/",
+        TicketAttachmentLinkView.as_view(),
+        name="support-attachment-link",
+    ),
+    path(
+        "support/attachments/<int:attachment_id>/download/",
+        TicketAttachmentDownloadView.as_view(),
+        name="support-attachment-download",
     ),
     path(
         "support/inbound-email/",

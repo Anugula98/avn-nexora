@@ -7,11 +7,14 @@ test can no longer point at an order or variant id that does not exist.
 
 from __future__ import annotations
 
+import io
 import uuid
 from decimal import Decimal
 from typing import Any
 
 from django.apps import apps
+from django.core.files.uploadedfile import SimpleUploadedFile
+from PIL import Image
 
 
 def make_variant(price: str = "100.00", **extra: Any) -> Any:
@@ -36,3 +39,10 @@ def make_order(subtotal: str = "1000.00", tax: str = "0.00", **extra: Any) -> An
     sub, tx = Decimal(subtotal), Decimal(tax)
     extra.setdefault("customer_email", f"t-{uuid.uuid4().hex[:6]}@demo.avnnexora.invalid")
     return Order.objects.create(subtotal_inr=sub, tax_inr=tx, total_inr=sub + tx, **extra)
+
+
+def png_file(name: str = "picture.png") -> Any:
+    """An upload that is a real picture; the upload checks refuse anything else."""
+    data = io.BytesIO()
+    Image.new("RGB", (16, 16), color=(6, 182, 212)).save(data, format="PNG")
+    return SimpleUploadedFile(name, data.getvalue(), content_type="image/png")

@@ -122,7 +122,7 @@ class BrandAdminForm(forms.ModelForm):
         cleaned = super().clean() or {}
         image_file = cleaned.get("upload_image")
         if image_file:
-            secure_url, _, _ = _upload_to_cloudinary(image_file, folder="avn-nexora/brands")
+            secure_url, _, _ = _upload_to_cloudinary(image_file, folder="brands")
             cleaned["logo_url"] = secure_url
         return cleaned
 
@@ -142,7 +142,7 @@ class CategoryAdminForm(forms.ModelForm):
         cleaned = super().clean() or {}
         image_file = cleaned.get("upload_image")
         if image_file:
-            secure_url, _, _ = _upload_to_cloudinary(image_file, folder="avn-nexora/categories")
+            secure_url, _, _ = _upload_to_cloudinary(image_file, folder="categories")
             cleaned["image_url"] = secure_url
         return cleaned
 
@@ -187,21 +187,21 @@ class ProductAdminForm(forms.ModelForm):
         cleaned = super().clean() or {}
         image_file = cleaned.get("upload_image")
         if image_file:
-            secure_url, thumb, _ = _upload_to_cloudinary(image_file, folder="avn-nexora/products")
+            secure_url, thumb, _ = _upload_to_cloudinary(image_file, folder="products")
             cleaned["image_url"] = secure_url
             cleaned["thumbnail_url"] = thumb
 
         datasheet_file = cleaned.get("upload_datasheet")
         if datasheet_file:
             url, _, _ = _upload_to_cloudinary(
-                datasheet_file, folder="avn-nexora/docs", resource_type="raw"
+                datasheet_file, folder="docs", resource_type="raw"
             )
             cleaned["datasheet_url"] = url
 
         manual_file = cleaned.get("upload_user_manual")
         if manual_file:
             url, _, _ = _upload_to_cloudinary(
-                manual_file, folder="avn-nexora/docs", resource_type="raw"
+                manual_file, folder="docs", resource_type="raw"
             )
             cleaned["user_manual_url"] = url
         return cleaned

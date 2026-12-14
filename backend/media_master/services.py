@@ -17,6 +17,8 @@ from django.db.models import Count, Sum
 
 from audit.services import record_audit_event
 from catalog.models import Brand, Category, Product, ProductVariant
+from common.media_service import MediaService
+from common.upload_checks import UploadRejectedError, check_pdf, check_picture, is_private_folder
 from media_master.library import main_link
 from media_master.models import (
     BrandMedia,
@@ -122,6 +124,23 @@ def validate_remote_url(url: str, *, require_allowed_cloudinary_domain: bool = F
     return url.strip()
 
 
+def refuse_public_file_in_private_folder(folder_path: str, delivery_type: str) -> None:
+    if is_private_folder(folder_path) and delivery_type == MediaAsset.DELIVERY_UPLOAD:
+        raise ValidationError("A private folder cannot hold public files.")
+
+
+def validate_upload_content(filename: str, content: bytes) -> None:
+    """The content must match the extension (videos and SVG are checked by name only)."""
+    ext = Path(filename).suffix.lower()
+    try:
+        if ext == ".pdf":
+            check_pdf(content)
+        elif ext in {".jpg", ".jpeg", ".png", ".webp", ".avif"}:
+            check_picture(content, max_bytes=MAX_IMAGE_BYTES)
+    except UploadRejectedError as exc:
+        raise ValidationError(str(exc)) from exc
+
+
 def compute_sha256(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
@@ -133,6 +152,7 @@ def generate_signed_upload_params(
     public_id: str | None = None,
     delivery_type: str = "upload",
 ) -> dict[str, Any]:
+    refuse_public_file_in_private_folder(folder_path, delivery_type)
     cfg = configure_cloudinary()
     timestamp = int(time.time())
     params: dict[str, Any] = {
@@ -230,19 +250,25 @@ def upload_asset_to_cloudinary(
     configure_cloudinary()
     raw_bytes = file_obj.read()
     validate_upload_file(file_obj.name, len(raw_bytes), resource_type=resource_type)
+    validate_upload_content(file_obj.name, raw_bytes)
     checksum = compute_sha256(raw_bytes)
     if MediaAsset.objects.filter(checksum=checksum, is_active=True).exists():
         raise ValidationError(f"Duplicate file content detected (checksum {checksum[:12]}...).")
 
     folder_path = folder.folder_path.rstrip("/") if folder else "avn-nexora/website/uploads"
-    result = cloudinary.uploader.upload(
-        raw_bytes,
-        folder=folder_path,
-        public_id=asset_code,
-        resource_type=resource_type,
-        type=delivery_type,
-        overwrite=False,
-    )
+    refuse_public_file_in_private_folder(folder_path, delivery_type)
+    try:
+        result = cloudinary.uploader.upload(
+            raw_bytes,
+            folder=folder_path,
+            public_id=asset_code,
+            resource_type=resource_type,
+            type=delivery_type,
+            overwrite=False,
+            timeout=MediaService.UPLOAD_TIMEOUT_SECONDS,
+        )
+    except Exception as exc:
+        raise ValidationError("Cloudinary did not accept the upload. Please try again.") from exc
     public_id = str(result.get("public_id", ""))
     try:
         with transaction.atomic():

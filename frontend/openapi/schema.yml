@@ -7469,6 +7469,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/CreatedReturn'
           description: ''
+  /api/v1/returns/{return_id}/photos/:
+    post:
+      operationId: returns_photos_create
+      parameters:
+      - in: path
+        name: return_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - returns
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnPhoto'
+          description: ''
+  /api/v1/returns/photos/{photo_id}/download/:
+    get:
+      operationId: returns_photos_download_retrieve
+      parameters:
+      - in: path
+        name: photo_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - returns
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/returns/photos/{photo_id}/download-link/:
+    get:
+      operationId: returns_photos_download_link_retrieve
+      parameters:
+      - in: path
+        name: photo_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - returns
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateFileLink'
+          description: ''
   /api/v1/shipping/webhook/:
     post:
       operationId: shipping_webhook_create
@@ -7701,6 +7778,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SupportTicket'
+          description: ''
+  /api/v1/support/attachments/{attachment_id}/download/:
+    get:
+      operationId: support_attachments_download_retrieve
+      parameters:
+      - in: path
+        name: attachment_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - support
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/support/attachments/{attachment_id}/download-link/:
+    get:
+      operationId: support_attachments_download_link_retrieve
+      parameters:
+      - in: path
+        name: attachment_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - support
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateFileLink'
           description: ''
   /api/v1/support/inbound-email/:
     post:
@@ -14909,6 +15032,16 @@ components:
         * `medium` - Medium
         * `high` - High
         * `urgent` - Urgent
+    PrivateFileLink:
+      type: object
+      properties:
+        download_url:
+          type: string
+        expires_in:
+          type: integer
+      required:
+      - download_url
+      - expires_in
     ProductCompatibility:
       type: object
       properties:
@@ -16639,6 +16772,31 @@ components:
       required:
       - quantity
       - variant_id
+    ReturnPhoto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        file_name:
+          type: string
+          readOnly: true
+        content_type:
+          type: string
+          readOnly: true
+        size_bytes:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - file_name
+      - content_type
+      - size_bytes
+      - created_at
     ReturnRequestInputRequest:
       type: object
       properties:
@@ -16657,9 +16815,10 @@ components:
           type: array
           items:
             type: string
-            format: uri
             minLength: 1
             maxLength: 500
+          description: No longer accepted. Upload photos to /returns/{id}/photos/
+            instead.
           maxItems: 5
       required:
       - items

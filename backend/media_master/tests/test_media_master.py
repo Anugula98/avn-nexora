@@ -16,6 +16,7 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from accounts.rbac import ROLE_CUSTOMER, ROLE_PRODUCT_MANAGER, ensure_rbac_groups
 from catalog.models import Brand, Category, Product, ProductVariant
+from common.testing import png_file
 from media_master import services
 from media_master.models import (
     MediaAsset,
@@ -162,7 +163,7 @@ def test_register_duplicate_detection_and_compensating_upload(
         raise RuntimeError("DB failure")
 
     monkeypatch.setattr(MediaAsset.objects, "create", boom)
-    fake_file = SimpleUploadedFile("spool.png", b"png-bytes", content_type="image/png")
+    fake_file = png_file("spool.png")
     with pytest.raises(RuntimeError):
         services.upload_asset_to_cloudinary(
             file_obj=fake_file, asset_code="FAIL-1", name="Fail", folder=folder

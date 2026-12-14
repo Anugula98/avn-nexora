@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FallbackImage } from "@/components/media/FallbackImage";
 import { Fragment } from "react";
 import { ArrowRight, Box, Layers3, Package, PenTool, Printer, ScanLine, Wrench, type LucideIcon } from "lucide-react";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -56,7 +57,7 @@ function SectionImage({ section, priority }: { section: StorefrontSection; prior
       {mobile && section.image && (
         <source media="(max-width: 640px)" srcSet={imageSrcSet(mobile) || editorialImageUrl(mobile.src)} sizes="100vw" />
       )}
-      <img
+      <FallbackImage
         src={editorialImageUrl(image.src)} srcSet={imageSrcSet(image)}
         sizes={section.layout === "split" ? "(max-width: 760px) 100vw, 55vw" : "100vw"}
         alt={image.alt} width={image.width} height={image.height}

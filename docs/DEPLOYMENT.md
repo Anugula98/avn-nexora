@@ -32,6 +32,67 @@ production guide) are in [`archive/2026-12-11/`](archive/2026-12-11/README.md).
   - `DB_CONNECT_TIMEOUT` (default 5 s): how long a database connection attempt may take before a request fails.
   - `SUPPORT_INBOUND_WEBHOOK_SECRET`: documented before F4 but never actually read.
 
+## Uploaded files and Cloudinary
+
+Checked in session A3 (2026-12-14) with a stand-in for Cloudinary. No live account has been used.
+
+### Where each kind of file goes
+
+| File | Public? | With Cloudinary | Without Cloudinary | How it is opened |
+| --- | --- | --- | --- | --- |
+| Product, category, brand and website pictures (including editorial and CMS pictures from the picture library) | Yes | `<prefix>/products/…`, `categories`, `brands`, `library`, `website` (type `upload`) | Product pictures: `MEDIA_ROOT`. Others need Cloudinary or a typed address | Public address |
+| Product datasheets and manuals (PDF) | Yes | `<prefix>/docs/…` (raw, type `upload`) | Needs Cloudinary or a typed address | Public address |
+| Customer 3D models | No | `<prefix>/private/printing/…` (raw, type `private`) | `PRIVATE_STORAGE_ROOT` | Signed link, 5 minutes by default (`PrintingStorageSettings`) |
+| Personalised-order photos and design previews | No | `<prefix>/private/printing/personalised/…` | `PRIVATE_STORAGE_ROOT` | Signed link with Cloudinary. From disk: no expiring link, but login and ownership are checked on every request |
+| Support attachments | No | `<prefix>/private/support/…` | `PRIVATE_STORAGE_ROOT/support` | Login, permission and a 5-minute link |
+| Return photos | No | `<prefix>/private/returns/…` | `PRIVATE_STORAGE_ROOT/returns` | Login, permission and a 5-minute link |
+| Workshop failure and inspection photos | No | `<prefix>/private/manufacturing/…` | `PRIVATE_STORAGE_ROOT` | No download screen exists |
+| Invoices and credit notes (PDF) | No | Never sent | `PRIVATE_STORAGE_ROOT/invoices` | Invoices: login, ownership and a 5-minute link |
+| Uploads through the hidden `media_master` API | By type | Public pictures; a private folder refuses public files | Customer files: `PRIVATE_STORAGE_ROOT/customer_uploads` | API is off |
+
+`<prefix>` is `CLOUDINARY_FOLDER_PREFIX`. Give staging and production different prefixes (or accounts).
+Only `common/media_service.py` and `media_master/services.py` publish files, and only
+`printing/storage.py` stores private ones. `common/tests/test_private_files.py` fails if a private
+file gets a public address or if a new module starts uploading.
+
+Files saved before A3 stay where they are and still open: invoices in `MEDIA_ROOT/private_invoices`,
+attachments in `MEDIA_ROOT/private_support`. Never let a web server serve `MEDIA_ROOT` directly while
+those folders exist. Django serves `/media/` only with `DEBUG=True`.
+
+### Setup
+
+1. Create the Cloudinary account and a key for this environment only.
+2. Set `CLOUDINARY_URL` (or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and
+   `CLOUDINARY_API_SECRET`) on the API **and the worker**, as secrets on the host. Never use a
+   `NEXT_PUBLIC_` variable for them. Set `CLOUDINARY_FOLDER_PREFIX`.
+3. Run `python manage.py check --deploy`. `avn.E002` means the three values are only partly set and
+   stops the start. `avn.W002` means no Cloudinary: files stay on this server's disk. With a
+   persistent, backed-up volume instead, set `ALLOW_LOCAL_FILE_STORAGE=True` to silence it.
+4. Compare the account's limits for raw files with the 3D upload limit
+   (`PrintingStorageSettings.max_file_size_mb`, 100 MB by default) and lower ours if needed. A file
+   the account refuses for its size is reported to the customer as a storage problem.
+5. Upload one product picture, one 3D model and one support attachment, then redeploy and open them
+   again (launch gate L-05).
+
+### Checks before a file is stored
+
+- Public pictures: the content must be a real JPEG, PNG, WebP or AVIF, up to 10 MB (5 MB through the
+  product API). Datasheets and manuals: a real PDF, up to 10 MB.
+- Private files: extension, size and content signature. 3D models, customer photos, return photos and
+  support attachments also pass the malware scan when ClamAV is on.
+
+### When Cloudinary does not answer
+
+| Situation | What happens |
+| --- | --- |
+| Pictures do not load in the shop | An icon or a named placeholder replaces them. Browsing, cart, checkout and payment do not use Cloudinary |
+| A customer uploads or opens a private file | 503 with "try again in a few minutes". Nothing is half saved; a 3D upload can be repeated |
+| A 3D model is waiting for its check | The task tries again 5 times over about half an hour, then marks the check as failed |
+| Staff upload a picture | The form shows the error and keeps the old picture |
+| Invoices | Not affected. If the PDF is gone (some hosts wipe the disk at each deploy), it is rebuilt from the stored invoice record. Credit-note PDFs are not rebuilt; the record stays |
+
+Every call has a 30-second limit, so a hanging service cannot block a worker.
+
 ## Periodic jobs (Celery beat)
 
 `CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. All 10 jobs are checked by `common/tests/test_beat_schedule.py`.

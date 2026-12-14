@@ -71,11 +71,59 @@ def next_sequential_number(
 
 
 def _write_private_pdf(rel_name: str, pdf_bytes: bytes) -> str:
-    private_dir = Path(settings.MEDIA_ROOT) / "private_invoices"
+    """Keep the PDF on this server: not in MEDIA_ROOT, which /media/ serves, nor on Cloudinary."""
+    private_dir = Path(settings.PRIVATE_STORAGE_ROOT) / "invoices"
     private_dir.mkdir(parents=True, exist_ok=True)
     dest = private_dir / rel_name
     dest.write_bytes(pdf_bytes)
     return str(dest)
+
+
+def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
+    """The invoice as a PDF, from the stored record only, so it can be made again unchanged."""
+    seller = invoice.seller_snapshot
+    lines = [
+        f"TAX INVOICE: {invoice.invoice_number}",
+        f"Order Reference: {order_number} | FY: {invoice.financial_year}",
+        f"Seller: {seller['legal_name']} | GSTIN: {seller['gstin']}",
+        f"Place of Supply: {invoice.place_of_supply} | "
+        f"Buyer GSTIN: {invoice.buyer_gstin or 'Unregistered'}",
+        f"Buyer: {invoice.buyer_snapshot['recipient_name']} ({invoice.customer_email})",
+        "--- Line Items ---",
+    ]
+    lines.extend(
+        f"{line['sku']} | HSN {line['hsn_code']} | Qty {line['quantity']} | "
+        f"Taxable INR {line['taxable_value_inr']} | GST {line['gst_rate']}%"
+        for line in invoice.lines_snapshot
+    )
+    lines.extend(
+        [
+            "--- Totals ---",
+            f"CGST: INR {invoice.cgst_inr} | SGST: INR {invoice.sgst_inr} | "
+            f"IGST: INR {invoice.igst_inr}",
+            f"Shipping: INR {invoice.shipping_inr} | Grand Total: INR {invoice.total_inr}",
+            f"Total in Words: {invoice.total_in_words}",
+            f"Note: {seller['invoice_footer']}",
+        ]
+    )
+    return render_simple_pdf(lines)
+
+
+def read_invoice_pdf(invoice: Invoice) -> bytes:
+    """The stored PDF, or the same one rebuilt when its file is gone (hosts may wipe the disk).
+
+    Raises FileNotFoundError when an old record lacks the data to rebuild it.
+    """
+    try:
+        return Path(invoice.pdf_path).read_bytes()
+    except (FileNotFoundError, IsADirectoryError, PermissionError) as exc:
+        # An empty path is the current folder: "permission denied" on Windows.
+        if isinstance(exc, PermissionError) and invoice.pdf_path:
+            raise
+        try:
+            return render_invoice_pdf(invoice, order_number=invoice.order.order_number)
+        except KeyError as missing:
+            raise FileNotFoundError("The invoice file is missing.") from missing
 
 
 @transaction.atomic
@@ -138,24 +186,12 @@ def issue_invoice_for_order(
     )
     words = amount_to_inr_words(computed_total)
 
-    pdf_lines = [
-        f"TAX INVOICE: {inv_number}",
-        f"Order Reference: {order_data['order_number']} | FY: {fy}",
-        f"Seller: {seller['legal_name']} | GSTIN: {seller['gstin']}",
-        f"Place of Supply: {buyer_state} | Buyer GSTIN: {buyer_gstin or 'Unregistered'}",
-        f"Buyer: {order_data['address']['recipient_name']} ({order_data['customer_email']})",
-        "--- Line Items ---",
-    ]
     lines_snapshot: list[dict[str, Any]] = []
     for idx, line in enumerate(raw_lines):
         lt = Decimal(str(line["line_total_inr"]))
         line_disc = tax_inputs[idx].discount_inr
         taxable = lt - line_disc
         rate = Decimal(str(line["gst_rate"]))
-        pdf_lines.append(
-            f"{line['sku']} | HSN {line['hsn_code']} | Qty {line['quantity']} | "
-            f"Taxable INR {taxable} | GST {rate}%"
-        )
         lines_snapshot.append(
             {
                 "sku": line["sku"],
@@ -167,44 +203,33 @@ def issue_invoice_for_order(
             }
         )
 
-    pdf_lines.extend(
-        [
-            "--- Totals ---",
-            f"CGST: INR {tax_breakdown.cgst_inr} | SGST: INR {tax_breakdown.sgst_inr} | "
-            f"IGST: INR {tax_breakdown.igst_inr}",
-            f"Shipping: INR {shipping} | Grand Total: INR {computed_total}",
-            f"Total in Words: {words}",
-            f"Note: {seller['invoice_footer']}",
-        ]
-    )
+    fields: dict[str, Any] = {
+        "invoice_number": inv_number,
+        "financial_year": fy,
+        "order_id": order_id,
+        "user_id": order_data["user_id"],
+        "customer_email": order_data["customer_email"],
+        "buyer_gstin": buyer_gstin,
+        "place_of_supply": buyer_state,
+        "seller": order.seller,
+        "seller_snapshot": seller,
+        "buyer_snapshot": order_data["address"],
+        "lines_snapshot": lines_snapshot,
+        "subtotal_inr": subtotal,
+        "discount_inr": discount,
+        "cgst_inr": tax_breakdown.cgst_inr,
+        "sgst_inr": tax_breakdown.sgst_inr,
+        "igst_inr": tax_breakdown.igst_inr,
+        "tax_inr": tax_breakdown.total_tax_inr,
+        "shipping_inr": shipping,
+        "total_inr": computed_total,
+        "total_in_words": words,
+    }
     pdf_path = _write_private_pdf(
         f"{inv_number.replace('/', '_')}.pdf",
-        render_simple_pdf(pdf_lines),
+        render_invoice_pdf(Invoice(**fields), order_number=order_data["order_number"]),
     )
-
-    invoice = Invoice.objects.create(
-        invoice_number=inv_number,
-        financial_year=fy,
-        order_id=order_id,
-        user_id=order_data["user_id"],
-        customer_email=order_data["customer_email"],
-        buyer_gstin=buyer_gstin,
-        place_of_supply=buyer_state,
-        seller=order.seller,
-        seller_snapshot=seller,
-        buyer_snapshot=order_data["address"],
-        lines_snapshot=lines_snapshot,
-        subtotal_inr=subtotal,
-        discount_inr=discount,
-        cgst_inr=tax_breakdown.cgst_inr,
-        sgst_inr=tax_breakdown.sgst_inr,
-        igst_inr=tax_breakdown.igst_inr,
-        tax_inr=tax_breakdown.total_tax_inr,
-        shipping_inr=shipping,
-        total_inr=computed_total,
-        total_in_words=words,
-        pdf_path=pdf_path,
-    )
+    invoice = Invoice.objects.create(**fields, pdf_path=pdf_path)
     emit(
         EventType.INVOICE_ISSUED,
         invoice,

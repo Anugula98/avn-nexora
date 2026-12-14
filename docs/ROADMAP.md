@@ -30,9 +30,15 @@ named), *pending*, *externally blocked*.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| A2 Regression: API contract, shop and browser tests | Tested locally; CI pending | 2026-12-14. PostgreSQL 17.4, fake providers: every Chromium spec passed three times in a row (289), axe clean, Lighthouse accessibility 100. One open failure: purchase on WebKit iPad, seen only on Windows. [`TESTING.md`](TESTING.md), "Regression session A2". The requirement to pass three times in CI is unproven until this is pushed |
+| A2 Regression: API contract, shop and browser tests | Tested | 2026-12-14, commit `c2b3d53`: all 11 GitHub CI jobs passed, with every Chromium spec three times in a row. PostgreSQL 17.4, fake providers: every Chromium spec passed three times in a row (289), axe clean, Lighthouse accessibility 100. One open failure: purchase on WebKit iPad, seen only on Windows (WebKit passes on CI). [`TESTING.md`](TESTING.md), "Regression session A2". |
+
+## Phase A, session A3
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| A3 Cloudinary and file handling | Tested locally; CI pending; live account externally blocked (L-05) | 2026-12-14. PostgreSQL 17.4, stand-in for Cloudinary: full suite 1274 passed, 4 skipped. `common/tests/test_private_files.py`, [`DEPLOYMENT.md`](DEPLOYMENT.md) "Uploaded files and Cloudinary", [`TESTING.md`](TESTING.md). Migration `returns/0006`. Open: L-24, L-51 |
 
 ## Later
 
-Sessions A3 to A6, then gate G-A, Phase B, gate G-B and Phase C (C1 to C6), all pending. POS, offline
+Sessions A4 to A6, then gate G-A, Phase B, gate G-B and Phase C (C1 to C6), all pending. POS, offline
 sync, cycle counts, marketplaces and multi-vendor are backlog items and stay behind feature flags.

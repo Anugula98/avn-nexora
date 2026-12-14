@@ -66,7 +66,7 @@ def upload_picture(file_obj: UploadedFile, *, folder: str) -> dict[str, Any]:
     if not MediaService.is_configured():
         raise ValidationError("Cloudinary is not configured, so pictures cannot be uploaded.")
     try:
-        uploaded = MediaService.upload_image(file_obj, folder=f"avn-nexora/{folder}")
+        uploaded = MediaService.upload_image(file_obj, folder=folder)
     except MediaServiceError as exc:
         raise ValidationError(f"The upload failed: {exc}") from exc
     return {

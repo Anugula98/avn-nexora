@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Package } from "lucide-react";
+import { FallbackImage } from "@/components/media/FallbackImage";
 import { Card } from "@/components/ui/card";
 import type { Product } from "@/services/catalog";
 import { resolvePublicBackendUrl } from "@/services/api";
@@ -30,6 +31,7 @@ export function ProductCard({ product, list = false }: { product: Product; list?
     ["printed_product", "service"].includes(product.product_type) ||
     /lifestyle/i.test(`${primaryImage?.image_url ?? fallbackRaw} ${primaryImage?.alt_text ?? ""}`);
   const imageClass = `h-full w-full ${lifestyle ? "object-cover" : "object-contain p-3"}`;
+  const noImage = <Package className="text-muted-foreground" size={34} aria-hidden="true" />;
   const swatches = product.variants.filter((v) => v.colour_hex);
 
   return (
@@ -38,8 +40,8 @@ export function ProductCard({ product, list = false }: { product: Product; list?
         <Link href={`/products/${product.slug}`} className={list ? "grid items-start gap-4 sm:grid-cols-[10rem_1fr]" : "block"}>
           <div className="relative mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded bg-muted">
             {primaryImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <FallbackImage
+                fallback={noImage}
                 src={resolvePublicBackendUrl(primaryImage.medium_url || primaryImage.image_url)}
                 srcSet={primaryImage.thumb_url && primaryImage.medium_url && primaryImage.thumb_url !== primaryImage.medium_url
                   ? `${resolvePublicBackendUrl(primaryImage.thumb_url)} 300w, ${resolvePublicBackendUrl(primaryImage.medium_url)} 800w` : undefined}
@@ -50,8 +52,8 @@ export function ProductCard({ product, list = false }: { product: Product; list?
                 className={imageClass}
               />
             ) : fallbackImageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <FallbackImage
+                fallback={noImage}
                 src={fallbackImageUrl}
                 alt={product.name}
                 loading="lazy"
@@ -59,7 +61,7 @@ export function ProductCard({ product, list = false }: { product: Product; list?
                 className={imageClass}
               />
             ) : (
-              <Package className="text-muted-foreground" size={34} aria-hidden="true" />
+              noImage
             )}
             {discountPct > 0 && (
               <span className="absolute left-2 top-2 rounded bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">

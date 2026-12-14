@@ -1,5 +1,7 @@
 # Cloudinary Configuration
 
+Setup steps, folders and failure behaviour: [`DEPLOYMENT.md`](DEPLOYMENT.md), "Uploaded files and Cloudinary".
+
 Environment variables read in `backend/config/settings/base.py`:
 - `CLOUDINARY_URL` (alternative to the three variables below: `cloudinary://<key>:<secret>@<cloud_name>`)
 - `CLOUDINARY_CLOUD_NAME`

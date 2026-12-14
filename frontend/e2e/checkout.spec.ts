@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { demoBuyer } from "./support/helpers";
+import { guestCheckout, payWithTestCheckout } from "./support/shop";
 
 test("guest checkout up to payment step", async ({ page }) => {
   await page.goto("/shop", { waitUntil: "domcontentloaded" });
@@ -20,4 +22,17 @@ test("guest checkout up to payment step", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Confirm Order/i })).toBeVisible();
   await page.getByRole("button", { name: /Confirm Order/i }).click();
   await expect(page.getByText(/Order received/i)).toBeVisible();
+});
+
+test("a guest can buy while no picture loads (Cloudinary outage)", async ({ page }) => {
+  await page.route("https://res.cloudinary.com/**", (route) => route.abort());
+  await page.route("**/media/**", (route) => route.abort());
+  await guestCheckout(page, demoBuyer("outage"));
+  await payWithTestCheckout(page);
+  await page.goto("/shop");
+  await expect(page.getByRole("link", { name: /eSUN PLA\+/i }).first()).toBeVisible();
+  const broken = () => page.locator("main img").evaluateAll(
+    (images) => images.filter((image) => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth === 0).length,
+  );
+  await expect.poll(broken).toBe(0);
 });

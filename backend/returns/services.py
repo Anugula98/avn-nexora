@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import uuid
 from datetime import datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 from django.core.exceptions import ValidationError
@@ -18,12 +20,19 @@ from invoices.services import get_invoice_id_for_order, issue_credit_note
 from orders.models import Order
 from orders.services import get_order_snapshot_for_invoice, transition
 from payments.services import issue_refund
+from printing.services import check_customer_file
+from printing.storage import save_private_object
+from printing.validators import ModelFileValidationError, validate_image_asset
 from returns.models import (
+    ReturnPhoto,
     ReturnPolicySettings,
     ReturnRequest,
     WarrantyClaim,
     WarrantyRegistration,
 )
+
+MAX_RETURN_PHOTOS = 5
+MAX_RETURN_PHOTO_BYTES = 10 * 1024 * 1024
 
 
 def get_return_policy() -> ReturnPolicySettings:
@@ -43,7 +52,6 @@ def create_return_request(
     order_id: int,
     items: list[dict[str, Any]],
     reason: str,
-    photo_urls: list[str] | None = None,
     delivered_at: datetime | None = None,
 ) -> ReturnRequest:
     """Validate return window & eligible product types, then create ReturnRequest."""
@@ -77,7 +85,6 @@ def create_return_request(
         customer_email=order_data["customer_email"],
         items_json=items,
         reason=reason[:255],
-        photo_urls=photo_urls or [],
         status=ReturnRequest.STATUS_REQUESTED,
     )
     emit(
@@ -86,6 +93,30 @@ def create_return_request(
         {"order_id": order_id, "order_number": order_data["order_number"], "lines": len(items)},
     )
     return req
+
+
+@transaction.atomic
+def add_return_photo(*, return_id: int, file_name: str, payload: bytes) -> ReturnPhoto:
+    """Store a customer's photo privately while the return is still waiting for a decision."""
+    req = ReturnRequest.objects.select_for_update().get(pk=return_id)
+    if req.status != ReturnRequest.STATUS_REQUESTED:
+        raise ValidationError("Photos can only be added while the return is waiting for review.")
+    if req.photos.count() >= MAX_RETURN_PHOTOS:
+        raise ValidationError(f"A return can have at most {MAX_RETURN_PHOTOS} photos.")
+    try:
+        content_type = validate_image_asset(
+            original_name=file_name, payload=payload, max_size_bytes=MAX_RETURN_PHOTO_BYTES
+        )
+        check_customer_file(payload)
+    except ModelFileValidationError as exc:
+        raise ValidationError(str(exc)) from exc
+    name = Path(file_name).name[:255]
+    key = f"returns/{req.pk}/{uuid.uuid4().hex}{Path(name).suffix.lower()}"
+    save_private_object(key, payload)
+    return ReturnPhoto.objects.create(
+        return_request=req, storage_key=key, file_name=name, content_type=content_type,
+        size_bytes=len(payload),
+    )
 
 
 @transaction.atomic

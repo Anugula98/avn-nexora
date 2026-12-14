@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
@@ -14,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission, has_permission
+from common.private_files import private_file_response
 from invoices import services
 from invoices.models import Invoice
 from invoices.serializers import (
@@ -68,20 +67,18 @@ class InvoiceDownloadFileView(APIView):
             return Response({"detail": "Access denied."}, status=status.HTTP_403_FORBIDDEN)
 
         try:
-            pdf_file = Path(invoice.pdf_path)
-            if not pdf_file.exists():
-                return Response({"detail": "PDF file missing."}, status=status.HTTP_404_NOT_FOUND)
-            return FileResponse(
-                pdf_file.open("rb"),
-                content_type="application/pdf",
-                as_attachment=True,
-                filename=f"{invoice.invoice_number.replace('/', '_')}.pdf",
-            )
+            content = services.read_invoice_pdf(invoice)
+        except FileNotFoundError:
+            return Response({"detail": "PDF file missing."}, status=status.HTTP_404_NOT_FOUND)
         except OSError:
             return Response(
                 {"detail": "Invoice storage is temporarily unavailable. Please retry."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
+        return private_file_response(
+            content, name=f"{invoice.invoice_number.replace('/', '_')}.pdf",
+            content_type="application/pdf",
+        )
 
 
 class AdminGSTSummaryView(APIView):

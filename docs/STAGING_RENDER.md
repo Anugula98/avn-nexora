@@ -75,8 +75,8 @@ the pre-deploy command; check current prices on Render before creating.
 Render services do not share disks, and their own disks are wiped on every deploy. So the
 worker cannot read files the API received (the Render form of L-12). With `CLOUDINARY_URL` set,
 print-file uploads (`printing/storage.py`) and catalog images go to Cloudinary, which all services
-can reach. Without it, uploads are lost at the next deploy and 3D analysis fails. Other uses of
-Django's default file storage (`MEDIA_ROOT`) have not been checked one by one for staging.
+can reach. Without it, uploads are lost at the next deploy and 3D analysis fails. Every file type was
+checked in A3: see "Uploaded files and Cloudinary" in [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## Neon specifics handled in settings
 

@@ -22,6 +22,10 @@ REQUIRE_RAZORPAY = True
 REQUIRE_SHIPPING_WEBHOOK_TOKEN = True
 
 REQUIRE_MALWARE_SCAN = True  # see common/checks.py
+WARN_LOCAL_FILE_STORAGE = os.environ.get("ALLOW_LOCAL_FILE_STORAGE", "").lower() not in (
+    "true",
+    "1",
+)
 
 # Email via SMTP. A stack with no mail provider yet (staging) may set EMAIL_BACKEND to
 # django.core.mail.backends.console.EmailBackend, which writes mails to the log instead.

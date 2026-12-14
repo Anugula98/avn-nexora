@@ -10,7 +10,7 @@ Tests cover:
 - Error handling
 """
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 from django.test import TestCase, override_settings
@@ -22,6 +22,7 @@ from common.media_service import (
     MediaService,
     MediaUploadError,
 )
+from common.testing import png_file
 
 
 class MediaServiceConfigurationTests(TestCase):
@@ -262,7 +263,7 @@ class MediaServiceUploadTests(TestCase):
             "resource_type": "image",
         }
 
-        file_obj = MagicMock()
+        file_obj = png_file()
         result = MediaService.upload_image(file_obj)
 
         assert isinstance(result, ImageUrl)
@@ -280,7 +281,7 @@ class MediaServiceUploadTests(TestCase):
         """Test upload failure handling."""
         mock_upload.side_effect = Exception("Upload failed")
 
-        file_obj = MagicMock()
+        file_obj = png_file()
 
         with pytest.raises(MediaUploadError):
             MediaService.upload_image(file_obj)
@@ -299,7 +300,7 @@ class MediaServiceUploadTests(TestCase):
             "height": 600,
         }
 
-        file_obj = MagicMock()
+        file_obj = png_file()
 
         with pytest.raises(MediaUploadError):
             MediaService.upload_image(file_obj)

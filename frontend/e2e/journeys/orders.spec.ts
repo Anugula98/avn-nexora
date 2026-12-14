@@ -68,9 +68,19 @@ test("return with a partial refund and a credit note", async ({ page, browser, r
   await card.getByRole("spinbutton").first().fill("1");
   await card.getByLabel("Reason").fill("DEMO: wrong colour");
   const createdReturn = page.waitForResponse((r) => r.url().endsWith("/returns/") && r.request().method() === "POST");
+  await card.getByLabel(/Photos of the problem/).setInputFiles("e2e/fixtures/demo-preview.png");
+  const savedPhoto = page.waitForResponse((r) => r.url().endsWith("/photos/") && r.request().method() === "POST");
   await card.getByRole("button", { name: "Submit return request" }).click();
   const { id: returnId } = await (await createdReturn).json();
-  await expect(card.getByRole("status")).toBeVisible();
+  const photo = await (await savedPhoto).json();
+  await expect(card.getByRole("status")).toHaveText(`Return request #${returnId} was submitted for review.`);
+
+  // The photo is private: its link works for the owner and is useless to anyone else.
+  const link = await (await page.request.get(`/api/v1/returns/photos/${photo.id}/download-link/`)).json();
+  const opened = await page.request.get(link.download_url);
+  expect(opened.status()).toBe(200);
+  expect(opened.headers()["content-type"]).toBe("image/png");
+  expect([401, 403]).toContain((await request.get(link.download_url)).status());
 
   // No staff screen exists for returns (recorded in docs/F3_REPORT.md), so staff act through the
   // same API the cockpit would call, with their own signed-in sessions.

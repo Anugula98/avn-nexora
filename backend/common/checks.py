@@ -34,3 +34,31 @@ def check_malware_scanning(app_configs: Any, **kwargs: Any) -> list[Error | Warn
             id="avn.E001",
         )
     ]
+
+
+@register("security")
+def check_cloudinary(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
+    """Half-set credentials would silently turn uploads off; none means files on this disk."""
+    if getattr(settings, "CLOUDINARY_URL", ""):
+        return []
+    names = ("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET")
+    missing = [name for name in names if not getattr(settings, name, "")]
+    if missing and len(missing) < len(names):
+        return [
+            Error(
+                f"Cloudinary is only partly configured. Missing: {', '.join(missing)}.",
+                hint="Set CLOUDINARY_URL, or all three CLOUDINARY_* values, or none of them.",
+                id="avn.E002",
+            )
+        ]
+    if missing and getattr(settings, "WARN_LOCAL_FILE_STORAGE", False):
+        return [
+            Warning(
+                "Cloudinary is not configured: uploaded files stay on this server's disk.",
+                hint="Hosts such as Render empty the disk at every deploy. Set CLOUDINARY_URL, or "
+                "mount a persistent, backed-up volume and silence this with "
+                "ALLOW_LOCAL_FILE_STORAGE=True.",
+                id="avn.W002",
+            )
+        ]
+    return []

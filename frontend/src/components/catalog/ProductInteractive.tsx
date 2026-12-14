@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Package, Rotate3d, X, ZoomIn } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { FallbackImage } from "@/components/media/FallbackImage";
 import { Button } from "@/components/ui/button";
 import { ApiError, resolvePublicBackendUrl } from "@/services/api";
 import { addToCart, addToWishlist, type Product } from "@/services/catalog";
@@ -94,8 +95,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
         <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md border border-border bg-muted">
           {activeImageSrc ? (
             <button type="button" className="relative h-full w-full" inert={show3D} aria-label="Enlarge product image" onClick={() => zoom.current?.showModal()}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={activeImageSrc} alt={activeAlt} className="h-full w-full object-contain" />
+              <FallbackImage fallback={<Package size={42} className="mx-auto text-muted-foreground" aria-hidden="true" />} src={activeImageSrc} alt={activeAlt} className="h-full w-full object-contain" />
               <span className="absolute bottom-3 right-3 rounded bg-surface p-2"><ZoomIn size={20} aria-hidden="true" /></span>
             </button>
           ) : (
@@ -119,8 +119,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
             <form method="dialog" className="mb-2 flex justify-end">
               <button aria-label="Close enlarged image" className="store-icon"><X size={20} aria-hidden="true" /></button>
             </form>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={activeFullSrc} loading="lazy" alt={activeAlt} className="max-h-[72vh] w-full object-contain" />
+            <FallbackImage fallback={<p className="p-8 text-center text-sm text-muted-foreground">This picture is not available right now.</p>} src={activeFullSrc} loading="lazy" alt={activeAlt} className="max-h-[72vh] w-full object-contain" />
           </dialog>
         )}
         {(product.media.length > 1 || can3D) && (
@@ -134,8 +133,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
                 onClick={() => { setImageId(m.id); setWants3D(false); }}
                 className="h-16 w-16 overflow-hidden rounded border border-border bg-muted aria-pressed:border-primary"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={resolvePublicBackendUrl(m.thumb_url || m.image_url)} alt="" className="h-full w-full object-cover" />
+                <FallbackImage fallback={<Package size={22} className="mx-auto text-muted-foreground" aria-hidden="true" />} src={resolvePublicBackendUrl(m.thumb_url || m.image_url)} alt="" className="h-full w-full object-cover" />
               </button>
             ))}
             {can3D && (

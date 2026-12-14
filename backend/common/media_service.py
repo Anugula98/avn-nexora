@@ -7,6 +7,7 @@ ensuring consistent URL generation, optimization, and secure credential handling
 
 from __future__ import annotations
 
+import io
 import logging
 import re
 import uuid
@@ -20,6 +21,7 @@ import cloudinary.utils
 from django.conf import settings
 
 from common.cloudinary_storage import get_allowed_cloudinary_domains
+from common.upload_checks import UploadRejectedError, check_pdf, check_picture, is_private_folder
 
 logger = logging.getLogger("media_service")
 
@@ -79,8 +81,6 @@ class MediaService:
     # Cloudinary secure URL domain
     CDN_DOMAIN = "res.cloudinary.com"
     UPLOAD_TIMEOUT_SECONDS = 30
-    ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/avif"}
-    MAX_IMAGE_BYTES = 50 * 1024 * 1024  # 50 MB
 
     def __init__(self) -> None:
         """Initialize media service with Django settings."""
@@ -237,12 +237,15 @@ class MediaService:
         overwrite: bool = False,
     ) -> ImageUrl:
         """
-        Upload an image to Cloudinary.
+        Check a picture (or, with resource_type "raw", a PDF) and publish it on Cloudinary.
+
+        Everything uploaded here gets a public address. Customer files belong in
+        ``printing.storage.save_private_object``.
 
         Args:
-            file_obj: File-like object or path
+            file_obj: File-like object or bytes
             public_id: Custom public ID (default: auto-generated UUID)
-            folder: Folder path in Cloudinary (default: avn-nexora)
+            folder: Folder under CLOUDINARY_FOLDER_PREFIX (default: the prefix itself)
             resource_type: Resource type (default: 'image')
             overwrite: Whether to overwrite existing public_id
 
@@ -250,17 +253,27 @@ class MediaService:
             ImageUrl with secure URL and metadata
 
         Raises:
-            MediaUploadError: If upload fails
+            MediaUploadError: If the file is refused or the upload fails
         """
         MediaService._ensure_configured()
 
         public_id = public_id or uuid.uuid4().hex
-        folder = folder or MediaService._get_folder_prefix()
-        full_public_id = f"{folder}/{public_id}" if folder else public_id
+        prefix = MediaService._get_folder_prefix()
+        folder = (folder or "").strip("/")
+        if is_private_folder(folder):
+            raise MediaUploadError("A private folder cannot hold public files.")
+        full_public_id = "/".join(part for part in (prefix, folder, public_id) if part)
+        try:
+            if resource_type == "raw":
+                content = check_pdf(file_obj)
+            else:
+                content, _ = check_picture(file_obj)
+        except UploadRejectedError as exc:
+            raise MediaUploadError(str(exc)) from exc
 
         try:
             result = cloudinary.uploader.upload(
-                file_obj,
+                io.BytesIO(content),
                 public_id=full_public_id,
                 resource_type=resource_type,
                 overwrite=overwrite,

@@ -67,6 +67,25 @@ class ReturnRequest(models.Model):
         constraints = [*non_negative("ret", "refund_amount_inr")]
 
 
+class ReturnPhoto(models.Model):
+    """A customer's photo of the returned item. The file is in private storage."""
+
+    return_request = models.ForeignKey(
+        ReturnRequest, on_delete=models.CASCADE, related_name="photos"
+    )
+    storage_key = models.CharField(max_length=255, unique=True)
+    file_name = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=100)
+    size_bytes = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self) -> str:
+        return self.file_name
+
+
 class WarrantyRegistration(models.Model):
     user_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
     customer_email = models.EmailField()

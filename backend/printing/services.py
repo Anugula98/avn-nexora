@@ -35,6 +35,7 @@ from printing.models import (
 from printing.scanner import MalwareScanError, scan_bytes_for_malware
 from printing.storage import (
     SignedUrlError,
+    StorageUnavailableError,
     delete_object,
     generate_download_url,
     generate_upload_url,
@@ -794,9 +795,7 @@ def upload_personalised_asset(
         payload=payload,
         max_size_bytes=MAX_PERSONALISED_IMAGE_BYTES,
     )
-    scan = scan_bytes_for_malware(payload)
-    if not scan.clean:
-        raise ModelFileValidationError(f"File rejected by malware scan ({scan.signature}).")
+    check_customer_file(payload)
 
     asset_id = uuid.uuid4()
     _, ext = os.path.splitext(os.path.basename(original_name).lower())
@@ -1031,6 +1030,19 @@ def get_approved_personalised_order_context(personalised_order_id: str) -> dict[
         "custom_text": p_obj.custom_text,
         "option_values": p_obj.option_values,
     }
+
+
+def check_customer_file(payload: bytes) -> None:
+    """Refuse malware in a file that staff will open."""
+    try:
+        scan = scan_bytes_for_malware(payload)
+    except MalwareScanError as exc:
+        logger.error("Malware scan did not run: %s", exc)
+        raise StorageUnavailableError(
+            "Files cannot be checked right now. Please try again in a few minutes."
+        ) from exc
+    if not scan.clean:
+        raise ModelFileValidationError(f"File rejected by malware scan ({scan.signature}).")
 
 
 def save_failure_photo_asset(*, job_id: str, original_name: str, payload: bytes) -> str:

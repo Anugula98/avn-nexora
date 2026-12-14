@@ -3780,6 +3780,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/returns/{return_id}/photos/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["returns_photos_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/photos/{photo_id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["returns_photos_download_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/returns/photos/{photo_id}/download-link/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["returns_photos_download_link_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shipping/webhook/": {
         parameters: {
             query?: never;
@@ -3902,6 +3950,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["support_admin_tickets_assign_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/attachments/{attachment_id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["support_attachments_download_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/attachments/{attachment_id}/download-link/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["support_attachments_download_link_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6698,6 +6778,10 @@ export interface components {
          * @enum {string}
          */
         PriorityEnum: "low" | "medium" | "high" | "urgent";
+        PrivateFileLink: {
+            download_url: string;
+            expires_in: number;
+        };
         ProductCompatibility: {
             readonly id: number;
             source_product: number;
@@ -7296,10 +7380,19 @@ export interface components {
             variant_id: number;
             quantity: number;
         };
+        ReturnPhoto: {
+            readonly id: number;
+            readonly file_name: string;
+            readonly content_type: string;
+            readonly size_bytes: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         ReturnRequestInputRequest: {
             order_id: number;
             items: components["schemas"]["ReturnLineInputRequest"][];
             reason: string;
+            /** @description No longer accepted. Upload photos to /returns/{id}/photos/ instead. */
             photo_urls?: string[];
         };
         SACCode: {
@@ -15835,6 +15928,78 @@ export interface operations {
             };
         };
     };
+    returns_photos_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                return_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnPhoto"];
+                };
+            };
+        };
+    };
+    returns_photos_download_retrieve: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path: {
+                photo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    returns_photos_download_link_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateFileLink"];
+                };
+            };
+        };
+    };
     shipping_webhook_create: {
         parameters: {
             query?: never;
@@ -16083,6 +16248,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupportTicket"];
+                };
+            };
+        };
+    };
+    support_attachments_download_retrieve: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path: {
+                attachment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    support_attachments_download_link_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateFileLink"];
                 };
             };
         };

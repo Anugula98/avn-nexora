@@ -4,18 +4,29 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.http.response import HttpResponseBase
+from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, status
+from rest_framework.exceptions import NotFound, PermissionDenied
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.rbac import RBACPermission
+from accounts.rbac import RBACPermission, has_permission
+from common.private_files import (
+    PrivateFileLinkSerializer,
+    check_private_file_token,
+    private_file_link,
+    private_file_response,
+)
 from orders.models import Order
+from printing.storage import read_object_bytes
 from returns import services
-from returns.models import ReturnRequest
+from returns.models import ReturnPhoto, ReturnRequest
 
 
 class ReturnLineInput(serializers.Serializer):
@@ -30,8 +41,16 @@ class ReturnRequestInput(serializers.Serializer):
     )
     reason = serializers.CharField(max_length=255)
     photo_urls = serializers.ListField(
-        child=serializers.URLField(max_length=500), max_length=5, default=list,
+        child=serializers.CharField(max_length=500), max_length=5, required=False,
+        help_text="No longer accepted. Upload photos to /returns/{id}/photos/ instead.",
     )
+
+    def validate_photo_urls(self, value: list[str]) -> list[str]:
+        if value:
+            raise serializers.ValidationError(
+                "Links to photos are not accepted. Upload the photos to the return instead."
+            )
+        return value
 
 
 class CustomerReturnSerializer(serializers.Serializer):
@@ -46,6 +65,87 @@ class CreatedReturnSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     status = serializers.CharField()
     order_id = serializers.IntegerField()
+
+
+class ReturnPhotoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ReturnPhoto
+        fields = ["id", "file_name", "content_type", "size_bytes", "created_at"]
+        read_only_fields = fields
+
+
+PHOTO_DOWNLOAD = "returns-photo-download"
+
+
+def _visible_photo(request: Request, photo_id: int) -> ReturnPhoto:
+    photo = get_object_or_404(ReturnPhoto.objects.select_related("return_request"), pk=photo_id)
+    staff = has_permission(request.user, "accounts.manage_order") or has_permission(
+        request.user, "accounts.manage_finance"
+    )
+    if not staff and photo.return_request.user_id != request.user.pk:
+        raise PermissionDenied("You do not have permission to see this photo.")
+    return photo
+
+
+class ReturnPhotoUploadView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        request={
+            "multipart/form-data": {
+                "type": "object",
+                "properties": {"file": {"type": "string", "format": "binary"}},
+                "required": ["file"],
+            }
+        },
+        responses={201: ReturnPhotoSerializer},
+    )
+    def post(self, request: Request, return_id: int) -> Response:
+        req = get_object_or_404(ReturnRequest, pk=return_id, user_id=request.user.pk)
+        upload = request.FILES.get("file")
+        if upload is None:
+            return Response({"detail": "file is required."}, status=status.HTTP_400_BAD_REQUEST)
+        if (upload.size or 0) > services.MAX_RETURN_PHOTO_BYTES:
+            return Response(
+                {"detail": "A photo must not be larger than 10 MB."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            photo = services.add_return_photo(
+                return_id=req.pk, file_name=upload.name or "", payload=upload.read()
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(ReturnPhotoSerializer(photo).data, status=status.HTTP_201_CREATED)
+
+
+class ReturnPhotoLinkView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=PrivateFileLinkSerializer)
+    def get(self, request: Request, photo_id: int) -> Response:
+        return Response(private_file_link(PHOTO_DOWNLOAD, _visible_photo(request, photo_id).pk))
+
+
+class ReturnPhotoDownloadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        parameters=[OpenApiParameter("token", str, required=True)], responses=OpenApiTypes.BINARY
+    )
+    def get(self, request: Request, photo_id: int) -> HttpResponseBase:
+        check_private_file_token(
+            str(request.query_params.get("token", "")), PHOTO_DOWNLOAD, photo_id
+        )
+        photo = _visible_photo(request, photo_id)
+        try:
+            content = read_object_bytes(photo.storage_key)
+        except FileNotFoundError as exc:
+            raise NotFound("The photo is no longer available.") from exc
+        return private_file_response(
+            content, name=photo.file_name, content_type=photo.content_type
+        )
 
 
 class ReturnRequestCreateView(APIView):
@@ -73,6 +173,7 @@ class ReturnRequestCreateView(APIView):
         serializer = ReturnRequestInput(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
+        data.pop("photo_urls", None)
         order = (
             Order.objects.select_for_update()
             .filter(pk=data["order_id"], user_id=request.user.pk)

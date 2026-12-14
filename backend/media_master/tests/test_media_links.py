@@ -212,8 +212,8 @@ def test_staff_set_a_category_picture_by_upload(
     }
     response = staff.post(page, data)
     assert response.status_code == 302, response.context["errors"]
-    assert uploads == ["avn-nexora/categories"]
-    assert url_of(category) == f"{CDN}/v9/avn-nexora/categories/1.png"
+    assert uploads == ["categories"]
+    assert url_of(category) == f"{CDN}/v9/categories/1.png"
 
 
 def test_staff_replace_the_link_preview_and_must_choose_one_place(
@@ -235,7 +235,7 @@ def test_staff_replace_the_link_preview_and_must_choose_one_place(
     )
     main = MediaLink.objects.filter(site_slot="share_image").first()
     assert main is not None
-    assert main.image_url == f"{CDN}/v9/avn-nexora/library/1.png"
+    assert main.image_url == f"{CDN}/v9/library/1.png"
 
 
 def test_staff_replace_a_library_picture(
@@ -246,7 +246,7 @@ def test_staff_replace_a_library_picture(
     page = reverse("admin:media_master_mediaasset_change", args=[asset.pk])
     data = {"name": "Tile", "secure_url": asset.secure_url, "asset_code": asset.asset_code}
     assert staff.post(page, {**data, "is_active": "on", "upload_image": png()}).status_code == 302
-    assert url_of(product.category) == f"{CDN}/v9/avn-nexora/library/1.png"
+    assert url_of(product.category) == f"{CDN}/v9/library/1.png"
 
 
 def test_bulk_deactivate_updates_the_catalogue(staff: Client, product: Product) -> None:

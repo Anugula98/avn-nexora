@@ -15,7 +15,7 @@ lookup token); **Signed in** needs a session; **Staff** needs the named RBAC per
 routes behind a feature flag answer 404 while the flag is off. Every route's access is
 tested by `backend/common/tests/test_permission_matrix.py`.
 
-**277 routes** in 29 areas.
+**282 routes** in 29 areas.
 
 ## audit-logs
 
@@ -364,6 +364,9 @@ tested by `backend/common/tests/test_permission_matrix.py`.
 | `/api/v1/admin/returns/<int:return_id>/approve/` | POST | Staff: `accounts.manage_order` |
 | `/api/v1/admin/returns/<int:return_id>/inspect/` | POST | Staff: `accounts.manage_finance` |
 | `/api/v1/returns/` | GET, POST | Signed in |
+| `/api/v1/returns/<int:return_id>/photos/` | POST | Signed in |
+| `/api/v1/returns/photos/<int:photo_id>/download-link/` | GET | Signed in |
+| `/api/v1/returns/photos/<int:photo_id>/download/` | GET | Signed in |
 
 ## schema
 
@@ -389,6 +392,8 @@ tested by `backend/common/tests/test_permission_matrix.py`.
 | `/api/v1/support/admin/sla-check/` | POST | Staff: `accounts.manage_support` |
 | `/api/v1/support/admin/tickets/` | GET | Staff: `accounts.manage_support` |
 | `/api/v1/support/admin/tickets/<uuid:ticket_id>/assign/` | POST | Staff: `accounts.manage_support` |
+| `/api/v1/support/attachments/<int:attachment_id>/download-link/` | GET | Signed in |
+| `/api/v1/support/attachments/<int:attachment_id>/download/` | GET | Signed in |
 | `/api/v1/support/inbound-email/` | POST | Public |
 | `/api/v1/support/kb/` | GET | Public |
 | `/api/v1/support/kb/suggest/` | GET | Public |

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import io
+import logging
 import time
 import urllib.error
 import urllib.request
@@ -11,14 +13,48 @@ import cloudinary.uploader
 import cloudinary.utils
 from django.conf import settings
 from django.core import signing
+from rest_framework import status
+from rest_framework.exceptions import APIException
 
 from common.cloudinary_storage import configure_cloudinary, is_cloudinary_configured
 
+logger = logging.getLogger(__name__)
+
 PRINTING_SIGN_SALT = "avn_nexora.printing.signed_url"
+STORAGE_TIMEOUT_SECONDS = 30
 
 
 class SignedUrlError(ValueError):
     """Raised when a signed upload or download token is invalid or expired."""
+
+
+class StorageUnavailableError(APIException):
+    """Private storage did not answer. The API turns this into a 503, so callers can let it pass."""
+
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    default_detail = "File storage is temporarily unavailable. Please try again in a few minutes."
+    default_code = "storage_unavailable"
+
+
+def _fetch(storage_key: str) -> http.client.HTTPResponse:
+    """Open a stored Cloudinary file; a missing file and an outage are different errors."""
+    url = _cloudinary_download_url(storage_key, expires_in=300)
+    if not url.startswith(("https://", "http://")):
+        raise ValueError("Invalid Cloudinary download URL.")
+    req = urllib.request.Request(url)  # noqa: S310
+    try:
+        response: http.client.HTTPResponse = urllib.request.urlopen(  # noqa: S310
+            req, timeout=STORAGE_TIMEOUT_SECONDS
+        )
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise FileNotFoundError("File not found in storage.") from exc
+        logger.error("Private storage answered %s for %s", exc.code, storage_key)
+        raise StorageUnavailableError from exc
+    except (OSError, http.client.HTTPException) as exc:
+        logger.error("Private storage could not be reached for %s: %s", storage_key, exc)
+        raise StorageUnavailableError from exc
+    return response
 
 
 def _use_cloudinary() -> bool:
@@ -121,13 +157,18 @@ def save_private_object(
     """Save bytes to private Cloudinary storage or local private storage."""
     if _use_cloudinary():
         configure_cloudinary()
-        cloudinary.uploader.upload(
-            io.BytesIO(content),
-            public_id=_cloudinary_public_id(storage_key),
-            resource_type="raw",
-            type="private",
-            overwrite=True,
-        )
+        try:
+            cloudinary.uploader.upload(
+                io.BytesIO(content),
+                public_id=_cloudinary_public_id(storage_key),
+                resource_type="raw",
+                type="private",
+                overwrite=True,
+                timeout=STORAGE_TIMEOUT_SECONDS,
+            )
+        except Exception as exc:  # the SDK lets connection errors of several libraries through
+            logger.exception("Private storage did not accept %s", storage_key)
+            raise StorageUnavailableError from exc
         return
     save_local_object(storage_key, content)
 
@@ -137,27 +178,21 @@ def read_object_head_and_stats(
 ) -> tuple[bytes, int, str]:
     """Return (prefix_bytes, actual_size_bytes, sha256_hex) from private storage."""
     if _use_cloudinary():
-        url = _cloudinary_download_url(storage_key, expires_in=300)
-        if not url.startswith(("https://", "http://")):
-            raise ValueError("Invalid Cloudinary download URL.")
-        req = urllib.request.Request(url)  # noqa: S310
+        hasher = hashlib.sha256()
+        prefix = bytearray()
+        total_size = 0
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310
-                hasher = hashlib.sha256()
-                prefix = bytearray()
-                total_size = 0
-                while True:
-                    chunk = resp.read(65536)
-                    if not chunk:
-                        break
+            with _fetch(storage_key) as resp:
+                while chunk := resp.read(65536):
                     total_size += len(chunk)
                     hasher.update(chunk)
                     if len(prefix) < prefix_bytes:
-                        needed = prefix_bytes - len(prefix)
-                        prefix.extend(chunk[:needed])
-                return bytes(prefix), total_size, hasher.hexdigest()
-        except urllib.error.URLError as exc:
-            raise FileNotFoundError("Uploaded object not found in storage.") from exc
+                        prefix.extend(chunk[: prefix_bytes - len(prefix)])
+        except FileNotFoundError:
+            raise
+        except (OSError, http.client.HTTPException) as exc:
+            raise StorageUnavailableError from exc
+        return bytes(prefix), total_size, hasher.hexdigest()
 
     path = _local_path(storage_key)
     if not path.exists():
@@ -189,15 +224,13 @@ def read_local_object_bytes(storage_key: str) -> bytes:
 def read_object_bytes(storage_key: str) -> bytes:
     """Read full object bytes from private Cloudinary storage or local private storage."""
     if _use_cloudinary():
-        url = _cloudinary_download_url(storage_key, expires_in=300)
-        if not url.startswith(("https://", "http://")):
-            raise ValueError("Invalid Cloudinary download URL.")
-        req = urllib.request.Request(url)  # noqa: S310
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310
+            with _fetch(storage_key) as resp:
                 return bytes(resp.read())
-        except urllib.error.URLError as exc:
-            raise FileNotFoundError("File not found in storage.") from exc
+        except FileNotFoundError:
+            raise
+        except (OSError, http.client.HTTPException) as exc:
+            raise StorageUnavailableError from exc
     return read_local_object_bytes(storage_key)
 
 
@@ -209,6 +242,7 @@ def delete_object(storage_key: str) -> None:
             resource_type="raw",
             type="private",
             invalidate=True,
+            timeout=STORAGE_TIMEOUT_SECONDS,
         )
         return
 

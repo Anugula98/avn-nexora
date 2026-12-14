@@ -1,4 +1,6 @@
 import os
+import tempfile
+from pathlib import Path
 
 from .base import *  # noqa: F403
 
@@ -38,3 +40,7 @@ PASSWORD_HASHERS = [
 ]
 
 CELERY_TASK_ALWAYS_EAGER = True
+
+# Invoices and uploads written by tests never land in the project folder, nor on a real account.
+PRIVATE_STORAGE_ROOT = Path(tempfile.gettempdir()) / f"avn-nexora-test-{os.getpid()}"
+CLOUDINARY_URL = CLOUDINARY_CLOUD_NAME = CLOUDINARY_API_KEY = CLOUDINARY_API_SECRET = ""

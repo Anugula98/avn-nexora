@@ -8,7 +8,6 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
-import cloudinary.uploader
 from django.conf import settings
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.core.cache import cache
@@ -44,11 +43,9 @@ from catalog.models import (
     VariantAttributeValue,
 )
 from catalog.tasks import generate_responsive_media
-from common.cloudinary_storage import (
-    catalog_image_url,
-    configure_cloudinary,
-    is_cloudinary_configured,
-)
+from common.cloudinary_storage import catalog_image_url
+from common.media_service import MediaService, MediaServiceError
+from common.upload_checks import UploadRejectedError, check_picture
 from media_master.library import asset_for_url
 from media_master.models import MediaLink
 
@@ -431,35 +428,27 @@ def upload_product_media(
         raise ValidationError("Unsupported image type. Allowed: JPEG, PNG, WebP.")
     if (uploaded_file.size or 0) > MAX_IMAGE_SIZE_BYTES:
         raise ValidationError("Image size must not exceed 5 MB.")
+    try:
+        content, ext = check_picture(uploaded_file, max_bytes=MAX_IMAGE_SIZE_BYTES)
+    except UploadRejectedError as exc:
+        raise ValidationError(str(exc)) from exc
 
-    ext = Path(uploaded_file.name or "image.png").suffix.lower() or ".png"
-    public_id = uuid.uuid4().hex
-    key = f"products/{product.slug}/{public_id}{ext}"
     thumb_url = ""
     medium_url = ""
 
-    if is_cloudinary_configured():
-        configure_cloudinary()
-        prefix = getattr(settings, "CLOUDINARY_FOLDER_PREFIX", "avn-nexora").strip("/")
-        folder = f"{prefix}/products/{product.slug}".strip("/")
-        result = cloudinary.uploader.upload(
-            uploaded_file,
-            folder=folder,
-            public_id=public_id,
-            resource_type="image",
-            overwrite=True,
-        )
-        image_url = str(result.get("secure_url") or result["url"])
-        uploaded_public_id = result.get("public_id")
-        if uploaded_public_id:
-            thumb_url = catalog_image_url(uploaded_public_id, 300)
-            medium_url = catalog_image_url(uploaded_public_id, 800)
+    if MediaService.is_configured():
+        try:
+            uploaded = MediaService.upload_image(content, folder=f"products/{product.slug}")
+        except MediaServiceError as exc:
+            raise ValidationError(f"The upload failed: {exc}") from exc
+        image_url = uploaded.secure_url
+        thumb_url = catalog_image_url(uploaded.public_id, 300)
+        medium_url = catalog_image_url(uploaded.public_id, 800)
     else:
+        key = f"products/{product.slug}/{uuid.uuid4().hex}{ext}"
         dest_path = Path(settings.MEDIA_ROOT) / key
         dest_path.parent.mkdir(parents=True, exist_ok=True)
-        with dest_path.open("wb") as fh:
-            for chunk in uploaded_file.chunks():
-                fh.write(chunk)
+        dest_path.write_bytes(content)
         image_url = f"{settings.MEDIA_URL}{key}"
 
     asset = asset_for_url(

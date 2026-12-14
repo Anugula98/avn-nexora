@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { FallbackImage } from "@/components/media/FallbackImage";
 import { ImagePlaceholder } from "@/components/media/ImagePlaceholder";
 
 export interface CloudinaryImageProps {
@@ -25,7 +25,8 @@ export function CloudinaryImage({
   }
 
   return (
-    <img
+    <FallbackImage
+      fallback={<ImagePlaceholder label={alt} className={className} />}
       src={src}
       alt={alt}
       width={width}
