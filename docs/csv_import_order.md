@@ -180,22 +180,14 @@ python backend/manage.py import_inventory_csv --type reorder_rules --file data/t
 
 | Order | Entity | Template File | CLI `--type` | Django Admin Upload URL | Depends On |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **39** | **Media Folders** | `data/templates/media_folders.csv` | `media_folders` | `/admin/media_master/mediafolder/` | None |
-| **40** | **Media Transformations** | `data/templates/media_transformations.csv` | `media_transformations` | `/admin/media_master/mediatransformation/` | None |
-| **41** | **Media Tags** | `data/templates/media_tags.csv` | `media_tags` | `/admin/media_master/mediatag/` | None |
-| **42** | **Media Assets** | `data/templates/media_assets.csv` | `media_assets` | `/admin/media_master/mediaasset/` | Media Folders (39) |
-| **43** | **Media Asset Tags** | `data/templates/media_asset_tags.csv` | `media_asset_tags` | `/admin/media_master/mediaassettag/` | Media Assets (42), Tags (41) |
-| **44** | **Product Media** | `data/templates/product_media.csv` | `product_media` | `/admin/media_master/productmedia/` | Products, Media Assets (42) |
-| **45** | **Variant Media** | `data/templates/variant_media.csv` | `variant_media` | `/admin/media_master/variantmedia/` | SKUs, Media Assets (42) |
-| **46** | **Category Media** | `data/templates/category_media.csv` | `category_media` | `/admin/media_master/categorymedia/` | Categories, Media Assets (42) |
-| **47** | **Brand Media** | `data/templates/brand_media.csv` | `brand_media` | `/admin/media_master/brandmedia/` | Brands, Media Assets (42) |
+| **39** | **Media Assets** | `data/templates/media_assets.csv` | `media_assets` | `/admin/media_master/mediaasset/` | None |
+| **40** | **Product Media** | `data/templates/product_media.csv` | `product_media` | Command only | Products, Media Assets (39) |
+| **41** | **Variant Media** | `data/templates/variant_media.csv` | `variant_media` | Command only | SKUs, Media Assets (39) |
+| **42** | **Category Media** | `data/templates/category_media.csv` | `category_media` | Command only | Categories, Media Assets (39) |
+| **43** | **Brand Media** | `data/templates/brand_media.csv` | `brand_media` | Command only | Brands, Media Assets (39) |
 
 ```powershell
-python backend/manage.py import_media_csv --type media_folders --file data/templates/media_folders.csv --dry-run
-python backend/manage.py import_media_csv --type media_transformations --file data/templates/media_transformations.csv --dry-run
-python backend/manage.py import_media_csv --type media_tags --file data/templates/media_tags.csv --dry-run
 python backend/manage.py import_media_csv --type media_assets --file data/templates/media_assets.csv --dry-run
-python backend/manage.py import_media_csv --type media_asset_tags --file data/templates/media_asset_tags.csv --dry-run
 python backend/manage.py import_media_csv --type product_media --file data/templates/product_media.csv --dry-run
 python backend/manage.py import_media_csv --type variant_media --file data/templates/variant_media.csv --dry-run
 python backend/manage.py import_media_csv --type category_media --file data/templates/category_media.csv --dry-run

@@ -10,7 +10,7 @@ import type {
   PurchaseOrder, ReorderRule, StockPolicy, Supplier, Warehouse, WarehouseLocation,
 } from "../inventory";
 import type { PrinterDto, PrintJobDto, SpoolDto } from "../manufacturing";
-import type { MediaAsset, MediaFolder } from "../media";
+import type { MediaAsset } from "../media";
 import type { PersonalisedOrderDto, PersonalisedProductTypeDto } from "../personalised";
 import type { ModelConfigurationDto, ModelFileDto, PrinterProfileDto } from "../printing";
 import type { QuoteCheckoutResponse, QuoteRequestDto, QuoteStatusHistoryDto } from "../quotations";
@@ -43,7 +43,6 @@ export type Checks = [
   Expect<Agrees<PrinterDto, Schema["Printer"]>>,
   Expect<Agrees<SpoolDto, Schema["Spool"]>>,
   Expect<Agrees<PrintJobDto, Schema["PrintJob"]>>,
-  Expect<Agrees<MediaFolder, Schema["MediaFolder"]>>,
   Expect<Agrees<MediaAsset, Schema["MediaAsset"]>>,
   Expect<Agrees<PersonalisedProductTypeDto, Schema["PersonalisedProductType"]>>,
   Expect<Agrees<PersonalisedOrderDto, Schema["PersonalisedOrder"]>>,

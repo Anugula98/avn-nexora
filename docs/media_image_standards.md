@@ -12,4 +12,5 @@
 | `mobile-banner` | 1080 x 1350 | `fill` | Mobile promotional banners |
 | `brand-logo` | 256 x 256 | `fit` | Brand logos (preserves aspect ratio) |
 | `colour-swatch` | 80 x 80 | `fill` | Filament colour swatch previews |
-| `video-thumbnail` | 1280 x 720 | `fill` | Video posters |
+
+Defined in `IMAGE_PRESETS` in `backend/media_master/services.py`.

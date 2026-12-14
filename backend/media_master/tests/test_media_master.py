@@ -15,15 +15,13 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from accounts.rbac import ROLE_CUSTOMER, ROLE_PRODUCT_MANAGER, ensure_rbac_groups
+from audit.models import AuditLog
 from catalog.models import Brand, Category, Product, ProductVariant
 from common.testing import png_file
 from media_master import services
 from media_master.models import (
     MediaAsset,
-    MediaFolder,
     MediaLink,
-    MediaTransformation,
-    MediaUploadHistory,
 )
 
 pytestmark = pytest.mark.django_db
@@ -67,28 +65,6 @@ def _make_catalog_entities(suffix: str = "1") -> tuple[Brand, Category, Product,
     return brand, cat, prod, var
 
 
-def test_seeded_folders_and_transformations() -> None:
-    assert MediaFolder.objects.filter(code="products-filaments").exists()
-    assert MediaTransformation.objects.count() >= 11
-    for code in ["product-card", "product-detail", "brand-logo", "colour-swatch"]:
-        assert MediaTransformation.objects.filter(code=code).exists()
-
-
-def test_transformation_allowlist_validation() -> None:
-    with pytest.raises(ValidationError):
-        MediaTransformation.objects.create(
-            code="bad-crop",
-            name="Bad Crop",
-            crop_mode="arbitrary_exec",
-        )
-    with pytest.raises(ValidationError):
-        MediaTransformation.objects.create(
-            code="bad-param",
-            name="Bad Param",
-            transformation_parameters={"raw_script": "bad"},
-        )
-
-
 def test_signed_upload_and_ssrf_and_file_validation(
     settings: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -122,18 +98,16 @@ def test_register_duplicate_detection_and_compensating_upload(
     settings.CLOUDINARY_API_KEY = "demo-key"
     settings.CLOUDINARY_API_SECRET = "super-secret"
 
-    folder = MediaFolder.objects.get(code="products-filaments")
     asset = services.register_existing_asset(
         asset_code="ASSET-FIL-01",
         name="PLA+ Black",
         public_id="avn-nexora/products/filaments/pla-black",
         secure_url="https://res.cloudinary.com/demo-cloud/image/upload/v1/pla-black.webp",
         cloudinary_asset_id="cld-id-001",
-        folder=folder,
         checksum="abc123checksum",
     )
-    assert MediaUploadHistory.objects.filter(
-        media_asset=asset, operation=MediaUploadHistory.OP_REGISTER
+    assert AuditLog.objects.filter(
+        model_name="media_master.MediaAsset", object_id=str(asset.pk), action="create"
     ).exists()
 
     with pytest.raises(ValidationError):
@@ -166,7 +140,7 @@ def test_register_duplicate_detection_and_compensating_upload(
     fake_file = png_file("spool.png")
     with pytest.raises(RuntimeError):
         services.upload_asset_to_cloudinary(
-            file_obj=fake_file, asset_code="FAIL-1", name="Fail", folder=folder
+            file_obj=fake_file, asset_code="FAIL-1", name="Fail"
         )
     assert destroyed == ["avn-nexora/products/filaments/fail-pid"]
 
@@ -209,7 +183,7 @@ def test_resolution_priority_primary_uniqueness_and_safe_delete() -> None:
     vm = MediaLink.objects.create(
         variant=var, media_asset=var_asset, media_role="primary", is_primary=True
     )
-    res3 = services.resolve_variant_image(var.pk, transformation_code="product-card")
+    res3 = services.resolve_variant_image(var.pk, preset="product-card")
     assert res3["source"] == "variant"
     assert res3["is_generic_illustration"] is False
     assert "w_400,h_400,c_fill" in res3["url"]
@@ -238,7 +212,6 @@ def test_customer_private_upload_and_rbac_apis() -> None:
     _, _, _, var = _make_catalog_entities("API1")
     anon = APIClient()
     assert anon.get(f"/api/v1/media/resolve/variant/{var.pk}/").status_code == 200
-    assert anon.get("/api/v1/media/transformations/").status_code == 200
     assert anon.post("/api/v1/media/customer-upload/").status_code in (401, 403)
 
     c_client = APIClient()
@@ -262,56 +235,13 @@ def test_customer_private_upload_and_rbac_apis() -> None:
     assert pm_client.get("/api/v1/admin/media/reports/").status_code == 200
 
 
-def test_import_export_media_csv_all_9_types() -> None:
+def test_import_export_media_csv_all_types() -> None:
     brand, cat, prod, var = _make_catalog_entities("CSV1")
     datasets: dict[str, tuple[list[str], list[list[str]]]] = {
-        "media_folders": (
-            ["code", "name", "parent_folder_code", "folder_path", "description", "is_active"],
-            [["csv-folder", "CSV Folder", "products", "avn-nexora/products/csv/", "Test", "true"]],
-        ),
-        "media_transformations": (
-            [
-                "code",
-                "name",
-                "description",
-                "resource_type",
-                "width",
-                "height",
-                "crop_mode",
-                "gravity",
-                "quality",
-                "output_format",
-                "device_pixel_ratio",
-                "transformation_parameters",
-                "is_active",
-            ],
-            [
-                [
-                    "csv-preset",
-                    "CSV Preset",
-                    "Test",
-                    "image",
-                    "300",
-                    "300",
-                    "fill",
-                    "auto",
-                    "auto",
-                    "auto",
-                    "auto",
-                    "{}",
-                    "true",
-                ]
-            ],
-        ),
-        "media_tags": (
-            ["code", "name", "description", "is_active"],
-            [["csv-tag", "CSV Tag", "Tag desc", "true"]],
-        ),
         "media_assets": (
             [
                 "asset_code",
                 "name",
-                "folder_code",
                 "provider",
                 "cloudinary_asset_id",
                 "public_id",
@@ -335,7 +265,6 @@ def test_import_export_media_csv_all_9_types() -> None:
                 [
                     "CSV-ASSET-1",
                     "CSV Asset",
-                    "csv-folder",
                     "cloudinary",
                     "cld-csv-1",
                     "avn-nexora/products/csv/asset-1",
@@ -356,10 +285,6 @@ def test_import_export_media_csv_all_9_types() -> None:
                     "true",
                 ]
             ],
-        ),
-        "media_asset_tags": (
-            ["asset_code", "tag_code"],
-            [["CSV-ASSET-1", "csv-tag"]],
         ),
         "product_media": (
             ["product_slug", "asset_code", "media_role", "position", "is_primary", "is_active"],

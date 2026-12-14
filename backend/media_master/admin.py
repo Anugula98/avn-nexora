@@ -17,12 +17,7 @@ from media_master.admin_forms import (
 from media_master.csv_io import import_media_csv_text
 from media_master.models import (
     MediaAsset,
-    MediaAssetTag,
-    MediaFolder,
     MediaLink,
-    MediaTag,
-    MediaTransformation,
-    MediaUploadHistory,
 )
 
 
@@ -30,15 +25,7 @@ class MediaCSVAdminMixin(CSVAdminMixin):
     media_csv_type: str = ""
 
     def handle_csv_import(self, request: HttpRequest, csv_text: str) -> tuple[int, list[str]]:
-        return import_media_csv_text(self.media_csv_type, csv_text, actor=request.user)
-
-
-@admin.register(MediaFolder)
-class MediaFolderAdmin(ActiveToggleMixin, MediaCSVAdminMixin, ModelAdmin):
-    media_csv_type = "media_folders"
-    list_display = ("code", "name", "folder_path", "parent_folder", "is_active")
-    list_filter = ("is_active",)
-    search_fields = ("code", "name", "folder_path")
+        return import_media_csv_text(self.media_csv_type, csv_text)
 
 
 class SavePicturesMixin(ActiveToggleMixin):
@@ -140,41 +127,3 @@ class MediaLinkAdmin(SavePicturesMixin, CSVAdminMixin, ModelAdmin):
     @admin.display(description="Place")
     def target_name(self, obj: MediaLink) -> str:
         return obj.target_name
-
-
-@admin.register(MediaTransformation)
-class MediaTransformationAdmin(ActiveToggleMixin, MediaCSVAdminMixin, ModelAdmin):
-    media_csv_type = "media_transformations"
-    list_display = ("code", "name", "resource_type", "width", "height", "crop_mode", "is_active")
-    list_filter = ("resource_type", "is_active")
-    search_fields = ("code", "name")
-
-
-@admin.register(MediaTag)
-class MediaTagAdmin(ActiveToggleMixin, MediaCSVAdminMixin, ModelAdmin):
-    media_csv_type = "media_tags"
-    list_display = ("code", "name", "is_active")
-    search_fields = ("code", "name")
-
-
-@admin.register(MediaAssetTag)
-class MediaAssetTagAdmin(MediaCSVAdminMixin, ModelAdmin):
-    media_csv_type = "media_asset_tags"
-    list_display = ("media_asset", "media_tag")
-    search_fields = ("media_asset__asset_code", "media_tag__code")
-
-
-@admin.register(MediaUploadHistory)
-class MediaUploadHistoryAdmin(ModelAdmin):
-    list_display = ("media_asset", "operation", "status", "new_public_id", "created_at")
-    list_filter = ("operation", "status")
-    search_fields = ("new_public_id", "previous_public_id")
-
-    def has_add_permission(self, request: HttpRequest) -> bool:
-        return False
-
-    def has_change_permission(self, request: HttpRequest, obj: object = None) -> bool:
-        return False
-
-    def has_delete_permission(self, request: HttpRequest, obj: object = None) -> bool:
-        return False

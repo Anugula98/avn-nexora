@@ -15,7 +15,7 @@ lookup token); **Signed in** needs a session; **Staff** needs the named RBAC per
 routes behind a feature flag answer 404 while the flag is off. Every route's access is
 tested by `backend/common/tests/test_permission_matrix.py`.
 
-**282 routes** in 29 areas.
+**273 routes** in 29 areas.
 
 ## audit-logs
 
@@ -246,18 +246,9 @@ tested by `backend/common/tests/test_permission_matrix.py`.
 | `/api/v1/admin/media/assets/<int:asset_id>/safe-delete/` | POST | Staff: `accounts.manage_product` · behind flag `media_master_api` |
 | `/api/v1/admin/media/assets/register/` | POST | Staff: `accounts.manage_product` · behind flag `media_master_api` |
 | `/api/v1/admin/media/assets/signed-upload/` | POST | Staff: `accounts.manage_product` · behind flag `media_master_api` |
-| `/api/v1/admin/media/brands/` | GET, POST | Staff: `accounts.manage_product` · behind flag `media_master_api` |
-| `/api/v1/admin/media/categories/` | GET, POST | Staff: `accounts.manage_product` · behind flag `media_master_api` |
-| `/api/v1/admin/media/folders/` | GET, POST | Staff: `accounts.manage_product` · behind flag `media_master_api` |
-| `/api/v1/admin/media/history/` | GET | Staff: `accounts.manage_product` · behind flag `media_master_api` |
-| `/api/v1/admin/media/products/` | GET, POST | Staff: `accounts.manage_product` · behind flag `media_master_api` |
 | `/api/v1/admin/media/reports/` | GET | Staff: `accounts.manage_product` · behind flag `media_master_api` |
-| `/api/v1/admin/media/tags/` | GET, POST | Staff: `accounts.manage_product` · behind flag `media_master_api` |
-| `/api/v1/admin/media/transformations/` | GET, POST | Staff: `accounts.manage_product` · behind flag `media_master_api` |
-| `/api/v1/admin/media/variants/` | GET, POST | Staff: `accounts.manage_product` · behind flag `media_master_api` |
 | `/api/v1/media/customer-upload/` | POST | Signed in · behind flag `media_master_api` |
 | `/api/v1/media/resolve/variant/<int:variant_id>/` | GET | Public · behind flag `media_master_api` |
-| `/api/v1/media/transformations/` | GET | Public · behind flag `media_master_api` |
 
 ## notifications
 
