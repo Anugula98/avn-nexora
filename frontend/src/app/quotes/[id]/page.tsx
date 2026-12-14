@@ -2,8 +2,11 @@
 
 import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
+import { SavedAddressSelect } from "@/components/address/SavedAddressSelect";
+import { StateInput } from "@/components/address/StateInput";
+import { deliveryAddress, findSaved, useSavedAddresses } from "@/components/address/useSavedAddresses";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/services/api";
 import {
@@ -29,10 +32,19 @@ export default function QuoteDetailPage() {
     recipient_name: "",
     phone: "",
     line1: "",
+    line2: "",
     city: "",
     state: "Maharashtra",
     pin_code: "",
   });
+
+  const [saveAddress, setSaveAddress] = useState(true);
+  const edited = useRef(false);
+  const { addresses: saved, error: savedError } = useSavedAddresses(quote?.status === "accepted", (addresses) => {
+    const preferred = addresses.find((entry) => entry.is_default);
+    if (preferred && !edited.current) setAddress(deliveryAddress(preferred));
+  });
+  const canSave = !!saved && !findSaved(saved, address);
 
   useEffect(() => {
     if (!quoteId) return;
@@ -77,7 +89,7 @@ export default function QuoteDetailPage() {
     setBusy(true);
     setError("");
     try {
-      const checkout = await checkoutQuote(quote.id, address);
+      const checkout = await checkoutQuote(quote.id, { ...address, save_address: canSave && saveAddress });
       setCheckoutInfo(checkout);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Payment failed.");
@@ -162,8 +174,9 @@ export default function QuoteDetailPage() {
       )}
 
       {quote.status === "accepted" && (
-        <form onSubmit={handlePay} className="rounded-xl border border-border bg-surface p-4 space-y-3">
+        <form onSubmit={handlePay} onChange={() => { edited.current = true; }} className="rounded-xl border border-border bg-surface p-4 space-y-3">
           <h2 className="font-semibold text-foreground">Shipping Address &amp; Payment</h2>
+          <SavedAddressSelect saved={saved} error={savedError} current={address} onSelect={setAddress} />
           <div className="grid gap-3 sm:grid-cols-2">
             <input
               required
@@ -187,13 +200,19 @@ export default function QuoteDetailPage() {
               className="rounded-md border border-border bg-background px-3 py-2 text-sm sm:col-span-2"
             />
             <input
+              placeholder="Apartment, suite or landmark (optional)"
+              value={address.line2}
+              onChange={(e) => setAddress({ ...address, line2: e.target.value })}
+              className="rounded-md border border-border bg-background px-3 py-2 text-sm sm:col-span-2"
+            />
+            <input
               required
               placeholder="City"
               value={address.city}
               onChange={(e) => setAddress({ ...address, city: e.target.value })}
               className="rounded-md border border-border bg-background px-3 py-2 text-sm"
             />
-            <input
+            <StateInput
               required
               placeholder="State"
               value={address.state}
@@ -202,13 +221,20 @@ export default function QuoteDetailPage() {
             />
             <input
               required
-              pattern="\d{6}"
+              pattern="[1-9][0-9]{5}"
+              title="6 digits, not starting with 0"
               placeholder="6-digit PIN Code"
               value={address.pin_code}
               onChange={(e) => setAddress({ ...address, pin_code: e.target.value })}
               className="rounded-md border border-border bg-background px-3 py-2 text-sm"
             />
           </div>
+          {canSave && !checkoutInfo && (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} />
+              Save this address to my account
+            </label>
+          )}
           {checkoutInfo ? (
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground">Order <strong>{checkoutInfo.order_number}</strong></p>

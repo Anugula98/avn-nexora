@@ -114,6 +114,7 @@ export async function checkoutQuote(
     city: string;
     state: string;
     pin_code: string;
+    save_address?: boolean;
   }
 ): Promise<QuoteCheckoutResponse> {
   return apiRequest<QuoteCheckoutResponse>(`/quotations/${quoteId}/checkout/`, {

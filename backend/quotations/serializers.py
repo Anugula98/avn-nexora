@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from common.addresses import clean_state, validate_pin_code
 from quotations.models import QuoteRequest, QuoteStatusHistory
 
 
@@ -89,4 +90,8 @@ class QuoteAddressSerializer(serializers.Serializer):
     line2 = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
     city = serializers.CharField(max_length=100)
     state = serializers.CharField(max_length=100)
-    pin_code = serializers.RegexField(regex=r"^\d{6}$")
+    pin_code = serializers.CharField(max_length=6, validators=[validate_pin_code])
+    save_address = serializers.BooleanField(required=False, default=False)
+
+    def validate_state(self, value: str) -> str:
+        return clean_state(value)

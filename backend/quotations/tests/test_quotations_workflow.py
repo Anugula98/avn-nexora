@@ -202,10 +202,12 @@ def test_full_quotation_to_paid_job_and_invoice(tmp_private_storage, settings):
             "city": "Pune",
             "state": "Maharashtra",
             "pin_code": "411001",
+            "save_address": True,
         },
         format="json",
     )
     assert checkout_res.status_code == 200
+    assert [row["city"] for row in cust_client.get("/api/v1/auth/addresses/").json()] == ["Pune"]
     pay_order_id = checkout_res.json()["payment"]["provider_order_id"]
     order_id = checkout_res.json()["order_id"]
 

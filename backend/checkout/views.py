@@ -10,11 +10,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
+from accounts.services import remember_delivery_address
 from cart.services import get_or_create_cart
 from checkout import services
 from checkout.models import CheckoutSession
 from checkout.sellers import get_default_seller, save_seller
 from checkout.serializers import CheckoutSessionSerializer, SellerSettingsSerializer
+from common.addresses import clean_delivery_address
 from integrations.payment import get_checkout_provider
 from orders.serializers import OrderSerializer
 from payments.services import checkout_payment_payload, initiate_payment
@@ -40,12 +42,19 @@ class CheckoutSessionCreateView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        try:
+            address = clean_delivery_address(
+                {k: str(address_data.get(k, "")) for k in (*required_keys, "line2")}
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+
         user_id = request.user.pk if getattr(request.user, "is_authenticated", False) else None
         try:
             session = services.create_checkout_session(
                 cart=cart,
                 customer_email=customer_email,
-                address_data={k: str(address_data.get(k, "")) for k in (*required_keys, "line2")},
+                address_data=address,
                 coupon_code=str(request.data.get("coupon_code", "")),
                 user_id=user_id,
             )
@@ -89,6 +98,10 @@ class CheckoutSessionConfirmView(APIView):
             )
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+
+        if request.data.get("save_address") is True:
+            session = CheckoutSession.objects.get(session_token=session_token)
+            remember_delivery_address(user=request.user, address_data=session.address_json)
 
         try:
             payment = initiate_payment(order=order, provider=provider)

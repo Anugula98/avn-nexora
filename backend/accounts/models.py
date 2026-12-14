@@ -3,8 +3,9 @@ from __future__ import annotations
 from typing import Any, ClassVar
 
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
-from django.core.validators import RegexValidator
 from django.db import models
+
+from common.addresses import validate_pin_code
 
 
 class UserManager(BaseUserManager["User"]):
@@ -84,7 +85,7 @@ class Address(models.Model):
     state = models.CharField(max_length=100)
     pin_code = models.CharField(
         max_length=6,
-        validators=[RegexValidator(r"^\d{6}$", "PIN code must be a 6-digit number.")],
+        validators=[validate_pin_code],
     )
     is_default = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -92,6 +93,14 @@ class Address(models.Model):
 
     class Meta:
         ordering = ["-is_default", "-updated_at"]
+        verbose_name_plural = "addresses"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=models.Q(is_default=True),
+                name="uniq_default_address_per_user",
+            )
+        ]
 
     def __str__(self) -> str:
         return f"{self.label} ({self.pin_code}) - {self.user.email}"

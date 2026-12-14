@@ -28,7 +28,7 @@ tested by `backend/common/tests/test_permission_matrix.py`.
 | Route | Methods | Access |
 | --- | --- | --- |
 | `/api/v1/auth/addresses/` | GET, POST | Signed in |
-| `/api/v1/auth/addresses/<int:address_id>/` | DELETE | Signed in |
+| `/api/v1/auth/addresses/<int:address_id>/` | DELETE, PATCH | Signed in |
 | `/api/v1/auth/csrf/` | GET | Public |
 | `/api/v1/auth/login/` | POST | Public |
 | `/api/v1/auth/logout/` | POST | Signed in |
