@@ -68,6 +68,7 @@ those folders exist. Django serves `/media/` only with `DEBUG=True`.
 3. Run `python manage.py check --deploy`. `avn.E002` means the three values are only partly set and
    stops the start. `avn.W002` means no Cloudinary: files stay on this server's disk. With a
    persistent, backed-up volume instead, set `ALLOW_LOCAL_FILE_STORAGE=True` to silence it.
+   `avn.E003` means the courier login or pickup location is missing (see `INTEGRATIONS.md`).
 4. Compare the account's limits for raw files with the 3D upload limit
    (`PrintingStorageSettings.max_file_size_mb`, 100 MB by default) and lower ours if needed. A file
    the account refuses for its size is reported to the customer as a storage problem.

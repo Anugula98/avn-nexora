@@ -20,6 +20,7 @@ SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "None")
 CSRF_COOKIE_SAMESITE = os.environ.get("CSRF_COOKIE_SAMESITE", "None")
 REQUIRE_RAZORPAY = True
 REQUIRE_SHIPPING_WEBHOOK_TOKEN = True
+REQUIRE_COURIER = True  # see common/checks.py
 
 REQUIRE_MALWARE_SCAN = True  # see common/checks.py
 WARN_LOCAL_FILE_STORAGE = os.environ.get("ALLOW_LOCAL_FILE_STORAGE", "").lower() not in (

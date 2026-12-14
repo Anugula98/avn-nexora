@@ -48,10 +48,10 @@ named), *pending*, *externally blocked*.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| A5 Security pass and documentation | Tested; image scan waits for the next CI run | 2026-12-14, commit `2254256`: 10 of 11 GitHub CI jobs passed, including every browser; the image scan stopped on S-A5-09, since fixed. PostgreSQL 17.4, fake providers: 1289 passed, 4 skipped (Razorpay test keys not set). Two high findings fixed (company accounts). [`SECURITY.md`](SECURITY.md) section 2, `common/tests/test_access_by_role.py`. No migrations. Open: L-15, L-24, L-53, L-54, and the owner's approval of the exception for Debian packages without a fix |
-| A6 Owner handoff checklist | Pending | |
+| A5 Security pass and documentation | Tested, also in CI (run 49330394013 on `3708e71`, all jobs) | 2026-12-14, commit `2254256`: 10 of 11 GitHub CI jobs passed, including every browser; the image scan stopped on S-A5-09, since fixed. PostgreSQL 17.4, fake providers: 1289 passed, 4 skipped (Razorpay test keys not set). Two high findings fixed (company accounts). [`SECURITY.md`](SECURITY.md) section 2, `common/tests/test_access_by_role.py`. No migrations. Open: L-24, L-53, L-54, and the owner's approval of the exception for Debian packages without a fix |
+| A6 Owner handoff checklist | Checklist written; **every step externally blocked** (owner) | 2026-12-14. [`OWNER_CHECKLIST.md`](OWNER_CHECKLIST.md), final report [`PHASE_A_REPORT.md`](PHASE_A_REPORT.md). New: L-56 (High, courier requests; repaired for Shiprocket 2026-12-15, live check pending), L-57 (PIN codes). Accountant: name and date pending. Lawyer: name and date pending |
 
 ## Later
 
-Session A6, then gate G-A, Phase B, gate G-B and Phase C (C1 to C6), all pending. POS, offline
+Gate G-A (not met: see `PHASE_A_REPORT.md`), Phase B, gate G-B and Phase C (C1 to C6), all pending. POS, offline
 sync, cycle counts, marketplaces and multi-vendor are backlog items and stay behind feature flags.

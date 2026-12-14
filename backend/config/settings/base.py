@@ -268,6 +268,11 @@ SUPPORT_INBOUND_WEBHOOK_SECRET = os.environ.get("SUPPORT_INBOUND_WEBHOOK_SECRET"
 REQUIRE_MALWARE_SCAN = False
 ALLOW_UNSCANNED_UPLOADS = os.environ.get("ALLOW_UNSCANNED_UPLOADS", "").lower() in ("true", "1")
 
+# Production sets REQUIRE_COURIER: without a courier login nothing ships, instead of the fake
+# courier handing out invented tracking numbers. ALLOW_FAKE_COURIER is for a staging stack only.
+REQUIRE_COURIER = False
+ALLOW_FAKE_COURIER = os.environ.get("ALLOW_FAKE_COURIER", "").lower() in ("true", "1")
+
 # Bearer token Prometheus must send to scrape /metrics; the endpoint is off when empty.
 METRICS_TOKEN = os.environ.get("METRICS_TOKEN", "")
 

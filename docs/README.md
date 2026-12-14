@@ -6,7 +6,9 @@
 
 | Topic | Document | Last checked against the code |
 | --- | --- | --- |
-| Can we launch? | [`LAUNCH_GATE.md`](LAUNCH_GATE.md): **NO-GO**, with the go/no-go list and owners | F4, 2026-12-11 |
+| Can we launch? | [`LAUNCH_GATE.md`](LAUNCH_GATE.md): **NO-GO**, with the go/no-go list and owners | A6, 2026-12-14 |
+| What the owner must do before launch | [`OWNER_CHECKLIST.md`](OWNER_CHECKLIST.md) | A6, 2026-12-14 |
+| Phase A: defects, tests, status, recommendation | [`PHASE_A_REPORT.md`](PHASE_A_REPORT.md), plan status in [`ROADMAP.md`](ROADMAP.md) | A6, 2026-12-14 |
 | Feature status (implemented / tested / pending / blocked) | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) and [`IMPLEMENTATION_TRACKER.md`](IMPLEMENTATION_TRACKER.md) | F4 |
 | Third-party services and credentials | [`INTEGRATIONS.md`](INTEGRATIONS.md) | F4 |
 | Deploying, backups, restore, rollback, monitoring, CI | [`DEPLOYMENT.md`](DEPLOYMENT.md) | F4 |

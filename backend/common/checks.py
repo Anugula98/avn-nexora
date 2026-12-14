@@ -7,6 +7,8 @@ from typing import Any
 from django.conf import settings
 from django.core.checks import Error, Warning, register
 
+from integrations.shipping import chosen_courier, courier_problem
+
 
 @register("security")
 def check_malware_scanning(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
@@ -59,6 +61,40 @@ def check_cloudinary(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
                 "mount a persistent, backed-up volume and silence this with "
                 "ALLOW_LOCAL_FILE_STORAGE=True.",
                 id="avn.W002",
+            )
+        ]
+    return []
+
+
+@register("security")
+def check_courier(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
+    """Production ships with a real courier, or not at all (launch gate L-56)."""
+    if not settings.REQUIRE_COURIER:
+        return []
+    problem = courier_problem()
+    if problem and settings.ALLOW_FAKE_COURIER:
+        return [
+            Warning(
+                "Shipments use the fake courier (ALLOW_FAKE_COURIER is set): nothing is delivered.",
+                hint="Acceptable for a staging stack only.",
+                id="avn.W003",
+            )
+        ]
+    if problem:
+        return [
+            Error(
+                problem,
+                hint="See docs/INTEGRATIONS.md. To run with the fake courier on purpose (staging "
+                "only), set ALLOW_FAKE_COURIER=True.",
+                id="avn.E003",
+            )
+        ]
+    if chosen_courier() == "delhivery":
+        return [
+            Warning(
+                "The Delhivery connection is not complete: shipments will be refused (L-56).",
+                hint="Set DELIVERY_PROVIDER=shiprocket.",
+                id="avn.W004",
             )
         ]
     return []

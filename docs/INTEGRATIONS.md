@@ -20,8 +20,8 @@ in that session on PostgreSQL 17.4.
 | Integration | Implemented | Tested with a fake | Tested live | Status and what is needed |
 | --- | --- | --- | --- | --- |
 | Razorpay (payments, refunds) | Yes | Yes | Test mode only: order, card payment and partial refund (2026-12-11); a webhook on staging (2026-12-13). **No real money yet** | **Externally blocked** (L-01, L-02): live keys, webhook address and its own secret. Replace the published test key (L-24) |
-| Shiprocket (shipping) | Yes | Partly: choosing the provider and status updates. Its real requests are **untested** | No | **Externally blocked** (L-03, L-22): account, webhook token, pickup address |
-| Delhivery (shipping, alternative) | Yes | Partly: choosing the provider and a refused key. Its real requests are **untested** | No | **Externally blocked** (L-22): API key. Pick one of the two for launch |
+| Shiprocket (shipping) | Yes, repaired 2026-12-15 (L-56) | Yes: every request, against a stand-in built from Shiprocket's reference | No | **Externally blocked** (L-03, L-22): account, saved pickup location, webhook token |
+| Delhivery (shipping, alternative) | **No.** The shipment request is not in Delhivery's format. It refuses to ship; it no longer makes up numbers (L-56) | Only choosing the provider and refusals | No | Not usable for launch. Use Shiprocket, or have this connection built (L-22) |
 | Cloudinary (pictures, private customer files) | Yes | Yes (A3) | No | **Externally blocked** (L-05): account. Check its file size limit (L-51) |
 | Email out (SMTP) | Yes | Yes (kept in memory; staging writes it to the log) | No | **Externally blocked** (L-04, L-27): mail provider, SPF/DKIM/DMARC for the domain |
 | Email in (support replies) | Yes | Yes | No | **Externally blocked** (L-17): mail provider's inbound routing and a shared secret |
@@ -51,17 +51,25 @@ in that session on PostgreSQL 17.4.
 
 ### Shiprocket — `backend/integrations/shipping.py` (`ShiprocketShippingProvider`)
 
-- **Code:** sign-in, serviceability, shipment creation and tracking through Shiprocket's REST API. Status updates arrive at `/api/v1/shipping/webhook/`, authenticated by `SHIPROCKET_WEBHOOK_TOKEN`.
-- **Tested (fake):**
-  - Provider selection (`integrations/tests/test_provider_selection.py`).
-  - Shipping state changes, duplicate webhooks, retry after a timeout, and checkout degrading when the provider times out, all with the fake or a mocked provider (`shipping/tests/test_shipping.py`).
-  - **The HTTP requests Shiprocket receives are not tested**, and I could not check them against Shiprocket's API here.
-- **Needs:** `DELIVERY_PROVIDER=shiprocket`, `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD` and `SHIPROCKET_WEBHOOK_TOKEN`, plus a pickup location configured in Shiprocket.
+- **Reference:** <https://apidocs.shiprocket.in>, read 2026-12-15.
+- **A shipment** is several calls: look for an earlier attempt, create the order, assign a tracking number, book the pickup, make the label. The order is marked shipped only once there is a real tracking number.
+- **After an error or a lost answer**, run *Create shipment* again. It continues with the order Shiprocket already has, so nothing is booked twice. An order cancelled inside Shiprocket cannot be reused: book that parcel in Shiprocket.
+- **If only the pickup booking fails**, the shipment keeps its number and Django admin shows "Book the pickup in Shiprocket".
+- **Returns** are collected from the customer's address and go to the pickup location. If the courier refuses, the return stays *Requested* and can be approved again. Follow the return parcel in Shiprocket; the app does not track it.
+- **Weight:** what staff enter, else the products' weights from the catalogue, else 1 kg. Box size: what staff enter, else 20x20x20 cm. A wrong weight can cost extra at the courier, so fill in product weights.
+- **Set in production:**
+  - `DELIVERY_PROVIDER=shiprocket`
+  - `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`: an API user, made in Shiprocket under Settings > API.
+  - `SHIPROCKET_PICKUP_LOCATION`: the exact name of a saved pickup location. **All** parcels leave from this one place, whichever warehouse holds the stock.
+  - `SHIPROCKET_WEBHOOK_TOKEN`: the same value as the webhook's security token. The webhook address is `https://<site>/api/v1/shipping/webhook/`.
+- **Without these**, the start-up check fails (`avn.E003`), shipments are refused, and checkout charges the flat shipping price. `ALLOW_FAKE_COURIER=true` is for staging only (`avn.W003`).
+- **Tested (stand-in):** `shipping/tests/test_shiprocket.py`. The stand-in refuses a request without a required field.
+- **Only a real shipment can show:** that Shiprocket accepts our order numbers (they contain letters, which it advises against), how it shows a discounted order's value, and that its search finds an order straight after a lost answer.
 
 ### Delhivery — `backend/integrations/shipping.py` (`DelhiveryShippingProvider`)
 
-- **Tested (fake):** selection, and that an invalid key is handled (`test_provider_selection.py`). The request formats are not tested.
-- **Needs:** `DELIVERY_PROVIDER=delhivery` and `DELHIVERY_API_KEY`.
+- **Not usable:** the shipment request is not in Delhivery's format. Without a real tracking number it refuses; choosing it in production gives warning `avn.W004`.
+- **Tested (fake):** selection, an invalid key, and that no number is made up.
 
 ### Cloudinary — `backend/common/cloudinary_storage.py`, `common/media_service.py`, `printing/storage.py`, `media_master`
 

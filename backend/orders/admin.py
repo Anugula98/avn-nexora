@@ -96,6 +96,8 @@ class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
                 f"{order.order_number}: shipped via {shipment.courier or 'courier'}, "
                 f"AWB {shipment.awb_number}.",
             )
+            if shipment.last_error:
+                messages.warning(request, f"{order.order_number}: {shipment.last_error}")
 
     @admin.action(description="Mark delivered", permissions=["manage_order"])
     def mark_delivered_action(self, request: HttpRequest, queryset: QuerySet[Order]) -> None:

@@ -72,6 +72,8 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
                 messages.error(request, f"Return #{req.pk}: {'; '.join(exc.messages)}")
                 continue
             messages.success(request, f"Return #{req.pk}: approved, return AWB {req.return_awb}.")
+            if warning := getattr(req, "courier_warning", ""):
+                messages.warning(request, f"Return #{req.pk}: {warning}")
 
     @admin.action(description="Inspect and refund / reject", permissions=["manage_finance"])
     def refund_return_action(

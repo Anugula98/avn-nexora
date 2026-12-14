@@ -14,10 +14,10 @@ from audit.services import record_audit_event
 from catalog.services import get_variant_info
 from events.models import EventType
 from events.services import emit
-from integrations.shipping import get_shipping_provider
+from integrations.shipping import ShippingProviderError, get_shipping_provider
 from inventory.services import restore_committed_stock
 from invoices.services import get_invoice_id_for_order, issue_credit_note
-from orders.models import Order
+from orders.models import Order, OrderLine
 from orders.services import get_order_snapshot_for_invoice, transition
 from payments.services import issue_refund
 from printing.services import check_customer_file
@@ -119,22 +119,65 @@ def add_return_photo(*, return_id: int, file_name: str, payload: bytes) -> Retur
     )
 
 
+def _returned_lines(order: Order, items: list[dict[str, Any]]) -> list[tuple[OrderLine, int]]:
+    """The order lines, with quantities, that a return's items refer to."""
+    wanted: dict[int | None, int] = {}
+    for item in items:
+        key = int(item["variant_id"]) if item.get("variant_id") else None
+        wanted[key] = wanted.get(key, 0) + int(item["quantity"])
+    found = []
+    for line in order.lines.all():
+        quantity = min(wanted.get(line.variant_id, 0), line.quantity)
+        if quantity:
+            wanted[line.variant_id] -= quantity
+            found.append((line, quantity))
+    return found
+
+
+def _return_payload(req: ReturnRequest) -> dict[str, Any]:
+    from shipping.models import Shipment
+    from shipping.services import DEFAULT_WEIGHT_GRAMS, catalogue_weight_grams, courier_payload
+
+    order = (
+        Order.objects.select_related("shipping_address")
+        .prefetch_related("lines__variant__product")
+        .get(pk=req.order_id)
+    )
+    parcel = _returned_lines(order, req.items_json)
+    sent = Shipment.objects.filter(order_id=order.pk).first()
+    weight = catalogue_weight_grams(parcel) or (
+        sent.weight_grams if sent else DEFAULT_WEIGHT_GRAMS
+    )
+    box = sent.dimensions_cm if sent else "20x20x20"
+    return {
+        **courier_payload(order, parcel, weight_grams=weight, dimensions_cm=box),
+        "return_id": req.pk,
+    }
+
+
 @transaction.atomic
 def approve_return_request(
     *,
     return_id: int,
     actor: Any = None,
 ) -> ReturnRequest:
-    """Approve return, schedule reverse pickup via ShippingProvider, and transition order."""
+    """Approve return, schedule reverse pickup via ShippingProvider, and transition order.
+
+    When the courier refuses, the return stays "requested" and can be approved again.
+    ``courier_warning`` on the result is something staff still have to do at the courier.
+    """
     req = ReturnRequest.objects.select_for_update().get(pk=return_id)
     if req.status != ReturnRequest.STATUS_REQUESTED:
         raise ValidationError("Only requested returns can be approved.")
 
     order_data = get_order_snapshot_for_invoice(req.order_id)
-    ret_ship = get_shipping_provider().create_return(
-        order_data["order_number"],
-        {"return_id": req.pk, "items": req.items_json},
-    )
+    try:
+        ret_ship = get_shipping_provider().create_return(
+            order_data["order_number"], _return_payload(req)
+        )
+    except ShippingProviderError as exc:
+        raise ValidationError(f"Shipment provider error: {exc}") from exc
+    req.courier_warning = ret_ship.get("warning", "")  # type: ignore[attr-defined]
     req.return_awb = ret_ship["return_awb"]
     req.status = ReturnRequest.STATUS_APPROVED
     req.save(update_fields=["return_awb", "status", "updated_at"])

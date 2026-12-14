@@ -36,8 +36,8 @@ class AdminShipmentCreateView(APIView):
             shipment = services.create_shipment_for_order(
                 order_id=order_id,
                 warehouse_id=int(request.data.get("warehouse_id", 1)),
-                weight_grams=int(request.data.get("weight_grams", 1000)),
-                dimensions_cm=str(request.data.get("dimensions_cm", "20x20x20")),
+                weight_grams=int(request.data.get("weight_grams") or 0) or None,
+                dimensions_cm=str(request.data.get("dimensions_cm") or ""),
                 courier=str(request.data.get("courier", "")),
                 actor=request.user,
             )

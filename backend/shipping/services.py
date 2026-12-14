@@ -1,18 +1,25 @@
 from __future__ import annotations
 
+import logging
+from decimal import Decimal
 from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 from audit.services import record_audit_event
 from events.models import EventType
 from events.services import emit
 from integrations.shipping import ShippingProvider, get_shipping_provider
 from manufacturing.services import assert_order_ready_to_ship
-from orders.models import Order
+from orders.models import Order, OrderLine
 from orders.services import transition
 from shipping.models import Shipment, ShipmentItem, TrackingEvent
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_WEIGHT_GRAMS = 1000
 
 COURIER_TO_ORDER_STATUS: dict[str, str] = {
     "picked_up": Order.STATUS_SHIPPED,
@@ -30,6 +37,58 @@ def _shipment_payload(shipment: Shipment) -> dict[str, Any]:
     }
 
 
+def catalogue_weight_grams(parcel: list[tuple[OrderLine, int]]) -> int | None:
+    """Weight of these (line, quantity) pairs, or None when the catalogue lacks one."""
+    total = 0
+    for line, quantity in parcel:
+        weight = line.variant.product.weight_grams if line.variant else None
+        if not weight:
+            return None
+        total += weight * quantity
+    return total or None
+
+
+def courier_payload(
+    order: Order, parcel: list[tuple[OrderLine, int]], *, weight_grams: int, dimensions_cm: str
+) -> dict[str, Any]:
+    """What a courier needs to know about a parcel with these (line, quantity) pairs."""
+    address = getattr(order, "shipping_address", None)
+    items: list[dict[str, Any]] = [
+        {
+            "sku": line.sku,
+            "name": line.name,
+            "quantity": quantity,
+            "hsn_code": line.hsn_code,
+            "price_with_tax_inr": (line.unit_price_inr * (1 + line.gst_rate / 100)).quantize(
+                Decimal("0.01")
+            ),
+        }
+        for line, quantity in parcel
+    ]
+    return {
+        "order_number": order.order_number,
+        "order_date": order.created_at,
+        "customer_email": order.customer_email,
+        "address": {
+            "recipient_name": address.recipient_name,
+            "phone": address.phone,
+            "line1": address.line1,
+            "line2": address.line2,
+            "city": address.city,
+            "state": address.state,
+            "pin_code": address.pin_code,
+        }
+        if address
+        else None,
+        "items": items,
+        "total_inr": sum(
+            (i["price_with_tax_inr"] * i["quantity"] for i in items), Decimal("0.00")
+        ),
+        "weight_grams": weight_grams,
+        "dimensions_cm": dimensions_cm,
+    }
+
+
 def mark_shipment_delivered(shipment: Shipment, *, actor: Any = None) -> None:
     """For a locked shipment that is not delivered yet."""
     shipment.status = Shipment.STATUS_DELIVERED
@@ -41,15 +100,24 @@ def create_shipment_for_order(
     *,
     order_id: int,
     warehouse_id: int = 1,
-    weight_grams: int = 1000,
-    dimensions_cm: str = "20x20x20",
+    weight_grams: int | None = None,
+    dimensions_cm: str = "",
     courier: str = "",
     actor: Any = None,
     provider: ShippingProvider | None = None,
 ) -> Shipment:
-    """Create or retry a shipment for a paid/processing order without duplicating."""
+    """Create or retry a shipment for a paid/processing order without duplicating.
+
+    Without a weight, the catalogue's weights are used, else 1 kg. A courier that gives no tracking
+    number raises, and the order is not marked shipped. ``last_error`` on a created shipment is
+    something staff still have to do, such as booking the pickup.
+    """
     with transaction.atomic():
-        order = Order.objects.prefetch_related("lines").select_for_update().get(pk=order_id)
+        order = (
+            Order.objects.prefetch_related("lines__variant__product")
+            .select_for_update()
+            .get(pk=order_id)
+        )
         if order.status not in (
             Order.STATUS_PAID,
             Order.STATUS_PROCESSING,
@@ -59,12 +127,15 @@ def create_shipment_for_order(
 
         assert_order_ready_to_ship(order_id=order.pk)
 
-        shipment, _ = Shipment.objects.select_for_update().get_or_create(
+        parcel = [(line, line.quantity) for line in order.lines.all()]
+        shipment, new = Shipment.objects.select_for_update().get_or_create(
             order_id=order.pk,
             defaults={
                 "warehouse_id": warehouse_id,
-                "weight_grams": weight_grams,
-                "dimensions_cm": dimensions_cm,
+                "weight_grams": weight_grams
+                or catalogue_weight_grams(parcel)
+                or DEFAULT_WEIGHT_GRAMS,
+                "dimensions_cm": dimensions_cm or "20x20x20",
                 "courier": courier,
                 "status": Shipment.STATUS_PENDING,
             },
@@ -75,11 +146,15 @@ def create_shipment_for_order(
             Shipment.STATUS_DELIVERED,
         ):
             return shipment
+        if not new and (weight_grams or dimensions_cm):  # a retry may correct the parcel
+            shipment.weight_grams = weight_grams or shipment.weight_grams
+            shipment.dimensions_cm = dimensions_cm or shipment.dimensions_cm
+            shipment.save(update_fields=["weight_grams", "dimensions_cm", "updated_at"])
 
         if not shipment.items.exists():
-            for line in order.lines.all():
+            for line, quantity in parcel:
                 ShipmentItem.objects.create(
-                    shipment=shipment, order_line_id=line.pk, quantity=line.quantity
+                    shipment=shipment, order_line_id=line.pk, quantity=quantity
                 )
 
     prov = provider or get_shipping_provider()
@@ -87,26 +162,35 @@ def create_shipment_for_order(
         result = prov.create_shipment(
             order.order_number,
             {
-                "order_number": order.order_number,
+                **courier_payload(
+                    order,
+                    parcel,
+                    weight_grams=shipment.weight_grams,
+                    dimensions_cm=shipment.dimensions_cm,
+                ),
+                "total_inr": order.total_inr,  # after discounts, with shipping
                 "warehouse_id": warehouse_id,
-                "weight_grams": weight_grams,
-                "dimensions_cm": dimensions_cm,
                 "courier": courier,
             },
         )
     except Exception as exc:
-        shipment.status = Shipment.STATUS_FAILED
-        shipment.last_error = str(exc)[:255]
-        shipment.save(update_fields=["status", "last_error", "updated_at"])
+        # Not when a second click got its tracking number in the meantime.
+        Shipment.objects.filter(
+            pk=shipment.pk, status__in=[Shipment.STATUS_PENDING, Shipment.STATUS_FAILED]
+        ).update(
+            status=Shipment.STATUS_FAILED, last_error=str(exc)[:255], updated_at=timezone.now()
+        )
         raise ValidationError(f"Shipment provider error: {exc}") from exc
 
     with transaction.atomic():
         shipment = Shipment.objects.select_for_update().get(pk=shipment.pk)
+        if shipment.status not in (Shipment.STATUS_PENDING, Shipment.STATUS_FAILED):
+            return shipment  # a second click finished first
         shipment.awb_number = result["awb"]
         shipment.courier = result.get("courier", courier)
         shipment.label_url = result.get("label_url", "")
         shipment.status = Shipment.STATUS_CREATED
-        shipment.last_error = ""
+        shipment.last_error = result.get("warning", "")[:255]
         shipment.save()
 
         order = Order.objects.select_for_update().get(pk=order_id)
@@ -185,7 +269,10 @@ def record_tracking_event(
 
 
 def poll_active_shipments(*, provider: ShippingProvider | None = None) -> int:
-    """Fallback polling task for active shipments."""
+    """Fallback polling task for active shipments.
+
+    One unreadable shipment does not stop the others; when none could be read, the task fails.
+    """
     prov = provider or get_shipping_provider()
     active = list(
         Shipment.objects.filter(
@@ -193,10 +280,18 @@ def poll_active_shipments(*, provider: ShippingProvider | None = None) -> int:
         ).exclude(awb_number__isnull=True)
     )
     recorded = 0
+    read = 0
+    last_error: OSError | None = None
     for ship in active:
         if not ship.awb_number:
             continue
-        events = prov.track(ship.awb_number)
+        try:
+            events = prov.track(ship.awb_number)
+        except OSError as exc:
+            logger.warning("Could not read tracking of shipment %s: %s", ship.pk, exc)
+            last_error = exc
+            continue
+        read += 1
         for idx, ev in enumerate(events):
             c_status = str(ev.get("status", "in_transit"))
             loc = str(ev.get("location", ""))
@@ -209,6 +304,8 @@ def poll_active_shipments(*, provider: ShippingProvider | None = None) -> int:
             )
             if created:
                 recorded += 1
+    if last_error is not None and not read:
+        raise last_error
     return recorded
 
 
