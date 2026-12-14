@@ -25,6 +25,9 @@ def test_storefront_serves_only_visible_published_sections(client):
     payload = response.json()
     assert payload["title"] == "Shop AVN Nexora"
     assert [section["title"] for section in payload["sections"]] == ["Build your next idea"]
+    # Set by the media_master migration; staff can replace it in Django admin.
+    assert "c_fill,w_1200,h_630/" in payload["shareImage"]["url"]
+    assert payload["shareImage"]["url"].endswith("/avn-nexora/CMS/og-share.png")
 
     home.unpublish()
     assert client.get("/api/v2/cms/storefront/", HTTP_HOST=site.hostname).status_code == 404

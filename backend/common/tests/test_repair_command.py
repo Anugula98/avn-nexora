@@ -9,13 +9,15 @@ Tests cover:
 - Logging and feedback
 """
 
+import uuid
 from io import StringIO
 
 import pytest
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 
-from catalog.models import Brand, Category, Product, ProductMedia, ProductVariant
+from catalog.models import Brand, Category, Product, ProductVariant
+from media_master.models import MediaAsset
 
 
 @override_settings(
@@ -45,10 +47,10 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
     def test_no_invalid_urls(self):
         """Test that command handles case with no invalid URLs."""
         # Create media with valid URL
-        ProductMedia.objects.create(
-            product=self.product,
-            variant=self.variant,
-            image_url="https://res.cloudinary.com/demo/image/upload/v123/sample.jpg",
+        MediaAsset.objects.create(
+            asset_code=uuid.uuid4().hex,
+            name="DEMO picture",
+            secure_url="https://res.cloudinary.com/demo/image/upload/v123/sample.jpg",
         )
 
         out = StringIO()
@@ -60,10 +62,10 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
     def test_detect_asset_cloudinary_domain(self):
         """Test detection of asset.cloudinary.com URLs."""
         # Create media with invalid domain
-        ProductMedia.objects.create(
-            product=self.product,
-            variant=self.variant,
-            image_url="https://asset.cloudinary.com/demo/image/upload/sample.jpg",
+        MediaAsset.objects.create(
+            asset_code=uuid.uuid4().hex,
+            name="DEMO picture",
+            secure_url="https://asset.cloudinary.com/demo/image/upload/sample.jpg",
         )
 
         out = StringIO()
@@ -75,10 +77,10 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
     def test_detect_assets_cloudinary_domain(self):
         """Test detection of assets.cloudinary.com URLs."""
         # Create media with invalid domain
-        ProductMedia.objects.create(
-            product=self.product,
-            variant=self.variant,
-            image_url="https://assets.cloudinary.com/demo/image/upload/sample.jpg",
+        MediaAsset.objects.create(
+            asset_code=uuid.uuid4().hex,
+            name="DEMO picture",
+            secure_url="https://assets.cloudinary.com/demo/image/upload/sample.jpg",
         )
 
         out = StringIO()
@@ -90,10 +92,10 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
     def test_detect_http_protocol(self):
         """Test detection of HTTP (non-HTTPS) URLs."""
         # Create media with http protocol
-        ProductMedia.objects.create(
-            product=self.product,
-            variant=self.variant,
-            image_url="http://res.cloudinary.com/demo/image/upload/sample.jpg",
+        MediaAsset.objects.create(
+            asset_code=uuid.uuid4().hex,
+            name="DEMO picture",
+            secure_url="http://res.cloudinary.com/demo/image/upload/sample.jpg",
         )
 
         out = StringIO()
@@ -105,10 +107,10 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
     def test_dry_run_does_not_modify_database(self):
         """Test that dry-run mode doesn't modify the database."""
         original_url = "https://asset.cloudinary.com/demo/image/upload/sample.jpg"
-        media = ProductMedia.objects.create(
-            product=self.product,
-            variant=self.variant,
-            image_url=original_url,
+        media = MediaAsset.objects.create(
+            asset_code=uuid.uuid4().hex,
+            name="DEMO picture",
+            secure_url=original_url,
         )
 
         out = StringIO()
@@ -116,15 +118,15 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
 
         # Refresh from database and verify URL unchanged
         media.refresh_from_db()
-        assert media.image_url == original_url
+        assert media.secure_url == original_url
 
     def test_repair_domain(self):
         """Test that asset.cloudinary.com is repaired to res.cloudinary.com."""
         invalid_url = "https://asset.cloudinary.com/demo/image/upload/sample.jpg"
-        media = ProductMedia.objects.create(
-            product=self.product,
-            variant=self.variant,
-            image_url=invalid_url,
+        media = MediaAsset.objects.create(
+            asset_code=uuid.uuid4().hex,
+            name="DEMO picture",
+            secure_url=invalid_url,
         )
 
         out = StringIO()
@@ -132,16 +134,16 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
 
         # Refresh from database and verify URL is fixed
         media.refresh_from_db()
-        assert "res.cloudinary.com" in media.image_url
-        assert "asset.cloudinary.com" not in media.image_url
+        assert "res.cloudinary.com" in media.secure_url
+        assert "asset.cloudinary.com" not in media.secure_url
 
     def test_repair_protocol(self):
         """Test that http is repaired to https."""
         invalid_url = "http://res.cloudinary.com/demo/image/upload/sample.jpg"
-        media = ProductMedia.objects.create(
-            product=self.product,
-            variant=self.variant,
-            image_url=invalid_url,
+        media = MediaAsset.objects.create(
+            asset_code=uuid.uuid4().hex,
+            name="DEMO picture",
+            secure_url=invalid_url,
         )
 
         out = StringIO()
@@ -149,14 +151,14 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
 
         # Refresh from database and verify protocol is fixed
         media.refresh_from_db()
-        assert media.image_url.startswith("https://")
+        assert media.secure_url.startswith("https://")
 
     def test_repair_thumbnail_urls(self):
         """Test that thumbnail URLs are also repaired."""
-        media = ProductMedia.objects.create(
-            product=self.product,
-            variant=self.variant,
-            image_url="https://asset.cloudinary.com/demo/image/upload/sample.jpg",
+        media = MediaAsset.objects.create(
+            asset_code=uuid.uuid4().hex,
+            name="DEMO picture",
+            secure_url="https://asset.cloudinary.com/demo/image/upload/sample.jpg",
             thumb_url="https://asset.cloudinary.com/demo/image/upload/w_300/sample.jpg",
             medium_url="https://asset.cloudinary.com/demo/image/upload/w_800/sample.jpg",
         )
@@ -166,16 +168,16 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
 
         # Refresh and verify all URLs are fixed
         media.refresh_from_db()
-        assert "res.cloudinary.com" in media.image_url
+        assert "res.cloudinary.com" in media.secure_url
         assert "res.cloudinary.com" in media.thumb_url
         assert "res.cloudinary.com" in media.medium_url
 
     def test_verbose_output(self):
         """Test verbose output shows details of repairs."""
-        ProductMedia.objects.create(
-            product=self.product,
-            variant=self.variant,
-            image_url="https://asset.cloudinary.com/demo/image/upload/sample.jpg",
+        MediaAsset.objects.create(
+            asset_code=uuid.uuid4().hex,
+            name="DEMO picture",
+            secure_url="https://asset.cloudinary.com/demo/image/upload/sample.jpg",
         )
 
         out = StringIO()
@@ -189,10 +191,10 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
         """Test that command processes records in batches."""
         # Create multiple media records
         for i in range(5):
-            ProductMedia.objects.create(
-                product=self.product,
-                variant=self.variant,
-                image_url=f"https://asset.cloudinary.com/demo/image/upload/sample{i}.jpg",
+            MediaAsset.objects.create(
+                asset_code=uuid.uuid4().hex,
+                name="DEMO picture",
+                secure_url=f"https://asset.cloudinary.com/demo/image/upload/sample{i}.jpg",
             )
 
         out = StringIO()
@@ -218,10 +220,10 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
     def test_idempotent_repair(self):
         """Test that running repair multiple times is safe (idempotent)."""
         invalid_url = "https://asset.cloudinary.com/demo/image/upload/sample.jpg"
-        media = ProductMedia.objects.create(
-            product=self.product,
-            variant=self.variant,
-            image_url=invalid_url,
+        media = MediaAsset.objects.create(
+            asset_code=uuid.uuid4().hex,
+            name="DEMO picture",
+            secure_url=invalid_url,
         )
 
         # Run repair first time
@@ -229,14 +231,14 @@ class RepairCloudinaryUrlsCommandTests(TestCase):
         call_command("repair_cloudinary_urls", stdout=out1)
 
         media.refresh_from_db()
-        url_after_first = media.image_url
+        url_after_first = media.secure_url
 
         # Run repair second time
         out2 = StringIO()
         call_command("repair_cloudinary_urls", stdout=out2)
 
         media.refresh_from_db()
-        url_after_second = media.image_url
+        url_after_second = media.secure_url
 
         # URLs should be identical (idempotent)
         assert url_after_first == url_after_second

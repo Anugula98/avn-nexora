@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +9,11 @@ import { Label } from "@/components/ui/label";
 import { ApiError, apiRequest } from "@/services/api";
 import type { Schema } from "@/services/contract/agreement";
 import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
-import { listAddresses, type Address } from "@/services/auth";
+import { SavedAddressSelect } from "@/components/address/SavedAddressSelect";
+import { stateAfterPinChange } from "@/components/address/pinState";
+import { StateInput } from "@/components/address/StateInput";
+import { type DeliveryAddress, deliveryAddress, findSaved, useSavedAddresses } from "@/components/address/useSavedAddresses";
+import { getMe } from "@/services/auth";
 import type { ConfirmedCheckout } from "@/services/responses";
 import { CART_CHANGED, getCartBadges } from "@/services/catalog";
 
@@ -35,7 +39,7 @@ export default function CheckoutPage() {
   const [line1, setLine1] = useState("");
   const [line2, setLine2] = useState("");
   const [city, setCity] = useState("");
-  const [stateName, setStateName] = useState("Karnataka");
+  const [stateName, setStateName] = useState("");
   const [pinCode, setPinCode] = useState("");
   const [couponCode, setCouponCode] = useState("");
 
@@ -44,7 +48,18 @@ export default function CheckoutPage() {
   const [confirmed, setConfirmed] = useState<ConfirmedCheckout | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState<Address[]>([]);
+  const [signedIn, setSignedIn] = useState(false);
+  const [saveAddress, setSaveAddress] = useState(true);
+  const edited = useRef(false);
+  const emailEdited = useRef(false);
+  const { addresses: saved, error: savedError } = useSavedAddresses(signedIn, (addresses) => {
+    const preferred = addresses.find((address) => address.is_default);
+    if (preferred && !edited.current) fillAddress(deliveryAddress(preferred));
+  });
+  const current: DeliveryAddress = {
+    recipient_name: recipientName, phone, line1, line2, city, state: stateName, pin_code: pinCode,
+  };
+  const canSave = signedIn && !!saved && !findSaved(saved, current);
 
   useEffect(() => {
     let active = true;
@@ -52,9 +67,10 @@ export default function CheckoutPage() {
     getCartBadges(controller.signal).then(
       (badges) => {
         if (!active || !badges.authenticated) return;
-        listAddresses().then(
-          (addresses) => { if (active && Array.isArray(addresses)) setSaved(addresses); },
-          () => undefined,
+        setSignedIn(true);
+        getMe().then(
+          ({ user }) => { if (active && !emailEdited.current) setEmail(user.email); },
+          () => undefined, // the customer can type it
         );
       },
       () => undefined,
@@ -65,9 +81,7 @@ export default function CheckoutPage() {
     };
   }, []);
 
-  function fillSavedAddress(id: string) {
-    const address = saved.find((entry) => String(entry.id) === id);
-    if (!address) return;
+  function fillAddress(address: DeliveryAddress) {
     setRecipientName(address.recipient_name);
     setPhone(address.phone);
     setLine1(address.line1);
@@ -88,15 +102,7 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           customer_email: email,
           coupon_code: couponCode,
-          address: {
-            recipient_name: recipientName,
-            phone,
-            line1,
-            line2,
-            city,
-            state: stateName,
-            pin_code: pinCode,
-          },
+          address: current,
         }),
       });
       setSession(res);
@@ -116,7 +122,10 @@ export default function CheckoutPage() {
         `/checkout/sessions/${session.session_token}/confirm/`,
         {
           method: "POST",
-          body: JSON.stringify({ acknowledge_changes: acknowledgeChanges }),
+          body: JSON.stringify({
+            acknowledge_changes: acknowledgeChanges,
+            ...(canSave && saveAddress ? { save_address: true } : {}),
+          }),
         }
       );
       setConfirmed(res);
@@ -186,19 +195,11 @@ export default function CheckoutPage() {
             <CardTitle>Delivery &amp; Contact</CardTitle>
             <CardDescription>Guest and signed-in checkout supported.</CardDescription>
           </CardHeader>
-          <form onSubmit={handleCalculate} onChange={() => { setSession(null); setChanges([]); }} className="space-y-3">
-            {!!saved.length && (
-              <label className="grid gap-1 text-sm font-semibold">
-                Saved delivery address
-                <select className="h-10 rounded-md border border-border bg-surface px-2" defaultValue="" onChange={(event) => fillSavedAddress(event.target.value)}>
-                  <option value="">Enter an address</option>
-                  {saved.map((address) => <option key={address.id} value={address.id}>{address.label} · {address.pin_code}</option>)}
-                </select>
-              </label>
-            )}
+          <form onSubmit={handleCalculate} onChange={() => { edited.current = true; setSession(null); setChanges([]); }} className="space-y-3">
+            <SavedAddressSelect saved={saved} error={savedError} current={current} onSelect={fillAddress} />
             <div>
               <Label htmlFor="chk-email">Email</Label>
-              <Input id="chk-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Input id="chk-email" type="email" autoComplete="email" required value={email} onChange={(e) => { emailEdited.current = true; setEmail(e.target.value); }} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -225,11 +226,11 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <Label htmlFor="chk-state">State</Label>
-                <Input id="chk-state" required value={stateName} onChange={(e) => setStateName(e.target.value)} />
+                <StateInput id="chk-state" required value={stateName} onChange={(e) => setStateName(e.target.value)} />
               </div>
               <div>
                 <Label htmlFor="chk-pin">PIN Code</Label>
-                <Input id="chk-pin" required pattern="[1-9][0-9]{5}" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pinCode} onChange={(e) => setPinCode(e.target.value)} />
+                <Input id="chk-pin" required pattern="[1-9][0-9]{5}" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pinCode} onChange={(e) => { setStateName(stateAfterPinChange(pinCode, e.target.value, stateName)); setPinCode(e.target.value); }} />
               </div>
             </div>
             <div>
@@ -286,6 +287,12 @@ export default function CheckoutPage() {
                 <span>Total</span>
                 <span className="text-primary">₹{session.total_inr}</span>
               </div>
+              {canSave && (
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} />
+                  Save this address to my account
+                </label>
+              )}
               <Button
                 type="button"
                 className="w-full"

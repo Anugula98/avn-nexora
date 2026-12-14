@@ -224,21 +224,40 @@ class AddressListCreateView(APIView):
         addresses = Address.objects.filter(user_id=request.user.pk)
         return Response(AddressSerializer(addresses, many=True).data, status=status.HTTP_200_OK)
 
-    @extend_schema(request=AddressSerializer, responses={201: AddressSerializer})
+    @extend_schema(
+        request=AddressSerializer, responses={200: AddressSerializer, 201: AddressSerializer}
+    )
     def post(self, request: Request) -> Response:
         serializer = AddressSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        address = services.create_address(
+        address, created = services.save_address(
             user=request.user,  # type: ignore[arg-type]
             validated_data=serializer.validated_data,
             ip_address=get_client_ip(request),
             user_agent=request.META.get("HTTP_USER_AGENT", ""),
         )
-        return Response(AddressSerializer(address).data, status=status.HTTP_201_CREATED)
+        return Response(
+            AddressSerializer(address).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
 
 
-class AddressDeleteView(APIView):
+class AddressDetailView(APIView):
     permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=AddressSerializer, responses=AddressSerializer)
+    def patch(self, request: Request, address_id: int) -> Response:
+        address = get_object_or_404(Address, pk=address_id, user=request.user)
+        serializer = AddressSerializer(address, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        address = services.update_address(
+            user=request.user,  # type: ignore[arg-type]
+            address=address,
+            validated_data=serializer.validated_data,
+            ip_address=get_client_ip(request),
+            user_agent=request.META.get("HTTP_USER_AGENT", ""),
+        )
+        return Response(AddressSerializer(address).data, status=status.HTTP_200_OK)
 
     @extend_schema(responses={204: None})
     def delete(self, request: Request, address_id: int) -> Response:

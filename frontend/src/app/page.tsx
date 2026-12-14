@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getStorefront } from "@/services/storefront";
-import { SHARE_IMAGE, siteJsonLd } from "@/lib/site";
+import { getStorefront, shareMetadata } from "@/services/storefront";
+import { siteJsonLd } from "@/lib/site";
 import { StorefrontHome } from "@/components/storefront/StorefrontHome";
 
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getStorefront();
+  const { openGraph, twitter } = shareMetadata(home);
   return {
     title: home?.seoTitle || home?.title || "AVN Nexora",
     description: home?.seoDescription || undefined,
     alternates: { canonical: "/" },
     openGraph: {
+      ...openGraph,
       title: home?.seoTitle || home?.title || "AVN Nexora",
       description: home?.seoDescription || undefined,
-      type: "website",
-      images: [SHARE_IMAGE],
     },
-    twitter: { card: "summary_large_image", images: [SHARE_IMAGE] },
+    twitter,
   };
 }
 

@@ -4,6 +4,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from accounts.models import Address, User
+from common.addresses import clean_state
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -100,6 +101,9 @@ class AddressSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
+
+    def validate_state(self, value: str) -> str:
+        return clean_state(value)
 
 
 class MFACodeSerializer(serializers.Serializer):

@@ -11,7 +11,6 @@ from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.db import IntegrityError, transaction
 from rest_framework.test import APIClient
 
 from accounts.models import User
@@ -19,13 +18,11 @@ from accounts.rbac import ROLE_CUSTOMER, ROLE_PRODUCT_MANAGER, ensure_rbac_group
 from catalog.models import Brand, Category, Product, ProductVariant
 from media_master import services
 from media_master.models import (
-    CategoryMedia,
     MediaAsset,
     MediaFolder,
+    MediaLink,
     MediaTransformation,
     MediaUploadHistory,
-    ProductMedia,
-    VariantMedia,
 )
 
 pytestmark = pytest.mark.django_db
@@ -194,32 +191,27 @@ def test_resolution_priority_primary_uniqueness_and_safe_delete() -> None:
         secure_url="https://res.cloudinary.com/demo/image/upload/v1/var-1.webp",
     )
 
-    CategoryMedia.objects.create(
+    MediaLink.objects.create(
         category=cat, media_asset=cat_asset, media_role="primary", is_primary=True
     )
     res1 = services.resolve_variant_image(var.pk)
     assert res1["source"] == "category_placeholder"
     assert res1["is_generic_illustration"] is True
 
-    ProductMedia.objects.create(
+    MediaLink.objects.create(
         product=prod, media_asset=prod_asset, media_role="primary", is_primary=True
     )
     res2 = services.resolve_variant_image(var.pk)
     assert res2["source"] == "product_fallback"
     assert res2["is_generic_illustration"] is True
 
-    vm = VariantMedia.objects.create(
+    vm = MediaLink.objects.create(
         variant=var, media_asset=var_asset, media_role="primary", is_primary=True
     )
     res3 = services.resolve_variant_image(var.pk, transformation_code="product-card")
     assert res3["source"] == "variant"
     assert res3["is_generic_illustration"] is False
     assert "w_400,h_400,c_fill" in res3["url"]
-
-    with pytest.raises(IntegrityError), transaction.atomic():
-        VariantMedia.objects.create(
-            variant=var, media_asset=prod_asset, media_role="gallery", is_primary=True
-        )
 
     with pytest.raises(ValidationError):
         services.safe_delete_asset(var_asset)

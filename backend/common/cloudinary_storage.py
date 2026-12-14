@@ -83,3 +83,15 @@ def editorial_image_sources(url: str, widths: tuple[int, ...]) -> list[dict[str,
         }
         for width in widths
     ]
+
+
+def resized_image_url(url: str, transformation: str) -> str:
+    """A resized copy of a Cloudinary image address, or "" when Cloudinary does not host it."""
+    parsed = urlparse(url)
+    if (
+        parsed.scheme != "https"
+        or parsed.netloc.lower() not in get_allowed_cloudinary_domains()
+        or not re.match(r"^/[^/]+/image/upload/", parsed.path)
+    ):
+        return ""
+    return url.replace("/image/upload/", f"/image/upload/f_auto,q_auto,{transformation}/", 1)

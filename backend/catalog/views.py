@@ -112,7 +112,7 @@ class ProductDetailView(APIView):
             .select_related("brand", "category")
             .prefetch_related(
                 "variants__attribute_values__attribute__group",
-                "media",
+                "media_links__media_asset",
                 "attributes__definition__group",
                 "compatible_with__target_product",
             ),
@@ -278,7 +278,7 @@ class AdminProductListCreateView(APIView):
     def get(self, request: Request) -> Response:
         qs = (
             Product.objects.select_related("brand", "category")
-            .prefetch_related("variants", "media", "attributes__definition")
+            .prefetch_related("variants", "media_links__media_asset", "attributes__definition")
             .all()
         )
         paginator = PageNumberPagination()
@@ -417,7 +417,7 @@ class AdminProductMediaUploadView(APIView):
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         record_audit_event(  # transaction-ok: the file is already stored
             action="create",
-            model_name="catalog.ProductMedia",
+            model_name="media_master.MediaLink",
             object_id=str(media.pk),
             actor=request.user,
             new_values={"image_url": media.image_url},

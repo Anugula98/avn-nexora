@@ -22,8 +22,8 @@ urlpatterns = [
     path("auth/addresses/", views.AddressListCreateView.as_view(), name="auth-addresses"),
     path(
         "auth/addresses/<int:address_id>/",
-        views.AddressDeleteView.as_view(),
-        name="auth-address-delete",
+        views.AddressDetailView.as_view(),
+        name="auth-address-detail",
     ),
     path("auth/mfa/setup/", views.MFASetupView.as_view(), name="auth-mfa-setup"),
     path("auth/mfa/enable/", views.MFAEnableView.as_view(), name="auth-mfa-enable"),

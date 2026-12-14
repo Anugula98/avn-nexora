@@ -1,7 +1,7 @@
 """
 Management command to repair invalid Cloudinary image URLs in database records.
 
-This command scans all ProductMedia records and repairs invalid image URLs:
+This command scans every picture in the library (MediaAsset) and repairs invalid image URLs:
 - Converts asset.cloudinary.com to res.cloudinary.com
 - Validates Cloudinary URL format
 - Supports dry-run mode to preview changes
@@ -19,8 +19,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import Q
 
-from catalog.models import ProductMedia
 from common.media_service import MediaConfigurationError, MediaService
+from media_master.models import MediaAsset
 
 
 class Command(BaseCommand):
@@ -115,37 +115,37 @@ class Command(BaseCommand):
             )
 
     def _find_invalid_records(self) -> list:
-        """Find all ProductMedia records with invalid Cloudinary URLs."""
+        """Find all pictures with invalid Cloudinary URLs."""
         # Look for records with:
         # 1. asset.cloudinary.com (should be res.cloudinary.com)
         # 2. assets.cloudinary.com (should be res.cloudinary.com)
         # 3. Missing https protocol
         # 4. Invalid path structure
 
-        invalid_records = ProductMedia.objects.filter(
-            Q(image_url__contains="asset.cloudinary.com") |
-            Q(image_url__contains="assets.cloudinary.com") |
-            Q(image_url__startswith="http://res.cloudinary.com") |
+        invalid_records = MediaAsset.objects.filter(
+            Q(secure_url__contains="asset.cloudinary.com") |
+            Q(secure_url__contains="assets.cloudinary.com") |
+            Q(secure_url__startswith="http://res.cloudinary.com") |
             (
-                Q(image_url__contains="res.cloudinary.com") &
-                ~Q(image_url__contains="/image/upload/")
+                Q(secure_url__contains="res.cloudinary.com") &
+                ~Q(secure_url__contains="/image/upload/")
             )
-        ).exclude(image_url__exact="")
+        ).exclude(secure_url__exact="")
 
         return list(invalid_records)
 
     def _repair_record(
         self,
-        record: ProductMedia,
+        record: MediaAsset,
         media_service: MediaService,
         verbose: bool = False,
     ) -> bool:
         """
-        Repair a single ProductMedia record.
+        Repair a single picture.
 
         Returns True if repairs were made, False if URL is already valid.
         """
-        original_url = record.image_url
+        original_url = record.secure_url
         repaired_url = self._repair_url(original_url)
 
         if repaired_url == original_url:
@@ -162,7 +162,7 @@ class Command(BaseCommand):
             )
             return False
 
-        record.image_url = repaired_url
+        record.secure_url = repaired_url
 
         # Repair thumbnail and medium URLs if they exist
         if record.thumb_url:

@@ -5,6 +5,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from accounts.models import User
 from catalog.models import Brand, Category, Product, ProductVariant
 from checkout.models import Seller
 from inventory.models import Warehouse
@@ -174,10 +175,61 @@ def test_unserviceable_pin_code_blocks_checkout() -> None:
                 "line1": "Nowhere",
                 "city": "Unknown",
                 "state": "Karnataka",
-                "pin_code": "000000",
+                "pin_code": "999999",
             },
         },
         format="json",
     )
     assert res.status_code == 400
     assert "unserviceable" in res.json()["detail"].lower()
+
+
+@pytest.mark.parametrize("save", [True, False])
+def test_checkout_saves_the_address_only_when_asked(save: bool) -> None:
+    user = User.objects.create_user(email="saver@demo.invalid", password="StrongPassword!2026")
+    client = APIClient()
+    client.force_authenticate(user=user)
+    _setup_checkout_cart(client, qty=1)
+    address = {
+        "recipient_name": "DEMO Buyer",
+        "phone": "9000000000",
+        "line1": "1 DEMO Road",
+        "line2": "Flat 2",
+        "city": "Bengaluru",
+        "state": "karnataka",
+        "pin_code": "560001",
+    }
+    session = client.post(
+        "/api/v1/checkout/sessions/",
+        {"customer_email": user.email, "address": address},
+        format="json",
+    )
+    assert session.status_code == 201
+    confirm = f"/api/v1/checkout/sessions/{session.json()['session_token']}/confirm/"
+    for _ in range(2):  # a repeated confirm must not add it twice
+        assert client.post(confirm, {"save_address": save}, format="json").status_code == 200
+    saved = client.get("/api/v1/auth/addresses/").json()
+    assert [(row["line2"], row["state"], row["is_default"]) for row in saved] == (
+        [("Flat 2", "Karnataka", True)] if save else []
+    )
+
+
+@pytest.mark.parametrize(("field", "value"), [("state", "Karnatka"), ("pin_code", "012345")])
+def test_checkout_refuses_a_bad_state_or_pin_code(field: str, value: str) -> None:
+    client = APIClient()
+    _setup_checkout_cart(client, qty=1)
+    address = {
+        "recipient_name": "DEMO Buyer",
+        "phone": "9000000000",
+        "line1": "1 DEMO Road",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pin_code": "560001",
+        field: value,
+    }
+    res = client.post(
+        "/api/v1/checkout/sessions/",
+        {"customer_email": "guest@demo.invalid", "address": address},
+        format="json",
+    )
+    assert res.status_code == 400

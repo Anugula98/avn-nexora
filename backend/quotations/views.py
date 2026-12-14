@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
+from accounts.services import remember_delivery_address
 from printing.services import ModelFilePermissionError, ModelFileStateError
 from quotations.models import QuoteRequest
 from quotations.serializers import (
@@ -138,11 +139,13 @@ class CustomerQuoteCheckoutView(APIView):
         quote = get_object_or_404(QuoteRequest, id=quote_id)
         serializer = QuoteAddressSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        address_data = {**serializer.validated_data}
+        save_address = address_data.pop("save_address")
         try:
             payload = checkout_accepted_quote(
                 quote=quote,
                 user=request.user,
-                address_data=serializer.validated_data,
+                address_data=address_data,
             )
         except QuotePermissionError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
@@ -153,6 +156,8 @@ class CustomerQuoteCheckoutView(APIView):
                 {"detail": "Payment is temporarily unavailable. You can retry this quotation."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
+        if save_address:
+            remember_delivery_address(user=request.user, address_data=address_data)
         return Response(payload, status=status.HTTP_200_OK)
 
 

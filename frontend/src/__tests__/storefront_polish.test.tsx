@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ProductGallery } from "@/components/media/ProductGallery";
 import { StorefrontHome } from "@/components/storefront/StorefrontHome";
 import { siteJsonLd } from "@/lib/site";
+import { shareMetadata } from "@/services/storefront";
 import type { Product } from "@/services/catalog";
 import type { Storefront } from "@/services/storefront";
 
@@ -65,12 +66,10 @@ describe("home page", () => {
     expect(screen.getByText(/On orders above ₹4,999/)).toBeInTheDocument();
   });
 
-  it("maps category links to photos and reveals a photo only once it has loaded", () => {
+  it("shows only pictures set in the backend and reveals one once it has loaded", () => {
     const { container } = render(<StorefrontHome home={home} />);
     const photos = [...container.querySelectorAll<HTMLImageElement>(".store-tile-photo")];
     expect(photos.map((photo) => photo.src)).toEqual([
-      expect.stringContaining("categories/3d-printers.png"),
-      expect.stringContaining("categories/filaments.png"),
       "https://example.invalid/own.png",
     ]);
     expect(photos[0]).toHaveAttribute("data-loaded", "false");
@@ -78,6 +77,14 @@ describe("home page", () => {
     expect(photos[0]).toHaveAttribute("data-loaded", "true");
     fireEvent.error(photos[0]);
     expect(photos[0]).toHaveAttribute("data-loaded", "false");
+  });
+
+  it("takes the link-preview picture from the backend and copes without one", () => {
+    const shareImage = { url: "https://example.invalid/share.png", width: 1200, height: 630, alt: "DEMO" };
+    const { openGraph, twitter } = shareMetadata({ ...home, shareImage });
+    expect(openGraph.images).toEqual([shareImage]);
+    expect(twitter.images).toEqual([shareImage]);
+    expect(shareMetadata(null).openGraph.images).toEqual([]);
   });
 
   it("describes the organisation at the site origin, even if the configured URL has a path", () => {

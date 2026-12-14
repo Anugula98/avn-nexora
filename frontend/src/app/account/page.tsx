@@ -3,19 +3,16 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AddressBook } from "@/components/address/AddressBook";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/services/api";
 import {
-  Address,
-  createAddress,
-  deleteAddress,
   disableMfa,
   enableMfa,
   getMe,
-  listAddresses,
   logoutUser,
   setupMfa,
   updateProfile,
@@ -25,7 +22,6 @@ import {
 export default function AccountPage() {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [addresses, setAddresses] = useState<Address[]>([]);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -35,14 +31,6 @@ export default function AccountPage() {
   const [mfaSecret, setMfaSecret] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
 
-  const [addrLabel, setAddrLabel] = useState("Home");
-  const [recipientName, setRecipientName] = useState("");
-  const [addrPhone, setAddrPhone] = useState("");
-  const [line1, setLine1] = useState("");
-  const [city, setCity] = useState("");
-  const [stateName, setStateName] = useState("");
-  const [pinCode, setPinCode] = useState("");
-
   useEffect(() => {
     async function load() {
       try {
@@ -50,8 +38,6 @@ export default function AccountPage() {
         setUser(me.user);
         setFullName(me.user.full_name);
         setPhone(me.user.phone);
-        const addrs = await listAddresses();
-        setAddresses(addrs);
       } catch (err) {
         setError(err instanceof ApiError ? err.message : "Please sign in to view your account.");
       } finally {
@@ -71,43 +57,6 @@ export default function AccountPage() {
       setMessage("Profile updated.");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to update profile.");
-    }
-  }
-
-  async function handleAddAddress(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setMessage(null);
-    try {
-      const created = await createAddress({
-        label: addrLabel,
-        recipient_name: recipientName,
-        phone: addrPhone,
-        line1,
-        city,
-        state: stateName,
-        pin_code: pinCode,
-      });
-      setAddresses((prev) => [created, ...prev]);
-      setRecipientName("");
-      setAddrPhone("");
-      setLine1("");
-      setCity("");
-      setStateName("");
-      setPinCode("");
-      setMessage("Address saved.");
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Failed to save address.");
-    }
-  }
-
-  async function handleDeleteAddress(id: number) {
-    setError(null);
-    try {
-      await deleteAddress(id);
-      setAddresses((prev) => prev.filter((a) => a.id !== id));
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Failed to delete address.");
     }
   }
 
@@ -285,87 +234,7 @@ export default function AccountPage() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Saved Addresses</CardTitle>
-          <CardDescription>Manage delivery addresses with 6-digit Indian PIN codes.</CardDescription>
-        </CardHeader>
-        <div className="grid gap-6 md:grid-cols-2">
-          <form onSubmit={handleAddAddress} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label htmlFor="addr_label">Label</Label>
-                <Input id="addr_label" value={addrLabel} onChange={(e) => setAddrLabel(e.target.value)} required />
-              </div>
-              <div>
-                <Label htmlFor="pin_code">PIN Code</Label>
-                <Input
-                  id="pin_code"
-                  value={pinCode}
-                  onChange={(e) => setPinCode(e.target.value)}
-                  pattern="\d{6}"
-                  placeholder="560001"
-                  required
-                />
-              </div>
-            </div>
-            <div>
-              <Label htmlFor="recipient_name">Recipient Name</Label>
-              <Input id="recipient_name" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} required />
-            </div>
-            <div>
-              <Label htmlFor="addr_phone">Phone</Label>
-              <Input id="addr_phone" value={addrPhone} onChange={(e) => setAddrPhone(e.target.value)} required />
-            </div>
-            <div>
-              <Label htmlFor="line1">Address Line 1</Label>
-              <Input id="line1" value={line1} onChange={(e) => setLine1(e.target.value)} required />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label htmlFor="city">City</Label>
-                <Input id="city" value={city} onChange={(e) => setCity(e.target.value)} required />
-              </div>
-              <div>
-                <Label htmlFor="state">State</Label>
-                <Input id="state" value={stateName} onChange={(e) => setStateName(e.target.value)} required />
-              </div>
-            </div>
-            <Button type="submit">Add Address</Button>
-          </form>
-
-          <div className="space-y-3">
-            {addresses.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No saved addresses yet.</p>
-            ) : (
-              addresses.map((addr) => (
-                <div
-                  key={addr.id}
-                  className="flex items-start justify-between rounded-md border border-border p-3"
-                >
-                  <div className="text-sm">
-                    <p className="font-semibold">
-                      {addr.label} — {addr.recipient_name}
-                    </p>
-                    <p className="text-muted-foreground">{addr.line1}</p>
-                    <p className="text-muted-foreground">
-                      {addr.city}, {addr.state} - {addr.pin_code}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleDeleteAddress(addr.id)}
-                  >
-                    Remove
-                  </Button>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </Card>
+      <AddressBook />
     </div>
   );
 }

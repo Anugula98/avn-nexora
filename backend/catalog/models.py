@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
+from typing import Any
 
 from django.conf import settings
 from django.contrib.postgres.search import SearchVectorField
@@ -138,6 +139,23 @@ class Product(models.Model):
             *dbc.percent("prod", "bundle_discount_percent"),
         ]
 
+    def gallery(self) -> list[Any]:
+        """Live pictures, the main one first and those of single variants last.
+
+        Prefetch ``media_links__media_asset`` when reading several products.
+        """
+        links = [
+            link
+            for link in self.media_links.all()
+            if link.is_active and link.media_asset.is_active
+        ]
+        return sorted(
+            links,
+            key=lambda link: (
+                link.variant_id is not None, not link.is_primary, link.position, link.pk
+            ),
+        )
+
     def __str__(self) -> str:
         return self.name
 
@@ -207,6 +225,8 @@ class ProductVariant(models.Model):
 
 
 class ProductMedia(models.Model):
+    """Replaced by ``media_master.MediaLink``. Unused; kept until its copied rows are checked."""
+
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="media")
     variant = models.ForeignKey(
         ProductVariant,

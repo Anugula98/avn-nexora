@@ -4,11 +4,12 @@ from typing import Any
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
 
 from common import db_constraints as dbc
+from common.cloudinary_storage import resized_image_url
 
 MEDIA_ROLE_CHOICES = [
     ("primary", "Primary"),
@@ -48,6 +49,14 @@ ALLOWED_TRANSFORM_PARAM_KEYS = {
     "background",
     "radius",
 }
+
+
+def validate_asset_url(value: str) -> None:
+    """A secure web address, or a file stored on this server."""
+    if not value.startswith(("https://", "/media/")):
+        raise ValidationError("Use an address that starts with https://.")
+    if len(value) > 500:  # the catalogue's copies of it hold 500 characters
+        raise ValidationError("The address must not be longer than 500 characters.")
 
 
 class MediaFolder(models.Model):
@@ -149,7 +158,16 @@ class MediaAsset(models.Model):
         max_length=128, unique=True, null=True, blank=True
     )
     public_id = models.CharField(max_length=320, blank=True, default="", db_index=True)
-    secure_url = models.URLField(max_length=700, blank=True, default="")
+    secure_url = models.CharField(
+        "image address",
+        max_length=700,
+        blank=True,
+        default="",
+        validators=[validate_asset_url],
+        help_text="Filled in by an upload. Changing it changes the picture everywhere it is used.",
+    )
+    thumb_url = models.CharField(max_length=700, blank=True, default="", editable=False)
+    medium_url = models.CharField(max_length=700, blank=True, default="", editable=False)
     resource_type = models.CharField(
         max_length=16, choices=RESOURCE_CHOICES, default=RESOURCE_IMAGE
     )
@@ -200,7 +218,217 @@ class MediaAsset(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f"{self.asset_code} ({self.name})"
+        return self.name
+
+    @property
+    def thumbnail(self) -> str:
+        """About 300 px wide. Empty when no smaller copy exists."""
+        return self.thumb_url or resized_image_url(self.secure_url, "c_limit,w_300")
+
+    @property
+    def medium(self) -> str:
+        """About 800 px wide. Empty when no smaller copy exists."""
+        return self.medium_url or resized_image_url(self.secure_url, "c_limit,w_800")
+
+
+class MediaLinkQuerySet(models.QuerySet["MediaLink"]):
+    def live(self) -> MediaLinkQuerySet:
+        return self.filter(is_active=True, media_asset__is_active=True)
+
+
+class MediaLink(models.Model):
+    """Where a picture from the library is used: the one place storefront pictures are managed.
+
+    ``media_type`` follows from the target that is set. A variant link also stores its product, so
+    one query returns a product's whole gallery. ``media_master.signals`` copies the main picture
+    to ``Category.image_url``, ``Brand.logo_url`` and ``Product.image_url``.
+    """
+
+    TYPE_PRODUCT = "product"
+    TYPE_VARIANT = "variant"
+    TYPE_CATEGORY = "category"
+    TYPE_BRAND = "brand"
+    TYPE_SITE = "site"
+    TYPE_CHOICES = [
+        (TYPE_PRODUCT, "Product"),
+        (TYPE_VARIANT, "Product variant"),
+        (TYPE_CATEGORY, "Category"),
+        (TYPE_BRAND, "Brand"),
+        (TYPE_SITE, "Website"),
+    ]
+    SLOT_SHARE_IMAGE = "share_image"
+    SLOT_CHOICES = [(SLOT_SHARE_IMAGE, "Link preview (1200 x 630)")]
+
+    media_type = models.CharField(
+        max_length=16, choices=TYPE_CHOICES, editable=False, db_index=True
+    )
+    product = models.ForeignKey(
+        "catalog.Product",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="media_links",
+    )
+    variant = models.ForeignKey(
+        "catalog.ProductVariant",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="media_links",
+        help_text="Only for a picture of one colour or size.",
+    )
+    category = models.ForeignKey(
+        "catalog.Category",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="media_links",
+    )
+    brand = models.ForeignKey(
+        "catalog.Brand",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="media_links",
+    )
+    site_slot = models.CharField(
+        "website picture", max_length=32, choices=SLOT_CHOICES, blank=True, default=""
+    )
+    media_asset = models.ForeignKey(MediaAsset, on_delete=models.PROTECT, related_name="links")
+    media_role = models.CharField(max_length=32, choices=MEDIA_ROLE_CHOICES, default="gallery")
+    alt_text = models.CharField(
+        max_length=255, blank=True, default="", help_text="Describes the picture in this place."
+    )
+    position = models.PositiveIntegerField(default=0)
+    is_primary = models.BooleanField("main picture", default=False)
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = MediaLinkQuerySet.as_manager()
+
+    class Meta:
+        db_table = "media_links"
+        ordering = ["-is_primary", "position", "id"]
+        constraints = [
+            models.CheckConstraint(
+                name="media_link_one_target",
+                condition=(
+                    Q(
+                        media_type="product",
+                        product__isnull=False,
+                        variant__isnull=True,
+                        category__isnull=True,
+                        brand__isnull=True,
+                        site_slot="",
+                    )
+                    | Q(
+                        media_type="variant",
+                        product__isnull=False,
+                        variant__isnull=False,
+                        category__isnull=True,
+                        brand__isnull=True,
+                        site_slot="",
+                    )
+                    | Q(
+                        media_type="category",
+                        product__isnull=True,
+                        variant__isnull=True,
+                        category__isnull=False,
+                        brand__isnull=True,
+                        site_slot="",
+                    )
+                    | Q(
+                        media_type="brand",
+                        product__isnull=True,
+                        variant__isnull=True,
+                        category__isnull=True,
+                        brand__isnull=False,
+                        site_slot="",
+                    )
+                    | (
+                        Q(
+                            media_type="site",
+                            product__isnull=True,
+                            variant__isnull=True,
+                            category__isnull=True,
+                            brand__isnull=True,
+                        )
+                        & ~Q(site_slot="")
+                    )
+                ),
+            ),
+            *[
+                models.UniqueConstraint(
+                    fields=[field],
+                    condition=Q(is_primary=True, media_type=media_type),
+                    name=f"uniq_main_{media_type}_picture",
+                )
+                for media_type, field in [
+                    ("product", "product"),
+                    ("variant", "variant"),
+                    ("category", "category"),
+                    ("brand", "brand"),
+                    ("site", "site_slot"),
+                ]
+            ],
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_media_type_display()}: {self.target_name}"
+
+    @property
+    def target_name(self) -> str:
+        return str(
+            self.variant
+            or self.product
+            or self.category
+            or self.brand
+            or self.get_site_slot_display()
+        )
+
+    def peers(self) -> MediaLinkQuerySet:
+        """Every picture of the same product, variant, category, brand or website slot."""
+        field = {"site": "site_slot"}.get(self.media_type, f"{self.media_type}_id")
+        return MediaLink.objects.filter(
+            **{"media_type": self.media_type, field: getattr(self, field)}
+        )
+
+    def _set_type(self) -> None:
+        if self.variant_id:
+            self.media_type = self.TYPE_VARIANT
+            self.product_id = self.variant.product_id
+        elif self.product_id:
+            self.media_type = self.TYPE_PRODUCT
+        elif self.category_id:
+            self.media_type = self.TYPE_CATEGORY
+        elif self.brand_id:
+            self.media_type = self.TYPE_BRAND
+        else:
+            self.media_type = self.TYPE_SITE
+
+    def validate_constraints(self, exclude: Any = None) -> None:
+        """Forms may set a second main picture: ``save`` moves the flag instead of failing."""
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self._set_type()
+        with transaction.atomic():
+            if self.is_primary:
+                self.peers().filter(is_primary=True).exclude(pk=self.pk).update(is_primary=False)
+            super().save(*args, **kwargs)
+
+    # Read by the catalogue API, which keeps the field names the website already uses.
+    @property
+    def image_url(self) -> str:
+        return self.media_asset.secure_url
+
+    @property
+    def thumb_url(self) -> str:
+        return self.media_asset.thumbnail
+
+    @property
+    def medium_url(self) -> str:
+        return self.media_asset.medium
 
 
 class ProductMedia(models.Model):

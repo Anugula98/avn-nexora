@@ -11,16 +11,13 @@ from django.db import transaction
 from catalog.models import Brand, Category, Product, ProductVariant
 from media_master import services
 from media_master.models import (
-    BrandMedia,
-    CategoryMedia,
     MediaAsset,
     MediaAssetTag,
     MediaFolder,
+    MediaLink,
     MediaTag,
     MediaTransformation,
     MediaUploadHistory,
-    ProductMedia,
-    VariantMedia,
 )
 
 VALID_MEDIA_CSV_TYPES = {
@@ -33,6 +30,21 @@ VALID_MEDIA_CSV_TYPES = {
     "variant_media",
     "category_media",
     "brand_media",
+}
+
+
+# CSV type -> (MediaLink field, CSV column, lookup field on the target)
+_LINK_TARGETS = {
+    "product_media": ("product", "product_slug", "slug"),
+    "variant_media": ("variant", "variant_sku", "sku"),
+    "category_media": ("category", "category_slug", "slug"),
+    "brand_media": ("brand", "brand_slug", "slug"),
+}
+_LINK_MODELS: dict[str, Any] = {
+    "product": Product,
+    "variant": ProductVariant,
+    "category": Category,
+    "brand": Brand,
 }
 
 
@@ -163,80 +175,22 @@ def import_media_csv_text(
                     asset = MediaAsset.objects.get(asset_code=row["asset_code"])
                     tag = MediaTag.objects.get(code=row["tag_code"])
                     MediaAssetTag.objects.get_or_create(media_asset=asset, media_tag=tag)
-                elif dataset_type == "product_media":
-                    product = Product.objects.get(slug=row["product_slug"])
-                    asset = MediaAsset.objects.get(asset_code=row["asset_code"])
-                    is_primary = _bool(row.get("is_primary"), False)
-                    if is_primary:
-                        ProductMedia.objects.filter(product=product, is_primary=True).update(
-                            is_primary=False
-                        )
-                    ProductMedia.objects.update_or_create(
-                        product=product,
-                        media_asset=asset,
-                        media_role=row.get("media_role") or "gallery",
-                        defaults={
-                            "position": _int(row.get("position"), 0) or 0,
-                            "is_primary": is_primary,
-                            "is_active": _bool(row.get("is_active"), True),
-                        },
+                elif dataset_type in _LINK_TARGETS:
+                    field, column, lookup = _LINK_TARGETS[dataset_type]
+                    target = _LINK_MODELS[field].objects.get(**{lookup: row[column].strip()})
+                    link = MediaLink.objects.filter(
+                        media_type=field,
+                        **{field: target},
+                        media_asset__asset_code=row["asset_code"].strip(),
+                    ).first() or MediaLink(**{field: target})
+                    link.media_asset = MediaAsset.objects.get(asset_code=row["asset_code"].strip())
+                    link.media_role = (row.get("media_role") or "").strip() or (
+                        "logo" if field == "brand" else "gallery"
                     )
-                elif dataset_type == "variant_media":
-                    variant = ProductVariant.objects.get(sku=row["variant_sku"])
-                    asset = MediaAsset.objects.get(asset_code=row["asset_code"])
-                    is_primary = _bool(row.get("is_primary"), False)
-                    if is_primary:
-                        VariantMedia.objects.filter(variant=variant, is_primary=True).update(
-                            is_primary=False
-                        )
-                    VariantMedia.objects.update_or_create(
-                        variant=variant,
-                        media_asset=asset,
-                        media_role=row.get("media_role") or "gallery",
-                        defaults={
-                            "position": _int(row.get("position"), 0) or 0,
-                            "is_primary": is_primary,
-                            "is_active": _bool(row.get("is_active"), True),
-                        },
-                    )
-                elif dataset_type == "category_media":
-                    cat = Category.objects.get(slug=row["category_slug"])
-                    asset = MediaAsset.objects.get(asset_code=row["asset_code"])
-                    role = row.get("media_role") or "primary"
-                    is_primary = _bool(row.get("is_primary"), False)
-                    if is_primary:
-                        CategoryMedia.objects.filter(
-                            category=cat, media_role=role, is_primary=True
-                        ).update(is_primary=False)
-                    CategoryMedia.objects.update_or_create(
-                        category=cat,
-                        media_asset=asset,
-                        media_role=role,
-                        defaults={
-                            "position": _int(row.get("position"), 0) or 0,
-                            "is_primary": is_primary,
-                            "is_active": _bool(row.get("is_active"), True),
-                        },
-                    )
-                elif dataset_type == "brand_media":
-                    brand = Brand.objects.get(slug=row["brand_slug"])
-                    asset = MediaAsset.objects.get(asset_code=row["asset_code"])
-                    role = row.get("media_role") or "logo"
-                    is_primary = _bool(row.get("is_primary"), False)
-                    if is_primary:
-                        BrandMedia.objects.filter(
-                            brand=brand, media_role=role, is_primary=True
-                        ).update(is_primary=False)
-                    BrandMedia.objects.update_or_create(
-                        brand=brand,
-                        media_asset=asset,
-                        media_role=role,
-                        defaults={
-                            "position": _int(row.get("position"), 0) or 0,
-                            "is_primary": is_primary,
-                            "is_active": _bool(row.get("is_active"), True),
-                        },
-                    )
+                    link.position = _int(row.get("position"), 0) or 0
+                    link.is_primary = _bool(row.get("is_primary"), False)
+                    link.is_active = _bool(row.get("is_active"), True)
+                    link.save()
             processed += 1
         except Exception as exc:
             errors.append(f"Row {idx}: {exc}")
@@ -362,64 +316,18 @@ def export_media_csv_text(dataset_type: str) -> str:
         writer.writerow(["asset_code", "tag_code"])
         for mat in MediaAssetTag.objects.select_related("media_asset", "media_tag").all():
             writer.writerow([mat.media_asset.asset_code, mat.media_tag.code])
-    elif dataset_type == "product_media":
-        writer.writerow(
-            ["product_slug", "asset_code", "media_role", "position", "is_primary", "is_active"]
-        )
-        for pm in ProductMedia.objects.select_related("product", "media_asset").all():
+    elif dataset_type in _LINK_TARGETS:
+        field, column, lookup = _LINK_TARGETS[dataset_type]
+        writer.writerow([column, "asset_code", "media_role", "position", "is_primary", "is_active"])
+        for link in MediaLink.objects.filter(media_type=field).select_related(field, "media_asset"):
             writer.writerow(
                 [
-                    pm.product.slug,
-                    pm.media_asset.asset_code,
-                    pm.media_role,
-                    pm.position,
-                    pm.is_primary,
-                    pm.is_active,
-                ]
-            )
-    elif dataset_type == "variant_media":
-        writer.writerow(
-            ["variant_sku", "asset_code", "media_role", "position", "is_primary", "is_active"]
-        )
-        for vm in VariantMedia.objects.select_related("variant", "media_asset").all():
-            writer.writerow(
-                [
-                    vm.variant.sku,
-                    vm.media_asset.asset_code,
-                    vm.media_role,
-                    vm.position,
-                    vm.is_primary,
-                    vm.is_active,
-                ]
-            )
-    elif dataset_type == "category_media":
-        writer.writerow(
-            ["category_slug", "asset_code", "media_role", "position", "is_primary", "is_active"]
-        )
-        for cm in CategoryMedia.objects.select_related("category", "media_asset").all():
-            writer.writerow(
-                [
-                    cm.category.slug,
-                    cm.media_asset.asset_code,
-                    cm.media_role,
-                    cm.position,
-                    cm.is_primary,
-                    cm.is_active,
-                ]
-            )
-    elif dataset_type == "brand_media":
-        writer.writerow(
-            ["brand_slug", "asset_code", "media_role", "position", "is_primary", "is_active"]
-        )
-        for bm in BrandMedia.objects.select_related("brand", "media_asset").all():
-            writer.writerow(
-                [
-                    bm.brand.slug,
-                    bm.media_asset.asset_code,
-                    bm.media_role,
-                    bm.position,
-                    bm.is_primary,
-                    bm.is_active,
+                    getattr(getattr(link, field), lookup),
+                    link.media_asset.asset_code,
+                    link.media_role,
+                    link.position,
+                    link.is_primary,
+                    link.is_active,
                 ]
             )
 

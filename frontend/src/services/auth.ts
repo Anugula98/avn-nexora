@@ -114,6 +114,13 @@ export async function createAddress(payload: {
   });
 }
 
+export async function updateAddress(
+  id: number,
+  payload: Partial<Omit<Address, "id" | "created_at" | "updated_at">>,
+): Promise<Address> {
+  return apiRequest(`/auth/addresses/${id}/`, { method: "PATCH", body: JSON.stringify(payload) });
+}
+
 export async function deleteAddress(id: number): Promise<void> {
   return apiRequest(`/auth/addresses/${id}/`, { method: "DELETE" });
 }

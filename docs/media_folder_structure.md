@@ -9,3 +9,5 @@ Seeded by migration `0002_seed_folders_and_transformations`:
 - `avn-nexora/videos/` (`product-demos/`, `printing-process/`, `360-previews/`)
 - `avn-nexora/website/` (`branding/`, `placeholders/`)
 - `avn-nexora/customer-uploads/private/` (private customer 3D models/reference photos)
+
+Uploads from Django admin go to `avn-nexora/products/`, `avn-nexora/categories/` or `avn-nexora/library/`. See `media_admin_guide.md`.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import pyotp
@@ -10,7 +11,8 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
-from django.db import transaction
+from django.db import DatabaseError, transaction
+from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -19,6 +21,8 @@ from accounts.models import Address, User
 from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, ensure_rbac_groups, user_requires_mfa
 from audit.services import record_audit_event
 from common.services import is_enabled as is_flag_enabled
+
+logger = logging.getLogger(__name__)
 
 EMAIL_VERIFY_SALT = "accounts.email_verify"
 EMAIL_VERIFY_MAX_AGE_SECONDS = 86400
@@ -397,17 +401,45 @@ def disable_mfa(
     return user
 
 
+_ADDRESS_FIELDS = ("recipient_name", "phone", "line1", "line2", "city", "state", "pin_code")
+
+
+def _lock_addresses(user: User) -> QuerySet[Address]:
+    """Serialise address changes for one customer, so there is never more than one default."""
+    User.objects.select_for_update().get(pk=user.pk)
+    return Address.objects.filter(user=user)
+
+
 @transaction.atomic
-def create_address(
+def save_address(
     *,
     user: User,
     validated_data: dict[str, Any],
     ip_address: str | None = None,
     user_agent: str = "",
-) -> Address:
-    if validated_data.get("is_default"):
-        Address.objects.filter(user=user, is_default=True).update(is_default=False)
-    address = Address.objects.create(user=user, **validated_data)
+) -> tuple[Address, bool]:
+    """Add an address and return (address, created). An exact duplicate is returned, not repeated.
+
+    The first address becomes the default.
+    """
+    addresses = _lock_addresses(user)
+    details = {name: validated_data.get(name, "") for name in _ADDRESS_FIELDS}
+    existing = addresses.filter(**details).first()
+    if existing is not None:
+        if validated_data.get("is_default") and not existing.is_default:
+            existing = update_address(
+                user=user,
+                address=existing,
+                validated_data={"is_default": True},
+                ip_address=ip_address,
+                user_agent=user_agent,
+            )
+        return existing, False
+
+    is_default = bool(validated_data.get("is_default")) or not addresses.exists()
+    if is_default:
+        addresses.filter(is_default=True).update(is_default=False)
+    address = Address.objects.create(user=user, **{**validated_data, "is_default": is_default})
     record_audit_event(
         action="create",
         model_name="accounts.Address",
@@ -419,7 +451,57 @@ def create_address(
         ip_address=ip_address,
         user_agent=user_agent,
     )
+    return address, True
+
+
+@transaction.atomic
+def update_address(
+    *,
+    user: User,
+    address: Address,
+    validated_data: dict[str, Any],
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> Address:
+    """Change an address. The default can only move to another address, not be switched off."""
+    addresses = _lock_addresses(user)
+    address = addresses.get(pk=address.pk)
+    old_values = _address_snapshot(address)
+    changes = {**validated_data}
+    if changes.get("is_default"):
+        addresses.filter(is_default=True).exclude(pk=address.pk).update(is_default=False)
+    else:
+        changes.pop("is_default", None)
+    for name, value in changes.items():
+        setattr(address, name, value)
+    address.save()
+    record_audit_event(
+        action="update",
+        model_name="accounts.Address",
+        object_id=str(address.pk),
+        actor=user,
+        actor_email=user.email,
+        old_values=old_values,
+        new_values=_address_snapshot(address),
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
     return address
+
+
+def remember_delivery_address(*, user: Any, address_data: dict[str, str]) -> None:
+    """Save the address of a placed order, when the customer asked for it.
+
+    The order already exists, so a problem here is logged and never shown as a failed order.
+    """
+    if not getattr(user, "is_authenticated", False):
+        return
+    details = {name: address_data.get(name, "") for name in _ADDRESS_FIELDS}
+    try:
+        with transaction.atomic():
+            save_address(user=user, validated_data=details)
+    except (DatabaseError, ValidationError):
+        logger.exception("Could not save the delivery address for user %s", user.pk)
 
 
 @transaction.atomic
@@ -430,9 +512,13 @@ def delete_address(
     ip_address: str | None = None,
     user_agent: str = "",
 ) -> None:
+    addresses = _lock_addresses(user)
     old_values = _address_snapshot(address)
     address_id = str(address.pk)
     address.delete()
+    if address.is_default and (successor := addresses.order_by("-updated_at", "-id").first()):
+        successor.is_default = True
+        successor.save(update_fields=["is_default"])
     record_audit_event(
         action="delete",
         model_name="accounts.Address",
