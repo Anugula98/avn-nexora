@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import CheckoutPage from "@/app/checkout/page";
 import { AddressBook } from "@/components/address/AddressBook";
+import { stateAfterPinChange, stateForPin } from "@/components/address/pinState";
 import type { Address } from "@/services/auth";
 import { mockApi } from "@/test/mockApi";
 
@@ -48,6 +49,21 @@ describe("address book", () => {
   });
 });
 
+describe("state from the PIN code", () => {
+  it("knows clear prefixes and leaves shared or incomplete ones to the customer", () => {
+    expect(["110001", "403001", "411018", "560001", "737101"].map(stateForPin))
+      .toEqual(["Delhi", "Goa", "Maharashtra", "Karnataka", "Sikkim"]);
+    expect(["", "56", "056001", "605001", "682555", "999999"].map(stateForPin)).toEqual(["", "", "", "", "", ""]);
+  });
+
+  it("follows the PIN but keeps a state the customer chose", () => {
+    expect(stateAfterPinChange("", "560", "")).toBe("Karnataka");
+    expect(stateAfterPinChange("560001", "411018", "Karnataka")).toBe("Maharashtra");
+    expect(stateAfterPinChange("560001", "605001", "Karnataka")).toBe("");
+    expect(stateAfterPinChange("56", "560", "Tamil Nadu")).toBe("Tamil Nadu");
+  });
+});
+
 describe("checkout with saved addresses", () => {
   const session = {
     session_token: "tok-1", subtotal_inr: "1.00", discount_inr: "0.00", cgst_inr: "0.00", sgst_inr: "0.00",
@@ -83,6 +99,15 @@ describe("checkout with saved addresses", () => {
     expect(screen.getByLabelText(/Save this address/)).toBeChecked();
     fireEvent.click(button);
     await waitFor(() => expect(calls.at(-1)?.body).toEqual({ acknowledge_changes: false, save_address: true }));
+  });
+
+  it("fills in the account email, and the state once the PIN is entered", async () => {
+    mockApi([signedIn, { ...list, body: [] }, { path: "/auth/me/", body: { user: { email: "me@demo.invalid" } } }]);
+    render(<CheckoutPage />);
+    expect(screen.getByLabelText("State")).toHaveValue("");
+    await waitFor(() => expect(screen.getByLabelText("Email")).toHaveValue("me@demo.invalid"));
+    fireEvent.change(screen.getByLabelText("PIN Code"), { target: { value: "411018" } });
+    expect(screen.getByLabelText("State")).toHaveValue("Maharashtra");
   });
 
   it("never overwrites what the customer already typed", async () => {

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/services/api";
 import { type Address, createAddress, deleteAddress, updateAddress } from "@/services/auth";
+import { stateAfterPinChange } from "./pinState";
 import { StateInput } from "./StateInput";
 import { deliveryAddress, useSavedAddresses } from "./useSavedAddresses";
 
@@ -27,7 +28,14 @@ export function AddressBook() {
   const field = (name: keyof Form) => ({
     id: `address-${name}`,
     value: form[name],
-    onChange: (event: React.ChangeEvent<HTMLInputElement>) => setForm((prev) => ({ ...prev, [name]: event.target.value })),
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+      const { value } = event.target;
+      setForm((prev) => ({
+        ...prev,
+        ...(name === "pin_code" ? { state: stateAfterPinChange(prev.pin_code, value, prev.state) } : {}),
+        [name]: value,
+      }));
+    },
   });
 
   async function run(action: () => Promise<unknown>, done: string) {

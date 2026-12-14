@@ -5,6 +5,7 @@ import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
 import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { SavedAddressSelect } from "@/components/address/SavedAddressSelect";
+import { stateAfterPinChange } from "@/components/address/pinState";
 import { StateInput } from "@/components/address/StateInput";
 import { deliveryAddress, findSaved, useSavedAddresses } from "@/components/address/useSavedAddresses";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,7 @@ export default function QuoteDetailPage() {
     line1: "",
     line2: "",
     city: "",
-    state: "Maharashtra",
+    state: "",
     pin_code: "",
   });
 
@@ -225,7 +226,7 @@ export default function QuoteDetailPage() {
               title="6 digits, not starting with 0"
               placeholder="6-digit PIN Code"
               value={address.pin_code}
-              onChange={(e) => setAddress({ ...address, pin_code: e.target.value })}
+              onChange={(e) => setAddress({ ...address, pin_code: e.target.value, state: stateAfterPinChange(address.pin_code, e.target.value, address.state) })}
               className="rounded-md border border-border bg-background px-3 py-2 text-sm"
             />
           </div>
