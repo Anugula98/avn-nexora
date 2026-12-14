@@ -1780,8 +1780,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/GSTSummary'
           description: ''
   /api/v1/admin/media/assets/:
     get:
@@ -2332,7 +2331,7 @@ paths:
           description: ''
   /api/v1/admin/payments/reconciliation/:
     get:
-      operationId: admin_payments_reconciliation_retrieve
+      operationId: admin_payments_reconciliation_list
       tags:
       - admin
       security:
@@ -2342,8 +2341,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReconciliationMismatch'
           description: ''
   /api/v1/admin/pricing/cost-prices/:
     get:
@@ -4420,8 +4420,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/MyOrganisation'
           description: ''
   /api/v1/b2b/organisations/register/:
     post:
@@ -4462,8 +4461,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/CartSummary'
           description: ''
   /api/v1/cart/badges/:
     get:
@@ -4478,8 +4476,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/CartBadges'
           description: ''
   /api/v1/cart/items/:
     post:
@@ -4508,8 +4505,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/CartSummary'
           description: ''
   /api/v1/cart/items/{variant_id}/:
     delete:
@@ -4526,8 +4522,12 @@ paths:
       - cookieAuth: []
       - {}
       responses:
-        '204':
-          description: No response body
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartSummary'
+          description: ''
   /api/v1/cart/items/{variant_id}/save/:
     post:
       operationId: cart_items_save_create
@@ -4560,8 +4560,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/CartSummary'
           description: ''
   /api/v1/catalog/attributes/schema/:
     get:
@@ -4820,8 +4819,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/ConfirmedCheckout'
           description: ''
   /api/v1/cms/admin/banners/:
     get:
@@ -5343,7 +5341,7 @@ paths:
           description: ''
   /api/v1/invoices/:
     get:
-      operationId: invoices_retrieve
+      operationId: invoices_list
       tags:
       - invoices
       security:
@@ -5353,8 +5351,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerInvoice'
           description: ''
   /api/v1/invoices/{invoice_id}/download-link/:
     get:
@@ -5374,8 +5373,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/InvoiceDownloadLink'
           description: ''
   /api/v1/invoices/download/:
     get:
@@ -6128,8 +6126,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/OrderTracking'
           description: ''
     post:
       operationId: orders_tracking_create
@@ -6163,8 +6160,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/OrderTracking'
           description: ''
   /api/v1/payments/orders/{order_number}/initiate/:
     post:
@@ -6199,8 +6195,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/InitiatedPayment'
           description: ''
   /api/v1/payments/verify/:
     post:
@@ -6229,8 +6224,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/VerifiedPayment'
           description: ''
   /api/v1/payments/webhook/:
     post:
@@ -7245,8 +7239,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/QuoteCheckout'
           description: ''
   /api/v1/quotations/{quote_id}/reject/:
     post:
@@ -7437,7 +7430,7 @@ paths:
           description: ''
   /api/v1/returns/:
     get:
-      operationId: returns_retrieve
+      operationId: returns_list
       tags:
       - returns
       security:
@@ -7447,8 +7440,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerReturn'
           description: ''
     post:
       operationId: returns_create
@@ -7458,16 +7452,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: {}
+              $ref: '#/components/schemas/ReturnRequestInputRequest'
           application/x-www-form-urlencoded:
             schema:
-              type: object
-              additionalProperties: {}
+              $ref: '#/components/schemas/ReturnRequestInputRequest'
           multipart/form-data:
             schema:
-              type: object
-              additionalProperties: {}
+              $ref: '#/components/schemas/ReturnRequestInputRequest'
+        required: true
       security:
       - cookieAuth: []
       responses:
@@ -7475,8 +7467,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                $ref: '#/components/schemas/CreatedReturn'
           description: ''
   /api/v1/shipping/webhook/:
     post:
@@ -8148,7 +8139,7 @@ paths:
           description: ''
   /api/v1/wishlist/:
     get:
-      operationId: wishlist_retrieve
+      operationId: wishlist_list
       tags:
       - wishlist
       security:
@@ -8158,8 +8149,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                type: array
+                items:
+                  $ref: '#/components/schemas/WishlistItem'
           description: ''
     post:
       operationId: wishlist_create
@@ -8186,8 +8178,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: {}
+                type: array
+                items:
+                  $ref: '#/components/schemas/WishlistItem'
           description: ''
   /api/v1/wishlist/{variant_id}/:
     delete:
@@ -9359,6 +9352,81 @@ components:
       required:
       - body
       - title
+    CartBadges:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        cart_count:
+          type: integer
+        wishlist_count:
+          type: integer
+      required:
+      - authenticated
+      - cart_count
+      - wishlist_count
+    CartItem:
+      type: object
+      properties:
+        variant_id:
+          type: integer
+        sku:
+          type: string
+        title:
+          type: string
+        product_name:
+          type: string
+        product_slug:
+          type: string
+        quantity:
+          type: integer
+        unit_price_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        gst_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        line_total_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        stock_status:
+          type: string
+      required:
+      - variant_id
+      - sku
+      - title
+      - product_name
+      - product_slug
+      - quantity
+      - unit_price_inr
+      - gst_rate
+      - line_total_inr
+      - stock_status
+    CartSummary:
+      type: object
+      properties:
+        cart_id:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        subtotal_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        warnings:
+          type: array
+          items:
+            type: string
+      required:
+      - cart_id
+      - items
+      - subtotal_inr
+      - warnings
     Category:
       type: object
       properties:
@@ -9525,6 +9593,26 @@ components:
       required:
       - name
       - slug
+    CheckoutPayment:
+      type: object
+      description: What the browser needs to open the payment window.
+      properties:
+        provider_order_id:
+          type: string
+        amount_paise:
+          type: integer
+        currency:
+          type: string
+        status:
+          type: string
+        checkout_key:
+          type: string
+      required:
+      - provider_order_id
+      - amount_paise
+      - currency
+      - status
+      - checkout_key
     CheckoutSession:
       type: object
       properties:
@@ -9852,6 +9940,16 @@ components:
       - infill_id
       - layer_height_id
       - material_id
+    ConfirmedCheckout:
+      type: object
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
+        payment:
+          $ref: '#/components/schemas/CheckoutPayment'
+      required:
+      - order
+      - payment
     CostPrice:
       type: object
       properties:
@@ -10208,6 +10306,19 @@ components:
       - body
       - category
       - subject
+    CreatedReturn:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        order_id:
+          type: integer
+      required:
+      - id
+      - status
+      - order_id
     Currency:
       type: object
       properties:
@@ -10320,6 +10431,37 @@ components:
       - exchange_rate
       - source_currency
       - target_currency
+    CustomerInvoice:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        invoice_number:
+          type: string
+          maxLength: 40
+        order_id:
+          type: integer
+          readOnly: true
+        issued_at:
+          type: string
+          format: date-time
+          readOnly: true
+        total_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        seller:
+          allOf:
+          - $ref: '#/components/schemas/PublicSeller'
+          readOnly: true
+      required:
+      - id
+      - invoice_number
+      - order_id
+      - issued_at
+      - total_inr
+      - seller
     CustomerPriceGroup:
       type: object
       properties:
@@ -10361,6 +10503,27 @@ components:
       - is_active
       - created_at
       - updated_at
+    CustomerReturn:
+      type: object
+      properties:
+        id:
+          type: integer
+        order_id:
+          type: integer
+        status:
+          type: string
+        return_awb:
+          type: string
+        refund_amount_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - id
+      - order_id
+      - status
+      - return_awb
+      - refund_amount_inr
     DataTypeEnum:
       enum:
       - text
@@ -10593,6 +10756,31 @@ components:
         * `dropshipping` - Dropshipping
         * `preorder` - Preorder
         * `service` - Service / Capacity
+    GSTSummary:
+      type: object
+      properties:
+        financial_year:
+          type: string
+        net_total_inr:
+          type: string
+        net_cgst_inr:
+          type: string
+        net_sgst_inr:
+          type: string
+        net_igst_inr:
+          type: string
+        invoice_count:
+          type: string
+        credit_note_count:
+          type: string
+      required:
+      - financial_year
+      - net_total_inr
+      - net_cgst_inr
+      - net_sgst_inr
+      - net_igst_inr
+      - invoice_count
+      - credit_note_count
     GoodsReceipt:
       type: object
       properties:
@@ -10833,6 +11021,24 @@ components:
       required:
       - original_name
       - size_bytes
+    InitiatedPayment:
+      type: object
+      properties:
+        provider_order_id:
+          type: string
+        amount_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+        status:
+          type: string
+      required:
+      - provider_order_id
+      - amount_inr
+      - currency
+      - status
     InspectPrintJobRequest:
       type: object
       properties:
@@ -11348,6 +11554,13 @@ components:
         * `in_transit` - In Transit
         * `received` - Received
         * `cancelled` - Cancelled
+    InvoiceDownloadLink:
+      type: object
+      properties:
+        download_url:
+          type: string
+      required:
+      - download_url
     JurisdictionTypeEnum:
       enum:
       - state
@@ -12263,6 +12476,21 @@ components:
         * `allocation` - Allocation
         * `sale` - Sale (order committed)
         * `sale_cancel` - Sale Cancelled (restocked)
+    MyOrganisation:
+      type: object
+      description: Both are null for a customer who belongs to no organisation.
+      properties:
+        organisation:
+          allOf:
+          - $ref: '#/components/schemas/Organisation'
+          nullable: true
+        membership:
+          allOf:
+          - $ref: '#/components/schemas/OrganisationMembership'
+          nullable: true
+      required:
+      - organisation
+      - membership
     NavigationItem:
       type: object
       properties:
@@ -12351,39 +12579,50 @@ components:
           readOnly: true
         order_number:
           type: string
-          maxLength: 32
+          readOnly: true
         lookup_token:
           type: string
-          maxLength: 64
+          readOnly: true
         customer_email:
           type: string
           format: email
-          maxLength: 254
+          readOnly: true
         channel:
           type: string
           readOnly: true
+        seller:
+          allOf:
+          - $ref: '#/components/schemas/PublicSeller'
+          readOnly: true
         status:
-          $ref: '#/components/schemas/OrderStatusEnum'
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
         subtotal_inr:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
         discount_inr:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
         tax_inr:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
         shipping_inr:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
         total_inr:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
         lines:
           type: array
           items:
@@ -12412,6 +12651,7 @@ components:
       - lookup_token
       - customer_email
       - channel
+      - seller
       - status
       - subtotal_inr
       - discount_inr
@@ -12428,25 +12668,25 @@ components:
       properties:
         recipient_name:
           type: string
-          maxLength: 150
+          readOnly: true
         phone:
           type: string
-          maxLength: 20
+          readOnly: true
         line1:
           type: string
-          maxLength: 255
+          readOnly: true
         line2:
           type: string
-          maxLength: 255
+          readOnly: true
         city:
           type: string
-          maxLength: 100
+          readOnly: true
         state:
           type: string
-          maxLength: 100
+          readOnly: true
         pin_code:
           type: string
-          maxLength: 6
+          readOnly: true
       required:
       - recipient_name
       - phone
@@ -12467,32 +12707,34 @@ components:
           readOnly: true
         sku:
           type: string
-          maxLength: 64
+          readOnly: true
         name:
           type: string
-          maxLength: 200
+          readOnly: true
         variant_title:
           type: string
-          maxLength: 150
+          readOnly: true
         quantity:
           type: integer
-          maximum: 2147483647
-          minimum: 0
+          readOnly: true
         unit_price_inr:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
         gst_rate:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
         hsn_code:
           type: string
-          maxLength: 16
+          readOnly: true
         line_total_inr:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
       required:
       - id
       - variant_id
@@ -12531,17 +12773,17 @@ components:
       properties:
         from_status:
           type: string
-          maxLength: 32
+          readOnly: true
         to_status:
           type: string
-          maxLength: 32
+          readOnly: true
         actor_email:
           type: string
           format: email
-          maxLength: 254
+          readOnly: true
         reason:
           type: string
-          maxLength: 255
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -12552,6 +12794,21 @@ components:
       - actor_email
       - reason
       - created_at
+    OrderTracking:
+      type: object
+      properties:
+        order_number:
+          type: string
+        order_status:
+          type: string
+        shipment:
+          allOf:
+          - $ref: '#/components/schemas/TrackedShipment'
+          nullable: true
+      required:
+      - order_number
+      - order_status
+      - shipment
     Organisation:
       type: object
       properties:
@@ -15300,6 +15557,32 @@ components:
         * `cloudinary` - Cloudinary
         * `local_private` - Local Private Storage
         * `external` - External
+    PublicSeller:
+      type: object
+      description: The seller as customers see it. Bank details, PAN and internal
+        notes stay private.
+      properties:
+        legal_name:
+          type: string
+          readOnly: true
+        trade_name:
+          type: string
+          readOnly: true
+        gstin:
+          type: string
+          readOnly: true
+        state_name:
+          type: string
+          readOnly: true
+        address:
+          type: string
+          readOnly: true
+      required:
+      - legal_name
+      - trade_name
+      - gstin
+      - state_name
+      - address
     PublishStatusEnum:
       enum:
       - draft
@@ -15581,6 +15864,54 @@ components:
       - pin_code
       - recipient_name
       - state
+    QuoteCheckout:
+      type: object
+      properties:
+        quote_id:
+          type: string
+          format: uuid
+        quote_number:
+          type: string
+        order_id:
+          type: integer
+        order_number:
+          type: string
+        payment:
+          $ref: '#/components/schemas/QuotePayment'
+      required:
+      - quote_id
+      - quote_number
+      - order_id
+      - order_number
+      - payment
+    QuotePayment:
+      type: object
+      description: What the browser needs to open the payment window.
+      properties:
+        provider_order_id:
+          type: string
+        amount_paise:
+          type: integer
+        currency:
+          type: string
+        status:
+          type: string
+        checkout_key:
+          type: string
+        provider:
+          type: string
+        amount_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - provider_order_id
+      - amount_paise
+      - currency
+      - status
+      - checkout_key
+      - provider
+      - amount_inr
     QuoteRFQRequest:
       type: object
       properties:
@@ -15881,6 +16212,38 @@ components:
       - sender_email
       - is_staff
       - body
+      - created_at
+    ReconciliationMismatch:
+      type: object
+      properties:
+        id:
+          type: integer
+        payment_id:
+          type: integer
+        provider_payment_id:
+          type: string
+        local_status:
+          type: string
+        provider_status:
+          type: string
+        local_amount_paise:
+          type: integer
+        provider_amount_paise:
+          type: integer
+        resolved:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - payment_id
+      - provider_payment_id
+      - local_status
+      - provider_status
+      - local_amount_paise
+      - provider_amount_paise
+      - resolved
       - created_at
     RedirectRule:
       type: object
@@ -16263,6 +16626,45 @@ components:
         * `image` - Image
         * `video` - Video
         * `raw` - Raw Document / 3D File
+    ReturnLineInputRequest:
+      type: object
+      properties:
+        variant_id:
+          type: integer
+          minimum: 1
+        quantity:
+          type: integer
+          maximum: 10000
+          minimum: 1
+      required:
+      - quantity
+      - variant_id
+    ReturnRequestInputRequest:
+      type: object
+      properties:
+        order_id:
+          type: integer
+          minimum: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnLineInputRequest'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+        photo_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+            minLength: 1
+            maxLength: 500
+          maxItems: 5
+      required:
+      - items
+      - order_id
+      - reason
     SACCode:
       type: object
       properties:
@@ -17810,6 +18212,42 @@ components:
           - $ref: '#/components/schemas/NullEnum'
       required:
       - body
+    TrackedShipment:
+      type: object
+      properties:
+        awb_number:
+          type: string
+          nullable: true
+        courier:
+          type: string
+        status:
+          type: string
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrackingEvent'
+      required:
+      - awb_number
+      - courier
+      - status
+      - events
+    TrackingEvent:
+      type: object
+      properties:
+        courier_status:
+          type: string
+        location:
+          type: string
+        description:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+      required:
+      - courier_status
+      - location
+      - description
+      - occurred_at
     TransitionServiceRequestRequest:
       type: object
       properties:
@@ -18199,6 +18637,19 @@ components:
         * `verified` - Verified
         * `rejected` - Rejected
         * `expired` - Expired
+    VerifiedPayment:
+      type: object
+      properties:
+        status:
+          type: string
+        provider_order_id:
+          type: string
+        provider_payment_id:
+          type: string
+      required:
+      - status
+      - provider_order_id
+      - provider_payment_id
     VerifyEmailRequest:
       type: object
       properties:
@@ -18372,6 +18823,33 @@ components:
         * `retail_store` - Retail Store
         * `manufacturing_facility` - Manufacturing Facility
         * `fulfillment_centre` - Fulfillment Centre
+    WishlistItem:
+      type: object
+      properties:
+        variant_id:
+          type: integer
+        sku:
+          type: string
+        title:
+          type: string
+        product_name:
+          type: string
+        product_slug:
+          type: string
+        price_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        stock_status:
+          type: string
+      required:
+      - variant_id
+      - sku
+      - title
+      - product_name
+      - product_slug
+      - price_inr
+      - stock_status
   securitySchemes:
     cookieAuth:
       type: apiKey

@@ -4,19 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useHydrated } from "@/hooks/useHydrated";
 import { apiRequest } from "@/services/api";
 import { getCartBadges } from "@/services/catalog";
-
-interface OrgSummary {
-  organisation: {
-    id: string;
-    legal_name: string;
-    gstin: string;
-    status: string;
-  } | null;
-  membership: {
-    role: string;
-    spending_limit_inr: string | null;
-  } | null;
-}
+import type { OrgSummary } from "@/services/responses";
 
 export default function B2BPortalPage() {
   const [orgData, setOrgData] = useState<OrgSummary | null>(null);

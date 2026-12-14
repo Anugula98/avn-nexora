@@ -1,11 +1,24 @@
 import { expect, test } from "@playwright/test";
-import { courierUpdate, demoBuyer, rolePage } from "../support/helpers";
+import { courierUpdate, demoBuyer, paymentWebhook, rolePage } from "../support/helpers";
 import { guestCheckout, payWithTestCheckout, trackAsGuest } from "../support/shop";
 
 test("guest browse → cart → checkout → pay → shipped → delivered", async ({ page, browser, request }) => {
   const buyer = demoBuyer("purchase");
   const order = await guestCheckout(page, buyer);
-  await payWithTestCheckout(page);
+  const paid = await payWithTestCheckout(page);
+
+  // The gateway also reports the payment, and sends the same event twice.
+  const event = {
+    id: `evt_${order.orderNumber}`, type: "payment.captured",
+    orderId: paid.provider_order_id, paymentId: paid.provider_payment_id,
+  };
+  expect(await paymentWebhook(request, event)).toBe("accepted");
+  expect(await paymentWebhook(request, event)).toBe("duplicate_ignored");
+  const lookup = await request.get(`/api/v1/orders/${order.orderNumber}/`, {
+    params: { email: buyer.email, token: order.token },
+  });
+  const history = (await lookup.json()).status_history as { to_status: string }[];
+  expect(history.filter((entry) => entry.to_status === "paid"), "the order was paid once").toHaveLength(1);
 
   await trackAsGuest(page, buyer, order);
   await expect(page.getByText(/^paid$/i)).toBeVisible();

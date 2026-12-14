@@ -30,6 +30,15 @@ class CheckoutSessionSerializer(serializers.ModelSerializer):
         ]
 
 
+class PublicSellerSerializer(serializers.ModelSerializer):
+    """The seller as customers see it. Bank details, PAN and internal notes stay private."""
+
+    class Meta:
+        model = Seller
+        fields = ["legal_name", "trade_name", "gstin", "state_name", "address"]
+        read_only_fields = fields
+
+
 class SellerSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Seller

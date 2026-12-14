@@ -7,17 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, apiRequest } from "@/services/api";
 import { AccessDenied, accessDeniedStatus, type DeniedStatus } from "@/components/layout/AccessDenied";
-
-interface CouponItem {
-  id: number;
-  code: string;
-  discount_type: string;
-  value: string;
-  min_cart_value_inr: string;
-  times_redeemed: number;
-  total_limit: number | null;
-  is_active: boolean;
-}
+import type { CouponItem } from "@/services/responses";
 
 export default function AdminMarketingPage() {
   const [coupons, setCoupons] = useState<CouponItem[]>([]);

@@ -26,6 +26,7 @@ from b2b.serializers import (
     CreateEnterpriseEnquirySerializer,
     CreatePurchaseOrderSerializer,
     EnterpriseEnquirySerializer,
+    MyOrganisationSerializer,
     OrganisationMembershipSerializer,
     OrganisationPriceListItemSerializer,
     OrganisationSerializer,
@@ -82,7 +83,7 @@ class RegisterOrganisationView(APIView):
 class MyOrganisationView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=MyOrganisationSerializer)
     def get(self, request: Request) -> Response:
         mem = get_user_membership(user=request.user)
         if mem is None:

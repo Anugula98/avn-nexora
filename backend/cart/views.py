@@ -12,12 +12,17 @@ from rest_framework.views import APIView
 
 from cart import services
 from cart.models import WishlistItem
+from cart.serializers import (
+    CartBadgesSerializer,
+    CartSummarySerializer,
+    WishlistItemSerializer,
+)
 
 
 class CartView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=CartSummarySerializer)
     def get(self, request: Request) -> Response:
         cart = services.get_or_create_cart(request._request)
         return Response(services.get_cart_summary(cart))
@@ -26,7 +31,7 @@ class CartView(APIView):
 class CartBadgeView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=CartBadgesSerializer)
     def get(self, request: Request) -> Response:
         cart = services.get_existing_cart(request._request)
         quantities = (
@@ -48,7 +53,7 @@ class CartBadgeView(APIView):
 class CartItemAddUpdateView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=CartSummarySerializer)
     def post(self, request: Request) -> Response:
         try:
             variant_id = int(request.data["variant_id"])
@@ -69,7 +74,7 @@ class CartItemAddUpdateView(APIView):
 class CartItemDeleteView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses={200: CartSummarySerializer})
     def delete(self, request: Request, variant_id: int) -> Response:
         cart = services.get_or_create_cart(request._request)
         services.remove_cart_item(cart=cart, variant_id=variant_id)
@@ -79,7 +84,7 @@ class CartItemDeleteView(APIView):
 class CartItemSaveForLaterView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=CartSummarySerializer)
     def post(self, request: Request, variant_id: int) -> Response:
         cart = services.get_or_create_cart(request._request)
         try:
@@ -94,11 +99,13 @@ class CartItemSaveForLaterView(APIView):
 class WishlistListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=WishlistItemSerializer(many=True))
     def get(self, request: Request) -> Response:
         return Response(services.list_wishlist(request.user.pk))
 
-    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
+    @extend_schema(
+        request=OpenApiTypes.OBJECT, responses={201: WishlistItemSerializer(many=True)}
+    )
     def post(self, request: Request) -> Response:
         try:
             variant_id = int(request.data["variant_id"])

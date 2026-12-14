@@ -49,8 +49,10 @@ async function amount(page: Page, label: string): Promise<number> {
 }
 
 export async function payWithTestCheckout(page: Page) {
+  const verified = page.waitForResponse((r) => r.url().includes("/payments/verify/"));
   await page.getByRole("button", { name: "Simulate successful payment" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Payment confirmed." })).toBeVisible();
+  return (await (await verified).json()) as { provider_order_id: string; provider_payment_id: string };
 }
 
 export async function trackAsGuest(page: Page, buyer: Buyer, order: { orderNumber: string; token: string }) {

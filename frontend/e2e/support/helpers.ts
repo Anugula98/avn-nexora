@@ -82,6 +82,25 @@ export async function courierUpdate(request: APIRequestContext, awb: string, cur
   expect(res.ok(), await res.text()).toBeTruthy();
 }
 
+/** Plays the payment gateway: a signed webhook, as Razorpay would send it. Returns the API's answer. */
+export async function paymentWebhook(
+  request: APIRequestContext,
+  event: { id: string; type: string; orderId: string; paymentId: string },
+): Promise<string> {
+  const body = JSON.stringify({
+    event: event.type,
+    payload: { payment: { entity: { order_id: event.orderId, id: event.paymentId } } },
+  });
+  // The fake gateway's fixed secret (FakePaymentProvider in backend/integrations/payment.py).
+  const signature = crypto.createHmac("sha256", "fake_test_secret").update(body).digest("hex");
+  const res = await request.post("/api/v1/payments/webhook/", {
+    headers: { "Content-Type": "application/json", "X-Razorpay-Signature": signature, "X-Razorpay-Event-Id": event.id },
+    data: Buffer.from(body),
+  });
+  expect(res.ok(), await res.text()).toBeTruthy();
+  return (await res.json()).status;
+}
+
 /** A unique, clearly fake address for one test run. */
 export function demoBuyer(tag: string) {
   const id = `${tag}-${Date.now().toString(36)}`;

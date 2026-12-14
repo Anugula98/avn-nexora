@@ -67,6 +67,13 @@ class OrganisationMembershipSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "user_email", "created_at"]
 
 
+class MyOrganisationSerializer(serializers.Serializer):
+    """Both are null for a customer who belongs to no organisation."""
+
+    organisation = OrganisationSerializer(allow_null=True)
+    membership = OrganisationMembershipSerializer(allow_null=True)
+
+
 class AddMemberSerializer(serializers.Serializer):
     user_id = serializers.IntegerField()
     role = serializers.ChoiceField(choices=OrganisationMembership.ROLE_CHOICES)

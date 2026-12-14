@@ -5,6 +5,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from common.addresses import clean_state, validate_pin_code
+from payments.serializers import CheckoutPaymentSerializer
 from quotations.models import QuoteRequest, QuoteStatusHistory
 
 
@@ -95,3 +96,16 @@ class QuoteAddressSerializer(serializers.Serializer):
 
     def validate_state(self, value: str) -> str:
         return clean_state(value)
+
+
+class QuotePaymentSerializer(CheckoutPaymentSerializer):
+    provider = serializers.CharField()
+    amount_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class QuoteCheckoutSerializer(serializers.Serializer):
+    quote_id = serializers.UUIDField()
+    quote_number = serializers.CharField()
+    order_id = serializers.IntegerField()
+    order_number = serializers.CharField()
+    payment = QuotePaymentSerializer()

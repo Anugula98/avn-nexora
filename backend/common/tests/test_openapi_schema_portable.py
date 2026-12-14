@@ -38,4 +38,4 @@ def test_schema_is_identical_on_windows_and_linux(monkeypatch: pytest.MonkeyPatc
 
 def test_operation_ids_do_not_carry_the_version_prefix(monkeypatch: pytest.MonkeyPatch) -> None:
     ops = _operations(_schema_with(monkeypatch, posixpath.commonpath))
-    assert ops[("/api/v1/wishlist/", "get")] == ("wishlist_retrieve", ("wishlist",))
+    assert ops[("/api/v1/wishlist/", "get")] == ("wishlist_list", ("wishlist",))

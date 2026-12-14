@@ -1083,7 +1083,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["admin_payments_reconciliation_retrieve"];
+        get: operations["admin_payments_reconciliation_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2635,7 +2635,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["invoices_retrieve"];
+        get: operations["invoices_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3771,7 +3771,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["returns_retrieve"];
+        get: operations["returns_list"];
         put?: never;
         post: operations["returns_create"];
         delete?: never;
@@ -4171,7 +4171,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["wishlist_retrieve"];
+        get: operations["wishlist_list"];
         put?: never;
         post: operations["wishlist_create"];
         delete?: never;
@@ -4602,6 +4602,33 @@ export interface components {
             body: string;
             is_active?: boolean;
         };
+        CartBadges: {
+            authenticated: boolean;
+            cart_count: number;
+            wishlist_count: number;
+        };
+        CartItem: {
+            variant_id: number;
+            sku: string;
+            title: string;
+            product_name: string;
+            product_slug: string;
+            quantity: number;
+            /** Format: decimal */
+            unit_price_inr: string;
+            /** Format: decimal */
+            gst_rate: string;
+            /** Format: decimal */
+            line_total_inr: string;
+            stock_status: string;
+        };
+        CartSummary: {
+            cart_id: number;
+            items: components["schemas"]["CartItem"][];
+            /** Format: decimal */
+            subtotal_inr: string;
+            warnings: string[];
+        };
         Category: {
             readonly id: number;
             name: string;
@@ -4663,6 +4690,14 @@ export interface components {
             meta_title?: string;
             meta_description?: string;
             is_active?: boolean;
+        };
+        /** @description What the browser needs to open the payment window. */
+        CheckoutPayment: {
+            provider_order_id: string;
+            amount_paise: number;
+            currency: string;
+            status: string;
+            checkout_key: string;
         };
         CheckoutSession: {
             session_token: string;
@@ -4784,6 +4819,10 @@ export interface components {
             scale_percent: string;
             /** @default  */
             notes: string;
+        };
+        ConfirmedCheckout: {
+            order: components["schemas"]["Order"];
+            payment: components["schemas"]["CheckoutPayment"];
         };
         CostPrice: {
             readonly id: number;
@@ -4925,6 +4964,11 @@ export interface components {
             serial_number: string;
             warranty_claim_id?: number | null;
         };
+        CreatedReturn: {
+            id: number;
+            status: string;
+            order_id: number;
+        };
         Currency: {
             readonly id: number;
             code: string;
@@ -4965,6 +5009,16 @@ export interface components {
             effective_to?: string | null;
             is_active?: boolean;
         };
+        CustomerInvoice: {
+            readonly id: number;
+            invoice_number: string;
+            readonly order_id: number;
+            /** Format: date-time */
+            readonly issued_at: string;
+            /** Format: decimal */
+            total_inr: string;
+            readonly seller: components["schemas"]["PublicSeller"];
+        };
         CustomerPriceGroup: {
             readonly id: number;
             code: string;
@@ -4977,6 +5031,14 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+        };
+        CustomerReturn: {
+            id: number;
+            order_id: number;
+            status: string;
+            return_awb: string;
+            /** Format: decimal */
+            refund_amount_inr: string;
         };
         /**
          * @description * `text` - Text
@@ -5092,6 +5154,15 @@ export interface components {
          * @enum {string}
          */
         FulfillmentMethodEnum: "ready_stock" | "made_to_order" | "dropshipping" | "preorder" | "service";
+        GSTSummary: {
+            financial_year: string;
+            net_total_inr: string;
+            net_cgst_inr: string;
+            net_sgst_inr: string;
+            net_igst_inr: string;
+            invoice_count: string;
+            credit_note_count: string;
+        };
         GoodsReceipt: {
             readonly id: number;
             receipt_number: string;
@@ -5179,6 +5250,13 @@ export interface components {
             size_bytes: number;
             /** @default  */
             declared_mime_type: string;
+        };
+        InitiatedPayment: {
+            provider_order_id: string;
+            /** Format: decimal */
+            amount_inr: string;
+            currency: string;
+            status: string;
         };
         InspectPrintJobRequest: {
             passed: boolean;
@@ -5359,6 +5437,9 @@ export interface components {
          * @enum {string}
          */
         InventoryTransferStatusEnum: "draft" | "in_transit" | "received" | "cancelled";
+        InvoiceDownloadLink: {
+            download_url: string;
+        };
         /**
          * @description * `state` - State (SGST)
          *     * `ut_with_legislature` - Union Territory with Legislature (SGST)
@@ -5692,6 +5773,11 @@ export interface components {
          * @enum {string}
          */
         MovementTypeEnum: "opening_stock" | "purchase_receipt" | "sales_shipment" | "customer_return" | "supplier_return" | "adjustment_in" | "adjustment_out" | "transfer_out" | "transfer_in" | "damage" | "quarantine" | "quarantine_release" | "manufacturing_consumption" | "manufacturing_output" | "reservation" | "reservation_release" | "allocation" | "sale" | "sale_cancel";
+        /** @description Both are null for a customer who belongs to no organisation. */
+        MyOrganisation: {
+            organisation: components["schemas"]["Organisation"] | null;
+            membership: components["schemas"]["OrganisationMembership"] | null;
+        };
         NavigationItem: {
             /** Format: uuid */
             readonly id: string;
@@ -5727,22 +5813,23 @@ export interface components {
         OperationEnum: "upload" | "register" | "replace" | "sync" | "delete" | "csv_import" | "retry";
         Order: {
             readonly id: number;
-            order_number: string;
-            lookup_token: string;
+            readonly order_number: string;
+            readonly lookup_token: string;
             /** Format: email */
-            customer_email: string;
+            readonly customer_email: string;
             readonly channel: string;
-            status: components["schemas"]["OrderStatusEnum"];
+            readonly seller: components["schemas"]["PublicSeller"];
+            readonly status: components["schemas"]["OrderStatusEnum"];
             /** Format: decimal */
-            subtotal_inr: string;
+            readonly subtotal_inr: string;
             /** Format: decimal */
-            discount_inr: string;
+            readonly discount_inr: string;
             /** Format: decimal */
-            tax_inr: string;
+            readonly tax_inr: string;
             /** Format: decimal */
-            shipping_inr: string;
+            readonly shipping_inr: string;
             /** Format: decimal */
-            total_inr: string;
+            readonly total_inr: string;
             readonly lines: components["schemas"]["OrderLine"][];
             readonly shipping_address: components["schemas"]["OrderAddress"];
             readonly status_history: components["schemas"]["OrderStatusHistory"][];
@@ -5752,28 +5839,28 @@ export interface components {
             readonly updated_at: string;
         };
         OrderAddress: {
-            recipient_name: string;
-            phone: string;
-            line1: string;
-            line2: string;
-            city: string;
-            state: string;
-            pin_code: string;
+            readonly recipient_name: string;
+            readonly phone: string;
+            readonly line1: string;
+            readonly line2: string;
+            readonly city: string;
+            readonly state: string;
+            readonly pin_code: string;
         };
         OrderLine: {
             readonly id: number;
             readonly variant_id: number | null;
-            sku: string;
-            name: string;
-            variant_title: string;
-            quantity: number;
+            readonly sku: string;
+            readonly name: string;
+            readonly variant_title: string;
+            readonly quantity: number;
             /** Format: decimal */
-            unit_price_inr: string;
+            readonly unit_price_inr: string;
             /** Format: decimal */
-            gst_rate: string;
-            hsn_code: string;
+            readonly gst_rate: string;
+            readonly hsn_code: string;
             /** Format: decimal */
-            line_total_inr: string;
+            readonly line_total_inr: string;
         };
         /**
          * @description * `pending_payment` - Pending Payment
@@ -5789,13 +5876,18 @@ export interface components {
          */
         OrderStatusEnum: "pending_payment" | "paid" | "processing" | "shipped" | "delivered" | "cancelled" | "return_requested" | "returned" | "refunded";
         OrderStatusHistory: {
-            from_status: string;
-            to_status: string;
+            readonly from_status: string;
+            readonly to_status: string;
             /** Format: email */
-            actor_email: string;
-            reason: string;
+            readonly actor_email: string;
+            readonly reason: string;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        OrderTracking: {
+            order_number: string;
+            order_status: string;
+            shipment: components["schemas"]["TrackedShipment"] | null;
         };
         Organisation: {
             /** Format: uuid */
@@ -6825,6 +6917,14 @@ export interface components {
          * @enum {string}
          */
         ProviderEnum: "cloudinary" | "local_private" | "external";
+        /** @description The seller as customers see it. Bank details, PAN and internal notes stay private. */
+        PublicSeller: {
+            readonly legal_name: string;
+            readonly trade_name: string;
+            readonly gstin: string;
+            readonly state_name: string;
+            readonly address: string;
+        };
         /**
          * @description * `draft` - Draft
          *     * `published` - Published
@@ -6928,6 +7028,25 @@ export interface components {
             pin_code: string;
             /** @default false */
             save_address: boolean;
+        };
+        QuoteCheckout: {
+            /** Format: uuid */
+            quote_id: string;
+            quote_number: string;
+            order_id: number;
+            order_number: string;
+            payment: components["schemas"]["QuotePayment"];
+        };
+        /** @description What the browser needs to open the payment window. */
+        QuotePayment: {
+            provider_order_id: string;
+            amount_paise: number;
+            currency: string;
+            status: string;
+            checkout_key: string;
+            provider: string;
+            /** Format: decimal */
+            amount_inr: string;
         };
         QuoteRFQRequest: {
             line_quotes: components["schemas"]["RFQLineQuoteInputRequest"][];
@@ -7034,6 +7153,18 @@ export interface components {
             body: string;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        ReconciliationMismatch: {
+            id: number;
+            payment_id: number;
+            provider_payment_id: string;
+            local_status: string;
+            provider_status: string;
+            local_amount_paise: number;
+            provider_amount_paise: number;
+            resolved: boolean;
+            /** Format: date-time */
+            created_at: string;
         };
         RedirectRule: {
             /** Format: uuid */
@@ -7161,6 +7292,16 @@ export interface components {
          * @enum {string}
          */
         ResourceTypeEnum: "image" | "video" | "raw";
+        ReturnLineInputRequest: {
+            variant_id: number;
+            quantity: number;
+        };
+        ReturnRequestInputRequest: {
+            order_id: number;
+            items: components["schemas"]["ReturnLineInputRequest"][];
+            reason: string;
+            photo_urls?: string[];
+        };
         SACCode: {
             readonly id: number;
             code: string;
@@ -7719,6 +7860,19 @@ export interface components {
             direction: components["schemas"]["DirectionEnum"];
             status?: (components["schemas"]["SupportTicketStatusEnum"] | components["schemas"]["NullEnum"]) | null;
         };
+        TrackedShipment: {
+            awb_number: string | null;
+            courier: string;
+            status: string;
+            events: components["schemas"]["TrackingEvent"][];
+        };
+        TrackingEvent: {
+            courier_status: string;
+            location: string;
+            description: string;
+            /** Format: date-time */
+            occurred_at: string;
+        };
         TransitionServiceRequestRequest: {
             to_status: components["schemas"]["ServiceRequestStatusEnum"];
             /** @default  */
@@ -7870,6 +8024,11 @@ export interface components {
          * @enum {string}
          */
         VerificationStatusEnum: "pending" | "verified" | "rejected" | "expired";
+        VerifiedPayment: {
+            status: string;
+            provider_order_id: string;
+            provider_payment_id: string;
+        };
         VerifyEmailRequest: {
             token: string;
         };
@@ -7926,6 +8085,16 @@ export interface components {
          * @enum {string}
          */
         WarehouseTypeEnum: "warehouse" | "retail_store" | "manufacturing_facility" | "fulfillment_centre";
+        WishlistItem: {
+            variant_id: number;
+            sku: string;
+            title: string;
+            product_name: string;
+            product_slug: string;
+            /** Format: decimal */
+            price_inr: string;
+            stock_status: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -9846,9 +10015,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["GSTSummary"];
                 };
             };
         };
@@ -10451,7 +10618,7 @@ export interface operations {
             };
         };
     };
-    admin_payments_reconciliation_retrieve: {
+    admin_payments_reconciliation_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -10465,9 +10632,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ReconciliationMismatch"][];
                 };
             };
         };
@@ -12558,9 +12723,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["MyOrganisation"];
                 };
             };
         };
@@ -12604,9 +12767,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CartSummary"];
                 };
             };
         };
@@ -12625,9 +12786,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CartBadges"];
                 };
             };
         };
@@ -12658,9 +12817,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CartSummary"];
                 };
             };
         };
@@ -12676,12 +12833,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description No response body */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CartSummary"];
+                };
             };
         };
     };
@@ -12713,9 +12871,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CartSummary"];
                 };
             };
         };
@@ -13009,9 +13165,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ConfirmedCheckout"];
                 };
             };
         };
@@ -13565,7 +13719,7 @@ export interface operations {
             };
         };
     };
-    invoices_retrieve: {
+    invoices_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -13579,9 +13733,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CustomerInvoice"][];
                 };
             };
         };
@@ -13602,9 +13754,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["InvoiceDownloadLink"];
                 };
             };
         };
@@ -14341,9 +14491,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["OrderTracking"];
                 };
             };
         };
@@ -14376,9 +14524,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["OrderTracking"];
                 };
             };
         };
@@ -14411,9 +14557,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["InitiatedPayment"];
                 };
             };
         };
@@ -14444,9 +14588,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["VerifiedPayment"];
                 };
             };
         };
@@ -15472,9 +15614,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["QuoteCheckout"];
                 };
             };
         };
@@ -15651,7 +15791,7 @@ export interface operations {
             };
         };
     };
-    returns_retrieve: {
+    returns_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -15665,9 +15805,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CustomerReturn"][];
                 };
             };
         };
@@ -15679,17 +15817,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-                "application/x-www-form-urlencoded": {
-                    [key: string]: unknown;
-                };
-                "multipart/form-data": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["ReturnRequestInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReturnRequestInputRequest"];
+                "multipart/form-data": components["schemas"]["ReturnRequestInputRequest"];
             };
         };
         responses: {
@@ -15698,9 +15830,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CreatedReturn"];
                 };
             };
         };
@@ -16405,7 +16535,7 @@ export interface operations {
             };
         };
     };
-    wishlist_retrieve: {
+    wishlist_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -16419,9 +16549,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["WishlistItem"][];
                 };
             };
         };
@@ -16452,9 +16580,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["WishlistItem"][];
                 };
             };
         };

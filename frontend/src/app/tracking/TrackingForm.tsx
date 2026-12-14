@@ -3,17 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { usePolling } from "@/hooks/usePolling";
 import { apiRequest } from "@/services/api";
-
-interface TrackingResult {
-  order_number: string;
-  order_status: string;
-  shipment: null | {
-    awb_number: string;
-    courier: string;
-    status: string;
-    events: { courier_status: string; location: string; description: string; occurred_at: string }[];
-  };
-}
+import type { TrackingResult } from "@/services/responses";
 
 /** What the visitor typed, kept in memory so the status can be refreshed. */
 interface Lookup { number: string; email: string; token: string }
@@ -84,7 +74,7 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
           <p className="capitalize">{result.order_status.replaceAll("_", " ")}</p>
           {result.shipment ? (
             <>
-              <p>{result.shipment.courier} · {result.shipment.awb_number}</p>
+              {result.shipment.awb_number && <p>{result.shipment.courier} · {result.shipment.awb_number}</p>}
               <p className="capitalize">{result.shipment.status.replaceAll("_", " ")}</p>
               <ul className="divide-y divide-border">
                 {result.shipment.events.map((event, index) => (

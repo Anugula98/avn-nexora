@@ -19,6 +19,11 @@ from integrations.payment import get_checkout_provider
 from orders.services import get_order_for_lookup
 from payments import services
 from payments.models import ReconciliationMismatch
+from payments.serializers import (
+    InitiatedPaymentSerializer,
+    ReconciliationMismatchSerializer,
+    VerifiedPaymentSerializer,
+)
 from payments.tasks import EventNotReadyError, process_payment_event_task
 
 
@@ -32,7 +37,7 @@ def payment_unavailable():
 class InitiatePaymentView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=InitiatedPaymentSerializer)
     def post(self, request: Request, order_number: str) -> Response:
         # Ownership is checked for every provider (F4): the order's owner, its email or its token.
         order = get_order_for_lookup(
@@ -65,7 +70,7 @@ class InitiatePaymentView(APIView):
 class VerifyPaymentView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=VerifiedPaymentSerializer)
     def post(self, request: Request) -> Response:
         provider = get_checkout_provider()
         if provider is None:
@@ -158,7 +163,7 @@ class AdminReconciliationListView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_finance"
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=ReconciliationMismatchSerializer(many=True))
     def get(self, request: Request) -> Response:
         rows = ReconciliationMismatch.objects.select_related("payment").all()[:100]
         return Response(

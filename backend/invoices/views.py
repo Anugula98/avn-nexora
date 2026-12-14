@@ -16,16 +16,21 @@ from rest_framework.views import APIView
 from accounts.rbac import RBACPermission, has_permission
 from invoices import services
 from invoices.models import Invoice
+from invoices.serializers import (
+    CustomerInvoiceSerializer,
+    GSTSummarySerializer,
+    InvoiceDownloadLinkSerializer,
+)
 
 
 class CustomerInvoiceListView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=CustomerInvoiceSerializer(many=True))
     def get(self, request: Request) -> Response:
         invoices = Invoice.objects.filter(user_id=request.user.pk).order_by("-pk")
         return Response(
-            list(invoices.values("id", "invoice_number", "order_id")),
+            CustomerInvoiceSerializer(invoices, many=True).data,
             headers={"Cache-Control": "private, no-store"},
         )
 
@@ -33,7 +38,7 @@ class CustomerInvoiceListView(APIView):
 class InvoiceDownloadLinkView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=InvoiceDownloadLinkSerializer)
     def get(self, request: Request, invoice_id: int) -> Response:
         invoice = get_object_or_404(Invoice, pk=invoice_id)
         is_finance = has_permission(request.user, "accounts.manage_finance")
@@ -83,7 +88,7 @@ class AdminGSTSummaryView(APIView):
     permission_classes = [RBACPermission]
     required_permission = "accounts.manage_finance"
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=GSTSummarySerializer)
     def get(self, request: Request) -> Response:
         fy = request.query_params.get("financial_year")
         return Response(services.get_gst_summary(financial_year=fy))

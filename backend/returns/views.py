@@ -34,10 +34,24 @@ class ReturnRequestInput(serializers.Serializer):
     )
 
 
+class CustomerReturnSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    order_id = serializers.IntegerField()
+    status = serializers.CharField()
+    return_awb = serializers.CharField(allow_blank=True)
+    refund_amount_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class CreatedReturnSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    status = serializers.CharField()
+    order_id = serializers.IntegerField()
+
+
 class ReturnRequestCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=CustomerReturnSerializer(many=True))
     def get(self, request: Request) -> Response:
         rows = ReturnRequest.objects.filter(user_id=request.user.pk)
         return Response(
@@ -53,7 +67,7 @@ class ReturnRequestCreateView(APIView):
             ]
         )
 
-    @extend_schema(request=OpenApiTypes.OBJECT, responses={201: OpenApiTypes.OBJECT})
+    @extend_schema(request=ReturnRequestInput, responses={201: CreatedReturnSerializer})
     @transaction.atomic
     def post(self, request: Request) -> Response:
         serializer = ReturnRequestInput(data=request.data)

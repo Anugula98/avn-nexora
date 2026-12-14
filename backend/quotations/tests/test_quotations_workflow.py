@@ -30,6 +30,7 @@ from printing.models import (
 from printing.storage import save_local_object
 from printing.tasks import analyze_model_file
 from quotations.models import QuoteRequest
+from quotations.serializers import QuoteCheckoutSerializer
 from quotations.tasks import expire_stale_quotes_task
 
 User = get_user_model()
@@ -208,6 +209,10 @@ def test_full_quotation_to_paid_job_and_invoice(tmp_private_storage, settings):
     )
     assert checkout_res.status_code == 200
     assert [row["city"] for row in cust_client.get("/api/v1/auth/addresses/").json()] == ["Pune"]
+    # The typed client relies on the published shape.
+    shape = QuoteCheckoutSerializer().fields
+    assert set(checkout_res.json()) == set(shape)
+    assert set(checkout_res.json()["payment"]) == set(shape["payment"].fields)
     pay_order_id = checkout_res.json()["payment"]["provider_order_id"]
     order_id = checkout_res.json()["order_id"]
 

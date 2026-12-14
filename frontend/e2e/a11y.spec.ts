@@ -2,13 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { useRole } from "./support/helpers";
 
 // Key public pages; "@product" and "@category" resolve to the first product in the catalogue.
 const PAGES = [
   "/", "/shop", "@category", "@product", "/search?q=pla", "/cart", "/checkout", "/custom-print",
   "/personalised", "/compare", "/wishlist", "/tracking", "/quotes", "/b2b", "/support", "/login",
-  "/register", "/forgot-password",
+  "/register", "/forgot-password", "/blog", "/legal/returns",
 ];
+// Pages that only show their content to a signed-in customer.
+const ACCOUNT_PAGES = ["/account", "/orders", "/account/invoices", "/account/returns", "/account/models"];
 const THEMES = ["light", "dark"] as const;
 const OUT = path.join(__dirname, "..", "test-results", "axe");
 // Checked on top of WCAG A/AA: one top-level <main>, and a page heading.
@@ -22,13 +25,15 @@ async function resolve(page: Page, route: string): Promise<string> {
 
 for (const theme of THEMES) {
   test.describe(`axe, ${theme} theme`, () => {
-    for (const route of PAGES) {
+    for (const route of [...PAGES, ...ACCOUNT_PAGES]) {
       test(route, async ({ page }, testInfo) => {
         test.setTimeout(90_000);
         await page.addInitScript((t) => window.localStorage.setItem("avn-theme", t), theme);
+        if (ACCOUNT_PAGES.includes(route)) await useRole(page, "customer");
         const url = await resolve(page, route);
         await page.goto(url);
         await page.locator("h1").first().waitFor({ timeout: 15_000 }).catch(() => undefined);
+        if (ACCOUNT_PAGES.includes(route)) await expect(page.locator("main").getByText(/^Loading/)).toHaveCount(0);
         const wcag = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
           .analyze();

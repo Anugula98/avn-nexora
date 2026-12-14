@@ -1,0 +1,13 @@
+C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\scenes.py:24: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\scenes.py:297: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  s.world.use_nodes = True
+00:10.672  render           | Saved: 'C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\draft\3d-scanners.png'
+RENDERED 3d-scanners
+00:17.828  render           | Saved: 'C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\draft\accessories.png'
+RENDERED accessories
+00:29.438  render           | Saved: 'C:\Users\venka\AppData\Local\Temp\claude\s\031083659362\scratchpad\art\draft\og-base.png'
+RENDERED og-base
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

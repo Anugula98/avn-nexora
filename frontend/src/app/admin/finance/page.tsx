@@ -3,35 +3,19 @@
 import React, { useEffect, useState } from "react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError, apiRequest } from "@/services/api";
+import type { GSTSummary, PaymentMismatch } from "@/services/responses";
 import { AccessDenied, accessDeniedStatus, type DeniedStatus } from "@/components/layout/AccessDenied";
-
-interface GSTSummary {
-  financial_year: string;
-  net_total_inr: string;
-  net_cgst_inr: string;
-  net_sgst_inr: string;
-  net_igst_inr: string;
-  invoice_count: string;
-  credit_note_count: string;
-}
-
-interface Mismatch {
-  id: number;
-  provider_payment_id: string;
-  local_status: string;
-  provider_status: string;
-}
 
 export default function AdminFinancePage() {
   const [summary, setSummary] = useState<GSTSummary | null>(null);
-  const [mismatches, setMismatches] = useState<Mismatch[]>([]);
+  const [mismatches, setMismatches] = useState<PaymentMismatch[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [denied, setDenied] = useState<DeniedStatus | null>(null);
 
   useEffect(() => {
     Promise.all([
       apiRequest<GSTSummary>("/admin/invoices/gst-summary/"),
-      apiRequest<Mismatch[]>("/admin/payments/reconciliation/"),
+      apiRequest<PaymentMismatch[]>("/admin/payments/reconciliation/"),
     ])
       .then(([s, m]) => {
         setSummary(s);

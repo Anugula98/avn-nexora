@@ -18,6 +18,7 @@ from rest_framework.views import APIView
 from accounts.rbac import RBACPermission
 from orders.services import get_order_for_lookup
 from shipping import services
+from shipping.serializers import OrderTrackingSerializer
 
 
 class AdminShipmentCreateView(APIView):
@@ -100,11 +101,11 @@ class ShippingWebhookView(APIView):
 class OrderTrackingView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(responses=OpenApiTypes.OBJECT)
+    @extend_schema(responses=OrderTrackingSerializer)
     def get(self, request: Request, order_number: str) -> Response:
         return self.lookup(request, order_number, request.query_params)
 
-    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OrderTrackingSerializer)
     def post(self, request: Request, order_number: str) -> Response:
         return self.lookup(request, order_number, request.data)
 
