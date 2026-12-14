@@ -119,7 +119,10 @@ def mark_payment_captured(
 
             payment.provider_payment_id = provider_payment_id
             payment.status = Payment.STATUS_CAPTURED
-            payment.save(update_fields=["provider_payment_id", "status", "updated_at"])
+            payment.captured_at = timezone.now()
+            payment.save(
+                update_fields=["provider_payment_id", "status", "captured_at", "updated_at"]
+            )
 
             order = Order.objects.select_for_update().get(pk=payment.order_id)
             if order.status == Order.STATUS_PENDING_PAYMENT:

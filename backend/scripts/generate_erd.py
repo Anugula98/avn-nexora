@@ -47,6 +47,7 @@ DOMAINS: dict[str, tuple[str, ...]] = {
         "orders",
         "payments",
         "invoices",
+        "accounting",
         "returns",
         "shipping",
     ),
