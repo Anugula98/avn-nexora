@@ -5,7 +5,7 @@
 Updated in session A5 on 2026-12-14. "Tested" means the tests for that area ran in A5:
 
 - **Backend:** 1289 passed, 4 skipped (Razorpay test keys not set). PostgreSQL 17.4, background jobs run in place. Fake or mocked payment, courier, Cloudinary, mail and virus scanner. The skipped tests need Razorpay test keys.
-- **Browser:** 97 of 98 passed. The guest purchase failed once: the local database took over 5 s to accept a connection on a busy computer. Repeated five times with the company journey: 5 of 5 each. Chromium, demo data. Firefox, WebKit, tablet, phone and Lighthouse last passed in GitHub CI on commit `0800177` (A4).
+- **Browser:** 97 of 98 passed. The guest purchase failed once: the local database took over 5 s to accept a connection on a busy computer. Repeated five times with the company journey: 5 of 5 each. Chromium, demo data. Firefox, WebKit, tablet, phone and Lighthouse passed in GitHub CI on commit `2254256` (A5).
 - **Shop unit tests:** 185 passed; types and lint clean.
 - **No outside service was called.** [`INTEGRATIONS.md`](INTEGRATIONS.md) shows what each one still needs.
 

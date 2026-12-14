@@ -11,10 +11,11 @@ WORKDIR /app
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml .
-# setuptools: not used at run time, and the base image's copy had CVE-2025-47273 (F4 image scan).
+# pip, setuptools: not used at run time. pip bundles part of setuptools 70.3.0, which the image scan
+# reports as CVE-2025-47273.
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir . && \
-    pip uninstall -y setuptools wheel
+    pip uninstall -y setuptools wheel pip
 
 COPY . .
 

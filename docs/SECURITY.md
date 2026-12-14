@@ -42,7 +42,7 @@ PostgreSQL 17.4, fake payment and courier providers.
 | --- | --- |
 | `pip-audit`, backend packages | No known vulnerabilities, apart from `pip` itself in the local test environment (CI and the image upgrade it) |
 | `npm audit`, all packages and `--omit=dev` | 0 vulnerabilities |
-| Container images | **Not scanned here**: Docker was off. A Trivy scan of the three images is now part of CI and fails on a HIGH or CRITICAL finding that has a fix. First result after the next push. |
+| Container images | Trivy in GitHub CI, run 49326865804 (commit `2254256`), HIGH and CRITICAL. Shop: 0. Both backend images: 47 HIGH, 0 CRITICAL, all in Debian packages **without a fix** (F4: 89 and 1). One finding had a fix, in `pip`: S-A5-09. CI fails on any finding that has a fix |
 | All 273 API routes: visitor, and customer on staff routes | `common/tests/test_permission_matrix.py`: passed |
 | All staff routes for each of the 11 staff roles | `common/tests/test_access_by_role.py`: passed after fixes |
 | Every route with an id, as four strangers | Same file: passed after fixes |
@@ -63,14 +63,15 @@ Each "Fixed" has a test in `test_access_by_role.py` that failed before the fix, 
 | S-A5-04 | Anyone signed in could file a warranty claim with another customer's serial number. | Low | **Fixed** |
 | S-A5-05 | The Razorpay test key and its secret were still in `docs/archive/2026-12-11/docs/PROVIDER_CONFIGURATION_SUMMARY.md`. F4 reported them removed from the files. | Medium | **Removed**; no automated test. Still in git history: L-24 |
 | S-A5-06 | Four routes answered 500 instead of 404 for an unknown number (approve and inspect a return, ship an order, production status). | Low | **Fixed** |
-| S-A5-07 | Both backend images contained a compiler and its packages, which caused most of the open HIGH findings. One of them opens files from strangers. | Low | **Fixed** in the Dockerfiles: every package has a ready-made Linux version. First result after the next push. |
+| S-A5-07 | Both backend images contained a compiler and its packages, which caused most of the open HIGH findings. One of them opens files from strangers. | Low | **Fixed** in the Dockerfiles: every package has a ready-made Linux version. Confirmed by the CI scan. |
 | S-A5-08 | A company member can request a tax invoice for an order that is not paid yet. Needed for credit terms, but prepaid orders are not excluded. | Low | **Open**: L-54, a question for the accountant |
+| S-A5-09 | The CI scan reported `setuptools` 70.3.0 (CVE-2025-47273) in both backend images. It is a part of setuptools bundled inside `pip`; the vulnerable code (`PackageIndex`) is not in it. This also explains the old copy in S-F4-06. | Not exploitable | **Fixed**, waiting for the next CI run: `pip` is removed from both images, the servers do not use it |
 
 ### Written exceptions
 
 | What | Why it stays | Owner | Until |
 | --- | --- | --- | --- |
-| HIGH and CRITICAL findings in Debian packages of the backend images that have **no fix** from Debian (89 HIGH and 1 CRITICAL in F4, before the compiler was removed) | There is nothing to install. As far as reviewed in F4, the app does not use them. CI fails as soon as a fix exists | Project owner (**approval pending**) | Review before launch, then monthly |
+| 47 HIGH findings in each backend image, in Debian packages that have **no fix** from Debian: util-linux (36), ncurses (4), sqlite (3), systemd (2), acl (1), perl (1) | There is nothing to install. They need a local user who mounts disks or opens crafted files with these tools. The app runs as an ordinary user, does not call them, and uses PostgreSQL, not SQLite. CI fails as soon as a fix exists | Project owner (**approval pending**) | Review before launch, then monthly |
 
 No other critical or high finding is open. Open medium findings: one-time codes can be replayed for about 90 s
 (L-15), and the test key in git history (L-24).

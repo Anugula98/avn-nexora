@@ -412,7 +412,7 @@ PostgreSQL 17.4, fake payment and courier providers, demo data.
 | Shop unit tests, types, lint | 185 passed; clean |
 | Browser, Chromium, every spec once | 97 of 98 passed. The guest purchase failed once: the local database took over 5 s to accept a connection on a busy computer. Repeated five times with the company journey: 5 of 5 each. |
 | Secrets and card data in logs and database | No secret or card data in the logs of the A4 and A5 browser runs (7,638 lines, A5 at DEBUG) and 645 database columns. One match was checked by hand: a test search text that ends in a timestamp. [`a5_evidence/secret_scan_report.json`](a5_evidence/secret_scan_report.json) |
-| Container images | Not built or scanned here (Docker was off); CI does both |
+| Container images | Built and scanned in GitHub CI (run 49326865804): the scan failed on `pip`'s bundled setuptools, since fixed (`SECURITY.md` S-A5-09). The other 10 jobs passed |
 
 Two tests and one browser test were changed, because they relied on the holes fixed in A5. In
 `b2b/tests/test_b2b_rfq_po.py` and `e2e/journeys/b2b.spec.ts`, staff now add company members. In the first, staff also turn the
