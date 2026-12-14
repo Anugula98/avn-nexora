@@ -15,8 +15,8 @@ export function Product360Viewer({ frames, alt }: Product360ViewerProps) {
   const safeIndex = Math.min(frameIndex, frames.length - 1);
 
   return (
-    <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
-      <div className="aspect-square overflow-hidden rounded-lg bg-slate-50">
+    <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
+      <div className="aspect-square overflow-hidden rounded-lg bg-muted">
         <CloudinaryImage
           src={frames[safeIndex]}
           alt={`${alt} angle ${safeIndex + 1}`}
@@ -26,7 +26,7 @@ export function Product360Viewer({ frames, alt }: Product360ViewerProps) {
         />
       </div>
       <div className="flex items-center gap-3">
-        <span className="text-xs font-medium text-slate-600">360° View</span>
+        <span className="text-xs font-medium text-foreground">360° View</span>
         <input
           type="range"
           min={0}
@@ -34,9 +34,9 @@ export function Product360Viewer({ frames, alt }: Product360ViewerProps) {
           value={safeIndex}
           onChange={(e) => setFrameIndex(Number(e.target.value))}
           aria-label="Rotate 360 degree preview"
-          className="w-full"
+          className="w-full accent-primary"
         />
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-muted-foreground">
           {safeIndex + 1}/{frames.length}
         </span>
       </div>

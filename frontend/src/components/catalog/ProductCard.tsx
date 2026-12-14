@@ -25,6 +25,11 @@ export function ProductCard({ product, list = false }: { product: Product; list?
   const primaryImage = product.media.find((m) => m.is_primary) || product.media[0];
   const fallbackRaw = product.thumbnail_url || product.image_url || "";
   const fallbackImageUrl = fallbackRaw ? resolvePublicBackendUrl(fallbackRaw) : "";
+  // Product shots show the whole item; lifestyle photos and finished prints fill the frame.
+  const lifestyle =
+    ["printed_product", "service"].includes(product.product_type) ||
+    /lifestyle/i.test(`${primaryImage?.image_url ?? fallbackRaw} ${primaryImage?.alt_text ?? ""}`);
+  const imageClass = `h-full w-full ${lifestyle ? "object-cover" : "object-contain p-3"}`;
   const swatches = product.variants.filter((v) => v.colour_hex);
 
   return (
@@ -42,7 +47,7 @@ export function ProductCard({ product, list = false }: { product: Product; list?
                 alt={primaryImage.alt_text || product.name}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover"
+                className={imageClass}
               />
             ) : fallbackImageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -51,7 +56,7 @@ export function ProductCard({ product, list = false }: { product: Product; list?
                 alt={product.name}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover"
+                className={imageClass}
               />
             ) : (
               <Package className="text-muted-foreground" size={34} aria-hidden="true" />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Layers3 } from "lucide-react";
+import { siteDetails } from "@/lib/site";
 import type { StorefrontLink } from "@/services/storefront";
 
 const standardFooter: StorefrontLink[] = [
@@ -16,8 +17,16 @@ const standardFooter: StorefrontLink[] = [
   ] },
 ];
 
+const policies = [
+  { label: "Shipping", href: "/legal/shipping" },
+  { label: "Returns", href: "/legal/returns" },
+  { label: "Privacy", href: "/legal/privacy" },
+  { label: "Terms", href: "/legal/terms" },
+];
+
 export function Footer({ groups }: { groups?: StorefrontLink[] }) {
   const links = groups?.length ? groups : standardFooter;
+  const { email, phone, city, gstin, social } = siteDetails();
   return (
     <footer className="store-footer">
       <div className="store-width">
@@ -42,7 +51,30 @@ export function Footer({ groups }: { groups?: StorefrontLink[] }) {
             ))}
           </nav>
         </div>
-        <div className="store-footer-bottom">© AVN Nexora</div>
+        <div className="store-footer-bottom">
+          {(email || phone || city) && (
+            <address className="store-footer-row">
+              {email && <a href={`mailto:${email}`}>{email}</a>}
+              {phone && <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a>}
+              {city && <span>{city}</span>}
+            </address>
+          )}
+          <ul className="store-footer-row" aria-label="Policies">
+            {policies.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
+          </ul>
+          {!!social.length && (
+            <ul className="store-footer-row" aria-label="Social media">
+              {social.map((item) => (
+                <li key={item.label}><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a></li>
+              ))}
+            </ul>
+          )}
+          <p>Pay by UPI, card, net banking or wallet through Razorpay.</p>
+          <div className="store-footer-row">
+            <p>© {new Date().getFullYear()} AVN Nexora</p>
+            {gstin && <p>GSTIN: {gstin}</p>}
+          </div>
+        </div>
       </div>
     </footer>
   );

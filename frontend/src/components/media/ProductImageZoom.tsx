@@ -16,7 +16,7 @@ export function ProductImageZoom({ src, alt }: ProductImageZoomProps) {
       type="button"
       onClick={() => setZoomed((prev) => !prev)}
       aria-label={zoomed ? "Reset image zoom" : "Zoom product image"}
-      className="relative block w-full overflow-hidden rounded-xl border border-slate-200 bg-white"
+      className="relative block w-full overflow-hidden rounded-xl border border-border bg-surface"
     >
       <CloudinaryImage
         src={src}

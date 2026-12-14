@@ -1,17 +1,47 @@
 import Link from "next/link";
-import { ArrowRight, Box, Layers3, Package, PenTool, Printer, Wrench } from "lucide-react";
+import { Fragment } from "react";
+import { ArrowRight, Box, Layers3, Package, PenTool, Printer, ScanLine, Wrench, type LucideIcon } from "lucide-react";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { categoryImageUrl } from "@/lib/site";
+import { CategoryTileImage } from "./CategoryTileImage";
+import { TrustStrip } from "./TrustStrip";
 import {
-  editorialImageUrl, type Storefront, type StorefrontImage, type StorefrontSection,
+  editorialImageUrl, type Storefront, type StorefrontLink, type StorefrontImage, type StorefrontSection,
 } from "@/services/storefront";
 
-const categoryIcons = {
-  printer: Printer,
-  filament: Layers3,
-  resin: Package,
-  accessory: Wrench,
-  spare_part: Box,
+// The editor's own category image wins; these are the defaults for the known categories.
+const categoryTiles = {
+  "3d-printers": { image: categoryImageUrl("3d-printers"), icon: Printer },
+  "3d-scanners": { image: categoryImageUrl("3d-scanners"), icon: ScanLine },
+  filaments: { image: categoryImageUrl("filaments"), icon: Layers3 },
+  resins: { image: categoryImageUrl("resins"), icon: Package },
+  resin: { image: categoryImageUrl("resin"), icon: Package },
+  accessories: { image: categoryImageUrl("accessories"), icon: Wrench },
+  "spare-parts": { image: categoryImageUrl("spare-parts"), icon: Box },
+  "3d-printing-services": { image: categoryImageUrl("3d-printing-services"), icon: PenTool },
+} satisfies Record<string, { image: string; icon: LucideIcon }>;
+type CategorySlug = keyof typeof categoryTiles;
+
+// Editors may link a category by its page or by a product-type filter.
+const productTypeCategory: Record<string, CategorySlug> = {
+  printer: "3d-printers",
+  scanner: "3d-scanners",
+  filament: "filaments",
+  resin: "resins",
+  accessory: "accessories",
+  spare_part: "spare-parts",
+  service: "3d-printing-services",
 };
+
+function categoryTile(item: StorefrontLink) {
+  const type = item.href.match(/[?&]product_type=([a-z_]+)/)?.[1];
+  const slug = item.href.match(/^\/categories\/([^/?#]+)/)?.[1] ?? (type && productTypeCategory[type]);
+  const known = slug && Object.hasOwn(categoryTiles, slug) ? categoryTiles[slug as CategorySlug] : null;
+  return {
+    image: item.image_url ? editorialImageUrl(item.image_url) : known?.image,
+    Icon: known?.icon ?? PenTool,
+  };
+}
 
 function imageSrcSet(image: StorefrontImage) {
   const widths = new Map(image.srcSet?.map((item) => [item.width, editorialImageUrl(item.src)]));
@@ -38,7 +68,8 @@ function SectionImage({ section, priority }: { section: StorefrontSection; prior
   );
 }
 
-export function StorefrontHome({ home }: { home: Storefront }) {
+/** `landing` adds the parts that belong to the home page only (blog and CMS pages share this component). */
+export function StorefrontHome({ home, landing = false }: { home: Storefront; landing?: boolean }) {
   const heroIndex = home.sections.findIndex((section) => section.kind === "hero" && section.title);
   return (
     <div className="store-home">
@@ -49,13 +80,14 @@ export function StorefrontHome({ home }: { home: Storefront }) {
           {home.description && <p>{home.description}</p>}
         </header>
       )}
+      {landing && heroIndex < 0 && <TrustStrip />}
       {home.sections.map((section, index) => {
         const hero = index === heroIndex;
         const Heading = hero ? "h1" : "h2";
         const useLinkGrid = section.layout === "grid" && section.kind !== "hero";
         return (
+          <Fragment key={section.id}>
           <section
-            key={section.id}
             className={`store-section ${hero ? "store-hero" : ""}`}
             data-layout={section.layout || "stack"}
             data-background={section.background || "surface"}
@@ -82,11 +114,11 @@ export function StorefrontHome({ home }: { home: Storefront }) {
             {useLinkGrid && !!section.links?.length && (
               <ul className="store-section-links" data-kind={section.kind}>
                 {section.links.map((item) => {
-                  const type = item.href.match(/[?&]product_type=([a-z_]+)/)?.[1] as keyof typeof categoryIcons;
-                  const Icon = categoryIcons[type] || PenTool;
+                  const { image, Icon } = categoryTile(item);
                   return (
                     <li key={item.href}>
                       <Link href={item.href} className="store-tile">
+                        {section.kind === "categories" && image && <CategoryTileImage src={image} />}
                         <span className="store-tile-icon"><Icon size={22} aria-hidden="true" /></span>
                         <strong>{item.label}</strong>
                         {item.description && <span>{item.description}</span>}
@@ -103,6 +135,8 @@ export function StorefrontHome({ home }: { home: Storefront }) {
               </div>
             )}
           </section>
+          {landing && hero && <TrustStrip />}
+          </Fragment>
         );
       })}
     </div>
