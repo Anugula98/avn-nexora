@@ -1,13 +1,27 @@
+# Alert rules. Checked in CI with promtool, and by backend/common/tests/test_outages.py (every
+# metric exists). "action" says what to do first. Nobody is notified until Alertmanager has a
+# receiver (docs/LAUNCH_GATE.md L-11).
 groups:
   - name: avn_nexora_alerts
     rules:
+      # /metrics needs the database, so this also fires when PostgreSQL is down.
       - alert: BackendReadinessDown
         expr: up{job="avn-nexora-backend"} == 0
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "AVN Nexora backend /readyz or /metrics unreachable"
+          summary: "The API or its database is down"
+          action: "Open /readyz: it names the part that fails. Then check the host and PostgreSQL."
+
+      - alert: ServerErrors
+        expr: increase(avn_http_server_errors_total[5m]) > 5
+        for: 1m
+        labels:
+          severity: high
+        annotations:
+          summary: "More than 5 requests failed with a server error in 5 minutes"
+          action: "Look at the newest errors in Sentry or the API log."
 
       # Failed attempts, including ones later retried successfully (F4: avn_payment_failures_total
       # only counts payments that are still failed, so retried failures never raised this alert).
@@ -17,15 +31,79 @@ groups:
         labels:
           severity: high
         annotations:
-          summary: "Spike in failed payments detected"
+          summary: "Spike in failed payments"
+          action: "Compare with the Razorpay dashboard and status page."
 
-      - alert: CeleryDeadLetterQueueGrowing
-        expr: avn_dead_letter_tasks_total > 0
+      - alert: PaymentProviderErrors
+        expr: increase(avn_payment_provider_errors_total[10m]) > 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The payment provider does not answer: customers cannot pay"
+          action: "Check the Razorpay status page and the API keys. Orders are kept for 30 minutes."
+
+      - alert: WebhooksRejected
+        expr: sum by (source) (increase(avn_webhooks_rejected_total[15m])) > 3
+        for: 1m
+        labels:
+          severity: high
+        annotations:
+          summary: "{{ $labels.source }} webhooks are refused"
+          action: "The secret here and at the provider differ, or someone is sending forged calls."
+
+      - alert: PaymentWebhooksStuck
+        expr: avn_payment_events_stuck > 0
+        for: 10m
+        labels:
+          severity: high
+        annotations:
+          summary: "Payment webhooks arrived but are not processed"
+          action: "Check that the worker runs, then look for 'Payment event' errors in its log."
+
+      - alert: PaidOrderWithoutInvoice
+        expr: avn_paid_orders_without_invoice > 0
+        for: 15m
+        labels:
+          severity: high
+        annotations:
+          summary: "A paid order has no invoice"
+          action: "Check that the worker runs. Orders paid over 7 days ago are not retried."
+
+      - alert: PaymentMismatch
+        expr: avn_payment_mismatches_unresolved > 0
         for: 5m
         labels:
           severity: high
         annotations:
-          summary: "Celery tasks are landing in DeadLetterTask"
+          summary: "Our payments differ from the provider's"
+          action: "Open the reconciliation mismatches in Django admin and compare with Razorpay."
+
+      - alert: StockMismatch
+        expr: avn_stock_mismatches > 0
+        for: 5m
+        labels:
+          severity: high
+        annotations:
+          summary: "The last stock check found differences from the ledger"
+          action: "Read the 'stock_mismatch' lines in the worker log. Count the items; do not adjust."
+
+      - alert: StockCheckNotRunning
+        expr: absent(avn_stock_check_timestamp_seconds) or (time() - avn_stock_check_timestamp_seconds) > 93600
+        for: 2h
+        labels:
+          severity: warning
+        annotations:
+          summary: "The daily stock check has not run for 26 hours"
+          action: "Check that the worker runs with the scheduler (celery -B)."
+
+      - alert: CeleryDeadLetterQueueGrowing
+        expr: delta(avn_dead_letter_tasks_total[1h]) > 0
+        labels:
+          severity: high
+        annotations:
+          summary: "Background tasks failed for good in the last hour"
+          action: "Open the dead-letter tasks in Django admin."
 
       - alert: ManufacturingQueueBackedUp
         expr: avn_manufacturing_queue_depth > 25
@@ -34,6 +112,7 @@ groups:
           severity: warning
         annotations:
           summary: "Manufacturing print job queue depth exceeds 25"
+          action: "Plan more printer time or tell customers about the delay."
 
       # F4 fault drill: a stopped worker or unreachable broker was invisible before these.
       - alert: CeleryBrokerUnreachable
@@ -42,12 +121,25 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Backend cannot read the Celery broker (Redis)"
+          summary: "Redis is down: no emails, invoices or scheduled jobs"
+          action: "Restart Redis. Missed payments and invoices are caught up within 10 minutes."
 
+      # A4 drill: a small shop's queue stays at a few tasks, so "growing" never fired.
       - alert: CeleryQueueBacklog
-        expr: avn_celery_queue_depth > 100 or (avn_celery_queue_depth > 0 and deriv(avn_celery_queue_depth[10m]) > 0 and avn_celery_queue_depth offset 10m > 0)
-        for: 10m
+        expr: avn_celery_queue_depth > 100 or min_over_time(avn_celery_queue_depth[10m]) > 0
+        for: 5m
         labels:
           severity: high
         annotations:
-          summary: "Celery queue {{ $labels.queue }} is growing: is a worker running?"
+          summary: "Queue {{ $labels.queue }} has not been empty for 10 minutes: is a worker running?"
+          action: "Check the worker service and its log."
+
+      # Events are handled every minute, so old ones mean no worker or no scheduler.
+      - alert: WorkerStopped
+        expr: avn_domain_event_oldest_waiting_seconds > 600
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The background worker or its scheduler does not run"
+          action: "Restart the worker service. Nothing is lost; jobs wait in Redis and the database."

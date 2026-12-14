@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getStorefront, shareMetadata } from "@/services/storefront";
+import { getStorefront, getStorefrontForCachedPage, shareMetadata } from "@/services/storefront";
 import { siteJsonLd } from "@/lib/site";
 import { StorefrontHome } from "@/components/storefront/StorefrontHome";
 
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const home = await getStorefront();
+  const home = await getStorefrontForCachedPage();
   if (!home) {
     return (
       <div className="store-empty">

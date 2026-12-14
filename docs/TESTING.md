@@ -345,6 +345,9 @@ Django admin and are covered by backend tests, not by shop component tests.
 PostgreSQL 17.4 on Windows, fake payment and courier providers, an in-memory stand-in for Cloudinary.
 **No live Cloudinary account was used** (launch gate L-05), and ClamAV was off.
 
+GitHub CI (run 49268321162, commit `f796f99`): all 11 jobs passed, including every Chromium spec three
+times in a row, Firefox, WebKit, tablet, phone and Lighthouse.
+
 | Check | Result |
 | --- | --- |
 | New backend tests on the code before A3 | 26 of 28 failed (most for the gaps below, a few for mistakes in the test setup, since corrected) |
@@ -365,3 +368,33 @@ that code.
 
 The main test is `backend/common/tests/test_private_files.py`: it uploads every private file type and
 fails if one gets a public Cloudinary address.
+
+## Session A4: operations evidence (2026-12-14)
+
+PostgreSQL 17.4 and Redis 5.0 on Windows, fake payment and courier providers, demo data. Nothing was run
+on staging except reading `/metrics` (404 on both hosts).
+
+| Check | Result |
+| --- | --- |
+| New tests in `common/tests/test_outages.py` on the code before A4 | 17 of 18 failed |
+| Backend, PostgreSQL, full | 1262 passed, 4 skipped (need Razorpay test keys) |
+| Backend, SQLite, full | 1138 passed, 128 skipped |
+| Payments, orders, checkout, invoices, returns and outage tests with a transaction per request | 248 passed, 1 skipped |
+| Shop unit tests, types, lint | 185 passed; clean |
+| Chromium, every spec once | 98 passed |
+| Backup and restore, outages, rollback | PASS; results and timings in [`DEPLOYMENT.md`](DEPLOYMENT.md) |
+| Alert rules | Every rule uses a metric that exists. The `promtool` tests run in CI and were **not run here** (Docker was off) |
+
+The backend total is lower than in A3 because the branch that removed the old media tables, merged the
+same day, also removed their tests. Two tests now run the background jobs after the commit, as a real
+request does (`test_catalog.py`, `test_quotations_workflow.py`).
+
+The drill worker ran with two changes for Redis 5 (`scripts/ops/drill_server.py`). Recovery of tasks
+from a crashed worker was therefore not tested.
+
+```sh
+python scripts/ops/drill_stack.py up --dir <folder> --dump <demo backup> --build
+cd frontend && DRILL_DIR=<folder> node e2e/ops/outage_drill.mjs report.json
+python scripts/ops/rollback_rehearsal.py --dir <folder> --report report.json
+python scripts/ops/drill_stack.py down --dir <folder>
+```

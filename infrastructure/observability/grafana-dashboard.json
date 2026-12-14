@@ -31,6 +31,60 @@
       "title": "Support SLA Breaches",
       "type": "stat",
       "targets": [{ "expr": "avn_support_sla_breached_total" }]
+    },
+    {
+      "id": 6,
+      "title": "Server errors (per 5 min)",
+      "type": "timeseries",
+      "targets": [{ "expr": "increase(avn_http_server_errors_total[5m])" }]
+    },
+    {
+      "id": 7,
+      "title": "Payment provider errors (per 10 min)",
+      "type": "timeseries",
+      "targets": [{ "expr": "increase(avn_payment_provider_errors_total[10m])" }]
+    },
+    {
+      "id": 8,
+      "title": "Webhooks refused",
+      "type": "timeseries",
+      "targets": [{ "expr": "increase(avn_webhooks_rejected_total[15m])" }]
+    },
+    {
+      "id": 9,
+      "title": "Payment webhooks stuck",
+      "type": "stat",
+      "targets": [{ "expr": "avn_payment_events_stuck" }]
+    },
+    {
+      "id": 10,
+      "title": "Paid orders without invoice",
+      "type": "stat",
+      "targets": [{ "expr": "avn_paid_orders_without_invoice" }]
+    },
+    {
+      "id": 11,
+      "title": "Stock differences",
+      "type": "stat",
+      "targets": [{ "expr": "avn_stock_mismatches" }]
+    },
+    {
+      "id": 12,
+      "title": "Payment differences",
+      "type": "stat",
+      "targets": [{ "expr": "avn_payment_mismatches_unresolved" }]
+    },
+    {
+      "id": 13,
+      "title": "Background queue",
+      "type": "timeseries",
+      "targets": [{ "expr": "avn_celery_queue_depth" }]
+    },
+    {
+      "id": 14,
+      "title": "Oldest waiting event (s)",
+      "type": "timeseries",
+      "targets": [{ "expr": "avn_domain_event_oldest_waiting_seconds" }]
     }
   ]
 }

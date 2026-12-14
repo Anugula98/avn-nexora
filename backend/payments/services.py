@@ -12,9 +12,11 @@ from typing import Any
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
+from django.db.models import QuerySet
 from django.utils import timezone
 
 from audit.services import record_audit_event
+from common.queueing import enqueue
 from events.models import EventType
 from events.services import emit
 from integrations.payment import (
@@ -31,6 +33,9 @@ from promotions.services import release_coupon_redemption
 logger = logging.getLogger(__name__)
 
 _sqlite_db_lock = threading.Lock()
+
+# Lost jobs are only looked for among recent payments; older ones show in /metrics for a person.
+CATCH_UP_WINDOW = timedelta(days=7)
 
 
 def _checkout_key(provider: PaymentProvider) -> str:
@@ -136,7 +141,7 @@ def mark_payment_captured(
                 from manufacturing.services import create_print_job_for_paid_order
                 from quotations.services import mark_quote_paid_for_order
 
-                issue_invoice_for_order_task.delay(order.pk)
+                enqueue(issue_invoice_for_order_task, order.pk)
                 mark_quote_paid_for_order(order_id=order.pk, actor=actor)
                 create_print_job_for_paid_order(order_id=order.pk, actor=actor)
             elif order.status == Order.STATUS_CANCELLED:
@@ -241,6 +246,48 @@ def process_payment_event(event_id: int) -> bool:
     event.processed = True
     event.save(update_fields=["processed"])
     return True
+
+
+def process_waiting_events(*, older_than: timedelta = timedelta()) -> int:
+    """Process webhooks that were stored but whose job was lost. Returns how many were finished."""
+    now = timezone.now()
+    waiting = PaymentEvent.objects.filter(
+        processed=False, created_at__gte=now - CATCH_UP_WINDOW, created_at__lte=now - older_than
+    )
+    done = 0
+    for pk in list(waiting.order_by("pk").values_list("pk", flat=True)):
+        try:
+            done += process_payment_event(pk)
+        except Exception:  # noqa: BLE001 - one bad event must not hold up the others
+            logger.exception("Payment event %s could not be processed", pk)
+    return done
+
+
+def payments_without_invoice(*, older_than: timedelta) -> QuerySet[Payment]:
+    """Captured payments whose order still has no invoice."""
+    from invoices.models import Invoice
+
+    return Payment.objects.filter(
+        status=Payment.STATUS_CAPTURED, captured_at__lte=timezone.now() - older_than
+    ).exclude(order_id__in=Invoice.objects.values("order_id"))
+
+
+def issue_missing_invoices(*, older_than: timedelta) -> int:
+    """Issue invoices whose job was lost. Orders cancelled in the meantime get none."""
+    from invoices.services import issue_invoice_for_order
+
+    since = timezone.now() - CATCH_UP_WINDOW
+    done = 0
+    missing = payments_without_invoice(older_than=older_than).filter(captured_at__gte=since)
+    for order_id in list(missing.values_list("order_id", flat=True)):
+        if Order.objects.filter(pk=order_id, status=Order.STATUS_CANCELLED).exists():
+            continue
+        try:
+            issue_invoice_for_order(order_id=order_id)
+            done += 1
+        except Exception:  # noqa: BLE001 - one bad order must not hold up the others
+            logger.exception("Order %s still has no invoice", order_id)
+    return done
 
 
 def expire_unpaid_orders(*, expiry_minutes: int = 30) -> int:

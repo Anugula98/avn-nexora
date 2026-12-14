@@ -1,0 +1,68 @@
+# promtool test rules prometheus-alerts.test.yml   (run in CI)
+# Each alert fires for the failure it is for, and stays quiet on a normal day.
+rule_files: [prometheus-alerts.yml]
+evaluation_interval: 1m
+
+tests:
+  - name: database down, so the scrape fails
+    interval: 1m
+    input_series:
+      - { series: 'up{job="avn-nexora-backend"}', values: "1 1 0x10" }
+    promql_expr_test:
+      - { expr: 'count(ALERTS{alertname="BackendReadinessDown",alertstate="firing"})', eval_time: 5m, exp_samples: [{ value: 1 }] }
+
+  - name: payment provider down, two customers could not pay
+    interval: 1m
+    input_series:
+      - { series: avn_payment_provider_errors_total, values: "0x5 1 2 2x10" }
+    promql_expr_test:
+      - { expr: 'count(ALERTS{alertname="PaymentProviderErrors",alertstate="firing"})', eval_time: 10m, exp_samples: [{ value: 1 }] }
+
+  - name: worker stopped in a small shop, three jobs wait
+    interval: 1m
+    input_series:
+      - { series: 'avn_celery_queue_depth{queue="celery"}', values: "0x5 3x30" }
+      - { series: avn_domain_event_oldest_waiting_seconds, values: "0x5 0+60x30" }
+    promql_expr_test:
+      - { expr: 'count(ALERTS{alertname="CeleryQueueBacklog",alertstate="firing"})', eval_time: 30m, exp_samples: [{ value: 1 }] }
+      - { expr: 'count(ALERTS{alertname="WorkerStopped",alertstate="firing"})', eval_time: 30m, exp_samples: [{ value: 1 }] }
+
+  - name: refused webhooks, server errors, failed payments, stock and payment differences
+    interval: 1m
+    input_series:
+      - { series: 'avn_webhooks_rejected_total{source="payment"}', values: "0x5 0+2x15" }
+      - { series: avn_http_server_errors_total, values: "0x5 0+5x15" }
+      - { series: avn_payment_failed_attempts_total, values: "0x5 0+2x15" }
+      - { series: avn_payment_events_stuck, values: "0x2 1x30" }
+      - { series: avn_stock_mismatches, values: "2x30" }
+      - { series: avn_payment_mismatches_unresolved, values: "1x30" }
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing",alertname=~"WebhooksRejected|ServerErrors|PaymentFailureSpike|PaymentWebhooksStuck|StockMismatch|PaymentMismatch"})
+        eval_time: 18m
+        exp_samples:
+          - { labels: '{alertname="WebhooksRejected"}', value: 1 }
+          - { labels: '{alertname="ServerErrors"}', value: 1 }
+          - { labels: '{alertname="PaymentFailureSpike"}', value: 1 }
+          - { labels: '{alertname="PaymentWebhooksStuck"}', value: 1 }
+          - { labels: '{alertname="StockMismatch"}', value: 1 }
+          - { labels: '{alertname="PaymentMismatch"}', value: 1 }
+
+  - name: a normal day is quiet
+    interval: 1m
+    input_series:
+      - { series: 'up{job="avn-nexora-backend"}', values: "1x60" }
+      - { series: avn_celery_broker_up, values: "1x60" }
+      - { series: 'avn_celery_queue_depth{queue="celery"}', values: "0 2 0 1 0 3 0 0 1 0 2 0 0 0 1 0x45" }
+      - { series: avn_domain_event_oldest_waiting_seconds, values: "0 45 10 0 50 0x55" }
+      - { series: avn_http_server_errors_total, values: "4x60" }
+      - { series: avn_payment_provider_errors_total, values: "7x60" }
+      - { series: 'avn_webhooks_rejected_total{source="payment"}', values: "9x60" }
+      - { series: avn_payment_failed_attempts_total, values: "3 3 4 4x57" }
+      - { series: avn_dead_letter_tasks_total, values: "5x60" }
+      - { series: avn_payment_events_stuck, values: "0x60" }
+      - { series: avn_paid_orders_without_invoice, values: "0x60" }
+      - { series: avn_payment_mismatches_unresolved, values: "0x60" }
+      - { series: avn_stock_mismatches, values: "0x60" }
+      - { series: avn_stock_check_timestamp_seconds, values: "0x60" }
+    promql_expr_test:
+      - { expr: 'ALERTS{alertstate="firing"}', eval_time: 55m, exp_samples: [] }

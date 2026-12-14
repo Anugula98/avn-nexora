@@ -15,6 +15,7 @@ from django.utils import timezone
 from accounts.rbac import has_permission
 from audit.services import record_audit_event
 from common.cloudinary_storage import is_cloudinary_configured
+from common.queueing import enqueue
 from printing.analyzer import MeshAnalysisError, analyze_mesh_payload, fits_printer
 from printing.models import (
     DesignRevision,
@@ -282,7 +283,14 @@ def complete_model_upload(
     if not model_file.manual_review_required:
         from printing.tasks import analyze_model_file
 
-        transaction.on_commit(lambda: analyze_model_file.delay(str(model_file.id)))
+        # Shown as a failed check rather than waiting for ever.
+        enqueue(
+            analyze_model_file,
+            str(model_file.id),
+            on_failure=lambda: mark_analysis_failure(
+                model_file_id=str(model_file.id), error="The check could not be started."
+            ),
+        )
     return model_file
 
 

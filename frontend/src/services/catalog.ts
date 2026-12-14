@@ -195,9 +195,8 @@ export async function fetchProducts(
   }
   const base = getServerApiBase();
   const res = await fetch(apiUrl(base, `/catalog/products/?${qs.toString()}`), init);
-  if (!res.ok) {
-    return { count: 0, next: null, previous: null, results: [] };
-  }
+  // Not "no products": the shop would look empty while the API is down.
+  if (!res.ok) throw new Error(`Product list request failed (${res.status})`);
   return res.json() as Promise<PaginatedProducts>;
 }
 

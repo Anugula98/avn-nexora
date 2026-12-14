@@ -5,7 +5,7 @@ import io
 import threading
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from django.conf import settings
@@ -114,6 +114,11 @@ def read_invoice_pdf(invoice: Invoice) -> bytes:
 
     Raises FileNotFoundError when an old record lacks the data to rebuild it.
     """
+    # After a restore on another server the record still has the old server's folder.
+    name = PureWindowsPath(invoice.pdf_path).name  # splits on both kinds of slash
+    restored = Path(settings.PRIVATE_STORAGE_ROOT) / "invoices" / name
+    if name and restored.is_file():
+        return restored.read_bytes()
     try:
         return Path(invoice.pdf_path).read_bytes()
     except (FileNotFoundError, IsADirectoryError, PermissionError) as exc:

@@ -26,7 +26,7 @@ Owners and dates for blocked items are in [`LAUNCH_GATE.md`](LAUNCH_GATE.md). Th
 | ClamAV (upload malware scan) | Yes | Yes (mock clamd socket and EICAR) | No | A running clamd (compose has a `clamav` service; not started in F4) |
 | Object storage | No S3-type store. Private files go to Cloudinary when configured, otherwise local disk | Yes (local disk and mocked Cloudinary) | No | Persistent storage decision (see below) |
 | Bambu Lab printers | **Manual only** (`ManualPrinterConnector`); no network connector | Yes (operator workflow tests) | n/a | Only if an automated connector is wanted (licence and terms; see `BAMBU_LAB_INTEGRATION.md`) |
-| Sentry (errors) | Yes (`production.py`, `send_default_pii=False`) | No | No | Sentry DSN |
+| Sentry (errors) | Yes (`config/sentry.py`; no customer data is sent). Before A4 the package was missing, so it never worked | Yes (A4, with a stand-in) | No | Sentry DSN |
 | Prometheus `/metrics` | Yes; F4 added token auth and queue depth | Yes (F4 tests and fault drill) | n/a | A Prometheus scraper with `METRICS_TOKEN`; alert rules |
 
 ## Detail
@@ -107,11 +107,11 @@ Owners and dates for blocked items are in [`LAUNCH_GATE.md`](LAUNCH_GATE.md). Th
 
 ### Monitoring
 
-- **Sentry:** set `SENTRY_DSN` (and optionally `SENTRY_TRACES_SAMPLE_RATE`). Not tested.
+- **Sentry:** set `SENTRY_DSN` (and optionally `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE`). Tested with a stand-in (A4); no real project yet.
 - **Prometheus `/metrics`:**
   - Requires `METRICS_TOKEN`. Prometheus must send `Authorization: Bearer <token>`. The endpoint answers 404 when no token is set; before F4 it was open to anyone.
   - Reports orders, failed payments, failed payment attempts (new), dead-letter tasks, print queue depth, SLA breaches, Celery broker reachability (new) and queue depth per Celery queue (new).
-  - Alert rules are in `infrastructure/observability/prometheus-alerts.yml` (6 rules; F4 added broker-unreachable and queue-backlog alerts and moved the payment alert to failed attempts; `promtool check rules` passes). **No Prometheus scrape configuration or Alertmanager routing is in the repository**: whoever runs monitoring must add a scrape job named `avn-nexora-backend` with the bearer token, and route alerts to a person. Owner: see `LAUNCH_GATE.md`.
+  - 15 alert rules, listed in `DEPLOYMENT.md` under "Health and monitoring" and tested in CI. The scrape configuration is `infrastructure/observability/prometheus.yml`. **No Alertmanager routing is in the repository** (launch gate L-11).
 
 ### Razorpay local end-to-end run (2026-12-11)
 

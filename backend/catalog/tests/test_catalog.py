@@ -16,6 +16,7 @@ from accounts.models import User
 from accounts.rbac import ROLE_CUSTOMER, ROLE_PRODUCT_MANAGER, ensure_rbac_groups
 from audit.models import AuditLog
 from catalog.models import Brand, Category, Product, ProductVariant
+from media_master.models import MediaLink
 
 pytestmark = pytest.mark.django_db
 
@@ -59,7 +60,9 @@ def test_modular_monolith_no_cross_app_model_imports() -> None:
                         pytest.fail(f"{py_file} directly imports {node.module}")
 
 
-def test_product_manager_creates_printer_with_media_and_customer_denied(tmp_path, settings) -> None:
+def test_product_manager_creates_printer_with_media_and_customer_denied(
+    tmp_path, settings, django_capture_on_commit_callbacks
+) -> None:
     settings.MEDIA_ROOT = tmp_path
     pm = _make_user("pm@avnnexora.in", ROLE_PRODUCT_MANAGER)
     customer = _make_user("cust@avnnexora.in", ROLE_CUSTOMER)
@@ -123,11 +126,14 @@ def test_product_manager_creates_printer_with_media_and_customer_denied(tmp_path
     assert v_res.status_code == 201
 
     img_file = SimpleUploadedFile("mk4s.png", _make_png_bytes(), content_type="image/png")
-    m_res = pm_client.post(
-        f"/api/v1/admin/catalog/products/{pid}/media/", {"file": img_file, "is_primary": "true"}
-    )
+    # The smaller pictures are made by a background job, queued once the upload is committed.
+    with django_capture_on_commit_callbacks(execute=True):
+        m_res = pm_client.post(
+            f"/api/v1/admin/catalog/products/{pid}/media/",
+            {"file": img_file, "is_primary": "true"},
+        )
     assert m_res.status_code == 201
-    assert m_res.json()["thumb_url"] != ""
+    assert MediaLink.objects.get(pk=m_res.json()["id"]).media_asset.thumb_url != ""
 
     pub = APIClient()
     detail = pub.get("/api/v1/catalog/products/prusa-mk4s/")

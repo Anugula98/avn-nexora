@@ -16,6 +16,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
+from common import counters
 from orders.services import get_order_for_lookup
 from shipping import services
 from shipping.serializers import OrderTrackingSerializer
@@ -62,6 +63,7 @@ class ShippingWebhookView(APIView):
     def post(self, request: Request) -> Response:
         expected_token = os.environ.get("SHIPROCKET_WEBHOOK_TOKEN", "").strip()
         if getattr(settings, "REQUIRE_SHIPPING_WEBHOOK_TOKEN", False) and not expected_token:
+            counters.count(counters.WEBHOOK_REJECTED["shipping"])
             return Response(
                 {"detail": "Shipping webhook is temporarily unavailable."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -69,6 +71,7 @@ class ShippingWebhookView(APIView):
         if expected_token:
             provided = str(request.META.get("HTTP_X_API_KEY", ""))
             if not hmac.compare_digest(provided.encode("utf-8"), expected_token.encode("utf-8")):
+                counters.count(counters.WEBHOOK_REJECTED["shipping"])
                 return Response(
                     {"detail": "Invalid webhook token."}, status=status.HTTP_403_FORBIDDEN
                 )

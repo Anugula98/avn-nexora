@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -15,6 +16,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
+from common import counters
+from common.queueing import QUEUE_ERRORS
 from integrations.payment import get_checkout_provider
 from orders.services import get_order_for_lookup
 from payments import services
@@ -26,8 +29,11 @@ from payments.serializers import (
 )
 from payments.tasks import EventNotReadyError, process_payment_event_task
 
+logger = logging.getLogger(__name__)
+
 
 def payment_unavailable():
+    counters.count(counters.PAYMENT_PROVIDER_ERRORS)
     return Response(
         {"detail": "Payment gateway is temporarily unavailable. Please retry."},
         status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -117,6 +123,7 @@ class PaymentWebhookView(APIView):
         if prov is None:
             return payment_unavailable()
         if not prov.verify_webhook(raw_body, signature):
+            counters.count(counters.WEBHOOK_REJECTED["payment"])
             return Response(
                 {"detail": "Invalid webhook signature."}, status=status.HTTP_400_BAD_REQUEST
             )
@@ -156,6 +163,9 @@ class PaymentWebhookView(APIView):
             process_payment_event_task.delay(event.pk)
         except EventNotReadyError:
             pass  # only when tasks run in-process: the event stays stored for reconciliation
+        except QUEUE_ERRORS:
+            logger.exception("No queue: processing payment event %s in the request", event.pk)
+            services.process_payment_event(event.pk)
         return Response({"status": "accepted"}, status=status.HTTP_200_OK)
 
 

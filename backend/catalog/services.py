@@ -45,6 +45,7 @@ from catalog.models import (
 from catalog.tasks import generate_responsive_media
 from common.cloudinary_storage import catalog_image_url
 from common.media_service import MediaService, MediaServiceError
+from common.queueing import enqueue
 from common.upload_checks import UploadRejectedError, check_picture
 from media_master.library import asset_for_url
 from media_master.models import MediaLink
@@ -460,7 +461,7 @@ def upload_product_media(
         alt_text=alt_text or product.name,
         is_primary=is_primary,
     )
-    generate_responsive_media.delay(asset.pk)
+    enqueue(generate_responsive_media, asset.pk)
     return MediaLink.objects.select_related("media_asset").get(pk=media.pk)
 
 

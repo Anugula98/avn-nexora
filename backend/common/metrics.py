@@ -2,15 +2,23 @@ from __future__ import annotations
 
 import hmac
 import logging
+from datetime import timedelta
 
 import redis
 from django.conf import settings
+from django.core.cache import cache
+from django.db.models import Min
 from django.http import Http404, HttpRequest, HttpResponse
+from django.utils import timezone
 
+from common import counters
 from common.models import DeadLetterTask
+from events.models import DomainEvent
+from inventory.reconciliation import LAST_CHECK_KEY
 from manufacturing.models import PrintJob
 from orders.models import Order
-from payments.models import Payment, PaymentEvent
+from payments.models import Payment, PaymentEvent, ReconciliationMismatch
+from payments.services import payments_without_invoice
 from support.models import SupportTicket
 
 logger = logging.getLogger(__name__)
@@ -40,6 +48,65 @@ def _authorised(request: HttpRequest, token: str) -> bool:
     header = request.headers.get("Authorization", "")
     scheme, _, presented = header.partition(" ")
     return scheme == "Bearer" and hmac.compare_digest(presented.encode(), token.encode())
+
+
+def _gauge(name: str, help_text: str, value: float, *, kind: str = "gauge") -> list[str]:
+    return [f"# HELP {name} {help_text}", f"# TYPE {name} {kind}", f"{name} {value}"]
+
+
+def _health_lines() -> list[str]:
+    """What the alerts in infrastructure/observability/prometheus-alerts.yml watch (A4)."""
+    now = timezone.now()
+    counts = counters.read_all()
+    oldest = DomainEvent.objects.filter(processed=False).aggregate(at=Min("occurred_at"))["at"]
+    cancelled = Order.objects.filter(status=Order.STATUS_CANCELLED).values("pk")
+    lines = [
+        *_gauge(
+            "avn_http_server_errors_total", "Answers with a 5xx status.",
+            counts[counters.SERVER_ERRORS], kind="counter",
+        ),
+        *_gauge(
+            "avn_payment_provider_errors_total", "Requests the payment provider did not answer.",
+            counts[counters.PAYMENT_PROVIDER_ERRORS], kind="counter",
+        ),
+        "# HELP avn_webhooks_rejected_total Webhooks refused for a wrong signature or token.",
+        "# TYPE avn_webhooks_rejected_total counter",
+        *(
+            f'avn_webhooks_rejected_total{{source="{source}"}} {counts[name]}'
+            for source, name in counters.WEBHOOK_REJECTED.items()
+        ),
+        *_gauge(
+            "avn_payment_events_stuck", "Payment webhooks not processed 10 minutes after arrival.",
+            PaymentEvent.objects.filter(
+                processed=False, created_at__lte=now - timedelta(minutes=10)
+            ).count(),
+        ),
+        *_gauge(
+            "avn_paid_orders_without_invoice", "Paid orders with no invoice after 15 minutes.",
+            payments_without_invoice(older_than=timedelta(minutes=15))
+            .exclude(order_id__in=cancelled)
+            .count(),
+        ),
+        *_gauge(
+            "avn_payment_mismatches_unresolved", "Open differences with the payment provider.",
+            ReconciliationMismatch.objects.filter(resolved=False).count(),
+        ),
+        *_gauge(
+            "avn_domain_event_oldest_waiting_seconds",
+            "Age of the oldest event the worker has not handled. Grows while no worker runs.",
+            round((now - oldest).total_seconds()) if oldest else 0,
+        ),
+    ]
+    if check := cache.get(LAST_CHECK_KEY):
+        lines += _gauge(
+            "avn_stock_mismatches", "Differences found by the last daily stock check.",
+            check["mismatches"],
+        )
+        lines += _gauge(
+            "avn_stock_check_timestamp_seconds", "When the last stock check finished.",
+            round(check["at"]),
+        )
+    return lines
 
 
 def prometheus_metrics_view(request: HttpRequest) -> HttpResponse:
@@ -86,6 +153,7 @@ def prometheus_metrics_view(request: HttpRequest) -> HttpResponse:
         "# TYPE avn_support_sla_breached_total gauge",
         f"avn_support_sla_breached_total {sla_breached}",
     ]
+    lines += _health_lines()
     depths = broker_queue_depths()
     lines += [
         "# HELP avn_celery_broker_up Whether the Celery broker could be read (1) or not (0).",

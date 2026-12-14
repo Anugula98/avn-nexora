@@ -9,9 +9,11 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db.models import F, IntegerField, OuterRef, QuerySet, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
@@ -25,6 +27,8 @@ from inventory.models import (
 )
 
 logger = logging.getLogger(__name__)
+
+LAST_CHECK_KEY = "metrics:stock_check"
 
 # NULL never equals NULL in SQL, so "no bin" is compared as 0.
 BIN = Coalesce("warehouse_location_id", Value(0))
@@ -108,6 +112,8 @@ def find_stock_mismatches() -> list[dict[str, Any]]:
 def report_stock_mismatches() -> int:
     """Log every mismatch and email the Inventory Managers. Returns how many there are."""
     found = find_stock_mismatches()
+    # For /metrics: the check is too heavy to run at every scrape.
+    cache.set(LAST_CHECK_KEY, {"mismatches": len(found), "at": time.time()}, timeout=None)
     if not found:
         return 0
     for row in found:

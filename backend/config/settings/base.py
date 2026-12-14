@@ -19,6 +19,9 @@ def _load_dotenv(env_path: Path) -> None:
         os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
+# Values set first win. .env names the Docker hosts; .env.local (not committed, not read by
+# docker compose) points a backend that runs outside Docker at localhost.
+_load_dotenv(BASE_DIR.parent / ".env.local")
 _load_dotenv(BASE_DIR.parent / ".env")
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
@@ -99,6 +102,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "common.middleware.ServerErrorCountMiddleware",  # first: it must see every answer
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -191,6 +195,16 @@ DJANGO_REDIS_IGNORE_EXCEPTIONS = True
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", REDIS_URL)
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://redis:6379/1")
 CELERY_ACCEPT_CONTENT = ["json"]
+# Nothing reads task results. Storing them made a request wait 60 s for Redis during an outage.
+CELERY_TASK_IGNORE_RESULT = True
+# A customer waits while a task is queued: give up fast (common/queueing.py handles the loss).
+CELERY_BROKER_TRANSPORT_OPTIONS = {"socket_connect_timeout": 2}
+CELERY_TASK_PUBLISH_RETRY_POLICY = {
+    "max_retries": 1,
+    "interval_start": 0,
+    "interval_step": 0.2,
+    "interval_max": 0.2,
+}
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "Asia/Kolkata"
@@ -224,6 +238,11 @@ CELERY_BEAT_SCHEDULE = {
     # (common/tests/test_beat_schedule.py).
     "expire-unpaid-orders": {
         "task": "payments.tasks.expire_unpaid_orders_task",
+        "schedule": 300.0,
+    },
+    # Finishes payments and invoices whose job was lost with Redis or a stopped worker.
+    "catch-up-payments": {
+        "task": "payments.tasks.catch_up_payments_task",
         "schedule": 300.0,
     },
     "reconcile-payments": {
@@ -852,6 +871,7 @@ WAGTAILADMIN_BASE_URL = os.environ.get("WAGTAILADMIN_BASE_URL", "http://localhos
 
 # DRF
 REST_FRAMEWORK = {
+    "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
     ],

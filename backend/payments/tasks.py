@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 from celery import shared_task
 
 from payments.models import PaymentEvent
 from payments.services import (
     expire_unpaid_orders,
+    issue_missing_invoices,
     process_payment_event,
+    process_waiting_events,
     reconcile_payments,
 )
 
@@ -32,7 +36,16 @@ def process_payment_event_task(self: object, event_id: int) -> bool:
 
 @shared_task
 def expire_unpaid_orders_task() -> int:
+    # After an outage a payment may be waiting: take it before its order is cancelled as unpaid.
+    process_waiting_events()
     return expire_unpaid_orders()
+
+
+@shared_task
+def catch_up_payments_task() -> int:
+    """Every 5 minutes: finish payments and invoices whose job was lost in an outage."""
+    grace = timedelta(minutes=5)  # leave time for the normal job
+    return process_waiting_events(older_than=grace) + issue_missing_invoices(older_than=grace)
 
 
 @shared_task

@@ -1,0 +1,84 @@
+{
+  "started": "2026-12-14T12:39:06.899837+00:00",
+  "result": "PASS",
+  "steps": [
+    {
+      "step": "backup before the deploy (bytes)",
+      "seconds": 0.5,
+      "result": 991722
+    },
+    {
+      "step": "migrate with the new version",
+      "seconds": 6.0,
+      "result": "Applying common.9999_drill_note... OK"
+    },
+    {
+      "step": "switch to the new version (seconds without an answer)",
+      "seconds": 5.4,
+      "result": 2.9
+    },
+    {
+      "step": "smoke check, new version",
+      "seconds": 0.2,
+      "result": {
+        "/healthz": 200,
+        "/readyz": 200,
+        "/api/v1/catalog/products/": 200
+      }
+    },
+    {
+      "step": "an order arrives on the new version",
+      "seconds": 4.0,
+      "result": "AVN-20261214-BA892D88"
+    },
+    {
+      "step": "roll back the code only (seconds without an answer)",
+      "seconds": 5.5,
+      "result": 2.2
+    },
+    {
+      "step": "smoke check, old code on the new database",
+      "seconds": 0.2,
+      "result": {
+        "/healthz": 200,
+        "/readyz": 200,
+        "/api/v1/catalog/products/": 200
+      }
+    },
+    {
+      "step": "reverse the migration with the new version's files",
+      "seconds": 6.0,
+      "result": "Unapplying common.9999_drill_note... OK"
+    },
+    {
+      "step": "migrate --check, old version",
+      "seconds": 4.8,
+      "result": "ok"
+    },
+    {
+      "step": "smoke check, old version",
+      "seconds": 0.3,
+      "result": {
+        "/healthz": 200,
+        "/readyz": 200,
+        "/api/v1/catalog/products/": 200
+      }
+    }
+  ],
+  "rollback_seconds_in_total": 16.7,
+  "before": {
+    "orders": 21,
+    "invoices": 18,
+    "new_column": false
+  },
+  "deployed": {
+    "orders": 22,
+    "invoices": 18,
+    "new_column": true
+  },
+  "after": {
+    "orders": 22,
+    "invoices": 18,
+    "new_column": false
+  }
+}

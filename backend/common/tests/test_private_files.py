@@ -39,7 +39,7 @@ from common.checks import check_cloudinary
 from common.media_service import MediaService
 from common.testing import make_variant
 from invoices.models import Invoice
-from invoices.services import issue_credit_note, issue_invoice_for_order
+from invoices.services import issue_credit_note, issue_invoice_for_order, read_invoice_pdf
 from orders.tests.test_staff_admin import _paid_order
 from printing.models import ModelFile
 from printing.services import save_failure_photo_asset
@@ -533,6 +533,17 @@ def test_invoice_is_rebuilt_the_same_when_its_file_is_gone() -> None:
     assert res.status_code == 200
     assert _body(res) == original
     assert res["Cache-Control"] == "private, no-store"
+
+
+@pytest.mark.parametrize("old", ["/app/private_storage/invoices/", "C:\\old\\invoices\\"])
+def test_restored_invoice_file_is_found_on_a_new_server(old: str) -> None:
+    """The record holds the old server's path; the backup put the file in this server's folder."""
+    invoice = issue_invoice_for_order(order_id=_paid_order().pk)
+    original = Path(invoice.pdf_path).read_bytes()
+    # Not saved (issued invoices cannot be changed): an old record without the data to rebuild it.
+    invoice.pdf_path = old + Path(invoice.pdf_path).name
+    invoice.seller_snapshot = {}
+    assert read_invoice_pdf(invoice) == original
 
 
 # --- settings ---

@@ -17,6 +17,7 @@ from checkout.models import CheckoutSession
 from checkout.response_schemas import ConfirmedCheckoutSerializer
 from checkout.sellers import get_default_seller, save_seller
 from checkout.serializers import CheckoutSessionSerializer, SellerSettingsSerializer
+from common import counters
 from common.addresses import clean_delivery_address
 from integrations.payment import get_checkout_provider
 from orders.serializers import OrderSerializer
@@ -109,6 +110,7 @@ class CheckoutSessionConfirmView(APIView):
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         except (TimeoutError, OSError):
+            counters.count(counters.PAYMENT_PROVIDER_ERRORS)
             return Response(
                 {"detail": "The order was saved. Retry to reopen payment."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,

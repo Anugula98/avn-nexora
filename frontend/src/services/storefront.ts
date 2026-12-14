@@ -54,21 +54,33 @@ export interface EditorialContent {
   sections: StorefrontSection[];
 }
 
-async function fetchEditorial<T>(path: string): Promise<T | null> {
-  try {
-    const base = getServerApiBase().replace(/\/api\/v1$/, "/api/v2/cms");
-    const response = await fetch(`${base}/${path}`, {
-      signal: AbortSignal.timeout(3500),
-      next: { revalidate: 30 },
-    });
-    if (!response.ok) return null;
-    return await response.json() as T;
-  } catch {
-    return null;
-  }
+/** The content, or null when there is none. Throws when the API does not answer properly. */
+async function loadEditorial<T>(path: string): Promise<T | null> {
+  const base = getServerApiBase().replace(/\/api\/v1$/, "/api/v2/cms");
+  const response = await fetch(`${base}/${path}`, {
+    signal: AbortSignal.timeout(3500),
+    next: { revalidate: 30 },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Editorial request failed (${response.status})`);
+  return await response.json() as T;
 }
 
-export const getStorefront = cache(() => fetchEditorial<Storefront>("storefront/"));
+async function fetchEditorial<T>(path: string): Promise<T | null> {
+  return loadEditorial<T>(path).catch(() => null);
+}
+
+const loadStorefront = cache(() => loadEditorial<Storefront>("storefront/"));
+export const getStorefront = cache(() => loadStorefront().catch(() => null));
+
+/**
+ * For the cached home page. A failed refresh throws, so Next.js keeps showing the last good page
+ * during an outage instead of caching an empty one. The build may run without the API.
+ */
+export async function getStorefrontForCachedPage(): Promise<Storefront | null> {
+  const cached = process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
+  return cached ? loadStorefront() : getStorefront();
+}
 export const getEditorialPage = cache((slug: string) => fetchEditorial<EditorialContent>(`landing/${encodeURIComponent(slug)}/`));
 export const getBlogPost = cache((slug: string) => fetchEditorial<EditorialContent>(`blog/${encodeURIComponent(slug)}/`));
 /** Open Graph and Twitter settings with the link-preview picture, if there is one. */

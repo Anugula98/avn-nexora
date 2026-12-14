@@ -95,7 +95,7 @@ Every call has a 30-second limit, so a hanging service cannot block a worker.
 
 ## Periodic jobs (Celery beat)
 
-`CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. All 10 jobs are checked by `common/tests/test_beat_schedule.py`.
+`CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. All 11 jobs are checked by `common/tests/test_beat_schedule.py`.
 
 | Job | Every |
 | --- | --- |
@@ -103,6 +103,7 @@ Every call has a 30-second limit, so a hanging service cannot block a worker.
 | `inventory.tasks.release_expired_reservations_task` | 5 min |
 | `inventory.tasks.reconcile_stock_task` (added P1.3; alerts only) | 1 day |
 | `payments.tasks.expire_unpaid_orders_task` (added F4) | 5 min |
+| `payments.tasks.catch_up_payments_task` (added A4; payments and invoices whose job was lost, up to 7 days back) | 5 min |
 | `shipping.tasks.poll_shipment_tracking_task` (added F4) | 15 min |
 | `printing.tasks.cleanup_abandoned_model_files` | 1 h |
 | `quotations.tasks.expire_stale_quotes_task` (added F4) | 1 h |
@@ -118,11 +119,50 @@ Exactly one beat process must run per environment.
 - **`/readyz`:** checks PostgreSQL and the cache. Answers 503 with the failing check named.
   - F4 fixed two problems. With `ATOMIC_REQUESTS` it raised instead of answering 503, and with no connect timeout one probe took 4 min 23 s when the database was unreachable.
   - Measured in F4 against an unreachable database: answered 503 in 10.2 s (two addresses × 5 s).
-- **`/metrics`:** Prometheus text format, requires `Authorization: Bearer $METRICS_TOKEN`. The metrics are listed in `INTEGRATIONS.md`.
-- **Alert rules:** `infrastructure/observability/prometheus-alerts.yml`. Checked with `promtool check rules`.
-- **Staging Prometheus config:** `infrastructure/observability/prometheus.yml` (added F4), which scrapes `backend:8000/metrics` with the token in `secrets/metrics_token`. Checked with `promtool check config`; **not run against a live backend**.
-- No Alertmanager routing exists, so alerts reach nobody yet (Launch gate item L-11).
-- **Sentry:** set `SENTRY_DSN`.
+- **`/metrics`:** Prometheus text format, requires `Authorization: Bearer $METRICS_TOKEN`, and off
+  without that setting. nginx answers 404 for it (A4); Prometheus reads `backend:8000/metrics` inside
+  the network. On Render the API host is public, so there the token is the only protection.
+  Checked 2026-12-14: staging answers 404 on both hosts.
+- **Alert rules:** `infrastructure/observability/prometheus-alerts.yml`, each with the first thing to
+  do. `prometheus-alerts.test.yml` proves which alert fires for which failure; CI runs both with
+  `promtool`.
+- **No Alertmanager routing exists, so alerts reach nobody yet** (launch gate L-11).
+- **Sentry:** set `SENTRY_DSN` (and `SENTRY_ENVIRONMENT`, for example `staging`). Before A4 the package
+  was not installed and the setting was ignored without a word. Request bodies, cookies, headers,
+  query strings, variables and job arguments are never sent (`config/sentry.py`). No real Sentry
+  project has received an event yet (L-11).
+
+| Failure | Alert |
+| --- | --- |
+| API or PostgreSQL down | `BackendReadinessDown` |
+| Redis down | `CeleryBrokerUnreachable` |
+| Worker or scheduler stopped | `WorkerStopped`, `CeleryQueueBacklog`, `StockCheckNotRunning` |
+| Payment provider does not answer | `PaymentProviderErrors` |
+| Many failed payments | `PaymentFailureSpike` |
+| Webhooks refused, or stored but not processed | `WebhooksRejected`, `PaymentWebhooksStuck` |
+| Many server errors | `ServerErrors` |
+| Stock or payment differences | `StockMismatch`, `PaymentMismatch` |
+| Paid order without an invoice | `PaidOrderWithoutInvoice` |
+
+Server errors, provider errors and refused webhooks are counted in Redis, so they are not counted
+while Redis itself is down.
+
+### What customers see in an outage
+
+Measured 2026-12-14 in a browser with `scripts/ops/drill_stack.py` and
+`frontend/e2e/ops/outage_drill.mjs`: each part was really stopped, with an order waiting at the payment
+step. Demo data, fake payment provider, Windows. Report:
+[`a4_evidence/outage_drill_report.json`](a4_evidence/outage_drill_report.json).
+
+| Stopped | The customer sees | The waiting order |
+| --- | --- | --- |
+| PostgreSQL | The home page stays. Shop: "The catalog is temporarily unavailable." Checkout and payment: "The shop is temporarily unavailable. Please try again in a few minutes." | Paid on the second try, once the database was back |
+| Redis | Everything works, but slowly (each step up to 14 s on Windows). Confirmation emails queued in that time are lost | Paid at once. The invoice follows within 10 minutes of Redis and the worker running |
+| Payment provider | Browsing works. Confirming a new order: "The order was saved. Retry to reopen payment." | Not affected |
+| Worker | Nothing. Invoices and emails wait | Paid at once; the invoice came when the worker was back |
+
+Fixed in A4: without Redis a payment hung for 64 seconds and was not recorded; a shop with its
+database down said "No matching products"; jobs lost with Redis were never made up for.
 
 ## Backups, restore and rollback
 
@@ -133,13 +173,47 @@ Exactly one beat process must run per environment.
   - Restore it into a **new, empty** database.
   - Compare exact row counts per table.
   - Run `migrate --check` and `check` on the copy.
-  - Run smoke checks: `/healthz`, `/readyz`, product listing, a customer sign-in, and reading every order and invoice.
+  - With `--files`: back up and restore the private files too, and compare checksums (A4).
+  - Run smoke checks: `/healthz`, `/readyz`, product listing, every order and invoice readable, and with a customer login: a past order and its invoice download, from the restored file (A4).
   - Writes a JSON report.
 - **`scripts/backup.ps1` and `scripts/restore.ps1` (older):**
   - They dump plain SQL through `docker compose exec`.
   - `restore.ps1` pipes it into the *existing* database, which fails or duplicates rows unless that database is empty.
   - Prefer the drill script's method for real restores. The `.ps1` scripts were **not run** in F4.
-- **RPO 15 min / RTO 30 min:** these targets come from the earlier docs. **Nothing implements them:** there is no WAL archiving or scheduled backup in the repository. They are a decision for the project owner (Launch gate L-08).
+- **Targets (set 2026-12-14, the project owner confirms them under L-08):**
+
+  | | Target | Needs |
+  | --- | --- | --- |
+  | Most data that may be lost (RPO) | 15 minutes | Continuous backup by the database host (point-in-time restore). A nightly dump alone can lose a day |
+  | Time until the shop works again (RTO) | 1 hour | Someone who is reached by the alert, and access to the database host |
+
+  The older 30-minute RTO assumed a person already at the keyboard. **Nothing implements the RPO
+  yet:** check the point-in-time restore window of the database plan.
+- **Files:** invoices can be rebuilt from the database. Customer models, photos and attachments
+  cannot: with Cloudinary, turn on its backup; with a disk, back up `PRIVATE_STORAGE_ROOT`.
+
+### Restore drill, 2026-12-14 (A4)
+
+Local PostgreSQL 17.4, demo data (215 tables, 2,431 rows, 338 private files in a local folder).
+**PASS.** Report: [`a4_evidence/restore_drill_report.json`](a4_evidence/restore_drill_report.json).
+
+| Step | Seconds |
+| --- | --- |
+| Back up the database and files | 0.8 |
+| Restore the database into a new one | 38.1 |
+| Restore the files | 1.0 |
+| Compare every row count, `migrate --check`, `check` | 15.6 |
+| Login, catalogue, a past order, its invoice | 5.7 |
+| **Recovery in total** | **60.5** |
+
+A stranger got 404 for the same order. The drill showed that an invoice looked for its file only in
+the old server's folder; it now looks in this server's folder first. Real data will take longer.
+
+```sh
+export PG_BIN="C:/Program Files/PostgreSQL/17/bin" DRILL_LOGIN_PASSWORD=...
+python scripts/ops/restore_drill.py --source avn_nexora_e2e --target avn_nexora_restore_drill \
+  --replace --files backend/private_storage --login-email e2e-customer@demo.avnnexora.invalid
+```
 
 ### Evidence from F4, run locally on 2026-12-11 (PostgreSQL 17.4)
 
@@ -162,16 +236,35 @@ Restore drill details:
 ### Not done here: externally blocked (owners and dates in `LAUNCH_GATE.md`)
 
 - Restore of a **production-sized** backup on the production database server version.
-- Staging fault drills with real alert delivery.
+- Staging fault drills with real alert delivery. Needs a staging worker (L-30), a Prometheus and a person who receives the alerts (L-11).
+- Restore of the staging database at its host (Neon), and of files kept in Cloudinary.
 - A **deployment** rollback rehearsal on staging: previous images, previous frontend build and traffic switch.
 
-### Rollback procedure (written down, not rehearsed on staging)
+### Rollback procedure (rehearsed locally 2026-12-14, not on staging)
 
 1. Before deploying: take a backup (`pg_dump -Fc`) and note the current image tags.
 2. Deploy. The backend container runs `migrate` on start.
 3. To roll back the code only: redeploy the previous image tags.
-4. If the release added migrations: first run `python manage.py migrate <app> <previous_migration>` for each app, using the new image, because it still has the migration files. Then redeploy the previous images. F4 showed every app's latest migration can be reversed on seeded data.
+4. If the release added migrations, redeploying the old images alone is often enough: the old code ran on the database with an extra nullable column. Reverse the migration only when the old code fails, or later and calmly: reversing **deletes what the new columns and tables hold**. To reverse: first run `python manage.py migrate <app> <previous_migration>` for each app, using the new image, because it still has the migration files. Then redeploy the previous images. F4 showed every app's latest migration can be reversed on seeded data.
 5. If data was damaged: restore the pre-deploy backup into a new database, check it with `restore_drill.py`, then switch `DATABASE_URL`.
+
+### Rollback rehearsal, 2026-12-14 (A4)
+
+`scripts/ops/rollback_rehearsal.py` on the drill stack: a copy of the backend with one new nullable
+column was deployed, an order was taken on it, then it was rolled back. **PASS.** Report:
+[`a4_evidence/rollback_rehearsal.json`](a4_evidence/rollback_rehearsal.json).
+
+| Step | Seconds | Without an answer |
+| --- | --- | --- |
+| Backup | 0.5 | |
+| Migrate forwards | 6.0 | |
+| Switch to the new version | 5.4 | 2.9 |
+| Switch back to the old code (works on the new database) | 5.5 | 2.2 |
+| Reverse the migration and check | 10.8 | none |
+| **Rollback in total** | **16.7** | |
+
+The order taken on the new version was still there. Not covered: container images, the shop's build
+and Render's traffic switch (L-10).
 
 ## Known deployment defects and risks (F4)
 

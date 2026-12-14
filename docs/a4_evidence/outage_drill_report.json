@@ -1,0 +1,366 @@
+{
+  "started": "2026-12-14T12:40:25.581Z",
+  "drills": {
+    "postgres": {
+      "outage_seconds": 135,
+      "customer_sees": {
+        "home": {
+          "outcome": "done",
+          "seconds": 3.8,
+          "says": [
+            "From first layer to finished part.",
+            "Shop by category",
+            "Build with AVN Nexora"
+          ]
+        },
+        "shop": {
+          "outcome": "done",
+          "seconds": 7.4,
+          "says": [
+            "Shop",
+            "Product results",
+            "The catalog is temporarily unavailable."
+          ]
+        },
+        "add_to_cart": {
+          "outcome": "stopped: locator.click: Timeout 20000ms exceeded.",
+          "seconds": 26.2,
+          "says": [
+            "Shop",
+            "Product results",
+            "The catalog is temporarily unavailable."
+          ]
+        },
+        "new_checkout": {
+          "outcome": "stopped: locator.click: Timeout 40000ms exceeded.",
+          "seconds": 41.3,
+          "says": [
+            "Checkout",
+            "The shop is temporarily unavailable. Please try again in a few minutes.",
+            "Delivery & Contact",
+            "Order Summary"
+          ]
+        },
+        "pay": {
+          "outcome": "stopped: locator.waitFor: Timeout 40000ms exceeded.",
+          "seconds": 41.1,
+          "says": [
+            "Order received",
+            "The shop is temporarily unavailable. Please try again in a few minutes."
+          ]
+        },
+        "pay_again_after_recovery": {
+          "outcome": "done",
+          "seconds": 4.9,
+          "says": [
+            "Order received",
+            "Payment confirmed."
+          ]
+        }
+      },
+      "server_errors": [
+        "503 /api/v1/tax/jurisdictions/",
+        "503 /api/v1/checkout/sessions/",
+        "503 /api/v1/payments/e2e/simulate/"
+      ],
+      "readyz": {
+        "status": 503,
+        "seconds": 5.1,
+        "body": "{\"status\": \"unavailable\", \"checks\": {\"database\": \"error: OperationalError\", \"cache\": \"ok\"}}"
+      },
+      "metrics_seconds": 5.3,
+      "metrics_before": {
+        "broker_up": 1,
+        "queue": 0,
+        "server_errors": 2,
+        "payment_provider_errors": 0,
+        "oldest_waiting_event_seconds": 8530
+      },
+      "metrics_during": {
+        "metrics_status": 500,
+        "would_alert": [
+          "BackendReadinessDown"
+        ]
+      },
+      "order_before": {
+        "order": "pending_payment",
+        "payment": [
+          "created"
+        ],
+        "invoices": 0
+      },
+      "paid_after_retry": "done",
+      "order_after": {
+        "order": "paid",
+        "payment": [
+          "captured"
+        ],
+        "invoices": 1
+      },
+      "order_safe": true
+    },
+    "redis": {
+      "outage_seconds": 61,
+      "customer_sees": {
+        "home": {
+          "outcome": "done",
+          "seconds": 3.2,
+          "says": [
+            "From first layer to finished part.",
+            "Shop by category",
+            "Build with AVN Nexora"
+          ]
+        },
+        "shop": {
+          "outcome": "done",
+          "seconds": 7,
+          "says": [
+            "Shop",
+            "Product results",
+            "Loading product preview…"
+          ]
+        },
+        "add_to_cart": {
+          "outcome": "done",
+          "seconds": 10.6,
+          "says": [
+            "[DEMO] eSUN PLA+ 1.75mm Filament",
+            "Added DEMO-FIL-BLK to cart. View Cart",
+            "Resources, Warranty & Fulfilment",
+            "Technical Specifications"
+          ]
+        },
+        "new_order": "AVN-20261214-ADF4A00B",
+        "new_checkout": {
+          "outcome": "done",
+          "seconds": 14.1,
+          "says": [
+            "Order received"
+          ]
+        },
+        "pay": {
+          "outcome": "done",
+          "seconds": 11.5,
+          "says": [
+            "Order received",
+            "Payment confirmed."
+          ]
+        }
+      },
+      "server_errors": [],
+      "readyz": {
+        "status": 503,
+        "seconds": 4.2,
+        "body": "{\"status\": \"unavailable\", \"checks\": {\"database\": \"ok\", \"cache\": \"error: RuntimeError\"}}"
+      },
+      "metrics_seconds": 6.3,
+      "metrics_before": {
+        "broker_up": 1,
+        "queue": 0,
+        "server_errors": 26,
+        "payment_provider_errors": 0,
+        "oldest_waiting_event_seconds": 8687
+      },
+      "metrics_during": {
+        "broker_up": 0,
+        "queue": null,
+        "server_errors": 0,
+        "payment_provider_errors": 0,
+        "oldest_waiting_event_seconds": 8741
+      },
+      "order_before": {
+        "order": "pending_payment",
+        "payment": [
+          "created"
+        ],
+        "invoices": 0
+      },
+      "paid_after_retry": null,
+      "order_after": {
+        "order": "paid",
+        "payment": [
+          "captured"
+        ],
+        "invoices": 0
+      },
+      "order_safe": false
+    },
+    "payment": {
+      "outage_seconds": 76,
+      "customer_sees": {
+        "home": {
+          "outcome": "done",
+          "seconds": 4.1,
+          "says": [
+            "From first layer to finished part.",
+            "Shop by category",
+            "Build with AVN Nexora"
+          ]
+        },
+        "shop": {
+          "outcome": "done",
+          "seconds": 3.3,
+          "says": [
+            "Shop",
+            "Product results",
+            "Loading product preview…"
+          ]
+        },
+        "add_to_cart": {
+          "outcome": "done",
+          "seconds": 2.1,
+          "says": [
+            "[DEMO] eSUN PLA+ 1.75mm Filament",
+            "Added DEMO-FIL-BLK to cart. View Cart",
+            "Resources, Warranty & Fulfilment",
+            "Technical Specifications"
+          ]
+        },
+        "new_checkout": {
+          "outcome": "stopped: locator.waitFor: Timeout 60000ms exceeded.",
+          "seconds": 61.6,
+          "says": [
+            "Checkout",
+            "The order was saved. Retry to reopen payment.",
+            "Delivery & Contact",
+            "Order Summary"
+          ]
+        },
+        "pay": {
+          "outcome": "done",
+          "seconds": 1.3,
+          "says": [
+            "Order received",
+            "Payment confirmed."
+          ]
+        }
+      },
+      "server_errors": [
+        "503 /api/v1/checkout/sessions/G8DjcWXXrg92EzElzWNkQGe6JLf-s5Ef/confirm/"
+      ],
+      "readyz": {
+        "status": 200,
+        "seconds": 0,
+        "body": "{\"status\": \"ok\", \"checks\": {\"database\": \"ok\", \"cache\": \"ok\"}}"
+      },
+      "metrics_seconds": 0.2,
+      "metrics_before": {
+        "broker_up": 1,
+        "queue": 0,
+        "server_errors": 0,
+        "payment_provider_errors": 0,
+        "oldest_waiting_event_seconds": 8818
+      },
+      "metrics_during": {
+        "broker_up": 1,
+        "queue": 0,
+        "server_errors": 1,
+        "payment_provider_errors": 1,
+        "oldest_waiting_event_seconds": 8893
+      },
+      "order_before": {
+        "order": "pending_payment",
+        "payment": [
+          "created"
+        ],
+        "invoices": 0
+      },
+      "paid_after_retry": null,
+      "order_after": {
+        "order": "paid",
+        "payment": [
+          "captured"
+        ],
+        "invoices": 1
+      },
+      "order_safe": true
+    },
+    "worker": {
+      "outage_seconds": 16,
+      "customer_sees": {
+        "home": {
+          "outcome": "done",
+          "seconds": 3.1,
+          "says": [
+            "From first layer to finished part.",
+            "Shop by category",
+            "Build with AVN Nexora"
+          ]
+        },
+        "shop": {
+          "outcome": "done",
+          "seconds": 2.9,
+          "says": [
+            "Shop",
+            "Product results",
+            "Loading product preview…"
+          ]
+        },
+        "add_to_cart": {
+          "outcome": "done",
+          "seconds": 2.5,
+          "says": [
+            "[DEMO] eSUN PLA+ 1.75mm Filament",
+            "Added DEMO-FIL-BLK to cart. View Cart",
+            "Resources, Warranty & Fulfilment",
+            "Technical Specifications"
+          ]
+        },
+        "new_order": "AVN-20261214-F8707F61",
+        "new_checkout": {
+          "outcome": "done",
+          "seconds": 1.9,
+          "says": [
+            "Order received"
+          ]
+        },
+        "pay": {
+          "outcome": "done",
+          "seconds": 1.3,
+          "says": [
+            "Order received",
+            "Payment confirmed."
+          ]
+        }
+      },
+      "server_errors": [],
+      "readyz": {
+        "status": 200,
+        "seconds": 0,
+        "body": "{\"status\": \"ok\", \"checks\": {\"database\": \"ok\", \"cache\": \"ok\"}}"
+      },
+      "metrics_seconds": 0.2,
+      "metrics_before": {
+        "broker_up": 1,
+        "queue": 0,
+        "server_errors": 1,
+        "payment_provider_errors": 1,
+        "oldest_waiting_event_seconds": 8910
+      },
+      "metrics_during": {
+        "broker_up": 1,
+        "queue": 2,
+        "server_errors": 1,
+        "payment_provider_errors": 1,
+        "oldest_waiting_event_seconds": 8926
+      },
+      "order_before": {
+        "order": "pending_payment",
+        "payment": [
+          "created"
+        ],
+        "invoices": 0
+      },
+      "paid_after_retry": null,
+      "order_after": {
+        "order": "paid",
+        "payment": [
+          "captured"
+        ],
+        "invoices": 1
+      },
+      "order_safe": true
+    }
+  },
+  "finished": "2026-12-14T12:47:21.235Z"
+}

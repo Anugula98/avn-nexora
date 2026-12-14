@@ -34,7 +34,9 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / "backend"
 FRONTEND = ROOT / "frontend"
-BACKEND_URL = "http://127.0.0.1:8000"
+# E2E_BACKEND_PORT: another port when something else uses 8000 (then the shop must be rebuilt).
+BACKEND_PORT = int(os.environ.get("E2E_BACKEND_PORT", "8000"))
+BACKEND_URL = f"http://127.0.0.1:{BACKEND_PORT}"
 FRONTEND_URL = "http://localhost:3000"
 WINDOWS = os.name == "nt"
 
@@ -183,7 +185,7 @@ def main() -> None:
                 f"[e2e-stack] Redis {'.'.join(map(str, version))} is too old for the Celery worker "
                 "(kombu needs 6.2+). Use Redis 7, or pass --eager-tasks."
             )
-    for port in (8000, 3000):
+    for port in (BACKEND_PORT, 3000):
         if not port_free(port):
             sys.exit(f"[e2e-stack] port {port} is already in use; stop whatever is running there.")
 
@@ -211,12 +213,12 @@ def main() -> None:
             # Threads as well as processes: Next.js server rendering, link prefetches and two
             # browsers need far more than 3 requests at once. Three single-threaded workers made
             # the CI run queue behind slow page renders until it hit the job's time limit.
-            server = [gunicorn, "config.wsgi:application", "--bind", "127.0.0.1:8000",
+            server = [gunicorn, "config.wsgi:application", "--bind", f"127.0.0.1:{BACKEND_PORT}",
                       "--workers", "3", "--threads", "8", "--timeout", "120",
                       "--graceful-timeout", "10", "--keep-alive", "10"]
         else:
             log("gunicorn unavailable on this platform: using the Django development server")
-            server = [py, "manage.py", "runserver", "127.0.0.1:8000", "--noreload"]
+            server = [py, "manage.py", "runserver", f"127.0.0.1:{BACKEND_PORT}", "--noreload"]
         procs.append(subprocess.Popen(server, cwd=BACKEND, **popen_kw))
         celery = shutil.which("celery", path=str(Path(py).parent)) or "celery"
         if not args.eager_tasks:

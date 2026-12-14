@@ -111,7 +111,9 @@ def _setup_configured_model(*, user) -> str:
 
 
 @pytest.mark.django_db
-def test_full_quotation_to_paid_job_and_invoice(tmp_private_storage, settings):
+def test_full_quotation_to_paid_job_and_invoice(
+    tmp_private_storage, settings, django_capture_on_commit_callbacks
+):
     settings.PAYMENT_PROVIDER = "fake"
     ensure_rbac_groups()
 
@@ -217,15 +219,16 @@ def test_full_quotation_to_paid_job_and_invoice(tmp_private_storage, settings):
     order_id = checkout_res.json()["order_id"]
 
     sig = FakePaymentProvider().sign_payment(pay_order_id, "pay_fake_quote_1")
-    verify_res = cust_client.post(
-        "/api/v1/payments/verify/",
-        {
-            "provider_order_id": pay_order_id,
-            "provider_payment_id": "pay_fake_quote_1",
-            "signature": sig,
-        },
-        format="json",
-    )
+    with django_capture_on_commit_callbacks(execute=True):  # the invoice job
+        verify_res = cust_client.post(
+            "/api/v1/payments/verify/",
+            {
+                "provider_order_id": pay_order_id,
+                "provider_payment_id": "pay_fake_quote_1",
+                "signature": sig,
+            },
+            format="json",
+        )
     assert verify_res.status_code == 200
 
     quote = QuoteRequest.objects.get(id=quote_id)

@@ -1,0 +1,62 @@
+{
+  "started": "2026-12-14T11:17:54.546445+00:00",
+  "source": "avn_nexora_e2e",
+  "target": "avn_nexora_restore_drill",
+  "server_version": "17.4",
+  "pg_dump_version": "pg_dump (PostgreSQL) 17.4",
+  "dump_bytes": 1038143,
+  "files_archive_bytes": 25879,
+  "files": 338,
+  "file_mismatches": [],
+  "tables": 215,
+  "rows": 2431,
+  "count_mismatches": {},
+  "key_table_rows": {
+    "accounts_user": 13,
+    "catalog_product": 7,
+    "orders_order": 21,
+    "payments_payment": 21,
+    "invoices_invoice": 18,
+    "invoices_creditnote": 6,
+    "returns_returnrequest": 3,
+    "manufacturing_printjob": 0,
+    "b2b_organisation": 0
+  },
+  "migrate_check": "pass",
+  "django_check": "pass",
+  "smoke": {
+    "healthz": 200,
+    "readyz": 200,
+    "readyz_body": {
+      "status": "ok",
+      "checks": {
+        "database": "ok",
+        "cache": "ok"
+      }
+    },
+    "products_status": 200,
+    "products_listed": 7,
+    "orders_readable": 21,
+    "invoices_readable": 18,
+    "payments_captured_total": "19122.00",
+    "users": 13,
+    "active_products": 7,
+    "login_status": 200,
+    "past_order_status": 200,
+    "invoice_status": 200,
+    "invoice_same_as_restored_file": true,
+    "invoice_bytes": 1287,
+    "other_customer_order_status": 404
+  },
+  "seconds": {
+    "backup": 0.8,
+    "restore_database": 38.1,
+    "restore_files": 1.0,
+    "verify": 15.6,
+    "smoke": 5.7
+  },
+  "recovery_seconds": 60.5,
+  "backup_age_when_back_seconds": 61.3,
+  "result": "PASS",
+  "finished": "2026-12-14T11:18:56.118073+00:00"
+}
