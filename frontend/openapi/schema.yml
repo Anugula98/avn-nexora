@@ -3295,6 +3295,12 @@ paths:
       security:
       - cookieAuth: []
       responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
         '201':
           content:
             application/json:
@@ -3302,6 +3308,36 @@ paths:
                 $ref: '#/components/schemas/Address'
           description: ''
   /api/v1/auth/addresses/{address_id}/:
+    patch:
+      operationId: auth_addresses_partial_update
+      parameters:
+      - in: path
+        name: address_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
     delete:
       operationId: auth_addresses_destroy
       parameters:
@@ -8215,7 +8251,7 @@ components:
           maxLength: 100
         pin_code:
           type: string
-          pattern: ^\d{6}$
+          pattern: ^[1-9][0-9]{5}$
           maxLength: 6
         is_default:
           type: boolean
@@ -8273,7 +8309,7 @@ components:
         pin_code:
           type: string
           minLength: 1
-          pattern: ^\d{6}$
+          pattern: ^[1-9][0-9]{5}$
           maxLength: 6
         is_default:
           type: boolean
@@ -11511,7 +11547,9 @@ components:
           maxLength: 320
         secure_url:
           type: string
-          format: uri
+          title: Image address
+          description: Filled in by an upload. Changing it changes the picture everywhere
+            it is used.
           maxLength: 700
         resource_type:
           $ref: '#/components/schemas/ResourceTypeEnum'
@@ -12944,6 +12982,43 @@ components:
           minLength: 1
       required:
       - email
+    PatchedAddressRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 50
+        recipient_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        line1:
+          type: string
+          minLength: 1
+          maxLength: 255
+        line2:
+          type: string
+          maxLength: 255
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        state:
+          type: string
+          minLength: 1
+          maxLength: 100
+        pin_code:
+          type: string
+          minLength: 1
+          pattern: ^[1-9][0-9]{5}$
+          maxLength: 6
+        is_default:
+          type: boolean
     PatchedAdminProductWriteRequest:
       type: object
       properties:
@@ -14925,21 +15000,25 @@ components:
         variant_id:
           type: integer
           nullable: true
+          description: Only for a picture of one colour or size.
           readOnly: true
         image_url:
           type: string
           maxLength: 500
         thumb_url:
           type: string
-          maxLength: 500
+          readOnly: true
         medium_url:
           type: string
-          maxLength: 500
+          readOnly: true
         alt_text:
           type: string
+          description: Describes the picture in this place.
           maxLength: 255
         is_primary:
           type: boolean
+          description: The product's main picture, not the main picture of one variant.
+          readOnly: true
       required:
       - id
       - variant_id
@@ -15490,7 +15569,11 @@ components:
         pin_code:
           type: string
           minLength: 1
-          pattern: ^\d{6}$
+          pattern: ^[1-9][0-9]{5}$
+          maxLength: 6
+        save_address:
+          type: boolean
+          default: false
       required:
       - city
       - line1

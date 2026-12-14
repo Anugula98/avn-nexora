@@ -1505,7 +1505,7 @@ export interface paths {
         delete: operations["auth_addresses_destroy"];
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["auth_addresses_partial_update"];
         trace?: never;
     };
     "/api/v1/auth/csrf/": {
@@ -5441,7 +5441,10 @@ export interface components {
             provider: components["schemas"]["ProviderEnum"];
             cloudinary_asset_id: string | null;
             public_id: string;
-            /** Format: uri */
+            /**
+             * Image address
+             * @description Filled in by an upload. Changing it changes the picture everywhere it is used.
+             */
             secure_url: string;
             resource_type: components["schemas"]["ResourceTypeEnum"];
             delivery_type: components["schemas"]["DeliveryTypeEnum"];
@@ -5976,6 +5979,17 @@ export interface components {
         PasswordResetRequestRequest: {
             /** Format: email */
             email: string;
+        };
+        PatchedAddressRequest: {
+            label?: string;
+            recipient_name?: string;
+            phone?: string;
+            line1?: string;
+            line2?: string;
+            city?: string;
+            state?: string;
+            pin_code?: string;
+            is_default?: boolean;
         };
         PatchedAdminProductWriteRequest: {
             name?: string;
@@ -6697,12 +6711,15 @@ export interface components {
         };
         ProductMedia: {
             readonly id: number;
+            /** @description Only for a picture of one colour or size. */
             readonly variant_id: number | null;
             image_url: string;
-            thumb_url: string;
-            medium_url: string;
+            readonly thumb_url: string;
+            readonly medium_url: string;
+            /** @description Describes the picture in this place. */
             alt_text: string;
-            is_primary: boolean;
+            /** @description The product's main picture, not the main picture of one variant. */
+            readonly is_primary: boolean;
         };
         ProductTaxMapping: {
             readonly id: number;
@@ -6909,6 +6926,8 @@ export interface components {
             city: string;
             state: string;
             pin_code: string;
+            /** @default false */
+            save_address: boolean;
         };
         QuoteRFQRequest: {
             line_quotes: components["schemas"]["RFQLineQuoteInputRequest"][];
@@ -11463,6 +11482,14 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"];
+                };
+            };
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -11490,6 +11517,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    auth_addresses_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAddressRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAddressRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAddressRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"];
+                };
             };
         };
     };

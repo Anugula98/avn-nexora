@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { ArrowRight, Box, Layers3, Package, PenTool, Printer, ScanLine, Wrench, type LucideIcon } from "lucide-react";
 import { ProductCard } from "@/components/catalog/ProductCard";
-import { categoryImageUrl } from "@/lib/site";
 import { CategoryTileImage } from "./CategoryTileImage";
 import { Hero3D } from "./Hero3D";
 import { TrustStrip } from "./TrustStrip";
@@ -10,18 +9,18 @@ import {
   editorialImageUrl, type Storefront, type StorefrontLink, type StorefrontImage, type StorefrontSection,
 } from "@/services/storefront";
 
-// The editor's own category image wins; these are the defaults for the known categories.
-const categoryTiles = {
-  "3d-printers": { image: categoryImageUrl("3d-printers"), icon: Printer },
-  "3d-scanners": { image: categoryImageUrl("3d-scanners"), icon: ScanLine },
-  filaments: { image: categoryImageUrl("filaments"), icon: Layers3 },
-  resins: { image: categoryImageUrl("resins"), icon: Package },
-  resin: { image: categoryImageUrl("resins"), icon: Package },
-  accessories: { image: categoryImageUrl("accessories"), icon: Wrench },
-  "spare-parts": { image: categoryImageUrl("spare-parts"), icon: Box },
-  "3d-printing-services": { image: categoryImageUrl("3d-printing-services"), icon: PenTool },
-} satisfies Record<string, { image: string; icon: LucideIcon }>;
-type CategorySlug = keyof typeof categoryTiles;
+// Pictures come from Django admin (Category > Pictures). These icons show when there is none.
+const categoryIcons = {
+  "3d-printers": Printer,
+  "3d-scanners": ScanLine,
+  filaments: Layers3,
+  resins: Package,
+  resin: Package,
+  accessories: Wrench,
+  "spare-parts": Box,
+  "3d-printing-services": PenTool,
+} satisfies Record<string, LucideIcon>;
+type CategorySlug = keyof typeof categoryIcons;
 
 // Editors may link a category by its page or by a product-type filter.
 const productTypeCategory: Record<string, CategorySlug> = {
@@ -37,10 +36,9 @@ const productTypeCategory: Record<string, CategorySlug> = {
 function categoryTile(item: StorefrontLink) {
   const type = item.href.match(/[?&]product_type=([a-z_]+)/)?.[1];
   const slug = item.href.match(/^\/categories\/([^/?#]+)/)?.[1] ?? (type && productTypeCategory[type]);
-  const known = slug && Object.hasOwn(categoryTiles, slug) ? categoryTiles[slug as CategorySlug] : null;
   return {
-    image: item.image_url ? editorialImageUrl(item.image_url) : known?.image,
-    Icon: known?.icon ?? PenTool,
+    image: item.image_url && editorialImageUrl(item.image_url),
+    Icon: slug && Object.hasOwn(categoryIcons, slug) ? categoryIcons[slug as CategorySlug] : PenTool,
   };
 }
 

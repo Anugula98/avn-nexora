@@ -17,11 +17,13 @@ from django.db.models import Count, Sum
 
 from audit.services import record_audit_event
 from catalog.models import Brand, Category, Product, ProductVariant
+from media_master.library import main_link
 from media_master.models import (
     BrandMedia,
     CategoryMedia,
     MediaAsset,
     MediaFolder,
+    MediaLink,
     MediaTransformation,
     MediaUploadHistory,
     ProductMedia,
@@ -283,12 +285,7 @@ def upload_asset_to_cloudinary(
 def safe_delete_asset(
     asset: MediaAsset, *, actor: Any = None, destroy_remote: bool = False
 ) -> None:
-    in_use = (
-        ProductMedia.objects.filter(media_asset=asset, is_active=True).exists()
-        or VariantMedia.objects.filter(media_asset=asset, is_active=True).exists()
-        or CategoryMedia.objects.filter(media_asset=asset, is_active=True).exists()
-        or BrandMedia.objects.filter(media_asset=asset, is_active=True).exists()
-    )
+    in_use = MediaLink.objects.filter(media_asset=asset, is_active=True).exists()
     if in_use:
         raise ValidationError(
             f"Cannot delete media asset '{asset.asset_code}' while active catalogue mappings exist."
@@ -357,56 +354,32 @@ def resolve_variant_image(
 
     preset = MediaTransformation.objects.filter(code=transformation_code, is_active=True).first()
 
-    vm = (
-        VariantMedia.objects.select_related("media_asset")
-        .filter(variant=variant, is_active=True)
-        .order_by("-is_primary", "position", "id")
-        .first()
-    )
-    if vm and vm.media_asset.is_active:
-        return {
-            "variant_id": variant.pk,
-            "sku": variant.sku,
-            "source": "variant",
-            "is_generic_illustration": False,
-            "asset_code": vm.media_asset.asset_code,
-            "url": build_transformed_url(vm.media_asset, preset),
-            "alt_text": vm.media_asset.alt_text or f"{variant.product.name} - {variant.title}",
-        }
-
-    pm = (
-        ProductMedia.objects.select_related("media_asset")
-        .filter(product=variant.product, is_active=True)
-        .order_by("-is_primary", "position", "id")
-        .first()
-    )
-    if pm and pm.media_asset.is_active:
-        return {
-            "variant_id": variant.pk,
-            "sku": variant.sku,
-            "source": "product_fallback",
-            "is_generic_illustration": True,
-            "asset_code": pm.media_asset.asset_code,
-            "url": build_transformed_url(pm.media_asset, preset),
-            "alt_text": pm.media_asset.alt_text or variant.product.name,
-        }
-
-    cm = (
-        CategoryMedia.objects.select_related("media_asset")
-        .filter(category=variant.product.category, is_active=True)
-        .order_by("-is_primary", "position", "id")
-        .first()
-    )
-    if cm and cm.media_asset.is_active:
-        return {
-            "variant_id": variant.pk,
-            "sku": variant.sku,
-            "source": "category_placeholder",
-            "is_generic_illustration": True,
-            "asset_code": cm.media_asset.asset_code,
-            "url": build_transformed_url(cm.media_asset, preset),
-            "alt_text": cm.media_asset.alt_text or variant.product.category.name,
-        }
+    for source, generic, name, target in (
+        ("variant", False, f"{variant.product.name} - {variant.title}", {"variant": variant}),
+        (
+            "product_fallback",
+            True,
+            variant.product.name,
+            {"media_type": MediaLink.TYPE_PRODUCT, "product": variant.product},
+        ),
+        (
+            "category_placeholder",
+            True,
+            variant.product.category.name,
+            {"category": variant.product.category},
+        ),
+    ):
+        link = main_link(**target)
+        if link is not None:
+            return {
+                "variant_id": variant.pk,
+                "sku": variant.sku,
+                "source": source,
+                "is_generic_illustration": generic,
+                "asset_code": link.media_asset.asset_code,
+                "url": build_transformed_url(link.media_asset, preset),
+                "alt_text": link.alt_text or link.media_asset.alt_text or name,
+            }
 
     placeholder = MediaAsset.objects.filter(
         folder__code="website-placeholders", is_active=True

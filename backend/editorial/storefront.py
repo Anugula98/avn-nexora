@@ -7,10 +7,12 @@ from wagtail.models import Site
 from catalog.models import Category, Product
 from catalog.serializers import ProductListSerializer
 from catalog.services import search_products
-from common.cloudinary_storage import editorial_image_sources
+from common.cloudinary_storage import editorial_image_sources, resized_image_url
 from editorial.blocks import storefront_url
 from editorial.models import EditorialBlogPostPage, EditorialHomePage, EditorialPage
 from inventory.services import get_stock_status_map
+from media_master.library import main_link
+from media_master.models import MediaLink
 
 
 def safe_url(value):
@@ -35,6 +37,23 @@ def image_payload(image, external="", alt=""):
         sources = editorial_image_sources(src, (480, 960, 1440))
         return {"src": sources[-1]["src"] if sources else src, "alt": alt, "srcSet": sources}
     return None
+
+
+def tile_image(url):
+    return resized_image_url(url, "c_fill,w_480,h_480") or url
+
+
+def share_image():
+    """The picture shown when a page is shared, or None when staff have not set one."""
+    link = main_link(site_slot=MediaLink.SLOT_SHARE_IMAGE)
+    if link is None:
+        return None
+    return {
+        "url": resized_image_url(link.image_url, "c_fill,w_1200,h_630") or link.image_url,
+        "width": 1200,
+        "height": 630,
+        "alt": link.alt_text or link.media_asset.alt_text or link.media_asset.name,
+    }
 
 
 def populated_categories():
@@ -163,7 +182,7 @@ def storefront_payload(home, request):
             "label": cat.name,
             "href": f"/categories/{cat.slug}",
             "description": cat.description or "",
-            "image_url": cat.image_url,
+            "image_url": tile_image(cat.image_url),
             "children": [
                 {
                     "label": child.name,
@@ -252,6 +271,7 @@ def storefront_payload(home, request):
         "description": strip_tags(home.hero_body),
         "seoTitle": home.seo_title,
         "seoDescription": home.search_description,
+        "shareImage": share_image(),
         "sections": sections,
         "announcement": serialize_links((item.value for item in home.announcement), categories),
         "navigation": navigation,

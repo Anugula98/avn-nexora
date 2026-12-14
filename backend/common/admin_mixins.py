@@ -537,12 +537,15 @@ class CSVAdminMixin:
 class ActiveToggleMixin:
     """Reusable bulk activate / deactivate (soft-archive) actions for models with is_active."""
 
+    def set_active(self, queryset: QuerySet[Any], active: bool) -> int:
+        return queryset.update(is_active=active)
+
     @admin.action(description="Activate selected", permissions=["change"])
     def activate_selected(self, request: HttpRequest, queryset: QuerySet[Any]) -> None:
-        updated = queryset.update(is_active=True)
+        updated = self.set_active(queryset, True)
         messages.success(request, f"Activated {updated} item(s).")
 
     @admin.action(description="Deactivate / Archive selected", permissions=["change"])
     def deactivate_selected(self, request: HttpRequest, queryset: QuerySet[Any]) -> None:
-        updated = queryset.update(is_active=False)
+        updated = self.set_active(queryset, False)
         messages.success(request, f"Deactivated {updated} item(s).")

@@ -31,22 +31,6 @@ export function siteDetails() {
   };
 }
 
-const CLOUDINARY_IMAGES = "https://res.cloudinary.com/venkat1998/image/upload";
-// Raise this after adding or replacing one of these pictures. Cloudinary's CDN remembers its answer
-// for an address, "not found" included, so visitors only get the new picture at a new address.
-const IMAGE_VERSION = "v2";
-
-export const SHARE_IMAGE = {
-  url: `${CLOUDINARY_IMAGES}/f_auto,q_auto,w_1200,h_630,c_fill/${IMAGE_VERSION}/avn-nexora/CMS/og-share.png`,
-  width: 1200,
-  height: 630,
-  alt: "AVN Nexora: 3D printing and custom manufacturing",
-};
-
-export function categoryImageUrl(slug: string): string {
-  return `${CLOUDINARY_IMAGES}/f_auto,q_auto,c_fill,w_480,h_480/${IMAGE_VERSION}/avn-nexora/categories/${slug}.png`;
-}
-
 /** Organization and WebSite structured data for the home page. */
 export function siteJsonLd(siteUrl: string, description?: string) {
   const origin = new URL(siteUrl).origin;

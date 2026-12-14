@@ -3,16 +3,16 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { SHARE_IMAGE } from "@/lib/site";
-import { getStorefront } from "@/services/storefront";
+import { getStorefront, shareMetadata } from "@/services/storefront";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost"),
-  title: "AVN Nexora — Print • Innovate • Explore",
-  description: "3D printing e-commerce and custom manufacturing platform for India.",
-  openGraph: { siteName: "AVN Nexora", type: "website", images: [SHARE_IMAGE] },
-  twitter: { card: "summary_large_image", images: [SHARE_IMAGE] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost"),
+    title: "AVN Nexora — Print • Innovate • Explore",
+    description: "3D printing e-commerce and custom manufacturing platform for India.",
+    ...shareMetadata(await getStorefront()),
+  };
+}
 
 export default async function RootLayout({
   children,

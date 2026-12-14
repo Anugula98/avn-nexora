@@ -38,6 +38,8 @@ export interface Storefront {
   description: string;
   seoTitle: string;
   seoDescription: string;
+  /** Link-preview picture, set in Django admin. */
+  shareImage?: { url: string; width: number; height: number; alt: string } | null;
   sections: StorefrontSection[];
   announcement: StorefrontLink[];
   navigation: StorefrontLink[];
@@ -69,6 +71,15 @@ async function fetchEditorial<T>(path: string): Promise<T | null> {
 export const getStorefront = cache(() => fetchEditorial<Storefront>("storefront/"));
 export const getEditorialPage = cache((slug: string) => fetchEditorial<EditorialContent>(`landing/${encodeURIComponent(slug)}/`));
 export const getBlogPost = cache((slug: string) => fetchEditorial<EditorialContent>(`blog/${encodeURIComponent(slug)}/`));
+/** Open Graph and Twitter settings with the link-preview picture, if there is one. */
+export function shareMetadata(home: Storefront | null) {
+  const images = home?.shareImage ? [{ ...home.shareImage, url: editorialImageUrl(home.shareImage.url) }] : [];
+  return {
+    openGraph: { siteName: "AVN Nexora", type: "website" as const, images },
+    twitter: { card: "summary_large_image" as const, images },
+  };
+}
+
 export const getBlogIndex = cache(() => fetchEditorial<{
   items: { title: string; slug: string; intro: string; published_date: string }[];
 }>("blog/"));

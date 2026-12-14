@@ -22,7 +22,6 @@ from catalog.models import (
     CompatibilityType,
     Product,
     ProductCompatibility,
-    ProductMedia,
     ProductTypeAttribute,
     ProductVariant,
     VariantAttributeValue,
@@ -32,6 +31,7 @@ from catalog.models import (
 # --- Schema-only serializers -------------------------------------------------------------
 # Describe the dicts returned by SerializerMethodFields so the OpenAPI schema (and the typed
 # frontend client generated from it) knows their shape. Never used to (de)serialize data.
+from media_master.models import MediaLink
 
 
 class ResolvedAttributeSchemaSerializer(serializers.Serializer):
@@ -143,8 +143,13 @@ class ProductVariantSerializer(serializers.ModelSerializer):
 
 
 class ProductMediaSerializer(serializers.ModelSerializer):
+    image_url = serializers.CharField(max_length=500)
+    thumb_url = serializers.CharField(read_only=True)
+    medium_url = serializers.CharField(read_only=True)
+    is_primary = serializers.SerializerMethodField()
+
     class Meta:
-        model = ProductMedia
+        model = MediaLink
         fields = [
             "id",
             "variant_id",
@@ -154,6 +159,10 @@ class ProductMediaSerializer(serializers.ModelSerializer):
             "alt_text",
             "is_primary",
         ]
+
+    def get_is_primary(self, obj: MediaLink) -> bool:
+        """The product's main picture, not the main picture of one variant."""
+        return obj.is_primary and obj.variant_id is None
 
 
 class AttributeGroupSerializer(serializers.ModelSerializer):
@@ -424,7 +433,7 @@ class ProductListSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name", read_only=True)
     category_slug = serializers.CharField(source="category.slug", read_only=True)
     variants = ProductVariantSerializer(many=True, read_only=True)
-    media = ProductMediaSerializer(many=True, read_only=True)
+    media = ProductMediaSerializer(source="gallery", many=True, read_only=True)
 
     class Meta:
         model = Product

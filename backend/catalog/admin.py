@@ -40,7 +40,6 @@ from catalog.models import (
     CompatibilityType,
     Product,
     ProductCompatibility,
-    ProductMedia,
     ProductTypeAttribute,
     ProductVariant,
     VariantAttributeValue,
@@ -55,6 +54,8 @@ from inventory.services import (
     get_stock_status_map,
     list_active_warehouses,
 )
+from media_master.admin_forms import MediaLinkInline, ProductMediaLinkInline
+from media_master.models import MediaLink
 
 
 def _render_thumbnail(url: str, alt: str, size: int = 36) -> str:
@@ -215,38 +216,6 @@ class ProductAdminForm(forms.ModelForm):
         return instance
 
 
-class ProductMediaAdminForm(forms.ModelForm):
-    upload_image = forms.ImageField(
-        required=False,
-        label="Upload Image to Cloudinary",
-        help_text="Optional: upload an image file directly to Cloudinary to auto-fill URLs.",
-    )
-
-    class Meta:
-        model = ProductMedia
-        fields = "__all__"
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self.fields["image_url"].required = False
-
-    def clean(self) -> dict[str, Any]:
-        cleaned = super().clean() or {}
-        image_file = cleaned.get("upload_image")
-        if image_file:
-            secure_url, thumb, medium = _upload_to_cloudinary(
-                image_file, folder="avn-nexora/products"
-            )
-            cleaned["image_url"] = secure_url
-            if not cleaned.get("thumb_url"):
-                cleaned["thumb_url"] = thumb
-            if not cleaned.get("medium_url"):
-                cleaned["medium_url"] = medium
-        elif not cleaned.get("image_url"):
-            self.add_error("image_url", "Provide an Image URL or upload an image to Cloudinary.")
-        return cleaned
-
-
 class ProductVariantForm(forms.ModelForm):
     class Meta:
         model = ProductVariant
@@ -288,12 +257,6 @@ class ProductVariantInline(TabularInline):
     tab = True
 
 
-class ProductMediaInline(TabularInline):
-    model = ProductMedia
-    extra = 1
-    tab = True
-
-
 class AttributeValueInline(TabularInline):
     model = AttributeValue
     extra = 1
@@ -303,6 +266,7 @@ class AttributeValueInline(TabularInline):
 @admin.register(Brand)
 class BrandAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     form = BrandAdminForm
+    inlines = [MediaLinkInline]
     readonly_fields = ("logo_preview_large",)
     actions = [
         "export_selected_csv",
@@ -368,6 +332,7 @@ class BrandAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
 @admin.register(Category)
 class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     form = CategoryAdminForm
+    inlines = [MediaLinkInline]
     readonly_fields = ("image_preview_large",)
     actions = [
         "export_selected_csv",
@@ -496,7 +461,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     )
     search_fields = ("name", "slug", "short_description", "variants__sku")
     prepopulated_fields = {"slug": ("name",)}
-    inlines = [ProductVariantInline, ProductMediaInline, AttributeValueInline]
+    inlines = [ProductVariantInline, ProductMediaLinkInline, AttributeValueInline]
     actions = [
         "export_selected_csv",
         "export_selected_xlsx",
@@ -606,7 +571,8 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     )
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Product]:
-        return super().get_queryset(request).prefetch_related("variants", "media")
+        products = super().get_queryset(request)
+        return products.prefetch_related("variants", "media_links__media_asset")
 
     @action(description="Export All CSV", url_path="export-all-csv", permissions=["view"])
     def export_all_csv_action(self, request: HttpRequest) -> HttpResponse:
@@ -639,26 +605,6 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         result = import_products_csv(csv_text=csv_text, actor=request.user)
         errors = [f"Row {e['row']}: {e['error']}" for e in result.get("errors", [])]
         return int(result.get("imported", 0)), errors
-
-    def save_model(
-        self, request: HttpRequest, obj: Product, form: forms.ModelForm, change: bool
-    ) -> None:
-        super().save_model(request, obj, form, change)
-        if obj.image_url:
-            primary_media = obj.media.filter(is_primary=True).first()
-            if primary_media is None and not obj.media.exists():
-                ProductMedia.objects.create(
-                    product=obj,
-                    image_url=obj.image_url,
-                    thumb_url=obj.thumbnail_url,
-                    alt_text=obj.name,
-                    is_primary=True,
-                )
-            elif primary_media is not None and form.cleaned_data.get("upload_image"):
-                primary_media.image_url = obj.image_url
-                if obj.thumbnail_url:
-                    primary_media.thumb_url = obj.thumbnail_url
-                primary_media.save(update_fields=["image_url", "thumb_url"])
 
     def _clone_product(self, src: Product) -> Product:
         with transaction.atomic():
@@ -696,13 +642,14 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 meta_title=src.meta_title,
                 meta_description=src.meta_description,
             )
+            variants: dict[int, ProductVariant] = {}
             for var in src.variants.all():
                 sku_idx = 1
                 new_sku = f"{var.sku}-COPY"
                 while ProductVariant.objects.filter(sku=new_sku).exists():
                     sku_idx += 1
                     new_sku = f"{var.sku}-COPY{sku_idx}"
-                ProductVariant.objects.create(
+                variants[var.pk] = ProductVariant.objects.create(
                     product=copy,
                     sku=new_sku,
                     title=var.title,
@@ -718,15 +665,17 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                     material=var.material,
                     is_active=var.is_active,
                 )
-            for media in src.media.all():
-                ProductMedia.objects.create(
+            copy.media_links.all().delete()  # made from image_url; the gallery below has it too
+            for link in src.media_links.all():
+                MediaLink.objects.create(
                     product=copy,
-                    image_url=media.image_url,
-                    thumb_url=media.thumb_url,
-                    medium_url=media.medium_url,
-                    alt_text=media.alt_text,
-                    sort_order=media.sort_order,
-                    is_primary=media.is_primary,
+                    variant=variants.get(link.variant_id) if link.variant_id else None,
+                    media_asset=link.media_asset,
+                    media_role=link.media_role,
+                    alt_text=link.alt_text,
+                    position=link.position,
+                    is_primary=link.is_primary,
+                    is_active=link.is_active,
                 )
             for attr in src.attributes.all():
                 AttributeValue.objects.create(
@@ -800,7 +749,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         url = (
             obj.thumbnail_url
             or obj.image_url
-            or next((m.thumb_url or m.image_url for m in obj.media.all()), "")
+            or next((m.thumb_url or m.image_url for m in obj.gallery()), "")
         )
         return _render_thumbnail(url, obj.name)
 
@@ -809,7 +758,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         url = (
             obj.thumbnail_url
             or obj.image_url
-            or next((m.thumb_url or m.image_url for m in obj.media.all()), "")
+            or next((m.thumb_url or m.image_url for m in obj.gallery()), "")
         )
         return _render_thumbnail(url, obj.name, size=96)
 
@@ -1049,36 +998,6 @@ class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         stock_map = get_stock_status_map([obj.pk])
         avail = int(stock_map.get(obj.pk, {}).get("available", 0))
         return _render_stock_badge(avail)
-
-
-@admin.register(ProductMedia)
-class ProductMediaAdmin(CSVAdminMixin, ModelAdmin):
-    form = ProductMediaAdminForm
-    readonly_fields = ("image_preview_large",)
-
-    class Media:
-        css = {"all": ("catalog/admin_ui.css",)}
-        js = ("catalog/admin_ui.js",)
-    list_display = ("image_preview", "product", "variant", "is_primary", "sort_order", "image_url")
-    list_filter = ("is_primary",)
-    search_fields = ("product__name", "alt_text", "image_url")
-    fields = (
-        ("product", "variant"),
-        ("upload_image", "image_preview_large"),
-        "image_url",
-        ("thumb_url", "medium_url"),
-        ("alt_text", "sort_order", "is_primary"),
-    )
-
-    @admin.display(description="Preview")
-    def image_preview(self, obj: ProductMedia) -> str:
-        return _render_thumbnail(obj.thumb_url or obj.image_url, obj.alt_text or obj.product.name)
-
-    @admin.display(description="Current Preview")
-    def image_preview_large(self, obj: ProductMedia) -> str:
-        return _render_thumbnail(
-            obj.thumb_url or obj.image_url, obj.alt_text or obj.product.name, size=96
-        )
 
 
 class AttributeOptionInline(TabularInline):

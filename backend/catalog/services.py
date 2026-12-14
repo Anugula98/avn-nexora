@@ -40,7 +40,6 @@ from catalog.models import (
     Brand,
     Category,
     Product,
-    ProductMedia,
     ProductVariant,
     VariantAttributeValue,
 )
@@ -50,6 +49,8 @@ from common.cloudinary_storage import (
     configure_cloudinary,
     is_cloudinary_configured,
 )
+from media_master.library import asset_for_url
+from media_master.models import MediaLink
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
@@ -158,7 +159,7 @@ def search_products(params: dict[str, Any]) -> QuerySet[Product]:
         .select_related("brand", "category")
         .prefetch_related(
             Prefetch("variants", queryset=ProductVariant.objects.filter(is_active=True)),
-            "media",
+            "media_links__media_asset",
             "attributes__definition",
         )
     )
@@ -340,7 +341,7 @@ def compare_products(product_ids: list[int]) -> dict[str, Any]:
     products = list(
         public_products().filter(pk__in=unique_ids)
         .select_related("brand", "category")
-        .prefetch_related("variants", "attributes__definition", "media")
+        .prefetch_related("variants", "attributes__definition", "media_links__media_asset")
     )
     if len(products) != len(unique_ids):
         raise ValidationError("One or more selected products were not found.")
@@ -409,7 +410,7 @@ def compare_products(product_ids: list[int]) -> dict[str, Any]:
                 "min_price_inr": str(
                     min((v.price_inr for v in p.variants.all()), default=Decimal("0.00"))
                 ),
-                "image_url": (first_media.image_url if (first_media := p.media.first()) else ""),
+                "image_url": pictures[0].image_url if (pictures := p.gallery()) else "",
             }
             for p in ordered_products
         ],
@@ -423,7 +424,7 @@ def upload_product_media(
     uploaded_file: UploadedFile,
     alt_text: str = "",
     is_primary: bool = False,
-) -> ProductMedia:
+) -> MediaLink:
     """Validate and store product image in Cloudinary or local media, then trigger resizing."""
     content_type = getattr(uploaded_file, "content_type", "")
     if content_type not in ALLOWED_IMAGE_TYPES:
@@ -461,17 +462,17 @@ def upload_product_media(
                 fh.write(chunk)
         image_url = f"{settings.MEDIA_URL}{key}"
 
-    media = ProductMedia.objects.create(
+    asset = asset_for_url(
+        image_url, name=product.name, thumb_url=thumb_url, medium_url=medium_url
+    )
+    media = MediaLink.objects.create(
         product=product,
-        image_url=image_url,
-        thumb_url=thumb_url,
-        medium_url=medium_url,
+        media_asset=asset,
         alt_text=alt_text or product.name,
         is_primary=is_primary,
     )
-    generate_responsive_media.delay(media.pk)
-    media.refresh_from_db()
-    return media
+    generate_responsive_media.delay(asset.pk)
+    return MediaLink.objects.select_related("media_asset").get(pk=media.pk)
 
 
 def export_products_csv() -> str:

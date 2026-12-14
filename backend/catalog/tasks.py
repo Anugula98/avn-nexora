@@ -8,25 +8,25 @@ from celery import shared_task
 from django.conf import settings
 from PIL import Image
 
-from catalog.models import ProductMedia
+from media_master.models import MediaAsset
 
 logger = logging.getLogger(__name__)
 
 
 @shared_task
-def generate_responsive_media(media_id: int) -> dict[str, str]:
-    """Generate 300px thumb and 800px medium variants for local product media."""
-    media = ProductMedia.objects.filter(pk=media_id).first()
+def generate_responsive_media(asset_id: int) -> dict[str, str]:
+    """Generate 300px thumb and 800px medium variants for pictures stored on this server."""
+    media = MediaAsset.objects.filter(pk=asset_id).first()
     if media is None:
         return {"status": "not_found"}
 
-    if not media.image_url.startswith(settings.MEDIA_URL):
+    if not media.secure_url.startswith(settings.MEDIA_URL):
         return {"status": "skipped_remote"}
 
-    rel_path = media.image_url[len(settings.MEDIA_URL) :].lstrip("/")
+    rel_path = media.secure_url[len(settings.MEDIA_URL) :].lstrip("/")
     src_path = Path(settings.MEDIA_ROOT) / rel_path
     if not src_path.exists():
-        logger.warning("Source media file missing for media_id=%s", media_id)
+        logger.warning("Source media file missing for asset_id=%s", asset_id)
         return {"status": "missing_file"}
 
     with Image.open(src_path) as img:
