@@ -4,24 +4,18 @@ import { FallbackImage } from "@/components/media/FallbackImage";
 import { Card } from "@/components/ui/card";
 import type { Product } from "@/services/catalog";
 import { resolvePublicBackendUrl } from "@/services/api";
+import { discountFromMrp, formatInr, priceWithGst } from "@/lib/price";
 import { QuickProduct } from "./QuickProduct";
 
 export function ProductCard({ product, list = false }: { product: Product; list?: boolean }) {
   const prices = product.variants.map((variant) => Number(variant.price_inr)).filter(Number.isFinite);
   const price = prices.length ? Math.min(...prices) : null;
-  const priceLabel = price === null ? "Price unavailable" : new Intl.NumberFormat("en-IN", {
-    style: "currency", currency: "INR",
-  }).format(price);
+  const priceLabel = price === null ? "Price unavailable" : formatInr(price);
   const lowestVariant = product.variants.find((v) => Number(v.price_inr) === price);
-  const mrp = lowestVariant?.mrp_inr ? Number(lowestVariant.mrp_inr) : null;
-  const discountPct =
-    price !== null && mrp !== null && Number.isFinite(mrp) && mrp > price
-      ? Math.round(((mrp - price) / mrp) * 100)
-      : 0;
-  const mrpLabel =
-    discountPct > 0 && mrp !== null
-      ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(mrp)
-      : null;
+  const discountPct = lowestVariant
+    ? discountFromMrp(lowestVariant.price_inr, lowestVariant.gst_rate, lowestVariant.mrp_inr)
+    : 0;
+  const mrpLabel = discountPct > 0 ? formatInr(Number(lowestVariant?.mrp_inr)) : null;
   const anyInStock = product.variants.some((v) => v.stock_status === "in_stock");
   const primaryImage = product.media.find((m) => m.is_primary) || product.media[0];
   const fallbackRaw = product.thumbnail_url || product.image_url || "";
@@ -92,17 +86,23 @@ export function ProductCard({ product, list = false }: { product: Product; list?
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
         <div className="flex flex-wrap items-baseline gap-2">
           <span className="text-base font-bold text-foreground">
             {prices.some((value) => value !== price) ? "From " : ""}{priceLabel}
           </span>
+          {lowestVariant && <span className="text-xs text-muted-foreground">+ GST</span>}
           {mrpLabel && (
-            <span className="text-xs text-muted-foreground line-through">{mrpLabel}</span>
+            <span className="text-xs text-muted-foreground">MRP <s>{mrpLabel}</s></span>
+          )}
+          {lowestVariant && (
+            <span className="w-full text-xs text-muted-foreground">
+              {formatInr(priceWithGst(lowestVariant.price_inr, lowestVariant.gst_rate))} incl. GST
+            </span>
           )}
         </div>
         <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
             anyInStock
               ? "bg-primary/15 text-primary"
               : "bg-muted text-muted-foreground"

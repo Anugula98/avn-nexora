@@ -1,5 +1,6 @@
 "use client";
 
+import { discountFromMrp, formatInr, priceWithGst } from "@/lib/price";
 import React, { useId, useRef, useState } from "react";
 import { useCanRun3D } from "@/hooks/useCanRun3D";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -49,12 +50,9 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
     ? resolvePublicBackendUrl(activeImage.image_url)
     : fallbackImageUrl;
   const activeAlt = activeImage?.alt_text || product.name;
-  const selectedPrice = selected ? Number(selected.price_inr) : null;
-  const selectedMrp = selected?.mrp_inr ? Number(selected.mrp_inr) : null;
-  const discountPct =
-    selectedPrice !== null && selectedMrp !== null && Number.isFinite(selectedMrp) && selectedMrp > selectedPrice
-      ? Math.round(((selectedMrp - selectedPrice) / selectedMrp) * 100)
-      : 0;
+  const discountPct = selected
+    ? discountFromMrp(selected.price_inr, selected.gst_rate, selected.mrp_inr)
+    : 0;
   const view3D = preview ? null : product3DView(product, selected);
   const can3D = useCanRun3D(view3D !== null);
   const [wants3D, setWants3D] = useState(false);
@@ -162,9 +160,10 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
             <div className="flex items-baseline justify-between gap-2">
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-2xl font-bold text-foreground">₹{selected.price_inr}</span>
+                <span className="text-sm text-muted-foreground">+ GST</span>
                 {discountPct > 0 && (
                   <>
-                    <span className="text-sm text-muted-foreground line-through">₹{selected.mrp_inr}</span>
+                    <span className="text-sm text-muted-foreground">MRP <s>₹{selected.mrp_inr}</s></span>
                     <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">
                       {discountPct}% OFF
                     </span>
@@ -182,6 +181,10 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
                 {selected.stock_status === "in_stock" ? "In Stock" : "Out of Stock"}
               </span>
             </div>
+            <p className="text-sm text-foreground">
+              {formatInr(priceWithGst(selected.price_inr, selected.gst_rate))} including{" "}
+              {Number(selected.gst_rate)}% GST
+            </p>
             <p className="text-xs text-muted-foreground">
               SKU: <span className="font-mono text-foreground">{selected.sku}</span> • GST{" "}
               {selected.gst_rate}% • HSN {selected.hsn_code}
