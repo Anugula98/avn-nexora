@@ -139,7 +139,10 @@ class DirectModelUploadView(APIView):
             )
 
         try:
-            store_direct_upload(model_file=model_file, token=token, payload=request.body)
+            # Not request.body: Django refuses that above 2.5 MB (DATA_UPLOAD_MAX_MEMORY_SIZE).
+            # The limit for 3D files is checked while the body is read.
+            body = request.stream or io.BytesIO()
+            store_direct_upload(model_file=model_file, token=token, body=body)
         except SignedUrlError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
         except (ModelFileValidationError, ModelFileStateError) as exc:

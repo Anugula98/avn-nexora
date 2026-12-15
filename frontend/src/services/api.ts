@@ -89,6 +89,8 @@ function extractErrorMessage(data: unknown, fallback: string): string {
 
 /** Default limit for one API call; a hung request otherwise leaves the page busy forever. */
 export const DEFAULT_TIMEOUT_MS = 30_000;
+/** For a form with a file: a 10 MB photo takes 80 seconds at 1 Mbit/s. */
+export const UPLOAD_TIMEOUT_MS = 5 * 60_000;
 export const NETWORK_ERROR_MESSAGE =
   "Could not reach the server. Check your connection and try again.";
 export const TIMEOUT_ERROR_MESSAGE = "The server took too long to respond. Try again.";
@@ -102,7 +104,11 @@ export async function apiRequest<T>(
   path: ApiPathWithQuery,
   options: ApiRequestOptions = {}
 ): Promise<T> {
-  const { timeoutMs = DEFAULT_TIMEOUT_MS, signal: callerSignal, ...init } = options;
+  const {
+    timeoutMs = options.body instanceof FormData ? UPLOAD_TIMEOUT_MS : DEFAULT_TIMEOUT_MS,
+    signal: callerSignal,
+    ...init
+  } = options;
   const method = (init.method || "GET").toUpperCase();
   const headers = new Headers(init.headers);
   if (typeof init.body === "string" && !headers.has("Content-Type")) {

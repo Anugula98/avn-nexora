@@ -42,6 +42,19 @@ def allowed_hosts(environ: "os._Environ[str] | dict[str, str]") -> list[str]:
 
 ALLOWED_HOSTS: list[str] = allowed_hosts(os.environ)
 
+
+def public_api_origin(environ: "os._Environ[str] | dict[str, str]") -> str:
+    """PUBLIC_API_ORIGIN, or the address Render gives this service, or "" if there is neither."""
+    origin = environ.get("PUBLIC_API_ORIGIN", "").strip().rstrip("/")
+    render_host = environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+    return origin or (f"https://{render_host}" if render_host else "")
+
+
+# Where a browser reaches this API directly. Large 3D files are sent there, because the shop's
+# server holds what it passes on in memory (launch gate L-62). Empty: through the shop.
+# The shop's address must then be in CORS_ALLOWED_ORIGINS.
+PUBLIC_API_ORIGIN = public_api_origin(os.environ)
+
 INSTALLED_APPS = [
     "unfold",
     "unfold.contrib.filters",
