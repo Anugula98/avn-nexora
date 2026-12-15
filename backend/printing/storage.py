@@ -4,10 +4,12 @@ import hashlib
 import http.client
 import io
 import logging
+import shutil
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import IO
 
 import cloudinary.uploader
 import cloudinary.utils
@@ -124,9 +126,10 @@ def generate_upload_url(
     content_type: str,
     expires_in: int,
 ) -> tuple[str, str]:
-    """Return (upload_url, upload_method) for direct-to-storage upload."""
+    """Return (upload_url, upload_method). The link leads past the shop's server if it can."""
     token = sign_action_token(model_file_id=model_file_id, action="upload")
-    return f"/api/v1/printing/files/{model_file_id}/direct-upload/?token={token}", "PUT"
+    path = f"/api/v1/printing/files/{model_file_id}/direct-upload/?token={token}"
+    return f"{settings.PUBLIC_API_ORIGIN}{path}", "PUT"
 
 
 def generate_download_url(
@@ -155,11 +158,16 @@ def save_private_object(
     content_type: str = "application/octet-stream",
 ) -> None:
     """Save bytes to private Cloudinary storage or local private storage."""
+    save_private_file(storage_key, io.BytesIO(content))
+
+
+def save_private_file(storage_key: str, file: IO[bytes]) -> None:
+    """Like save_private_object, for a file that is already on disk."""
     if _use_cloudinary():
         configure_cloudinary()
         try:
             cloudinary.uploader.upload(
-                io.BytesIO(content),
+                file,
                 public_id=_cloudinary_public_id(storage_key),
                 resource_type="raw",
                 type="private",
@@ -170,7 +178,8 @@ def save_private_object(
             logger.exception("Private storage did not accept %s", storage_key)
             raise StorageUnavailableError from exc
         return
-    save_local_object(storage_key, content)
+    with _local_path(storage_key).open("wb") as target:
+        shutil.copyfileobj(file, target)
 
 
 def read_object_head_and_stats(
