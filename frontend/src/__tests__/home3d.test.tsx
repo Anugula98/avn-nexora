@@ -204,10 +204,11 @@ describe("model studio", () => {
     fireEvent.change(input, { target: { files: [new File(["x"], "part.obj")] } });
     expect(screen.getByRole("alert")).toHaveTextContent("not an STL file");
     fireEvent.change(input, { target: { files: [cube()] } });
-    expect(await screen.findByText("10.0 × 10.0 × 10.0 mm")).toBeInTheDocument();
+    // Opening a file loads the real three.js, which takes seconds on a busy machine.
+    expect(await screen.findByText("10.0 × 10.0 × 10.0 mm", {}, { timeout: 15_000 })).toBeInTheDocument();
     expect(screen.getByText("1.0 cm³")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toBeEmptyDOMElement();
     expect(screen.getByRole("link", { name: "Request a quote" })).toHaveAttribute("href", "/custom-print");
     expect(screen.getByRole("link", { name: "Corporate Orders" })).toHaveAttribute("href", "/b2b");
-  });
+  }, 20_000);
 });
