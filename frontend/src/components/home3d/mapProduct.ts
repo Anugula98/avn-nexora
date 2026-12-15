@@ -1,0 +1,105 @@
+import { discountFromMrp, priceWithGst } from "@/lib/price";
+import { resolvePublicBackendUrl } from "@/services/api";
+import type { Product, ProductVariant } from "@/services/catalog";
+
+/** Shown on the spool when a variant has no colour value in the catalogue. */
+export const NEUTRAL_COLOUR = "#9aa3a9";
+const HEX = /^#[0-9a-f]{6}$/i;
+
+export interface CardVariant {
+  id: number;
+  sku: string;
+  /** Colour name, or the variant title where the colour alone would be ambiguous. */
+  name: string;
+  /** Null when the catalogue has no colour value, for example "Transparent". */
+  hex: string | null;
+  price: number;
+  priceWithGst: number;
+  mrp: number | null;
+  discount: number;
+  inStock: boolean;
+  photo: string | null;
+}
+
+export interface CardProduct {
+  id: number;
+  slug: string;
+  title: string;
+  url: string;
+  text: string;
+  minQuantity: number;
+  /** The 3D stand-in, or null for products that have none. */
+  model: "spool" | "resin" | null;
+  /** The built-in models carry an AVN Nexora label, which is wrong on another brand. */
+  ownBrand: boolean;
+  finish: "satin" | "matte" | "gloss";
+  label: string;
+  photo: string | null;
+  hasColours: boolean;
+  variants: CardVariant[];
+}
+
+const MODELS: Record<string, CardProduct["model"]> = { filament: "spool", resin: "resin" };
+
+/** The catalogue has no finish field, so read it from the product name and material. */
+function finishOf(words: string): CardProduct["finish"] {
+  if (/\bmatte?\b|carbon|\bcf\b|wood|marble/i.test(words)) return "matte";
+  return /silk|petg|translucent/i.test(words) ? "gloss" : "satin";
+}
+
+/** "AVN Nexora PLA Matte Filament" becomes "PLA Matte", which fits on the spool. */
+function labelOf(product: Product): string {
+  const name = product.name
+    .replace(product.brand_name, "")
+    .replace(/\bfilament\b/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return name && name.length <= 22 ? name : product.variants[0]?.material || "Filament";
+}
+
+function photoOf(media?: Product["media"][number]): string | null {
+  return media ? resolvePublicBackendUrl(media.medium_url || media.image_url) : null;
+}
+
+function mapVariant(variant: ProductVariant, product: Product, repeated: Set<string>): CardVariant {
+  const discount = discountFromMrp(variant.price_inr, variant.gst_rate, variant.mrp_inr);
+  return {
+    id: variant.id,
+    sku: variant.sku,
+    name: variant.colour && !repeated.has(variant.colour) ? variant.colour : variant.title,
+    hex: HEX.test(variant.colour_hex) ? variant.colour_hex : null,
+    price: Number(variant.price_inr),
+    priceWithGst: priceWithGst(variant.price_inr, variant.gst_rate),
+    mrp: discount > 0 ? Number(variant.mrp_inr) : null,
+    discount,
+    inStock: variant.stock_status === "in_stock",
+    photo: photoOf(product.media.find((media) => media.variant_id === variant.id)),
+  };
+}
+
+/** Maps the catalogue API product to what the 3D product card needs. */
+export function mapProduct(product: Product): CardProduct {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const { colour } of product.variants) {
+    if (seen.has(colour)) repeated.add(colour);
+    seen.add(colour);
+  }
+  const main = product.media.find((media) => media.is_primary) ?? product.media[0];
+  const plainPhoto = product.thumbnail_url || product.image_url;
+  return {
+    id: product.id,
+    slug: product.slug,
+    title: product.name,
+    url: `/products/${product.slug}`,
+    text: product.short_description,
+    minQuantity: Math.max(1, product.min_order_quantity ?? 1),
+    model: MODELS[product.product_type] ?? null,
+    ownBrand: /^avn nexora$/i.test(product.brand_name),
+    finish: finishOf(`${product.name} ${product.variants[0]?.material ?? ""}`),
+    label: labelOf(product),
+    photo: photoOf(main) ?? (plainPhoto ? resolvePublicBackendUrl(plainPhoto) : null),
+    hasColours: product.variants.some((variant) => variant.colour),
+    variants: product.variants.map((variant) => mapVariant(variant, product, repeated)),
+  };
+}

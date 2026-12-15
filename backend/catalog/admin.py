@@ -38,6 +38,7 @@ from catalog.models import (
     Category,
     CompatibilityRule,
     CompatibilityType,
+    Model3D,
     Product,
     ProductCompatibility,
     ProductTypeAttribute,
@@ -334,6 +335,23 @@ class BrandAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         return _render_thumbnail(obj.logo_url, obj.name, size=96)
 
 
+@admin.register(Model3D)
+class Model3DAdmin(ModelAdmin):
+    list_display = ("name", "source")
+    search_fields = ("name",)
+    fields = ("name", "file_url")
+
+    @admin.display(description="Shows")
+    def source(self, obj: Model3D) -> str:
+        return "Your .glb file" if obj.file_url else "Built-in drawing"
+
+    def has_delete_permission(self, request: HttpRequest, obj: Model3D | None = None) -> bool:
+        # Staff cannot create a built-in model again.
+        if obj and obj.built_in:
+            return False
+        return super().has_delete_permission(request, obj)
+
+
 @admin.register(Category)
 class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     form = CategoryAdminForm
@@ -349,9 +367,13 @@ class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     class Media:
         css = {"all": ("catalog/admin_ui.css",)}
         js = ("catalog/admin_ui.js",)
-    list_display = ("image_preview", "name", "slug", "parent", "position", "is_active")
-    list_editable = ("position",)
-    list_filter = ("is_active",)
+    list_display = (
+        "image_preview", "name", "slug", "parent", "position", "show_on_home", "model_3d",
+        "is_active",
+    )
+    list_editable = ("position", "show_on_home", "model_3d")
+    list_select_related = ("parent", "model_3d")
+    list_filter = ("is_active", "show_on_home")
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
     csv_columns = [
@@ -380,6 +402,7 @@ class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     fields = (
         ("name", "slug"),
         ("parent", "position", "is_active"),
+        ("show_on_home", "model_3d"),
         ("upload_image", "image_preview_large"),
         "image_url",
         "description",

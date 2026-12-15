@@ -9,6 +9,7 @@ from catalog.serializers import ProductListSerializer
 from catalog.services import search_products
 from common.cloudinary_storage import editorial_image_sources, resized_image_url
 from editorial.blocks import storefront_url
+from editorial.fields import StreamValues
 from editorial.models import EditorialBlogPostPage, EditorialHomePage, EditorialPage
 from inventory.services import get_stock_status_map
 from media_master.library import main_link
@@ -174,6 +175,7 @@ def storefront_payload(home, request):
 
     active_categories = list(
         Category.objects.filter(is_active=True, parent__isnull=True)
+        .select_related("model_3d")
         .prefetch_related("children")
         .order_by("position", "name")[:12]
     )
@@ -198,12 +200,21 @@ def storefront_payload(home, request):
         }
         for cat in active_categories
     ]
+    home_category_links = [
+        {
+            **link,
+            "model": cat.model_3d.built_in if cat.model_3d else "",
+            "glb": cat.model_3d.file_url if cat.model_3d else "",
+        }
+        for cat, link in zip(active_categories, dynamic_category_links, strict=True)
+        if cat.show_on_home
+    ]
     if dynamic_category_links:
         for section in sections:
             if section.get("kind") == "categories" or (
                 (section.get("title") or "").strip().lower() == "shop by category"
             ):
-                section["links"] = dynamic_category_links
+                section["links"] = home_category_links
 
     if featured_serialized:
         attached = False
@@ -272,6 +283,12 @@ def storefront_payload(home, request):
         "seoTitle": home.seo_title,
         "seoDescription": home.search_description,
         "shareImage": share_image(),
+        "hero3d": {
+            "title": home.hero_title,
+            "text": home.hero_text,
+            "part": home.hero_part,
+            "colours": StreamValues().to_representation(home.hero_colours),
+        },
         "sections": sections,
         "announcement": serialize_links((item.value for item in home.announcement), categories),
         "navigation": navigation,

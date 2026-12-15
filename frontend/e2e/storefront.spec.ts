@@ -2,15 +2,16 @@ import { expect, test } from "@playwright/test";
 
 for (const [label, width, height] of [
   ["desktop", 1440, 1000],
-  ["tablet", 834, 1112],
-  ["mobile", 390, 844],
+  ["tablet", 768, 1024],
+  ["mobile", 360, 780],
 ] as const) {
   test(`published storefront at ${label} width`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("From first layer to finished part.");
     await expect(page.getByRole("link", { name: "Explore the shop" })).toHaveAttribute("href", "/shop");
-    await expect(page.getByRole("img", { name: /print head forming a cyan prototype/i })).toBeVisible();
+    // Hidden from screen readers once the 3D printer has replaced it.
+    await expect(page.getByRole("img", { name: /print head forming a cyan prototype/i, includeHidden: true })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 
@@ -56,7 +57,7 @@ test("reduced motion keeps the static hero image", async ({ browser }) => {
   await page.goto("/");
   await expect(page.locator('[data-hero3d="off"]')).toBeVisible();
   await expect(page.getByRole("img", { name: /print head forming a cyan prototype/i })).toBeVisible();
-  await expect(page.locator(".store-hero canvas")).toHaveCount(0);
+  await expect(page.locator(".h3d canvas[role=img]")).toHaveCount(0);
   await context.close();
 });
 

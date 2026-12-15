@@ -11,7 +11,7 @@
 | `PaymentCheckout` | Hosted checkout and verified payment status |
 | `TrackingForm` | Order and shipment lookup with guest credentials or authenticated ownership; refreshes itself until the order is finished |
 | `TrustStrip`, `CategoryTileImage` | Home page delivery, warranty, payment and support facts; category tile picture with an icon when the image is missing |
-| `Hero3D`, `HeroCanvas` | Animated printer over the home page image, with a pause button. The image stays in the page and is what visitors see first |
+| `home3d/*` (`Home3D`, `PrinterHero`, `Categories`, `ProductCard3D`, `ModelStudio`, `Turntable`) | The 3D home page. All cards share one WebGL renderer (`src/three/turntable.js`). Pictures, icons or a flat spool show until 3D is ready, and where it does not run |
 | `ProductViewer3D`, `MaterialPreview3D`, `Viewer3DShell` | "3D view" of a product: its GLB model, or a spool/bottle in the chosen variant's colour and finish |
 | `ModelViewer3D` | Custom-print preview: printer build volume, red outline when too big, live size, overhang and wireframe modes |
 | `CameraButtons` | Rotate, tilt, zoom and reset buttons, so every 3D view works without a mouse |

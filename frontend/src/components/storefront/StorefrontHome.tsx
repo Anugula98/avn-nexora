@@ -1,11 +1,8 @@
 import Link from "next/link";
 import { FallbackImage } from "@/components/media/FallbackImage";
-import { Fragment } from "react";
 import { ArrowRight, Box, Layers3, Package, PenTool, Printer, ScanLine, Wrench, type LucideIcon } from "lucide-react";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CategoryTileImage } from "./CategoryTileImage";
-import { Hero3D } from "./Hero3D";
-import { TrustStrip } from "./TrustStrip";
 import {
   editorialImageUrl, type Storefront, type StorefrontLink, type StorefrontImage, type StorefrontSection,
 } from "@/services/storefront";
@@ -48,7 +45,7 @@ function imageSrcSet(image: StorefrontImage) {
   return [...widths].map(([width, src]) => `${src} ${width}w`).join(", ") || undefined;
 }
 
-function SectionImage({ section, priority }: { section: StorefrontSection; priority: boolean }) {
+export function SectionImage({ section, priority = false }: { section: StorefrontSection; priority?: boolean }) {
   const image = section.image ?? section.mobileImage;
   if (!image) return null;
   const mobile = section.mobileImage;
@@ -68,8 +65,63 @@ function SectionImage({ section, priority }: { section: StorefrontSection; prior
   );
 }
 
-/** `landing` adds the parts that belong to the home page only (blog and CMS pages share this component). */
-export function StorefrontHome({ home, landing = false }: { home: Storefront; landing?: boolean }) {
+export function StorefrontSectionView({ section, hero = false }: { section: StorefrontSection; hero?: boolean }) {
+  const Heading = hero ? "h1" : "h2";
+  const useLinkGrid = section.layout === "grid" && section.kind !== "hero";
+  return (
+    <section
+      className={`store-section ${hero ? "store-hero" : ""}`}
+      data-layout={section.layout || "stack"}
+      data-background={section.background || "surface"}
+      data-image={Boolean(section.image || section.mobileImage)}
+      aria-labelledby={section.title ? `section-${section.id}` : undefined}
+    >
+      {(section.title || section.description || section.links?.length) ? (
+        <div className="store-section-copy">
+          {section.eyebrow && <p className="store-eyebrow">{section.eyebrow}</p>}
+          {section.title && <Heading id={`section-${section.id}`}>{section.title}</Heading>}
+          {section.description && <p className="store-section-description">{section.description}</p>}
+          {!useLinkGrid && !!section.links?.length && (
+            <div className="store-cta-row">
+              {section.links.map((item, linkIndex) => (
+                <Link key={item.href} href={item.href} className={`store-button ${linkIndex > 0 ? "store-button-secondary" : ""}`}>
+                  {item.label}<ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
+      <SectionImage section={section} priority={hero} />
+      {useLinkGrid && !!section.links?.length && (
+        <ul className="store-section-links" data-kind={section.kind}>
+          {section.links.map((item) => {
+            const { image, Icon } = categoryTile(item);
+            return (
+              <li key={item.href}>
+                <Link href={item.href} className="store-tile">
+                  {section.kind === "categories" && image && <CategoryTileImage src={image} />}
+                  <span className="store-tile-icon"><Icon size={22} aria-hidden="true" /></span>
+                  <strong>{item.label}</strong>
+                  {item.description && <span>{item.description}</span>}
+                  <ArrowRight size={16} className="store-tile-arrow" aria-hidden="true" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {!!section.products?.length && (
+        <div className="store-section-products grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {section.products.map((product) => <ProductCard key={product.id} product={product} />)}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Blog and CMS pages. The home page has its own layout: see components/home3d/Home3D. */
+export function StorefrontHome({ home }: { home: Storefront }) {
   const heroIndex = home.sections.findIndex((section) => section.kind === "hero" && section.title);
   return (
     <div className="store-home">
@@ -80,67 +132,9 @@ export function StorefrontHome({ home, landing = false }: { home: Storefront; la
           {home.description && <p>{home.description}</p>}
         </header>
       )}
-      {landing && heroIndex < 0 && <TrustStrip />}
-      {home.sections.map((section, index) => {
-        const hero = index === heroIndex;
-        const Heading = hero ? "h1" : "h2";
-        const useLinkGrid = section.layout === "grid" && section.kind !== "hero";
-        return (
-          <Fragment key={section.id}>
-          <section
-            className={`store-section ${hero ? "store-hero" : ""}`}
-            data-layout={section.layout || "stack"}
-            data-background={section.background || "surface"}
-            data-image={Boolean(section.image || section.mobileImage)}
-            aria-labelledby={section.title ? `section-${section.id}` : undefined}
-          >
-            {(section.title || section.description || section.links?.length) ? (
-              <div className="store-section-copy">
-                {section.eyebrow && <p className="store-eyebrow">{section.eyebrow}</p>}
-                {section.title && <Heading id={`section-${section.id}`}>{section.title}</Heading>}
-                {section.description && <p className="store-section-description">{section.description}</p>}
-                {!useLinkGrid && !!section.links?.length && (
-                  <div className="store-cta-row">
-                    {section.links.map((item, linkIndex) => (
-                      <Link key={item.href} href={item.href} className={`store-button ${linkIndex > 0 ? "store-button-secondary" : ""}`}>
-                        {item.label}<ArrowRight size={16} aria-hidden="true" />
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : null}
-            {landing && hero && (section.image || section.mobileImage)
-              ? <Hero3D><SectionImage section={section} priority /></Hero3D>
-              : <SectionImage section={section} priority={hero} />}
-            {useLinkGrid && !!section.links?.length && (
-              <ul className="store-section-links" data-kind={section.kind}>
-                {section.links.map((item) => {
-                  const { image, Icon } = categoryTile(item);
-                  return (
-                    <li key={item.href}>
-                      <Link href={item.href} className="store-tile">
-                        {section.kind === "categories" && image && <CategoryTileImage src={image} />}
-                        <span className="store-tile-icon"><Icon size={22} aria-hidden="true" /></span>
-                        <strong>{item.label}</strong>
-                        {item.description && <span>{item.description}</span>}
-                        <ArrowRight size={16} className="store-tile-arrow" aria-hidden="true" />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {!!section.products?.length && (
-              <div className="store-section-products grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {section.products.map((product) => <ProductCard key={product.id} product={product} />)}
-              </div>
-            )}
-          </section>
-          {landing && hero && <TrustStrip />}
-          </Fragment>
-        );
-      })}
+      {home.sections.map((section, index) => (
+        <StorefrontSectionView key={section.id} section={section} hero={index === heroIndex} />
+      ))}
     </div>
   );
 }
