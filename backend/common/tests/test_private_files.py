@@ -563,6 +563,42 @@ def test_startup_check_reports_missing_and_half_set_cloudinary_settings(settings
     assert check_cloudinary(None) == []
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "CLOUDINARY_URL=cloudinary://123:hidden-value@demo-cloud",  # the name pasted with the value
+        '"cloudinary://123:hidden-value@demo-cloud"',
+        "cloudinary://<123>:<hidden-value>@demo-cloud",  # Cloudinary's own example has the brackets
+        "cloudinary://demo-cloud",
+        "cloudinary://123@demo-cloud",
+        "cloudinary://123:hidden-value@",
+        "cloudinary://123:hidden-value@demo-cloud ",
+        "https://123:hidden-value@demo-cloud",
+        "cloudinary://123:hidden-value@[demo-cloud",
+        " ",
+    ],
+)
+def test_startup_check_refuses_an_unusable_cloudinary_url(settings: Any, url: str) -> None:
+    """Staging, 2026-12-16: no customer file could be saved, and nothing said so at the start."""
+    settings.CLOUDINARY_URL = url
+    # Private files use CLOUDINARY_URL alone when it is set, so these do not help.
+    settings.CLOUDINARY_CLOUD_NAME = "demo-cloud"
+    settings.CLOUDINARY_API_KEY, settings.CLOUDINARY_API_SECRET = "123", "hidden-value"
+    problems = check_cloudinary(None)
+    assert [c.id for c in problems] == ["avn.E002"]
+    assert "CLOUDINARY_URL" in str(problems[0].msg)
+    assert "hidden-value" not in f"{problems[0].msg} {problems[0].hint}"
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["cloudinary://123:hidden-value@demo-cloud", "cloudinary://123:a_B-9@Demo_cloud2?secure=true"],
+)
+def test_startup_check_accepts_a_usable_cloudinary_url(settings: Any, url: str) -> None:
+    settings.CLOUDINARY_URL = url
+    assert check_cloudinary(None) == []
+
+
 def test_frontend_source_never_mentions_the_cloudinary_credentials() -> None:
     frontend = Path(django_settings.BASE_DIR).parent / "frontend"
     if not (frontend / "src").exists():

@@ -8,6 +8,7 @@ from typing import Any
 from django.conf import settings
 from django.core.checks import Error, Warning, register
 
+from common.cloudinary_storage import cloudinary_url_is_usable
 from integrations.shipping import COURIERS, courier_problem, server_courier
 
 
@@ -41,9 +42,20 @@ def check_malware_scanning(app_configs: Any, **kwargs: Any) -> list[Error | Warn
 
 @register("security")
 def check_cloudinary(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
-    """Half-set credentials would silently turn uploads off; none means files on this disk."""
-    if getattr(settings, "CLOUDINARY_URL", ""):
-        return []
+    """Half-set or unreadable credentials stop uploads; none means files on this disk."""
+    url = getattr(settings, "CLOUDINARY_URL", "")
+    if url:
+        if cloudinary_url_is_usable(url):
+            return []
+        return [  # never show the value: it holds the secret
+            Error(
+                "CLOUDINARY_URL cannot be read: no customer file could be saved.",
+                hint="It must look like cloudinary://KEY:SECRET@CLOUD_NAME, without quotes, < >, "
+                "spaces or its own name in front. Or remove it and set CLOUDINARY_CLOUD_NAME, "
+                "CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.",
+                id="avn.E002",
+            )
+        ]
     names = ("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET")
     missing = [name for name in names if not getattr(settings, name, "")]
     if missing and len(missing) < len(names):

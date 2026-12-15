@@ -495,3 +495,18 @@ data, one server process. Not yet run in GitHub CI, not on Render, not with Clou
 | That journey and the upload journeys, three times each | All passed |
 | `e2e/resend_verification.spec.ts` three times | 3 of 3 passed |
 | Migration `printing/0006` on an empty database and on a seeded one that held 100 MB | Both 50 MB afterwards; all 13 uploaded files kept |
+
+### Unusable Cloudinary setting (L-74, 2026-12-16)
+
+Branch `cloudinary-setting-check`, on top of `280a1cb`. PostgreSQL 17.4 on Windows, no live Cloudinary. Full suite, browser
+tests and GitHub CI not run for this change.
+
+| Check | Result |
+| --- | --- |
+| New tests before the code: 10 unusable values | All failed |
+| `common`, `printing` and `checkout/tests/test_seller.py` with the check | 867 passed |
+| `manage.py migrate` with unusable values, also with the three other values set as on staging | Stops with `avn.E002`; the secret is not shown |
+
+**Staging, 2026-12-16 (`fdb9d7e`, as a guest):** 51 MB refused ("maximum allowed size of 50 MB"); the upload link leads to
+the API; 1 MB and 19 MB models failed with 503 (L-74). An admin login recorded the visitor's real address (L-61); the shop's
+two settings were missing, so the route through the shop is not checked.
