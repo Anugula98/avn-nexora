@@ -122,7 +122,7 @@ Owners are roles and dates are proposals until real names are agreed.
 | A4 Operations | Tested locally | Production-size restore **externally blocked**: owner with the infrastructure lead, 2026-12-29 (L-08). Alert routing: infrastructure lead, 2026-12-22 (L-11). Staging drills: 2026-12-29 (L-09, L-10) |
 | A5 Security and documents | Tested, also in CI | Owner approves the exception for 47 Debian findings without a fix, before launch |
 | A6 Live payment and refund | **Externally blocked** | Owner, 2026-12-22 (L-01, L-02) |
-| A6 Live shipment | Connection repaired for Shiprocket (L-56); the shipment is **externally blocked** | Operations lead, 2026-12-23 (L-03, L-22) |
+| A6 Live shipment | Connections built for Delhivery (used first) and Shiprocket (L-56); the shipment is **externally blocked** | Operations lead, 2026-12-23 (L-03, L-22) |
 | A6 Accountant and lawyer | **Externally blocked** | Owner, 2027-01-08 (L-06, L-07) |
 | A6 Keyboard and screen-reader pass | **Externally blocked** (needs a person) | QA lead, 2027-01-05 (L-14) |
 | A6 Soft launch | **Externally blocked** | Owner, after the items above |
@@ -130,7 +130,7 @@ Owners are roles and dates are proposals until real names are agreed.
 ## 4. Not verified
 
 - **Live services:** real money, a real courier, Cloudinary, email to an inbox, ClamAV, Sentry. No accounts or keys here.
-- **Shiprocket itself:** no account. The requests were checked against a stand-in built from its published reference.
+- **Delhivery and Shiprocket themselves:** no accounts. The requests were checked against stand-ins built from their published references.
 - **Anything needing the worker on staging:** invoices, emails, daily checks. The worker is not running there (L-30).
 - **Recovery of a task from a crashed worker:** the local Redis 5 is too old for it.
 - **Real-size restore, and speed under real load:** no production-size data or server.

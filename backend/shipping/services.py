@@ -11,7 +11,7 @@ from django.utils import timezone
 from audit.services import record_audit_event
 from events.models import EventType
 from events.services import emit
-from integrations.shipping import ShippingProvider, get_shipping_provider
+from integrations.shipping import COURIERS, ShippingProvider, get_shipping_provider
 from manufacturing.services import assert_order_ready_to_ship
 from orders.models import Order, OrderLine
 from orders.services import transition
@@ -80,6 +80,10 @@ def courier_payload(
         }
         if address
         else None,
+        "seller": {
+            "name": order.seller.trade_name or order.seller.legal_name,
+            "gstin": order.seller.gstin,
+        },
         "items": items,
         "total_inr": sum(
             (i["price_with_tax_inr"] * i["quantity"] for i in items), Decimal("0.00")
@@ -188,6 +192,7 @@ def create_shipment_for_order(
             return shipment  # a second click finished first
         shipment.awb_number = result["awb"]
         shipment.courier = result.get("courier", courier)
+        shipment.courier_service = prov.code
         shipment.label_url = result.get("label_url", "")
         shipment.status = Shipment.STATUS_CREATED
         shipment.last_error = result.get("warning", "")[:255]
@@ -268,12 +273,20 @@ def record_tracking_event(
         return None, False
 
 
+def _courier_of(shipment: Shipment, known: dict[str, ShippingProvider]) -> ShippingProvider:
+    """The courier that has this parcel, whatever the flags say now."""
+    name = shipment.courier_service
+    if name not in known:
+        known[name] = get_shipping_provider(name if name in COURIERS else None)
+    return known[name]
+
+
 def poll_active_shipments(*, provider: ShippingProvider | None = None) -> int:
     """Fallback polling task for active shipments.
 
     One unreadable shipment does not stop the others; when none could be read, the task fails.
     """
-    prov = provider or get_shipping_provider()
+    couriers: dict[str, ShippingProvider] = {}
     active = list(
         Shipment.objects.filter(
             status__in=[Shipment.STATUS_CREATED, Shipment.STATUS_IN_TRANSIT]
@@ -286,7 +299,7 @@ def poll_active_shipments(*, provider: ShippingProvider | None = None) -> int:
         if not ship.awb_number:
             continue
         try:
-            events = prov.track(ship.awb_number)
+            events = (provider or _courier_of(ship, couriers)).track(ship.awb_number)
         except OSError as exc:
             logger.warning("Could not read tracking of shipment %s: %s", ship.pk, exc)
             last_error = exc

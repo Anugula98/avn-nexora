@@ -21,7 +21,7 @@ in that session on PostgreSQL 17.4.
 | --- | --- | --- | --- | --- |
 | Razorpay (payments, refunds) | Yes | Yes | Test mode only: order, card payment and partial refund (2026-12-11); a webhook on staging (2026-12-13). **No real money yet** | **Externally blocked** (L-01, L-02): live keys, webhook address and its own secret. Replace the published test key (L-24) |
 | Shiprocket (shipping) | Yes, repaired 2026-12-15 (L-56) | Yes: every request, against a stand-in built from Shiprocket's reference | No | **Externally blocked** (L-03, L-22): account, saved pickup location, webhook token |
-| Delhivery (shipping, alternative) | **No.** The shipment request is not in Delhivery's format. It refuses to ship; it no longer makes up numbers (L-56) | Only choosing the provider and refusals | No | Not usable for launch. Use Shiprocket, or have this connection built (L-22) |
+| Delhivery (shipping, **used first**) | Yes, built 2026-12-15 (L-56) | Yes: every request, against a stand-in built from Delhivery's reference | No | **Externally blocked** (L-03, L-22): account, registered pickup location, test key, then live key |
 | Cloudinary (pictures, private customer files) | Yes | Yes (A3) | No | **Externally blocked** (L-05): account. Check its file size limit (L-51) |
 | Email out (SMTP) | Yes | Yes (kept in memory; staging writes it to the log) | No | **Externally blocked** (L-04, L-27): mail provider, SPF/DKIM/DMARC for the domain |
 | Email in (support replies) | Yes | Yes | No | **Externally blocked** (L-17): mail provider's inbound routing and a shared secret |
@@ -49,6 +49,14 @@ in that session on PostgreSQL 17.4.
   - The webhook URL `https://<site>/api/v1/payments/webhook/` registered in the Razorpay dashboard.
 - **Note:** if `RAZORPAY_WEBHOOK_SECRET` is empty, webhook verification falls back to the key secret. Razorpay signs with the webhook secret, so a missing secret shows up as rejected webhooks, not accepted forgeries. Set it.
 
+### Choosing the courier
+
+- **Django admin > Feature flags:** `courier_delhivery` (on) and `courier_shiprocket` (off). A change works at once, and the page says which courier is used now and whether its login is missing.
+- **To switch to Shiprocket:** turn `courier_shiprocket` on and `courier_delhivery` off. While both are on, Delhivery is used. With both off, nothing ships.
+- **Parcels already booked stay with their courier.** Each shipment remembers it, and tracking keeps asking that one. Keep the old courier's login on the server until those parcels are delivered.
+- **Before retrying a failed shipment after a switch**, check that the first courier did not book it after all.
+- **`DELIVERY_PROVIDER`** on the server overrides the flags. Development uses `fake`; leave it unset in production.
+
 ### Shiprocket — `backend/integrations/shipping.py` (`ShiprocketShippingProvider`)
 
 - **Reference:** <https://apidocs.shiprocket.in>, read 2026-12-15.
@@ -58,7 +66,6 @@ in that session on PostgreSQL 17.4.
 - **Returns** are collected from the customer's address and go to the pickup location. If the courier refuses, the return stays *Requested* and can be approved again. Follow the return parcel in Shiprocket; the app does not track it.
 - **Weight:** what staff enter, else the products' weights from the catalogue, else 1 kg. Box size: what staff enter, else 20x20x20 cm. A wrong weight can cost extra at the courier, so fill in product weights.
 - **Set in production:**
-  - `DELIVERY_PROVIDER=shiprocket`
   - `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`: an API user, made in Shiprocket under Settings > API.
   - `SHIPROCKET_PICKUP_LOCATION`: the exact name of a saved pickup location. **All** parcels leave from this one place, whichever warehouse holds the stock.
   - `SHIPROCKET_WEBHOOK_TOKEN`: the same value as the webhook's security token. The webhook address is `https://<site>/api/v1/shipping/webhook/`.
@@ -68,8 +75,20 @@ in that session on PostgreSQL 17.4.
 
 ### Delhivery — `backend/integrations/shipping.py` (`DelhiveryShippingProvider`)
 
-- **Not usable:** the shipment request is not in Delhivery's format. Without a real tracking number it refuses; choosing it in production gives warning `avn.W004`.
-- **Tested (fake):** selection, an invalid key, and that no number is made up.
+- **Reference:** <https://delhivery-express-api-doc.readme.io>, read 2026-12-15.
+- **A shipment:** check the PIN code, look for an earlier attempt, create the parcel (this gives the tracking number), then ask for a pickup. *Create shipment* can be run again after any error without booking twice.
+- **Pickup:** one request per day, for 14:00: today if before noon, otherwise the next day, never Sunday. It tells Delhivery to expect 1 parcel, so for more, ask your account manager for an automatic daily pickup. If the request fails, the shipment keeps its number and Django admin says so.
+- **Returns** are collected from the customer and go to the registered pickup location. Delhivery schedules these itself. Follow them in Delhivery; the app does not track returns.
+- **Labels are printed in Delhivery's panel.** Its API gives data for a label, not a document.
+- **From ₹50,000** a parcel needs an e-way bill, which the app cannot send. It refuses; book that parcel in Delhivery.
+- **Tracking** is read by the background worker (L-30). Delhivery's push service is not connected.
+- **GSTIN:** Delhivery requires the seller's. It comes from Django admin > Sellers, which still holds a placeholder (L-06).
+- **Set in production:**
+  - `DELHIVERY_API_KEY`: the live key from your account manager.
+  - `DELHIVERY_PICKUP_LOCATION`: the exact registered name; capital letters count.
+- **To try it first:** set Delhivery's **test** key and `DELHIVERY_TEST_MODE=true` on a development computer, with `DELIVERY_PROVIDER` empty. Nothing is collected. Production refuses test mode.
+- **Tested (stand-in):** `shipping/tests/test_delhivery.py`.
+- **Only Delhivery's test system or a real parcel can show:** that it accepts our order numbers and encoding, that tracking accepts the key in the request header, and that its search finds a parcel straight after a lost answer.
 
 ### Cloudinary — `backend/common/cloudinary_storage.py`, `common/media_service.py`, `printing/storage.py`, `media_master`
 

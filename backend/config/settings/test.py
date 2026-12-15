@@ -4,7 +4,16 @@ from pathlib import Path
 
 from .base import *  # noqa: F403
 
-for _env_key in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET"):
+# Tests must never reach a real payment or courier account, whatever .env holds.
+for _env_key in (
+    "RAZORPAY_KEY_ID",
+    "RAZORPAY_KEY_SECRET",
+    "RAZORPAY_WEBHOOK_SECRET",
+    "DELIVERY_PROVIDER",
+    "DELHIVERY_API_KEY",
+    "SHIPROCKET_EMAIL",
+    "SHIPROCKET_PASSWORD",
+):
     os.environ.pop(_env_key, None)
 
 DEBUG = True

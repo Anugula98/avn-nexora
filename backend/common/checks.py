@@ -7,7 +7,7 @@ from typing import Any
 from django.conf import settings
 from django.core.checks import Error, Warning, register
 
-from integrations.shipping import chosen_courier, courier_problem
+from integrations.shipping import COURIERS, courier_problem, server_courier
 
 
 @register("security")
@@ -68,11 +68,18 @@ def check_cloudinary(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
 
 @register("security")
 def check_courier(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
-    """Production ships with a real courier, or not at all (launch gate L-56)."""
+    """Production ships with a real courier, or not at all (launch gate L-56).
+
+    Looks at the server's settings only: the flags that choose between the couriers are in the
+    database, which may not be reachable here. Django admin warns when a flag has no login.
+    """
     if not settings.REQUIRE_COURIER:
         return []
-    problem = courier_problem()
-    if problem and settings.ALLOW_FAKE_COURIER:
+    names = [server_courier()] if server_courier() else list(COURIERS)
+    problems = [courier_problem(name) for name in names]
+    if not all(problems):
+        return []
+    if settings.ALLOW_FAKE_COURIER:
         return [
             Warning(
                 "Shipments use the fake courier (ALLOW_FAKE_COURIER is set): nothing is delivered.",
@@ -80,21 +87,11 @@ def check_courier(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
                 id="avn.W003",
             )
         ]
-    if problem:
-        return [
-            Error(
-                problem,
-                hint="See docs/INTEGRATIONS.md. To run with the fake courier on purpose (staging "
-                "only), set ALLOW_FAKE_COURIER=True.",
-                id="avn.E003",
-            )
-        ]
-    if chosen_courier() == "delhivery":
-        return [
-            Warning(
-                "The Delhivery connection is not complete: shipments will be refused (L-56).",
-                hint="Set DELIVERY_PROVIDER=shiprocket.",
-                id="avn.W004",
-            )
-        ]
-    return []
+    return [
+        Error(
+            " ".join(problems),
+            hint="One courier is enough. See docs/INTEGRATIONS.md. To run with the fake courier on "
+            "purpose (staging only), set ALLOW_FAKE_COURIER=True.",
+            id="avn.E003",
+        )
+    ]

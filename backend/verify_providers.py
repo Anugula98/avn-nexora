@@ -31,6 +31,7 @@ from integrations.shipping import (  # noqa: E402
     DelhiveryShippingProvider,
     FakeShippingProvider,
     ShiprocketShippingProvider,
+    chosen_courier,
     get_shipping_provider,
 )
 
@@ -74,9 +75,9 @@ def main() -> None:
     print_section("SHIPPING PROVIDER CONFIGURATION")
 
     # Check environment variables
-    delivery_provider = os.environ.get("DELIVERY_PROVIDER", "fake").lower().strip()
+    delivery_provider = chosen_courier()
 
-    print(f"DELIVERY_PROVIDER: {delivery_provider}")
+    print(f"Courier (DELIVERY_PROVIDER, else the admin flags): {delivery_provider}")
 
     if delivery_provider == "delhivery":
         delhivery_api_key = os.environ.get("DELHIVERY_API_KEY", "").strip()

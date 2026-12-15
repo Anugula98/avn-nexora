@@ -20,6 +20,9 @@ DEFAULT_FLAGS: tuple[tuple[str, str], ...] = (
     ("bambu_lab_connector", "Optional Bambu Lab printer connector (off by default)"),
     # F1 scope decisions: API surfaces with no consumer yet, hidden until a page uses them.
     ("media_master_api", "Media Master HTTP API (Django admin screens stay available)"),
+    # Which courier gets new shipments (integrations/shipping.py). Delhivery is on from the start.
+    ("courier_delhivery", "Send new shipments with Delhivery (used first when both are on)"),
+    ("courier_shiprocket", "Send new shipments with Shiprocket (when Delhivery is off)"),
     ("fx_exchange_rates_api", "Exchange-rate admin API (no price calculation reads FX yet)"),
 )
 

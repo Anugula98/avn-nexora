@@ -68,7 +68,7 @@ the pre-deploy command; check current prices on Render before creating.
 - `ALLOW_UNSCANNED_UPLOADS=true`: no ClamAV on staging. The new system check `avn.E001`
   refuses to deploy production settings without `CLAMAV_ENABLED`; staging shows warning `avn.W001`.
   Production needs a clamd service (a Render private service running the ClamAV image).
-- `ALLOW_FAKE_COURIER=true`: no Shiprocket account on staging, so shipments use the fake courier (`avn.W003`).
+- `ALLOW_FAKE_COURIER=true`: no courier account on staging, so shipments use the fake courier (`avn.W003`).
   Without it staging refuses to create shipments. Production must not set it (`avn.E003`).
 - Free Key Value: no persistence; queued tasks are lost if it restarts.
 

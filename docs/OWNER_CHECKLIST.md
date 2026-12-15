@@ -6,7 +6,7 @@ Put your evidence (order number, date, name) next to each tick. Never write keys
 
 ## 0. First, or the checks below cannot pass
 
-- [x] Courier connection repaired for Shiprocket (L-56, engineering, 2026-12-15). Section 2 is the proof.
+- [x] Courier connections built for Delhivery and Shiprocket (L-56, engineering, 2026-12-15). Section 2 is the proof.
 - [ ] Background worker and scheduler running (L-30). Without them there are no invoices, emails or daily checks.
 - [ ] Real seller details in Django admin → Sellers: legal name, GSTIN, PAN, address, bank. Agree a shorter invoice number first (L-47).
 - [ ] Email provider (L-04), file storage (L-05), virus scanner (L-26), alerts to a person (L-11), paid API plan (L-32).
@@ -24,13 +24,14 @@ Put your evidence (order number, date, name) next to each tick. Never write keys
 
 ## 2. Live shipment (operations lead, 2026-12-23; L-03, L-22)
 
-- [ ] In Shiprocket: save a pickup location, add an API user, add money to the wallet, and set the webhook with a security token.
-- [ ] In production: set the five values listed under Shiprocket in [`INTEGRATIONS.md`](INTEGRATIONS.md). Delhivery is not usable yet.
+- [ ] From your Delhivery account manager: a test key, a live key, the exact name of the registered pickup location, and an automatic daily pickup. A prepaid account needs money in its wallet.
+- [ ] Try one shipment on Delhivery's test system first (steps in [`INTEGRATIONS.md`](INTEGRATIONS.md)).
+- [ ] In production: set `DELHIVERY_API_KEY` and `DELHIVERY_PICKUP_LOCATION`. In Django admin > Feature flags, `courier_delhivery` is on.
 - [ ] Fill in product weights in the catalogue. Without them every parcel is declared as 1 kg.
 - [ ] Orders → *Create shipment* for one real order. The tracking number must exist on the courier's own site. One starting with `AWB-` comes from the fake courier: stop.
-- [ ] In Shiprocket, the address, phone, items, weight and order value are right, and a pickup is booked.
-- [ ] Label prints; tracking updates in the shop; the order becomes **Delivered** by itself.
-- [ ] One return parcel is picked up. Follow it in Shiprocket; the app does not track returns.
+- [ ] In Delhivery, the address, phone, items, weight and order value are right, and a pickup is booked.
+- [ ] Label printed from Delhivery's panel; tracking updates in the shop; the order becomes **Delivered** by itself.
+- [ ] One return parcel is picked up. Follow it in Delhivery; the app does not track returns.
 
 ## 3. Professional review (owner, 2027-01-08; L-06, L-07)
 

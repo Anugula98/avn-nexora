@@ -6,4 +6,4 @@ class CommonConfig(AppConfig):
     name = "common"
 
     def ready(self) -> None:
-        from common import checks  # noqa: F401  (registers the system checks)
+        from common import checks, signals  # noqa: F401  (system checks, flag cache)

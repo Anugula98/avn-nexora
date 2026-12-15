@@ -26,6 +26,13 @@ class Shipment(models.Model):
     order = models.OneToOneField("orders.Order", on_delete=models.PROTECT, related_name="+")
     awb_number = models.CharField(max_length=64, unique=True, null=True, blank=True)
     courier = models.CharField(max_length=80, blank=True, default="")
+    courier_service = models.CharField(
+        max_length=20,
+        blank=True,
+        default="",
+        help_text="The service that booked the parcel (delhivery, shiprocket). Tracking asks it, "
+        "also after the courier flags change.",
+    )
     warehouse_id = models.PositiveBigIntegerField(default=1)
     weight_grams = models.PositiveIntegerField(default=1000)
     dimensions_cm = models.CharField(max_length=64, default="20x20x20")

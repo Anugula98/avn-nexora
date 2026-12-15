@@ -23,7 +23,6 @@ from django.utils import timezone
 from common.checks import check_courier
 from common.testing import make_variant
 from integrations.shipping import (
-    DelhiveryShippingProvider,
     FakeShippingProvider,
     ShiprocketShippingProvider,
     get_shipping_provider,
@@ -415,26 +414,7 @@ def test_poll_fails_when_no_shipment_could_be_read(shiprocket):
         poll_active_shipments()
 
 
-# --- No invented numbers, no silent fake courier -------------------------------------------------
-
-
-@pytest.mark.parametrize("answer", [TimeoutError("down"), (200, {"success": True})])
-def test_delhivery_never_invents_a_number(shiprocket, monkeypatch, answer):
-    monkeypatch.setattr(StandIn, "answer", lambda self, path, body: (200, {"success": True}))
-    if isinstance(answer, Exception):
-        monkeypatch.setattr("urllib.request.urlopen", _raise(answer))
-    provider = DelhiveryShippingProvider(api_key="stand-in")
-    with pytest.raises(OSError):
-        provider.create_shipment("AVN-1", {})
-    with pytest.raises(OSError):
-        provider.create_return("AVN-1", {})
-
-
-def _raise(error: Exception) -> Any:
-    def call(*args: Any, **kwargs: Any) -> Any:
-        raise error
-
-    return call
+# --- No silent fake courier -------------------------------------------------
 
 
 @pytest.fixture
@@ -481,14 +461,9 @@ def test_production_check_needs_login_and_pickup_location(live, monkeypatch):
     assert error.id == "avn.E003"
     assert "SHIPROCKET_PICKUP_LOCATION" in error.msg
     monkeypatch.setenv("SHIPROCKET_PICKUP_LOCATION", "Main Workshop")
+    monkeypatch.setenv("DELIVERY_PROVIDER", "shiprocket")
     assert check_courier(None) == []
     assert isinstance(get_shipping_provider(), ShiprocketShippingProvider)
-
-
-def test_delhivery_in_production_is_a_warning(live, monkeypatch):
-    monkeypatch.setenv("DELIVERY_PROVIDER", "delhivery")
-    monkeypatch.setenv("DELHIVERY_API_KEY", "stand-in")
-    assert [e.id for e in check_courier(None)] == ["avn.W004"]
 
 
 def test_development_is_unchanged(settings, monkeypatch):

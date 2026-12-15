@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import time
@@ -16,6 +17,8 @@ from typing import Any
 from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
+
+from common.services import is_enabled
 
 
 class ShippingProviderError(OSError):
@@ -41,6 +44,9 @@ class ShippingRateQuote:
 
 class ShippingProvider(ABC):
     """Abstract interface for shipping & logistics providers."""
+
+    # Stored with each shipment, so its tracking stays with the courier that has the parcel.
+    code = ""
 
     @abstractmethod
     def check_serviceability(self, pin_code: str) -> ServiceabilityResult:
@@ -70,6 +76,7 @@ class ShippingProvider(ABC):
 class FakeShippingProvider(ShippingProvider):
     """Deterministic fake shipping provider for tests and local development."""
 
+    code = "fake"
     UNSERVICEABLE_PINS = {"000000", "999999"}
 
     def check_serviceability(self, pin_code: str) -> ServiceabilityResult:
@@ -173,6 +180,7 @@ class ShiprocketShippingProvider(ShippingProvider):
     safe to repeat: the next attempt first looks up what Shiprocket already has for the order.
     """
 
+    code = "shiprocket"
     BASE_URL = "https://apiv2.shiprocket.in/v1/external"
     TOKEN_CACHE_KEY = "shiprocket:auth_token"  # noqa: S105
 
@@ -483,102 +491,125 @@ class ShiprocketShippingProvider(ShippingProvider):
         return {"return_awb": awb, "status": "pickup_scheduled", "warning": warning}
 
 
-class DelhiveryShippingProvider(ShippingProvider):
-    """Delhivery API implementation for shipping/delivery tracking."""
+def _delhivery_text(value: str) -> str:
+    """Delhivery refuses these characters: & # % ; and the backslash."""
+    return " ".join(re.sub(r"[#%;\\]", " ", value.replace("&", " and ")).split())
 
-    BASE_URL = "https://track.delhivery.com/api"
+
+def _delhivery_status(kind: str, name: str) -> str:
+    """Our status for a Delhivery scan. The same name means something else on the way back."""
+    status = re.sub(r"[^a-z]+", "_", name.lower().replace("\u00ad", "")).strip("_")
+    if kind == "RT":
+        return f"return_to_origin_{status}"
+    if kind == "DL" and status == "rto":
+        return "returned_to_origin"
+    if kind == "UD":
+        return {"dispatched": "out_for_delivery", "pending": "in_transit"}.get(status, status)
+    return status
+
+
+class DelhiveryShippingProvider(ShippingProvider):
+    """Delhivery's B2C API (https://delhivery-express-api-doc.readme.io).
+
+    One call creates the parcel and returns its tracking number (waybill). A lost answer is safe to
+    repeat: the next attempt first looks for a parcel with our order number.
+    """
+
+    code = "delhivery"
+    LIVE_URL = "https://track.delhivery.com"
+    TEST_URL = "https://staging-express.delhivery.com"
+    EWAY_BILL_FROM_INR = Decimal("50000")
 
     def __init__(
         self,
         api_key: str,
+        pickup_location: str = "",
+        test_mode: bool = False,
         timeout_seconds: int = 10,
         max_retries: int = 2,
     ) -> None:
         self.api_key = api_key
+        self.pickup_location = pickup_location
+        self.base_url = self.TEST_URL if test_mode else self.LIVE_URL
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
 
-    def _request(self, method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
-        last_exc: Exception | None = None
-        for attempt in range(self.max_retries + 1):
-            data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    def _request(self, method: str, path: str, data: bytes | None = None) -> Any:
+        """Only reads are repeated after an outage: a lost answer to a write may have worked."""
+        attempt = 0
+        while True:
             req = urllib.request.Request(  # noqa: S310
-                f"{self.BASE_URL}{path}",
+                f"{self.base_url}{path}",
                 data=data,
                 method=method,
                 headers={
                     "Authorization": f"Token {self.api_key}",
                     "Content-Type": "application/json",
+                    "Accept": "application/json",
                 },
             )
+            attempt += 1
+            may_repeat = method == "GET" and attempt <= self.max_retries
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:  # noqa: S310
                     return json.loads(resp.read().decode("utf-8"))
             except urllib.error.HTTPError as exc:
-                last_exc = exc
-                if exc.code >= 500 and attempt < self.max_retries:
-                    time.sleep(0.2 * (2**attempt))
+                if exc.code >= 500 and may_repeat:
+                    time.sleep(0.2 * (2 ** (attempt - 1)))
                     continue
-                raise
-            except (TimeoutError, OSError) as exc:
-                last_exc = exc
-                if attempt < self.max_retries:
-                    time.sleep(0.2 * (2**attempt))
-                    continue
-                raise
-        if last_exc:
-            raise last_exc
-        raise RuntimeError("Delhivery request failed.")
+                reason = self._reason(exc)
+                if exc.code in (401, 403) and "pickup" not in reason.lower():
+                    reason = "Check DELHIVERY_API_KEY."
+                raise ShippingProviderError(
+                    f"Delhivery answered {exc.code}. {reason}".strip()
+                ) from exc
+            except (OSError, ValueError) as exc:
+                if not may_repeat:
+                    raise ShippingProviderError(
+                        "Delhivery did not answer. Try again: nothing is booked twice."
+                    ) from exc
+                time.sleep(0.2 * (2 ** (attempt - 1)))
+
+    @staticmethod
+    def _reason(exc: urllib.error.HTTPError) -> str:
+        try:
+            body = json.loads(exc.read().decode("utf-8"))
+        except (OSError, ValueError):
+            return ""
+        return " ".join(str(v) for v in body.values()) if isinstance(body, dict) else ""
+
+    def _pin(self, pin_code: str) -> dict[str, Any]:
+        """Delhivery's entry for a PIN code; empty when it does not go there."""
+        cache_key = f"delhivery:pin:{pin_code}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return dict(cached)
+        query = urllib.parse.urlencode({"filter_codes": pin_code})
+        rows = self._request("GET", f"/c/api/pin-codes/json/?{query}").get("delivery_codes") or []
+        entry = dict(rows[0].get("postal_code") or {}) if rows else {}
+        found = {name: entry.get(name) for name in ("pre_paid", "pickup")} if entry else {}
+        cache.set(cache_key, found, timeout=300)
+        return found
 
     def check_serviceability(self, pin_code: str) -> ServiceabilityResult:
-        """Check if Delhivery services a given PIN code."""
         cleaned = pin_code.strip()
         if not re.match(r"^\d{6}$", cleaned):
             return ServiceabilityResult(serviceable=False, reason="PIN code must be 6 digits.")
-
-        cache_key = f"delhivery:svc:{cleaned}"
-        cached = cache.get(cache_key)
-        if cached is not None:
-            return ServiceabilityResult(**cached)
-
-        try:
-            data = self._request("GET", f"/pin-codes/json/?filter={cleaned}")
-            # Delhivery returns serviceable PIN codes in the response
-            if data.get("delivery_codes", []):
-                days = 3 if cleaned.startswith(("11", "12", "40", "56")) else 5
-                res = ServiceabilityResult(
-                    serviceable=True, reason="Serviceable", estimated_days=days
-                )
-            else:
-                res = ServiceabilityResult(
-                    serviceable=False, reason=f"PIN code {cleaned} not serviceable."
-                )
-        except (TimeoutError, OSError, urllib.error.HTTPError):
-            # Fallback to fake provider behavior
-            res = ServiceabilityResult(serviceable=True, reason="Serviceable", estimated_days=5)
-
-        cache.set(
-            cache_key,
-            {
-                "serviceable": res.serviceable,
-                "reason": res.reason,
-                "estimated_days": res.estimated_days,
-            },
-            timeout=300,
-        )
-        return res
+        if self._pin(cleaned).get("pre_paid") != "Y":
+            return ServiceabilityResult(
+                serviceable=False, reason=f"PIN code {cleaned} not serviceable."
+            )
+        days = 3 if cleaned.startswith(("11", "12", "40", "56")) else 5
+        return ServiceabilityResult(serviceable=True, reason="Serviceable", estimated_days=days)
 
     def get_rates(self, pin_code: str, weight_grams: int) -> list[ShippingRateQuote]:
-        """Get shipping rates for a PIN code and weight."""
+        """Our own flat prices, not Delhivery's."""
         svc = self.check_serviceability(pin_code)
         if not svc.serviceable:
             return []
-
-        # Delhivery standard rates
         base_rate = Decimal("70.00") if weight_grams <= 500 else Decimal("99.00")
         if weight_grams > 2000:
             base_rate = Decimal("149.00")
-
         return [
             ShippingRateQuote(
                 carrier="Delhivery Standard",
@@ -587,81 +618,207 @@ class DelhiveryShippingProvider(ShippingProvider):
             )
         ]
 
+    def _find_waybill(self, reference: str) -> str:
+        """The tracking number Delhivery already gave our order number, from an earlier attempt."""
+        query = urllib.parse.urlencode({"ref_ids": reference})
+        data = self._request("GET", f"/api/v1/packages/json/?{query}")
+        for row in data.get("ShipmentData") or []:
+            parcel = row.get("Shipment") or {}
+            if str(parcel.get("ReferenceNo")) != reference:
+                continue
+            if (parcel.get("Status") or {}).get("StatusType") == "CN":
+                raise ShippingProviderError(
+                    f"Order {reference} was cancelled in Delhivery, which does not accept the "
+                    "same order number again. Book this parcel in Delhivery itself."
+                )
+            return str(parcel.get("AWB") or "")
+        return ""
+
+    def _book(self, reference: str, payload: dict[str, Any], *, is_return: bool) -> str:
+        """Create the parcel, unless an earlier attempt already did; return its waybill."""
+        if not self.pickup_location:
+            raise ShippingProviderError("DELHIVERY_PICKUP_LOCATION is not set.")
+        address = payload["address"]
+        if not address:
+            raise ShippingProviderError("The order has no delivery address.")
+        if payload["total_inr"] >= self.EWAY_BILL_FROM_INR:
+            raise ShippingProviderError(
+                "A parcel worth 50,000 rupees or more needs an e-way bill, which the app cannot "
+                "send. Book this parcel in Delhivery itself."
+            )
+        phone = _phone(address["phone"])
+        length, breadth, height = _box_size(str(payload["dimensions_cm"]))
+        if self._pin(address["pin_code"]).get("pickup" if is_return else "pre_paid") != "Y":
+            raise ShippingProviderError(
+                f"Delhivery does not {'collect from' if is_return else 'deliver to'} "
+                f"PIN code {address['pin_code']}."
+            )
+        if found := self._find_waybill(reference):
+            return found
+
+        items = payload["items"]
+        hsn_codes = dict.fromkeys(item["hsn_code"] for item in items if item["hsn_code"])
+        parcel = {
+            "order": reference,
+            "order_date": timezone.localtime(payload["order_date"]).strftime("%Y-%m-%d %H:%M:%S"),
+            # A return is collected from the customer and goes to the pickup location.
+            "payment_mode": "Pickup" if is_return else "Prepaid",
+            "name": _delhivery_text(address["recipient_name"]),
+            "add": _delhivery_text(", ".join(filter(None, (address["line1"], address["line2"])))),
+            "city": _delhivery_text(address["city"]),
+            "state": _delhivery_text(address["state"]),
+            "country": "India",
+            "pin": int(address["pin_code"]),
+            "phone": phone,
+            "products_desc": _delhivery_text(", ".join(item["name"] for item in items))[:256],
+            "quantity": str(sum(item["quantity"] for item in items)),
+            "hsn_code": ",".join(hsn_codes),
+            "total_amount": float(payload["total_inr"]),
+            "cod_amount": 0,
+            "seller_name": _delhivery_text(payload["seller"]["name"]),
+            "seller_gst_tin": payload["seller"]["gstin"],
+            "weight": str(payload["weight_grams"]),
+            "shipment_length": math.ceil(length),
+            "shipment_width": math.ceil(breadth),
+            "shipment_height": math.ceil(height),
+            "shipping_mode": "Surface",
+        }
+        warehouse = {"name": self.pickup_location}
+        body = json.dumps({"shipments": [parcel], "pickup_location": warehouse})
+        form = urllib.parse.urlencode({"format": "json", "data": body}).encode("ascii")
+        answer = self._request("POST", "/api/cmu/create.json", form)
+        packages = answer.get("packages") or []
+        package = packages[0] if packages else {}
+        if package.get("status") == "Success" and package.get("waybill"):
+            return str(package["waybill"])
+        remarks = package.get("remarks") or []
+        remarks = [remarks] if isinstance(remarks, str) else remarks
+        reason = " ".join(str(r) for r in (*remarks, answer.get("rmk") or "") if r)
+        if "ClientWarehouse" in reason:
+            reason = (
+                f"It has no pickup location named '{self.pickup_location}' (capital letters "
+                "count). Correct DELHIVERY_PICKUP_LOCATION."
+            )
+        raise ShippingProviderError(f"Delhivery gave no tracking number. {reason}".strip())
+
+    def _request_pickup(self) -> str:
+        """Ask Delhivery to come, once per day: one visit collects everything that is ready.
+
+        Returns a warning for staff when that did not work.
+        """
+        now = timezone.localtime()
+        day = now.date() if now.hour < 12 else now.date() + timedelta(days=1)
+        if day.weekday() == 6:
+            day += timedelta(days=1)
+        cache_key = f"delhivery:pickup:{self.pickup_location}:{day}".replace(" ", "_")
+        if cache.get(cache_key):
+            return ""
+        body = {
+            "pickup_location": self.pickup_location,
+            "pickup_date": day.isoformat(),
+            "pickup_time": "14:00:00",
+            "expected_package_count": 1,
+        }
+        try:
+            self._request("POST", "/fm/request/new/", json.dumps(body).encode("utf-8"))
+        except ShippingProviderError as exc:
+            return f"Check in Delhivery that a pickup is booked. {exc}"
+        cache.set(cache_key, True, timeout=3 * 86400)
+        return ""
+
     def create_shipment(self, order_number: str, payload: dict[str, Any]) -> dict[str, str]:
-        """Create a shipment with Delhivery. The request is not complete yet (L-56)."""
-        data = self._request("POST", "/shipments/create/adhoc/", payload)
+        awb = self._book(order_number, payload, is_return=False)
+        # The label is printed from Delhivery's own panel: its API gives data, not a document.
         return {
-            "awb": self._waybill(data),
+            "awb": awb,
             "courier": "Delhivery",
-            "label_url": str(data.get("label_url") or ""),
+            "label_url": "",
+            "warning": self._request_pickup(),
         }
 
-    @staticmethod
-    def _waybill(data: dict[str, Any]) -> str:
-        if not data.get("waybill"):
-            raise ShippingProviderError("Delhivery gave no tracking number.")
-        return str(data["waybill"])
-
     def track(self, awb: str) -> list[dict[str, str]]:
-        """Track shipment by AWB number."""
-        data = self._request("GET", f"/shipments/tracking/?awb={awb}")
+        """Oldest first, so an event keeps its position when newer ones arrive."""
+        query = urllib.parse.urlencode({"waybill": awb})
+        data = self._request("GET", f"/api/v1/packages/json/?{query}")
+        rows = data.get("ShipmentData") or []
+        scans = (rows[0].get("Shipment") or {}).get("Scans") or [] if rows else []
+        details = [scan.get("ScanDetail") or {} for scan in scans]
+        details.sort(key=lambda d: str(d.get("ScanDateTime", "")))
         return [
             {
-                "status": str(item.get("status", "in_transit")).lower(),
-                "location": str(item.get("location", "")),
+                "status": _delhivery_status(str(d.get("ScanType", "")), str(d.get("Scan", ""))),
+                "location": str(d.get("ScannedLocation") or "")[:150],
                 "awb": awb,
             }
-            for item in data.get("data", [])
+            for d in details
         ]
 
     def create_return(self, order_number: str, payload: dict[str, Any]) -> dict[str, str]:
-        """Create a return shipment."""
-        data = self._request("POST", "/shipments/create/return/", payload)
-        return {"return_awb": self._waybill(data), "status": "pickup_scheduled"}
+        awb = self._book(f"R{payload['return_id']}-{order_number}", payload, is_return=True)
+        return {"return_awb": awb, "status": "pickup_scheduled"}
 
 
-COURIER_SETTINGS = {
+# Each has an admin flag courier_<name>. When both are on, the first one here is used.
+COURIERS = {
+    "delhivery": ("DELHIVERY_API_KEY", "DELHIVERY_PICKUP_LOCATION"),
     "shiprocket": ("SHIPROCKET_EMAIL", "SHIPROCKET_PASSWORD", "SHIPROCKET_PICKUP_LOCATION"),
-    "delhivery": ("DELHIVERY_API_KEY",),
 }
 
 
+def _env(name: str) -> str:
+    return os.environ.get(name, "").strip()
+
+
+def server_courier() -> str:
+    """DELIVERY_PROVIDER overrides the admin flags. Development sets it to "fake"."""
+    return _env("DELIVERY_PROVIDER").lower()
+
+
 def chosen_courier() -> str:
-    return os.environ.get("DELIVERY_PROVIDER", "shiprocket").lower().strip()
+    """The courier for new shipments; empty when no flag is on."""
+    if override := server_courier():
+        return override
+    return next((name for name in COURIERS if is_enabled(f"courier_{name}")), "")
 
 
-def courier_problem() -> str:
-    """Why the chosen courier cannot be used, for the start-up check and for staff."""
-    chosen = chosen_courier()
-    if chosen not in COURIER_SETTINGS:
-        return f"No real courier is set up (DELIVERY_PROVIDER is '{chosen}')."
-    missing = [n for n in COURIER_SETTINGS[chosen] if not os.environ.get(n, "").strip()]
+def courier_problem(name: str) -> str:
+    """Why this courier cannot be used, for the start-up check and for staff."""
+    if not name:
+        return "No courier is on. Turn on courier_delhivery or courier_shiprocket in Feature flags."
+    if name not in COURIERS:
+        return f"No real courier is set up (DELIVERY_PROVIDER is '{name}')."
+    missing = [setting for setting in COURIERS[name] if not _env(setting)]
     if missing:
-        return f"The courier {chosen} is not set up. Missing: {', '.join(missing)}."
+        return f"The courier {name.title()} is not set up. Missing: {', '.join(missing)}."
+    if name == "delhivery" and _delhivery_test_mode() and settings.REQUIRE_COURIER:
+        return "The courier Delhivery is in test mode: no parcel would be collected."
     return ""
 
 
-def get_shipping_provider() -> ShippingProvider:
-    """The courier in DELIVERY_PROVIDER. Without its login: the fake one in development and tests,
-    and no shipping at all where REQUIRE_COURIER is set (production settings)."""
-    provider = chosen_courier()
-    problem = courier_problem()
+def _delhivery_test_mode() -> bool:
+    return _env("DELHIVERY_TEST_MODE").lower() in ("true", "1")
+
+
+def get_shipping_provider(name: str | None = None) -> ShippingProvider:
+    """The chosen courier, or the named one (for a parcel it already has).
+
+    Without its login: the fake one in development and tests, and no shipping at all where
+    REQUIRE_COURIER is set (production settings).
+    """
+    name = chosen_courier() if name is None else name
+    problem = courier_problem(name)
     if problem and settings.REQUIRE_COURIER and not settings.ALLOW_FAKE_COURIER:
         return UnavailableShippingProvider(problem)
-
-    if provider == "delhivery":
-        api_key = os.environ.get("DELHIVERY_API_KEY", "").strip()
-        if api_key:
-            return DelhiveryShippingProvider(api_key=api_key)
-    elif provider == "shiprocket":
-        email = os.environ.get("SHIPROCKET_EMAIL", "").strip()
-        password = os.environ.get("SHIPROCKET_PASSWORD", "").strip()
-        if email and password:
-            return ShiprocketShippingProvider(
-                email=email,
-                password=password,
-                pickup_location=os.environ.get("SHIPROCKET_PICKUP_LOCATION", "").strip(),
-            )
-
-    # Fallback to fake provider for development/testing
+    if name == "delhivery" and _env("DELHIVERY_API_KEY"):
+        return DelhiveryShippingProvider(
+            api_key=_env("DELHIVERY_API_KEY"),
+            pickup_location=_env("DELHIVERY_PICKUP_LOCATION"),
+            test_mode=_delhivery_test_mode(),
+        )
+    if name == "shiprocket" and _env("SHIPROCKET_EMAIL") and _env("SHIPROCKET_PASSWORD"):
+        return ShiprocketShippingProvider(
+            email=_env("SHIPROCKET_EMAIL"),
+            password=_env("SHIPROCKET_PASSWORD"),
+            pickup_location=_env("SHIPROCKET_PICKUP_LOCATION"),
+        )
     return FakeShippingProvider()
