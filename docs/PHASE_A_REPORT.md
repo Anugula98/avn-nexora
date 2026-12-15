@@ -1,6 +1,6 @@
 # Final report: priority fixes and Phase A (PF, A1 to A6)
 
-2026-12-14, updated 2026-12-15 after the courier repair. **Recommendation: NO-GO.** This is a recommendation only; the project owner decides, and the launch
+2026-12-14, updated 2026-12-15 after the courier repair and the production setup. **Recommendation: NO-GO.** This is a recommendation only; the project owner decides, and the launch
 status stays NO-GO until the live payment and refund check, the restore evidence and the professional review are complete.
 
 Unless stated, tests ran on PostgreSQL 17.4 with **fake** payment, courier, email, Cloudinary and virus-scan services.
@@ -18,6 +18,7 @@ Paths are under `backend/` unless they start with `frontend/`. Defects from befo
 | Not rated | Company orders never take stock, so the shop can sell the same units | `b2b/services.py` | L-48 |
 | Not rated | Stock in a "not sellable" bin is sold | `inventory/` | L-49 |
 | Not rated | Emails queued while Redis is down are lost | `notifications/` | L-52 |
+| Not rated | A customer who loses the verification email cannot get another | `accounts/` | L-58 |
 | Low | Company members can get a tax invoice before paying | `invoices/` | L-54 |
 | Unknown | Guest purchase stops responding on WebKit iPad, on Windows only; passes in GitHub CI | not found | [`TESTING.md`](TESTING.md) |
 
@@ -70,6 +71,9 @@ Paths are under `backend/` unless they start with `frontend/`. Defects from befo
 | A5 | Low | Compiler and `pip` in the server images | `Dockerfile`, `Dockerfile.analysis` | image scan in CI |
 | After A6 | High | Courier requests had no address, customer or items; missing tracking numbers were made up; production could use the fake courier unnoticed (L-56) | `integrations/shipping.py`, `shipping/services.py`, `returns/services.py`, `common/checks.py` | `shipping/tests/test_shiprocket.py` |
 | After A6 | Medium | One unreadable tracking number stopped tracking for every parcel, and each new courier event repeated the older ones | `shipping/services.py`, `integrations/shipping.py` | same file, `test_repeated_polls_do_not_repeat_events_and_one_failure_does_not_stop_the_rest` |
+| After A6 | High | PIN codes under embargo at Delhivery were shown as deliverable | `integrations/shipping.py` | `shipping/tests/test_delhivery.py` |
+| After A6 | High | Production could start without working email, and its links opened `http://localhost`, so no new customer could sign in (L-59) | `common/checks.py`, `config/settings/production.py` | `common/tests/test_mail_settings.py` |
+| After A6 | Medium | With the mail server down, sign-up and password reset crashed, and the answer showed who has an account | `accounts/services.py` | same file, `test_password_reset_without_mail_server_answers_the_same_for_everyone` |
 | Separate work | High | The Django admin and Wagtail logins skipped two-step login (L-55) | `accounts/two_step.py` | `accounts/tests/test_two_step_staff.py` |
 | Separate work | Medium | A one-time sign-in code could be used again for about 90 s (L-15) | `accounts/services.py` | `accounts/tests/test_totp_single_use.py` |
 
@@ -95,6 +99,15 @@ After the courier repair (L-56), 2026-12-15, with the two-step login changes alr
 | Backend, SQLite | 1223 | 0 | 128: need PostgreSQL features, or the Razorpay keys |
 | Money and company tests, one transaction per request | 321 | 0 | 1: needs Razorpay test keys |
 | Playwright, Chromium, local | 96 | 2 | Staff sign-in and picking a colour timed out in the full run. Run alone, both passed twice. Probably load on this computer; the cause is not proven |
+
+After the production setup, 2026-12-15, not yet in CI (details and a rehearsal in [`TESTING.md`](TESTING.md)):
+
+| Suite | Passed | Failed | Skipped, and why |
+| --- | --- | --- | --- |
+| Backend, PostgreSQL | 1392 | 0 | 4: need Razorpay test keys |
+| Backend, SQLite | 1268 | 0 | 128: need PostgreSQL features, or the Razorpay keys |
+| Money and company tests, one transaction per request | 354 | 0 | 1: needs Razorpay test keys |
+| Playwright, Chromium, local | 98 | 0 | 0 |
 
 | Accessibility and speed | Result |
 | --- | --- |
@@ -144,7 +157,7 @@ Owners are roles and dates are proposals until real names are agreed.
 2. No live payment or refund has been done (L-01, L-02).
 3. No production-size restore has been reviewed by the owner (L-08).
 4. No accountant or lawyer has reviewed the shop (L-06, L-07).
-5. The background worker is not running (L-30), so no invoices or emails would be sent.
+5. Production does not exist yet (L-60): no server, email provider or background worker (L-30). The owner arranges these; the steps are in [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md).
 
 **Gate G-A is not met**, so Phase B must not start. It also needs a soft launch of 4 to 6 weeks and a usage summary.
 The steps are in [`OWNER_CHECKLIST.md`](OWNER_CHECKLIST.md).

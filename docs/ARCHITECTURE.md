@@ -26,6 +26,9 @@ Django <-> PostgreSQL (:5432)
 Django <-> Redis (:6379) <-> Celery Worker
 ```
 
+On Render there is no Nginx: the Next.js service takes every request and passes `/api/v1` and `/media` to Django.
+One worker runs both queues and the scheduler. See [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md).
+
 ## Transactions
 
 **Policy (2026-12-13): `ATOMIC_REQUESTS` is off in every environment.** Each service that changes more
@@ -50,7 +53,7 @@ Rules, enforced by `common/transactionguard.py` (test: `common/tests/test_transa
 
 ## Feature Flags
 
-Controlled via `common.flags` (PostgreSQL + Redis cache). Seeded disabled by default:
+Controlled via `common.flags` (PostgreSQL + Redis cache). The couriers are flags too: `courier_delhivery` (seeded on) and `courier_shiprocket` (seeded off), read by `integrations/shipping.py`. Seeded disabled by default:
 - `slicer_auto_quote`
 - `image_to_3d`
 - `digital_marketplace`

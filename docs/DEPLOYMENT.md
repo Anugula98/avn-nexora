@@ -4,6 +4,9 @@ Rewritten in F4 (2026-12-11) from the files in this repository. Each statement s
 was **run** in F4 or only **read** from configuration. Superseded guides (Render, local, the old
 production guide) are in [`archive/2026-12-11/`](archive/2026-12-11/README.md).
 
+**Going live on Render: follow [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md)** (2026-12-15; not deployed yet).
+Staging: [`STAGING_RENDER.md`](STAGING_RENDER.md). This page explains the parts and the drills.
+
 ## What gets deployed
 
 | Piece | Built from | Runs | Verified in F4 |
@@ -31,6 +34,7 @@ production guide) are in [`archive/2026-12-11/`](archive/2026-12-11/README.md).
   - `METRICS_TOKEN`: the bearer token Prometheus must send to `/metrics`. Without it, `/metrics` answers 404.
   - `DB_CONNECT_TIMEOUT` (default 5 s): how long a database connection attempt may take before a request fails.
   - `SUPPORT_INBOUND_WEBHOOK_SECRET`: documented before F4 but never actually read.
+- Needed on the API **and the worker** (2026-12-15): `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`, and `NEXT_PUBLIC_SITE_URL`, which the links in emails use. The mail server gets 10 seconds to answer.
 
 ## Uploaded files and Cloudinary
 
@@ -69,6 +73,8 @@ those folders exist. Django serves `/media/` only with `DEBUG=True`.
    stops the start. `avn.W002` means no Cloudinary: files stay on this server's disk. With a
    persistent, backed-up volume instead, set `ALLOW_LOCAL_FILE_STORAGE=True` to silence it.
    `avn.E003` means the courier login or pickup location is missing (see `INTEGRATIONS.md`).
+   `avn.E004` means the mail server or the shop address for email links is missing. Every code is
+   explained in [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md#4-first-deploy).
 4. Compare the account's limits for raw files with the 3D upload limit
    (`PrintingStorageSettings.max_file_size_mb`, 100 MB by default) and lower ours if needed. A file
    the account refuses for its size is reported to the customer as a storage problem.
@@ -160,6 +166,7 @@ step. Demo data, fake payment provider, Windows. Report:
 | PostgreSQL | The home page stays. Shop: "The catalog is temporarily unavailable." Checkout and payment: "The shop is temporarily unavailable. Please try again in a few minutes." | Paid on the second try, once the database was back |
 | Redis | Everything works, but slowly (each step up to 14 s on Windows). Confirmation emails queued in that time are lost | Paid at once. The invoice follows within 10 minutes of Redis and the worker running |
 | Payment provider | Browsing works. Confirming a new order: "The order was saved. Retry to reopen payment." | Not affected |
+| Mail server (tested 2026-12-15) | Sign-up: "We could not send the confirmation email, so no account was created. Please try again in a few minutes." Password reset: the usual answer, but no mail; the error is in the log | Not affected. Order emails are retried 3 times |
 | Worker | Nothing. Invoices and emails wait | Paid at once; the invoice came when the worker was back |
 
 Fixed in A4: without Redis a payment hung for 64 seconds and was not recorded; a shop with its
@@ -271,10 +278,10 @@ and Render's traffic switch (L-10).
 
 | ID | Finding | Severity | Status |
 | --- | --- | --- | --- |
-| D-F4-11 | In compose, `analysis_worker` reads uploaded files with `printing.storage.read_object_bytes`. With Cloudinary it needs the internet, but it is only on the `internal: true` network. With local storage it needs `private_storage`, but no volume is shared with the backend. **Custom-print analysis cannot work in either mode.** Found by reading the code, not by running it. | High | Open; needs a design decision (shared read-only volume, or restricted egress to Cloudinary). Launch gate L-12 |
+| D-F4-11 | In compose, `analysis_worker` reads uploaded files with `printing.storage.read_object_bytes`. With Cloudinary it needs the internet, but it is only on the `internal: true` network. With local storage it needs `private_storage`, but no volume is shared with the backend. **Custom-print analysis cannot work in either mode.** Found by reading the code, not by running it. | High | Open; needs a design decision (shared read-only volume, or restricted egress to Cloudinary). Launch gate L-12. Only compose: on Render one worker does both jobs and reads the files from Cloudinary |
 | D-F4-12 | The compose `backend` has no volume for `media/` or `private_storage/`. Uploads are lost whenever the container is recreated, unless Cloudinary is configured. | Medium | Open. L-12 |
-| D-F4-13 | Production gunicorn runs 3 single-threaded workers with a 300 s timeout, so three slow requests block the site. Carried over from F3. | Medium | Open; owner decision. L-13 |
-| D-F4-14 | `migrate` runs on every backend container start, so several replicas would race. | Low | Open. Run migrations as a separate release step when scaling beyond one replica |
+| D-F4-13 | Production gunicorn runs 3 single-threaded workers with a 300 s timeout, so three slow requests block the site. Carried over from F3. | Medium | `render.production.yaml` uses 3 processes with 4 threads each and 60 s (2026-12-15). Load test open. L-13 |
+| D-F4-14 | `migrate` runs on every backend container start, so several replicas would race. | Low | Solved on Render: migrations run once, before each deploy. Open for compose |
 | D-F4-15 | The backend image kept `build-essential` (a compiler) and installs from version ranges, with no lock file. | Low | Compiler removed in A5. Open: a lock file |
 | D-F4-16 | Staging Prometheus ran the image's default config: it scraped nothing and loaded no alerts. | Medium | Fixed (config file added; checked with `promtool` only) |
 

@@ -1,5 +1,10 @@
 # AVN Nexora Implementation Tracker
 
+## Production setup (2026-12-15)
+
+`render.production.yaml` and [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md) written; start-up checks for email and payment keys;
+local rehearsal with production settings, a real worker, scheduler and SMTP ([`TESTING.md`](TESTING.md)). Not deployed.
+
 ## Status in session A5 (2026-12-14)
 
 - The status per area, with the tests that ran, is in [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md). Phase A
@@ -92,11 +97,12 @@ not re-derive every row; instead:
 | Idempotent webhook endpoint (raw body + Celery task) | Yes | Yes (5x parallel test) | - | - |
 | Failed payment retry, unpaid order expiry & daily reconciliation | Yes | Yes (F4: PostgreSQL 17.4, fake provider) | F4 fix: expiry and reconciliation were never scheduled in Celery beat; now scheduled and tested (`test_beat_schedule.py`) | - |
 
-## Phase 2E – Shipping (Shiprocket)
+## Phase 2E – Shipping (Delhivery and Shiprocket)
 
 | Feature | Implemented | Tested | Pending | Externally blocked |
 | --- | --- | --- | --- | --- |
-| `ShiprocketShippingProvider` behind `ShippingProvider` (token cache, retries, PIN cache) | Yes | Partly: selection and flows with fake/mocked provider; the Shiprocket HTTP requests are not tested | - | Shiprocket account; live test shipment (LAUNCH_GATE L-03, L-22) |
+| `ShiprocketShippingProvider` behind `ShippingProvider` (token cache, retries, PIN cache) | Yes, repaired 2026-12-15 (L-56) | Yes: every request, against a stand-in | - | Shiprocket account (only if switched on) |
+| `DelhiveryShippingProvider`, used first; couriers chosen by flags in Django admin | Yes, 2026-12-15 | Yes: every request, against a stand-in | - | Live key; first live shipment (LAUNCH_GATE L-03, L-22) |
 | `shipping` models (`Shipment`, `ShipmentItem`, `TrackingEvent`, `ShippingRate`) | Yes | Yes | - | - |
 | Shipment creation & idempotent retry from Order Management API | Yes | Yes | - | - |
 | Tracking webhook, polling task & customer tracking timeline | Yes | Yes | - | - |
@@ -125,7 +131,7 @@ not re-derive every row; instead:
 
 | Feature | Implemented | Tested | Pending | Externally blocked |
 | --- | --- | --- | --- | --- |
-| `notifications` (`EmailTemplate`, `NotificationLog`, Celery retries, pluggable `SMSProvider`) | Yes | Yes | SMS is not implemented: only `NullSMSProvider` (LAUNCH_GATE L-18) | Production SMTP (L-04) |
+| `notifications` (`EmailTemplate`, `NotificationLog`, Celery retries, pluggable `SMSProvider`) | Yes | Yes | SMS is not implemented: only `NullSMSProvider` (LAUNCH_GATE L-18) | Production SMTP (L-04). Real SMTP to a local mail catcher: 2026-12-15 |
 | Customer `/orders` & Admin `/admin/orders`, `/admin/finance` cockpits | Yes | Yes (build + RBAC) | - | - |
 | Phase 2 Playwright E2E suites (`e2e/phase2.spec.ts`) | Yes | Yes (typecheck + build) | - | Live Playwright + Razorpay test-mode run requires running stack + keys |
 | Updated `API_DOCUMENTATION.md`, `DATABASE_ERD.md`, `SECURITY.md` | Yes | Yes | - | - |

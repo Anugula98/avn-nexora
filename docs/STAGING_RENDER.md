@@ -1,5 +1,7 @@
 # Staging on Render + Neon
 
+Production has its own page and file: [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md), `render.production.yaml`.
+
 Staging runs on [Render](https://render.com) from the Blueprint in [`render.yaml`](../render.yaml),
 with the database on [Neon](https://neon.com). Mail is not set up yet: staging writes mails to the
 service log. Razorpay runs in **test mode** only.
@@ -63,14 +65,15 @@ the pre-deploy command; check current prices on Render before creating.
 
 ## Differences from production (on purpose, staging only)
 
-- `EMAIL_BACKEND=console`: mails go to the API/worker log. Production must set SMTP
-  (`EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`) and remove the override.
+- `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`: mails go to the API/worker log.
+  **Always needed on staging since 2026-12-15:** without it, or a real mail server plus
+  `NEXT_PUBLIC_SITE_URL`, the service does not start (`avn.E004`). With it, `avn.W004` is expected.
+- Razorpay **test** keys: `avn.W005` is expected here, never on production.
 - `ALLOW_UNSCANNED_UPLOADS=true`: no ClamAV on staging. The new system check `avn.E001`
   refuses to deploy production settings without `CLAMAV_ENABLED`; staging shows warning `avn.W001`.
   Production needs a clamd service (a Render private service running the ClamAV image).
 - `ALLOW_FAKE_COURIER=true`: always needed on staging. Without it the service does not start (`avn.E003`). With no Delhivery key, shipments use the fake courier (`avn.W003`).
-- **To use Delhivery's test system on staging**, also set `DELHIVERY_API_KEY` (the test key), `DELHIVERY_PICKUP_LOCATION` and `DELHIVERY_TEST_MODE=true`, and leave `DELIVERY_PROVIDER` unset. `avn.W003` still appears; that is expected.
-  Without it staging refuses to create shipments. Production must not set it (`avn.E003`).
+  Production must not set it. Delhivery gives no test key for our server, so staging keeps the fake courier (owner, 2026-12-15); the real one is first used in production.
 - Free Key Value: no persistence; queued tasks are lost if it restarts.
 
 ## Uploaded files

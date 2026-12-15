@@ -1,0 +1,179 @@
+# Render Blueprint: AVN Nexora PRODUCTION (database on Neon, not Render).
+# Runbook: docs/PRODUCTION_RENDER.md. Staging is render.yaml, a separate Blueprint.
+# Spec: https://render.com/docs/blueprint-spec
+#
+# Create it with: New > Blueprint > this repository > Blueprint Path = render.production.yaml
+#
+# No secret belongs in this file. Secrets go into the environment group avn-prod-shared in the
+# Render dashboard. Never set these on production: ALLOW_FAKE_COURIER, ALLOW_UNSCANNED_UPLOADS,
+# DELHIVERY_TEST_MODE, DELIVERY_PROVIDER, or EMAIL_BACKEND.
+#
+# Every push to main also deploys staging, so production never deploys by itself
+# (autoDeployTrigger: "off"): try a commit on staging, then press Deploy here.
+
+services:
+  # Django API and Django admin. Customers' browsers reach it through the shop's own address.
+  - type: web
+    name: avn-prod-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: standard # 2 GB: an uploaded 3D file (up to 100 MB) is held in memory while it is checked
+    branch: main
+    autoDeployTrigger: "off"
+    numInstances: 1
+    healthCheckPath: /healthz
+    # Once per deploy, before traffic moves. A failed migration or a failed start-up check
+    # (avn.E001 to E004) stops the deploy and the old version keeps running.
+    preDeployCommand: >-
+      sh -c 'DATABASE_URL="${DATABASE_URL_DIRECT:-$DATABASE_URL}" python manage.py migrate --noinput'
+    # Threads: a slow call to Razorpay or the courier blocks one thread, not a whole process.
+    dockerCommand: >-
+      sh -c 'exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}
+      --workers 3 --threads 4 --timeout 60'
+    envVars:
+      - fromGroup: avn-prod-shared
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS # add your own API host name here if you give it one
+        value: localhost # Render's own host name is added from RENDER_EXTERNAL_HOSTNAME
+      - key: METRICS_TOKEN
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: avn-prod-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: avn-prod-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: keyvalue
+          name: avn-prod-redis
+          property: connectionString
+      - key: CLAMAV_HOST
+        fromService:
+          type: pserv
+          name: avn-prod-clamav
+          property: host
+
+  # Invoices, emails, payment catch-up, courier tracking, 3D file checks, and the scheduler (-B).
+  # Exactly ONE instance: a second -B would run every scheduled job twice.
+  - type: worker
+    name: avn-prod-worker
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: standard
+    branch: main
+    autoDeployTrigger: "off"
+    numInstances: 1
+    maxShutdownDelaySeconds: 120 # longer than the 90 s limit of a 3D file check
+    dockerCommand: >-
+      celery -A config worker -B -s /tmp/celerybeat-schedule -Q celery,analysis
+      --concurrency 2 --max-memory-per-child 524288 --loglevel info
+    envVars:
+      - fromGroup: avn-prod-shared
+      - key: DJANGO_SECRET_KEY
+        fromService:
+          type: web
+          name: avn-prod-api
+          envVarKey: DJANGO_SECRET_KEY
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: avn-prod-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: avn-prod-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: keyvalue
+          name: avn-prod-redis
+          property: connectionString
+      - key: CLAMAV_HOST
+        fromService:
+          type: pserv
+          name: avn-prod-clamav
+          property: host
+
+  # Virus scanner for customer uploads; private network only. It downloads new signatures itself.
+  # ClamAV's manual asks for 4 GB; with 2 GB it can be stopped while it reloads its signatures.
+  - type: pserv
+    name: avn-prod-clamav
+    runtime: image
+    image:
+      url: docker.io/clamav/clamav:1.4 # same version as docker-compose.yml
+    region: singapore
+    plan: pro
+    numInstances: 1
+
+  # Next.js shop: the address customers use.
+  - type: web
+    name: avn-prod-web
+    runtime: docker
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: starter
+    branch: main
+    autoDeployTrigger: "off"
+    healthCheckPath: /
+    envVars:
+      # Read while the shop is BUILT. After changing one, deploy again; a restart is not enough.
+      - key: INTERNAL_API_URL # https://<avn-prod-api host>/api/v1
+        sync: false
+      - key: NEXT_PUBLIC_API_URL # https://<shop address>/api/v1 (the shop's own, never the API's)
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL # https://<shop address>
+        sync: false
+      # Optional, add in the dashboard: NEXT_PUBLIC_CONTACT_EMAIL, NEXT_PUBLIC_CONTACT_PHONE,
+      # NEXT_PUBLIC_CONTACT_CITY, NEXT_PUBLIC_GSTIN, NEXT_PUBLIC_SOCIAL_*
+
+  # Job queue and cache. A paid plan, because the free one forgets queued jobs when it restarts.
+  - type: keyvalue
+    name: avn-prod-redis
+    region: singapore
+    plan: starter
+    maxmemoryPolicy: noeviction # a queue must never drop jobs
+    persistenceMode: journal-snapshot
+    ipAllowList: [] # internal connections only
+
+envVarGroups:
+  - name: avn-prod-shared # used by the API and the worker
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: SENTRY_ENVIRONMENT
+        value: production
+      - key: DB_CONNECT_TIMEOUT
+        value: "10" # Neon may need to wake a suspended compute
+      - key: DB_CONN_MAX_AGE
+        value: "300" # below Neon's 5-minute suspend timeout
+      - key: CLAMAV_ENABLED
+        value: "True"
+      - key: CLAMAV_PORT
+        value: "3310"
+      - key: CLOUDINARY_FOLDER_PREFIX # staging must use another one, or another account
+        value: avn-nexora-production
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      # Add these in the dashboard. docs/PRODUCTION_RENDER.md explains each one.
+      #   Database:  DATABASE_URL (pooled), DATABASE_URL_DIRECT (direct, for migrations)
+      #   Addresses: NEXT_PUBLIC_SITE_URL, CSRF_TRUSTED_ORIGINS, CORS_ALLOWED_ORIGINS,
+      #              WAGTAILADMIN_BASE_URL
+      #   Payments:  RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET (all live mode)
+      #   Courier:   DELHIVERY_API_KEY, DELHIVERY_PICKUP_LOCATION, SHIPROCKET_WEBHOOK_TOKEN
+      #   Email:     EMAIL_HOST, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL
+      #   Files:     CLOUDINARY_URL
+      #   Other:     SUPPORT_INBOUND_WEBHOOK_SECRET, SENTRY_DSN

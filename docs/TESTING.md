@@ -417,3 +417,43 @@ PostgreSQL 17.4, fake payment and courier providers, demo data.
 Two tests and one browser test were changed, because they relied on the holes fixed in A5. In
 `b2b/tests/test_b2b_rfq_po.py` and `e2e/journeys/b2b.spec.ts`, staff now add company members. In the first, staff also turn the
 purchase order with typed prices into an order.
+
+## Production setup (2026-12-15)
+
+### Every suite, on the code with the email fixes
+
+PostgreSQL 17.4, fake payment and courier providers, demo data. GitHub CI has not run on this code yet.
+
+| Check | Result |
+| --- | --- |
+| `common/tests/test_mail_settings.py` (12 tests) on the code before the fix | 9 failed, as expected; the other 3 describe settings that were already fine |
+| Backend, PostgreSQL, full | 1392 passed, 4 skipped (Razorpay test keys not set) |
+| Backend, SQLite, full | 1268 passed, 128 skipped |
+| Money and company tests with a transaction per request | 354 passed, 1 skipped |
+| Browser, Chromium, every spec once | 98 passed |
+| ruff, mypy, missing migrations, API description | Clean; no migration; unchanged |
+| `render.yaml`, `render.production.yaml` against Render's published rules | No errors |
+
+Shop unit tests, Firefox, WebKit, tablet and phone were not run again: the shop's code did not change.
+
+### Rehearsal with the production settings
+
+`config.settings.production` on a new, empty PostgreSQL 17.4 database; Redis 5; a real worker and scheduler; a mail
+server on the same computer that requires encryption and a login. Razorpay and courier keys were invented, and every
+call to the outside was blocked.
+
+| Step | Result |
+| --- | --- |
+| `check --deploy` without a mail server, or without the shop address | Stops with `avn.E004` |
+| `check --deploy` with every value set | No issues |
+| All migrations on the empty database | Pass |
+| Sign-up mail: encrypted, link opens the shop address | Pass |
+| Sign-in refused before opening the link, allowed after | Pass |
+| Password reset mail | Pass |
+| Payment webhook with a wrong signature / a right one | Refused / accepted |
+| Worker: order paid, invoice, payment mail, invoice mail | Pass, all within 5 seconds of the webhook |
+| Scheduler: an order unpaid for an hour is cancelled | Pass |
+| `/metrics` without its token | 401 |
+
+Not covered: gunicorn and several worker processes (neither runs on Windows; Django's own server and one worker
+process were used), real Razorpay, Delhivery, Cloudinary and ClamAV, an inbox outside this computer, and Render itself.

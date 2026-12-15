@@ -4,12 +4,16 @@
 Every item is **externally blocked** until you tick it. Dates are proposals from [`LAUNCH_GATE.md`](LAUNCH_GATE.md).
 Put your evidence (order number, date, name) next to each tick. Never write keys or passwords here.
 
+**Start with [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md):** it lists the accounts, every setting and the order of work.
+
 ## 0. First, or the checks below cannot pass
 
+- [ ] **Staging, before its next deploy:** `EMAIL_BACKEND` = `django.core.mail.backends.console.EmailBackend` on the API and worker, or it does not start (L-59).
+- [ ] Production services created on Render (L-60).
 - [x] Courier connections built for Delhivery and Shiprocket (L-56, engineering, 2026-12-15). Section 2 is the proof.
-- [ ] Background worker and scheduler running (L-30). Without them there are no invoices, emails or daily checks.
+- [ ] Background worker and scheduler running (L-30; the owner arranges it). Without them there are no invoices, emails or daily checks.
 - [ ] Real seller details in Django admin → Sellers: legal name, GSTIN, PAN, address, bank. Agree a shorter invoice number first (L-47).
-- [ ] Email provider (L-04), file storage (L-05), virus scanner (L-26), alerts to a person (L-11), paid API plan (L-32).
+- [ ] Email provider (L-04), file storage (L-05), virus scanner (L-26), alerts to a person (L-11), paid API plan (L-32). The owner arranges email and the plan (2026-12-15).
 - [ ] Razorpay test keys replaced; the webhook has its own secret (L-24).
 
 ## 1. Live payment and refund (owner, 2026-12-22; L-01, L-02)
@@ -24,9 +28,9 @@ Put your evidence (order number, date, name) next to each tick. Never write keys
 
 ## 2. Live shipment (operations lead, 2026-12-23; L-03, L-22)
 
-- [ ] From your Delhivery account manager: a test key, a live key, the exact name of the registered pickup location, and an automatic daily pickup. A prepaid account needs money in its wallet.
-- [ ] Try one shipment on Delhivery's test system first (steps in [`INTEGRATIONS.md`](INTEGRATIONS.md)).
-- [ ] In production: set `DELHIVERY_API_KEY` and `DELHIVERY_PICKUP_LOCATION`. In Django admin > Feature flags, `courier_delhivery` is on.
+- [ ] Delhivery: the live key (Delhivery One > Settings > API Setup), the full pickup address, and an automatic daily pickup. A prepaid account needs money in its wallet.
+- [ ] **Before the shop opens to customers**, because the app's own connection cannot be tried on staging: send one real order to your own address, and then return it.
+- [ ] In production: set `DELHIVERY_API_KEY` and `DELHIVERY_PICKUP_LOCATION` (`AVN Nexora`). Do not set `DELHIVERY_TEST_MODE`, `ALLOW_FAKE_COURIER` or `DELIVERY_PROVIDER`. In Django admin > Feature flags, `courier_delhivery` is on.
 - [ ] Fill in product weights in the catalogue. Without them every parcel is declared as 1 kg.
 - [ ] Orders → *Create shipment* for one real order. The tracking number must exist on the courier's own site. One starting with `AWB-` comes from the fake courier: stop.
 - [ ] In Delhivery, the address, phone, items, weight and order value are right, and a pickup is booked.

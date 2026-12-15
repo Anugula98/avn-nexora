@@ -69,6 +69,7 @@ Each "Fixed" has a test in `test_access_by_role.py` that failed before the fix, 
 | S-A5-07 | Both backend images contained a compiler and its packages, which caused most of the open HIGH findings. One of them opens files from strangers. | Low | **Fixed** in the Dockerfiles: every package has a ready-made Linux version. Confirmed by the CI scan. |
 | S-A5-08 | A company member can request a tax invoice for an order that is not paid yet. Needed for credit terms, but prepaid orders are not excluded. | Low | **Open**: L-54, a question for the accountant |
 | S-A5-09 | The CI scan reported `setuptools` 70.3.0 (CVE-2025-47273) in both backend images. It is a part of setuptools bundled inside `pip`; the vulnerable code (`PackageIndex`) is not in it. This also explains the old copy in S-F4-06. | Not exploitable | **Fixed** and confirmed by CI run 49330394013: `pip` is removed from both images, the servers do not use it |
+| S-1215-01 | With the mail server down, a password reset failed with an error for real accounts only, which showed a stranger who has an account. Found 2026-12-15. | Low | **Fixed**, test in `common/tests/test_mail_settings.py` |
 
 ### Written exceptions
 

@@ -6,7 +6,7 @@ AVN Nexora is a 3D printing e-commerce and custom manufacturing platform for Ind
 
 ## Tech Stack
 
-- **Backend:** Django 5, Django REST Framework, PostgreSQL, Redis, Celery
+- **Backend:** Django 6.1, Django REST Framework, PostgreSQL, Redis, Celery
 - **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui-style components
 - **Infrastructure:** Docker Compose, Nginx, GitHub Actions
 
@@ -68,5 +68,6 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/SECURI
 All documentation lives in [`docs/`](docs/README.md); start with the index there. Launch status:
 **NO-GO** — see [docs/LAUNCH_GATE.md](docs/LAUNCH_GATE.md). Third-party services and the credentials
 they need: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md). Deployment, backups and rollback:
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Going live on Render:
+[docs/PRODUCTION_RENDER.md](docs/PRODUCTION_RENDER.md).
 #

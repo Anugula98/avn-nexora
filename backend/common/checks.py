@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from django.conf import settings
@@ -64,6 +65,56 @@ def check_cloudinary(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
             )
         ]
     return []
+
+
+@register("security")
+def check_email(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
+    """A new customer can sign in only after opening the link in the first email."""
+    if not settings.REQUIRE_EMAIL:
+        return []
+    if not settings.EMAIL_BACKEND.endswith("smtp.EmailBackend"):
+        return [
+            Warning(
+                f"Emails are NOT sent to customers (EMAIL_BACKEND is {settings.EMAIL_BACKEND}).",
+                hint="Acceptable for a staging stack only. Remove EMAIL_BACKEND for production.",
+                id="avn.W004",
+            )
+        ]
+    problems = []
+    if not settings.EMAIL_HOST:
+        problems.append("EMAIL_HOST is not set: no email can be sent.")
+    if not settings.FRONTEND_URL.startswith("https://"):
+        problems.append(
+            "NEXT_PUBLIC_SITE_URL is not the shop's https:// address: links in emails would open "
+            f"{settings.FRONTEND_URL or 'nothing'}."
+        )
+    if not problems:
+        return []
+    return [
+        Error(
+            " ".join(problems),
+            hint="Set them on the API and the worker (docs/PRODUCTION_RENDER.md). A staging stack "
+            "without a mail provider sets "
+            "EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend instead.",
+            id="avn.E004",
+        )
+    ]
+
+
+@register("security")
+def check_payment_keys(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
+    """With test keys a published test card "pays": the order becomes Paid without any money."""
+    if not getattr(settings, "REQUIRE_RAZORPAY", False) or not os.environ.get(
+        "RAZORPAY_KEY_ID", ""
+    ).strip().startswith("rzp_test_"):
+        return []
+    return [
+        Warning(
+            "Razorpay test keys are set: orders are marked paid without any money.",
+            hint="Acceptable for a staging stack only. Production needs the rzp_live_ keys.",
+            id="avn.W005",
+        )
+    ]
 
 
 @register("security")

@@ -949,7 +949,9 @@ CORS_ALLOW_CREDENTIALS = True
 
 # Email
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@avnnexora.in")
-FRONTEND_URL = os.environ.get("NEXT_PUBLIC_SITE_URL", "http://localhost")
+FRONTEND_URL = os.environ.get("NEXT_PUBLIC_SITE_URL", "http://localhost").rstrip("/")
+# Production sets REQUIRE_EMAIL: common.checks then refuses to start without a mail server.
+REQUIRE_EMAIL = False
 
 # Structured JSON Logging
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")

@@ -1,6 +1,6 @@
 # External integrations — status
 
-Single source of truth for every third-party service. Checked against the code on 2026-12-11 (F4), summary updated 2026-12-14 (A5).
+Single source of truth for every third-party service. Checked against the code on 2026-12-11 (F4), summary updated 2026-12-15. How to enter each value in production: [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md).
 
 Status words:
 
@@ -21,9 +21,9 @@ in that session on PostgreSQL 17.4.
 | --- | --- | --- | --- | --- |
 | Razorpay (payments, refunds) | Yes | Yes | Test mode only: order, card payment and partial refund (2026-12-11); a webhook on staging (2026-12-13). **No real money yet** | **Externally blocked** (L-01, L-02): live keys, webhook address and its own secret. Replace the published test key (L-24) |
 | Shiprocket (shipping) | Yes, repaired 2026-12-15 (L-56) | Yes: every request, against a stand-in built from Shiprocket's reference | No | **Externally blocked** (L-03, L-22): account, saved pickup location, webhook token |
-| Delhivery (shipping, **used first**) | Yes, built 2026-12-15 (L-56) | Yes: every request, against a stand-in built from Delhivery's reference | No | **Externally blocked** (L-03, L-22): account, registered pickup location, test key, then live key |
+| Delhivery (shipping, **used first**) | Yes, built 2026-12-15 (L-56) | Yes: every request, against a stand-in built from Delhivery's reference | No | **Externally blocked** (L-03, L-22): live key, then one real shipment |
 | Cloudinary (pictures, private customer files) | Yes | Yes (A3) | No | **Externally blocked** (L-05): account. Check its file size limit (L-51) |
-| Email out (SMTP) | Yes | Yes (kept in memory; staging writes it to the log) | No | **Externally blocked** (L-04, L-27): mail provider, SPF/DKIM/DMARC for the domain |
+| Email out (SMTP) | Yes | Yes (also real SMTP to a local mail catcher, 2026-12-15) | No | **Externally blocked** (L-04, L-27): mail provider, SPF/DKIM/DMARC for the domain |
 | Email in (support replies) | Yes | Yes | No | **Externally blocked** (L-17): mail provider's inbound routing and a shared secret |
 | SMS | **No**, sends nothing (`NullSMSProvider`) | n/a | n/a | Decision L-18. If needed: provider, DLT registration, then the code |
 | ClamAV (virus scan of uploads) | Yes | Yes (a stand-in scanner and the EICAR test file) | No | **Externally blocked** (L-23, L-26): a running scanner. Production refuses to start without it |
@@ -86,14 +86,15 @@ in that session on PostgreSQL 17.4.
 - **Set in production:**
   - `DELHIVERY_API_KEY`: the live key from your account manager.
   - `DELHIVERY_PICKUP_LOCATION`: the exact registered name; capital letters count.
-- **To try it first:** set Delhivery's **test** key and `DELHIVERY_TEST_MODE=true` on a development computer, with `DELIVERY_PROVIDER` empty. Nothing is collected. Production settings refuse test mode, except on staging with `ALLOW_FAKE_COURIER=true`.
+- **Decision (owner, 2026-12-15):** Delhivery gives no test key for our own server. Staging keeps the fake courier, and the first real call is one controlled order in production, before the shop opens.
+- **If a test key becomes available:** set Delhivery's **test** key and `DELHIVERY_TEST_MODE=true` on a development computer, with `DELIVERY_PROVIDER` empty. Nothing is collected. Production settings refuse test mode, except on staging with `ALLOW_FAKE_COURIER=true`.
 - **Tested (stand-in):** `shipping/tests/test_delhivery.py`.
 - **Tried on Delhivery's test system, 2026-12-15**, by hand in their developer portal, not from the app:
   - The PIN code answer has the expected format, and the pickup location "AVN Nexora" exists there.
   - A PIN code with the remark "Embargo" is refused at booking even when it says prepaid "Y". The app now treats it as not serviceable.
   - **A booking succeeded** (tracking number 86849310000011) and could be tracked. Our order number format, with hyphens, is accepted. Both answers are now in the tests.
   - Made-up customer details were refused as "suspicious order/consignee" (ER0005). Use real contact details when testing.
-  - Not tried: a return, a pickup request, the label, finding a parcel by order number, and anything sent by the app itself (needs the test key).
+  - Not tried: a return, a pickup request, the label, finding a parcel by order number, and anything sent by the app itself (first done in production).
 - **Only Delhivery's test system or a real parcel can show:** that it accepts the app's own encoding, that tracking accepts the key in the request header, and that its search finds a parcel straight after a lost answer.
 
 ### Cloudinary — `backend/common/cloudinary_storage.py`, `common/media_service.py`, `printing/storage.py`, `media_master`
@@ -107,8 +108,11 @@ in that session on PostgreSQL 17.4.
 
 ### Email (outbound) — Django SMTP backend, configured in `production.py`
 
-- **Tested (fake):** 8 test files assert on `django.core.mail.outbox`: accounts, inventory alerts, manufacturing, notifications, quotations and support.
-- **Needs:** `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL`. Also SPF/DKIM/DMARC for the sending domain, and a test that a real message reaches an inbox.
+- **Tested (fake):** 8 test files assert on `django.core.mail.outbox`: accounts, inventory alerts, manufacturing, notifications, quotations and support. `common/tests/test_mail_settings.py` covers missing settings and a mail server that is down.
+- **Tested with real SMTP, locally (2026-12-15):** production settings, port with STARTTLS and login, a mail catcher on the same computer. Verification, password reset, payment and invoice mails arrived. No mail left the computer.
+- **Start-up check:** production does not start without a mail server or without the shop's `https://` address for the links (`avn.E004`). Before 2026-12-15 it started, and the links pointed to `http://localhost`.
+- **Port 465 is not supported** (no setting for it); use 587. Render blocks port 25.
+- **Needs:** `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` and `NEXT_PUBLIC_SITE_URL`, on the API and the worker. Also SPF/DKIM/DMARC for the sending domain, and a test that a real message reaches an inbox.
 
 ### Email (inbound support replies) — `/api/v1/support/inbound-email/`
 
@@ -123,9 +127,9 @@ in that session on PostgreSQL 17.4.
 
 ### ClamAV — `backend/printing/scanner.py`
 
-- **Code:** sends each uploaded 3D file to clamd using its INSTREAM command (`CLAMAV_ENABLED`, `CLAMAV_HOST`, `CLAMAV_PORT`, `CLAMAV_TIMEOUT`). Infected files are quarantined.
+- **Code:** sends each uploaded 3D file to clamd using its INSTREAM command (`CLAMAV_ENABLED`, `CLAMAV_HOST`, `CLAMAV_PORT`, `CLAMAV_TIMEOUT_SECONDS`). Infected files are quarantined.
 - **Tested (fake):** `printing/tests/test_printing_analysis.py::test_eicar_and_clamd_quarantine` runs against a mock clamd socket server.
-- **Not done in F4:** a scan against a real clamd. `docker-compose.yml` defines `clamav` (clamav/clamav 1.4), but the compose stack was not started in this environment.
+- **Not done in F4:** a scan against a real clamd. `docker-compose.yml` defines `clamav` (clamav/clamav 1.4), but the compose stack was not started in this environment. For production, `render.production.yaml` defines it as a private service with 4 GB; [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md#7-prove-it-works-before-customers-arrive) has the command that proves it works. Uploading the EICAR file does not prove it: the app refuses that file by itself.
 
 ### Object storage
 

@@ -18,6 +18,8 @@ from django.http import HttpRequest
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from pyotp.utils import strings_equal
+from rest_framework import status
+from rest_framework.exceptions import APIException
 
 from accounts.models import Address, User
 from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, ensure_rbac_groups, user_requires_mfa
@@ -33,6 +35,17 @@ INVALID_TOTP_MESSAGE = (
     "Invalid TOTP verification code. Each code works once: if you just used this one, "
     "wait for the next."
 )
+
+
+class MailUnavailableError(APIException):
+    """The mail server did not answer. The API turns this into a 503 and undoes the change."""
+
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    default_detail = (
+        "We could not send the confirmation email, so no account was created. "
+        "Please try again in a few minutes."
+    )
+    default_code = "mail_unavailable"
 
 
 def _user_snapshot(user: User) -> dict[str, Any]:
@@ -89,17 +102,21 @@ def register_user(
 
     token = generate_email_verification_token(user)
     verify_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
-    send_mail(
-        subject="Verify your AVN Nexora email",
-        message=(
-            f"Welcome to AVN Nexora (Print • Innovate • Explore).\n\n"
-            f"Verify your email address using this link:\n{verify_url}\n\n"
-            f"Token: {token}"
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=False,
-    )
+    try:
+        send_mail(
+            subject="Verify your AVN Nexora email",
+            message=(
+                f"Welcome to AVN Nexora (Print • Innovate • Explore).\n\n"
+                f"Verify your email address using this link:\n{verify_url}\n\n"
+                f"Token: {token}"
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+    except OSError as exc:  # includes every smtplib error
+        logger.exception("Could not send the verification email")
+        raise MailUnavailableError from exc
 
     record_audit_event(
         action="create",
@@ -300,13 +317,19 @@ def request_password_reset(*, email: str) -> tuple[str, str] | None:
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
     reset_url = f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
-    send_mail(
-        subject="Reset your AVN Nexora password",
-        message=f"Reset your password using this link:\n{reset_url}\n\nUID: {uid}\nToken: {token}",
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=False,
-    )
+    try:
+        send_mail(
+            subject="Reset your AVN Nexora password",
+            message=(
+                f"Reset your password using this link:\n{reset_url}\n\nUID: {uid}\nToken: {token}"
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+    except OSError:
+        # Not shown to the visitor: an error only for known addresses would reveal who has one.
+        logger.exception("Could not send the password reset email")
     return uid, token
 
 
@@ -493,9 +516,7 @@ def disable_mfa(
 ) -> User:
     """Verify TOTP code and disable MFA for the user."""
     if user_requires_mfa(user):
-        raise ValidationError(
-            "Cannot disable MFA for staff roles handling money or customer data."
-        )
+        raise ValidationError("Cannot disable MFA for staff roles handling money or customer data.")
     if not use_totp_code(user, code):
         raise ValidationError(INVALID_TOTP_MESSAGE)
     old_values = _user_snapshot(user)

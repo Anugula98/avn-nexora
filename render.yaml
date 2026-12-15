@@ -126,6 +126,8 @@ envVarGroups:
         value: "300" # below Neon's 5-minute suspend timeout
       - key: EMAIL_BACKEND # no mail provider yet: mails are written to the service log
         value: django.core.mail.backends.console.EmailBackend
+      # With a mail provider on staging: remove EMAIL_BACKEND, and set EMAIL_HOST, EMAIL_HOST_USER,
+      # EMAIL_HOST_PASSWORD and NEXT_PUBLIC_SITE_URL here, or the API does not start (avn.E004).
       - key: ALLOW_FAKE_COURIER # no courier account on staging; production must not set it
         value: "true"
       - key: ALLOW_UNSCANNED_UPLOADS # no ClamAV on staging; production must run it
