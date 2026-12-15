@@ -4,7 +4,7 @@ from typing import Any
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
@@ -35,6 +35,7 @@ from catalog.models import (
     ProductVariant,
     VariantAttributeValue,
     VariantCompatibility,
+    VerificationStatusChoices,
 )
 from catalog.serializers import (
     AdminProductWriteSerializer,
@@ -114,7 +115,14 @@ class ProductDetailView(APIView):
                 "variants__attribute_values__attribute__group",
                 "media_links__media_asset",
                 "attributes__definition__group",
-                "compatible_with__target_product",
+                Prefetch(
+                    "compatible_with",
+                    queryset=ProductCompatibility.objects.filter(
+                        is_active=True,
+                        verification_status=VerificationStatusChoices.VERIFIED,
+                        target_product__in=services.public_products(),
+                    ).select_related("target_product", "compatibility_type"),
+                ),
             ),
             slug=slug,
         )
