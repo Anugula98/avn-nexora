@@ -2,7 +2,7 @@
 
 **Launch status: NO-GO.** The go/no-go list, with owners and dates, is in [`LAUNCH_GATE.md`](LAUNCH_GATE.md).
 
-**Latest full run, 2026-12-15** (after the courier and email work): backend 1399 passed, 4 skipped on PostgreSQL 17.4; browser 99 of 99 (Chromium); fake providers. A rehearsal with production settings, a real worker and real SMTP on one computer also passed ([`TESTING.md`](TESTING.md)). How to go live: [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md).
+**Latest full run, 2026-12-15** (after the courier and email work): backend 1440 passed, 4 skipped on PostgreSQL 17.4; browser 117 of 118, the last one on a repeat (`TESTING.md`) (Chromium); fake providers. A rehearsal with production settings, a real worker and real SMTP on one computer also passed ([`TESTING.md`](TESTING.md)). How to go live: [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md).
 
 The table was made in session A5 on 2026-12-14; rows changed since then carry a date. "Tested" means the tests for that area ran in A5:
 
