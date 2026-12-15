@@ -74,6 +74,9 @@ jobs:
           SHIPROCKET_EMAIL: ci@example.invalid
           SHIPROCKET_PASSWORD: ci-not-a-real-login
           SHIPROCKET_PICKUP_LOCATION: ci
+          # Production needs a mail server and the shop address for email links (avn.E004).
+          EMAIL_HOST: smtp.example.invalid
+          NEXT_PUBLIC_SITE_URL: https://shop.example.invalid
           # No Cloudinary account in CI (avn.W002).
           ALLOW_LOCAL_FILE_STORAGE: "True"
         run: python manage.py check --deploy --fail-level WARNING
