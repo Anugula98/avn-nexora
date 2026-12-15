@@ -163,6 +163,24 @@ def test_opening_stock_is_recorded_once() -> None:
         record_opening_stock(**data, idempotency_key="open-1")
 
 
+def test_a_different_opening_count_is_refused_not_ignored() -> None:
+    variant, wh = make_variant(), _warehouse()
+    data = {"variant_id": variant.pk, "warehouse": wh, "location": None}
+    record_opening_stock(**data, quantity=0, idempotency_key="open-1")
+    with pytest.raises(ValidationError, match="already recorded as 0"):
+        record_opening_stock(**data, quantity=7, idempotency_key="open-1")
+
+
+def test_rows_without_a_count_are_skipped() -> None:
+    from inventory.wms_csv import import_wms_csv_text
+
+    variant, wh = make_variant(), _warehouse()
+    head = "variant_sku,warehouse_code,quantity_on_hand\n"
+    assert import_wms_csv_text("inventory_levels", f"{head}{variant.sku},{wh.code},\n") == (0, [])
+    assert import_wms_csv_text("inventory_levels", f"{head}{variant.sku},{wh.code},7\n") == (1, [])
+    assert get_available_to_sell(variant.pk) == 7
+
+
 def test_cart_reservation_and_release() -> None:
     variant, wh = make_variant(), _warehouse()
     adjust_stock(variant_id=variant.pk, warehouse=wh, quantity_delta=5)

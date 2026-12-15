@@ -196,7 +196,10 @@ def import_wms_csv_row(dataset_type: str, row: dict[str, Any], *, actor: Any = N
         )
         if loc_code and loc is None:
             raise ValueError(f"Unknown location_code '{loc_code}' in '{wh_code}'.")
-        qty = int((row.get("quantity_on_hand") or "0").strip())
+        counted = (row.get("quantity_on_hand") or "").strip()
+        if not counted:  # not counted yet; saving 0 would block the real count later
+            return False
+        qty = int(counted)
         idem_key = (
             (row.get("idempotency_key") or "").strip()
             or f"open-{wh.code}-{loc_code or 'root'}-{sku}"
