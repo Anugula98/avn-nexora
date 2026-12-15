@@ -172,7 +172,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
               </div>
               <span
                 aria-live="polite"
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
                   selected.stock_status === "in_stock"
                     ? "bg-primary/15 text-primary"
                     : "bg-muted text-muted-foreground"
