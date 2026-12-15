@@ -4,3 +4,4 @@ batch-tracked,Batch & Expiry Tracked,batch,ready_stock,false,false,true,true,fal
 serial-tracked,Serial Tracked,serial,ready_stock,false,false,true,false,true,false,true
 made-to-order,Made to Order,custom,made_to_order,true,false,false,false,false,false,true
 service-capacity,Service / Capacity,capacity,service,false,false,false,false,false,false,true
+filament-batch,Filament Batch Tracked,batch,ready_stock,false,false,true,true,false,false,true
