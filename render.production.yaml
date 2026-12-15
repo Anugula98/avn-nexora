@@ -19,7 +19,7 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     region: singapore
-    plan: standard # 2 GB: an uploaded 3D file (up to 50 MB) is held in memory while it is checked
+    plan: standard # 2 GB: an uploaded 3D file (up to 10 MB) is held in memory while it is checked
     branch: main
     autoDeployTrigger: "off"
     numInstances: 1

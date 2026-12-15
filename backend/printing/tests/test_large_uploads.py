@@ -1,7 +1,8 @@
 """3D files larger than 2.5 MB (launch gate L-62). Each test marked "failed before" did.
 
 Before: Django refused a 3D file above 2.5 MB (its limit for a body read into memory), and the shop
-cut everything above 10 MB that it passed on. We accepted 100 MB on paper; 50 MB since L-63.
+cut everything above 10 MB that it passed on. We accepted 100 MB on paper, then 50 MB (L-63), and
+10 MB since L-51. The limit can be raised in Django admin, so larger files are still tested here.
 """
 
 from __future__ import annotations
@@ -34,6 +35,12 @@ def private_storage(tmp_path, settings):
     return settings.PRIVATE_STORAGE_ROOT
 
 
+def _set_limit(max_mb: int) -> None:
+    storage = PrintingStorageSettings.get_solo()
+    storage.max_file_size_mb = max_mb
+    storage.save()
+
+
 def _init(client: APIClient, size: int) -> dict:
     res = client.post(
         "/api/v1/printing/uploads/init/",
@@ -47,6 +54,7 @@ def _init(client: APIClient, size: int) -> dict:
 # Failed before: 400 from Django itself (RequestDataTooBig).
 @pytest.mark.django_db
 def test_a_file_above_djangos_body_limit_arrives_complete(private_storage):
+    _set_limit(50)
     client = APIClient()
     payload = _stl(12 * MB)
     started = _init(client, len(payload))
@@ -120,9 +128,7 @@ class _Body(io.BytesIO):
 
 
 def _pending(max_mb: int = 100) -> ModelFile:
-    storage = PrintingStorageSettings.get_solo()
-    storage.max_file_size_mb = max_mb
-    storage.save()
+    _set_limit(max_mb)
     return ModelFile.objects.get(id=_init(APIClient(), 1000)["file"]["id"])
 
 
@@ -161,22 +167,33 @@ def test_nothing_is_read_for_a_forged_link():
     assert body.taken == 0
 
 
-# Owner, 2026-12-15 (L-63): 50 MB at launch, because checking a larger file can stop the worker.
+# Owner, 2026-12-16 (L-51): our Cloudinary account takes at most 10 MB, and a 49 MB file stopped the
+# API on staging (512 MB of memory).
 @pytest.mark.django_db
-def test_the_limit_is_50_mb():
+def test_the_limit_is_10_mb():
     details = {"original_name": "part.stl", "declared_mime_type": "model/stl"}
     client = APIClient()
     url = "/api/v1/printing/uploads/init/"
-    assert client.post(url, {**details, "size_bytes": 50 * MB}, format="json").status_code == 201
-    refused = client.post(url, {**details, "size_bytes": 50 * MB + 1}, format="json")
+    assert client.post(url, {**details, "size_bytes": 10 * MB}, format="json").status_code == 201
+    refused = client.post(url, {**details, "size_bytes": 10 * MB + 1}, format="json")
     assert refused.status_code == 400
-    assert "maximum allowed size of 50 MB" in refused.json()["detail"]
+    assert "maximum allowed size of 10 MB" in refused.json()["detail"]
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize(("stored", "expected"), [(100, 50), (30, 30), (200, 200)])
-def test_the_migration_lowers_the_old_default_and_keeps_a_chosen_limit(stored, expected):
+@pytest.mark.parametrize(
+    ("name", "stored", "expected"),
+    [
+        ("0006_lower_3d_file_limit", 100, 50),
+        ("0006_lower_3d_file_limit", 30, 30),
+        ("0006_lower_3d_file_limit", 200, 200),
+        ("0007_3d_file_limit_10_mb", 50, 10),
+        ("0007_3d_file_limit_10_mb", 5, 5),
+        ("0007_3d_file_limit_10_mb", 30, 30),
+    ],
+)
+def test_the_migrations_lower_the_old_default_and_keep_a_chosen_limit(name, stored, expected):
     PrintingStorageSettings.objects.update_or_create(pk=1, defaults={"max_file_size_mb": stored})
-    migration = import_module("printing.migrations.0006_lower_3d_file_limit")
+    migration = import_module(f"printing.migrations.{name}")
     migration.lower_old_default(apps, None)
     assert PrintingStorageSettings.get_solo().max_file_size_mb == expected

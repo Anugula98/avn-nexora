@@ -510,3 +510,22 @@ tests and GitHub CI not run for this change.
 **Staging, 2026-12-16 (`fdb9d7e`, as a guest):** 51 MB refused ("maximum allowed size of 50 MB"); the upload link leads to
 the API; 1 MB and 19 MB models failed with 503 (L-74). An admin login recorded the visitor's real address (L-61); the shop's
 two settings were missing, so the route through the shop is not checked.
+
+### 3D file limit of 10 MB (L-51, 2026-12-16)
+
+Branch `limit-3d-files-10mb`, tested on top of `40b77ec`. PostgreSQL 17.4 on Windows, fake providers, files on local disk. The
+changed browser test (10 MB instead of 16 MB) was not run here; it runs in GitHub CI.
+
+| Check | Result |
+| --- | --- |
+| New tests before the code | 4 failed, as expected |
+| Backend, PostgreSQL, full | 1458 passed, 4 skipped (Razorpay test keys not set) |
+| `printing` and `common`, SQLite | 823 passed, 23 skipped |
+| mypy; missing migrations | Clean; none |
+| Migration `printing/0007` on an empty database | 10 MB |
+| The same on a seeded one that held 50 MB and 3 uploaded files | 10 MB; all 3 files kept |
+
+**Staging, 2026-12-16 (`40b77ec`, live Cloudinary, as a guest):** with the limit at 50 MB, models of 0.9 and 8.5 MB were
+stored, 19 MB was refused by Cloudinary ("Maximum is 10485760") and 49 MB stopped the API (more than 512 MB of memory; it
+restarted by itself). With the limit at 10 MB: just under 10 MB stored, 10.4 MB refused, and 12.3 MB announced as 1 MB
+refused while uploading. 3D checks stay "pending": staging has no worker.

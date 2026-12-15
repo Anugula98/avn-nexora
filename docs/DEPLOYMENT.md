@@ -77,7 +77,7 @@ those folders exist. Django serves `/media/` only with `DEBUG=True`.
    `avn.E004` means the mail server or the shop address for email links is missing. Every code is
    explained in [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md#4-first-deploy).
 4. Compare the account's limits for raw files with the 3D upload limit
-   (`PrintingStorageSettings.max_file_size_mb`, 50 MB by default) and lower ours if needed. A file
+   (`PrintingStorageSettings.max_file_size_mb`, 10 MB by default) and lower ours if needed. A file
    the account refuses for its size is reported to the customer as a storage problem.
 5. Upload one product picture, one 3D model and one support attachment, then redeploy and open them
    again (launch gate L-05).
