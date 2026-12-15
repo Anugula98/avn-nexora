@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
@@ -95,3 +96,16 @@ class StorefrontSectionBlock(blocks.StructBlock):
     class Meta:
         icon = "placeholder"
         label = "Storefront section"
+
+
+def check_hex(value: str) -> None:
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+        raise ValidationError("Enter a colour like #35b8d8.")
+
+
+class ColourBlock(blocks.StructBlock):
+    name = blocks.CharBlock(max_length=40)
+    hex = blocks.CharBlock(max_length=7, validators=[check_hex], help_text="For example #35b8d8")
+
+    class Meta:
+        icon = "view"

@@ -7,6 +7,9 @@ export interface StorefrontLink {
   description?: string;
   /** Set on category links only. */
   image_url?: string;
+  /** Home page category links only: the built-in 3D model, and a .glb file that replaces it. */
+  model?: string;
+  glb?: string;
   children?: StorefrontLink[];
 }
 
@@ -32,6 +35,14 @@ export interface StorefrontSection {
   layout?: "grid" | "split" | "stack";
 }
 
+/** Names of the built-in models in three/models.js. */
+export type CategoryModel = "printer" | "spools" | "resin" | "scanner" | "hotend" | "accessories" | "services";
+
+export interface StorefrontColour {
+  name: string;
+  hex: string;
+}
+
 export interface Storefront {
   title: string;
   subtitle: string;
@@ -40,6 +51,8 @@ export interface Storefront {
   seoDescription: string;
   /** Link-preview picture, set in Django admin. */
   shareImage?: { url: string; width: number; height: number; alt: string } | null;
+  /** 3D banner settings. Empty values fall back to the hero section. */
+  hero3d?: { title: string; text: string; part: "vase" | "gear" | "lamp"; colours: StorefrontColour[] };
   sections: StorefrontSection[];
   announcement: StorefrontLink[];
   navigation: StorefrontLink[];

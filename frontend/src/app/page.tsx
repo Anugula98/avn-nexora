@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getStorefront, getStorefrontForCachedPage, shareMetadata } from "@/services/storefront";
 import { siteJsonLd } from "@/lib/site";
-import { StorefrontHome } from "@/components/storefront/StorefrontHome";
+import { Home3D } from "@/components/home3d/Home3D";
 
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getStorefront();
@@ -39,7 +39,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <StorefrontHome home={home} landing />
+      <Home3D home={home} />
     </>
   );
 }

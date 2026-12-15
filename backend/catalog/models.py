@@ -28,6 +28,43 @@ class Brand(models.Model):
         return self.name
 
 
+class Model3D(models.Model):
+    """A 3D picture staff can give to a category. New ones need only a .glb file, not new code."""
+
+    name = models.CharField(max_length=80, unique=True)
+    built_in = models.CharField(
+        "built-in drawing",
+        max_length=20,
+        blank=True,
+        default="",
+        editable=False,
+        help_text="Name of a model drawn by the storefront (frontend/src/three/models.js).",
+    )
+    file_url = models.URLField(
+        "3D file URL",
+        max_length=500,
+        blank=True,
+        default="",
+        validators=[validate_model_3d_url],
+        help_text=(
+            "A .glb file on Cloudinary (upload it as a raw file), best under 3 MB. "
+            "On a built-in model, the file replaces the built-in drawing."
+        ),
+    )
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "3D model"
+
+    def __str__(self) -> str:
+        return self.name
+
+    def clean(self) -> None:
+        super().clean()
+        if not self.built_in and not self.file_url:
+            raise ValidationError({"file_url": "Add the address of the .glb file."})
+
+
 class Category(models.Model):
     name = models.CharField(max_length=120)
     slug = models.SlugField(max_length=140, unique=True)
@@ -44,6 +81,20 @@ class Category(models.Model):
     meta_title = models.CharField(max_length=160, blank=True, default="")
     meta_description = models.CharField(max_length=320, blank=True, default="")
     is_active = models.BooleanField(default=True)
+    show_on_home = models.BooleanField(
+        "show on home page",
+        default=True,
+        help_text="Main categories only. The menu shows the category either way.",
+    )
+    model_3d = models.ForeignKey(
+        Model3D,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="categories",
+        verbose_name="3D model",
+        help_text="Shown on the home page card. Leave empty to show the category image.",
+    )
 
     class Meta:
         ordering = ["position", "name"]

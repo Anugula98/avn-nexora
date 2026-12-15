@@ -440,6 +440,11 @@ UNFOLD = {
                         "link": reverse_lazy("admin:catalog_category_changelist"),
                     },
                     {
+                        "title": "3D models",
+                        "icon": "deployed_code",
+                        "link": reverse_lazy("admin:catalog_model3d_changelist"),
+                    },
+                    {
                         "title": "Brands",
                         "icon": "sell",
                         "link": reverse_lazy("admin:catalog_brand_changelist"),

@@ -2,6 +2,7 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { Home3D } from "@/components/home3d/Home3D";
 import { Footer } from "@/components/layout/Footer";
 import { ProductGallery } from "@/components/media/ProductGallery";
 import { StorefrontHome } from "@/components/storefront/StorefrontHome";
@@ -56,13 +57,14 @@ describe("footer", () => {
 
 describe("home page", () => {
   it("shows the trust strip on the home page only, and promises free shipping only when configured", () => {
-    const { rerender } = render(<StorefrontHome home={home} />);
+    const { unmount } = render(<StorefrontHome home={home} />);
     expect(screen.queryByText("Secure payments")).not.toBeInTheDocument();
-    rerender(<StorefrontHome home={home} landing />);
+    unmount();
+    const { rerender } = render(<Home3D home={home} />);
     expect(screen.getByText("Secure payments")).toBeInTheDocument();
     expect(screen.queryByText("Free shipping")).not.toBeInTheDocument();
     vi.stubEnv("NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD", "4999");
-    rerender(<StorefrontHome home={{ ...home }} landing />);
+    rerender(<Home3D home={{ ...home }} />);
     expect(screen.getByText(/On orders above ₹4,999/)).toBeInTheDocument();
   });
 

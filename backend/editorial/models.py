@@ -4,13 +4,19 @@ from typing import Any
 
 from django.db import models
 from wagtail import blocks
-from wagtail.admin.panels import FieldPanel
+from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.api import APIField
 from wagtail.fields import RichTextField, StreamField
 from wagtail.images.blocks import ImageBlock
 from wagtail.models import Page
 
-from editorial.blocks import NavigationGroupBlock, StorefrontLinkBlock, StorefrontSectionBlock
+from editorial.blocks import (
+    ColourBlock,
+    NavigationGroupBlock,
+    StorefrontLinkBlock,
+    StorefrontSectionBlock,
+)
+from editorial.fields import StreamValues
 
 
 class CallToActionBlock(blocks.StructBlock):
@@ -38,6 +44,11 @@ class HomeStreamBlock(EditorialStreamBlock):
 
 
 class EditorialHomePage(Page):
+    class Part(models.TextChoices):
+        VASE = "vase", "Twisted vase"
+        GEAR = "gear", "Helical gear"
+        LAMP = "lamp", "Lampshade"
+
     template = "editorial/preview.html"
     subtitle: Any = models.CharField(max_length=255, blank=True)
     hero_body = RichTextField(blank=True)
@@ -51,8 +62,34 @@ class EditorialHomePage(Page):
     footer = StreamField(
         [("group", NavigationGroupBlock())], blank=True, max_num=8, use_json_field=True,
     )
+    # 3D banner. All optional: the storefront falls back to the hero section in `body`.
+    hero_title: Any = models.CharField(
+        "headline", max_length=90, blank=True,
+        help_text="Leave empty to use the title of the hero section in the body.",
+    )
+    hero_text: Any = models.CharField(
+        "text", max_length=220, blank=True,
+        help_text="Leave empty to use the description of the hero section in the body.",
+    )
+    hero_part: Any = models.CharField(
+        "part being printed", max_length=10, choices=Part.choices, default=Part.VASE,
+    )
+    hero_colours = StreamField(
+        [("colour", ColourBlock())], blank=True, max_num=8, use_json_field=True,
+        verbose_name="filament colours",
+        help_text="Leave empty to use the standard six colours.",
+    )
 
     content_panels = Page.content_panels + [
+        MultiFieldPanel(
+            [
+                FieldPanel("hero_title"),
+                FieldPanel("hero_text"),
+                FieldPanel("hero_part"),
+                FieldPanel("hero_colours"),
+            ],
+            heading="3D printer banner",
+        ),
         FieldPanel("subtitle"),
         FieldPanel("hero_body"),
         FieldPanel("body"),
@@ -65,6 +102,10 @@ class EditorialHomePage(Page):
         APIField("subtitle"),
         APIField("hero_body"),
         APIField("body"),
+        APIField("hero_title"),
+        APIField("hero_text"),
+        APIField("hero_part"),
+        APIField("hero_colours", serializer=StreamValues()),
     ]
 
     def get_context(self, request, *args, **kwargs):
