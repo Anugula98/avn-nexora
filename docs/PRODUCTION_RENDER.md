@@ -86,7 +86,7 @@ Render fills in two settings on `avn-prod-api` and `avn-prod-web` by itself. The
    | Code | Meaning |
    | --- | --- |
    | `avn.E001` | Virus scanner is off |
-   | `avn.E002` | Cloudinary is only partly set |
+   | `avn.E002` | Cloudinary is only partly set, or `CLOUDINARY_URL` cannot be read |
    | `avn.E003` | Courier login or pickup location missing, or a test setting is on |
    | `avn.E004` | Mail server missing, or the shop address for email links is missing or not `https://` |
    | `avn.W001`, `W003`, `W004` | Allowed on staging only. **On production, stop and fix** |

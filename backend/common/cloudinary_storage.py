@@ -19,6 +19,11 @@ def is_cloudinary_configured() -> bool:
     )
 
 
+def cloudinary_url_is_usable(url: str) -> bool:
+    """True for cloudinary://<key>:<secret>@<cloud name>, without quotes, brackets or spaces."""
+    return bool(re.match(r"cloudinary://[^\s<>\"':@/]+:[^\s<>\"':@/]+@[\w-]+(?:[/?]\S*)?\Z", url))
+
+
 def configure_cloudinary() -> None:
     """Configure the Cloudinary SDK from Django settings."""
     cloudinary_url = getattr(settings, "CLOUDINARY_URL", "")

@@ -56,8 +56,9 @@ the pre-deploy command; check current prices on Render before creating.
    `CLIENT_IP_HEADER` = `CF-Connecting-IP`, and `SHOP_PROXY_SECRET` = one long random value, the same on both.
    Until then, all customers of the shop share one limit on sign-up and password reset (`avn.W006`).
 
-   Also add `--threads 4` to the API's *Docker Command*, as in
-   `render.yaml` (L-62). Without it Render's API stops any 3D upload that takes longer than 60 seconds.
+   Leave the API's *Docker Command* empty, as it is today: the image's own command updates the database and
+   allows 300 seconds per upload. The `--threads 4` in `render.yaml` is part of a whole command; alone it would
+   stop the API from starting. No worker runs there (seen 2026-12-16), so 3D checks and queued emails wait.
 4. **Deploy** and check: `https://avn-staging-api.onrender.com/readyz` returns 200 (database and
    cache reachable), the storefront loads, the worker log shows `celery@... ready` and beat
    sending `expire-unpaid-orders` every 5 minutes.
