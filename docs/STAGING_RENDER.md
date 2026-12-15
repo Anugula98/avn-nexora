@@ -68,7 +68,8 @@ the pre-deploy command; check current prices on Render before creating.
 - `ALLOW_UNSCANNED_UPLOADS=true`: no ClamAV on staging. The new system check `avn.E001`
   refuses to deploy production settings without `CLAMAV_ENABLED`; staging shows warning `avn.W001`.
   Production needs a clamd service (a Render private service running the ClamAV image).
-- `ALLOW_FAKE_COURIER=true`: no courier account on staging, so shipments use the fake courier (`avn.W003`).
+- `ALLOW_FAKE_COURIER=true`: always needed on staging. Without it the service does not start (`avn.E003`). With no Delhivery key, shipments use the fake courier (`avn.W003`).
+- **To use Delhivery's test system on staging**, also set `DELHIVERY_API_KEY` (the test key), `DELHIVERY_PICKUP_LOCATION` and `DELHIVERY_TEST_MODE=true`, and leave `DELIVERY_PROVIDER` unset. `avn.W003` still appears; that is expected.
   Without it staging refuses to create shipments. Production must not set it (`avn.E003`).
 - Free Key Value: no persistence; queued tasks are lost if it restarts.
 

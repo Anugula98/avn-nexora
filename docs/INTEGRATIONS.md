@@ -75,7 +75,7 @@ in that session on PostgreSQL 17.4.
 
 ### Delhivery — `backend/integrations/shipping.py` (`DelhiveryShippingProvider`)
 
-- **Reference:** <https://delhivery-express-api-doc.readme.io>, read 2026-12-15.
+- **Reference:** <https://delhivery-express-api-doc.readme.io>, and the newer guide in Delhivery One (Developer Portal, B2C documentation, needs a login), both read 2026-12-15.
 - **A shipment:** check the PIN code, look for an earlier attempt, create the parcel (this gives the tracking number), then ask for a pickup. *Create shipment* can be run again after any error without booking twice.
 - **Pickup:** one request per day, for 14:00: today if before noon, otherwise the next day, never Sunday. It tells Delhivery to expect 1 parcel, so for more, ask your account manager for an automatic daily pickup. If the request fails, the shipment keeps its number and Django admin says so.
 - **Returns** are collected from the customer and go to the registered pickup location. Delhivery schedules these itself. Follow them in Delhivery; the app does not track returns.
@@ -86,9 +86,15 @@ in that session on PostgreSQL 17.4.
 - **Set in production:**
   - `DELHIVERY_API_KEY`: the live key from your account manager.
   - `DELHIVERY_PICKUP_LOCATION`: the exact registered name; capital letters count.
-- **To try it first:** set Delhivery's **test** key and `DELHIVERY_TEST_MODE=true` on a development computer, with `DELIVERY_PROVIDER` empty. Nothing is collected. Production refuses test mode.
+- **To try it first:** set Delhivery's **test** key and `DELHIVERY_TEST_MODE=true` on a development computer, with `DELIVERY_PROVIDER` empty. Nothing is collected. Production settings refuse test mode, except on staging with `ALLOW_FAKE_COURIER=true`.
 - **Tested (stand-in):** `shipping/tests/test_delhivery.py`.
-- **Only Delhivery's test system or a real parcel can show:** that it accepts our order numbers and encoding, that tracking accepts the key in the request header, and that its search finds a parcel straight after a lost answer.
+- **Tried on Delhivery's test system, 2026-12-15**, by hand in their developer portal, not from the app:
+  - The PIN code answer has the expected format, and the pickup location "AVN Nexora" exists there.
+  - A PIN code with the remark "Embargo" is refused at booking even when it says prepaid "Y". The app now treats it as not serviceable.
+  - **A booking succeeded** (tracking number 86849310000011) and could be tracked. Our order number format, with hyphens, is accepted. Both answers are now in the tests.
+  - Made-up customer details were refused as "suspicious order/consignee" (ER0005). Use real contact details when testing.
+  - Not tried: a return, a pickup request, the label, finding a parcel by order number, and anything sent by the app itself (needs the test key).
+- **Only Delhivery's test system or a real parcel can show:** that it accepts the app's own encoding, that tracking accepts the key in the request header, and that its search finds a parcel straight after a lost answer.
 
 ### Cloudinary — `backend/common/cloudinary_storage.py`, `common/media_service.py`, `printing/storage.py`, `media_master`
 

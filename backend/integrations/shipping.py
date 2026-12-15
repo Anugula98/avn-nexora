@@ -579,7 +579,10 @@ class DelhiveryShippingProvider(ShippingProvider):
         return " ".join(str(v) for v in body.values()) if isinstance(body, dict) else ""
 
     def _pin(self, pin_code: str) -> dict[str, Any]:
-        """Delhivery's entry for a PIN code; empty when it does not go there."""
+        """Delhivery's entry for a PIN code; empty when it does not go there.
+
+        A remark ("Embargo") means not for now, even when pre_paid and pickup say "Y".
+        """
         cache_key = f"delhivery:pin:{pin_code}"
         cached = cache.get(cache_key)
         if cached is not None:
@@ -587,7 +590,9 @@ class DelhiveryShippingProvider(ShippingProvider):
         query = urllib.parse.urlencode({"filter_codes": pin_code})
         rows = self._request("GET", f"/c/api/pin-codes/json/?{query}").get("delivery_codes") or []
         entry = dict(rows[0].get("postal_code") or {}) if rows else {}
-        found = {name: entry.get(name) for name in ("pre_paid", "pickup")} if entry else {}
+        found = {name: entry.get(name) for name in ("pre_paid", "pickup")}
+        if not entry or entry.get("remarks"):
+            found = {}
         cache.set(cache_key, found, timeout=300)
         return found
 

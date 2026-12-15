@@ -216,6 +216,26 @@ def test_characters_delhivery_refuses_are_replaced(delhivery):
             "recharge wallet",
         ),
         ({"success": True, "packages": [{"status": "Success", "waybill": ""}]}, "tracking number"),
+        # A real answer from Delhivery's test system, 2026-12-15.
+        (
+            {
+                "success": False,
+                "rmk": "An internal Error has occurred, Please get in touch with client support",
+                "packages": [
+                    {
+                        "status": "Fail",
+                        "waybill": "",
+                        "serviceable": False,
+                        "err_code": "ER0005",
+                        "remarks": [
+                            "Crashing while saving package due to exception suspicious "
+                            "order/consignee. Package might have been partially saved."
+                        ],
+                    }
+                ],
+            },
+            "suspicious order/consignee",
+        ),
     ],
 )
 def test_refused_shipment_is_not_shipped_and_gives_the_reason(delhivery, answer, reason):
@@ -359,6 +379,18 @@ def test_pin_codes(delhivery):
     assert delhivery.sent("/c/api/pin-codes/json/")[0] == {"filter_codes": "570001"}
 
 
+def test_pin_under_embargo_is_not_served(delhivery):
+    """Their test system, 2026-12-15: 560001 says pre_paid "Y", but a booking there is refused."""
+    delhivery.pins["570001"]["remarks"] = "Embargo"
+    assert not get_shipping_provider().check_serviceability("570001").serviceable
+    order = _paid_order()
+    with pytest.raises(ValidationError, match="does not deliver to PIN code 570001"):
+        create_shipment_for_order(order_id=order.pk)
+    with pytest.raises(ValidationError, match="does not collect from PIN code 570001"):
+        approve_return_request(return_id=_return_for(order).pk)
+    assert delhivery.sent("/api/cmu/create.json") == []
+
+
 def test_outage_is_not_reported_as_deliverable(delhivery):
     """It used to answer "serviceable" for every PIN code, and remember that."""
     delhivery.fail["/c/api/pin-codes/json/"] = TimeoutError("down")
@@ -410,6 +442,59 @@ def test_parcel_coming_back_is_not_shown_as_on_its_way_or_delivered(delhivery):
     ]
     order.refresh_from_db()
     assert order.status == Order.STATUS_SHIPPED
+
+
+def test_real_answers_from_their_test_system_are_understood(delhivery):
+    """Copied from a booking on Delhivery's test system, 2026-12-15. It says serviceable: false
+    for a parcel it accepted, so only status and waybill count."""
+    order = _paid_order()
+    booked = {
+        "cod_amount": 0,
+        "package_count": 1,
+        "packages": [
+            {
+                "client": "AVN NEXORA B2C-cdp",
+                "cod_amount": 0,
+                "payment": "Pre-paid",
+                "refnum": order.order_number,
+                "remarks": [""],
+                "serviceable": False,
+                "sort_code": None,
+                "status": "Success",
+                "waybill": "86849310000011",
+            }
+        ],
+        "prepaid_count": 1,
+        "success": True,
+        "upload_wbn": "UPL15440991304328302288",
+    }
+    delhivery.fail["/api/cmu/create.json"] = (200, booked)
+    shipment = create_shipment_for_order(order_id=order.pk)
+    assert shipment.awb_number == "86849310000011"
+
+    at = "2026-12-15T12:23:15.675"
+    place = "BLR_Kudulu_CP (Karnataka)"
+    scan = {
+        "Instructions": "Manifest uploaded",
+        "Scan": "Manifested",
+        "ScanDateTime": at,
+        "ScanType": "UD",
+        "ScannedLocation": place,
+        "StatusCode": "X-UCI",
+        "StatusDateTime": at,
+    }
+    parcel = {
+        "AWB": "86849310000011",
+        "ReferenceNo": order.order_number,
+        "PickedupDate": None,
+        "Scans": [{"ScanDetail": scan}],
+        "Status": {"Status": "Manifested", "StatusType": "UD", "StatusLocation": place},
+    }
+    answer = {"ShipmentData": [{"Shipment": parcel}]}
+    delhivery.fail["/api/v1/packages/json/"] = (200, answer)
+    assert poll_active_shipments() == 1
+    event = TrackingEvent.objects.get(shipment=shipment)
+    assert (event.courier_status, event.location) == ("manifested", place)
 
 
 # --- Flags ---------------------------------------------------------------------------------------
