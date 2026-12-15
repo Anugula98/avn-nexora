@@ -79,6 +79,10 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 # One origin: the Next.js server proxies /api/v1 to this backend.
 CSRF_TRUSTED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]
 CORS_ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]
+# The specs play visitors from different addresses with X-Forwarded-For. Never do this on a real
+# server: there the visitor writes that header too (launch gate L-61).
+CLIENT_IP_HEADER = "X-Forwarded-For"
+SHOP_PROXY_SECRET = ""
 SECURE_SSL_REDIRECT = False
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False

@@ -259,6 +259,14 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 3600.0,
     },
 }
+# Whose address request limits and the audit log use (common/ratelimit.py). Name only a header that
+# our own proxy sets or overwrites: "CF-Connecting-IP" on Render, "X-Real-IP" behind our nginx.
+# Empty: no header is believed, and all visitors behind one proxy share its limits.
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "").strip()
+# The shop (frontend/src/proxy.ts) sends this with its visitor's address. Same value on both sides.
+SHOP_PROXY_SECRET = os.environ.get("SHOP_PROXY_SECRET", "").strip()
+REQUIRE_CLIENT_IP = False  # production: common/checks.py warns when these are missing
+
 # Shared secret the mail provider sends (X-Support-Webhook-Secret) to the inbound-email webhook.
 # Empty: only signed-in support agents can post to it.
 SUPPORT_INBOUND_WEBHOOK_SECRET = os.environ.get("SUPPORT_INBOUND_WEBHOOK_SECRET", "")

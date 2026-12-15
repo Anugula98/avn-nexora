@@ -77,6 +77,9 @@ jobs:
           # Production needs a mail server and the shop address for email links (avn.E004).
           EMAIL_HOST: smtp.example.invalid
           NEXT_PUBLIC_SITE_URL: https://shop.example.invalid
+          # Production must tell visitors apart behind its proxy (avn.W006).
+          CLIENT_IP_HEADER: CF-Connecting-IP
+          SHOP_PROXY_SECRET: ci-not-a-real-secret
           # No Cloudinary account in CI (avn.W002).
           ALLOW_LOCAL_FILE_STORAGE: "True"
         run: python manage.py check --deploy --fail-level WARNING
