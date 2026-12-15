@@ -40,6 +40,10 @@ services:
         value: localhost # Render's own host name is added from RENDER_EXTERNAL_HOSTNAME
       - key: METRICS_TOKEN
         generateValue: true
+      - key: CLIENT_IP_HEADER # set by Cloudflare in front of Render; a visitor cannot send it
+        value: CF-Connecting-IP
+      - key: SHOP_PROXY_SECRET # the shop proves with it whose address it passes on
+        generateValue: true
       - key: REDIS_URL
         fromService:
           type: keyvalue
@@ -135,6 +139,14 @@ services:
         sync: false
       - key: NEXT_PUBLIC_SITE_URL # https://<shop address>
         sync: false
+      # Read while the shop RUNS: src/proxy.ts tells the API which visitor a request is from.
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      - key: SHOP_PROXY_SECRET
+        fromService:
+          type: web
+          name: avn-prod-api
+          envVarKey: SHOP_PROXY_SECRET
       # Optional, add in the dashboard: NEXT_PUBLIC_CONTACT_EMAIL, NEXT_PUBLIC_CONTACT_PHONE,
       # NEXT_PUBLIC_CONTACT_CITY, NEXT_PUBLIC_GSTIN, NEXT_PUBLIC_SOCIAL_*
 

@@ -66,6 +66,13 @@ Render > *Env Groups* > `avn-prod-shared`. The API and worker both read it.
 | `SUPPORT_INBOUND_WEBHOOK_SECRET` | Long random value; only for support by email (L-17) | Later |
 | `SHIPROCKET_*` | Only if you switch to Shiprocket | Later |
 
+Render fills in two settings on `avn-prod-api` and `avn-prod-web` by itself. They tell customers apart, for the limits on sign-in and sign-up and for the audit log (L-61):
+
+| Key | Value | Needed |
+| --- | --- | --- |
+| `CLIENT_IP_HEADER` | `CF-Connecting-IP` on both. Never `X-Forwarded-For`: a visitor can write it | Yes (`avn.W006`) |
+| `SHOP_PROXY_SECRET` | Made by Render on the API and copied to the shop. Both must have the same value. After changing it, restart both | Yes (`avn.W006`) |
+
 `EMAIL_PORT` (587) and `EMAIL_USE_TLS` are already filled in. The app cannot use port 465 (it has no setting for that kind of encryption).
 
 **Never set on production:** `ALLOW_FAKE_COURIER`, `ALLOW_UNSCANNED_UPLOADS`, `ALLOW_LOCAL_FILE_STORAGE`, `DELHIVERY_TEST_MODE`, `DELIVERY_PROVIDER`, `EMAIL_BACKEND`, `ALLOW_DEMO_SEED`. They belong to staging or tests.
@@ -84,6 +91,7 @@ Render > *Env Groups* > `avn-prod-shared`. The API and worker both read it.
    | `avn.W001`, `W003`, `W004` | Allowed on staging only. **On production, stop and fix** |
    | `avn.W002` | Either no Cloudinary (uploads disappear at the next deploy: **fix now**), or the seller still has placeholder details (step 5) |
    | `avn.W005` | Razorpay **test** keys. **Fix before any customer** |
+   | `avn.W006` | Customers cannot be told apart and share one limit on sign-up. **Fix before any customer** |
 
 3. Deploy `avn-prod-worker`, then `avn-prod-web`.
 4. Check:
@@ -118,6 +126,7 @@ A new database has roles, warehouses, flags and GST basics, and no products. Do 
 Keep stock at zero for everything except one test product. Write the evidence in [`OWNER_CHECKLIST.md`](OWNER_CHECKLIST.md).
 
 - [ ] **Email:** sign up with your own address. The mail arrives, not in spam, and its link opens the shop and confirms the account. Also press *Send the email again* once, and request a password reset.
+- [ ] **Visitor addresses** (L-61). Look up your own public address ("what is my IP"). Sign in once in the shop and once at `https://<API address>/admin/` with a wrong two-step code. Both newest entries in Django admin > *Audit logs* must show that address. If one shows another address, Render does not pass `CF-Connecting-IP` on as its article says: do not launch, tell engineering. Repeat from a phone on mobile data.
 - [ ] **Virus scanner** (L-23, L-26). In the API shell:
 
   ```sh

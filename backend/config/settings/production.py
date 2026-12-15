@@ -39,6 +39,7 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 # Django waits for ever by default; sign-up and password reset send their mail in the request.
 EMAIL_TIMEOUT = 10
 REQUIRE_EMAIL = True  # see common/checks.py
+REQUIRE_CLIENT_IP = True  # see common/checks.py
 
 # Optional Sentry error & performance monitoring
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "")

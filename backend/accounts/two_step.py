@@ -132,7 +132,7 @@ def two_step_view(request: HttpRequest) -> HttpResponse:
                     user=user,
                     code=request.POST.get("code", "").replace(" ", ""),
                     new_secret=secret,
-                    ip_address=get_client_ip(request),  # type: ignore[arg-type]
+                    ip_address=get_client_ip(request),
                     user_agent=request.META.get("HTTP_USER_AGENT", ""),
                 )
             except ValidationError as exc:
