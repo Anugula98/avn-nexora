@@ -11,7 +11,7 @@ Never paste a key or password into a chat, a ticket or a file in this repository
 | Render service | Plan | Why |
 | --- | --- | --- |
 | `avn-prod-web` | starter | The shop. Customers use this address |
-| `avn-prod-api` | standard (2 GB) | API and Django admin. Never sleeps. Holds an uploaded 3D file (up to 100 MB) in memory while checking it |
+| `avn-prod-api` | standard (2 GB) | API and Django admin. Never sleeps. Holds an uploaded 3D file (up to 50 MB) in memory while checking it |
 | `avn-prod-worker` | standard (2 GB) | Invoices, emails, payment catch-up, courier tracking, 3D file checks, scheduled jobs. **Exactly one instance** |
 | `avn-prod-clamav` | pro (4 GB) | Virus scanner for customer uploads. Not reachable from the internet. ClamAV's manual asks for 4 GB |
 | `avn-prod-redis` | starter | Job queue and cache. Paid, because the free one forgets queued jobs when it restarts |
@@ -25,7 +25,7 @@ Production **does not deploy by itself**. A push to `main` goes to staging; you 
 - [ ] **Render:** a workspace with a payment method.
 - [ ] **Neon:** a separate production project in AWS `ap-southeast-1` (Singapore), PostgreSQL 17, database `avn_nexora`. Choose a plan whose point-in-time restore covers at least 7 days (L-08).
 - [ ] **Email provider** with SMTP on port 587. Render blocks port 25 everywhere.
-- [ ] **Cloudinary:** production keys. Compare its limit for raw files with our 100 MB for 3D files (L-51).
+- [ ] **Cloudinary:** production keys. Compare its limit for raw files with our 50 MB for 3D files (L-51).
 - [ ] **Razorpay:** live mode activated.
 - [ ] **Delhivery:** live key, registered pickup location with its full address, money in the wallet if prepaid.
 - [ ] **Domain name** and access to its DNS.
@@ -54,7 +54,8 @@ Render > *Env Groups* > `avn-prod-shared`. The API and worker both read it.
 | `DATABASE_URL` | Neon **pooled** address (contains `-pooler`), ending in `?sslmode=require` | Yes |
 | `DATABASE_URL_DIRECT` | Neon **direct** address; used for migrations only | Yes |
 | `NEXT_PUBLIC_SITE_URL` | `https://<shop address>`. The links in emails use it | Yes, or the server does not start (`avn.E004`) |
-| `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS` | `https://<shop address>` | Yes, or nobody can sign in |
+| `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS` | `https://<shop address>` | Yes, or nobody can sign in or upload a 3D file |
+| `PUBLIC_API_ORIGIN` | `https://<address of avn-prod-api>`, without `/api/v1`. Customers' browsers send 3D files straight there, not through the shop (L-62). Leave it out to use the address Render gives the API | Only if you turn off the API's `onrender.com` address |
 | `WAGTAILADMIN_BASE_URL` | `https://<address of avn-prod-api>` | Yes |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | **Live** keys. Test keys let customers "pay" with a test card (`avn.W005`) | Yes |
 | `RAZORPAY_WEBHOOK_SECRET` | A long random value of its own, not the key secret | Yes |
@@ -65,6 +66,13 @@ Render > *Env Groups* > `avn-prod-shared`. The API and worker both read it.
 | `SENTRY_DSN` | From Sentry | Recommended |
 | `SUPPORT_INBOUND_WEBHOOK_SECRET` | Long random value; only for support by email (L-17) | Later |
 | `SHIPROCKET_*` | Only if you switch to Shiprocket | Later |
+
+Render fills in two settings on `avn-prod-api` and `avn-prod-web` by itself. They tell customers apart, for the limits on sign-in and sign-up and for the audit log (L-61):
+
+| Key | Value | Needed |
+| --- | --- | --- |
+| `CLIENT_IP_HEADER` | `CF-Connecting-IP` on both. Never `X-Forwarded-For`: a visitor can write it | Yes (`avn.W006`) |
+| `SHOP_PROXY_SECRET` | Made by Render on the API and copied to the shop. Both must have the same value. After changing it, restart both | Yes (`avn.W006`) |
 
 `EMAIL_PORT` (587) and `EMAIL_USE_TLS` are already filled in. The app cannot use port 465 (it has no setting for that kind of encryption).
 
@@ -84,6 +92,7 @@ Render > *Env Groups* > `avn-prod-shared`. The API and worker both read it.
    | `avn.W001`, `W003`, `W004` | Allowed on staging only. **On production, stop and fix** |
    | `avn.W002` | Either no Cloudinary (uploads disappear at the next deploy: **fix now**), or the seller still has placeholder details (step 5) |
    | `avn.W005` | Razorpay **test** keys. **Fix before any customer** |
+   | `avn.W006` | Customers cannot be told apart and share one limit on sign-up. **Fix before any customer** |
 
 3. Deploy `avn-prod-worker`, then `avn-prod-web`.
 4. Check:
@@ -118,6 +127,7 @@ A new database has roles, warehouses, flags and GST basics, and no products. Do 
 Keep stock at zero for everything except one test product. Write the evidence in [`OWNER_CHECKLIST.md`](OWNER_CHECKLIST.md).
 
 - [ ] **Email:** sign up with your own address. The mail arrives, not in spam, and its link opens the shop and confirms the account. Also press *Send the email again* once, and request a password reset.
+- [ ] **Visitor addresses** (L-61). Look up your own public address ("what is my IP"). Sign in once in the shop and once at `https://<API address>/admin/` with a wrong two-step code. Both newest entries in Django admin > *Audit logs* must show that address. If one shows another address, Render does not pass `CF-Connecting-IP` on as its article says: do not launch, tell engineering. Repeat from a phone on mobile data.
 - [ ] **Virus scanner** (L-23, L-26). In the API shell:
 
   ```sh
@@ -126,6 +136,7 @@ Keep stock at zero for everything except one test product. Write the evidence in
 
   First line `clean=False`, second `clean=True`. Uploading the EICAR test file in the shop proves nothing: the app refuses that file by itself.
 - [ ] **Files** (L-05): upload a product picture and a 3D model, deploy again, open both.
+- [ ] **Large 3D file** (L-62, L-51, L-63): in the shop, *Custom print*, upload a model of about 20 MB, then one just under 50 MB (the limit), then two of those at the same time. All must end with *Analysis: ok* or *warning*. In the browser's developer tools (*Network*), the `direct-upload` request must go to the **API's** address. Watch the memory of `avn-prod-api` and `avn-prod-worker` in Render > *Metrics*. If a file fails, lower the limit in Django admin before launch. Repeat once from a phone on mobile data.
 - [ ] **Payment** (L-01): one small real order. Paid, invoice, email.
 - [ ] **Parcel** (L-03, L-22): send that order to your own address. This is the app's first real call to Delhivery.
 - [ ] **Return and refund** (L-02): return it; money back and a credit note.
@@ -145,5 +156,6 @@ Keep stock at zero for everything except one test product. Write the evidence in
 
 - **Emails queued while Redis is down are lost** (L-52). Payments and invoices are caught up.
 - **No limit on delivery to chosen PIN codes** (L-57).
+- **Large 3D files.** An upload keeps one of the API's 12 threads busy until it has arrived (50 MB at 10 Mbit/s: about 40 seconds), and checking the file is heavy for the worker (L-63).
 - **Capacity is not measured** (L-13). The API runs 3 processes with 4 threads each; load-test staging before a campaign.
 - `/api/docs/` is public: it lists the API's routes but no data (L-21).

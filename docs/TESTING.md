@@ -478,4 +478,20 @@ The browser-test settings kept the cache in each process's memory and CI serves 
 counted its own three. Fixed in `config/settings/e2e.py` (Redis, as on real servers) and `scripts/e2e_stack.py`
 (empties those keys at every start). Four separate processes with a limit of three: before, all four allowed; after, the
 fourth refused. All Chromium browser tests (desktop, tablet, phone) with the shared cache, one server process on
-Windows: 115 passed. Real servers already share Redis. Whether CI passes is known only after the next push.
+Windows: 115 passed. Real servers already share Redis. CI passed with the fix (`8431c24`, all 11 jobs).
+
+### Request limits and large 3D files together (L-61, L-62, L-63, 2026-12-15)
+
+Branch `launch-fixes` (`081cce9`): both fixes on top of `8431c24`. PostgreSQL 17.4 on Windows, fake providers, demo
+data, one server process. Not yet run in GitHub CI, not on Render, not with Cloudinary.
+
+| Check | Result |
+| --- | --- |
+| Backend, PostgreSQL, full | 1440 passed, 4 skipped (Razorpay test keys not set) |
+| Backend, SQLite, full | 1316 passed, 128 skipped |
+| Money and company tests with a transaction per request | 354 passed, 1 skipped |
+| Shop unit tests; types, lint, mypy, ruff | 198 passed; clean |
+| Browser, Chromium desktop, tablet and phone | 117 passed, 1 failed: PostgreSQL on this computer took no new connection for 5 seconds during the personalised-order journey |
+| That journey and the upload journeys, three times each | All passed |
+| `e2e/resend_verification.spec.ts` three times | 3 of 3 passed |
+| Migration `printing/0006` on an empty database and on a seeded one that held 100 MB | Both 50 MB afterwards; all 13 uploaded files kept |

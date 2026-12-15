@@ -106,3 +106,25 @@ test("a file that is not a 3D model is rejected with a clear message", async ({ 
   expect(message.length, `clear message, got: ${message}`).toBeGreaterThan(15);
   console.log(`rejected-file message: ${message}`);
 });
+
+// Launch gate L-62. 16 MB is above both limits that stopped large files: Django's 2.5 MB for a body
+// read into memory, and the 10 MB at which Next cuts what the shop passes on.
+test("a 16 MB model arrives, sent straight to the API", async ({ page }) => {
+  test.setTimeout(120_000);
+  await useRole(page, "customer2");
+  // STEP: staff check these by hand, so this file does not keep the worker from the other journeys.
+  const model = Buffer.alloc(16 * 1024 * 1024, " ");
+  model.write("ISO-10303-21;\n");
+
+  await page.goto("/custom-print");
+  const sent = page.waitForResponse((r) => r.url().includes("/direct-upload/") && r.request().method() === "PUT");
+  const checked = page.waitForResponse((r) => r.url().endsWith("/complete/"), { timeout: 90_000 });
+  await page.locator("#model-file-input").setInputFiles({ name: "large.step", mimeType: "model/step", buffer: model });
+
+  const upload = await sent;
+  expect(upload.status()).toBe(200);
+  expect(new URL(upload.url()).origin, "past the shop's server").not.toBe(new URL(page.url()).origin);
+  const completed = await checked;
+  expect(completed.status()).toBe(200);
+  expect((await completed.json()).size_bytes).toBe(model.length);
+});

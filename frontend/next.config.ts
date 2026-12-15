@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
   // small, so it is inlined into the HTML. Experimental in Next 16; see docs/F3_REPORT.md.
   experimental: {
     inlineCss: true,
+    // Next cuts a body it passes on (the /api/v1 rewrite below) at 10 MB, and the request then hangs.
+    // Our photos may be 10 MB, plus the form around them. Not higher: Next keeps the body in memory.
+    // 3D files (up to 50 MB) do not come this way: the API hands out a link to its own address
+    // (PUBLIC_API_ORIGIN, launch gate L-62).
+    proxyClientMaxBodySize: 11 * 1024 * 1024,
   },
   async rewrites() {
     if (!backend || !/^https?:\/\//.test(backend)) return [];

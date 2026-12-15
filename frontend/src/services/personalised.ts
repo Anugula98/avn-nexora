@@ -1,4 +1,4 @@
-import { apiRequest, resolvePublicBackendUrl } from "./api";
+import { ApiError, apiRequest, resolvePublicBackendUrl } from "./api";
 
 export interface PersonalisedProductTypeDto {
   id: number;
@@ -78,7 +78,11 @@ export async function requestPersonalisedRevision(
   );
 }
 
-export function uploadPersonalisedReference(orderId: string, file: File, role: string) {
+const MAX_REFERENCE_BYTES = 10 * 1024 * 1024; // as MAX_PERSONALISED_IMAGE_BYTES in the backend
+
+export async function uploadPersonalisedReference(orderId: string, file: File, role: string) {
+  // Checked here too: the shop's server cannot pass on a much larger body, so the API never sees it.
+  if (file.size > MAX_REFERENCE_BYTES) throw new ApiError("Image must be at most 10 MB.", 0);
   const payload = new FormData();
   payload.set("file", file);
   payload.set("role", role);

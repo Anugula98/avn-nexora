@@ -24,7 +24,7 @@ services:
       sh -c 'DATABASE_URL="${DATABASE_URL_DIRECT:-$DATABASE_URL}" python manage.py migrate --noinput'
     dockerCommand: >-
       sh -c 'exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}
-      --workers 2 --timeout 60'
+      --workers 2 --threads 4 --timeout 60'
     envVars:
       - fromGroup: avn-staging-shared
       - key: DJANGO_SECRET_KEY
@@ -32,6 +32,10 @@ services:
       - key: DJANGO_ALLOWED_HOSTS
         value: localhost # Render's own host name is added from RENDER_EXTERNAL_HOSTNAME
       - key: METRICS_TOKEN
+        generateValue: true
+      - key: CLIENT_IP_HEADER # set by Cloudflare in front of Render; a visitor cannot send it
+        value: CF-Connecting-IP
+      - key: SHOP_PROXY_SECRET # the shop proves with it whose address it passes on
         generateValue: true
       - key: REDIS_URL
         fromService:
@@ -106,6 +110,14 @@ services:
         sync: false
       - key: NEXT_PUBLIC_SITE_URL # https://<this service>.onrender.com
         sync: false
+      # Read while the shop RUNS: src/proxy.ts tells the API which visitor a request is from.
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      - key: SHOP_PROXY_SECRET
+        fromService:
+          type: web
+          name: avn-staging-api
+          envVarKey: SHOP_PROXY_SECRET
 
   # Celery broker and result backend. Free plan: 25 MB, no persistence; enough for staging.
   - type: keyvalue

@@ -102,6 +102,27 @@ def check_email(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
 
 
 @register("security")
+def check_client_ip(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
+    """Behind a proxy, visitors are told apart only with these settings (launch gate L-61)."""
+    if not settings.REQUIRE_CLIENT_IP:
+        return []
+    if not settings.CLIENT_IP_HEADER:
+        problem = "CLIENT_IP_HEADER is not set"
+    elif settings.CLIENT_IP_HEADER.lower() == "cf-connecting-ip" and not settings.SHOP_PROXY_SECRET:
+        problem = "SHOP_PROXY_SECRET is not set"
+    else:
+        return []
+    return [
+        Warning(
+            f"{problem}: customers share one limit on sign-up and password reset, and the audit "
+            "log shows a server's address instead of theirs.",
+            hint="Set them as in render.production.yaml (docs/PRODUCTION_RENDER.md).",
+            id="avn.W006",
+        )
+    ]
+
+
+@register("security")
 def check_payment_keys(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
     """With test keys a published test card "pays": the order becomes Paid without any money."""
     if not getattr(settings, "REQUIRE_RAZORPAY", False) or not os.environ.get(

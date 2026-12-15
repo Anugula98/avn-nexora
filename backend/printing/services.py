@@ -3,10 +3,11 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
+import tempfile
 import uuid
 from datetime import timedelta
 from decimal import Decimal
-from typing import Any
+from typing import Any, Protocol
 
 from django.db import transaction
 from django.urls import reverse
@@ -42,6 +43,7 @@ from printing.storage import (
     generate_upload_url,
     read_object_bytes,
     read_object_head_and_stats,
+    save_private_file,
     save_private_object,
     verify_action_token,
 )
@@ -54,6 +56,11 @@ from printing.validators import (
 
 logger = logging.getLogger(__name__)
 MAX_PERSONALISED_IMAGE_BYTES = 10 * 1024 * 1024
+UPLOAD_CHUNK_BYTES = 1024 * 1024
+
+
+class SupportsRead(Protocol):
+    def read(self, size: int, /) -> bytes: ...
 
 
 class ModelFilePermissionError(PermissionError):
@@ -176,9 +183,13 @@ def store_direct_upload(
     *,
     model_file: ModelFile,
     token: str,
-    payload: bytes,
+    body: SupportsRead,
 ) -> None:
-    """Verify signed upload token and write payload to private storage (Cloudinary or local)."""
+    """Verify the signed upload token, then pass the request body on to private storage.
+
+    The body goes to a temporary file in small pieces: several customers may be sending 50 MB
+    slowly at the same time. The token is checked first, so a slow upload may outlast it.
+    """
     if model_file.status != ModelFile.STATUS_PENDING_UPLOAD:
         raise ModelFileStateError("Model file is no longer accepting uploads.")
 
@@ -190,13 +201,16 @@ def store_direct_upload(
         max_age_seconds=storage_settings.signed_url_expiry_seconds,
     )
     max_bytes = _max_size_bytes(storage_settings)
-    if len(payload) > max_bytes:
-        max_mb = storage_settings.max_file_size_mb
-        raise ModelFileValidationError(
-            f"Uploaded file exceeds maximum allowed size of {max_mb} MB."
-        )
-
-    save_private_object(model_file.storage_key, payload)
+    with tempfile.TemporaryFile() as received:
+        while chunk := body.read(UPLOAD_CHUNK_BYTES):
+            received.write(chunk)
+            if received.tell() > max_bytes:
+                max_mb = storage_settings.max_file_size_mb
+                raise ModelFileValidationError(
+                    f"Uploaded file exceeds maximum allowed size of {max_mb} MB."
+                )
+        received.seek(0)
+        save_private_file(model_file.storage_key, received)
 
 
 def complete_model_upload(

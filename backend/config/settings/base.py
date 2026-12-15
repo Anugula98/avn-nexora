@@ -42,6 +42,19 @@ def allowed_hosts(environ: "os._Environ[str] | dict[str, str]") -> list[str]:
 
 ALLOWED_HOSTS: list[str] = allowed_hosts(os.environ)
 
+
+def public_api_origin(environ: "os._Environ[str] | dict[str, str]") -> str:
+    """PUBLIC_API_ORIGIN, or the address Render gives this service, or "" if there is neither."""
+    origin = environ.get("PUBLIC_API_ORIGIN", "").strip().rstrip("/")
+    render_host = environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+    return origin or (f"https://{render_host}" if render_host else "")
+
+
+# Where a browser reaches this API directly. Large 3D files are sent there, because the shop's
+# server holds what it passes on in memory (launch gate L-62). Empty: through the shop.
+# The shop's address must then be in CORS_ALLOWED_ORIGINS.
+PUBLIC_API_ORIGIN = public_api_origin(os.environ)
+
 INSTALLED_APPS = [
     "unfold",
     "unfold.contrib.filters",
@@ -259,6 +272,14 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 3600.0,
     },
 }
+# Whose address request limits and the audit log use (common/ratelimit.py). Name only a header that
+# our own proxy sets or overwrites: "CF-Connecting-IP" on Render, "X-Real-IP" behind our nginx.
+# Empty: no header is believed, and all visitors behind one proxy share its limits.
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "").strip()
+# The shop (frontend/src/proxy.ts) sends this with its visitor's address. Same value on both sides.
+SHOP_PROXY_SECRET = os.environ.get("SHOP_PROXY_SECRET", "").strip()
+REQUIRE_CLIENT_IP = False  # production: common/checks.py warns when these are missing
+
 # Shared secret the mail provider sends (X-Support-Webhook-Secret) to the inbound-email webhook.
 # Empty: only signed-in support agents can post to it.
 SUPPORT_INBOUND_WEBHOOK_SECRET = os.environ.get("SUPPORT_INBOUND_WEBHOOK_SECRET", "")

@@ -55,6 +55,7 @@ def base_env() -> dict[str, str]:
     env["INTERNAL_API_URL"] = f"{BACKEND_URL}/api/v1"
     env["NEXT_PUBLIC_API_URL"] = f"{FRONTEND_URL}/api/v1"
     env["NEXT_PUBLIC_SITE_URL"] = FRONTEND_URL
+    env["PUBLIC_API_ORIGIN"] = BACKEND_URL  # 3D files go straight to the API, as on Render
     return env
 
 

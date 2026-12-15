@@ -26,6 +26,13 @@ Updated in session A5 (2026-12-14). Section 1 describes the security design. Sec
   - Lookup tokens are 24 random bytes.
 - **Rate limits:** sign-in, registration and password reset are limited to 5 attempts per minute (`common/ratelimit.py`). Nginx `production.conf` adds limits at the proxy.
 - **Audit log:** `audit.AuditLog` is append-only in the application. It records account and role changes, feature-flag changes, and sign-in and sign-out.
+- **Request limits and visitor addresses** (L-61, `backend/common/ratelimit.py`):
+  - Sign-in, sign-up, password reset and sending the verification email again are limited per visitor address. The audit log stores the same address.
+  - `X-Forwarded-For` is never believed on a real server: a visitor can write it.
+  - A request straight to the API host counts for the address in `CLIENT_IP_HEADER`, a header our own proxy sets: `CF-Connecting-IP` on Render, `X-Real-IP` behind our nginx.
+  - A request through the shop counts for the address the shop passes on (`frontend/src/proxy.ts`). The shop proves who it is with `SHOP_PROXY_SECRET`. Render's outgoing addresses are shared with other Render customers, so an address could not prove that.
+  - Without these settings every visitor shares one limit. That is safe but refuses real customers, so production warns (`avn.W006`).
+  - File uploads through the shop skip this step, so they are recorded under the shop server's address. No limit applies to them.
 - **Uploads:**
   - Uploaded 3D files are scanned by ClamAV.
   - They are analysed in an isolated worker with resource limits and no internet access.
@@ -69,6 +76,7 @@ Each "Fixed" has a test in `test_access_by_role.py` that failed before the fix, 
 | S-A5-07 | Both backend images contained a compiler and its packages, which caused most of the open HIGH findings. One of them opens files from strangers. | Low | **Fixed** in the Dockerfiles: every package has a ready-made Linux version. Confirmed by the CI scan. |
 | S-A5-08 | A company member can request a tax invoice for an order that is not paid yet. Needed for credit terms, but prepaid orders are not excluded. | Low | **Open**: L-54, a question for the accountant |
 | S-A5-09 | The CI scan reported `setuptools` 70.3.0 (CVE-2025-47273) in both backend images. It is a part of setuptools bundled inside `pip`; the vulnerable code (`PackageIndex`) is not in it. This also explains the old copy in S-F4-06. | Not exploitable | **Fixed** and confirmed by CI run 49330394013: `pip` is removed from both images, the servers do not use it |
+| S-L61 | A visitor could avoid the limits on sign-in, sign-up and password reset, and put a false address in the audit log, by sending a different `X-Forwarded-For` each time. Found 2026-12-15. | Medium | **Fixed in code**, test `common/tests/test_client_ip.py`. Not yet checked on Render: see step 7 of [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md) |
 | S-1215-01 | With the mail server down, a password reset failed with an error for real accounts only, which showed a stranger who has an account. Found 2026-12-15. | Low | **Fixed**, test in `common/tests/test_mail_settings.py` |
 
 ### Written exceptions
