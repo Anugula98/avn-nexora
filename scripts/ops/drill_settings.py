@@ -26,3 +26,5 @@ if os.environ.get("DRILL_REDIS_CACHE") == "1":
             },
         }
     }
+else:  # the restore drill: no Redis, and no cached rows from another database
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

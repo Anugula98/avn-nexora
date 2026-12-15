@@ -192,6 +192,10 @@ def main() -> None:
     py = sys.executable
     if not args.reuse:
         recreate_database(env)
+    # Only this stack's cache keys: the Celery broker uses the same Redis database. Cached rows from
+    # the last run would point at a database that is gone.
+    run([py, "manage.py", "shell", "-c",
+         "from django.core.cache import cache; cache.delete_pattern('*')"], BACKEND, env)
     run([py, "manage.py", "migrate", "--noinput"], BACKEND, env)
     if not args.reuse:
         run([py, "manage.py", "seed_e2e"], BACKEND, {**env, "E2E_SEED": "1"})

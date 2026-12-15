@@ -61,12 +61,17 @@ os.environ["CELERY_RESULT_BACKEND"] = REDIS_URL
 # scripts/e2e_stack.py --eager-tasks: run tasks in-process when no Redis 6.2+ is available.
 CELERY_TASK_ALWAYS_EAGER = os.environ.get("E2E_CELERY_EAGER") == "1"
 CELERY_TASK_EAGER_PROPAGATES = CELERY_TASK_ALWAYS_EAGER
+# Redis, as in production: CI serves Django from three processes, and with a cache in each one's
+# memory the request limits count separately. scripts/e2e_stack.py empties it at every start.
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "avn-nexora-e2e",
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": REDIS_URL,
+        "KEY_PREFIX": "avn-e2e-cache",
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
     }
 }
+DJANGO_REDIS_IGNORE_EXCEPTIONS = False  # a missing Redis must fail the run, not hide the limits
 
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

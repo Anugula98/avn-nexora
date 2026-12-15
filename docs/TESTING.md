@@ -472,3 +472,10 @@ PostgreSQL 17.4, fake providers, demo data; emails kept in memory. GitHub CI pas
 | Shop unit tests, types, lint | 189 passed; clean |
 | Browser, Chromium, every spec once | 99 passed |
 | `e2e/resend_verification.spec.ts` three times at once, as in CI | 3 of 3 passed, axe clean |
+
+**CI failure after the push (`132b926`, Chromium shard 1):** the fourth request for the same address was not refused.
+The browser-test settings kept the cache in each process's memory and CI serves Django from three processes, so each
+counted its own three. Fixed in `config/settings/e2e.py` (Redis, as on real servers) and `scripts/e2e_stack.py`
+(empties those keys at every start). Four separate processes with a limit of three: before, all four allowed; after, the
+fourth refused. All Chromium browser tests (desktop, tablet, phone) with the shared cache, one server process on
+Windows: 115 passed. Real servers already share Redis. Whether CI passes is known only after the next push.
