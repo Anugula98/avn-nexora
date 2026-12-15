@@ -40,7 +40,13 @@ def record_opening_stock(
     """Idempotently record opening stock and create an immutable InventoryMovement."""
     if quantity < 0:
         raise ValidationError("Opening stock quantity cannot be negative.")
-    if InventoryMovement.objects.filter(idempotency_key=idempotency_key).exists():
+    recorded = InventoryMovement.objects.filter(idempotency_key=idempotency_key).first()
+    if recorded is not None:
+        if recorded.quantity != quantity:
+            raise ValidationError(
+                f"Opening stock was already recorded as {recorded.quantity}, so {quantity} was "
+                "not saved. Use a stock adjustment to change it."
+            )
         level = InventoryLevel.objects.get(
             variant_id=variant_id, warehouse=warehouse, warehouse_location=location
         )
