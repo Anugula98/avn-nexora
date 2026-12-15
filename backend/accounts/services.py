@@ -78,6 +78,40 @@ def generate_email_verification_token(user: User) -> str:
     return signing.dumps({"user_id": user.pk, "email": user.email}, salt=EMAIL_VERIFY_SALT)
 
 
+def _send_verification_email(user: User) -> str:
+    """Send the link that confirms the address. Raises OSError when the mail server fails."""
+    token = generate_email_verification_token(user)
+    verify_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
+    send_mail(
+        subject="Verify your AVN Nexora email",
+        message=(
+            f"Welcome to AVN Nexora (Print • Innovate • Explore).\n\n"
+            f"Verify your email address using this link:\n{verify_url}\n\n"
+            f"Token: {token}"
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
+        fail_silently=False,
+    )
+    return token
+
+
+def resend_verification_email(*, email: str) -> None:
+    """Send the link again if this address has an account that still waits for it.
+
+    The caller answers the same in every case, so a stranger learns nothing about the address.
+    """
+    user = User.objects.filter(
+        email=email.strip().lower(), is_active=True, is_email_verified=False
+    ).first()
+    if user is None:
+        return
+    try:
+        _send_verification_email(user)
+    except OSError:  # includes every smtplib error
+        logger.exception("Could not send the verification email again")
+
+
 @transaction.atomic
 def register_user(
     *,
@@ -100,20 +134,8 @@ def register_user(
     customer_group = Group.objects.get(name=ROLE_CUSTOMER)
     user.groups.add(customer_group)
 
-    token = generate_email_verification_token(user)
-    verify_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
     try:
-        send_mail(
-            subject="Verify your AVN Nexora email",
-            message=(
-                f"Welcome to AVN Nexora (Print • Innovate • Explore).\n\n"
-                f"Verify your email address using this link:\n{verify_url}\n\n"
-                f"Token: {token}"
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-            fail_silently=False,
-        )
+        token = _send_verification_email(user)
     except OSError as exc:  # includes every smtplib error
         logger.exception("Could not send the verification email")
         raise MailUnavailableError from exc
@@ -195,7 +217,9 @@ def authenticate_and_login(
         raise ValidationError("This account is disabled.")
 
     if not user.is_email_verified:
-        raise ValidationError("Please verify your email address before logging in.")
+        raise ValidationError(
+            "Please verify your email address before logging in.", code="email_not_verified"
+        )
 
     if user_requires_mfa(user) and not user.mfa_enabled:
         record_audit_event(  # transaction-ok: a rejected login must stay on record

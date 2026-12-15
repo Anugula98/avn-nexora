@@ -117,7 +117,7 @@ A new database has roles, warehouses, flags and GST basics, and no products. Do 
 
 Keep stock at zero for everything except one test product. Write the evidence in [`OWNER_CHECKLIST.md`](OWNER_CHECKLIST.md).
 
-- [ ] **Email:** sign up with your own address. The mail arrives, not in spam, and its link opens the shop and confirms the account. Also request a password reset.
+- [ ] **Email:** sign up with your own address. The mail arrives, not in spam, and its link opens the shop and confirms the account. Also press *Send the email again* once, and request a password reset.
 - [ ] **Virus scanner** (L-23, L-26). In the API shell:
 
   ```sh
@@ -143,7 +143,6 @@ Keep stock at zero for everything except one test product. Write the evidence in
 
 ## Known limits
 
-- **A customer who loses the first email cannot ask for another one** (L-58), and its link works for 24 hours only. Staff can tick *Is email verified* on the user in Django admin after checking who is asking.
 - **Emails queued while Redis is down are lost** (L-52). Payments and invoices are caught up.
 - **No limit on delivery to chosen PIN codes** (L-57).
 - **Capacity is not measured** (L-13). The API runs 3 processes with 4 threads each; load-test staging before a campaign.

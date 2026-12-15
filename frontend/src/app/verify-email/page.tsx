@@ -3,6 +3,7 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { ResendVerification } from "@/components/storefront/ResendVerification";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -66,6 +67,11 @@ function VerifyEmailForm() {
           {loading ? "Verifying..." : "Verify Email"}
         </Button>
       </form>
+      {!success && (
+        <div className="mt-6">
+          <ResendVerification />
+        </div>
+      )}
     </Card>
   );
 }

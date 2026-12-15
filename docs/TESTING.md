@@ -457,3 +457,18 @@ call to the outside was blocked.
 
 Not covered: gunicorn and several worker processes (neither runs on Windows; Django's own server and one worker
 process were used), real Razorpay, Delhivery, Cloudinary and ClamAV, an inbox outside this computer, and Render itself.
+
+### Sending the verification email again (L-58, 2026-12-15)
+
+PostgreSQL 17.4, fake providers, demo data; emails kept in memory. GitHub CI passed on the production setup before it
+(`364f007`, all 11 jobs), not yet on this.
+
+| Check | Result |
+| --- | --- |
+| New tests before the code: 6 backend, 4 shop | All failed |
+| Backend, PostgreSQL, full | 1399 passed, 4 skipped (Razorpay test keys not set) |
+| Backend, SQLite, full | 1275 passed, 128 skipped |
+| Money and company tests with a transaction per request | 354 passed, 1 skipped |
+| Shop unit tests, types, lint | 189 passed; clean |
+| Browser, Chromium, every spec once | 99 passed |
+| `e2e/resend_verification.spec.ts` three times at once, as in CI | 3 of 3 passed, axe clean |

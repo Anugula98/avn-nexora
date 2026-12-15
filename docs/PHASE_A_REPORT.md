@@ -18,7 +18,6 @@ Paths are under `backend/` unless they start with `frontend/`. Defects from befo
 | Not rated | Company orders never take stock, so the shop can sell the same units | `b2b/services.py` | L-48 |
 | Not rated | Stock in a "not sellable" bin is sold | `inventory/` | L-49 |
 | Not rated | Emails queued while Redis is down are lost | `notifications/` | L-52 |
-| Not rated | A customer who loses the verification email cannot get another | `accounts/` | L-58 |
 | Low | Company members can get a tax invoice before paying | `invoices/` | L-54 |
 | Unknown | Guest purchase stops responding on WebKit iPad, on Windows only; passes in GitHub CI | not found | [`TESTING.md`](TESTING.md) |
 
@@ -74,6 +73,7 @@ Paths are under `backend/` unless they start with `frontend/`. Defects from befo
 | After A6 | High | PIN codes under embargo at Delhivery were shown as deliverable | `integrations/shipping.py` | `shipping/tests/test_delhivery.py` |
 | After A6 | High | Production could start without working email, and its links opened `http://localhost`, so no new customer could sign in (L-59) | `common/checks.py`, `config/settings/production.py` | `common/tests/test_mail_settings.py` |
 | After A6 | Medium | With the mail server down, sign-up and password reset crashed, and the answer showed who has an account | `accounts/services.py` | same file, `test_password_reset_without_mail_server_answers_the_same_for_everyone` |
+| After A6 | Medium | A customer who lost the verification email could never sign in (L-58) | `accounts/services.py`, `accounts/views.py`, `frontend/src/components/storefront/ResendVerification.tsx` | `accounts/tests/test_resend_verification.py` |
 | Separate work | High | The Django admin and Wagtail logins skipped two-step login (L-55) | `accounts/two_step.py` | `accounts/tests/test_two_step_staff.py` |
 | Separate work | Medium | A one-time sign-in code could be used again for about 90 s (L-15) | `accounts/services.py` | `accounts/tests/test_totp_single_use.py` |
 

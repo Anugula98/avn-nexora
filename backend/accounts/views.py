@@ -28,6 +28,7 @@ from accounts.serializers import (
     PasswordResetRequestSerializer,
     ProfileUpdateSerializer,
     RegisterSerializer,
+    ResendVerificationSerializer,
     UserSerializer,
     VerifyEmailSerializer,
 )
@@ -109,6 +110,32 @@ class VerifyEmailView(APIView):
         )
 
 
+class ResendVerificationView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=ResendVerificationSerializer, responses=OpenApiTypes.OBJECT)
+    def post(self, request: Request) -> Response:
+        ip = get_client_ip(request)
+        if is_rate_limited("resend_verification", ip, limit=5, window_seconds=60):
+            return _rate_limit_response()
+        serializer = ResendVerificationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"].strip().lower()
+        # Counted for every address, known or not: the limit must not tell them apart.
+        if is_rate_limited("resend_verification_to", email, limit=3, window_seconds=3600):
+            return _rate_limit_response()
+        services.resend_verification_email(email=email)
+        return Response(
+            {
+                "detail": (
+                    "If this address has an account that is not confirmed yet, "
+                    "we have sent a new link. It works for 24 hours."
+                )
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
 class LoginView(APIView):
     permission_classes = [AllowAny]
 
@@ -134,7 +161,10 @@ class LoginView(APIView):
                 user_agent=request.META.get("HTTP_USER_AGENT", ""),
             )
         except DjangoValidationError as exc:
-            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+            body = {"detail": exc.message}
+            if exc.code == "email_not_verified":
+                body["code"] = exc.code  # the shop then offers to send the email again
+            return Response(body, status=status.HTTP_400_BAD_REQUEST)
         return Response({"user": UserSerializer(user).data}, status=status.HTTP_200_OK)
 
 

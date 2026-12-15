@@ -52,6 +52,7 @@ PUBLIC: dict[str, set[str]] = {
     "api/v1/auth/csrf/": {"get"},
     "api/v1/auth/register/": {"post"},
     "api/v1/auth/verify-email/": {"post"},
+    "api/v1/auth/verify-email/resend/": {"post"},  # cannot sign in yet; same answer for all
     "api/v1/auth/login/": {"post"},
     "api/v1/auth/password-reset/": {"post"},
     "api/v1/auth/password-reset/confirm/": {"post"},

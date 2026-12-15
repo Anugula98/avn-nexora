@@ -2,7 +2,7 @@
 
 **Launch status: NO-GO.** The go/no-go list, with owners and dates, is in [`LAUNCH_GATE.md`](LAUNCH_GATE.md).
 
-**Latest full run, 2026-12-15** (after the courier and email work): backend 1392 passed, 4 skipped on PostgreSQL 17.4; browser 98 of 98 (Chromium); fake providers. A rehearsal with production settings, a real worker and real SMTP on one computer also passed ([`TESTING.md`](TESTING.md)). How to go live: [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md).
+**Latest full run, 2026-12-15** (after the courier and email work): backend 1399 passed, 4 skipped on PostgreSQL 17.4; browser 99 of 99 (Chromium); fake providers. A rehearsal with production settings, a real worker and real SMTP on one computer also passed ([`TESTING.md`](TESTING.md)). How to go live: [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md).
 
 The table was made in session A5 on 2026-12-14; rows changed since then carry a date. "Tested" means the tests for that area ran in A5:
 
@@ -15,7 +15,7 @@ Status words: **Implemented**; **Tested** (A5, as above); **Pending** (work not 
 
 | Area | Implemented | Tested in A5: backend tests by app, and browser | Pending | Blocked |
 | --- | --- | --- | --- | --- |
-| Accounts, sign-in, email verification, password reset, staff MFA, RBAC, audit log, feature flags | Yes | accounts 45, audit 1, plus `common` (flags, RBAC). Permission matrix over all 273 API routes, every staff role, and four kinds of stranger on one customer's records. E2E: sign-in setup, `security.spec.ts` | A second verification email (L-58). TOTP replay fixed 2026-12-14 (L-15) | Production email for verification and reset mails (L-04) |
+| Accounts, sign-in, email verification, password reset, staff MFA, RBAC, audit log, feature flags | Yes | accounts 45, audit 1, plus `common` (flags, RBAC). Permission matrix over all 273 API routes, every staff role, and four kinds of stranger on one customer's records. E2E: sign-in setup, `security.spec.ts` | TOTP replay fixed 2026-12-14 (L-15) | Production email for verification and reset mails (L-04) |
 | Catalogue, search, compare, compatibility, product media | Yes | catalog 33, media_master 19, editorial 3. E2E: purchase journey | Product-page caching decision (L-20) | Production storage for media (L-05) |
 | Inventory: reservations, warehouses, procurement | Yes | inventory 52, plus F1 integrity tests in `common` | — | — |
 | Cart, wishlist, guest cart merge | Yes | cart 1, plus F2 and F3 tests in `common` and `orders`. E2E: purchase | — | — |

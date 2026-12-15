@@ -1,6 +1,6 @@
 # User Guide — AVN Nexora
 
-- **Your account:** After signing up, open the link in the email within 24 hours; you can sign in after that. If no email arrives, look in the spam folder, then contact support.
+- **Your account:** After signing up, open the link in the email within 24 hours; you can sign in after that. If no email arrives, look in the spam folder, then press *Send the email again* on the sign-in or verification page.
 - **Shopping & Checkout:** Browse `/shop`, filter/search, compare up to 4 products (`/compare`), add to cart (stock reserved during checkout), apply coupons, and pay via Razorpay. Track orders at `/orders`.
 - **Custom 3D Printing:** Upload STL, 3MF, or OBJ files at `/custom-print`, inspect dimensions and fit warnings in the 3D viewer, select material/infill/finishing, and submit for a quote. Review and pay at `/quotes`.
 - **Personalised Products:** Upload reference images/text at `/personalised` and approve the staff design preview before production begins.

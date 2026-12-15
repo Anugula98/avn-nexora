@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ResendVerification } from "@/components/storefront/ResendVerification";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,17 +17,22 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [unverified, setUnverified] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setUnverified(null);
     setLoading(true);
     try {
       await loginUser({ email, password, totp_code: totpCode });
       router.push("/account");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Login failed.");
+      if (err instanceof ApiError && err.details?.code === "email_not_verified") {
+        setUnverified(email);
+      }
     } finally {
       setLoading(false);
     }
@@ -45,6 +51,7 @@ export default function LoginPage() {
               {error}
             </div>
           )}
+          {unverified && <ResendVerification email={unverified} />}
           <div>
             <Label htmlFor="email">Email</Label>
             <Input

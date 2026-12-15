@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { ResendVerification } from "@/components/storefront/ResendVerification";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ export default function RegisterPage() {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [registered, setRegistered] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -26,6 +28,7 @@ export default function RegisterPage() {
     try {
       const res = await registerUser({ email, password, full_name: fullName, phone });
       setSuccess(res.detail);
+      setRegistered(email);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Registration failed.");
     } finally {
@@ -54,6 +57,7 @@ export default function RegisterPage() {
               </Link>
             </div>
           )}
+          {success && <ResendVerification key={registered} email={registered} />}
           <div>
             <Label htmlFor="full_name">Full Name</Label>
             <Input

@@ -1556,6 +1556,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/verify-email/resend/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_verify_email_resend_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/b2b/admin/bulk-tiers/": {
         parameters: {
             query?: never;
@@ -7007,6 +7023,10 @@ export interface components {
         RequestRevisionRequest: {
             customer_notes: string;
         };
+        ResendVerificationRequest: {
+            /** Format: email */
+            email: string;
+        };
         ResolvedAttributeSchema: {
             code: string;
             name: string;
@@ -11427,6 +11447,33 @@ export interface operations {
                 "application/json": components["schemas"]["VerifyEmailRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["VerifyEmailRequest"];
                 "multipart/form-data": components["schemas"]["VerifyEmailRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    auth_verify_email_resend_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResendVerificationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResendVerificationRequest"];
+                "multipart/form-data": components["schemas"]["ResendVerificationRequest"];
             };
         };
         responses: {

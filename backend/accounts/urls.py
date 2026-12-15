@@ -6,6 +6,11 @@ urlpatterns = [
     path("auth/csrf/", views.CsrfCookieView.as_view(), name="auth-csrf"),
     path("auth/register/", views.RegisterView.as_view(), name="auth-register"),
     path("auth/verify-email/", views.VerifyEmailView.as_view(), name="auth-verify-email"),
+    path(
+        "auth/verify-email/resend/",
+        views.ResendVerificationView.as_view(),
+        name="auth-verify-email-resend",
+    ),
     path("auth/login/", views.LoginView.as_view(), name="auth-login"),
     path("auth/logout/", views.LogoutView.as_view(), name="auth-logout"),
     path(

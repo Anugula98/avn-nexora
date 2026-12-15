@@ -15,7 +15,7 @@ lookup token); **Signed in** needs a session; **Staff** needs the named RBAC per
 routes behind a feature flag answer 404 while the flag is off. Every route's access is
 tested by `backend/common/tests/test_permission_matrix.py`.
 
-**273 routes** in 29 areas.
+**274 routes** in 29 areas.
 
 ## audit-logs
 
@@ -40,6 +40,7 @@ tested by `backend/common/tests/test_permission_matrix.py`.
 | `/api/v1/auth/password-reset/confirm/` | POST | Public |
 | `/api/v1/auth/register/` | POST | Public |
 | `/api/v1/auth/verify-email/` | POST | Public |
+| `/api/v1/auth/verify-email/resend/` | POST | Public |
 
 ## b2b
 

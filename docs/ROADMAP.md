@@ -57,6 +57,7 @@ named), *pending*, *externally blocked*.
 | --- | --- | --- |
 | Courier connections, chosen by flag (L-56) | Tested with stand-ins; live check externally blocked (L-03) | Commits `00ef079`, `7f41d01`, `679280e`; GitHub CI green on the last two |
 | Email start-up checks and mail outages (L-59) | Tested | PostgreSQL 17.4, fake providers: full suite 1392 passed, 4 skipped. `common/tests/test_mail_settings.py`. No migrations |
+| Verification email can be sent again (L-58) | Tested | PostgreSQL 17.4, fake providers: full suite 1399 passed, 4 skipped. `accounts/tests/test_resend_verification.py`. No migrations |
 | Production on Render (L-60) | File and steps written; creating it is externally blocked (owner) | `render.production.yaml`, [`PRODUCTION_RENDER.md`](PRODUCTION_RENDER.md); local rehearsal in [`TESTING.md`](TESTING.md) |
 
 ## Later

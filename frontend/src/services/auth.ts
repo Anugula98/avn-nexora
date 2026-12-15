@@ -46,6 +46,13 @@ export async function verifyEmail(token: string): Promise<{ detail: string; user
   });
 }
 
+export async function resendVerification(email: string): Promise<{ detail: string }> {
+  return apiRequest("/auth/verify-email/resend/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
 export async function loginUser(payload: {
   email: string;
   password: string;
