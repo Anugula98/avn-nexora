@@ -233,6 +233,7 @@ def test_return_restock_goes_back_to_the_warehouse_that_shipped(monkeypatch) -> 
         status=ReturnRequest.STATUS_APPROVED,
     )
     monkeypatch.setattr("returns.services.issue_refund", lambda **kwargs: None)
+    monkeypatch.setattr("returns.services.credit_refund", lambda refund, **kwargs: None)
     with one_movement(variant.pk, "customer_return", 2):
         inspect_and_decide_return(
             return_id=request.pk, decision="full_refund", restock_approved=True
