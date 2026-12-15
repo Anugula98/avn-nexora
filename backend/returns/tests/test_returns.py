@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal
+from unittest import mock
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -14,7 +15,7 @@ from invoices.models import CreditNote
 from invoices.services import issue_invoice_for_order
 from orders.models import Order, OrderAddress, OrderLine
 from orders.services import transition
-from payments.models import Payment, Refund
+from payments.models import Payment, ReconciliationMismatch, Refund
 from payments.services import initiate_payment, issue_refund, mark_payment_captured
 from returns.services import (
     approve_return_request,
@@ -202,3 +203,28 @@ def test_return_of_custom_quote_line_never_touches_stock(tmp_path, settings) -> 
     )
 
     assert InventoryLevel.objects.count() == levels_before
+
+
+@pytest.mark.parametrize("problem", ["no invoice", "credit note fails"])
+def test_return_refund_without_credit_note_is_kept_and_flagged(tmp_path, settings, problem) -> None:
+    """The money has moved: keep the refund and tell finance (L-35)."""
+    settings.MEDIA_ROOT = tmp_path
+    order, variant, _wh = _setup_delivered_order("printer")
+    ret = create_return_request(
+        order_id=order.pk, items=[{"variant_id": variant.pk, "quantity": 1}], reason="defective"
+    )
+    approve_return_request(return_id=ret.pk)
+    patch = (
+        mock.patch("invoices.services.get_invoice_id_for_order", return_value=None)
+        if problem == "no invoice"
+        else mock.patch("invoices.services.issue_credit_note", side_effect=ValidationError("x"))
+    )
+    with patch:
+        decided = inspect_and_decide_return(
+            return_id=ret.pk, decision="partial_refund", refund_amount_inr=Decimal("100.00")
+        )
+    assert decided.status == "refunded"
+    assert Refund.objects.get(return_request=ret).amount_inr == Decimal("100.00")
+    assert not CreditNote.objects.filter(order=order).exists()
+    flag = ReconciliationMismatch.objects.get(payment__order=order, resolved=False)
+    assert (flag.provider_status, flag.local_amount_paise) == ("credit_note_missing", 10000)

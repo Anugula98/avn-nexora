@@ -16,10 +16,9 @@ from events.models import EventType
 from events.services import emit
 from integrations.shipping import ShippingProviderError, get_shipping_provider
 from inventory.services import restore_committed_stock
-from invoices.services import get_invoice_id_for_order, issue_credit_note
 from orders.models import Order, OrderLine
 from orders.services import get_order_snapshot_for_invoice, transition
-from payments.services import issue_refund
+from payments.services import credit_refund, issue_refund
 from printing.services import check_customer_file
 from printing.storage import save_private_object
 from printing.validators import ModelFileValidationError, validate_image_asset
@@ -238,7 +237,7 @@ def inspect_and_decide_return(
         Decimal(str(order_data["total_inr"])) if decision == "full_refund" else refund_amount_inr
     )
 
-    issue_refund(
+    refund = issue_refund(
         order_id=req.order_id,
         amount_inr=target_amount,
         idempotency_key=f"return:{req.pk}:{decision}",
@@ -246,13 +245,7 @@ def inspect_and_decide_return(
         return_request_id=req.pk,
     )
 
-    inv_id = get_invoice_id_for_order(req.order_id)
-    if inv_id is not None:
-        issue_credit_note(
-            invoice_id=inv_id,
-            amount_inr=target_amount,
-            reason=notes or f"Return #{req.pk} {decision}",
-        )
+    credit_refund(refund, reason=notes or f"Return #{req.pk} {decision}")
 
     if restock_approved:
         for item in req.items_json:

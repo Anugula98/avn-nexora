@@ -77,7 +77,7 @@ groups:
           severity: high
         annotations:
           summary: "Our payments differ from the provider's"
-          action: "Open the reconciliation mismatches in Django admin and compare with Razorpay."
+          action: "Open the reconciliation mismatches in Django admin and compare with Razorpay. credit_note_missing: a refund has no credit note."
 
       - alert: StockMismatch
         expr: avn_stock_mismatches > 0

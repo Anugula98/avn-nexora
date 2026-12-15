@@ -523,21 +523,42 @@ def issue_refund(
 REFUNDABLE_STATUSES = (Payment.STATUS_CAPTURED, Payment.STATUS_PARTIALLY_REFUNDED)
 
 
-def _credit_cancelled_order(order: Order, amount_inr: Decimal) -> None:
-    """Credit note for a refunded cancellation, if an invoice exists and is not credited yet."""
-    from invoices.models import CreditNote
+def credit_refund(refund: Refund, *, reason: str) -> None:
+    """Credit note for a refund. Never raises: without one, finance gets an open mismatch.
+
+    The money has already moved, so a missing invoice or a failed credit note must not undo the
+    refund record, and must not go unnoticed either.
+    """
     from invoices.services import get_invoice_id_for_order, issue_credit_note
 
-    invoice_id = get_invoice_id_for_order(order.pk)
-    if invoice_id is None or CreditNote.objects.filter(invoice_id=invoice_id).exists():
-        return
-    try:
-        with transaction.atomic():
-            issue_credit_note(
-                invoice_id=invoice_id, amount_inr=amount_inr, reason="Order cancelled"
-            )
-    except Exception:  # noqa: BLE001 - the money has moved: never lose the refund record over this
-        logger.exception("No credit note for cancelled order %s", order.order_number)
+    payment = refund.payment
+    invoice_id = get_invoice_id_for_order(payment.order_id)
+    if invoice_id is not None:
+        try:
+            with transaction.atomic():
+                issue_credit_note(
+                    invoice_id=invoice_id, amount_inr=refund.amount_inr, reason=reason
+                )
+            return
+        except Exception:  # noqa: BLE001 - reported below
+            logger.exception("Credit note failed for refund %s", refund.pk)
+    else:
+        logger.warning("Refund %s has no credit note: the order has no invoice", refund.pk)
+    ReconciliationMismatch.objects.get_or_create(
+        payment=payment,
+        provider_status="credit_note_missing",
+        local_amount_paise=int(refund.amount_inr * 100),
+        resolved=False,
+        defaults={"local_status": payment.status, "provider_amount_paise": 0},
+    )
+
+
+def _credit_cancelled_order(order: Order, refund: Refund) -> None:
+    """Credit a cancelled order once, also when its first refund failed and was repeated."""
+    from invoices.models import CreditNote
+
+    if not CreditNote.objects.filter(order_id=order.pk).exists():
+        credit_refund(refund, reason="Order cancelled")
 
 
 @transaction.atomic
@@ -562,7 +583,7 @@ def refund_cancelled_order(*, order_id: int, actor: Any = None) -> Refund | None
         idempotency_key=f"cancel:{payment.pk}:{failed}",
         reason="Order cancelled",
     )
-    _credit_cancelled_order(order, refund.amount_inr)
+    _credit_cancelled_order(order, refund)
     payment.mismatches.filter(
         resolved=False, provider_status__in=("refund_due", "refund_failed")
     ).update(resolved=True)

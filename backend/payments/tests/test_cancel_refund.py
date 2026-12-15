@@ -21,8 +21,9 @@ from accounts.models import User
 from accounts.rbac import ROLE_FINANCE, ROLE_ORDER_MANAGER
 from integrations.payment import FakePaymentProvider
 from inventory.models import InventoryLevel
-from invoices.models import CreditNote
+from invoices.models import CreditNote, Invoice
 from invoices.services import issue_invoice_for_order
+from invoices.tasks import issue_invoice_for_order_task
 from orders.models import Order
 from orders.services import cancel_order
 from orders.tests.test_staff_admin import _act, _paid_order, _staff
@@ -80,6 +81,28 @@ def test_customer_cancelling_a_paid_order_is_refunded_in_full() -> None:
     assert Payment.objects.get(order=order).status == Payment.STATUS_REFUNDED
     assert CreditNote.objects.get().amount_inr == Decimal("1180.00")
     assert not ReconciliationMismatch.objects.exists()
+
+
+def _paid_order_without_invoice() -> Order:
+    with mock.patch("payments.services.enqueue"):  # no worker: the invoice job never runs
+        return _paid_order()
+
+
+def test_refund_without_invoice_tells_finance_that_the_credit_note_is_missing() -> None:
+    order = _paid_order_without_invoice()
+    assert not Invoice.objects.filter(order=order).exists()
+    cancel_order(order.pk)
+    assert Refund.objects.get().amount_inr == Decimal("1180.00")
+    assert not CreditNote.objects.exists()
+    flag = ReconciliationMismatch.objects.get(resolved=False)
+    assert (flag.provider_status, flag.local_amount_paise) == ("credit_note_missing", 118000)
+
+
+def test_late_invoice_job_skips_an_order_cancelled_in_the_meantime() -> None:
+    order = _paid_order_without_invoice()
+    cancel_order(order.pk)
+    assert issue_invoice_for_order_task(order.pk) == ""
+    assert not Invoice.objects.exists()
 
 
 def test_cancelling_an_unpaid_order_refunds_nothing() -> None:
