@@ -46,7 +46,7 @@ from catalog.models import (
     VariantCompatibility,
     VerificationStatusChoices,
 )
-from catalog.services import export_products_csv, import_products_csv
+from catalog.services import PRODUCT_TEXT_COLUMNS, export_products_csv, import_products_csv
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
 from common.media_service import MediaService, MediaServiceError
 from inventory.services import (
@@ -263,6 +263,17 @@ class AttributeValueInline(TabularInline):
     tab = True
 
 
+def _filled_cells(row: dict[str, Any], *columns: str) -> dict[str, Any]:
+    """The cells that hold something. Blank ones are left out, so an import never
+    erases a picture, a text or the visibility that was set in the admin."""
+    values: dict[str, Any] = {
+        column: text for column in columns if (text := (row.get(column) or "").strip())
+    }
+    if active := (row.get("is_active") or "").strip().lower():
+        values["is_active"] = active in {"1", "true", "yes"}
+    return values
+
+
 @admin.register(Brand)
 class BrandAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     form = BrandAdminForm
@@ -309,13 +320,7 @@ class BrandAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             existing = Brand.objects.filter(name__iexact=name).first()
             Brand.objects.update_or_create(
                 slug=existing.slug if existing else slug,
-                defaults={
-                    "name": name,
-                    "logo_url": (row.get("logo_url") or "").strip(),
-                    "description": (row.get("description") or "").strip(),
-                    "is_active": (row.get("is_active") or "true").strip().lower()
-                    in {"1", "true", "yes"},
-                },
+                defaults={"name": name, **_filled_cells(row, "logo_url", "description")},
             )
             count += 1
         return count, errors
@@ -357,6 +362,8 @@ class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "image_url",
         "description",
         "is_active",
+        "meta_title",
+        "meta_description",
     ]
     csv_sample_row = [
         "3d-printers",
@@ -366,6 +373,8 @@ class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "",
         "Desktop & industrial printers",
         "true",
+        "",
+        "",
     ]
     csv_filename_prefix = "categories"
     fields = (
@@ -386,6 +395,8 @@ class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             obj.image_url,
             obj.description,
             str(obj.is_active).lower(),
+            obj.meta_title,
+            obj.meta_description,
         ]
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
@@ -400,6 +411,9 @@ class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 continue
             parent_slug = (row.get("parent_slug") or "").strip()
             parent = Category.objects.filter(slug=parent_slug).first() if parent_slug else None
+            if parent_slug and (parent is None or parent_slug == slug):
+                errors.append(f"Row {idx}: parent category '{parent_slug}' was not found.")
+                continue
             pos_raw = (row.get("position") or "0").strip()
             try:
                 position = max(0, int(pos_raw)) if pos_raw else 0
@@ -412,10 +426,9 @@ class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                     "name": name,
                     "parent": parent,
                     "position": position,
-                    "image_url": (row.get("image_url") or "").strip(),
-                    "description": (row.get("description") or "").strip(),
-                    "is_active": (row.get("is_active") or "true").strip().lower()
-                    in {"1", "true", "yes"},
+                    **_filled_cells(
+                        row, "image_url", "description", "meta_title", "meta_description"
+                    ),
                 },
             )
             count += 1
@@ -493,6 +506,8 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "image_url",
         "warranty_months",
         "is_featured",
+        *PRODUCT_TEXT_COLUMNS,
+        "colour_hex",
     ]
     csv_sample_row = [
         "bambu-lab-p1s",
@@ -505,12 +520,17 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "64999.00",
         "72999.00",
         "18.00",
-        "8477",
+        "8485",
         "",
         "",
         "",
         "12",
         "true",
+        "",
+        "",
+        "",
+        "",
+        "",
     ]
     csv_filename_prefix = "products"
     fieldsets = (
@@ -593,12 +613,14 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             str(v.price_inr) if v else "",
             str(v.mrp_inr) if (v and v.mrp_inr is not None) else "",
             str(v.gst_rate) if v else "18.00",
-            v.hsn_code if v else "8477",
+            v.hsn_code if v else "",
             v.colour if v else "",
             v.material if v else "",
             obj.image_url,
             str(obj.warranty_months),
             "true" if obj.is_featured else "false",
+            *(getattr(obj, column) for column in PRODUCT_TEXT_COLUMNS),
+            v.colour_hex if v else "",
         ]
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
@@ -875,25 +897,24 @@ class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 price_inr = Decimal((row.get("price_inr") or "").strip())
                 mrp_raw = (row.get("mrp_inr") or "").strip()
                 mrp_inr = Decimal(mrp_raw) if mrp_raw else None
-                gst_rate = Decimal((row.get("gst_rate") or "18.00").strip())
+                gst_raw = (row.get("gst_rate") or "").strip()
+                gst_rate = Decimal(gst_raw or "18.00")
             except InvalidOperation:
                 errors.append(f"Row {idx}: invalid decimal in price_inr/mrp_inr/gst_rate.")
                 continue
+            cells = _filled_cells(row, "title", "hsn_code", "colour", "colour_hex", "material")
+            if "hsn_code" not in cells and not ProductVariant.objects.filter(sku=sku).exists():
+                errors.append(f"Row {idx}: hsn_code is required for a new SKU.")
+                continue
+            if mrp_inr is not None:
+                cells["mrp_inr"] = mrp_inr
+            if gst_raw:
+                cells["gst_rate"] = gst_rate
+            values = {"product": product, "price_inr": price_inr, **cells}
             ProductVariant.objects.update_or_create(
                 sku=sku,
-                defaults={
-                    "product": product,
-                    "title": (row.get("title") or "Standard").strip(),
-                    "price_inr": price_inr,
-                    "mrp_inr": mrp_inr,
-                    "gst_rate": gst_rate,
-                    "hsn_code": (row.get("hsn_code") or "8477").strip(),
-                    "colour": (row.get("colour") or "").strip(),
-                    "colour_hex": (row.get("colour_hex") or "").strip(),
-                    "material": (row.get("material") or "").strip(),
-                    "is_active": (row.get("is_active") or "true").strip().lower()
-                    in {"1", "true", "yes"},
-                },
+                defaults=values,
+                create_defaults={"title": "Standard", **values},
             )
             count += 1
         return count, errors

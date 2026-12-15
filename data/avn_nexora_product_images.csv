@@ -1,17 +1,17 @@
 ﻿product_slug,product_name,image_url,product_type,brand,category,sku,variant_title,price_inr,mrp_inr,gst_rate,hsn_code,colour,material
-avn-nexora-abs-filament,AVN Nexora ABS Filament,,filament,AVN Nexora,engineering-filaments,AVN-ABS-001,Black / 1 kg,649.00,1299.00,18.00,8477,Black,ABS
-avn-nexora-petg-carbon-fiber-filament,AVN Nexora PETG Carbon Fiber Filament,,filament,AVN Nexora,engineering-filaments,AVN-PETGCF-001,Black / 1 kg,1899.00,2999.00,18.00,8477,Black,PETG-CF
-avn-nexora-petg-high-speed-filament,AVN Nexora PETG High Speed Filament,,filament,AVN Nexora,petg-filaments,AVN-PETG-001,Jet Black / 1 kg,649.00,1299.00,18.00,8477,Jet Black,PETG
-avn-nexora-petg-translucent-filament,AVN Nexora PETG Translucent Filament,,filament,AVN Nexora,petg-filaments,AVN-PETGT-001,Blue / 1 kg,649.00,1299.00,18.00,8477,Blue,PETG
-avn-nexora-pla-10-spool-pack,AVN Nexora PLA+ 10 Spool Pack,,filament,AVN Nexora,filament-combo-packs,AVN-P10-001,Jet Black / 10 x 1 kg,5499.00,11999.00,18.00,8477,Jet Black,PLA+
-avn-nexora-pla-5-spool-pack,AVN Nexora PLA+ 5 Spool Pack,,filament,AVN Nexora,filament-combo-packs,AVN-P5-001,Jet Black / 5 x 1 kg,2799.00,5999.00,18.00,8477,Jet Black,PLA+
-avn-nexora-pla-carbon-fiber-filament,AVN Nexora PLA Carbon Fiber Filament,,filament,AVN Nexora,engineering-filaments,AVN-PLACF-001,Black / 1 kg,1699.00,2999.00,18.00,8477,Black,PLA-CF
-avn-nexora-pla-filament,AVN Nexora PLA+ Filament,,filament,AVN Nexora,pla-filaments,AVN-PLAP-001,Jet Black / 1 kg,599.00,1299.00,18.00,8477,Jet Black,PLA+
-avn-nexora-pla-glow-filament,AVN Nexora PLA Glow Filament,,filament,AVN Nexora,speciality-filaments,AVN-GLOW-001,Green / 1 kg,899.00,2799.00,18.00,8477,Green,PLA
-avn-nexora-pla-marble-filament,AVN Nexora PLA Marble Filament,,filament,AVN Nexora,speciality-filaments,AVN-MARBLE-001,Marble White / 1 kg,649.00,1599.00,18.00,8477,Marble White,PLA
-avn-nexora-pla-matte-10-spool-pack,AVN Nexora PLA Matte 10 Spool Pack,,filament,AVN Nexora,filament-combo-packs,AVN-M10-001,Black / 10 x 1 kg,5499.00,11999.00,18.00,8477,Black,PLA
-avn-nexora-pla-matte-5-spool-pack,AVN Nexora PLA Matte 5 Spool Pack,,filament,AVN Nexora,filament-combo-packs,AVN-M5-001,Black / 5 x 1 kg,2811.00,5999.00,18.00,8477,Black,PLA
-avn-nexora-pla-matte-filament,AVN Nexora PLA Matte Filament,,filament,AVN Nexora,speciality-filaments,AVN-PLAM-001,Black / 1 kg,625.00,1299.00,18.00,8477,Black,PLA
-avn-nexora-pla-silk-filament,AVN Nexora PLA Silk+ Filament,,filament,AVN Nexora,speciality-filaments,AVN-SILK-001,Gold / 1 kg,899.00,2799.00,18.00,8477,Gold,PLA
-avn-nexora-pla-wood-filament,AVN Nexora PLA Wood Filament,,filament,AVN Nexora,speciality-filaments,AVN-WOOD-001,Wood / 1 kg,1199.00,2999.00,18.00,8477,Wood,PLA Wood
-avn-nexora-tpu-95a-filament,AVN Nexora TPU 95A Filament,,filament,AVN Nexora,flexible-tpu-filaments,AVN-TPU-001,White / 1 kg,1499.00,3299.00,18.00,8477,White,TPU
+avn-nexora-abs-filament,AVN Nexora ABS Filament,,filament,AVN Nexora,engineering-filaments,AVN-ABS-001,Black / 1 kg,649.00,1299.00,18.00,3916,Black,ABS
+avn-nexora-petg-carbon-fiber-filament,AVN Nexora PETG Carbon Fiber Filament,,filament,AVN Nexora,engineering-filaments,AVN-PETGCF-001,Black / 1 kg,1899.00,2999.00,18.00,3916,Black,PETG-CF
+avn-nexora-petg-high-speed-filament,AVN Nexora PETG High Speed Filament,,filament,AVN Nexora,petg-filaments,AVN-PETG-001,Jet Black / 1 kg,649.00,1299.00,18.00,3916,Jet Black,PETG
+avn-nexora-petg-translucent-filament,AVN Nexora PETG Translucent Filament,,filament,AVN Nexora,petg-filaments,AVN-PETGT-001,Blue / 1 kg,649.00,1299.00,18.00,3916,Blue,PETG
+avn-nexora-pla-10-spool-pack,AVN Nexora PLA+ 10 Spool Pack,,filament,AVN Nexora,filament-combo-packs,AVN-P10-001,Jet Black / 10 x 1 kg,5499.00,11999.00,18.00,3916,Jet Black,PLA+
+avn-nexora-pla-5-spool-pack,AVN Nexora PLA+ 5 Spool Pack,,filament,AVN Nexora,filament-combo-packs,AVN-P5-001,Jet Black / 5 x 1 kg,2799.00,5999.00,18.00,3916,Jet Black,PLA+
+avn-nexora-pla-carbon-fiber-filament,AVN Nexora PLA Carbon Fiber Filament,,filament,AVN Nexora,engineering-filaments,AVN-PLACF-001,Black / 1 kg,1699.00,2999.00,18.00,3916,Black,PLA-CF
+avn-nexora-pla-filament,AVN Nexora PLA+ Filament,,filament,AVN Nexora,pla-filaments,AVN-PLAP-001,Jet Black / 1 kg,599.00,1299.00,18.00,3916,Jet Black,PLA+
+avn-nexora-pla-glow-filament,AVN Nexora PLA Glow Filament,,filament,AVN Nexora,speciality-filaments,AVN-GLOW-001,Green / 1 kg,899.00,2799.00,18.00,3916,Green,PLA
+avn-nexora-pla-marble-filament,AVN Nexora PLA Marble Filament,,filament,AVN Nexora,speciality-filaments,AVN-MARBLE-001,Marble White / 1 kg,649.00,1599.00,18.00,3916,Marble White,PLA
+avn-nexora-pla-matte-10-spool-pack,AVN Nexora PLA Matte 10 Spool Pack,,filament,AVN Nexora,filament-combo-packs,AVN-M10-001,Black / 10 x 1 kg,5499.00,11999.00,18.00,3916,Black,PLA
+avn-nexora-pla-matte-5-spool-pack,AVN Nexora PLA Matte 5 Spool Pack,,filament,AVN Nexora,filament-combo-packs,AVN-M5-001,Black / 5 x 1 kg,2811.00,5999.00,18.00,3916,Black,PLA
+avn-nexora-pla-matte-filament,AVN Nexora PLA Matte Filament,,filament,AVN Nexora,speciality-filaments,AVN-PLAM-001,Black / 1 kg,625.00,1299.00,18.00,3916,Black,PLA
+avn-nexora-pla-silk-filament,AVN Nexora PLA Silk+ Filament,,filament,AVN Nexora,speciality-filaments,AVN-SILK-001,Gold / 1 kg,899.00,2799.00,18.00,3916,Gold,PLA
+avn-nexora-pla-wood-filament,AVN Nexora PLA Wood Filament,,filament,AVN Nexora,speciality-filaments,AVN-WOOD-001,Wood / 1 kg,1199.00,2999.00,18.00,3916,Wood,PLA Wood
+avn-nexora-tpu-95a-filament,AVN Nexora TPU 95A Filament,,filament,AVN Nexora,flexible-tpu-filaments,AVN-TPU-001,White / 1 kg,1499.00,3299.00,18.00,3916,White,TPU

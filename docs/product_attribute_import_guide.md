@@ -13,10 +13,10 @@ For the complete end-to-end import sequence (Phase 1 Core Catalog Master Data + 
 ## Management Command: `import_attributes_csv`
 ```bash
 # Dry-run validation (rolls back all changes; exits non-zero on validation errors)
-python backend/manage.py import_attributes_csv --type definitions --file data/templates/attribute_definitions.csv --dry-run
+python backend/manage.py import_attributes_csv --type definitions --file data/templates/attributes/attribute_definitions.csv --dry-run
 
 # Transactional import
-python backend/manage.py import_attributes_csv --type product_values --file data/templates/product_attribute_values.csv
+python backend/manage.py import_attributes_csv --type product_values --file data/templates/attributes/product_attribute_values.csv
 
 # Export current records
 python backend/manage.py import_attributes_csv --type definitions --export --file exported_definitions.csv

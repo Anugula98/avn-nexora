@@ -8,10 +8,10 @@
 
 ## Management Command: `import_compatibility_csv`
 ```powershell
-python backend/manage.py import_compatibility_csv --type types --file data/templates/compatibility_types.csv --dry-run
-python backend/manage.py import_compatibility_csv --type product_compatibilities --file data/templates/product_compatibilities.csv --dry-run
-python backend/manage.py import_compatibility_csv --type variant_compatibilities --file data/templates/variant_compatibilities.csv --dry-run
-python backend/manage.py import_compatibility_csv --type rules --file data/templates/compatibility_rules.csv --dry-run
+python backend/manage.py import_compatibility_csv --type types --file data/templates/compatibility/compatibility_types.csv --dry-run
+python backend/manage.py import_compatibility_csv --type product_compatibilities --file data/templates/compatibility/product_compatibilities.csv --dry-run
+python backend/manage.py import_compatibility_csv --type variant_compatibilities --file data/templates/compatibility/variant_compatibilities.csv --dry-run
+python backend/manage.py import_compatibility_csv --type rules --file data/templates/compatibility/compatibility_rules.csv --dry-run
 ```
 - Unverified compatibility rows (`verification_status != verified`) are never automatically activated (`is_active=False`).
 - Supports `--export` to dump current records to CSV.

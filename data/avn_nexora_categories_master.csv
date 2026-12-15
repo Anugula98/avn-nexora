@@ -1,75 +1,76 @@
-slug,name,parent_slug,position,image_url,description,is_active
+﻿slug,name,parent_slug,position,image_url,description,is_active
 3d-printers,3D Printers,,1,,FDM and resin hardware,true
 fdm-3d-printers,FDM 3D Printers,3d-printers,1,,Fused Deposition Modeling 3D printers,true
 sla-resin-printers,SLA & Resin 3D Printers,3d-printers,2,,High-detail resin 3D printers,true
-multi-colour-3d-printers,Multi-Colour 3D Printers,3d-printers,3,,Multi-Colour 3D Printers for 3D printing and related applications,false
-large-format-3d-printers,Large Format 3D Printers,3d-printers,4,,Large Format 3D Printers for 3D printing and related applications,false
-industrial-3d-printers,Industrial 3D Printers,3d-printers,5,,Industrial 3D Printers for 3D printing and related applications,false
+multi-colour-3d-printers,Multi-Colour 3D Printers,3d-printers,3,,FDM printers that change filament by themselves for multi-colour prints,false
+large-format-3d-printers,Large Format 3D Printers,3d-printers,4,,FDM printers with a large build volume for big single-piece parts,false
+industrial-3d-printers,Industrial 3D Printers,3d-printers,5,,Printers for workshops and production lines,false
 3d-scanners,3D Scanners,,2,,Handheld and metrology-grade 3D scanners,true
-handheld-3d-scanners,Handheld 3D Scanners,3d-scanners,1,,Handheld 3D Scanners for 3D printing and related applications,false
-desktop-3d-scanners,Desktop 3D Scanners,3d-scanners,2,,Desktop 3D Scanners for 3D printing and related applications,false
-industrial-3d-scanners,Industrial 3D Scanners,3d-scanners,3,,Industrial 3D Scanners for 3D printing and related applications,false
+handheld-3d-scanners,Handheld 3D Scanners,3d-scanners,1,,Portable scanners for capturing objects by hand,false
+desktop-3d-scanners,Desktop 3D Scanners,3d-scanners,2,,Table-top scanners for small and detailed objects,false
+industrial-3d-scanners,Industrial 3D Scanners,3d-scanners,3,,Scanners for inspection and reverse engineering,false
 filaments,Filaments,,3,,Materials for FDM printing,true
-pla-filaments,PLA & PLA+ Filaments,filaments,1,,Easy-to-print biodegradable PLA filaments,true
+pla-filaments,PLA & PLA+ Filaments,filaments,1,,Easy-to-print PLA and PLA+ filaments,true
 petg-filaments,PETG Filaments,filaments,2,,Durable chemical-resistant PETG filaments,true
-engineering-filaments,Engineering Filaments,filaments,3,,ABS ASA Nylon and Carbon Fiber filaments,true
-flexible-tpu-filaments,Flexible & TPU Filaments,filaments,4,,Flexible & TPU Filaments for 3D printing and related applications,false
-speciality-filaments,Speciality Filaments,filaments,5,,Speciality Filaments for 3D printing and related applications,false
-support-filaments,Support Filaments,filaments,6,,Support Filaments for 3D printing and related applications,false
-high-speed-filaments,High-Speed Filaments,filaments,7,,High-Speed Filaments for 3D printing and related applications,false
-filament-combo-packs,Filament Combo Packs,filaments,8,,Filament Combo Packs for 3D printing and related applications,false
-filament-refills,Filament Refills,filaments,9,,Filament Refills for 3D printing and related applications,false
-resin,Resin,,4,,Photopolymer printing materials,true
-standard-resins,Standard Resins,resin,1,,General-purpose 405nm photopolymer resins,true
-engineering-resins,Engineering Resins,resin,2,,Tough high-temp and castable resins,true
-water-washable-resins,Water Washable Resins,resin,3,,Water Washable Resins for 3D printing and related applications,false
-abs-like-resins,ABS-Like Resins,resin,4,,ABS-Like Resins for 3D printing and related applications,false
-flexible-resins,Flexible Resins,resin,5,,Flexible Resins for 3D printing and related applications,false
-castable-resins,Castable Resins,resin,6,,Castable Resins for 3D printing and related applications,false
+engineering-filaments,Engineering Filaments,filaments,3,,"ABS, ASA, nylon and carbon-fibre filaments",true
+flexible-tpu-filaments,Flexible & TPU Filaments,filaments,4,,Rubber-like TPU filaments for parts that bend,true
+speciality-filaments,Speciality Filaments,filaments,5,,"Matte, silk, marble, wood and glow-in-the-dark PLA filaments",true
+support-filaments,Support Filaments,filaments,6,,Filaments for removable print supports,false
+high-speed-filaments,High-Speed Filaments,filaments,7,,Filaments made for fast printers,false
+filament-combo-packs,Filament Combo Packs,filaments,8,,Multi-spool filament packs,true
+filament-refills,Filament Refills,filaments,9,,Filament without a spool for reusable spools,false
+resins,Resins,,4,,"Photopolymer resins for SLA, DLP and MSLA printers",true
+standard-resins,Standard Resins,resins,1,,General-purpose 405nm photopolymer resins,true
+engineering-resins,Engineering Resins,resins,2,,Tough high-temp and castable resins,true
+water-washable-resins,Water Washable Resins,resins,3,,Resins that rinse clean with water,false
+abs-like-resins,ABS-Like Resins,resins,4,,Tougher resins for functional parts,false
+flexible-resins,Flexible Resins,resins,5,,Resins for soft and bendable parts,false
+castable-resins,Castable Resins,resins,6,,Resins for jewellery and investment casting,false
 accessories,Accessories,,5,,Tools and build accessories,true
-filament-dryers,Filament Dryers,accessories,1,,Filament Dryers for 3D printing and related applications,false
-filament-storage,Filament Storage,accessories,2,,Filament Storage for 3D printing and related applications,false
-multi-material-systems,Multi-Material Systems,accessories,3,,Multi-Material Systems for 3D printing and related applications,false
-post-processing-tools,Post-Processing Tools,accessories,4,,Post-Processing Tools for 3D printing and related applications,false
-adhesives-bed-cleaners,Adhesives & Bed Cleaners,accessories,5,,Adhesives & Bed Cleaners for 3D printing and related applications,false
-wash-cure-stations,Wash & Cure Stations,accessories,6,,Wash & Cure Stations for 3D printing and related applications,false
-3d-printing-tools,3D Printing Tools,accessories,7,,3D Printing Tools for 3D printing and related applications,false
-safety-equipment,Safety Equipment,accessories,8,,Safety Equipment for 3D printing and related applications,false
+filament-dryers,Filament Dryers,accessories,1,,Dryers that remove moisture from filament,false
+filament-storage,Filament Storage,accessories,2,,Boxes and bags that keep filament dry,false
+multi-material-systems,Multi-Material Systems,accessories,3,,Units that feed several filaments to one printer,false
+post-processing-tools,Post-Processing Tools,accessories,4,,"Tools for removing supports, sanding and finishing prints",false
+adhesives-bed-cleaners,Adhesives & Bed Cleaners,accessories,5,,Bed adhesives and cleaners for a reliable first layer,false
+wash-cure-stations,Wash & Cure Stations,accessories,6,,Washing and UV curing stations for resin prints,false
+3d-printing-tools,3D Printing Tools,accessories,7,,Hand tools for setting up and maintaining a printer,false
+safety-equipment,Safety Equipment,accessories,8,,"Gloves, masks and eye protection for printing work",false
 spare-parts,Spare Parts,,6,,Replacement components,true
 nozzles-hotends,Nozzles & Hotends,spare-parts,1,,Hardened steel brass nozzles and hotends,true
 build-plates,Build Plates,spare-parts,2,,PEI and textured magnetic build plates,true
-extruders-gears,Extruders & Gears,spare-parts,3,,Extruders & Gears for 3D printing and related applications,false
-heating-elements-thermistors,Heating Elements & Thermistors,spare-parts,4,,Heating Elements & Thermistors for 3D printing and related applications,false
-fans-cooling-systems,Fans & Cooling Systems,spare-parts,5,,Fans & Cooling Systems for 3D printing and related applications,false
-belts-motion-components,Belts & Motion Components,spare-parts,6,,Belts & Motion Components for 3D printing and related applications,false
-motherboards-electronics,Motherboards & Electronics,spare-parts,7,,Motherboards & Electronics for 3D printing and related applications,false
-sensors-cameras,Sensors & Cameras,spare-parts,8,,Sensors & Cameras for 3D printing and related applications,false
-ptfe-tubes-connectors,PTFE Tubes & Connectors,spare-parts,9,,PTFE Tubes & Connectors for 3D printing and related applications,false
-resin-tanks-release-films,Resin Tanks & Release Films,spare-parts,10,,Resin Tanks & Release Films for 3D printing and related applications,false
+extruders-gears,Extruders & Gears,spare-parts,3,,Extruders and drive gears,false
+heating-elements-thermistors,Heating Elements & Thermistors,spare-parts,4,,Heater cartridges and temperature sensors,false
+fans-cooling-systems,Fans & Cooling Systems,spare-parts,5,,Part-cooling and hotend fans,false
+belts-motion-components,Belts & Motion Components,spare-parts,6,,"Belts, pulleys, rails and bearings",false
+motherboards-electronics,Motherboards & Electronics,spare-parts,7,,Printer control boards and electronics,false
+sensors-cameras,Sensors & Cameras,spare-parts,8,,"Filament, levelling and monitoring sensors and cameras",false
+ptfe-tubes-connectors,PTFE Tubes & Connectors,spare-parts,9,,PTFE tubes and push-fit connectors,false
+resin-tanks-release-films,Resin Tanks & Release Films,spare-parts,10,,Resin vats and release films,false
 3d-printing-services,3D Printing Services,,7,,On-demand custom 3D printing and manufacturing,true
 fdm-printing-service,FDM Printing Service,3d-printing-services,1,,Functional prototypes and end-use FDM parts,true
 sla-resin-printing-service,SLA Resin Printing Service,3d-printing-services,2,,High-detail smooth-surface resin parts,true
-custom-personalised-prints,Custom & Personalised Prints,3d-printing-services,3,,Custom statues busts gifts and nameplates,true
+custom-personalised-prints,Custom & Personalised Prints,3d-printing-services,3,,"Custom statues, busts, gifts and nameplates",true
 batch-corporate-manufacturing,Batch & Corporate Manufacturing,3d-printing-services,4,,Low-volume production runs and B2B orders,true
-3d-designing-modelling,3D Designing & Modelling,3d-printing-services,5,,3D Designing & Modelling for 3D printing and related applications,false
-3d-scanning-reverse-engineering,3D Scanning & Reverse Engineering,3d-printing-services,6,,3D Scanning & Reverse Engineering for 3D printing and related applications,false
-rapid-prototyping,Rapid Prototyping,3d-printing-services,7,,Rapid Prototyping for 3D printing and related applications,false
-painting-finishing,Painting & Finishing,3d-printing-services,8,,Painting & Finishing for 3D printing and related applications,false
+3d-designing-modelling,3D Designing & Modelling,3d-printing-services,5,,"3D models made from your sketch, drawing or idea",false
+3d-scanning-reverse-engineering,3D Scanning & Reverse Engineering,3d-printing-services,6,,Scanning of real parts into 3D models,false
+rapid-prototyping,Rapid Prototyping,3d-printing-services,7,,Quick prototypes for testing a design,false
+painting-finishing,Painting & Finishing,3d-printing-services,8,,"Sanding, priming and painting of printed parts",false
 3d-printed-products,3D Printed Products,,8,,Ready-to-buy and personalised 3D printed items,false
-god-idols-statues,God Idols & Statues,3d-printed-products,1,,God Idols & Statues for 3D printing and related applications,false
-personalised-gifts,Personalised Gifts,3d-printed-products,2,,Personalised Gifts for 3D printing and related applications,false
-keychains,Keychains,3d-printed-products,3,,Keychains for 3D printing and related applications,false
-home-decor,Home Decor,3d-printed-products,4,,Home Decor for 3D printing and related applications,false
-nameplates-signage,Nameplates & Signage,3d-printed-products,5,,Nameplates & Signage for 3D printing and related applications,false
-miniatures-figurines,Miniatures & Figurines,3d-printed-products,6,,Miniatures & Figurines for 3D printing and related applications,false
-educational-models,Educational Models,3d-printed-products,7,,Educational Models for 3D printing and related applications,false
-functional-parts,Functional Parts,3d-printed-products,8,,Functional Parts for 3D printing and related applications,false
-corporate-gifts,Corporate Gifts,3d-printed-products,9,,Corporate Gifts for 3D printing and related applications,false
-lithophane-photo-gifts,Lithophane & Photo Gifts,3d-printed-products,10,,Lithophane & Photo Gifts for 3D printing and related applications,false
-toys-articulated-models,Toys & Articulated Models,3d-printed-products,11,,Toys & Articulated Models for 3D printing and related applications,false
+god-idols-statues,God Idols & Statues,3d-printed-products,1,,3D printed idols and statues,false
+personalised-gifts,Personalised Gifts,3d-printed-products,2,,"Gifts printed with a name, date or photo",false
+keychains,Keychains,3d-printed-products,3,,Printed and personalised keychains,false
+home-decor,Home Decor,3d-printed-products,4,,Printed decor for the home,false
+nameplates-signage,Nameplates & Signage,3d-printed-products,5,,Nameplates and signs for homes and offices,false
+miniatures-figurines,Miniatures & Figurines,3d-printed-products,6,,Detailed miniatures and figurines,false
+educational-models,Educational Models,3d-printed-products,7,,Models for schools and training,false
+functional-parts,Functional Parts,3d-printed-products,8,,"Printed brackets, mounts and replacement parts",false
+corporate-gifts,Corporate Gifts,3d-printed-products,9,,Branded gifts for companies and events,false
+lithophane-photo-gifts,Lithophane & Photo Gifts,3d-printed-products,10,,Photos that appear when lit from behind,false
+toys-articulated-models,Toys & Articulated Models,3d-printed-products,11,,Printed toys and moving models,false
 diy-electronics,DIY & Electronics,,9,,Components for DIY printer builds and electronics,false
-diy-3d-printer-kits,DIY 3D Printer Kits,diy-electronics,1,,DIY 3D Printer Kits for 3D printing and related applications,false
-motors-drivers,Motors & Drivers,diy-electronics,2,,Motors & Drivers for 3D printing and related applications,false
-controllers-development-boards,Controllers & Development Boards,diy-electronics,3,,Controllers & Development Boards for 3D printing and related applications,false
-power-supplies,Power Supplies,diy-electronics,4,,Power Supplies for 3D printing and related applications,false
-mechanical-components,Mechanical Components,diy-electronics,5,,Mechanical Components for 3D printing and related applications,false
+diy-3d-printer-kits,DIY 3D Printer Kits,diy-electronics,1,,Printer kits to build yourself,false
+motors-drivers,Motors & Drivers,diy-electronics,2,,Stepper motors and motor drivers,false
+controllers-development-boards,Controllers & Development Boards,diy-electronics,3,,Controller and development boards,false
+power-supplies,Power Supplies,diy-electronics,4,,Power supplies for printers and electronics,false
+mechanical-components,Mechanical Components,diy-electronics,5,,"Frames, fasteners and mechanical parts",false
+resin,"Resin (old, merged into Resins)",,99,,Not used: replaced by Resins,false

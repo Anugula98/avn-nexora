@@ -1,6 +1,1 @@
-product_slug,attribute_code,value
-bambu-lab-a1,technology,FDM
-bambu-lab-a1,build_volume,256 x 256 x 256
-bambu-lab-a1,enclosure,false
-avn-nexora-pla-filament,diameter,1.75
-avn-nexora-pla-filament,spool_weight,1000
+﻿product_slug,attribute_code,value

@@ -465,6 +465,9 @@ def upload_product_media(
     return MediaLink.objects.select_related("media_asset").get(pk=media.pk)
 
 
+PRODUCT_TEXT_COLUMNS = ("short_description", "description", "meta_title", "meta_description")
+
+
 def export_products_csv() -> str:
     """Export all products and variants to CSV."""
     output = io.StringIO()
@@ -487,6 +490,8 @@ def export_products_csv() -> str:
             "image_url",
             "warranty_months",
             "is_featured",
+            *PRODUCT_TEXT_COLUMNS,
+            "colour_hex",
         ]
     )
     variants = ProductVariant.objects.select_related(
@@ -511,6 +516,8 @@ def export_products_csv() -> str:
                 v.product.image_url,
                 str(v.product.warranty_months),
                 "true" if v.product.is_featured else "false",
+                *(getattr(v.product, column) for column in PRODUCT_TEXT_COLUMNS),
+                v.colour_hex,
             ]
         )
     return output.getvalue()
@@ -527,7 +534,10 @@ def _parse_decimal_cell(raw: str, field_name: str) -> Decimal:
 
 
 def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
-    """Import products/variants from CSV, rejecting bad rows with clear errors."""
+    """Import products/variants from CSV, rejecting bad rows with clear errors.
+
+    For a SKU that exists, a blank cell (or a missing column) keeps the stored value.
+    """
     reader = csv.DictReader(io.StringIO(csv_text))
     valid_types = {choice[0] for choice in Product.PRODUCT_TYPES}
     created_count = 0
@@ -547,8 +557,10 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
             variant_title = (row.get("variant_title") or "").strip() or "Standard"
             price_raw = (row.get("price_inr") or "").strip()
             mrp_raw = (row.get("mrp_inr") or "").strip()
-            gst_raw = (row.get("gst_rate") or "18.00").strip()
-            hsn_code = (row.get("hsn_code") or "8477").strip()
+            gst_raw = (row.get("gst_rate") or "").strip()
+            hsn_code = (row.get("hsn_code") or "").strip()
+            colour_hex = (row.get("colour_hex") or "").strip()
+            texts = {c: (row.get(c) or "").strip() for c in PRODUCT_TEXT_COLUMNS}
             image_url = (row.get("image_url") or "").strip()
             warranty_raw = (row.get("warranty_months") or "").strip()
             featured_raw = (row.get("is_featured") or "").strip().lower()
@@ -563,7 +575,10 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
             is_draft = sku.upper().startswith("AVN-DRAFT") or (
                 (row.get("is_active") or "").strip().lower() in {"0", "false", "no"}
             )
-            if not price_raw and is_draft:
+            existing = ProductVariant.objects.filter(sku=sku).first()
+            if not price_raw and existing is not None:
+                price_inr = existing.price_inr
+            elif not price_raw and is_draft:
                 price_inr = Decimal("0.00")
             else:
                 price_inr = _parse_decimal_cell(price_raw, "price_inr")
@@ -572,13 +587,21 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
             mrp_inr = _parse_decimal_cell(mrp_raw, "mrp_inr") if mrp_raw else None
             if mrp_inr is not None and mrp_inr <= 0:
                 raise ValueError("mrp_inr must be greater than zero.")
-            gst_rate = _parse_decimal_cell(gst_raw, "gst_rate")
+            gst_rate = _parse_decimal_cell(gst_raw or "18.00", "gst_rate")
             if gst_rate < 0 or gst_rate > 28:
                 raise ValueError("gst_rate must be between 0 and 28.")
             warranty_months = int(warranty_raw) if warranty_raw else 12
             if warranty_months < 0:
                 raise ValueError("warranty_months must be zero or greater.")
             is_featured = featured_raw in {"1", "true", "yes"}
+            if not hsn_code and existing is None and not is_draft:
+                raise ValueError("hsn_code is required for a new product; invoices show it.")
+            if colour_hex and not re.fullmatch(r"#[0-9a-fA-F]{6}", colour_hex):
+                raise ValueError(f"colour_hex must look like #1A2B3C (got {colour_hex!r}).")
+            for column, text in texts.items():
+                limit = getattr(Product._meta.get_field(column), "max_length", None)
+                if limit and len(text) > limit:
+                    raise ValueError(f"{column} is longer than {limit} characters.")
 
             with transaction.atomic():
                 brand_key = brand_name.lower()
@@ -610,6 +633,7 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                         "warranty_months": warranty_months,
                         "is_featured": is_featured,
                         "is_active": not is_draft,
+                        **texts,
                     },
                 )
                 if not created:
@@ -623,22 +647,40 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                     if featured_raw and product.is_featured != is_featured:
                         product.is_featured = is_featured
                         changed_fields.append("is_featured")
+                    for column, text in texts.items():
+                        if text and getattr(product, column) != text:
+                            setattr(product, column, text)
+                            changed_fields.append(column)
                     if changed_fields:
                         product.save(update_fields=changed_fields)
-                ProductVariant.objects.update_or_create(
-                    sku=sku,
-                    defaults={
-                        "product": product,
-                        "title": variant_title,
-                        "price_inr": price_inr,
-                        "mrp_inr": mrp_inr,
-                        "gst_rate": gst_rate,
+                values: dict[str, Any] = {
+                    "product": product,
+                    "title": variant_title,
+                    "price_inr": price_inr,
+                    "mrp_inr": mrp_inr,
+                    "gst_rate": gst_rate,
+                    "hsn_code": hsn_code,
+                    "colour": (row.get("colour") or "").strip(),
+                    "colour_hex": colour_hex,
+                    "material": (row.get("material") or "").strip(),
+                    "is_active": not is_draft,
+                }
+                if existing is not None:
+                    given = {
+                        "title": row.get("variant_title"),
+                        "mrp_inr": mrp_raw,
+                        "gst_rate": gst_raw,
                         "hsn_code": hsn_code,
-                        "colour": (row.get("colour") or "").strip(),
-                        "material": (row.get("material") or "").strip(),
-                        "is_active": not is_draft,
-                    },
-                )
+                        "colour": values["colour"],
+                        "colour_hex": colour_hex,
+                        "material": values["material"],
+                        # A price file must not put a switched-off SKU back on sale.
+                        "is_active": is_draft or (row.get("is_active") or "").strip(),
+                    }
+                    for column, cell in given.items():
+                        if not cell:
+                            del values[column]
+                ProductVariant.objects.update_or_create(sku=sku, defaults=values)
                 update_product_search_vector(product.pk)
                 created_count += 1
         except (ValueError, InvalidOperation, Exception) as exc:
