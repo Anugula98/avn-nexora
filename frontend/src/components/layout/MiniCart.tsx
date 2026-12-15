@@ -56,7 +56,10 @@ export function MiniCart({ count }: { count: number | undefined }) {
           )
         )}
         {cart && !!cart.items.length && (
-          <p className="flex justify-between border-t border-border py-4 font-semibold"><span>Subtotal</span><span>₹{cart.subtotal_inr}</span></p>
+          <div className="border-t border-border py-4">
+            <p className="flex justify-between font-semibold"><span>Subtotal</span><span>₹{cart.subtotal_inr}</span></p>
+            <p className="mt-1 text-xs text-muted-foreground">GST and shipping are added at checkout.</p>
+          </div>
         )}
         <div className="mt-2 flex flex-wrap gap-2">
           <Link href="/cart" className="store-button" onClick={() => panel.current?.close()}>View cart</Link>

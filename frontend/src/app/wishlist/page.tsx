@@ -66,7 +66,7 @@ export default function WishlistPage() {
                   {item.product_name}
                 </Link>
                 <p className="text-xs text-muted-foreground">
-                  {item.title} • ₹{item.price_inr}
+                  {item.title} • ₹{item.price_inr} + GST
                 </p>
               </div>
               <div className="flex gap-2">

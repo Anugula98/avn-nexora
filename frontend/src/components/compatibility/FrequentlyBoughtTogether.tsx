@@ -47,7 +47,7 @@ export function FrequentlyBoughtTogether({ items }: { items: CompatibleProductIt
                   {item.name}
                 </Link>
                 <p className="text-xs text-muted-foreground">
-                  {item.brand_name} • ₹{item.min_price_inr}
+                  {item.brand_name} • ₹{item.min_price_inr} + GST
                 </p>
               </div>
               <Button

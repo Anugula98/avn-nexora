@@ -11,7 +11,7 @@ Never paste a key or password into a chat, a ticket or a file in this repository
 | Render service | Plan | Why |
 | --- | --- | --- |
 | `avn-prod-web` | starter | The shop. Customers use this address |
-| `avn-prod-api` | standard (2 GB) | API and Django admin. Never sleeps. Holds an uploaded 3D file (up to 50 MB) in memory while checking it |
+| `avn-prod-api` | standard (2 GB) | API and Django admin. Never sleeps. Holds an uploaded 3D file (up to 10 MB) in memory while checking it |
 | `avn-prod-worker` | standard (2 GB) | Invoices, emails, payment catch-up, courier tracking, 3D file checks, scheduled jobs. **Exactly one instance** |
 | `avn-prod-clamav` | pro (4 GB) | Virus scanner for customer uploads. Not reachable from the internet. ClamAV's manual asks for 4 GB |
 | `avn-prod-redis` | starter | Job queue and cache. Paid, because the free one forgets queued jobs when it restarts |
@@ -25,7 +25,7 @@ Production **does not deploy by itself**. A push to `main` goes to staging; you 
 - [ ] **Render:** a workspace with a payment method.
 - [ ] **Neon:** a separate production project in AWS `ap-southeast-1` (Singapore), PostgreSQL 17, database `avn_nexora`. Choose a plan whose point-in-time restore covers at least 7 days (L-08).
 - [ ] **Email provider** with SMTP on port 587. Render blocks port 25 everywhere.
-- [ ] **Cloudinary:** production keys. Compare its limit for raw files with our 50 MB for 3D files (L-51).
+- [ ] **Cloudinary:** production keys. Compare its limit for raw files with our 10 MB for 3D files (L-51).
 - [ ] **Razorpay:** live mode activated.
 - [ ] **Delhivery:** live key, registered pickup location with its full address, money in the wallet if prepaid.
 - [ ] **Domain name** and access to its DNS.
@@ -86,7 +86,7 @@ Render fills in two settings on `avn-prod-api` and `avn-prod-web` by itself. The
    | Code | Meaning |
    | --- | --- |
    | `avn.E001` | Virus scanner is off |
-   | `avn.E002` | Cloudinary is only partly set |
+   | `avn.E002` | Cloudinary is only partly set, or `CLOUDINARY_URL` cannot be read |
    | `avn.E003` | Courier login or pickup location missing, or a test setting is on |
    | `avn.E004` | Mail server missing, or the shop address for email links is missing or not `https://` |
    | `avn.W001`, `W003`, `W004` | Allowed on staging only. **On production, stop and fix** |
@@ -136,7 +136,7 @@ Keep stock at zero for everything except one test product. Write the evidence in
 
   First line `clean=False`, second `clean=True`. Uploading the EICAR test file in the shop proves nothing: the app refuses that file by itself.
 - [ ] **Files** (L-05): upload a product picture and a 3D model, deploy again, open both.
-- [ ] **Large 3D file** (L-62, L-51, L-63): in the shop, *Custom print*, upload a model of about 20 MB, then one just under 50 MB (the limit), then two of those at the same time. All must end with *Analysis: ok* or *warning*. In the browser's developer tools (*Network*), the `direct-upload` request must go to the **API's** address. Watch the memory of `avn-prod-api` and `avn-prod-worker` in Render > *Metrics*. If a file fails, lower the limit in Django admin before launch. Repeat once from a phone on mobile data.
+- [ ] **Large 3D file** (L-62, L-51, L-63): in the shop, *Custom print*, upload a model just under 10 MB (the limit), then two of those at the same time. One of 11 MB must be refused with a clear message. All must end with *Analysis: ok* or *warning*. In the browser's developer tools (*Network*), the `direct-upload` request must go to the **API's** address. Watch the memory of `avn-prod-api` and `avn-prod-worker` in Render > *Metrics*. If a file fails, lower the limit in Django admin before launch. Repeat once from a phone on mobile data.
 - [ ] **Payment** (L-01): one small real order. Paid, invoice, email.
 - [ ] **Parcel** (L-03, L-22): send that order to your own address. This is the app's first real call to Delhivery.
 - [ ] **Return and refund** (L-02): return it; money back and a credit note.
@@ -156,6 +156,6 @@ Keep stock at zero for everything except one test product. Write the evidence in
 
 - **Emails queued while Redis is down are lost** (L-52). Payments and invoices are caught up.
 - **No limit on delivery to chosen PIN codes** (L-57).
-- **Large 3D files.** An upload keeps one of the API's 12 threads busy until it has arrived (50 MB at 10 Mbit/s: about 40 seconds), and checking the file is heavy for the worker (L-63).
+- **Large 3D files.** An upload keeps one of the API's 12 threads busy until it has arrived (10 MB at 10 Mbit/s: about 8 seconds), and checking the file is heavy for the worker (L-63).
 - **Capacity is not measured** (L-13). The API runs 3 processes with 4 threads each; load-test staging before a campaign.
 - `/api/docs/` is public: it lists the API's routes but no data (L-21).

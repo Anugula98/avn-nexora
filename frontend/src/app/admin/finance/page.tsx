@@ -69,7 +69,7 @@ export default function AdminFinancePage() {
       <Card>
         <CardHeader>
           <CardTitle>Reconciliation Mismatches ({mismatches.length})</CardTitle>
-          <CardDescription>Flagged by daily payment reconciliation.</CardDescription>
+          <CardDescription>Payment differences, and refunds without a credit note.</CardDescription>
         </CardHeader>
         {mismatches.length === 0 ? (
           <p className="text-sm text-muted-foreground">No unresolved mismatches.</p>

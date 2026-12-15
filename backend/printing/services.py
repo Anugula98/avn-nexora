@@ -187,7 +187,7 @@ def store_direct_upload(
 ) -> None:
     """Verify the signed upload token, then pass the request body on to private storage.
 
-    The body goes to a temporary file in small pieces: several customers may be sending 50 MB
+    The body goes to a temporary file in small pieces: several customers may be sending files
     slowly at the same time. The token is checked first, so a slow upload may outlast it.
     """
     if model_file.status != ModelFile.STATUS_PENDING_UPLOAD:

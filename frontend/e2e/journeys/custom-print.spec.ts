@@ -107,13 +107,13 @@ test("a file that is not a 3D model is rejected with a clear message", async ({ 
   console.log(`rejected-file message: ${message}`);
 });
 
-// Launch gate L-62. 16 MB is above both limits that stopped large files: Django's 2.5 MB for a body
-// read into memory, and the 10 MB at which Next cuts what the shop passes on.
-test("a 16 MB model arrives, sent straight to the API", async ({ page }) => {
+// Launch gate L-62. The largest file we accept (L-51) is above Django's 2.5 MB for a body read into
+// memory, and must not go through the shop's server, which holds what it passes on in memory.
+test("a 10 MB model arrives, sent straight to the API", async ({ page }) => {
   test.setTimeout(120_000);
   await useRole(page, "customer2");
   // STEP: staff check these by hand, so this file does not keep the worker from the other journeys.
-  const model = Buffer.alloc(16 * 1024 * 1024, " ");
+  const model = Buffer.alloc(10 * 1024 * 1024, " ");
   model.write("ISO-10303-21;\n");
 
   await page.goto("/custom-print");

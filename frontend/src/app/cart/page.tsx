@@ -85,7 +85,7 @@ export default function CartPage() {
                   {item.product_name}
                 </Link>
                 <p className="text-xs text-muted-foreground">
-                  {item.title} • SKU {item.sku} • ₹{item.unit_price_inr} (GST {item.gst_rate}%)
+                  {item.title} • SKU {item.sku} • ₹{item.unit_price_inr} + {Number(item.gst_rate)}% GST
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -112,6 +112,7 @@ export default function CartPage() {
             <div>
               <span className="text-lg font-bold">Subtotal: </span>
               <span className="text-xl font-bold text-primary">₹{cart.subtotal_inr}</span>
+              <p className="text-xs text-muted-foreground">GST and shipping are added at checkout.</p>
             </div>
             <Link href="/checkout" className={buttonVariants({ size: "lg" })}>
               Proceed to Checkout

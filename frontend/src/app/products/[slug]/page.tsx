@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { priceWithGst } from "@/lib/price";
 import { notFound } from "next/navigation";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -83,7 +84,7 @@ export default async function ProductDetailPage({
       ? {
           "@type": "Offer",
           priceCurrency: "INR",
-          price: firstVar.price_inr,
+          price: priceWithGst(firstVar.price_inr, firstVar.gst_rate).toFixed(2),
           availability:
             firstVar.stock_status === "in_stock"
               ? "https://schema.org/InStock"

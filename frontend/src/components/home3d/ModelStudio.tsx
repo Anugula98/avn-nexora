@@ -20,7 +20,7 @@ const COLOURS = [
   { key: "White", name: "White", hex: "#f1f3f4" },
   { key: "Grey", name: "Grey", hex: "#555d64" },
 ];
-const MAX_MB = 50; // The custom print page accepts files up to this size by default.
+const MAX_MB = 10; // The custom print page accepts files up to this size by default.
 const PLA = 1.24; // g per cm3
 const SAMPLE = "Sample flange";
 const mm = (value: number) => (value >= 100 ? value.toFixed(0) : value.toFixed(1));

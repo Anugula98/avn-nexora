@@ -13,7 +13,7 @@ from common import db_constraints as dbc
 class PrintingStorageSettings(models.Model):
     """Singleton-style retention and upload limits for 3D model files."""
 
-    max_file_size_mb = models.PositiveIntegerField(default=50)
+    max_file_size_mb = models.PositiveIntegerField(default=10)
     abandoned_upload_retention_hours = models.PositiveIntegerField(default=24)
     completed_upload_retention_days = models.PositiveIntegerField(default=90)
     signed_url_expiry_seconds = models.PositiveIntegerField(default=300)

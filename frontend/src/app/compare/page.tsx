@@ -85,7 +85,7 @@ export default function ComparePage() {
                     <Link href={`/products/${p.slug}`} className="text-primary hover:underline">
                       {p.name}
                     </Link>
-                    <p className="text-xs font-normal text-muted-foreground">₹{p.min_price_inr}</p>
+                    <p className="text-xs font-normal text-muted-foreground">₹{p.min_price_inr} + GST</p>
                   </th>
                 ))}
               </tr>
