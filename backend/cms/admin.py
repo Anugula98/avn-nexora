@@ -19,6 +19,7 @@ class NavigationItemAdmin(CSVAdminMixin, ModelAdmin):
 
 @admin.register(Page)
 class PageAdmin(CSVAdminMixin, ModelAdmin):
+    csv_match_field = "slug"  # importing a page again replaces it
     list_display = ("title", "slug", "page_type", "status", "requires_professional_review")
     list_filter = ("page_type", "status", "requires_professional_review")
     search_fields = ("title", "slug")

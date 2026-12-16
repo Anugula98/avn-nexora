@@ -141,3 +141,14 @@ def test_shoppers_see_only_verified_matches_with_live_products(variant: ProductV
         )
     body = APIClient().get("/api/v1/catalog/products/pla-plus/").json()
     assert [row["target_slug"] for row in body["compatible_with"]] == ["good"]
+
+
+def test_importing_a_product_again_can_remove_its_warranty(variant: ProductVariant) -> None:
+    assert variant.product.warranty_months == 12
+    text = (
+        "product_slug,product_name,product_type,brand,category,sku,price_inr,warranty_months\n"
+        "pla-plus,PLA+ Filament,filament,AVN Nexora,pla,PLA-1,599,0\n"
+    )
+    assert import_products_csv(csv_text=text, actor=None) == {"imported": 1, "errors": []}
+    variant.product.refresh_from_db()
+    assert variant.product.warranty_months == 0

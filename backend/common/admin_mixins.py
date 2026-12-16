@@ -133,6 +133,8 @@ class CSVAdminMixin:
     csv_columns: list[str] = []
     csv_sample_row: list[str] = []
     csv_filename_prefix: str = ""
+    # A unique field that finds the record to update when a row has no id. Empty: always add one.
+    csv_match_field: str = ""
 
     class Media:
         css = {"all": ("catalog/admin_ui.css",)}
@@ -308,7 +310,12 @@ class CSVAdminMixin:
                 with transaction.atomic():  # a bad row must not break the ones after it
                     if pk_raw:
                         self.model.objects.update_or_create(  # type: ignore[attr-defined]
-                            pk=int(pk_raw), defaults=defaults
+                            pk=opts.pk.to_python(pk_raw), defaults=defaults
+                        )
+                    elif self.csv_match_field and defaults.get(self.csv_match_field):
+                        self.model.objects.update_or_create(  # type: ignore[attr-defined]
+                            **{self.csv_match_field: defaults[self.csv_match_field]},
+                            defaults=defaults,
                         )
                     else:
                         self.model.objects.create(**defaults)  # type: ignore[attr-defined]

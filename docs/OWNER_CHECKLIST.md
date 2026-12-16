@@ -12,7 +12,7 @@ Put your evidence (order number, date, name) next to each tick. Never write keys
 - [ ] Production services created on Render (L-60).
 - [x] Courier connections built for Delhivery and Shiprocket (L-56, engineering, 2026-12-15). Section 2 is the proof.
 - [ ] Background worker and scheduler running (L-30; the owner arranges it). Without them there are no invoices, emails or daily checks.
-- [ ] Real seller details in Django admin → Sellers: legal name, GSTIN, PAN, address, bank. Agree a shorter invoice number first (L-47).
+- [ ] Real seller details in Django admin → Sellers: legal name, PAN, address, bank; GSTIN empty until registered (L-75). Agree a shorter invoice number first (L-47).
 - [ ] Email provider (L-04), file storage (L-05), virus scanner (L-26), alerts to a person (L-11), paid API plan (L-32). The owner arranges email and the plan (2026-12-15).
 - [ ] Razorpay test keys replaced; the webhook has its own secret (L-24).
 
