@@ -533,7 +533,7 @@ refused while uploading. 3D checks stay "pending": staging has no worker.
 ### Launch fixes (L-21, L-49, L-52, L-57, L-76 to L-78, 2026-12-16)
 
 Branch `launch-fixes-dec16`, on top of `db46d14`. PostgreSQL 17.4 on Windows, fake payment and courier, files on local disk.
-No browser tests were run for this change, and nothing was checked on staging or against Cloudinary.
+Nothing was checked on staging or against Cloudinary.
 
 | Check | Result |
 | --- | --- |
@@ -541,6 +541,8 @@ No browser tests were run for this change, and nothing was checked on staging or
 | Backend, PostgreSQL, full | 1532 passed, 4 skipped |
 | mypy, ruff, missing migrations, API schema | Clean; none; unchanged |
 | New migrations on a database with data | Existing emails kept and none sent again; an unchanged list of returnable products extended, a changed one kept |
+| All browser tests, Chromium, production build of the shop | 100 passed |
+| In the browser: PIN code outside the delivery areas, PIN code inside, policy page with changed settings | Refused with a clear message; order placed; page shows the settings |
 | Redis really stopped, order email saved; Redis and a real worker started | The email was sent once, to a local mail catcher |
 
 ## Real email on your own computer (Gmail)
