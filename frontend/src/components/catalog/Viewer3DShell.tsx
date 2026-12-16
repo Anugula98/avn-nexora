@@ -3,7 +3,7 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import { Maximize, Minimize } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import { Color, NeutralToneMapping } from "three";
 import type { OrbitControls as Controls } from "three-stdlib";
 import { CameraButtons, type CameraChange } from "@/components/three/CameraButtons";
@@ -97,10 +97,10 @@ export function Viewer3DShell({ label, status, children }: {
         <div className="absolute inset-x-2 bottom-2">
           <CameraButtons onChange={move}>
           <button
-            type="button" onClick={toggleFullscreen} className="store-icon !h-9 !w-9 border border-border bg-surface"
+            type="button" onClick={toggleFullscreen} className="store-icon border border-border bg-surface"
             aria-label={fullscreen ? "Exit fullscreen" : "View fullscreen"} title={fullscreen ? "Exit fullscreen" : "View fullscreen"}
           >
-            {fullscreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}
+            {fullscreen ? <icons.exitFullscreen size={16} aria-hidden="true" /> : <icons.fullscreen size={16} aria-hidden="true" />}
           </button>
           </CameraButtons>
         </div>

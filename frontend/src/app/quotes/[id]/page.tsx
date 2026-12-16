@@ -218,7 +218,6 @@ export default function QuoteDetailPage() {
               aria-label="State"
               value={address.state}
               onChange={(e) => setAddress({ ...address, state: e.target.value })}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
             />
             <input
               required

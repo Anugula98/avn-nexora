@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { AlertTriangle, CheckCircle2, Upload } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/services/api";
 import { submitQuoteRequest, type QuoteRequestDto } from "@/services/quotations";
@@ -268,7 +268,7 @@ export function PrintConfigurator() {
             key={step} aria-current={index === currentStep ? "step" : undefined}
             className={`flex items-center gap-2 rounded-md border px-3 py-2 ${index === currentStep ? "border-primary bg-surface font-semibold" : "border-border text-muted-foreground"}`}
           >
-            {index < currentStep ? <CheckCircle2 size={16} aria-label="Complete" /> : <span aria-hidden="true">{index + 1}.</span>}
+            {index < currentStep ? <icons.done size={16} aria-label="Complete" /> : <span aria-hidden="true">{index + 1}.</span>}
             {step}
           </li>
         ))}
@@ -285,7 +285,7 @@ export function PrintConfigurator() {
             htmlFor="model-file-input"
             className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-within:ring-2 focus-within:ring-primary"
           >
-            <Upload className="h-4 w-4" aria-hidden="true" />
+            <icons.customPrint className="h-4 w-4" aria-hidden="true" />
             <span>{uploading ? "Uploading..." : "Choose 3D File"}</span>
             <input
               id="model-file-input"
@@ -323,7 +323,7 @@ export function PrintConfigurator() {
           className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground"
         >
           <div className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
+            <icons.warning className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
             <ul className="list-disc space-y-1 pl-4">
               {plainWarnings.map((warning) => (
                 <li key={warning}>{warning}</li>
@@ -653,7 +653,7 @@ export function PrintConfigurator() {
               className="space-y-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-foreground"
             >
               <div className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
+                <icons.done className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
                 <span>
                   Configuration saved for <strong>{savedConfig.material_name}</strong> ({savedConfig.color_name}, {savedConfig.layer_height_label}, qty {savedConfig.quantity}).
                 </span>

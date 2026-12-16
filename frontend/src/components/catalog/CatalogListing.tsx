@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, LayoutGrid, List, X } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import { ProductCard } from "./ProductCard";
 import { CatalogFilters } from "./CatalogFilters";
 import { fetchBrands, fetchCategories, fetchProductFacets, fetchProducts, type Category, type ProductFacets } from "@/services/catalog";
@@ -230,8 +230,8 @@ export async function CatalogListing({
           <div className="flex flex-wrap items-center justify-between gap-3">
             {products && <p className="text-sm text-muted-foreground">{products.count} {products.count === 1 ? "product" : "products"}</p>}
             <div className="flex gap-1">
-              <Link aria-label="Grid view" aria-current={!isList ? "true" : undefined} className={`store-icon ${!isList ? "bg-muted" : ""}`} href={href({ view: undefined })}><LayoutGrid size={18} aria-hidden="true" /></Link>
-              <Link aria-label="List view" aria-current={isList ? "true" : undefined} className={`store-icon ${isList ? "bg-muted" : ""}`} href={href({ view: "list" })}><List size={18} aria-hidden="true" /></Link>
+              <Link aria-label="Grid view" aria-current={!isList ? "true" : undefined} className={`store-icon ${!isList ? "bg-muted" : ""}`} href={href({ view: undefined })}><icons.grid size={20} aria-hidden="true" /></Link>
+              <Link aria-label="List view" aria-current={isList ? "true" : undefined} className={`store-icon ${isList ? "bg-muted" : ""}`} href={href({ view: "list" })}><icons.list size={20} aria-hidden="true" /></Link>
             </div>
           </div>
           {acceptedFilters.some(([key]) => filters[key]) && (
@@ -239,7 +239,7 @@ export async function CatalogListing({
               {acceptedFilters.filter(([key]) => filters[key]).map(([key, label]) => (
                 <li key={key}>
                   <Link aria-label={`${key === "in_stock" ? label : `${label} · ${filters[key]}`}, remove filter`} href={href({ [key]: undefined, page: undefined })} className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm">
-                    {key === "in_stock" ? label : `${label} · ${filters[key]}`} <X size={14} aria-hidden="true" />
+                    {key === "in_stock" ? label : `${label} · ${filters[key]}`} <icons.close size={16} aria-hidden="true" />
                   </Link>
                 </li>
               ))}
@@ -251,7 +251,7 @@ export async function CatalogListing({
           ) : products.results.length === 0 ? (
             <div className="rounded-md border border-border bg-surface p-8">
               <h2 className="text-xl font-bold">No matching products</h2>
-              <Link href={route} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary">Browse all results <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link href={route} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary">Browse all results <icons.next size={16} aria-hidden="true" /></Link>
             </div>
           ) : (
             <div className={`grid gap-4 ${isList ? "grid-cols-1" : "grid-cols-1 min-[460px]:grid-cols-2 xl:grid-cols-3"}`}>

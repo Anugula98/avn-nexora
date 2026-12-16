@@ -7,7 +7,7 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { useLiveStock } from "@/hooks/useLiveStock";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Package, Rotate3d, X, ZoomIn } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import { useRouter } from "next/navigation";
 import { FallbackImage } from "@/components/media/FallbackImage";
 import { Button } from "@/components/ui/button";
@@ -93,11 +93,11 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
         <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md border border-border bg-muted">
           {activeImageSrc ? (
             <button type="button" className="relative h-full w-full" inert={show3D} aria-label="Enlarge product image" onClick={() => zoom.current?.showModal()}>
-              <FallbackImage fallback={<Package size={42} className="mx-auto text-muted-foreground" aria-hidden="true" />} src={activeImageSrc} alt={activeAlt} className="h-full w-full object-contain" />
-              <span className="absolute bottom-3 right-3 rounded bg-surface p-2"><ZoomIn size={20} aria-hidden="true" /></span>
+              <FallbackImage fallback={<icons.noImage size={24} className="mx-auto text-muted-foreground" aria-hidden="true" />} src={activeImageSrc} alt={activeAlt} className="h-full w-full object-contain" />
+              <span className="absolute bottom-3 right-3 rounded bg-surface p-2"><icons.zoomIn size={20} aria-hidden="true" /></span>
             </button>
           ) : (
-            <Package size={42} className="text-muted-foreground" aria-hidden="true" />
+            <icons.noImage size={24} className="text-muted-foreground" aria-hidden="true" />
           )}
           {show3D && (
             <div className="absolute inset-0">
@@ -115,7 +115,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
         {activeFullSrc && (
           <dialog ref={zoom} aria-label={product.name} className="store-dialog">
             <form method="dialog" className="mb-2 flex justify-end">
-              <button aria-label="Close enlarged image" className="store-icon"><X size={20} aria-hidden="true" /></button>
+              <button aria-label="Close enlarged image" className="store-icon"><icons.close size={20} aria-hidden="true" /></button>
             </form>
             <FallbackImage fallback={<p className="p-8 text-center text-sm text-muted-foreground">This picture is not available right now.</p>} src={activeFullSrc} loading="lazy" alt={activeAlt} className="max-h-[72vh] w-full object-contain" />
           </dialog>
@@ -131,7 +131,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
                 onClick={() => { setImageId(m.id); setWants3D(false); }}
                 className="h-16 w-16 overflow-hidden rounded border border-border bg-muted aria-pressed:border-primary"
               >
-                <FallbackImage fallback={<Package size={22} className="mx-auto text-muted-foreground" aria-hidden="true" />} src={resolvePublicBackendUrl(m.thumb_url || m.image_url)} alt="" className="h-full w-full object-cover" />
+                <FallbackImage fallback={<icons.noImage size={20} className="mx-auto text-muted-foreground" aria-hidden="true" />} src={resolvePublicBackendUrl(m.thumb_url || m.image_url)} alt="" className="h-full w-full object-cover" />
               </button>
             ))}
             {can3D && (
@@ -139,7 +139,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
                 type="button" aria-label="3D view" aria-pressed={show3D} onClick={() => setWants3D(!show3D)}
                 className="grid h-16 w-16 place-items-center content-center gap-0.5 rounded border border-border bg-surface text-xs font-bold text-foreground aria-pressed:border-primary aria-pressed:text-primary"
               >
-                <Rotate3d size={22} aria-hidden="true" />3D
+                <icons.view3d size={20} aria-hidden="true" />3D
               </button>
             )}
           </div>

@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { Toaster } from "@/components/ui/toast";
 import { getStorefront, shareMetadata } from "@/services/storefront";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,6 +29,7 @@ export default async function RootLayout({
           <Header navigation={storefront?.navigation} announcement={storefront?.announcement[0]} />
           <main id="main-content" tabIndex={-1} className="store-width flex-1 w-full py-8">{children}</main>
           <Footer groups={storefront?.footer} />
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

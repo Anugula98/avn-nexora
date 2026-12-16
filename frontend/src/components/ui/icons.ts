@@ -1,0 +1,78 @@
+import {
+  ArrowRight, Box, Building2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
+  CircleHelp, Cog, Eye, FileText, FlaskConical, GitCompare, Headphones, Heart, ImageOff, Info, Layers3, LayoutGrid,
+  List, LoaderCircle, LockKeyhole, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Play, Plus,
+  Printer, RotateCcw, Rotate3d, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Spool, Sun,
+  TriangleAlert, Truck, Upload, UserRound, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
+} from "lucide-react";
+
+/**
+ * Every icon in the shop, by meaning. One meaning has one icon, and no icon has two meanings.
+ * Import icons from here, not from lucide-react. Sizes: 16, 20 or 24.
+ */
+export const icons = {
+  // What we sell
+  printers: Printer,
+  scanners: ScanLine,
+  filaments: Spool,
+  resins: FlaskConical,
+  accessories: Wrench,
+  spareParts: Cog,
+  customPrint: Upload,
+  personalised: PenTool,
+  corporate: Building2,
+  category: Shapes, // a category without an icon of its own
+
+  // Shopping
+  compare: GitCompare,
+  quickView: Eye,
+  wishlist: Heart,
+  cart: ShoppingCart,
+  orders: Package,
+  quotations: FileText,
+  delivery: Truck,
+  warranty: ShieldCheck,
+  support: Headphones,
+  securePayment: LockKeyhole,
+  account: UserRound,
+
+  // Pictures and 3D
+  noImage: ImageOff,
+  model: Box,
+  view3d: Rotate3d,
+  zoomIn: ZoomIn,
+  zoomOut: ZoomOut,
+  fullscreen: Maximize,
+  exitFullscreen: Minimize,
+  reset: RotateCcw,
+  play: Play,
+  pause: Pause,
+
+  // Controls
+  logo: Layers3,
+  menu: Menu,
+  close: X,
+  search: Search,
+  filters: SlidersHorizontal,
+  grid: LayoutGrid,
+  list: List,
+  light: Sun,
+  dark: Moon,
+  next: ArrowRight,
+  up: ChevronUp,
+  down: ChevronDown,
+  left: ChevronLeft,
+  right: ChevronRight,
+  plus: Plus,
+  minus: Minus,
+
+  // Messages
+  loading: LoaderCircle,
+  done: CircleCheck,
+  info: Info,
+  warning: TriangleAlert,
+  unknown: CircleHelp,
+  unverified: CircleDashed,
+} satisfies Record<string, LucideIcon>;
+
+export type { LucideIcon };

@@ -1,6 +1,6 @@
 "use client";
 
-import { Package, Rotate3d } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { QuickProduct } from "@/components/catalog/QuickProduct";
@@ -11,7 +11,7 @@ import { formatInr } from "@/lib/price";
 import { ApiError } from "@/services/api";
 import { addToCart, type Product } from "@/services/catalog";
 import { mapProduct, NEUTRAL_COLOUR } from "./mapProduct";
-import { Swatches } from "./Swatches";
+import { Swatches } from "@/components/ui/swatches";
 import { Turntable } from "./Turntable";
 
 const SHOWN = 9;
@@ -66,7 +66,7 @@ export function ProductCard3D({ product }: { product: Product }) {
     }
   }
 
-  const noPicture = <Package size={42} aria-hidden="true" />;
+  const noPicture = <icons.noImage size={24} aria-hidden="true" />;
   return (
     <article className="h3d-product" data-sku={selected?.sku}>
       <div className="h3d-product-view" data-turn>
@@ -85,7 +85,7 @@ export function ProductCard3D({ product }: { product: Product }) {
         {!!selected?.discount && <span className="h3d-off">{selected.discount}% off</span>}
         {photo && card.model && can3D && (
           <button type="button" className="h3d-view-toggle" aria-pressed={show3D} onClick={() => setWants3D(!wants3D)}>
-            <Rotate3d size={16} aria-hidden="true" />3D view<span className="sr-only"> of {card.title}</span>
+            <icons.view3d size={16} aria-hidden="true" />3D view<span className="sr-only"> of {card.title}</span>
           </button>
         )}
       </div>

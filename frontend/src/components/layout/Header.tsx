@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, Heart, Layers3, Menu, Moon, Sun, UserRound } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CART_CHANGED, getCartBadges } from "@/services/catalog";
@@ -72,19 +72,19 @@ export function Header({
     }}>
       {announcement && (
         <div className="store-announcement">
-          <Link href={announcement.href}>{announcement.label} <span aria-hidden="true">↗</span></Link>
+          <Link href={announcement.href}>{announcement.label}<icons.next size={16} aria-hidden="true" /></Link>
         </div>
       )}
       <div className="store-masthead store-width">
         <Link href="/" className="store-brand" onClick={closeNavigation}>
-          <span className="store-brand-mark"><Layers3 size={23} aria-hidden="true" /></span>
+          <span className="store-brand-mark"><icons.logo size={24} aria-hidden="true" /></span>
           <span>AVN <strong>Nexora</strong></span>
         </Link>
         <StoreSearch />
         <div className="store-actions">
-          <Link href="/account" aria-label="Account" className="store-icon"><UserRound size={19} aria-hidden="true" /></Link>
+          <Link href="/account" aria-label="Account" className="store-icon"><icons.account size={20} aria-hidden="true" /></Link>
           <Link href="/wishlist" aria-label={badges?.wishlist_count ? `Wishlist, ${badges.wishlist_count} items` : "Wishlist"} className="store-icon">
-            <Heart size={19} aria-hidden="true" />
+            <icons.wishlist size={20} aria-hidden="true" />
             {!!badges?.wishlist_count && <span className="store-count" aria-hidden="true">{badges.wishlist_count}</span>}
           </Link>
           <MiniCart count={badges?.cart_count} />
@@ -92,14 +92,14 @@ export function Header({
             type="button" className="store-icon" onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
           >
-            {theme === "dark" ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+            {theme === "dark" ? <icons.light size={20} aria-hidden="true" /> : <icons.dark size={20} aria-hidden="true" />}
           </button>
           <button
             type="button" className="store-icon store-nav-toggle" ref={mobileToggle}
             aria-label="Toggle navigation" aria-controls="store-navigation" aria-expanded={mobile}
             onClick={() => { setMobile(!mobile); setGroup(null); }}
           >
-            <Menu size={22} aria-hidden="true" />
+            <icons.menu size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -123,7 +123,7 @@ export function Header({
                       aria-expanded={group === id} aria-controls={id}
                       onClick={() => setGroup(group === id ? null : id)}
                     >
-                      <ChevronDown size={14} aria-hidden="true" />
+                      <icons.down size={16} aria-hidden="true" />
                     </button>
                     <ul id={id} className="store-mega-menu" hidden={group !== id}>
                       {item.children.map((child) => (

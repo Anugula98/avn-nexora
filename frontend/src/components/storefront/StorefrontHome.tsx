@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FallbackImage } from "@/components/media/FallbackImage";
-import { ArrowRight, Box, Layers3, Package, PenTool, Printer, ScanLine, Wrench, type LucideIcon } from "lucide-react";
+import { icons, type LucideIcon } from "@/components/ui/icons";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CategoryTileImage } from "./CategoryTileImage";
 import {
@@ -9,14 +9,14 @@ import {
 
 // Pictures come from Django admin (Category > Pictures). These icons show when there is none.
 const categoryIcons = {
-  "3d-printers": Printer,
-  "3d-scanners": ScanLine,
-  filaments: Layers3,
-  resins: Package,
-  resin: Package,
-  accessories: Wrench,
-  "spare-parts": Box,
-  "3d-printing-services": PenTool,
+  "3d-printers": icons.printers,
+  "3d-scanners": icons.scanners,
+  filaments: icons.filaments,
+  resins: icons.resins,
+  resin: icons.resins,
+  accessories: icons.accessories,
+  "spare-parts": icons.spareParts,
+  "3d-printing-services": icons.customPrint,
 } satisfies Record<string, LucideIcon>;
 type CategorySlug = keyof typeof categoryIcons;
 
@@ -36,7 +36,7 @@ function categoryTile(item: StorefrontLink) {
   const slug = item.href.match(/^\/categories\/([^/?#]+)/)?.[1] ?? (type && productTypeCategory[type]);
   return {
     image: item.image_url && editorialImageUrl(item.image_url),
-    Icon: slug && Object.hasOwn(categoryIcons, slug) ? categoryIcons[slug as CategorySlug] : PenTool,
+    Icon: slug && Object.hasOwn(categoryIcons, slug) ? categoryIcons[slug as CategorySlug] : icons.category,
   };
 }
 
@@ -85,7 +85,7 @@ export function StorefrontSectionView({ section, hero = false }: { section: Stor
             <div className="store-cta-row">
               {section.links.map((item, linkIndex) => (
                 <Link key={item.href} href={item.href} className={`store-button ${linkIndex > 0 ? "store-button-secondary" : ""}`}>
-                  {item.label}<ArrowRight size={16} aria-hidden="true" />
+                  {item.label}<icons.next size={16} aria-hidden="true" />
                 </Link>
               ))}
             </div>
@@ -101,10 +101,10 @@ export function StorefrontSectionView({ section, hero = false }: { section: Stor
               <li key={item.href}>
                 <Link href={item.href} className="store-tile">
                   {section.kind === "categories" && image && <CategoryTileImage src={image} />}
-                  <span className="store-tile-icon"><Icon size={22} aria-hidden="true" /></span>
+                  <span className="store-tile-icon"><Icon size={20} aria-hidden="true" /></span>
                   <strong>{item.label}</strong>
                   {item.description && <span>{item.description}</span>}
-                  <ArrowRight size={16} className="store-tile-arrow" aria-hidden="true" />
+                  <icons.next size={16} className="store-tile-arrow" aria-hidden="true" />
                 </Link>
               </li>
             );

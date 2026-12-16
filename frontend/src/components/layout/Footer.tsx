@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Layers3 } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import { siteDetails } from "@/lib/site";
 import type { StorefrontLink } from "@/services/storefront";
 
@@ -33,7 +33,7 @@ export function Footer({ groups }: { groups?: StorefrontLink[] }) {
         <div className="store-footer-grid">
           <div>
             <Link href="/" className="store-brand">
-              <span className="store-brand-mark"><Layers3 size={23} aria-hidden="true" /></span>
+              <span className="store-brand-mark"><icons.logo size={24} aria-hidden="true" /></span>
               <span>AVN <strong>Nexora</strong></span>
             </Link>
             <p className="mt-4 text-xs font-semibold tracking-widest text-muted-foreground">PRINT • INNOVATE • EXPLORE</p>

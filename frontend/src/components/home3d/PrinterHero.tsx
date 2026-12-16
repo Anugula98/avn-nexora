@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "@/components/layout/ThemeProvider";
@@ -8,7 +8,7 @@ import { canRun3D } from "@/lib/webgl";
 import { whenIdle } from "@/lib/whenIdle";
 import type { StorefrontColour, StorefrontLink } from "@/services/storefront";
 import type { PrinterScene } from "@/three/printerScene";
-import { Swatches } from "./Swatches";
+import { Swatches } from "@/components/ui/swatches";
 
 const standardColours: StorefrontColour[] = [
   { name: "Sky blue", hex: "#35b8d8" }, { name: "Orange", hex: "#f08a24" }, { name: "Red", hex: "#d3262f" },
@@ -98,7 +98,7 @@ export function PrinterHero({ title, text, part = "vase", colours, links, poster
             type="button" className="h3d-round" aria-label={playing ? "Pause printing" : "Resume printing"}
             onClick={() => { scene.current?.setPlaying(!playing); setPlaying(!playing); }}
           >
-            {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+            {playing ? <icons.pause size={20} aria-hidden="true" /> : <icons.play size={20} aria-hidden="true" />}
           </button>
           <label className="h3d-layers">
             <span>Layer <b>{layer.now}</b> of {layer.total}</span>

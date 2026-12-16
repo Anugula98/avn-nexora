@@ -20,3 +20,8 @@ export function discountFromMrp(
 export function formatInr(amount: number): string {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(amount);
 }
+
+/** For display: ₹1,299, and ₹1,299.50 when there are paise. */
+export function formatPrice(amount: number | string): string {
+  return formatInr(Number(amount)).replace(/\.00$/, "");
+}

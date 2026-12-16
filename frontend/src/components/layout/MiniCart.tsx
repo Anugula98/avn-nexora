@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ShoppingCart, X } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import { getCart, type CartSummary } from "@/services/catalog";
 
 export function MiniCart({ count }: { count: number | undefined }) {
@@ -28,13 +28,13 @@ export function MiniCart({ count }: { count: number | undefined }) {
   return (
     <>
       <button type="button" aria-label={count ? `Cart, ${count} items` : "Cart"} className="store-icon" onClick={showCart}>
-        <ShoppingCart size={19} aria-hidden="true" />
+        <icons.cart size={20} aria-hidden="true" />
         {!!count && <span className="store-count" aria-hidden="true">{count}</span>}
       </button>
       <dialog ref={panel} aria-labelledby="mini-cart-title" className="store-drawer" onClose={() => setOpen(false)}>
         <div className="flex items-center justify-between border-b border-border pb-3">
           <h2 id="mini-cart-title" className="text-2xl font-bold">Your cart</h2>
-          <form method="dialog"><button aria-label="Close cart" className="store-icon"><X size={20} aria-hidden="true" /></button></form>
+          <form method="dialog"><button aria-label="Close cart" className="store-icon"><icons.close size={20} aria-hidden="true" /></button></form>
         </div>
         {error ? <p role="alert" className="py-5">The cart could not be loaded.</p> : (
           !cart ? <p role="status" className="py-5">Loading cart…</p> : (

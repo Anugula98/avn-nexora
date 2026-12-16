@@ -169,7 +169,6 @@ export default function B2BPortalPage() {
               required
             />
             <StateSelect
-              className="rounded"
               aria-label="State"
               value={stateName}
               onChange={(e) => setStateName(e.target.value)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Upload } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BufferGeometry } from "three";
@@ -10,7 +10,7 @@ import { useInView } from "@/hooks/useInView";
 import type { StorefrontLink } from "@/services/storefront";
 import type { Measurements } from "@/three/stl";
 import type { Turntable as View } from "@/three/turntable";
-import { Swatches } from "./Swatches";
+import { Swatches } from "@/components/ui/swatches";
 import { Turntable } from "./Turntable";
 
 const COLOURS = [
@@ -109,14 +109,14 @@ export function ModelStudio({ servicesTitle, services }: { servicesTitle?: strin
                 viewRef={view} create={create} colour={colour.hex} angle={0.5} elevation={0.5}
                 // Further away for a visitor's file: it can have any shape, and must fit whole.
                 zoom={model.name === SAMPLE ? 1.15 : 0.88}
-                label={`3D preview of ${model.name}`} fallback={<Box size={56} aria-hidden="true" />}
+                label={`3D preview of ${model.name}`} fallback={<icons.model size={24} aria-hidden="true" />}
               />
               <Swatches
                 label="Preview colour" items={COLOURS} selected={colour.key}
                 onSelect={(key) => setColour(COLOURS.find((item) => item.key === key) ?? COLOURS[0])}
               />
             </>
-          ) : <Box size={56} aria-hidden="true" />}
+          ) : <icons.model size={24} aria-hidden="true" />}
         </div>
         <div className="h3d-studio-copy">
           <h2 id="studio-title">See your part before you print it</h2>
@@ -127,7 +127,7 @@ export function ModelStudio({ servicesTitle, services }: { servicesTitle?: strin
           />
           <div className="h3d-actions">
             <button type="button" className="h3d-button h3d-primary" disabled={!hydrated} onClick={() => input.current?.click()}>
-              <Upload size={18} aria-hidden="true" />Open an STL file
+              <icons.customPrint size={20} aria-hidden="true" />Open an STL file
             </button>
             <Link className="h3d-button" href="/custom-print">Request a quote</Link>
           </div>

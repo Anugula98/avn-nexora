@@ -1,9 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import {
-  ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RotateCcw, ZoomIn, ZoomOut, type LucideIcon,
-} from "lucide-react";
+import { icons, type LucideIcon } from "@/components/ui/icons";
 import type { OrbitControls as Controls } from "three-stdlib";
 
 export type CameraChange = (view: Controls) => void;
@@ -16,13 +14,13 @@ function zoom(view: Controls, factor: number) {
 }
 
 const buttons: { name: string; icon: LucideIcon; change: CameraChange }[] = [
-  { name: "Rotate left", icon: ChevronLeft, change: (view) => view.setAzimuthalAngle(view.getAzimuthalAngle() - 0.4) },
-  { name: "Rotate right", icon: ChevronRight, change: (view) => view.setAzimuthalAngle(view.getAzimuthalAngle() + 0.4) },
-  { name: "Tilt up", icon: ChevronUp, change: (view) => view.setPolarAngle(view.getPolarAngle() - 0.25) },
-  { name: "Tilt down", icon: ChevronDown, change: (view) => view.setPolarAngle(view.getPolarAngle() + 0.25) },
-  { name: "Zoom in", icon: ZoomIn, change: (view) => zoom(view, 0.8) },
-  { name: "Zoom out", icon: ZoomOut, change: (view) => zoom(view, 1.25) },
-  { name: "Reset view", icon: RotateCcw, change: (view) => view.reset() },
+  { name: "Rotate left", icon: icons.left, change: (view) => view.setAzimuthalAngle(view.getAzimuthalAngle() - 0.4) },
+  { name: "Rotate right", icon: icons.right, change: (view) => view.setAzimuthalAngle(view.getAzimuthalAngle() + 0.4) },
+  { name: "Tilt up", icon: icons.up, change: (view) => view.setPolarAngle(view.getPolarAngle() - 0.25) },
+  { name: "Tilt down", icon: icons.down, change: (view) => view.setPolarAngle(view.getPolarAngle() + 0.25) },
+  { name: "Zoom in", icon: icons.zoomIn, change: (view) => zoom(view, 0.8) },
+  { name: "Zoom out", icon: icons.zoomOut, change: (view) => zoom(view, 1.25) },
+  { name: "Reset view", icon: icons.reset, change: (view) => view.reset() },
 ];
 
 /** Keyboard and screen-reader access to everything dragging and the wheel do. */
@@ -35,7 +33,7 @@ export function CameraButtons({ onChange, children }: {
       {buttons.map(({ name, icon: Icon, change }) => (
         <button
           key={name} type="button" aria-label={name} title={name}
-          onClick={() => onChange(change)} className="store-icon !h-9 !w-9 border border-border bg-surface"
+          onClick={() => onChange(change)} className="store-icon border border-border bg-surface"
         >
           <Icon size={16} aria-hidden="true" />
         </button>

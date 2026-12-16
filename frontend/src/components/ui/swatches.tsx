@@ -8,16 +8,18 @@ export interface Swatch {
   soldOut?: boolean;
 }
 
-export function Swatches({ label, items, selected, onSelect, onMore, more = 0 }: {
+export function Swatches({ label, items, selected, onSelect, onMore, more = 0, size }: {
   label: string;
   items: Swatch[];
   selected?: Swatch["key"];
   onSelect: (key: Swatch["key"]) => void;
   onMore?: () => void;
   more?: number;
+  /** Larger circles, for the product page. */
+  size?: "large";
 }) {
   return (
-    <div className="h3d-swatches" role="group" aria-label={label}>
+    <div className="swatches" data-size={size} role="group" aria-label={label}>
       {items.map((item) => (
         <button
           key={item.key} type="button" title={item.name}
@@ -29,7 +31,7 @@ export function Swatches({ label, items, selected, onSelect, onMore, more = 0 }:
         />
       ))}
       {more > 0 && (
-        <button type="button" className="h3d-more" onClick={onMore} aria-label={`Show ${more} more colours`}>+{more}</button>
+        <button type="button" className="swatches-more" onClick={onMore} aria-label={`Show ${more} more colours`}>+{more}</button>
       )}
     </div>
   );

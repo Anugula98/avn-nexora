@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Package } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import { FallbackImage } from "@/components/media/FallbackImage";
 import { Card } from "@/components/ui/card";
 import type { Product } from "@/services/catalog";
@@ -25,7 +25,7 @@ export function ProductCard({ product, list = false }: { product: Product; list?
     ["printed_product", "service"].includes(product.product_type) ||
     /lifestyle/i.test(`${primaryImage?.image_url ?? fallbackRaw} ${primaryImage?.alt_text ?? ""}`);
   const imageClass = `h-full w-full ${lifestyle ? "object-cover" : "object-contain p-3"}`;
-  const noImage = <Package className="text-muted-foreground" size={34} aria-hidden="true" />;
+  const noImage = <icons.noImage className="text-muted-foreground" size={24} aria-hidden="true" />;
   const swatches = product.variants.filter((v) => v.colour_hex);
 
   return (

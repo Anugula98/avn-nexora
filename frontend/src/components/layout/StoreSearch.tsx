@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 import { useEffect, useRef, useState } from "react";
 import { fetchStoreSearchSuggestions } from "@/services/catalog";
 
@@ -64,7 +64,7 @@ export function StoreSearch() {
           setOpen(true);
         }}
       />
-      <button type="submit" aria-label="Submit search"><Search size={18} aria-hidden="true" /></button>
+      <button type="submit" aria-label="Submit search"><icons.search size={20} aria-hidden="true" /></button>
       {open && suggestions.length > 0 && (
         <ul aria-label="Search suggestions" className="store-search-results">
           {suggestions.map((item) => (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useSyncExternalStore, type ReactNode } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { icons } from "@/components/ui/icons";
 
 const desktopQuery = "(min-width: 1024px)";
 
@@ -19,7 +19,7 @@ export function CatalogFilters({ children }: { children: ReactNode }) {
       {/* The server cannot know the width, so it sends the button and the desktop panel, and CSS
           shows the right one: a phone's page used to jump when the open panel was replaced. */}
       <button type="button" className="store-button store-button-secondary justify-self-start lg:hidden" onClick={() => panel.current?.showModal()}>
-        <SlidersHorizontal size={16} aria-hidden="true" /> Filters
+        <icons.filters size={16} aria-hidden="true" /> Filters
       </button>
       {desktop ? (
         <aside aria-label="Product filters" className="hidden rounded-md border border-border bg-surface lg:block">
@@ -31,7 +31,7 @@ export function CatalogFilters({ children }: { children: ReactNode }) {
           <div className="flex items-center justify-between gap-3 pb-3">
             <h2 id="catalog-filters" className="text-xl font-bold">Filters</h2>
             <form method="dialog">
-              <button className="store-icon" aria-label="Close filters"><X size={18} aria-hidden="true" /></button>
+              <button className="store-icon" aria-label="Close filters"><icons.close size={20} aria-hidden="true" /></button>
             </form>
           </div>
           {children}
