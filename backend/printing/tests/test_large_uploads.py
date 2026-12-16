@@ -197,3 +197,18 @@ def test_the_migrations_lower_the_old_default_and_keep_a_chosen_limit(name, stor
     migration = import_module(f"printing.migrations.{name}")
     migration.lower_old_default(apps, None)
     assert PrintingStorageSettings.get_solo().max_file_size_mb == expected
+
+
+@pytest.mark.django_db
+def test_uploaded_files_are_kept_30_days_by_default():
+    assert PrintingStorageSettings().completed_upload_retention_days == 30
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("stored", "expected"), [(90, 30), (60, 60)])
+def test_the_migration_lowers_the_old_retention_and_keeps_a_chosen_one(stored, expected):
+    PrintingStorageSettings.objects.update_or_create(
+        pk=1, defaults={"completed_upload_retention_days": stored}
+    )
+    import_module("printing.migrations.0008_keep_uploads_30_days").lower_old_default(apps, None)
+    assert PrintingStorageSettings.get_solo().completed_upload_retention_days == expected

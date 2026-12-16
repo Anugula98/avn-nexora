@@ -529,3 +529,12 @@ changed browser test (10 MB instead of 16 MB) was not run here; it runs in GitHu
 stored, 19 MB was refused by Cloudinary ("Maximum is 10485760") and 49 MB stopped the API (more than 512 MB of memory; it
 restarted by itself). With the limit at 10 MB: just under 10 MB stored, 10.4 MB refused, and 12.3 MB announced as 1 MB
 refused while uploading. 3D checks stay "pending": staging has no worker.
+
+## Real email on your own computer (Gmail)
+
+1. In the Google account: turn on 2-Step Verification, then create an **app password**. The normal password does not work.
+2. In `.env` (never in a file that git tracks): `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`, `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=True`, `EMAIL_HOST_USER` and `DEFAULT_FROM_EMAIL` (both the Gmail address), `EMAIL_HOST_PASSWORD` (the app password).
+3. Restart the API. In a second terminal, in `backend`: `python ../scripts/ops/local_worker.py`. The plain `celery` command stops on Windows, because its Redis is too old.
+4. Sign up in the shop with an address you can open: that mail is sent at once. Invoice and payment mails come from the worker.
+
+Checked 2026-12-16 with these settings, a real worker and a mail catcher on the same computer (encryption and login required): the sign-up and invoice mails arrived. With production settings also the password reset and payment mails. **Not checked:** Gmail itself.

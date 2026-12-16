@@ -1,6 +1,6 @@
 ﻿title,slug,page_type,status,body,seo_title,seo_description,canonical_url,requires_professional_review,review_disclaimer
 Terms and Conditions,terms,legal,draft,"1. Who we are
-This shop is run by [legal name], [registered address], GSTIN [GSTIN]. You can reach us at [email] or [phone].
+This shop is run by [legal name], [registered address]. [GSTIN, once registered.] You can reach us at [email] or [phone].
 
 2. Orders
 An order is accepted when we confirm it. If we cannot supply an item, we tell you and refund what you paid for it.
@@ -21,7 +21,7 @@ See our Returns and Refunds Policy and our Warranty Policy.
 [To be written by your lawyer.]
 
 8. Law and disputes
-Indian law applies. The courts of [city] have jurisdiction.
+Indian law applies. The courts of Bengaluru have jurisdiction.
 
 9. Complaints
 Grievance officer: [name], [email], [phone]. We confirm a complaint within 48 hours and settle it within one month.",Terms and Conditions | AVN Nexora,Terms of sale for AVN Nexora products and custom 3D printing.,/legal/terms,true,Draft: requires professional legal review before launch.
@@ -42,13 +42,13 @@ To handle your orders, quotes, returns and support requests, to send messages ab
 Only companies we need to run the shop: Razorpay (payments), our courier Delhivery (delivery), Cloudinary (file storage), [email provider] (emails) and [hosting provider] (hosting). We do not sell your data.
 
 5. How long we keep it
-Invoices and order records: [period required by tax law]. Uploaded 3D files: [period]. Account data: until you ask us to delete it, unless the law requires us to keep it.
+Invoices and order records: [period required by tax law]. Uploaded 3D files: [30 days, once automatic deletion works]. Account data: until you ask us to delete it, unless the law requires us to keep it.
 
 6. Your rights
 You can ask to see, correct or delete your data, and withdraw your consent, by writing to [email].
 
 7. Cookies
-We use cookies that are needed for signing in and for your cart. [Add any analytics or marketing cookies here.]
+We use cookies that are needed for signing in and for your cart. We do not use analytics or marketing cookies.
 
 8. Complaints
 Grievance officer: [name], [email]. You can also complain to the Data Protection Board of India.",Privacy Policy | AVN Nexora,"What personal data AVN Nexora collects, why, and your choices.",/legal/privacy,true,Draft: requires professional legal review before launch.
@@ -62,7 +62,7 @@ Most items in stock leave us within 2 business days. Custom prints and personali
 Checkout shows the estimated delivery time for your PIN code. It is an estimate, not a promise.
 
 4. Charges
-The shipping charge is shown before you pay. [Add any free-shipping offer here.]
+The shipping charge is shown before you pay. When we have a free-shipping offer, it works with a coupon code at checkout.
 
 5. Tracking
 When your order ships, you get a tracking number. You can follow your order on our Track Order page.
@@ -73,14 +73,14 @@ Returns and Refunds Policy,returns,legal,draft,"1. Return period
 You can ask for a return within 7 days of delivery.
 
 2. What can be returned
-Printers, scanners, accessories and spare parts. [Decide: filament and resin, for example only when unopened.]
+Printers, scanners, accessories and spare parts: unused, complete and in their original packaging. Filament and resin: only while the original seal is unopened.
 Items that are defective, damaged on arrival or wrong are always covered, whatever the product type.
 
 3. What cannot be returned
 Custom prints and personalised items, unless they are defective, damaged or not what you ordered.
 
 4. How to return an item
-Open the order in your account, choose the item and the reason, and add photos if something is wrong. Wait for our approval before you send anything back. [State who pays for return shipping.]
+Open the order in your account, choose the item and the reason, and add photos if something is wrong. Wait for our approval before you send anything back. If the item is defective, damaged or wrong, we pay for the return shipping. If you changed your mind, you pay for it.
 
 5. Inspection and refund
 We check the item when it arrives. After approval, we refund the original payment method. It usually takes 5 to 7 business days for the money to reach you.
@@ -89,18 +89,18 @@ We check the item when it arrives. After approval, we refund the original paymen
 An order cancelled before shipping is refunded in full.",Returns and Refunds Policy | AVN Nexora,When you can return an item and how refunds work.,/legal/returns,true,Draft: requires professional legal review before launch.
 Warranty Policy,warranty,legal,draft,"1. What is covered
 Faults in material or workmanship that appear during the warranty period shown on the product page.
-[Decide: is filament really covered for 12 months, as product pages say today?]
+Filament has no warranty period. If it arrives defective, damaged or wrong, our Returns and Refunds Policy applies.
 
 2. What is not covered
 Normal wear, wrong use, changes or repairs by others, accidents, and parts that wear out, such as nozzles and build plates.
 
 3. Other brands
-Products of other brands are covered by their maker's warranty. [Confirm for each brand.]
+Products of other brands are covered by their maker's warranty.
 
 4. How to make a claim
 Contact us at [email] with your order number, the serial number if there is one, a short description and photos or a video.
 
 5. What we do
-We repair or replace the item, or refund it if neither is possible. [State who pays for shipping.]
+We repair or replace the item, or refund it if neither is possible. [Who pays for shipping? Suggestion: we do, if the warranty covers the fault.]
 
 Your rights under Indian consumer law stay the same.",Warranty Policy | AVN Nexora,Warranty cover and how to make a claim.,/legal/warranty,true,Draft: requires professional legal review before launch.

@@ -15,7 +15,7 @@ class PrintingStorageSettings(models.Model):
 
     max_file_size_mb = models.PositiveIntegerField(default=10)
     abandoned_upload_retention_hours = models.PositiveIntegerField(default=24)
-    completed_upload_retention_days = models.PositiveIntegerField(default=90)
+    completed_upload_retention_days = models.PositiveIntegerField(default=30)
     signed_url_expiry_seconds = models.PositiveIntegerField(default=300)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { priceWithGst } from "@/lib/price";
+import { warrantyText } from "@/lib/warranty";
 import { notFound } from "next/navigation";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
 import { ProductCard } from "@/components/catalog/ProductCard";
@@ -140,7 +141,7 @@ export default async function ProductDetailPage({
             {product.warranty_months !== undefined && (
               <div className="rounded-md border border-border bg-surface p-3">
                 <p className="text-xs text-muted-foreground">Warranty</p>
-                <p className="font-semibold text-foreground">{product.warranty_months} months</p>
+                <p className="font-semibold text-foreground">{warrantyText(product.warranty_months)}</p>
               </div>
             )}
             {product.lead_time_days !== undefined && (
