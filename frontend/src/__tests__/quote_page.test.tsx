@@ -2,6 +2,7 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import QuoteDetailPage from "@/app/quotes/[id]/page";
+import { statusLabel } from "@/components/ui/badge";
 import type { QuoteRequestDto } from "@/services/quotations";
 import { mockApi } from "@/test/mockApi";
 
@@ -64,9 +65,9 @@ describe("customer quote page", () => {
       { method: "POST", path: "/quotations/q-1/accept/", body: quote({ status: "accepted" }) },
     ]);
     render(<QuoteDetailPage />);
-    expect(await screen.findByText("INR 1240.00")).toBeInTheDocument();
+    expect(await screen.findByText("₹1,240")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /accept/i }));
-    expect(await screen.findByText(/Current Status:/)).toHaveTextContent("accepted");
+    expect(await screen.findByText(/Current Status:/)).toHaveTextContent("Accepted");
     expect(calls.some((c) => c.method === "POST" && c.path === "/quotations/q-1/accept/")).toBe(true);
     expect(screen.queryByRole("button", { name: /accept/i })).not.toBeInTheDocument();
   });
@@ -96,7 +97,7 @@ describe("customer quote page", () => {
     async (status) => {
       mockApi([{ path: "/quotations/q-1/", body: quote({ status, final_total_inr: null }) }]);
       render(<QuoteDetailPage />);
-      expect(await screen.findByText(/Current Status:/)).toHaveTextContent(status);
+      expect(await screen.findByText(/Current Status:/)).toHaveTextContent(statusLabel(status));
       expect(screen.queryAllByRole("button")).toHaveLength(0);
     }
   );

@@ -11,6 +11,8 @@
 | `MaterialView`, `mapProduct` | Spool or resin bottle in the chosen colour; the product data that cards and 3D need |
 | `PrintConfigurator` | Existing upload, preview, configuration and quotation flow |
 | `PaymentCheckout` | Razorpay button, test payment and payment messages, after an order is made |
+| `AuthCard`, `AccountHeader`, `AccountCollection` | The box of the sign-in pages, the top of an account page, and a page with one list of records |
+| `AddressFields` | The boxes of a delivery address, for the address book and quotations |
 | `TrackingForm` | Order and shipment lookup with guest credentials or authenticated ownership; refreshes itself until the order is finished |
 | `TrustStrip`, `CategoryTileImage` | Home page delivery, warranty, payment and support facts; category tile picture with an icon when the image is missing |
 | `home3d/*` (`Home3D`, `PrinterHero`, `Categories`, `ModelStudio`) | The 3D home page. All 3D pictures (`components/three/Turntable`) share one WebGL renderer (`src/three/turntable.js`). Pictures, icons or a flat spool show until 3D is ready, and where it does not run |

@@ -40,10 +40,13 @@ describe.each([
     expect(await screen.findByText(empty)).toBeInTheDocument();
   });
 
-  it.each([401, 500])("reports a %s without claiming there are no records", async (status) => {
+  it.each([
+    [401, () => screen.findByRole("link", { name: "Sign in" })],
+    [500, () => screen.findByRole("alert")],
+  ])("reports a %s without claiming there are no records", async (status, message) => {
     mockApi([{ path, status, body: { detail: "Request refused." } }]);
     render(<Page />);
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(await message()).toBeInTheDocument();
     expect(screen.queryByText(empty)).not.toBeInTheDocument();
   });
 });
@@ -88,7 +91,7 @@ it("shows a shipment that has no tracking number yet", async () => {
   mockApi([{ method: "POST", path: "/orders/AVN-1/tracking/", body: result }]);
   render(<TrackingForm initialOrder="AVN-1" />);
   fireEvent.click(screen.getByRole("button", { name: "Track order" }));
-  expect(await screen.findByText("pending")).toBeInTheDocument();
+  expect(await screen.findByText("Pending")).toBeInTheDocument();
   expect(screen.queryByText(/DEMO Courier/)).not.toBeInTheDocument();
 });
 

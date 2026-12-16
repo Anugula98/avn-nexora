@@ -53,7 +53,7 @@ test.describe("a customer stays inside their own data", () => {
     await page.goto("/account/invoices");
     const invoice = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Download invoice" }) }).first();
     await expect(invoice.getByText(/^Sold by /)).toBeVisible();
-    await expect(invoice.getByText(/₹[\d.]+/)).toBeVisible();
+    await expect(invoice.getByText(/₹[\d,.]+/)).toBeVisible();
   });
 
   test("staff pages are refused to a customer", async ({ page }) => {

@@ -3,17 +3,21 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { AuthCard, textLink } from "@/components/account/AuthCard";
 import { ResendVerification } from "@/components/storefront/ResendVerification";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/services/api";
 import { verifyEmail } from "@/services/auth";
 
 function VerifyEmailForm() {
   const searchParams = useSearchParams();
   const [token, setToken] = useState(searchParams.get("token") || "");
+  const [fromLink] = useState(!!token); // the link in the email fills it in
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -34,54 +38,31 @@ function VerifyEmailForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle as="h1">Verify Email</CardTitle>
-        <CardDescription>Paste your verification token to activate your account.</CardDescription>
-      </CardHeader>
+    <div className="space-y-6">
       <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
-            {error}
-          </div>
+        {error && <Alert>{error}</Alert>}
+        {success && <Alert tone="success">{success} <Link href="/login">Sign in now</Link></Alert>}
+        {!fromLink && (
+          <Field label="Verification Token" hint="Open the link in our email and this is filled in for you.">
+            <Input id="token" required value={token} onChange={(e) => setToken(e.target.value)} />
+          </Field>
         )}
-        {success && (
-          <div role="status" className="rounded-md border border-primary/40 bg-primary/10 p-3 text-sm text-foreground">
-            {success}{" "}
-            <Link href="/login" className="font-semibold text-primary underline">
-              Sign in now
-            </Link>
-          </div>
-        )}
-        <div>
-          <Label htmlFor="token">Verification Token</Label>
-          <Input
-            id="token"
-            required
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder="Paste verification token"
-          />
-        </div>
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Verifying..." : "Verify Email"}
-        </Button>
+        {!success && <Button type="submit" size="lg" className="w-full" loading={loading}>{loading ? "Verifying…" : "Verify Email"}</Button>}
       </form>
-      {!success && (
-        <div className="mt-6">
-          <ResendVerification />
-        </div>
-      )}
-    </Card>
+      {!success && <ResendVerification />}
+    </div>
   );
 }
 
 export default function VerifyEmailPage() {
   return (
-    <div className="mx-auto max-w-md py-8">
-      <Suspense fallback={<div className="text-sm text-muted-foreground">Loading...</div>}>
+    <AuthCard
+      title="Verify Email" text="Confirm your email address, then you can sign in." icon={icons.done}
+      footer={<Link href="/login" className={textLink}>Back to sign in</Link>}
+    >
+      <Suspense fallback={<Skeleton className="h-44" />}>
         <VerifyEmailForm />
       </Suspense>
-    </div>
+    </AuthCard>
   );
 }

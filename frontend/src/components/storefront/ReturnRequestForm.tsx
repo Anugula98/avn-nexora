@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { icons } from "@/components/ui/icons";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { apiRequest } from "@/services/api";
 
 export type OrderLine = {
@@ -33,7 +39,6 @@ async function uploadPhotos(returnId: number, photos: File[]) {
 export function ReturnRequestForm({ order, lines: ordered }: { order: number; lines: OrderLine[] }) {
   // The returns API identifies an item by its variant, so custom prints cannot be returned online.
   const lines = ordered.filter((line) => line.variant_id !== null);
-  const id = useId();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -75,35 +80,35 @@ export function ReturnRequestForm({ order, lines: ordered }: { order: number; li
 
   if (!lines.length) {
     return (
-      <p className="w-full border-t border-border pt-3 text-sm text-muted-foreground">
+      <p className="w-full text-sm text-muted-foreground">
         Custom prints cannot be returned online. <Link href="/support" className="font-semibold text-primary underline">Contact support</Link> if something is wrong.
       </p>
     );
   }
 
   return (
-    <details className="w-full border-t border-border pt-3">
-      <summary className="cursor-pointer text-sm font-semibold text-primary">Request a return</summary>
-      {status ? <p role="status" className="mt-3 text-sm">{status}</p> : (
-        <form onSubmit={submit} className="mt-3 grid max-w-lg gap-3 text-sm">
-          <fieldset className="space-y-2">
-            <legend className="mb-1 font-semibold">Quantities to return</legend>
+    <details className="group w-full">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
+        <icons.returns size={16} aria-hidden="true" /> Request a return
+        <icons.down size={16} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      {status ? <Alert tone="success" className="mt-3">{status}</Alert> : (
+        <form onSubmit={submit} className="mt-3 max-w-xl space-y-4">
+          <fieldset className="space-y-3">
+            <legend className="mb-2 text-sm font-semibold">Quantities to return</legend>
             {lines.map((line) => (
-              <label key={line.id} className="flex flex-wrap items-center justify-between gap-2">
-                {line.name} · {line.variant_title}
-                <input type="number" inputMode="numeric" name={`qty-${line.id}`} min={0} max={line.quantity}
-                  defaultValue={0} className="w-20 rounded border border-border bg-background px-2 py-1.5" />
+              <label key={line.id} className="flex items-center justify-between gap-4 text-sm">
+                <span className="min-w-0">{line.name} · {line.variant_title}</span>
+                <Input type="number" inputMode="numeric" name={`qty-${line.id}`} min={0} max={line.quantity} defaultValue={0} className="w-20 shrink-0" />
               </label>
             ))}
           </fieldset>
-          <label htmlFor={id} className="font-semibold">Reason</label>
-          <textarea id={id} name="reason" required maxLength={255} rows={3} className="rounded border border-border bg-background p-2" />
-          <label htmlFor={`${id}-photos`} className="font-semibold">Photos of the problem (optional)</label>
-          <input id={`${id}-photos`} name="photos" type="file" multiple accept="image/png,image/jpeg,image/webp"
-            aria-describedby={`${id}-photos-help`} className="rounded border border-border bg-background p-2" />
-          <p id={`${id}-photos-help`} className="text-muted-foreground">Up to {MAX_PHOTOS} photos, 10 MB each. Only you and our staff can see them.</p>
-          {error && <p role="alert">{error}</p>}
-          <button type="submit" className="store-button justify-self-start" disabled={busy}>{busy ? "Submitting…" : "Submit return request"}</button>
+          <Field label="Reason"><Textarea name="reason" required maxLength={255} /></Field>
+          <Field label="Photos of the problem (optional)" hint={`Up to ${MAX_PHOTOS} photos, 10 MB each. Only you and our staff can see them.`}>
+            <Input name="photos" type="file" multiple accept="image/png,image/jpeg,image/webp" className="h-auto min-h-11 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold file:text-foreground" />
+          </Field>
+          {error && <Alert>{error}</Alert>}
+          <Button type="submit" loading={busy}>{busy ? "Submitting…" : "Submit return request"}</Button>
         </form>
       )}
     </details>

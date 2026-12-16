@@ -1,9 +1,9 @@
 import {
   ArrowRight, Box, Building2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
-  CircleHelp, Cog, Eye, FileText, FlaskConical, GitCompare, Headphones, Heart, ImageOff, Info, Layers3, LayoutGrid,
+  CircleHelp, Cog, Download, Eye, FileText, FlaskConical, GitCompare, Headphones, Heart, ImageOff, Info, Layers3, LayoutGrid,
   List, LoaderCircle, LockKeyhole, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Play, Plus,
-  Printer, RotateCcw, Rotate3d, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Spool, Sun,
-  Trash2, TriangleAlert, Truck, Upload, UserRound, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
+  Printer, ReceiptIndianRupee, RotateCcw, Rotate3d, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Spool, Sun,
+  Trash2, TriangleAlert, Truck, Undo2, Upload, UserRound, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -30,6 +30,8 @@ export const icons = {
   cart: ShoppingCart,
   orders: Package,
   quotations: FileText,
+  invoices: ReceiptIndianRupee,
+  returns: Undo2,
   delivery: Truck,
   warranty: ShieldCheck,
   support: Headphones,
@@ -66,6 +68,7 @@ export const icons = {
   plus: Plus,
   minus: Minus,
   remove: Trash2,
+  download: Download,
 
   // Messages
   loading: LoaderCircle,

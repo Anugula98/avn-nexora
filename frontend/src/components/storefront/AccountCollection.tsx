@@ -1,44 +1,48 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { AccountHeader } from "@/components/account/AccountHeader";
+import type { LucideIcon } from "@/components/ui/icons";
+import { Loading, SkeletonRows } from "@/components/ui/skeleton";
+import { EmptyState, ErrorState, SignInNeeded } from "@/components/ui/states";
 import { type ApiPath, ApiError, apiRequest } from "@/services/api";
 
-export function AccountCollection<Item>({
-  title, path, empty, action, children,
-}: {
+/** A page with one list of the customer's records, such as invoices. */
+export function AccountCollection<Item>({ title, path, icon, empty, what, action, children }: {
   title: string;
   path: ApiPath;
+  icon: LucideIcon;
   empty: string;
+  /** Completes "Sign in to …". */
+  what: string;
   action?: ReactNode;
   children: (items: Item[]) => ReactNode;
 }) {
   const [items, setItems] = useState<Item[]>();
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState<"signIn" | "failed">();
+
+  const load = useCallback((signal?: AbortSignal) => apiRequest<Item[]>(path, { signal, cache: "no-store" }).then(
+    (data) => { if (!signal?.aborted) { setItems(data); setProblem(undefined); } },
+    (failure) => {
+      if (!signal?.aborted) setProblem(failure instanceof ApiError && [401, 403].includes(failure.status) ? "signIn" : "failed");
+    },
+  ), [path]);
   useEffect(() => {
     const controller = new AbortController();
-    apiRequest<Item[]>(path, { signal: controller.signal, cache: "no-store" }).then(
-      (data) => { if (!controller.signal.aborted) setItems(data); },
-      (failure) => {
-        if (!controller.signal.aborted) setError(
-          failure instanceof ApiError && [401, 403].includes(failure.status)
-            ? "Sign in to view this page." : "Your records could not be loaded.",
-        );
-      },
-    );
+    void load(controller.signal);
     return () => controller.abort();
-  }, [path]);
+  }, [load]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <Link href="/account" className="text-sm font-semibold text-primary hover:underline">Back to account</Link>
-      <h1 className="text-4xl font-bold tracking-tight">{title}</h1>
-      {action}
-      {error ? <p role="alert">{error}</p> : (
-        items === undefined ? <p role="status">Loading…</p> : (
-          items.length ? children(items) : <p className="rounded-md border border-border bg-surface p-5 text-muted-foreground">{empty}</p>
-        )
-      )}
+    <div className="mx-auto max-w-4xl space-y-6 py-4">
+      <AccountHeader title={title} action={action} />
+      {problem === "signIn" ? <SignInNeeded what={what} />
+        : problem ? <ErrorState title="Your records could not be loaded" onRetry={() => void load()} />
+          : items === undefined ? <Loading><SkeletonRows /></Loading>
+            : items.length ? children(items) : <EmptyState icon={icon} title={empty} />}
     </div>
   );
 }
+
+/** The frame around the rows of a list. */
+export const recordList = "divide-y divide-border rounded-lg border border-border bg-surface px-4 sm:px-6";

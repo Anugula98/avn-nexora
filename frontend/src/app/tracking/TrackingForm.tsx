@@ -1,6 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Alert } from "@/components/ui/alert";
+import { StatusBadge, statusLabel } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { icons } from "@/components/ui/icons";
+import { Input } from "@/components/ui/input";
+import { formatDateTime } from "@/lib/date";
 import { usePolling } from "@/hooks/usePolling";
 import { apiRequest } from "@/services/api";
 import type { TrackingResult } from "@/services/responses";
@@ -16,8 +24,6 @@ function fetchTracking({ number, email, token }: Lookup, signal?: AbortSignal) {
     method: "POST", body: JSON.stringify({ email, token }), cache: "no-store", signal,
   });
 }
-
-const field = "min-h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
 
 export function TrackingForm({ initialOrder }: { initialOrder: string }) {
   const [result, setResult] = useState<TrackingResult | null>(null);
@@ -53,40 +59,51 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
     }
   }
 
+  const shipment = result?.shipment;
   return (
-    <div className="space-y-5">
-      <form onSubmit={track} className="grid gap-4 rounded-md border border-border bg-surface p-5">
-        <label className="grid gap-1 text-sm font-semibold">Order number
-          <input name="order" required defaultValue={initialOrder} maxLength={50} className={field} />
-        </label>
-        <label className="grid gap-1 text-sm font-semibold">Email for guest orders
-          <input name="email" type="email" autoComplete="email" className={field} />
-        </label>
-        <label className="grid gap-1 text-sm font-semibold">Guest tracking code
-          <input name="token" type="password" autoComplete="off" className={field} />
-        </label>
-        <button type="submit" className="store-button justify-self-start" disabled={busy}>{busy ? "Looking up order…" : "Track order"}</button>
-      </form>
-      {error && <p role="alert" className="rounded-md border border-border bg-surface p-4">{error}</p>}
+    <div className="space-y-6">
+      <Card>
+        <form onSubmit={track} className="grid gap-4 sm:grid-cols-2">
+          <Field label="Order number" className="sm:col-span-2">
+            <Input name="order" required defaultValue={initialOrder} maxLength={50} />
+          </Field>
+          <Field label="Email for guest orders"><Input name="email" type="email" autoComplete="email" /></Field>
+          <Field label="Guest tracking code"><Input name="token" type="password" autoComplete="off" /></Field>
+          <Button type="submit" size="lg" className="justify-self-start sm:col-span-2" loading={busy}>{busy ? "Looking up order…" : "Track order"}</Button>
+        </form>
+      </Card>
+      {error && <Alert>{error}</Alert>}
       {result && (
-        <section className="space-y-3 rounded-md border border-border bg-surface p-5" aria-live="polite">
-          <h2 className="text-2xl font-bold">{result.order_number}</h2>
-          <p className="capitalize">{result.order_status.replaceAll("_", " ")}</p>
-          {result.shipment ? (
-            <>
-              {result.shipment.awb_number && <p>{result.shipment.courier} · {result.shipment.awb_number}</p>}
-              <p className="capitalize">{result.shipment.status.replaceAll("_", " ")}</p>
-              <ul className="divide-y divide-border">
-                {result.shipment.events.map((event, index) => (
-                  <li key={index} className="py-3 text-sm">
-                    <p className="font-semibold">{event.courier_status}</p>
-                    <p>{event.description || event.location}</p>
-                    <time dateTime={event.occurred_at} className="text-muted-foreground">{new Date(event.occurred_at).toLocaleString("en-IN")}</time>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : <p className="text-muted-foreground">Tracking updates will appear once the order ships.</p>}
+        <section aria-live="polite">
+          <Card className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="break-all text-2xl font-bold">{result.order_number}</h2>
+              <StatusBadge status={result.order_status} />
+            </div>
+            {shipment ? (
+              <div className="border-t border-border pt-6">
+                <div className="flex items-start gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-md bg-muted text-primary"><icons.delivery size={20} aria-hidden="true" /></span>
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-semibold">{statusLabel(shipment.status)}</p>
+                    {shipment.awb_number && <p className="break-words text-sm text-muted-foreground">{shipment.courier} · {shipment.awb_number}</p>}
+                  </div>
+                </div>
+                {shipment.events.length > 0 && (
+                  <ol aria-label="Delivery updates" className="ml-5 mt-6 space-y-6 border-l border-border pl-8">
+                    {shipment.events.map((event, index) => (
+                      <li key={index} className="relative text-sm">
+                        <span aria-hidden="true" className="absolute -left-[2.35rem] top-1 size-2.5 rounded-full bg-primary" />
+                        <p className="font-semibold">{event.courier_status}</p>
+                        <p className="text-muted-foreground">{event.description || event.location}</p>
+                        <time dateTime={event.occurred_at} className="text-muted-foreground">{formatDateTime(event.occurred_at)}</time>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            ) : <p className="text-muted-foreground">Tracking updates will appear once the order ships.</p>}
+          </Card>
         </section>
       )}
     </div>

@@ -2,10 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { AuthCard, textLink } from "@/components/account/AuthCard";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ApiError } from "@/services/api";
 import { requestPasswordReset } from "@/services/auth";
 
@@ -31,41 +33,18 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle as="h1">Forgot Password</CardTitle>
-          <CardDescription>Enter your email to receive a password reset link.</CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
-              {error}
-            </div>
-          )}
-          {success && (
-            <div role="status" className="rounded-md border border-primary/40 bg-primary/10 p-3 text-sm text-foreground">
-              {success}{" "}
-              <Link href="/reset-password" className="font-semibold text-primary underline">
-                Reset password
-              </Link>
-            </div>
-          )}
-          <div>
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Sending..." : "Send Reset Link"}
-          </Button>
-        </form>
-      </Card>
-    </div>
+    <AuthCard
+      title="Forgot Password" text="Enter your email address. We will send you a link to choose a new password." icon={icons.securePayment}
+      footer={<Link href="/login" className={textLink}>Back to sign in</Link>}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <Alert>{error}</Alert>}
+        {success && <Alert tone="success">{success} <Link href="/reset-password">Enter the code by hand</Link></Alert>}
+        <Field label="Email">
+          <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        </Field>
+        <Button type="submit" size="lg" className="w-full" loading={loading}>{loading ? "Sending…" : "Send Reset Link"}</Button>
+      </form>
+    </AuthCard>
   );
 }

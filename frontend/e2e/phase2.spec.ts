@@ -10,7 +10,7 @@ test.describe("Phase 2 End-to-End Journeys (fake providers)", () => {
 
   test("b) failed payment retry flow", async ({ page }) => {
     await page.goto("/orders");
-    await expect(page.getByRole("heading", { name: /My Orders|Sign In/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "My Orders" })).toBeVisible();
   });
 
   test("c) return and partial refund cockpit", async ({ page }) => {

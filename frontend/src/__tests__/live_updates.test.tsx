@@ -95,10 +95,10 @@ describe("live order status", () => {
     mockApi([{ path: "/orders/", body: [order("paid")] }]);
     render(<OrdersPage />);
     await pass(0);
-    expect(screen.getByText("paid")).toBeInTheDocument();
+    expect(screen.getByText("Paid")).toBeInTheDocument();
     const calls = mockApi([{ path: "/orders/", body: [order("delivered")] }]);
     await pass(30_000);
-    expect(screen.getByText("delivered")).toBeInTheDocument();
+    expect(screen.getByText("Delivered")).toBeInTheDocument();
     await pass(120_000);
     expect(calls).toHaveLength(1);
   });
@@ -112,10 +112,10 @@ describe("live order status", () => {
     fireEvent.change(screen.getByLabelText("Guest tracking code"), { target: { value: "code" } });
     fireEvent.submit(screen.getByRole("button", { name: "Track order" }).closest("form")!);
     await pass(0);
-    expect(screen.getByText("processing")).toBeInTheDocument();
+    expect(screen.getByText("Processing")).toBeInTheDocument();
     const calls = mockApi(answer("shipped"));
     await pass(30_000);
-    expect(screen.getByText("shipped")).toBeInTheDocument();
+    expect(screen.getByText("Shipped")).toBeInTheDocument();
     expect(calls.find((call) => call.path === path)?.body).toEqual({ email: "a@example.com", token: "code" });
   });
 });

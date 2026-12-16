@@ -14,8 +14,12 @@ export default async function TrackingPage({
   const order = (await searchParams).order;
   return (
     <div className="mx-auto max-w-3xl space-y-6 py-4">
-      <h1 className="text-4xl font-bold tracking-tight">Track an order</h1>
-      <p className="text-muted-foreground">Sign in to track your order, or enter the email and tracking code from checkout.</p>
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Track an order</h1>
+        <p className="mt-2 text-muted-foreground">
+          If you are signed in, the order number is enough. If you ordered as a guest, also enter the email and the tracking code from checkout.
+        </p>
+      </div>
       <TrackingForm initialOrder={typeof order === "string" ? order.slice(0, 50) : ""} />
     </div>
   );

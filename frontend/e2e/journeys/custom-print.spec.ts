@@ -62,12 +62,12 @@ test("upload → preview → configure → quote → accept → pay → job → 
   // The customer accepts and pays.
   await page.reload();
   await page.getByRole("button", { name: "Accept Quote" }).click();
-  await page.getByPlaceholder("Recipient Name").fill("DEMO Maker Customer");
-  await page.getByPlaceholder("Phone").fill("9876543210");
-  await page.getByPlaceholder("Address Line 1").fill("10 DEMO Road");
-  await page.getByPlaceholder("City").fill("Bengaluru");
+  await page.getByLabel("Recipient Name").fill("DEMO Maker Customer");
+  await page.getByLabel("Phone").fill("9876543210");
+  await page.getByLabel("Address", { exact: true }).fill("10 DEMO Road");
+  await page.getByLabel("City").fill("Bengaluru");
   await page.getByLabel("State").selectOption("Karnataka");
-  await page.getByPlaceholder("6-digit PIN Code").fill("560001");
+  await page.getByLabel("PIN Code").fill("560001");
   await page.getByRole("button", { name: /Continue to payment/ }).click();
   await payWithTestCheckout(page);
 

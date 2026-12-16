@@ -3,10 +3,13 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { AuthCard, textLink } from "@/components/account/AuthCard";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/services/api";
 import { confirmPasswordReset } from "@/services/auth";
 
@@ -14,6 +17,8 @@ function ResetPasswordForm() {
   const searchParams = useSearchParams();
   const [uid, setUid] = useState(searchParams.get("uid") || "");
   const [token, setToken] = useState(searchParams.get("token") || "");
+  // The link in the email fills these in. The boxes are only for someone who copies them by hand.
+  const [fromLink] = useState(!!uid && !!token);
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -35,58 +40,36 @@ function ResetPasswordForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle as="h1">Reset Password</CardTitle>
-        <CardDescription>Choose a new strong password for your account.</CardDescription>
-      </CardHeader>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
-            {error}
-          </div>
-        )}
-        {success && (
-          <div role="status" className="rounded-md border border-primary/40 bg-primary/10 p-3 text-sm text-foreground">
-            {success}{" "}
-            <Link href="/login" className="font-semibold text-primary underline">
-              Sign in
-            </Link>
-          </div>
-        )}
-        <div>
-          <Label htmlFor="uid">UID</Label>
-          <Input id="uid" required value={uid} onChange={(e) => setUid(e.target.value)} />
-        </div>
-        <div>
-          <Label htmlFor="token">Reset Token</Label>
-          <Input id="token" required value={token} onChange={(e) => setToken(e.target.value)} />
-        </div>
-        <div>
-          <Label htmlFor="new_password">New Password (min 10 characters)</Label>
-          <Input
-            id="new_password"
-            type="password"
-            required
-            minLength={10}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-          />
-        </div>
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Updating..." : "Reset Password"}
-        </Button>
-      </form>
-    </Card>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {error && <Alert>{error}{fromLink && <> <Link href="/forgot-password">Ask for a new link</Link></>}</Alert>}
+      {success && <Alert tone="success">{success} <Link href="/login">Sign in</Link></Alert>}
+      {!fromLink && (
+        <>
+          <Field label="UID" hint="Open the link in our email and this is filled in for you.">
+            <Input id="uid" required value={uid} onChange={(e) => setUid(e.target.value)} />
+          </Field>
+          <Field label="Reset Token">
+            <Input id="token" required value={token} onChange={(e) => setToken(e.target.value)} />
+          </Field>
+        </>
+      )}
+      <Field label="New Password" hint="At least 10 characters.">
+        <Input id="new_password" type="password" autoComplete="new-password" required minLength={10} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+      </Field>
+      <Button type="submit" size="lg" className="w-full" loading={loading}>{loading ? "Updating…" : "Reset Password"}</Button>
+    </form>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <div className="mx-auto max-w-md py-8">
-      <Suspense fallback={<div className="text-sm text-muted-foreground">Loading...</div>}>
+    <AuthCard
+      title="Reset Password" text="Choose a new password for your account." icon={icons.securePayment}
+      footer={<Link href="/login" className={textLink}>Back to sign in</Link>}
+    >
+      <Suspense fallback={<Skeleton className="h-44" />}>
         <ResetPasswordForm />
       </Suspense>
-    </div>
+    </AuthCard>
   );
 }

@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AccountCollection } from "@/components/storefront/AccountCollection";
+import { AccountCollection, recordList } from "@/components/storefront/AccountCollection";
+import { Alert } from "@/components/ui/alert";
+import { StatusBadge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { icons } from "@/components/ui/icons";
 import { getModelDownloadUrl, type ModelFileDto } from "@/services/printing";
 
 export default function AccountModelsPage() {
@@ -17,20 +21,24 @@ export default function AccountModelsPage() {
   }
 
   return (
-    <AccountCollection<ModelFileDto> title="Uploaded models" path="/printing/files/" empty="No uploaded models yet.">
+    <AccountCollection<ModelFileDto>
+      title="Uploaded models" path="/printing/files/" icon={icons.model} what="see your 3D files" empty="No uploaded models yet."
+      action={<Link href="/custom-print" className={buttonVariants()}>Upload a model</Link>}
+    >
       {(items) => (
         <>
-          <Link href="/custom-print" className="store-button">Upload another model</Link>
-          {error && <p role="alert">{error}</p>}
-          <ul className="divide-y divide-border rounded-md border border-border bg-surface px-4">
+          {error && <Alert>{error}</Alert>}
+          <ul className={recordList}>
             {items.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                <div className="min-w-0">
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-5">
+                <div className="min-w-0 space-y-2">
                   <p className="break-words font-semibold">{item.original_name}</p>
-                  <p className="text-sm capitalize text-muted-foreground">{item.status.replaceAll("_", " ")}</p>
+                  <StatusBadge status={item.status} />
                 </div>
                 {["uploaded", "manual_review_only"].includes(item.status) && (
-                  <button type="button" className="store-button store-button-secondary" onClick={() => void download(item.id)}>Download model</button>
+                  <Button variant="outline" onClick={() => void download(item.id)}>
+                    <icons.download size={16} aria-hidden="true" /> Download model
+                  </Button>
                 )}
               </li>
             ))}

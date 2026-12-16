@@ -1,14 +1,23 @@
 "use client";
 
-import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
-
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
+import { AddressFields } from "@/components/address/AddressFields";
 import { SavedAddressSelect } from "@/components/address/SavedAddressSelect";
-import { stateAfterPinChange } from "@/components/address/pinState";
-import { StateSelect } from "@/components/address/StateSelect";
-import { deliveryAddress, findSaved, useSavedAddresses } from "@/components/address/useSavedAddresses";
+import { deliveryAddress, findSaved, useSavedAddresses, type DeliveryAddress } from "@/components/address/useSavedAddresses";
+import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
+import { Alert } from "@/components/ui/alert";
+import { StatusBadge, statusLabel } from "@/components/ui/badge";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
+import { Loading, Skeleton, SkeletonRows } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/ui/states";
+import { Textarea } from "@/components/ui/textarea";
+import { formatDate, formatDateTime } from "@/lib/date";
+import { formatPrice } from "@/lib/price";
 import { ApiError } from "@/services/api";
 import {
   acceptQuote,
@@ -29,7 +38,7 @@ export default function QuoteDetailPage() {
   const [busy, setBusy] = useState(false);
   const [checkoutInfo, setCheckoutInfo] = useState<QuoteCheckoutResponse | null>(null);
 
-  const [address, setAddress] = useState({
+  const [address, setAddress] = useState<DeliveryAddress>({
     recipient_name: "",
     phone: "",
     line1: "",
@@ -99,169 +108,120 @@ export default function QuoteDetailPage() {
     }
   }
 
-  if (error && !quote) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-8">
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {error}
-        </p>
-      </div>
-    );
-  }
-
   if (!quote) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-8">
-        <p className="text-sm text-muted-foreground">Loading quote...</p>
+      <div className="mx-auto max-w-5xl py-4">
+        {error ? <ErrorState title="This quotation could not be loaded" text={error} heading="h1" /> : (
+          <Loading label="Loading quote…" className="space-y-6"><Skeleton className="h-12 w-64" /><SkeletonRows /></Loading>
+        )}
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">{quote.quote_number}</h1>
-          <p className="text-sm text-muted-foreground">
-            Current Status: <strong className="text-foreground">{quote.status}</strong>
-          </p>
-        </div>
-        {quote.final_total_inr && (
-          <div className="text-right">
-            <p className="text-xs text-muted-foreground">Quoted Total (incl. GST &amp; shipping)</p>
-            <p className="text-xl font-bold text-foreground">INR {quote.final_total_inr}</p>
-          </div>
-        )}
+    <div className="mx-auto max-w-5xl space-y-6 py-4">
+      <div>
+        <Breadcrumb items={[{ label: "Account", href: "/account" }, { label: "Quotations", href: "/quotes" }, { label: quote.quote_number }]} />
+        <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">{quote.quote_number}</h1>
+        <p className="mt-3 text-muted-foreground">Current Status: <StatusBadge status={quote.status} className="ml-1" /></p>
       </div>
+      {error && <Alert>{error}</Alert>}
 
-      {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {error}
-        </p>
-      )}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        {quote.final_total_inr && (
+          <Card className="lg:order-last">
+            <h2 className="text-xl font-bold">Price</h2>
+            <dl className="mt-4 space-y-3">
+              {quote.final_subtotal_inr && <Amount label="Subtotal" value={quote.final_subtotal_inr} />}
+              {quote.gst_amount_inr && <Amount label="GST" value={quote.gst_amount_inr} />}
+              <Amount label="Shipping" value={quote.shipping_inr} />
+              <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
+                <dt className="text-lg font-bold">Total</dt>
+                <dd className="font-display text-2xl font-bold tabular-nums">{formatPrice(quote.final_total_inr)}</dd>
+              </div>
+            </dl>
+            {quote.status === "quoted" && formatDate(quote.expires_at) && (
+              <p className="mt-4 text-sm text-muted-foreground">This price is valid until {formatDate(quote.expires_at)}.</p>
+            )}
+          </Card>
+        )}
 
-      {quote.staff_notes && (
-        <section className="rounded-xl border border-border bg-surface p-4 text-sm">
-          <h2 className="font-semibold text-foreground">Quotation Manager Notes</h2>
-          <p className="mt-1 text-muted-foreground">{quote.staff_notes}</p>
-        </section>
-      )}
-
-      {quote.status === "quoted" && (
-        <section className="rounded-xl border border-border bg-surface p-4 space-y-4">
-          <h2 className="font-semibold text-foreground">Review Quote</h2>
-          <div className="flex flex-wrap gap-3">
-            <Button onClick={handleAccept} disabled={busy}>
-              Accept Quote
-            </Button>
-          </div>
-          <form onSubmit={handleRevision} className="space-y-2">
-            <label htmlFor="revision-notes" className="block text-sm font-medium text-foreground">
-              Request Revision
-            </label>
-            <textarea
-              id="revision-notes"
-              rows={2}
-              value={revisionNotes}
-              onChange={(e) => setRevisionNotes(e.target.value)}
-              placeholder="Describe the changes you need..."
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-            />
-            <Button type="submit" variant="outline" disabled={busy || !revisionNotes.trim()}>
-              Request Revision
-            </Button>
-          </form>
-        </section>
-      )}
-
-      {quote.status === "accepted" && (
-        <form onSubmit={handlePay} onChange={() => { edited.current = true; }} className="rounded-xl border border-border bg-surface p-4 space-y-3">
-          <h2 className="font-semibold text-foreground">Shipping Address &amp; Payment</h2>
-          <SavedAddressSelect saved={saved} error={savedError} current={address} onSelect={setAddress} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <input
-              required
-              placeholder="Recipient Name"
-              value={address.recipient_name}
-              onChange={(e) => setAddress({ ...address, recipient_name: e.target.value })}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
-            />
-            <input
-              required
-              placeholder="Phone"
-              value={address.phone}
-              onChange={(e) => setAddress({ ...address, phone: e.target.value })}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
-            />
-            <input
-              required
-              placeholder="Address Line 1"
-              value={address.line1}
-              onChange={(e) => setAddress({ ...address, line1: e.target.value })}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm sm:col-span-2"
-            />
-            <input
-              placeholder="Apartment, suite or landmark (optional)"
-              value={address.line2}
-              onChange={(e) => setAddress({ ...address, line2: e.target.value })}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm sm:col-span-2"
-            />
-            <input
-              required
-              placeholder="City"
-              value={address.city}
-              onChange={(e) => setAddress({ ...address, city: e.target.value })}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
-            />
-            <StateSelect
-              required
-              aria-label="State"
-              value={address.state}
-              onChange={(e) => setAddress({ ...address, state: e.target.value })}
-            />
-            <input
-              required
-              pattern="[1-9][0-9]{5}"
-              title="6 digits, not starting with 0"
-              placeholder="6-digit PIN Code"
-              value={address.pin_code}
-              onChange={(e) => setAddress({ ...address, pin_code: e.target.value, state: stateAfterPinChange(address.pin_code, e.target.value, address.state) })}
-              className="rounded-md border border-border bg-background px-3 py-2 text-sm"
-            />
-          </div>
-          {canSave && !checkoutInfo && (
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} />
-              Save this address to my account
-            </label>
+        <div className={quote.final_total_inr ? "space-y-6" : "space-y-6 lg:col-span-2"}>
+          {quote.staff_notes && (
+            <Card>
+              <h2 className="text-xl font-bold">Note from our team</h2>
+              <p className="mt-2 whitespace-pre-line text-muted-foreground">{quote.staff_notes}</p>
+            </Card>
           )}
-          {checkoutInfo ? (
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">Order <strong>{checkoutInfo.order_number}</strong></p>
-              <PaymentCheckout payment={checkoutInfo.payment} />
-            </div>
-          ) : (
-            <Button type="submit" disabled={busy}>
-              {busy ? "Preparing checkout…" : `Continue to payment · ₹${quote.final_total_inr}`}
-            </Button>
-          )}
-        </form>
-      )}
 
-      <section className="rounded-xl border border-border bg-surface p-4">
-        <h2 className="font-semibold text-foreground mb-3">Status History</h2>
-        <ul className="space-y-2 text-xs text-muted-foreground">
-          {quote.status_history.map((h) => (
-            <li key={h.id} className="flex justify-between border-b border-border pb-1.5">
-              <span>
-                <strong className="text-foreground">{h.to_status}</strong>
-                {h.reason ? ` — ${h.reason}` : ""}
-              </span>
-              <span>{new Date(h.created_at).toLocaleString()}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+          {quote.status === "quoted" && (
+            <Card className="space-y-6">
+              <div className="space-y-4">
+                <h2 className="text-xl font-bold">Is this price right for you?</h2>
+                <Button size="lg" onClick={handleAccept} disabled={busy}>Accept Quote</Button>
+              </div>
+              <form onSubmit={handleRevision} className="space-y-4 border-t border-border pt-6">
+                <Field label="Need a change?">
+                  <Textarea id="revision-notes" value={revisionNotes} onChange={(e) => setRevisionNotes(e.target.value)} placeholder="Describe the changes you need" />
+                </Field>
+                <Button type="submit" variant="outline" disabled={busy || !revisionNotes.trim()}>Request Revision</Button>
+              </form>
+            </Card>
+          )}
+
+          {quote.status === "accepted" && (
+            <Card>
+              {checkoutInfo ? (
+                <div className="space-y-4">
+                  <div>
+                    <h2 className="text-xl font-bold">Payment</h2>
+                    <p className="mt-1 text-muted-foreground">Order <strong className="break-all font-mono text-foreground">{checkoutInfo.order_number}</strong></p>
+                  </div>
+                  <PaymentCheckout payment={checkoutInfo.payment} />
+                </div>
+              ) : (
+                <form onSubmit={handlePay} onChange={() => { edited.current = true; }} className="space-y-4">
+                  <h2 className="text-xl font-bold">Delivery address</h2>
+                  <SavedAddressSelect saved={saved} error={savedError} current={address} onSelect={setAddress} />
+                  <AddressFields value={address} onChange={(changed) => setAddress((now) => ({ ...now, ...changed }))} />
+                  {canSave && (
+                    <Checkbox checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)}>Save this address to my account</Checkbox>
+                  )}
+                  <Button type="submit" size="lg" loading={busy}>
+                    {busy ? "Preparing checkout…" : `Continue to payment · ${formatPrice(quote.final_total_inr ?? 0)}`}
+                  </Button>
+                </form>
+              )}
+            </Card>
+          )}
+
+          {quote.status_history.length > 0 && (
+            <Card>
+              <h2 className="text-xl font-bold">History</h2>
+              <ol className="mt-2 divide-y divide-border text-sm">
+                {quote.status_history.map((step) => (
+                  <li key={step.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
+                    <span className="min-w-0 break-words">
+                      <strong>{statusLabel(step.to_status)}</strong>
+                      {step.reason && <span className="text-muted-foreground"> · {step.reason}</span>}
+                    </span>
+                    <time dateTime={step.created_at} className="text-muted-foreground">{formatDateTime(step.created_at)}</time>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Amount({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 text-muted-foreground">
+      <dt>{label}</dt>
+      <dd className="tabular-nums">{formatPrice(value)}</dd>
     </div>
   );
 }

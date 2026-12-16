@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { AccountCollection } from "@/components/storefront/AccountCollection";
+import { AccountCollection, recordList } from "@/components/storefront/AccountCollection";
 import { SoldBy } from "@/components/storefront/SoldBy";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { icons } from "@/components/ui/icons";
+import { formatDate } from "@/lib/date";
+import { formatPrice } from "@/lib/price";
 import { apiRequest, resolvePublicBackendUrl } from "@/services/api";
 import type { CustomerInvoice } from "@/services/responses";
 
@@ -19,21 +24,27 @@ export default function AccountInvoicesPage() {
   }
 
   return (
-    <AccountCollection<CustomerInvoice> title="Invoices" path="/invoices/" empty="Your invoices will appear here after payment.">
+    <AccountCollection<CustomerInvoice>
+      title="Invoices" path="/invoices/" icon={icons.invoices} what="see your invoices"
+      empty="Your invoices will appear here after payment."
+    >
       {(items) => (
         <>
-          {error && <p role="alert">{error}</p>}
-          <ul className="divide-y divide-border rounded-md border border-border bg-surface px-4">
+          {error && <Alert>{error}</Alert>}
+          <ul className={recordList}>
             {items.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                <div className="space-y-1">
-                  <p className="font-semibold">{item.invoice_number}</p>
-                  <p className="text-sm text-muted-foreground">
-                    <time dateTime={item.issued_at}>{new Date(item.issued_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</time> • ₹{item.total_inr}
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-5">
+                <div className="min-w-0 space-y-1">
+                  <p className="break-words font-display text-lg font-bold">{item.invoice_number}</p>
+                  <p>
+                    <time dateTime={item.issued_at} className="text-muted-foreground">{formatDate(item.issued_at)}</time>
+                    {" · "}<strong>{formatPrice(item.total_inr)}</strong>
                   </p>
                   <SoldBy seller={item.seller} address />
                 </div>
-                <button type="button" className="store-button store-button-secondary" onClick={() => void download(item.id)}>Download invoice</button>
+                <Button variant="outline" onClick={() => void download(item.id)}>
+                  <icons.download size={16} aria-hidden="true" /> Download invoice
+                </Button>
               </li>
             ))}
           </ul>

@@ -3,11 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AuthCard, textLink } from "@/components/account/AuthCard";
 import { ResendVerification } from "@/components/storefront/ResendVerification";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ApiError } from "@/services/api";
 import { loginUser } from "@/services/auth";
 
@@ -39,62 +40,29 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle as="h1">Sign In</CardTitle>
-          <CardDescription>Access your AVN Nexora account.</CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
-              {error}
-            </div>
-          )}
-          {unverified && <ResendVerification email={unverified} />}
-          <div>
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
-          </div>
-          <div>
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="totp_code">Authenticator Code (if MFA enabled)</Label>
-            <Input
-              id="totp_code"
-              value={totpCode}
-              onChange={(e) => setTotpCode(e.target.value)}
-              placeholder="123456"
-            />
-          </div>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Signing in..." : "Sign In"}
-          </Button>
-          <div className="flex justify-between text-sm text-muted-foreground">
-            <Link href="/forgot-password" className="text-primary hover:underline">
-              Forgot password?
-            </Link>
-            <Link href="/register" className="text-primary hover:underline">
-              Create account
-            </Link>
-          </div>
-        </form>
-      </Card>
-    </div>
+    <AuthCard
+      title="Sign In" text="See your orders, quotations and saved addresses."
+      footer={(
+        <>
+          <Link href="/forgot-password" className={textLink}>Forgot password?</Link>
+          <Link href="/register" className={textLink}>Create account</Link>
+        </>
+      )}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <Alert>{error}</Alert>}
+        {unverified && <ResendVerification email={unverified} />}
+        <Field label="Email">
+          <Input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        </Field>
+        <Field label="Password">
+          <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        </Field>
+        <Field label="Authenticator Code" hint="Only if you use two-step sign-in.">
+          <Input id="totp_code" inputMode="numeric" autoComplete="one-time-code" value={totpCode} onChange={(e) => setTotpCode(e.target.value)} placeholder="123456" />
+        </Field>
+        <Button type="submit" size="lg" className="w-full" loading={loading}>{loading ? "Signing in…" : "Sign In"}</Button>
+      </form>
+    </AuthCard>
   );
 }

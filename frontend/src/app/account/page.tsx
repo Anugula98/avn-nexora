@@ -4,10 +4,15 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AddressBook } from "@/components/address/AddressBook";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Loading, Skeleton, SkeletonRows } from "@/components/ui/skeleton";
+import { ErrorState, SignInNeeded } from "@/components/ui/states";
 import { ApiError } from "@/services/api";
 import {
   disableMfa,
@@ -19,6 +24,17 @@ import {
   UserProfile,
 } from "@/services/auth";
 
+const PAGES = [
+  { label: "Orders", text: "Track, cancel or return", href: "/orders", icon: icons.orders },
+  { label: "Quotations", text: "Custom print prices", href: "/quotes", icon: icons.quotations },
+  { label: "Wishlist", text: "Products you saved", href: "/wishlist", icon: icons.wishlist },
+  { label: "Invoices", text: "Download your bills", href: "/account/invoices", icon: icons.invoices },
+  { label: "Returns", text: "Status and refunds", href: "/account/returns", icon: icons.returns },
+  { label: "Uploaded models", text: "Your 3D files", href: "/account/models", icon: icons.model },
+  { label: "Personalised designs", text: "Previews and changes", href: "/personalised", icon: icons.personalised },
+  { label: "Support", text: "Ask us for help", href: "/support", icon: icons.support },
+];
+
 export default function AccountPage() {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -27,6 +43,7 @@ export default function AccountPage() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [signedOut, setSignedOut] = useState(false);
 
   const [mfaSecret, setMfaSecret] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
@@ -39,7 +56,8 @@ export default function AccountPage() {
         setFullName(me.user.full_name);
         setPhone(me.user.phone);
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Please sign in to view your account.");
+        if (err instanceof ApiError && [401, 403].includes(err.status)) setSignedOut(true);
+        else setError(err instanceof ApiError ? err.message : "Please try again in a moment.");
       } finally {
         setLoading(false);
       }
@@ -66,7 +84,7 @@ export default function AccountPage() {
       const res = await setupMfa();
       setMfaSecret(res.secret);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Failed to start MFA setup.");
+      setError(err instanceof ApiError ? err.message : "Two-step sign-in could not be set up.");
     }
   }
 
@@ -78,9 +96,9 @@ export default function AccountPage() {
       setUser(res.user);
       setMfaSecret(null);
       setMfaCode("");
-      setMessage("Two-factor authentication enabled.");
+      setMessage("Two-step sign-in is on.");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Invalid TOTP code.");
+      setError(err instanceof ApiError ? err.message : "This code is not correct.");
     }
   }
 
@@ -91,9 +109,9 @@ export default function AccountPage() {
       const res = await disableMfa(mfaCode);
       setUser(res.user);
       setMfaCode("");
-      setMessage("Two-factor authentication disabled.");
+      setMessage("Two-step sign-in is off.");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Invalid TOTP code.");
+      setError(err instanceof ApiError ? err.message : "This code is not correct.");
     }
   }
 
@@ -103,132 +121,98 @@ export default function AccountPage() {
   }
 
   if (loading) {
-    return <p className="py-8 text-sm text-muted-foreground">Loading account...</p>;
+    return (
+      <Loading label="Loading account…" className="space-y-6 py-4">
+        <Skeleton className="h-12 w-64" />
+        <SkeletonRows />
+      </Loading>
+    );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-md py-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>Sign in required</CardTitle>
-            <CardDescription>{error || "You must sign in to manage your account."}</CardDescription>
-          </CardHeader>
-          <Link href="/login" className={buttonVariants({ className: "w-full" })}>
-            Go to Sign In
-          </Link>
-        </Card>
+      <div className="mx-auto max-w-xl py-4 md:py-10">
+        {signedOut ? <SignInNeeded what="see your account" heading="h1" />
+          : <ErrorState title="Your account could not be loaded" text={error ?? undefined} heading="h1" onRetry={() => window.location.reload()} />}
       </div>
     );
   }
 
+  const staffRoles = user.roles.filter((role) => role !== "Customer");
   return (
     <div className="space-y-8 py-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Account Profile</h1>
-          <p className="text-sm text-muted-foreground">
-            {user.email} • Roles: {user.roles.join(", ") || "Customer"}
-          </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Your account</h1>
+          <p className="mt-2 break-words text-muted-foreground">{user.email}</p>
+          {staffRoles.length > 0 && <p className="mt-1 text-sm text-muted-foreground">Roles: {staffRoles.join(", ")}</p>}
         </div>
-        <Button variant="outline" onClick={handleLogout}>
-          Sign Out
-        </Button>
+        <Button variant="outline" onClick={handleLogout}>Sign Out</Button>
       </div>
 
-      <nav aria-label="Account" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          ["Orders and tracking", "/orders"],
-          ["Quotations", "/quotes"],
-          ["Uploaded models", "/account/models"],
-          ["Wishlist", "/wishlist"],
-          ["Personalised designs", "/personalised"],
-          ["Invoices", "/account/invoices"],
-          ["Returns", "/account/returns"],
-          ["Support requests", "/support"],
-        ].map(([label, href]) => (
-          <Link key={href} href={href} className="rounded-md border border-border bg-surface px-4 py-3 text-sm font-semibold hover:border-primary">
-            {label}
-          </Link>
-        ))}
+      <nav aria-label="Account">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {PAGES.map(({ label, text, href, icon: Icon }) => (
+            <li key={href}>
+              <Link href={href} className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-4 hover:border-primary sm:flex-row sm:items-center">
+                <span className="grid size-11 shrink-0 place-items-center rounded-md bg-muted text-primary"><Icon size={20} aria-hidden="true" /></span>
+                <span className="min-w-0">
+                  <span className="block font-semibold">{label}</span>
+                  <span className="block text-sm text-muted-foreground">{text}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
 
-      {error && (
-        <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
-          {error}
-        </div>
-      )}
-      {message && (
-        <div role="status" className="rounded-md border border-primary/40 bg-primary/10 p-3 text-sm text-foreground">
-          {message}
-        </div>
-      )}
+      {error && <Alert>{error}</Alert>}
+      {message && <Alert tone="success">{message}</Alert>}
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid items-start gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Profile Details</CardTitle>
-            <CardDescription>Update your contact information.</CardDescription>
+            <CardTitle>Your details</CardTitle>
+            <CardDescription>The name and phone number on your account.</CardDescription>
           </CardHeader>
           <form onSubmit={handleProfileSave} className="space-y-4">
-            <div>
-              <Label htmlFor="full_name">Full Name</Label>
-              <Input id="full_name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
-            </div>
-            <div>
-              <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
-            </div>
+            <Field label="Full Name">
+              <Input id="full_name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+            </Field>
+            <Field label="Phone">
+              <Input id="phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            </Field>
             <Button type="submit">Save Profile</Button>
           </form>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Two-Factor Authentication (TOTP)</CardTitle>
-            <CardDescription>
-              Status: {user.mfa_enabled ? "Enabled" : "Disabled"}
-            </CardDescription>
-          </CardHeader>
-          {!user.mfa_enabled ? (
-            <div className="space-y-4">
-              {!mfaSecret ? (
-                <Button type="button" onClick={handleSetupMfa}>
-                  Set Up TOTP MFA
-                </Button>
-              ) : (
-                <form onSubmit={handleEnableMfa} className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    Add this secret to your authenticator app:{" "}
-                    <code className="rounded bg-muted px-2 py-1 text-foreground">{mfaSecret}</code>
-                  </p>
-                  <div>
-                    <Label htmlFor="mfa_enable_code">Verification Code</Label>
-                    <Input
-                      id="mfa_enable_code"
-                      required
-                      value={mfaCode}
-                      onChange={(e) => setMfaCode(e.target.value)}
-                    />
-                  </div>
-                  <Button type="submit">Verify &amp; Enable MFA</Button>
-                </form>
-              )}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle>Two-step sign-in</CardTitle>
+              <Badge tone={user.mfa_enabled ? "success" : "neutral"}>{user.mfa_enabled ? "On" : "Off"}</Badge>
             </div>
+            <CardDescription>A code from an authenticator app on your phone, as well as your password.</CardDescription>
+          </CardHeader>
+          {user.mfa_enabled ? (
+            <form onSubmit={handleDisableMfa} className="space-y-4">
+              <Field label="Authenticator Code">
+                <Input id="mfa_disable_code" inputMode="numeric" autoComplete="one-time-code" required value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} />
+              </Field>
+              <Button type="submit" variant="destructive">Turn off</Button>
+            </form>
+          ) : !mfaSecret ? (
+            <Button type="button" variant="outline" onClick={handleSetupMfa}>Set up</Button>
           ) : (
-            <form onSubmit={handleDisableMfa} className="space-y-3">
-              <div>
-                <Label htmlFor="mfa_disable_code">Authenticator Code</Label>
-                <Input
-                  id="mfa_disable_code"
-                  required
-                  value={mfaCode}
-                  onChange={(e) => setMfaCode(e.target.value)}
-                />
+            <form onSubmit={handleEnableMfa} className="space-y-4">
+              <div className="rounded-md bg-muted p-4 text-sm">
+                <p>Add this secret key to your authenticator app:</p>
+                <code className="mt-1 block select-all break-all text-base">{mfaSecret}</code>
               </div>
-              <Button type="submit" variant="destructive">
-                Disable MFA
-              </Button>
+              <Field label="Verification Code">
+                <Input id="mfa_enable_code" inputMode="numeric" autoComplete="one-time-code" required value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} />
+              </Field>
+              <Button type="submit">Check the code and turn on</Button>
             </form>
           )}
         </Card>

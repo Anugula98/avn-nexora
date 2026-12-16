@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/dialog";
 import { icons } from "@/components/ui/icons";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
+import { useHydrated } from "@/hooks/useHydrated";
 import { formatPrice } from "@/lib/price";
 import { getCart, type CartSummary } from "@/services/catalog";
 
@@ -15,6 +16,7 @@ export function MiniCart({ count }: { count: number | undefined }) {
   const [open, setOpen] = useState(false);
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [error, setError] = useState(false);
+  const hydrated = useHydrated(); // a click before this would be lost
   const close = () => panel.current?.close();
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function MiniCart({ count }: { count: number | undefined }) {
 
   return (
     <>
-      <button type="button" aria-label={count ? `Cart, ${count} items` : "Cart"} className="store-icon" onClick={showCart}>
+      <button type="button" aria-label={count ? `Cart, ${count} items` : "Cart"} className="store-icon" disabled={!hydrated} onClick={showCart}>
         <icons.cart size={20} aria-hidden="true" />
         {!!count && <span className="store-count" aria-hidden="true">{count}</span>}
       </button>

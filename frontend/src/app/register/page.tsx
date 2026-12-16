@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { AuthCard, textLink } from "@/components/account/AuthCard";
 import { ResendVerification } from "@/components/storefront/ResendVerification";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ApiError } from "@/services/api";
 import { registerUser } from "@/services/auth";
 
@@ -37,78 +38,28 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle as="h1">Create Account</CardTitle>
-          <CardDescription>Register with your email to join AVN Nexora.</CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
-              {error}
-            </div>
-          )}
-          {success && (
-            <div role="status" className="rounded-md border border-primary/40 bg-primary/10 p-3 text-sm text-foreground">
-              {success}{" "}
-              <Link href="/verify-email" className="font-semibold text-primary underline">
-                Verify email
-              </Link>
-            </div>
-          )}
-          {success && <ResendVerification key={registered} email={registered} />}
-          <div>
-            <Label htmlFor="full_name">Full Name</Label>
-            <Input
-              id="full_name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Aarav Patel"
-            />
-          </div>
-          <div>
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
-          </div>
-          <div>
-            <Label htmlFor="phone">Phone</Label>
-            <Input
-              id="phone"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+919876543210"
-            />
-          </div>
-          <div>
-            <Label htmlFor="password">Password (min 10 characters)</Label>
-            <Input
-              id="password"
-              type="password"
-              required
-              minLength={10}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Creating account..." : "Register"}
-          </Button>
-          <p className="text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link href="/login" className="text-primary underline">
-              Sign In
-            </Link>
-          </p>
-        </form>
-      </Card>
-    </div>
+    <AuthCard
+      title="Create Account" text="Save your addresses and follow your orders in one place."
+      footer={<p>Already have an account? <Link href="/login" className={textLink}>Sign In</Link></p>}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <Alert>{error}</Alert>}
+        {success && <Alert tone="success">{success} <Link href="/verify-email">Verify email</Link></Alert>}
+        {success && <ResendVerification key={registered} email={registered} />}
+        <Field label="Full Name">
+          <Input id="full_name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+        </Field>
+        <Field label="Email">
+          <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        </Field>
+        <Field label="Phone">
+          <Input id="phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+919876543210" />
+        </Field>
+        <Field label="Password" hint="At least 10 characters.">
+          <Input id="password" type="password" autoComplete="new-password" required minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} />
+        </Field>
+        <Button type="submit" size="lg" className="w-full" loading={loading}>{loading ? "Creating account…" : "Register"}</Button>
+      </form>
+    </AuthCard>
   );
 }

@@ -98,7 +98,7 @@ test("return with a partial refund and a credit note", async ({ page, browser, r
   // The demo customer keeps earlier runs' returns, so look inside this return's row only.
   const row = page.getByRole("listitem").filter({ has: page.getByText(`Return #${returnId}`, { exact: true }) });
   await expect(row).toBeVisible();
-  await expect(row.getByText("Refund ₹100.00")).toBeVisible();
+  await expect(row.getByText("Refund ₹100")).toBeVisible();
 });
 
 test("staff sign-in requires the authenticator code", async ({ page }) => {

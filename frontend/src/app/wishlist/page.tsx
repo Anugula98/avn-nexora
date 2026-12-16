@@ -1,85 +1,97 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { AccountHeader } from "@/components/account/AccountHeader";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { icons } from "@/components/ui/icons";
+import { Loading, SkeletonRows } from "@/components/ui/skeleton";
+import { EmptyState, ErrorState, SignInNeeded } from "@/components/ui/states";
+import { toast } from "@/components/ui/toast";
+import { formatPrice } from "@/lib/price";
 import { ApiError } from "@/services/api";
-import {
-  addToCart,
-  getWishlist,
-  removeFromWishlist,
-  type WishlistItem,
-} from "@/services/catalog";
+import { addToCart, getWishlist, removeFromWishlist, type WishlistItem } from "@/services/catalog";
 
 export default function WishlistPage() {
-  const [items, setItems] = useState<WishlistItem[]>([]);
+  const [items, setItems] = useState<WishlistItem[] | null>(null);
+  const [problem, setProblem] = useState<"signIn" | "failed" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    getWishlist()
-      .then(setItems)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Sign in to view wishlist."))
-      .finally(() => setLoading(false));
-  }, []);
+  const load = useCallback(() => getWishlist().then(
+    (rows) => { setItems(rows); setProblem(null); },
+    (err) => setProblem(err instanceof ApiError && [401, 403].includes(err.status) ? "signIn" : "failed"),
+  ), []);
+  useEffect(() => { void load(); }, [load]);
 
-  async function handleMoveToCart(variantId: number) {
+  /** Runs `act`, then takes the product off the page. */
+  async function takeOff(variantId: number, act: () => Promise<unknown>, failed: string): Promise<boolean> {
     setError(null);
+    setBusy(true);
     try {
-      await addToCart(variantId, 1);
-      await removeFromWishlist(variantId);
-      setItems((prev) => prev.filter((i) => i.variant_id !== variantId));
+      await act();
+      setItems((prev) => prev && prev.filter((item) => item.variant_id !== variantId));
+      return true;
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not move to cart.");
+      setError(err instanceof ApiError ? err.message : failed);
+      return false;
+    } finally {
+      setBusy(false);
     }
   }
 
-  async function handleRemove(variantId: number) {
-    await removeFromWishlist(variantId);
-    setItems((prev) => prev.filter((i) => i.variant_id !== variantId));
+  async function handleMoveToCart(item: WishlistItem) {
+    const moved = await takeOff(item.variant_id, async () => {
+      await addToCart(item.variant_id, 1);
+      await removeFromWishlist(item.variant_id);
+    }, "Could not move to cart.");
+    if (moved) toast({ text: `Added ${item.sku} to cart.`, link: { label: "View cart", href: "/cart" } });
   }
-
-  if (loading) return <p className="py-8 text-sm text-muted-foreground">Loading wishlist...</p>;
 
   return (
     <div className="space-y-6 py-4">
-      <h1 className="text-3xl font-bold">Wishlist</h1>
-      {error && (
-        <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
-          {error}
-        </div>
-      )}
-      {items.length === 0 ? (
-        <Card className="text-center space-y-4">
-          <p className="text-sm text-muted-foreground">No saved wishlist items.</p>
-          <Link href="/shop" className={buttonVariants()}>
-            Explore Shop
-          </Link>
-        </Card>
+      <AccountHeader title="Wishlist" />
+      {error && <Alert>{error}</Alert>}
+      {!items ? (
+        problem === "signIn" ? <SignInNeeded what="see your wishlist" />
+          : problem ? <ErrorState title="Your wishlist could not be loaded" onRetry={() => void load()} />
+            : <Loading label="Loading wishlist…"><SkeletonRows /></Loading>
+      ) : items.length === 0 ? (
+        <EmptyState icon={icons.wishlist} title="Your wishlist is empty." text="Use the heart on a product to keep it here.">
+          <Link href="/shop" className={buttonVariants()}>Browse products</Link>
+        </EmptyState>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {items.map((item) => (
-            <Card key={item.variant_id} className="flex items-center justify-between p-4">
-              <div>
-                <Link href={`/products/${item.product_slug}`} className="font-bold hover:text-primary">
-                  {item.product_name}
-                </Link>
-                <p className="text-xs text-muted-foreground">
-                  {item.title} • ₹{item.price_inr} + GST
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button size="sm" onClick={() => handleMoveToCart(item.variant_id)}>
-                  Move to Cart
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => handleRemove(item.variant_id)}>
-                  Remove
-                </Button>
-              </div>
-            </Card>
-          ))}
-        </div>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item) => {
+            const inStock = item.stock_status === "in_stock";
+            return (
+              <li key={item.variant_id}>
+                <Card className="flex h-full flex-col gap-4 sm:p-5">
+                  <div className="flex-1 space-y-2">
+                    <Link href={`/products/${encodeURIComponent(item.product_slug)}`} className="flex min-h-11 items-center font-display text-lg font-bold leading-snug hover:text-primary">
+                      {item.product_name}
+                    </Link>
+                    <p className="break-words text-sm text-muted-foreground">{item.title} · SKU {item.sku}</p>
+                    <p><strong className="font-display text-xl">{formatPrice(item.price_inr)}</strong> <span className="text-sm text-muted-foreground">+ GST</span></p>
+                    <Badge tone={inStock ? "success" : "neutral"}>{inStock ? "In stock" : "Out of stock"}</Badge>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button className="flex-1" disabled={!inStock || busy} onClick={() => void handleMoveToCart(item)}>Move to cart</Button>
+                    <Button
+                      variant="ghost" size="icon" disabled={busy} aria-label={`Remove ${item.product_name}, ${item.title}`}
+                      onClick={() => void takeOff(item.variant_id, () => removeFromWishlist(item.variant_id), "Could not remove the product.")}
+                    >
+                      <icons.remove size={20} aria-hidden="true" />
+                    </Button>
+                  </div>
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );
