@@ -107,11 +107,11 @@ Custom addresses: Render > service > *Settings > Custom Domains*, then the DNS r
 A new database has roles, warehouses, flags and GST basics, and no products. Do not run the demo seed commands.
 
 1. Render > `avn-prod-api` > *Shell*: `python manage.py createsuperuser`. Sign in at `/admin/`; it makes you set up two-step sign-in.
-2. *Sellers*: legal name, GSTIN, PAN, address and bank. Invoices print them. Agree the invoice number format with the accountant first (L-47).
+2. *Checkout > Sellers*: legal name, PAN, address and bank. Invoices print them. **Leave the GSTIN empty until you are registered** (L-75): a new database has a sample GSTIN, and with any GSTIN the shop charges GST. Agree the invoice number format with the accountant first (L-47).
 3. Catalogue: follow [`csv_import_order.md`](csv_import_order.md). Fill in product **weights**; without them every parcel is declared as 1 kg.
 4. Prices, GST rates, stock, pictures.
 5. Print materials, colours, layer heights, infill, finishes and delivery options, if you offer custom printing.
-6. Pages: terms, privacy, shipping, returns, warranty, after the lawyer's review (L-06).
+6. Pages: import the filled-in policy file as drafts (terms, privacy, shipping, returns, warranty); publish them after the lawyer's review (L-06). Importing the file again replaces the pages and hides them until you publish. No page may still show text in [brackets].
 7. *Feature flags*: `courier_delhivery` on, `courier_shiprocket` off.
 8. Staff accounts, each with a role. Nobody shares the superuser.
 

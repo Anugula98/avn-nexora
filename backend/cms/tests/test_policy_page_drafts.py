@@ -31,3 +31,28 @@ def test_policy_drafts_import_hidden_and_show_once_published() -> None:
         shown = client.get(f"/api/v1/cms/pages/{slug}/").json()["body"]
         assert shown == fill_policy_values(page.body)  # e.g. the current return period
         assert "{{" not in shown
+
+
+@pytest.mark.django_db
+def test_importing_a_policy_page_again_replaces_it() -> None:
+    """Staging, 2026-12-16: the second import was refused, so the first draft stayed public."""
+    model_admin = admin.site._registry[Page]
+    head = "title,slug,page_type,status,body\n"
+    first = head + "Warranty,warranty,legal,draft,Old [Decide]\n"
+    assert model_admin.import_csv_text(first, None) == (1, [])  # type: ignore[attr-defined]
+    Page.objects.update(status=Page.STATUS_PUBLISHED)
+    again = head + "Warranty,warranty,legal,draft,New text\n"
+    assert model_admin.import_csv_text(again, None) == (1, [])  # type: ignore[attr-defined]
+    page = Page.objects.get(slug="warranty")
+    assert (page.body, page.status) == ("New text", Page.STATUS_DRAFT)
+
+
+@pytest.mark.django_db
+def test_an_exported_page_can_be_imported_again() -> None:
+    """Pages have a UUID as id, which the import took for a number."""
+    page = Page.objects.create(title="About", slug="about", body="Old")
+    model_admin = admin.site._registry[Page]
+    text = f"id,title,slug,body\n{page.pk},About us,about-us,New\n"
+    assert model_admin.import_csv_text(text, None) == (1, [])  # type: ignore[attr-defined]
+    page.refresh_from_db()
+    assert (page.title, page.slug, page.body) == ("About us", "about-us", "New")
