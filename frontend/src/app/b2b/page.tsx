@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { StateSelect } from "@/components/address/StateSelect";
 import { useHydrated } from "@/hooks/useHydrated";
 import { apiRequest } from "@/services/api";
 import { getCartBadges } from "@/services/catalog";
@@ -167,9 +168,9 @@ export default function B2BPortalPage() {
               onChange={(e) => setCity(e.target.value)}
               required
             />
-            <input
-              className="rounded border px-3 py-2 text-sm bg-transparent"
-              placeholder="State"
+            <StateSelect
+              className="rounded"
+              aria-label="State"
               value={stateName}
               onChange={(e) => setStateName(e.target.value)}
               required

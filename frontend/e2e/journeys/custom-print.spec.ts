@@ -66,7 +66,7 @@ test("upload → preview → configure → quote → accept → pay → job → 
   await page.getByPlaceholder("Phone").fill("9876543210");
   await page.getByPlaceholder("Address Line 1").fill("10 DEMO Road");
   await page.getByPlaceholder("City").fill("Bengaluru");
-  await page.getByPlaceholder("State").fill("Karnataka");
+  await page.getByLabel("State").selectOption("Karnataka");
   await page.getByPlaceholder("6-digit PIN Code").fill("560001");
   await page.getByRole("button", { name: /Continue to payment/ }).click();
   await payWithTestCheckout(page);

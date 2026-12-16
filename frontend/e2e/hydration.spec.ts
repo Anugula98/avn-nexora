@@ -21,7 +21,7 @@ test("B2B registration typed before the page is interactive is not lost", async 
   await page.getByPlaceholder(/15-char GSTIN/).fill("27AABCU9603R1ZM");
   await page.getByPlaceholder("Address Line 1").fill("1 DEMO Road");
   await page.getByPlaceholder("City").fill("Pune");
-  await page.getByPlaceholder("State").fill("Maharashtra");
+  await page.getByLabel("State").selectOption("Maharashtra");
   await page.getByPlaceholder("PIN Code").fill("411018");
   await page.getByRole("button", { name: /Register Organisation/ }).click();
 

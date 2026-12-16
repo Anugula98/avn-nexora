@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { ApiError } from "@/services/api";
 import { type Address, createAddress, deleteAddress, updateAddress } from "@/services/auth";
 import { stateAfterPinChange } from "./pinState";
-import { StateInput } from "./StateInput";
+import { StateSelect } from "./StateSelect";
 import { deliveryAddress, useSavedAddresses } from "./useSavedAddresses";
 
 const EMPTY = {
@@ -28,7 +28,7 @@ export function AddressBook() {
   const field = (name: keyof Form) => ({
     id: `address-${name}`,
     value: form[name],
-    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
       const { value } = event.target;
       setForm((prev) => ({
         ...prev,
@@ -109,7 +109,7 @@ export function AddressBook() {
           <div><Label htmlFor="address-line2">Apartment, suite or landmark (optional)</Label><Input {...field("line2")} autoComplete="address-line2" maxLength={255} /></div>
           <div className="grid grid-cols-2 gap-3">
             <div><Label htmlFor="address-city">City</Label><Input {...field("city")} autoComplete="address-level2" maxLength={100} required /></div>
-            <div><Label htmlFor="address-state">State</Label><StateInput {...field("state")} maxLength={100} required /></div>
+            <div><Label htmlFor="address-state">State</Label><StateSelect {...field("state")} required /></div>
           </div>
           <div className="flex gap-2">
             <Button type="submit" disabled={busy}>{editing === null ? "Add Address" : "Save Changes"}</Button>
