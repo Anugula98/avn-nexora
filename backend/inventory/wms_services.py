@@ -79,6 +79,71 @@ def record_opening_stock(
 
 
 @transaction.atomic
+def record_stock_recount(
+    *, variant_id: int, warehouse: Warehouse, counted: int, count_ref: str, actor: Any = None
+) -> None:
+    """Make a warehouse's on-hand total for one variant equal a physical count.
+
+    The difference is saved as approved adjustments. Each ``count_ref`` applies once per variant
+    and warehouse: repeating an old count after a sale would put the sold units back.
+    """
+    if counted < 0:
+        raise ValidationError("Counted quantity cannot be negative.")
+    # Lock the warehouse first, so two uploads of the same sheet cannot both apply.
+    warehouse = Warehouse.objects.select_for_update().get(pk=warehouse.pk)
+    prefix = f"Stock recount {count_ref}: counted "
+    reason = f"{prefix}{counted}"
+    earlier = InventoryAdjustment.objects.filter(
+        variant_id=variant_id, warehouse=warehouse, reason__startswith=prefix
+    ).first()
+    if earlier is not None:
+        if earlier.reason != reason:
+            raise ValidationError(
+                f"'{count_ref}' was already saved as {earlier.reason.removeprefix(prefix)}, so "
+                f"{counted} was not saved. Count again and use a new count_ref."
+            )
+        return
+
+    levels = list(
+        InventoryLevel.objects.select_for_update(of=("self",))
+        .filter(variant_id=variant_id, warehouse=warehouse)
+        .order_by("-quantity_on_hand", "pk")
+    )
+    held = sum(lv.quantity_reserved + lv.quantity_allocated for lv in levels)
+    if counted < held:
+        raise ValidationError(
+            f"Counted {counted}, but {held} are held by carts or orders. "
+            "Try again once those are released."
+        )
+    difference = counted - sum(lv.quantity_on_hand for lv in levels)
+    changes: list[tuple[WarehouseLocation | None, int]] = []
+    if difference >= 0:  # 0 is saved too, as proof that this item was counted
+        changes.append((levels[0].warehouse_location if levels else None, difference))
+    else:
+        missing = -difference
+        for lv in levels:
+            free = lv.quantity_on_hand - lv.quantity_reserved - lv.quantity_allocated
+            if take := min(free, missing):
+                changes.append((lv.warehouse_location, -take))
+                missing -= take
+
+    for location, quantity in changes:
+        adjustment = InventoryAdjustment.objects.create(
+            variant_id=variant_id,
+            warehouse=warehouse,
+            warehouse_location=location,
+            adjustment_type="adjustment_in" if quantity >= 0 else "adjustment_out",
+            quantity=quantity,
+            reason=reason,
+            requested_by=actor if getattr(actor, "is_authenticated", False) else None,
+        )
+        approve_adjustment(adjustment, actor=actor)
+    InventoryLevel.objects.filter(variant_id=variant_id, warehouse=warehouse).update(
+        last_stock_count_at=timezone.now()
+    )
+
+
+@transaction.atomic
 def approve_adjustment(adjustment: InventoryAdjustment, *, actor: Any) -> InventoryAdjustment:
     adjustment = InventoryAdjustment.objects.select_for_update().get(pk=adjustment.pk)
     if adjustment.status != InventoryAdjustment.STATUS_PENDING:

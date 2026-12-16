@@ -20,7 +20,7 @@ from inventory.models import (
     Warehouse,
     WarehouseLocation,
 )
-from inventory.wms_services import record_opening_stock
+from inventory.wms_services import record_opening_stock, record_stock_recount
 
 VALID_WMS_CSV_TYPES = {
     "warehouses",
@@ -218,6 +218,34 @@ def import_wms_csv_row(dataset_type: str, row: dict[str, Any], *, actor: Any = N
                 raise ValueError(f"Unknown stock_policy_code '{pol_code}'.")
             level.stock_policy = pol
             level.save(update_fields=["stock_policy"])
+        return True
+
+    if dataset_type == "stock_recount":  # admin only: the real totals after a count
+        sku = (row.get("variant_sku") or "").strip()
+        wh_code = (row.get("warehouse_code") or "").strip()
+        count_ref = (row.get("count_ref") or "").strip()
+        if "counted_quantity" not in row:
+            raise ValueError("The counted_quantity column is missing. Use the recount sheet.")
+        counted_total = _parse_decimal(row.get("counted_quantity"))
+        if counted_total is None:  # not counted yet
+            return False
+        if counted_total != counted_total.to_integral_value():
+            raise ValueError(f"counted_quantity must be a whole number, not '{counted_total}'.")
+        vid = get_variant_id_by_sku(sku)
+        if vid is None:
+            raise ValueError(f"Unknown variant_sku '{sku}'.")
+        wh = Warehouse.objects.filter(code=wh_code).first()
+        if wh is None:
+            raise ValueError(f"Unknown warehouse_code '{wh_code}'.")
+        if not count_ref or len(count_ref) > 60:
+            raise ValueError("count_ref is required (60 characters at most).")
+        record_stock_recount(
+            variant_id=vid,
+            warehouse=wh,
+            counted=int(counted_total),
+            count_ref=count_ref,
+            actor=actor,
+        )
         return True
 
     if dataset_type == "inventory_batches":

@@ -295,7 +295,17 @@ class InventoryReservationAdmin(_ViewOnlyAdmin):
 
 
 @admin.register(InventoryAdjustment)
-class InventoryAdjustmentAdmin(ModelAdmin):
+class InventoryAdjustmentAdmin(CSVAdminMixin, ModelAdmin):
+    """The import takes a recount: real totals, saved here as approved differences."""
+
+    actions_list = [
+        "import_csv_action",
+        "download_template_action",
+        "download_xlsx_template_action",
+    ]
+    csv_columns = ["variant_sku", "counted_quantity", "warehouse_code", "count_ref"]
+    csv_sample_row = ["AVN-PLAP-001", "12", "AVN-WH-001", "recount-1"]
+    csv_filename_prefix = "stock_recount"
     list_display = (
         "variant_id",
         "warehouse",
@@ -307,6 +317,9 @@ class InventoryAdjustmentAdmin(ModelAdmin):
     list_filter = ("status", "warehouse")
     actions = ["approve_selected_adjustments"]
     readonly_fields = ("status", "requested_by", "approved_by", "approved_at")
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return import_wms_csv_text("stock_recount", csv_text, actor=request.user)
 
     def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
         return _still(obj, InventoryAdjustment.STATUS_PENDING) and super().has_change_permission(
