@@ -128,7 +128,7 @@ export default function QuoteDetailPage() {
         </div>
         {quote.final_total_inr && (
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Quoted Total (incl. GST &amp; shipping)</p>
+            <p className="text-xs text-muted-foreground">Quoted Total (incl. {Number(quote.gst_amount_inr) > 0 && "GST & "}shipping)</p>
             <p className="text-xl font-bold text-foreground">INR {quote.final_total_inr}</p>
           </div>
         )}

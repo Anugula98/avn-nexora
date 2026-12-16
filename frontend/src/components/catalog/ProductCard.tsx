@@ -4,7 +4,7 @@ import { FallbackImage } from "@/components/media/FallbackImage";
 import { Card } from "@/components/ui/card";
 import type { Product } from "@/services/catalog";
 import { resolvePublicBackendUrl } from "@/services/api";
-import { discountFromMrp, formatInr, priceWithGst } from "@/lib/price";
+import { discountFromMrp, formatInr, hasGst, priceWithGst } from "@/lib/price";
 import { QuickProduct } from "./QuickProduct";
 
 export function ProductCard({ product, list = false }: { product: Product; list?: boolean }) {
@@ -91,11 +91,11 @@ export function ProductCard({ product, list = false }: { product: Product; list?
           <span className="text-base font-bold text-foreground">
             {prices.some((value) => value !== price) ? "From " : ""}{priceLabel}
           </span>
-          {lowestVariant && <span className="text-xs text-muted-foreground">+ GST</span>}
+          {hasGst(lowestVariant?.gst_rate) && <span className="text-xs text-muted-foreground">+ GST</span>}
           {mrpLabel && (
             <span className="text-xs text-muted-foreground">MRP <s>{mrpLabel}</s></span>
           )}
-          {lowestVariant && (
+          {lowestVariant && hasGst(lowestVariant.gst_rate) && (
             <span className="w-full text-xs text-muted-foreground">
               {formatInr(priceWithGst(lowestVariant.price_inr, lowestVariant.gst_rate))} incl. GST
             </span>

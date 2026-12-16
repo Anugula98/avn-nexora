@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { gstSuffix } from "@/lib/price";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/services/api";
 import {
@@ -85,7 +86,7 @@ export default function ComparePage() {
                     <Link href={`/products/${p.slug}`} className="text-primary hover:underline">
                       {p.name}
                     </Link>
-                    <p className="text-xs font-normal text-muted-foreground">₹{p.min_price_inr} + GST</p>
+                    <p className="text-xs font-normal text-muted-foreground">₹{p.min_price_inr}{gstSuffix(p.gst_rate)}</p>
                   </th>
                 ))}
               </tr>

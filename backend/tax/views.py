@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
 from catalog.models import Product, ProductVariant
+from checkout.sellers import charges_gst
 from tax import services
 from tax.models import (
     HSNCode,
@@ -106,6 +107,8 @@ class TaxEstimateView(APIView):
                 treatment = str(resolved_meta["tax_treatment"])
                 price_includes_tax = bool(resolved_meta["price_includes_tax"])
 
+        if not charges_gst():
+            rate = cess = Decimal("0.00")
         breakdown = services.calculate_gst_breakdown(
             amount_inr=amount,
             gst_rate=rate,

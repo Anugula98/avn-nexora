@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ShoppingCart, X } from "lucide-react";
+import { hasGst } from "@/lib/price";
 import { getCart, type CartSummary } from "@/services/catalog";
 
 export function MiniCart({ count }: { count: number | undefined }) {
@@ -58,7 +59,7 @@ export function MiniCart({ count }: { count: number | undefined }) {
         {cart && !!cart.items.length && (
           <div className="border-t border-border py-4">
             <p className="flex justify-between font-semibold"><span>Subtotal</span><span>₹{cart.subtotal_inr}</span></p>
-            <p className="mt-1 text-xs text-muted-foreground">GST and shipping are added at checkout.</p>
+            <p className="mt-1 text-xs text-muted-foreground">{cart.items.some((item) => hasGst(item.gst_rate)) ? "GST and shipping are" : "Shipping is"} added at checkout.</p>
           </div>
         )}
         <div className="mt-2 flex flex-wrap gap-2">

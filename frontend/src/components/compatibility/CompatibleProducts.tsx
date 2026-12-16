@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { gstSuffix } from "@/lib/price";
 import type { CompatibleProductItem } from "@/services/catalog";
 import { CompatibilityStatus } from "./CompatibilityStatus";
 
@@ -44,7 +45,7 @@ export function CompatibleProducts({
                 </p>
               </div>
               <div className="flex items-center justify-between pt-1 text-xs">
-                <span className="font-semibold text-primary">₹{item.min_price_inr} + GST</span>
+                <span className="font-semibold text-primary">₹{item.min_price_inr}{gstSuffix(item.gst_rate)}</span>
                 {item.verification_source && (
                   <span className="truncate max-w-[140px] text-muted-foreground">
                     {item.verification_source}

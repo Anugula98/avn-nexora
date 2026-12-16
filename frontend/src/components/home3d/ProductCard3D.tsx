@@ -105,10 +105,10 @@ export function ProductCard3D({ product }: { product: Product }) {
         {selected ? (
           <div>
             <p className="h3d-price">
-              <strong>{whole(selected.price)}</strong> <span>+ GST</span>
+              <strong>{whole(selected.price)}</strong> {selected.hasGst && <span>+ GST</span>}
               {selected.mrp !== null && <span>MRP <s>{whole(selected.mrp)}</s></span>}
             </p>
-            <p className="h3d-price-note">{formatInr(selected.priceWithGst)} incl. GST</p>
+            {selected.hasGst && <p className="h3d-price-note">{formatInr(selected.priceWithGst)} incl. GST</p>}
             <p className="h3d-stock" data-in-stock={selected.inStock} aria-live="polite">
               {selected.inStock ? "In stock" : "Out of stock"}
             </p>

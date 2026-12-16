@@ -1,6 +1,6 @@
 "use client";
 
-import { discountFromMrp, formatInr, priceWithGst } from "@/lib/price";
+import { discountFromMrp, formatInr, hasGst, priceWithGst } from "@/lib/price";
 import React, { useId, useRef, useState } from "react";
 import { useCanRun3D } from "@/hooks/useCanRun3D";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -160,7 +160,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
             <div className="flex items-baseline justify-between gap-2">
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-2xl font-bold text-foreground">₹{selected.price_inr}</span>
-                <span className="text-sm text-muted-foreground">+ GST</span>
+                {hasGst(selected.gst_rate) && <span className="text-sm text-muted-foreground">+ GST</span>}
                 {discountPct > 0 && (
                   <>
                     <span className="text-sm text-muted-foreground">MRP <s>₹{selected.mrp_inr}</s></span>
@@ -181,13 +181,15 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
                 {selected.stock_status === "in_stock" ? "In Stock" : "Out of Stock"}
               </span>
             </div>
-            <p className="text-sm text-foreground">
-              {formatInr(priceWithGst(selected.price_inr, selected.gst_rate))} including{" "}
-              {Number(selected.gst_rate)}% GST
-            </p>
+            {hasGst(selected.gst_rate) && (
+              <p className="text-sm text-foreground">
+                {formatInr(priceWithGst(selected.price_inr, selected.gst_rate))} including{" "}
+                {Number(selected.gst_rate)}% GST
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">
-              SKU: <span className="font-mono text-foreground">{selected.sku}</span> • GST{" "}
-              {selected.gst_rate}% • HSN {selected.hsn_code}
+              SKU: <span className="font-mono text-foreground">{selected.sku}</span>
+              {hasGst(selected.gst_rate) && ` • GST ${selected.gst_rate}%`} • HSN {selected.hsn_code}
             </p>
             {selected.low_stock_count !== null && (
               <p className="text-xs font-medium text-amber-400">

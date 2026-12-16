@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { gstSuffix } from "@/lib/price";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ApiError } from "@/services/api";
@@ -66,7 +67,7 @@ export default function WishlistPage() {
                   {item.product_name}
                 </Link>
                 <p className="text-xs text-muted-foreground">
-                  {item.title} • ₹{item.price_inr} + GST
+                  {item.title} • ₹{item.price_inr}{gstSuffix(item.gst_rate)}
                 </p>
               </div>
               <div className="flex gap-2">

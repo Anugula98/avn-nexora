@@ -38,7 +38,7 @@ function fillAndCalculate() {
   set(/^Address$/, "12 MG Road");
   set(/^City/, "Bengaluru");
   set(/^PIN Code/, "560001");
-  fireEvent.click(screen.getByRole("button", { name: /Calculate Shipping & GST/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Calculate total/ }));
 }
 
 function summary() {
@@ -62,6 +62,20 @@ describe("checkout totals and GST split", () => {
     expect(within(box).getByText(/Shipping \(est\. 3 days\)/)).toBeInTheDocument();
     const post = calls.find((c) => c.method === "POST" && c.path === "/checkout/sessions/");
     expect(post?.body).toMatchObject({ address: { pin_code: "560001", state: "Karnataka" } });
+  });
+
+  it("shows no tax rows when the seller charges no GST", async () => {
+    mockApi([
+      guestBadges,
+      {
+        method: "POST", path: "/checkout/sessions/",
+        body: session({ cgst_inr: "0.00", sgst_inr: "0.00", igst_inr: "0.00", tax_inr: "0.00", total_inr: "950.00" }),
+      },
+    ]);
+    const { container } = render(<CheckoutPage />);
+    fillAndCalculate();
+    expect(await screen.findByText("₹950.00")).toBeInTheDocument();
+    expect(container).not.toHaveTextContent(/GST/);
   });
 
   it("shows only IGST for an inter-state delivery", async () => {
@@ -96,7 +110,7 @@ describe("checkout totals and GST split", () => {
     render(<CheckoutPage />);
     fillAndCalculate();
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not reach the server. Check your connection and try again.");
-    expect(screen.getByRole("button", { name: /Calculate Shipping & GST/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Calculate total/ })).toBeEnabled();
   });
 
   it("asks the shopper to accept changed prices, then confirms with acknowledgement", async () => {

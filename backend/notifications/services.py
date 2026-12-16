@@ -35,8 +35,8 @@ DEFAULT_TEMPLATES: dict[str, tuple[str, str]] = {
         "A refund of INR {refund_amount_inr} has been issued for order {order_number}.",
     ),
     EmailTemplate.EVENT_INVOICE_READY: (
-        "GST Invoice Ready for Order {order_number}",
-        "Your GST invoice {invoice_number} for order {order_number} is ready.",
+        "Invoice Ready for Order {order_number}",
+        "Your invoice {invoice_number} for order {order_number} is ready.",
     ),
 }
 

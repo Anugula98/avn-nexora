@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from accounts.rbac import has_permission
 from audit.services import record_audit_event
+from checkout.sellers import charges_gst
 from events.models import EventType
 from events.services import emit
 from integrations.payment import PaymentProvider, get_checkout_provider
@@ -222,6 +223,8 @@ def send_manual_quote(
     if locked.status in (QuoteRequest.STATUS_ACCEPTED, QuoteRequest.STATUS_PAID):
         raise QuoteTransitionError("Cannot edit price after quote has been accepted or paid.")
 
+    if not charges_gst():
+        gst_rate_percent = Decimal("0.00")
     subtotal = _round_inr(final_subtotal_inr)
     shipping = _round_inr(shipping_inr)
     gst_amount = _round_inr(subtotal * (gst_rate_percent / HUNDRED))

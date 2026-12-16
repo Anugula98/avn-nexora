@@ -6004,6 +6004,7 @@ export interface components {
         PatchedSellerSettingsRequest: {
             legal_name?: string;
             trade_name?: string;
+            /** @description Leave empty while not registered for GST: the shop then charges no GST. */
             gstin?: string;
             pan?: string;
             state_name?: string;
@@ -6678,6 +6679,7 @@ export interface components {
         PublicSeller: {
             readonly legal_name: string;
             readonly trade_name: string;
+            /** @description Leave empty while not registered for GST: the shop then charges no GST. */
             readonly gstin: string;
             readonly state_name: string;
             readonly address: string;
@@ -7105,6 +7107,7 @@ export interface components {
         SellerSettings: {
             legal_name: string;
             trade_name: string;
+            /** @description Leave empty while not registered for GST: the shop then charges no GST. */
             gstin: string;
             pan: string;
             state_name: string;
@@ -7836,6 +7839,8 @@ export interface components {
             product_slug: string;
             /** Format: decimal */
             price_inr: string;
+            /** Format: decimal */
+            gst_rate: string;
             stock_status: string;
         };
     };

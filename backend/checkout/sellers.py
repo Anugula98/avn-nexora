@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any
 
 from django.db import IntegrityError, transaction
@@ -37,6 +38,20 @@ def get_default_seller() -> Seller:
             return Seller.objects.create(is_default=True)
     except IntegrityError:  # another request created it first
         return Seller.objects.get(is_default=True)
+
+
+def charges_gst() -> bool:
+    """Whether the shop adds GST: a seller without a GSTIN is not registered and may not (L-75).
+
+    The rates stay in the catalogue. Entering a GSTIN switches GST on again for new orders.
+    """
+    gstin = Seller.objects.filter(is_default=True).values_list("gstin", flat=True).first()
+    return gstin is None or bool(gstin.strip())  # none yet: it is created with a GSTIN
+
+
+def sales_gst_rate(stored: Decimal, *, gst: bool | None = None) -> Decimal:
+    """The GST rate to charge and show for a stored rate. ``gst`` saves the lookup in a list."""
+    return stored if (charges_gst() if gst is None else gst) else Decimal("0.00")
 
 
 def seller_snapshot(seller: Seller) -> dict[str, Any]:

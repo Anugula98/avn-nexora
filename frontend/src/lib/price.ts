@@ -7,6 +7,15 @@ export function priceWithGst(price: number | string, gstRate: number | string): 
   return Math.round((paise * (100 + Number(gstRate))) / 100) / 100;
 }
 
+/** The API sends the rate 0 while the seller is not registered for GST; then nothing mentions it. */
+export function hasGst(gstRate: number | string | undefined): boolean {
+  return Number(gstRate) > 0;
+}
+
+export function gstSuffix(gstRate: number | string | undefined): string {
+  return hasGst(gstRate) ? " + GST" : "";
+}
+
 export function discountFromMrp(
   price: number | string,
   gstRate: number | string,

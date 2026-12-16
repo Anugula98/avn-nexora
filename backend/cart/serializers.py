@@ -40,4 +40,5 @@ class WishlistItemSerializer(serializers.Serializer):
     product_name = serializers.CharField()
     product_slug = serializers.CharField()
     price_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
+    gst_rate = serializers.DecimalField(max_digits=5, decimal_places=2)
     stock_status = serializers.CharField()

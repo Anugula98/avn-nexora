@@ -17,7 +17,7 @@ test("guest checkout up to payment step", async ({ page }) => {
   await page.getByLabel(/City/i).fill("Bengaluru");
   await page.getByLabel(/State/i).selectOption("Karnataka");
   await page.getByLabel(/PIN Code/i).fill("560001");
-  await page.getByRole("button", { name: /Calculate Shipping & GST/i }).click();
+  await page.getByRole("button", { name: /Calculate total/i }).click();
 
   await expect(page.getByRole("button", { name: /Confirm Order/i })).toBeVisible();
   await page.getByRole("button", { name: /Confirm Order/i }).click();

@@ -1,4 +1,4 @@
-import { discountFromMrp, priceWithGst } from "@/lib/price";
+import { discountFromMrp, hasGst, priceWithGst } from "@/lib/price";
 import { resolvePublicBackendUrl } from "@/services/api";
 import type { Product, ProductVariant } from "@/services/catalog";
 
@@ -15,6 +15,7 @@ export interface CardVariant {
   hex: string | null;
   price: number;
   priceWithGst: number;
+  hasGst: boolean;
   mrp: number | null;
   discount: number;
   inStock: boolean;
@@ -70,6 +71,7 @@ function mapVariant(variant: ProductVariant, product: Product, repeated: Set<str
     hex: HEX.test(variant.colour_hex) ? variant.colour_hex : null,
     price: Number(variant.price_inr),
     priceWithGst: priceWithGst(variant.price_inr, variant.gst_rate),
+    hasGst: hasGst(variant.gst_rate),
     mrp: discount > 0 ? Number(variant.mrp_inr) : null,
     discount,
     inStock: variant.stock_status === "in_stock",

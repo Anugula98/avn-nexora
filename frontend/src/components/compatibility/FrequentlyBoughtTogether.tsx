@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { gstSuffix } from "@/lib/price";
 import { addToCart, type CompatibleProductItem } from "@/services/catalog";
 import { Button } from "@/components/ui/button";
 
@@ -47,7 +48,7 @@ export function FrequentlyBoughtTogether({ items }: { items: CompatibleProductIt
                   {item.name}
                 </Link>
                 <p className="text-xs text-muted-foreground">
-                  {item.brand_name} • ₹{item.min_price_inr} + GST
+                  {item.brand_name} • ₹{item.min_price_inr}{gstSuffix(item.gst_rate)}
                 </p>
               </div>
               <Button
