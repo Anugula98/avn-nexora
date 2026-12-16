@@ -1,0 +1,76 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import CartPage from "@/app/cart/page";
+import { mockApi } from "@/test/mockApi";
+
+const item = {
+  variant_id: 7, sku: "PLA-BLK", title: "Black", product_name: "PLA+ Filament", product_slug: "pla-plus",
+  quantity: 2, unit_price_inr: "1299.00", gst_rate: "18.00", line_total_inr: "2598.00", stock_status: "in_stock",
+};
+const cart = (overrides: Partial<typeof item> = {}, subtotal = "2598.00") => ({
+  cart_id: 1, items: [{ ...item, ...overrides }], subtotal_inr: subtotal, warnings: [] as string[],
+});
+const empty = { cart_id: 1, items: [], subtotal_inr: "0.00", warnings: [] };
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("cart page", () => {
+  it("shows each product with its price, and the subtotal", async () => {
+    mockApi([{ path: "/cart/", body: { ...cart(), warnings: ["DEMO price changed."] } }]);
+    render(<CartPage />);
+    const row = within(await screen.findByRole("list", { name: "Products in your cart" })).getByRole("listitem");
+    expect(within(row).getByRole("link", { name: "PLA+ Filament" })).toHaveAttribute("href", "/products/pla-plus");
+    expect(row).toHaveTextContent("₹1,299 each + 18% GST");
+    expect(row).toHaveTextContent("₹2,598");
+    expect(screen.getByText("2 items")).toBeInTheDocument();
+    expect(screen.getByText("DEMO price changed.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Proceed to Checkout" })).toHaveAttribute("href", "/checkout");
+  });
+
+  it("changes the quantity and takes the new total from the server", async () => {
+    const calls = mockApi([
+      { path: "/cart/", body: cart() },
+      { method: "POST", path: "/cart/items/", body: cart({ quantity: 3, line_total_inr: "3897.00" }, "3897.00") },
+    ]);
+    render(<CartPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Increase quantity" }));
+    expect(await screen.findAllByText("₹3,897")).toHaveLength(2);
+    expect(calls.find((call) => call.method === "POST")?.body).toEqual({ variant_id: 7, quantity: 3 });
+  });
+
+  it("goes back to the old quantity when the server refuses the new one", async () => {
+    mockApi([
+      { path: "/cart/", body: cart() },
+      { method: "POST", path: "/cart/items/", status: 400, body: { detail: "Only 2 left." } },
+    ]);
+    render(<CartPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Increase quantity" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Only 2 left.");
+    expect(screen.getByRole("textbox", { name: "Quantity for PLA-BLK" })).toHaveValue("2");
+  });
+
+  it("removes a product, says so and shows the empty cart", async () => {
+    mockApi([{ path: "/cart/", body: cart() }, { method: "DELETE", path: "/cart/items/7/", body: empty }]);
+    render(<CartPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Remove/ }));
+    expect(await screen.findByText("PLA+ Filament removed from your cart.")).toBeInTheDocument();
+    expect(screen.getByText("Your cart is empty.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Shopping Cart" })).toHaveFocus();
+  });
+
+  it("asks a guest to sign in to save a product for later", async () => {
+    mockApi([{ path: "/cart/", body: cart() }, { method: "POST", path: "/cart/items/7/save/", status: 401, body: { detail: "no" } }]);
+    render(<CartPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Save for later/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sign in to save an item for later.");
+    expect(within(screen.getByRole("alert")).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
+  });
+
+  it("offers another try when the cart cannot be loaded", async () => {
+    const calls = mockApi([{ path: "/cart/", status: 500, body: { detail: "DEMO failure" } }]);
+    render(<CartPage />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("DEMO failure");
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(calls.filter((call) => call.path === "/cart/")).toHaveLength(2));
+  });
+});

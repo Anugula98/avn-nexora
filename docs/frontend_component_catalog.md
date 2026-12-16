@@ -3,14 +3,14 @@
 | Component | Usage |
 | --- | --- |
 | `Header`, `Footer`, `StoreSearch` | Global navigation, editorial announcement, search and account actions |
-| `MiniCart` | Native drawer with backend cart lines and subtotal |
+| `MiniCart` | Cart drawer in the header: products, subtotal, links to the cart and checkout |
 | `StorefrontHome` | Ordered Wagtail sections, responsive images, links and catalog collections |
 | `CatalogListing`, `CatalogFilters`, `CatalogFields` | Shop, category and search pages: filters in the address, drawer on phones, sort, page numbers |
 | `ProductCard`, `QuickProduct` | The one product card (homepage, shop, related products) and its preview. `compact` for narrow columns, `list` for the list view |
 | `ProductInteractive`, `ProductPhotos`, `BuyBar` | Product page: pictures and 3D, variant choice, buying; the bar at the bottom of a phone |
 | `MaterialView`, `mapProduct` | Spool or resin bottle in the chosen colour; the product data that cards and 3D need |
 | `PrintConfigurator` | Existing upload, preview, configuration and quotation flow |
-| `PaymentCheckout` | Hosted checkout and verified payment status |
+| `PaymentCheckout` | Razorpay button, test payment and payment messages, after an order is made |
 | `TrackingForm` | Order and shipment lookup with guest credentials or authenticated ownership; refreshes itself until the order is finished |
 | `TrustStrip`, `CategoryTileImage` | Home page delivery, warranty, payment and support facts; category tile picture with an icon when the image is missing |
 | `home3d/*` (`Home3D`, `PrinterHero`, `Categories`, `ModelStudio`) | The 3D home page. All 3D pictures (`components/three/Turntable`) share one WebGL renderer (`src/three/turntable.js`). Pictures, icons or a flat spool show until 3D is ready, and where it does not run |

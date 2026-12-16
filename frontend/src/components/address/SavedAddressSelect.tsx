@@ -1,3 +1,5 @@
+import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import type { Address } from "@/services/auth";
 import { type DeliveryAddress, deliveryAddress, findSaved } from "./useSavedAddresses";
 
@@ -13,10 +15,8 @@ export function SavedAddressSelect({ saved, error, current, onSelect }: {
   }
   if (!saved?.length) return null;
   return (
-    <label className="grid gap-1 text-sm font-semibold">
-      Saved delivery address
-      <select
-        className="h-10 rounded-md border border-border bg-surface px-2"
+    <Field label="Saved delivery address">
+      <Select
         value={findSaved(saved, current)?.id ?? ""}
         onChange={(event) => {
           const address = saved.find((entry) => String(entry.id) === event.target.value);
@@ -29,7 +29,7 @@ export function SavedAddressSelect({ saved, error, current, onSelect }: {
             {address.label} · {address.line1}, {address.city} {address.pin_code}{address.is_default ? " (default)" : ""}
           </option>
         ))}
-      </select>
-    </label>
+      </Select>
+    </Field>
   );
 }

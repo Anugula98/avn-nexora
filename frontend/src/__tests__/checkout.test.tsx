@@ -52,13 +52,13 @@ describe("checkout totals and GST split", () => {
     const calls = mockApi([guestBadges, { method: "POST", path: "/checkout/sessions/", status: 201, body: session() }]);
     render(<CheckoutPage />);
     fillAndCalculate();
-    expect(await screen.findByText("₹1112.00")).toBeInTheDocument();
+    expect(await screen.findByText("₹1,112")).toBeInTheDocument();
     const box = summary();
     expect(within(box).getByText("CGST")).toBeInTheDocument();
     expect(within(box).getByText("SGST")).toBeInTheDocument();
     expect(within(box).queryByText("IGST")).not.toBeInTheDocument();
-    expect(within(box).getAllByText("₹81.00")).toHaveLength(2);
-    expect(within(box).getByText("-₹100.00")).toBeInTheDocument();
+    expect(within(box).getAllByText("₹81")).toHaveLength(2);
+    expect(within(box).getByText("-₹100")).toBeInTheDocument();
     expect(within(box).getByText(/Shipping \(est\. 3 days\)/)).toBeInTheDocument();
     const post = calls.find((c) => c.method === "POST" && c.path === "/checkout/sessions/");
     expect(post?.body).toMatchObject({ address: { pin_code: "560001", state: "Karnataka" } });
@@ -75,7 +75,7 @@ describe("checkout totals and GST split", () => {
     render(<CheckoutPage />);
     fillAndCalculate();
     const igst = await screen.findByText("IGST");
-    expect(igst.nextSibling).toHaveTextContent("₹162.00");
+    expect(igst.nextSibling).toHaveTextContent("₹162");
     expect(screen.queryByText("CGST")).not.toBeInTheDocument();
   });
 
@@ -113,7 +113,7 @@ describe("checkout totals and GST split", () => {
     fillAndCalculate();
     fireEvent.click(await screen.findByRole("button", { name: /Confirm Order/ }));
     expect(await screen.findByText(/PLA Black price changed/)).toBeInTheDocument();
-    expect(screen.getByText("₹1200.00")).toBeInTheDocument();
+    expect(screen.getByText("₹1,200")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Accept Updated Totals/ }));
     await vi.waitFor(() => {
       const confirms = calls.filter((c) => c.path === "/checkout/sessions/tok-1/confirm/");

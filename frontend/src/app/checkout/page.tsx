@@ -2,10 +2,15 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
+import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { formatPrice } from "@/lib/price";
+import { cn } from "@/lib/utils";
 import { ApiError, apiRequest } from "@/services/api";
 import type { Schema } from "@/services/contract/agreement";
 import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
@@ -32,6 +37,36 @@ type CheckoutSessionData = Pick<
   | "estimated_days"
 >;
 
+const STEPS = ["Delivery", "Review", "Payment"];
+
+function Steps({ current }: { current: number }) {
+  return (
+    <ol aria-label="Checkout steps" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+      {STEPS.map((name, index) => (
+        <li
+          key={name} aria-current={index === current ? "step" : undefined}
+          className={cn("flex items-center gap-2", index === current ? "font-semibold" : "text-muted-foreground")}
+        >
+          {index > 0 && <icons.right size={16} className="mr-1 hidden text-muted-foreground sm:block" aria-hidden="true" />}
+          <span className={cn("grid size-7 place-items-center rounded-full border", index <= current ? "border-primary text-primary" : "border-input")}>
+            {index < current ? <icons.done size={16} aria-label="Done" /> : index + 1}
+          </span>
+          {name}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Row({ label, value, muted = false }: { label: string; value: string; muted?: boolean }) {
+  return (
+    <div className={cn("flex items-baseline justify-between gap-4", muted && "text-muted-foreground")}>
+      <span>{label}</span>
+      <span className="tabular-nums">{value}</span>
+    </div>
+  );
+}
+
 export default function CheckoutPage() {
   const [email, setEmail] = useState("");
   const [recipientName, setRecipientName] = useState("");
@@ -52,6 +87,7 @@ export default function CheckoutPage() {
   const [saveAddress, setSaveAddress] = useState(true);
   const edited = useRef(false);
   const emailEdited = useRef(false);
+  const received = useRef<HTMLHeadingElement>(null);
   const { addresses: saved, error: savedError } = useSavedAddresses(signedIn, (addresses) => {
     const preferred = addresses.find((address) => address.is_default);
     if (preferred && !edited.current) fillAddress(deliveryAddress(preferred));
@@ -80,6 +116,9 @@ export default function CheckoutPage() {
       controller.abort();
     };
   }, []);
+
+  // The form is gone after the order: take screen readers and the keyboard to the new heading.
+  useEffect(() => { if (confirmed) received.current?.focus(); }, [confirmed]);
 
   function fillAddress(address: DeliveryAddress) {
     setRecipientName(address.recipient_name);
@@ -145,22 +184,35 @@ export default function CheckoutPage() {
   }
 
   if (confirmed) {
+    const { order, payment } = confirmed;
     return (
-      <div className="mx-auto max-w-lg py-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>Order received</CardTitle>
-            <CardDescription>
-              Order <span className="font-mono font-bold text-foreground">{confirmed.order.order_number}</span>
-            </CardDescription>
-          </CardHeader>
-          <div className="space-y-2 text-sm">
-            <p>Total: <span className="font-bold text-primary">₹{confirmed.order.total_inr}</span></p>
-            <PaymentCheckout payment={confirmed.payment} />
-            {confirmed.order.lookup_token && (
-              <p>Guest tracking code <code className="ml-1 break-all">{confirmed.order.lookup_token}</code></p>
-            )}
-            <Link href={`/tracking?order=${encodeURIComponent(confirmed.order.order_number)}`} className="inline-flex text-sm font-semibold text-primary underline">Track this order</Link>
+      <div className="mx-auto max-w-xl space-y-6 py-4 md:py-8">
+        <Steps current={2} />
+        <Card className="space-y-6">
+          <div className="flex items-start gap-4">
+            <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-muted text-primary"><icons.orders size={24} aria-hidden="true" /></span>
+            <div className="min-w-0">
+              <h1 ref={received} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none md:text-3xl">Order received</h1>
+              <p className="mt-1 text-muted-foreground">
+                Order <span className="break-all font-mono font-bold text-foreground">{order.order_number}</span>
+              </p>
+            </div>
+          </div>
+          <p className="flex items-baseline justify-between gap-4 border-y border-border py-4">
+            <span>Total</span>
+            <strong className="font-display text-2xl tabular-nums">{formatPrice(order.total_inr)}</strong>
+          </p>
+          <PaymentCheckout payment={payment} />
+          {order.lookup_token && (
+            <div className="rounded-md bg-muted p-4 text-sm">
+              <p className="font-semibold">Guest tracking code</p>
+              <code className="mt-1 block select-all break-all text-base">{order.lookup_token}</code>
+              <p className="mt-2 text-muted-foreground">Keep this code. You need it, with your email address, to track this order.</p>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-3">
+            <Link href={`/tracking?order=${encodeURIComponent(order.order_number)}`} className={buttonVariants({ variant: "outline" })}>Track this order</Link>
+            <Link href="/shop" className={buttonVariants({ variant: "ghost" })}>Continue shopping</Link>
           </div>
         </Card>
       </div>
@@ -169,138 +221,120 @@ export default function CheckoutPage() {
 
   return (
     <div className="space-y-6 py-4">
-      <h1 className="text-3xl font-bold">Checkout</h1>
-      {error && (
-        <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
-          {error}
-        </div>
-      )}
+      <div className="space-y-4">
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Checkout</h1>
+        <Steps current={session ? 1 : 0} />
+      </div>
+      {error && <Alert>{error}</Alert>}
       {changes.length > 0 && (
-        <div role="status" className="rounded-md border border-amber-500/40 bg-amber-500/10 p-4 space-y-2 text-sm">
+        <Alert tone="warning">
           <p className="font-semibold">Cart prices or stock changed:</p>
-          <ul className="list-disc pl-5">
+          <ul className="mt-2 list-disc space-y-1 pl-5">
             {changes.map((c, i) => (
               <li key={i}>{c}</li>
             ))}
           </ul>
-          <Button type="button" onClick={() => handleConfirm(true)} disabled={busy}>
+          <Button type="button" className="mt-3" onClick={() => handleConfirm(true)} loading={busy}>
             Accept Updated Totals &amp; Continue to Payment
           </Button>
-        </div>
+        </Alert>
       )}
 
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <Card>
-          <CardHeader>
-            <CardTitle>Delivery &amp; Contact</CardTitle>
-            <CardDescription>Guest and signed-in checkout supported.</CardDescription>
-          </CardHeader>
-          <form onSubmit={handleCalculate} onChange={() => { edited.current = true; setSession(null); setChanges([]); }} className="space-y-3">
-            <SavedAddressSelect saved={saved} error={savedError} current={current} onSelect={fillAddress} />
-            <div>
-              <Label htmlFor="chk-email">Email</Label>
-              <Input id="chk-email" type="email" autoComplete="email" required value={email} onChange={(e) => { emailEdited.current = true; setEmail(e.target.value); }} />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
+          <form onSubmit={handleCalculate} onChange={() => { edited.current = true; setSession(null); setChanges([]); }} className="space-y-8">
+            <section className="space-y-4">
               <div>
-                <Label htmlFor="chk-name">Recipient Name</Label>
-                <Input id="chk-name" required value={recipientName} onChange={(e) => setRecipientName(e.target.value)} />
+                <h2 className="text-xl font-bold">Contact</h2>
+                <p className="mt-1 text-sm text-muted-foreground">You can order without an account.</p>
               </div>
-              <div>
-                <Label htmlFor="chk-phone">Phone</Label>
-                <Input id="chk-phone" type="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Email">
+                  <Input id="chk-email" type="email" autoComplete="email" required value={email} onChange={(e) => { emailEdited.current = true; setEmail(e.target.value); }} />
+                </Field>
+                <Field label="Phone">
+                  <Input id="chk-phone" type="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </Field>
               </div>
-            </div>
-            <div>
-              <Label htmlFor="chk-line1">Address</Label>
-              <Input id="chk-line1" required autoComplete="address-line1" value={line1} onChange={(e) => setLine1(e.target.value)} />
-            </div>
-            <div>
-              <Label htmlFor="chk-line2">Apartment, suite or landmark (optional)</Label>
-              <Input id="chk-line2" autoComplete="address-line2" value={line2} onChange={(e) => setLine2(e.target.value)} />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div>
-                <Label htmlFor="chk-city">City</Label>
-                <Input id="chk-city" required value={city} onChange={(e) => setCity(e.target.value)} />
+            </section>
+
+            <section className="space-y-4">
+              <h2 className="text-xl font-bold">Delivery address</h2>
+              <SavedAddressSelect saved={saved} error={savedError} current={current} onSelect={fillAddress} />
+              <Field label="Recipient Name">
+                <Input id="chk-name" autoComplete="name" required value={recipientName} onChange={(e) => setRecipientName(e.target.value)} />
+              </Field>
+              <Field label="Address">
+                <Input id="chk-line1" required autoComplete="address-line1" value={line1} onChange={(e) => setLine1(e.target.value)} />
+              </Field>
+              <Field label="Apartment, suite or landmark (optional)">
+                <Input id="chk-line2" autoComplete="address-line2" value={line2} onChange={(e) => setLine2(e.target.value)} />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field label="PIN Code">
+                  <Input id="chk-pin" required pattern="[1-9][0-9]{5}" title="6 digits, not starting with 0" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pinCode} onChange={(e) => { setStateName(stateAfterPinChange(pinCode, e.target.value, stateName)); setPinCode(e.target.value); }} />
+                </Field>
+                <Field label="City">
+                  <Input id="chk-city" autoComplete="address-level2" required value={city} onChange={(e) => setCity(e.target.value)} />
+                </Field>
+                <Field label="State">
+                  <StateSelect id="chk-state" required value={stateName} onChange={(e) => setStateName(e.target.value)} />
+                </Field>
               </div>
-              <div>
-                <Label htmlFor="chk-state">State</Label>
-                <StateSelect id="chk-state" required value={stateName} onChange={(e) => setStateName(e.target.value)} />
-              </div>
-              <div>
-                <Label htmlFor="chk-pin">PIN Code</Label>
-                <Input id="chk-pin" required pattern="[1-9][0-9]{5}" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pinCode} onChange={(e) => { setStateName(stateAfterPinChange(pinCode, e.target.value, stateName)); setPinCode(e.target.value); }} />
-              </div>
-            </div>
-            <div>
-              <Label htmlFor="chk-coupon">Coupon Code (optional)</Label>
+            </section>
+
+            <Field label="Coupon Code (optional)" className="sm:max-w-sm">
               <Input id="chk-coupon" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
-            </div>
-            <Button type="submit" className="w-full" disabled={busy}>
-              {busy ? "Calculating..." : "Calculate Shipping & GST"}
+            </Field>
+            <Button type="submit" size="lg" variant={session ? "outline" : "default"} className="w-full" loading={busy && !session}>
+              {busy && !session ? "Calculating…" : "Calculate Shipping & GST"}
             </Button>
           </form>
         </Card>
 
-        <Card>
+        <Card className="lg:sticky lg:top-4">
           <CardHeader>
             <CardTitle>Order Summary</CardTitle>
-            <CardDescription>GST split and delivery estimate.</CardDescription>
+            {session && <CardDescription>Check the total, then confirm your order.</CardDescription>}
           </CardHeader>
           {!session ? (
             <p className="text-sm text-muted-foreground">
               Enter your delivery address and PIN code to calculate shipping and GST.
             </p>
           ) : (
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span>₹{session.subtotal_inr}</span>
-              </div>
-              <div className="flex justify-between text-primary">
-                <span>Discount</span>
-                <span>-₹{session.discount_inr}</span>
-              </div>
-              {Number(session.cgst_inr) > 0 || Number(session.sgst_inr) > 0 ? (
-                <>
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>CGST</span>
-                    <span>₹{session.cgst_inr}</span>
-                  </div>
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>SGST</span>
-                    <span>₹{session.sgst_inr}</span>
-                  </div>
-                </>
-              ) : (
-                <div className="flex justify-between text-muted-foreground">
-                  <span>IGST</span>
-                  <span>₹{session.igst_inr}</span>
+            <div className="space-y-3">
+              <Row label="Subtotal" value={formatPrice(session.subtotal_inr)} />
+              {Number(session.discount_inr) > 0 && (
+                <div className="flex items-baseline justify-between gap-4 text-success">
+                  <span>Discount</span>
+                  <span className="tabular-nums">-{formatPrice(session.discount_inr)}</span>
                 </div>
               )}
-              <div className="flex justify-between">
-                <span>Shipping (est. {session.estimated_days} days)</span>
-                <span>₹{session.shipping_inr}</span>
-              </div>
-              <div className="flex justify-between border-t border-border pt-3 text-lg font-bold">
-                <span>Total</span>
-                <span className="text-primary">₹{session.total_inr}</span>
+              {Number(session.cgst_inr) > 0 || Number(session.sgst_inr) > 0 ? (
+                <>
+                  <Row label="CGST" value={formatPrice(session.cgst_inr)} muted />
+                  <Row label="SGST" value={formatPrice(session.sgst_inr)} muted />
+                </>
+              ) : (
+                <Row label="IGST" value={formatPrice(session.igst_inr)} muted />
+              )}
+              <Row label={`Shipping (est. ${session.estimated_days} days)`} value={formatPrice(session.shipping_inr)} />
+              <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
+                <span className="text-lg font-bold">Total</span>
+                <strong className="font-display text-2xl tabular-nums">{formatPrice(session.total_inr)}</strong>
               </div>
               {canSave && (
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} />
+                <Checkbox checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)}>
                   Save this address to my account
-                </label>
+                </Checkbox>
               )}
-              <Button
-                type="button"
-                className="w-full"
-                disabled={busy}
-                onClick={() => handleConfirm(false)}
-              >
+              <Button type="button" size="lg" className="w-full" loading={busy} onClick={() => handleConfirm(false)}>
                 Confirm Order &amp; Proceed to Payment
               </Button>
+              <p className="flex items-start gap-2 text-sm text-muted-foreground">
+                <icons.securePayment size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                You pay on the next step, by UPI, card, net banking or wallet through Razorpay.
+              </p>
             </div>
           )}
         </Card>

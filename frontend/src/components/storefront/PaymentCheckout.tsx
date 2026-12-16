@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { icons } from "@/components/ui/icons";
 import { apiRequest, type ApiPath } from "@/services/api";
 
 export const FAKE_E2E_CHECKOUT_KEY = "fake_e2e";
@@ -135,30 +138,31 @@ export function PaymentCheckout({ payment }: { payment: CheckoutPayment }) {
     }
   }
 
-  if (paid) return <p role="status" className="font-semibold text-primary">Payment confirmed.</p>;
+  if (paid) return <Alert tone="success"><p className="font-semibold">Payment confirmed.</p></Alert>;
   if (!payment.checkout_key) return <p className="text-muted-foreground">Online payment is unavailable for this order.</p>;
   if (payment.checkout_key === FAKE_E2E_CHECKOUT_KEY) {
     return (
-      <div className="grid justify-items-start gap-2 rounded-md border border-dashed border-border p-3">
+      <div className="space-y-3 rounded-md border border-dashed border-input p-4">
         <p className="text-sm font-semibold">Test payment (demo stack, no money moves)</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="store-button disabled:opacity-50" disabled={busy} onClick={() => void simulate("success")}>
+        {message && <Alert>{message}</Alert>}
+        <div className="flex flex-wrap gap-3">
+          <Button loading={busy} onClick={() => void simulate("success")}>
             {busy ? "Checking payment…" : "Simulate successful payment"}
-          </button>
-          <button type="button" className="store-button store-button-secondary disabled:opacity-50" disabled={busy} onClick={() => void simulate("failure")}>
+          </Button>
+          <Button variant="outline" disabled={busy} onClick={() => void simulate("failure")}>
             Simulate failed payment
-          </button>
+          </Button>
         </div>
-        {message && <p role="alert">{message}</p>}
       </div>
     );
   }
   return (
-    <div className="grid justify-items-start gap-2">
-      <button type="button" className="store-button disabled:opacity-50" disabled={busy} onClick={() => proof ? void verify(proof) : void pay()}>
+    <div className="space-y-3">
+      {message && <Alert>{message}</Alert>}
+      <Button size="lg" className="w-full" loading={busy} onClick={() => proof ? void verify(proof) : void pay()}>
+        {!busy && !proof && <icons.securePayment size={20} aria-hidden="true" />}
         {busy ? "Checking payment…" : proof ? "Check payment status" : "Pay securely"}
-      </button>
-      {message && <p role="alert">{message}</p>}
+      </Button>
     </div>
   );
 }

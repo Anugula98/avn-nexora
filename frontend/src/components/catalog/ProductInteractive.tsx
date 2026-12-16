@@ -164,12 +164,12 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
 
         <div ref={messages} className="space-y-3 empty:hidden">
           {added && (
-            <Alert tone="success">{added} <Link href="/cart" className="font-semibold text-primary underline">View cart</Link></Alert>
+            <Alert tone="success">{added} <Link href="/cart">View cart</Link></Alert>
           )}
           {error && <Alert>{error}</Alert>}
           {wishlist.error && (
             <Alert>
-              {wishlist.error.text} {wishlist.error.signIn && <Link href="/login" className="font-semibold text-primary underline">Sign in</Link>}
+              {wishlist.error.text} {wishlist.error.signIn && <Link href="/login">Sign in</Link>}
             </Alert>
           )}
         </div>

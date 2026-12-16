@@ -19,7 +19,7 @@ export function Alert({ tone = "danger", className, children }: {
   return (
     <div role={tone === "danger" ? "alert" : "status"} className={cn("flex items-start gap-3 rounded-md border p-3 text-sm text-foreground", box, className)}>
       <Icon size={20} className={cn("shrink-0", mark)} aria-hidden="true" />
-      <div className="min-w-0 flex-1 break-words">{children}</div>
+      <div className="min-w-0 flex-1 break-words [&_a]:font-semibold [&_a]:text-foreground [&_a]:underline">{children}</div>
     </div>
   );
 }
