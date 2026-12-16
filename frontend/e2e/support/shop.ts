@@ -13,7 +13,7 @@ export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", produ
   await expect(productLink).toBeVisible({ timeout: 20_000 });
   await productLink.click();
   await expect(page.getByRole("heading", { level: 1, name: product })).toBeVisible();
-  await page.getByRole("button", { name: /Add to Cart/i }).click();
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Added");
 
   await page.goto("/cart");

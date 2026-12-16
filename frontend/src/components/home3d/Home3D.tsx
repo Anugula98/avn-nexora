@@ -5,7 +5,7 @@ import type { Storefront, StorefrontLink } from "@/services/storefront";
 import { Categories } from "./Categories";
 import { ModelStudio } from "./ModelStudio";
 import { PrinterHero } from "./PrinterHero";
-import { ProductCard3D } from "./ProductCard3D";
+import { ProductCard } from "@/components/catalog/ProductCard";
 import "./home3d.css";
 
 const standardLinks: StorefrontLink[] = [
@@ -47,7 +47,7 @@ export function Home3D({ home }: { home: Storefront }) {
                 ))}
               </div>
               <div className="h3d-products">
-                {section.products.map((product) => <ProductCard3D key={product.id} product={product} />)}
+                {section.products.map((product) => <ProductCard key={product.id} product={product} />)}
               </div>
             </section>
           );

@@ -1,23 +1,32 @@
 import Link from "next/link";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { icons } from "@/components/ui/icons";
-import { ProductCard } from "./ProductCard";
-import { CatalogFilters } from "./CatalogFilters";
+import { Pagination } from "@/components/ui/pagination";
+import { EmptyState, ErrorState } from "@/components/ui/states";
+import { formatPrice } from "@/lib/price";
 import { fetchBrands, fetchCategories, fetchProductFacets, fetchProducts, type Category, type ProductFacets } from "@/services/catalog";
+import { Choose, FromTo, Keyword, type Choice } from "./CatalogFields";
+import { CatalogFilters, CatalogSort } from "./CatalogFilters";
+import { ProductCard } from "./ProductCard";
 
 export type CatalogParams = Record<string, string | string[] | undefined>;
 
-const sharedFilters = [
-  ["q", "Keyword or SKU"], ["category", "Category"], ["brand", "Brand"], ["product_type", "Product type"],
-  ["min_price", "Minimum price"], ["max_price", "Maximum price"], ["in_stock", "In stock"],
+interface Range { code: string; label: string; min?: number; max?: number }
+
+/** Attribute filters for a catalogue whose attributes are not set up as filters yet. */
+const FALLBACK_FILTERS: Record<string, [code: string, label: string][]> = {
+  filament: [["diameter", "Diameter (mm)"], ["spool_weight", "Spool weight"], ["finish", "Finish"]],
+  printer: [
+    ["technology", "Printing technology"], ["build_volume", "Build volume"], ["nozzle_size", "Nozzle size (mm)"],
+    ["supported_materials", "Supported materials"], ["enclosure", "Enclosure"],
+  ],
+};
+const SORT_OPTIONS: Choice[] = [
+  { value: "", label: "Recommended" }, { value: "newest", label: "Newest" }, { value: "name", label: "Name" },
+  { value: "price_asc", label: "Price: low to high" }, { value: "price_desc", label: "Price: high to low" },
 ];
-const materialFilters = [["material", "Material"], ["colour", "Colour"]];
-const filamentFilters = [["diameter", "Diameter (mm)"], ["spool_weight", "Spool weight"], ["finish", "Finish"]];
-const printerFilters = [
-  ["technology", "Printing technology"], ["build_volume", "Build volume"],
-  ["nozzle_size", "Nozzle size (mm)"], ["supported_materials", "Supported materials"], ["enclosure", "Enclosure"],
-];
-const acceptedFilters = [...sharedFilters, ...materialFilters, ...filamentFilters, ...printerFilters];
-const fieldClass = "min-h-10 w-full min-w-0 rounded-md border border-border bg-surface px-3 text-sm text-foreground";
 
 function normalize(params: CatalogParams): Record<string, string> {
   const safe: Record<string, string> = {};
@@ -27,6 +36,27 @@ function normalize(params: CatalogParams): Record<string, string> {
   }
   if (safe.page && !/^[1-9]\d{0,5}$/.test(safe.page)) delete safe.page;
   return safe;
+}
+
+/** The dropdowns and from-to boxes that fit this category and product type. */
+function describeFilters(facets: ProductFacets, type: string) {
+  const texts = (key: string): string[] => {
+    const values = facets[key];
+    return Array.isArray(values) ? values.filter((value) => typeof value === "string") : [];
+  };
+  const attributes = facets.attribute_filters ?? [];
+  const numeric = attributes.filter((item) => item.data_type === "integer" || item.data_type === "decimal");
+  const named = (item: { name: string; unit: string }) => item.unit ? `${item.name} (${item.unit})` : item.name;
+  return {
+    material: texts("material"),
+    colour: texts("colour"),
+    // A range with one value gives nothing to choose.
+    ranges: numeric.filter((item) => item.min === undefined || item.min !== item.max)
+      .map((item): Range => ({ code: item.code, label: named(item), min: item.min, max: item.max })),
+    choices: attributes.length
+      ? attributes.filter((item) => !numeric.includes(item)).map((item) => ({ code: item.code, label: named(item), values: item.options ?? [] }))
+      : (FALLBACK_FILTERS[type] ?? []).map(([code, label]) => ({ code, label, values: texts(code) })),
+  };
 }
 
 export async function CatalogListing({
@@ -45,12 +75,13 @@ export async function CatalogListing({
     fetchCategories().catch(() => []),
     fetchProductFacets(type, category?.slug || filters.category).catch(() => ({} as ProductFacets)),
   ]);
-  const productTypes: [string, string][] = Array.isArray(facets.product_types)
-    ? facets.product_types.map((item) => [item.value, item.label])
-    : [];
-  const isSearch = route === "/search";
-  const title = category?.name || (isSearch ? "Search Catalog" : productTypes.find(([key]) => key === type)?.[1] || "Shop");
-  const currentPage = Number(filters.page || 1);
+  const types = facets.product_types ?? [];
+  const bySlug = (items: { slug: string; name: string }[]): Choice[] => items.map(({ slug, name }) => ({ value: slug, label: name }));
+  const { material, colour, ranges, choices } = describeFilters(facets, type);
+
+  const title = category?.name
+    || (route === "/search" ? "Search" : types.find((item) => item.value === type)?.label || "Shop");
+  const page = Number(filters.page || 1);
   const isList = filters.view === "list";
 
   function href(update: Record<string, string | undefined>) {
@@ -63,208 +94,120 @@ export async function CatalogListing({
     return query ? `${route}?${query}` : route;
   }
 
+  // Every filter that is on, in words.
+  const nameIn = (items: Choice[], value: string) => items.find((item) => item.value === value)?.label ?? value;
+  const words: Record<string, (value: string) => string> = {
+    q: (value) => `“${value}”`,
+    category: (value) => nameIn(bySlug(categories), value),
+    brand: (value) => nameIn(bySlug(brands), value),
+    product_type: (value) => nameIn(types, value),
+    material: (value) => value,
+    colour: (value) => value,
+    min_price: (value) => `From ${formatPrice(value)}`,
+    max_price: (value) => `Up to ${formatPrice(value)}`,
+    in_stock: () => "In stock",
+    ...Object.fromEntries(choices.map(({ code, label }) => [code, (value: string) => `${label}: ${value}`])),
+    ...Object.fromEntries(ranges.flatMap(({ code, label }) => [
+      [`min_${code}`, (value: string) => `${label} from ${value}`],
+      [`max_${code}`, (value: string) => `${label} up to ${value}`],
+    ])),
+  };
+  const active = Object.keys(filters).filter((key) => key in words).map((key) => ({ key, text: words[key](filters[key]) }));
+  const cleared = href(Object.fromEntries([...active.map(({ key }) => [key, undefined]), ["page", undefined]]));
+
+  const pages = products?.next ? Math.ceil(products.count / products.results.length) : page;
+
   return (
     <div className="space-y-6">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 text-sm text-muted-foreground">
-        <Link href="/">Home</Link><span aria-hidden="true">/</span>
-        {route !== "/shop" && <><Link href="/shop">Shop</Link><span aria-hidden="true">/</span></>}
-        <span aria-current="page">{title}</span>
-      </nav>
-      <header className="rounded-md border border-border bg-surface p-6 md:p-9">
-        <h1 className="text-4xl font-bold tracking-tight md:text-5xl">{title}</h1>
-        {category?.description && <p className="mt-3 max-w-prose text-muted-foreground">{category.description}</p>}
-        {filters.q && <p className="mt-3 text-muted-foreground">Results for “{filters.q}”</p>}
+      <header>
+        <Breadcrumb items={[
+          { label: "Home", href: "/" }, ...(route === "/shop" ? [] : [{ label: "Shop", href: "/shop" }]), { label: title },
+        ]} />
+        <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
+        {category?.description && <p className="mt-2 max-w-prose text-muted-foreground">{category.description}</p>}
+        {filters.q && <p className="mt-2 text-muted-foreground">Results for “{filters.q}”</p>}
       </header>
-      <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <CatalogFilters>
-          <form action={route} className="grid gap-3 border-t border-border p-4">
+      <div className="grid items-start gap-x-6 gap-y-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <CatalogFilters route={route} active={active.length}>
+          {/* The key gives fresh fields when a filter is removed from the list above the products. */}
+          <div key={JSON.stringify(filters)} className="grid gap-4">
             {isList && <input type="hidden" name="view" value="list" />}
-            <label className="grid gap-1 text-sm font-medium">
-              Keyword or SKU <input name="q" className={fieldClass} defaultValue={filters.q} maxLength={100} />
-            </label>
-            <label className="grid gap-1 text-sm font-medium">
-              Product type
-              <select name="product_type" defaultValue={filters.product_type || ""} className={fieldClass}>
-                <option value="">All types</option>
-                {productTypes.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-              </select>
-            </label>
-            {!category && !!categories.length && (
-              <label className="grid gap-1 text-sm font-medium">
-                Category
-                <select name="category" defaultValue={filters.category || ""} className={fieldClass}>
-                  <option value="">All categories</option>
-                  {categories.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
-                </select>
-              </label>
-            )}
-            {!!brands.length && (
-              <label className="grid gap-1 text-sm font-medium">
-                Brand
-                <select name="brand" defaultValue={filters.brand || ""} className={fieldClass}>
-                  <option value="">All brands</option>
-                  {brands.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
-                </select>
-              </label>
-            )}
-            {(() => {
-              const richFilters = Array.isArray(facets.attribute_filters) ? facets.attribute_filters : [];
-              if (richFilters.length > 0) {
-                return (
-                  <>
-                    {materialFilters.map(([key, label]) => {
-                      const rawOptions = facets[key];
-                      const options = Array.isArray(rawOptions) && rawOptions.every((v) => typeof v === "string")
-                        ? rawOptions
-                        : [];
-                      return (
-                        <label key={key} className="grid gap-1 text-sm font-medium">
-                          {label}
-                          {options.length ? (
-                            <select name={key} className={fieldClass} defaultValue={filters[key] || ""}>
-                              <option value="">Any</option>
-                              {Array.from(new Set([...(filters[key] ? [filters[key]] : []), ...options])).map((option) => (
-                                <option key={option} value={option}>{option}</option>
-                              ))}
-                            </select>
-                          ) : <input name={key} className={fieldClass} defaultValue={filters[key]} maxLength={100} />}
-                        </label>
-                      );
-                    })}
-                    {richFilters.map((facet) => {
-                      const label = facet.unit ? `${facet.name} (${facet.unit})` : facet.name;
-                      const isNumeric = facet.data_type === "integer" || facet.data_type === "decimal";
-                      if (isNumeric) {
-                        return (
-                          <div key={facet.code} className="space-y-1">
-                            <p className="text-sm font-medium">{label}</p>
-                            <div className="grid grid-cols-2 gap-2">
-                              <input
-                                type="number"
-                                step="any"
-                                name={`min_${facet.code}`}
-                                placeholder={facet.min !== undefined ? `Min ${facet.min}` : "Min"}
-                                className={fieldClass}
-                                defaultValue={filters[`min_${facet.code}`]}
-                              />
-                              <input
-                                type="number"
-                                step="any"
-                                name={`max_${facet.code}`}
-                                placeholder={facet.max !== undefined ? `Max ${facet.max}` : "Max"}
-                                className={fieldClass}
-                                defaultValue={filters[`max_${facet.code}`]}
-                              />
-                            </div>
-                          </div>
-                        );
-                      }
-                      const options = Array.isArray(facet.options) ? facet.options : [];
-                      return (
-                        <label key={facet.code} className="grid gap-1 text-sm font-medium">
-                          {label}
-                          {options.length ? (
-                            <select name={facet.code} className={fieldClass} defaultValue={filters[facet.code] || ""}>
-                              <option value="">Any</option>
-                              {Array.from(new Set([...(filters[facet.code] ? [filters[facet.code]] : []), ...options])).map((option) => (
-                                <option key={option} value={option}>{option}</option>
-                              ))}
-                            </select>
-                          ) : <input name={facet.code} className={fieldClass} defaultValue={filters[facet.code]} maxLength={100} />}
-                        </label>
-                      );
-                    })}
-                  </>
-                );
-              }
-              const fallbackFilters = [
-                ...(!type || ["filament", "resin"].includes(type) ? materialFilters : []),
-                ...(type === "filament" ? filamentFilters : []),
-                ...(type === "printer" ? printerFilters : []),
-              ];
-              return fallbackFilters.map(([key, label]) => {
-                const rawOptions = facets[key];
-                const options = Array.isArray(rawOptions) && rawOptions.every((v) => typeof v === "string")
-                  ? rawOptions
-                  : [];
-                return (
-                  <label key={key} className="grid gap-1 text-sm font-medium">
-                    {label}
-                    {options.length ? (
-                      <select name={key} className={fieldClass} defaultValue={filters[key] || ""}>
-                        <option value="">Any</option>
-                        {Array.from(new Set([...(filters[key] ? [filters[key]] : []), ...options])).map((option) => (
-                          <option key={option} value={option}>{option}</option>
-                        ))}
-                      </select>
-                    ) : <input name={key} className={fieldClass} defaultValue={filters[key]} maxLength={100} />}
-                  </label>
-                );
-              });
-            })()}
-            <div className="grid grid-cols-2 gap-2">
-              {[["min_price", "Min ₹"], ["max_price", "Max ₹"]].map(([key, label]) => (
-                <label key={key} className="grid gap-1 text-sm font-medium">
-                  {label}
-                  <input type="number" min="0" step="0.01" name={key} className={fieldClass} defaultValue={filters[key]} />
-                </label>
-              ))}
-            </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="in_stock" value="true" defaultChecked={filters.in_stock === "true"} /> In stock only
-            </label>
-            <label className="grid gap-1 text-sm font-medium">
-              Sort by
-              <select name="sort" defaultValue={filters.sort || ""} className={fieldClass}>
-                <option value="">Recommended</option><option value="newest">Newest</option>
-                <option value="name">Name</option><option value="price_asc">Price low to high</option>
-                <option value="price_desc">Price high to low</option>
-              </select>
-            </label>
-            <button type="submit" className="store-button">Apply filters</button>
-          </form>
+            {filters.sort && <input type="hidden" name="sort" value={filters.sort} />}
+            <Keyword value={filters.q} />
+            {!category && <Choose name="category" label="Category" any="All categories" options={bySlug(categories)} value={filters.category} />}
+            <Choose name="material" label="Material" options={material} value={filters.material} />
+            <Choose name="colour" label="Colour" options={colour} value={filters.colour} />
+            <FromTo
+              label="Price before GST (₹)" from={{ name: "min_price", value: filters.min_price }}
+              to={{ name: "max_price", value: filters.max_price }}
+            />
+            <Choose name="brand" label="Brand" any="All brands" options={bySlug(brands)} value={filters.brand} />
+            <Checkbox name="in_stock" value="true" defaultChecked={filters.in_stock === "true"}>In stock only</Checkbox>
+            <Choose name="product_type" label="Product type" any="All types" options={types} value={filters.product_type} />
+            {choices.map(({ code, label, values }) => (
+              <Choose key={code} name={code} label={label} options={values} value={filters[code]} />
+            ))}
+            {ranges.map(({ code, label, min, max }) => (
+              <FromTo
+                key={code} label={label} from={{ name: `min_${code}`, value: filters[`min_${code}`], hint: min }}
+                to={{ name: `max_${code}`, value: filters[`max_${code}`], hint: max }}
+              />
+            ))}
+          </div>
         </CatalogFilters>
-        <section aria-labelledby="product-results-heading" className="min-w-0 space-y-4">
+
+        <section aria-labelledby="product-results-heading" className="min-w-0 space-y-5">
           {/* Product cards use h3, so the results need an h2 beneath the page h1 (heading order). */}
           <h2 id="product-results-heading" className="sr-only">Product results</h2>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {products && <p className="text-sm text-muted-foreground">{products.count} {products.count === 1 ? "product" : "products"}</p>}
-            <div className="flex gap-1">
-              <Link aria-label="Grid view" aria-current={!isList ? "true" : undefined} className={`store-icon ${!isList ? "bg-muted" : ""}`} href={href({ view: undefined })}><icons.grid size={20} aria-hidden="true" /></Link>
-              <Link aria-label="List view" aria-current={isList ? "true" : undefined} className={`store-icon ${isList ? "bg-muted" : ""}`} href={href({ view: "list" })}><icons.list size={20} aria-hidden="true" /></Link>
+          <div className="!mt-0 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              {products && `${products.count} ${products.count === 1 ? "product" : "products"}`}
+            </p>
+            <div className="flex items-center gap-2">
+              <CatalogSort
+                value={filters.sort ?? ""}
+                options={SORT_OPTIONS.map((option) => ({ ...option, href: href({ sort: option.value, page: undefined }) }))}
+              />
+              {([["Grid view", !isList, icons.grid, undefined], ["List view", isList, icons.list, "list"]] as const).map(([label, on, Icon, view]) => (
+                <Link
+                  key={label} href={href({ view })} aria-label={label} aria-current={on ? "true" : undefined}
+                  className={buttonVariants({ variant: on ? "outline" : "ghost", size: "icon" })}
+                >
+                  <Icon size={20} aria-hidden="true" />
+                </Link>
+              ))}
             </div>
           </div>
-          {acceptedFilters.some(([key]) => filters[key]) && (
-            <ul className="flex flex-wrap items-center gap-2">
-              {acceptedFilters.filter(([key]) => filters[key]).map(([key, label]) => (
+          {!!active.length && (
+            <ul aria-label="Active filters" className="flex flex-wrap items-center gap-2">
+              {active.map(({ key, text }) => (
                 <li key={key}>
-                  <Link aria-label={`${key === "in_stock" ? label : `${label} · ${filters[key]}`}, remove filter`} href={href({ [key]: undefined, page: undefined })} className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm">
-                    {key === "in_stock" ? label : `${label} · ${filters[key]}`} <icons.close size={16} aria-hidden="true" />
+                  <Link
+                    href={href({ [key]: undefined, page: undefined })} aria-label={`${text}, remove filter`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md border border-input bg-surface px-3 text-sm hover:bg-muted"
+                  >
+                    {text} <icons.close size={16} aria-hidden="true" />
                   </Link>
                 </li>
               ))}
-              <li><Link href={route} className="px-2 text-sm font-semibold text-primary underline">Clear filters</Link></li>
+              <li><Link href={cleared} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-primary underline">Clear all</Link></li>
             </ul>
           )}
           {!products ? (
-            <p role="status" className="rounded-md border border-border bg-surface p-6">The catalog is temporarily unavailable.</p>
-          ) : products.results.length === 0 ? (
-            <div className="rounded-md border border-border bg-surface p-8">
-              <h2 className="text-xl font-bold">No matching products</h2>
-              <Link href={route} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary">Browse all results <icons.next size={16} aria-hidden="true" /></Link>
-            </div>
+            <ErrorState title="The shop is not available right now">
+              <Link href={href({})} className={buttonVariants()}>Try again</Link>
+            </ErrorState>
+          ) : !products.results.length ? (
+            <EmptyState icon={icons.search} title="No matching products" text="Try fewer filters or another word.">
+              {!!active.length && <Link href={cleared} className={buttonVariants()}>Clear all filters</Link>}
+              <Link href="/shop" className={buttonVariants({ variant: "outline" })}>See all products</Link>
+            </EmptyState>
           ) : (
-            <div className={`grid gap-4 ${isList ? "grid-cols-1" : "grid-cols-1 min-[460px]:grid-cols-2 xl:grid-cols-3"}`}>
-              {products.results.map((product) => <ProductCard key={product.id} product={product} list={isList} />)}
+            <div className={isList ? "grid gap-4" : "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-3 xl:grid-cols-4"}>
+              {products.results.map((product) => <ProductCard key={product.id} product={product} list={isList} compact={!isList} />)}
             </div>
           )}
-          {(products?.previous || products?.next) && (
-            <nav className="flex flex-wrap items-center justify-center gap-4 py-3 text-sm" aria-label="Catalog pagination">
-              {products.previous && <Link className="store-button store-button-secondary" href={href({ page: currentPage > 2 ? String(currentPage - 1) : undefined })}>Previous</Link>}
-              <span aria-current="page">Page {currentPage}</span>
-              {products.next && <Link className="store-button store-button-secondary" href={href({ page: String(currentPage + 1) })}>Next</Link>}
-            </nav>
-          )}
+          <Pagination page={page} pages={pages} href={(target) => href({ page: target > 1 ? String(target) : undefined })} />
         </section>
       </div>
     </div>

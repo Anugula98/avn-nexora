@@ -5,7 +5,7 @@ import { guestCheckout, payWithTestCheckout } from "./support/shop";
 test("guest checkout up to payment step", async ({ page }) => {
   await page.goto("/shop", { waitUntil: "domcontentloaded" });
   await page.getByRole("link", { name: /eSUN PLA\+/i }).first().click();
-  await page.getByRole("button", { name: /Add to Cart/i }).click();
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Added");
   await page.goto("/cart", { waitUntil: "domcontentloaded" });
   await page.getByRole("link", { name: /Proceed to Checkout/i }).click();

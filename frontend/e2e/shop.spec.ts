@@ -19,6 +19,6 @@ test("browse -> search -> open product -> pick variant -> add to cart", async ({
   await expect(page.getByText("DEMO-FIL-CYN")).toBeVisible();
 
   // 5. Add to cart
-  await page.getByRole("button", { name: /Add to Cart/i }).click();
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Added DEMO-FIL-CYN to cart");
 });

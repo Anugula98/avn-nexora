@@ -112,8 +112,8 @@ export function StorefrontSectionView({ section, hero = false }: { section: Stor
         </ul>
       )}
       {!!section.products?.length && (
-        <div className="store-section-products grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {section.products.map((product) => <ProductCard key={product.id} product={product} />)}
+        <div className="store-section-products grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
+          {section.products.map((product) => <ProductCard key={product.id} product={product} compact />)}
         </div>
       )}
     </section>

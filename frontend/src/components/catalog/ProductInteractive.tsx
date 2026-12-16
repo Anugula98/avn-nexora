@@ -1,294 +1,231 @@
 "use client";
 
-import { discountFromMrp, formatInr, priceWithGst } from "@/lib/price";
-import React, { useId, useRef, useState } from "react";
-import { useCanRun3D } from "@/hooks/useCanRun3D";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useRef, useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { icons } from "@/components/ui/icons";
+import { Price } from "@/components/ui/price";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { Swatches } from "@/components/ui/swatches";
+import { toast } from "@/components/ui/toast";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useLiveStock } from "@/hooks/useLiveStock";
-import dynamic from "next/dynamic";
-import Link from "next/link";
-import { icons } from "@/components/ui/icons";
-import { useRouter } from "next/navigation";
-import { FallbackImage } from "@/components/media/FallbackImage";
-import { Button } from "@/components/ui/button";
-import { ApiError, resolvePublicBackendUrl } from "@/services/api";
-import { addToCart, addToWishlist, type Product } from "@/services/catalog";
-import { product3DView } from "@/lib/filament";
+import { useWishlist } from "@/hooks/useWishlist";
+import { formatPrice } from "@/lib/price";
+import { cn } from "@/lib/utils";
+import { ApiError } from "@/services/api";
+import { addToCart, type Product } from "@/services/catalog";
+import { BuyBar } from "./BuyBar";
+import { mapProduct } from "./mapProduct";
+import { ProductPhotos } from "./ProductPhotos";
 
-const loading3D = () => (
-  <p role="status" className="grid h-full place-items-center bg-muted text-sm text-muted-foreground">Loading 3D view…</p>
-);
-// three.js is downloaded only when a visitor opens the 3D view.
-const ProductViewer3D = dynamic(() => import("./ProductViewer3D"), { ssr: false, loading: loading3D });
-const MaterialPreview3D = dynamic(() => import("./MaterialPreview3D"), { ssr: false, loading: loading3D });
-
-
+/** Pictures, variant choice and buying. `preview` is the smaller version in the quick view. */
 export function ProductInteractive({ product, preview = false }: { product: Product; preview?: boolean }) {
   const router = useRouter();
-  const qtyId = useId();
   // False in the server HTML, true once hydrated: a click before hydration would be silently lost.
   const hydrated = useHydrated();
-  const zoom = useRef<HTMLDialogElement>(null);
-  const [selectedId, setSelectedId] = useState<number>(product.variants[0]?.id ?? 0);
-  const minOrderQty = Math.max(1, product.min_order_quantity ?? 1);
-  const [quantity, setQuantity] = useState<number>(minOrderQty);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState<boolean>(false);
+  const buttons = useRef<HTMLDivElement>(null);
+  const messages = useRef<HTMLDivElement>(null);
+  const [selectedId, setSelectedId] = useState(
+    (product.variants.find((variant) => variant.stock_status === "in_stock") ?? product.variants[0])?.id,
+  );
+  const minimum = Math.max(1, product.min_order_quantity ?? 1);
+  const [quantity, setQuantity] = useState(minimum);
+  const [added, setAdded] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<"cart" | "buy" | null>(null);
+  const wishlist = useWishlist();
 
   const variants = useLiveStock(preview ? null : product.slug, product.variants);
-  const selected = variants.find((v) => v.id === selectedId) || variants[0];
-  const [imageId, setImageId] = useState<number | null>(null);
-  const variantImage = product.media.find((media) => media.variant_id === selected?.id);
-  const primaryImage = product.media.find((media) => media.is_primary) ?? product.media[0];
-  const activeImage = product.media.find((media) => media.id === imageId) ?? variantImage ?? primaryImage;
-  const fallbackImageUrl = product.image_url ? resolvePublicBackendUrl(product.image_url) : "";
-  const activeImageSrc = activeImage
-    ? resolvePublicBackendUrl(activeImage.medium_url || activeImage.image_url)
-    : fallbackImageUrl;
-  const activeFullSrc = activeImage
-    ? resolvePublicBackendUrl(activeImage.image_url)
-    : fallbackImageUrl;
-  const activeAlt = activeImage?.alt_text || product.name;
-  const discountPct = selected
-    ? discountFromMrp(selected.price_inr, selected.gst_rate, selected.mrp_inr)
-    : 0;
-  const view3D = preview ? null : product3DView(product, selected);
-  const can3D = useCanRun3D(view3D !== null);
-  const [wants3D, setWants3D] = useState(false);
-  const show3D = wants3D && can3D && view3D !== null;
+  const selected = variants.find((variant) => variant.id === selectedId) ?? variants[0];
+  const inStock = selected?.stock_status === "in_stock";
+  const card = useMemo(() => mapProduct(product), [product]);
+  const look = card.variants.find((variant) => variant.id === selected?.id);
+  // Circles need one variant per colour. Two sizes of the same red would look the same.
+  const asSwatches = card.hasColours && new Set(variants.map((variant) => variant.colour)).size === variants.length;
+  // What sets this variant apart. Values that all variants share are in the specifications table.
+  const listed = new Set([...product.grouped_specifications?.flatMap((group) => group.attributes) ?? [], ...product.attributes ?? []].map((item) => item.code));
+  const details = selected?.resolved_attributes?.filter((item) => (item.source === "variant" || item.is_variant_attribute) && (
+    !listed.has(item.code) || variants.some((variant) =>
+      variant.resolved_attributes?.some((other) => other.code === item.code && other.value !== item.value))
+  )) ?? [];
+  const isSaved = Boolean(selected) && wishlist.saved.includes(selected.id);
   const Title = preview ? "h2" : "h1";
 
-  async function handleAddToCart(buyNow = false) {
+  function select(id: string | number) {
+    setSelectedId(Number(id));
+    setAdded(null);
+    setError(null);
+    wishlist.clearError();
+  }
+
+  async function add(from: "panel" | "bar" | "buy") {
     if (!selected) return;
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
+    setBusy(from === "buy" ? "buy" : "cart");
+    setError(null);
+    setAdded(null);
+    const text = `Added ${selected.sku} to cart.`;
     try {
       await addToCart(selected.id, quantity);
-      if (buyNow) router?.push("/checkout");
-      else setStatusMsg(`Added ${selected.sku} to cart.`);
-    } catch (err) {
-      setErrorMsg(err instanceof ApiError ? err.message : "Could not add to cart.");
+      if (from === "buy") router?.push("/checkout");
+      else if (from === "bar") toast({ text, link: { label: "View cart", href: "/cart" } });
+      else setAdded(text);
+    } catch (problem) {
+      setError(problem instanceof ApiError ? problem.message : "Could not add to cart.");
+      // The button at the bottom of the screen can be far from the message.
+      if (from === "bar") setTimeout(() => messages.current?.scrollIntoView({ block: "center" }));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
-  async function handleAddToWishlist() {
-    if (!selected) return;
-    setErrorMsg(null);
-    setStatusMsg(null);
-    try {
-      await addToWishlist(selected.id);
-      setStatusMsg(`Saved ${selected.sku} to wishlist.`);
-    } catch (err) {
-      setErrorMsg(err instanceof ApiError ? err.message : "Sign in to save to wishlist.");
-    }
-  }
-
+  const cannotBuy = !hydrated || busy !== null || !inStock;
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="space-y-3">
-        <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md border border-border bg-muted">
-          {activeImageSrc ? (
-            <button type="button" className="relative h-full w-full" inert={show3D} aria-label="Enlarge product image" onClick={() => zoom.current?.showModal()}>
-              <FallbackImage fallback={<icons.noImage size={24} className="mx-auto text-muted-foreground" aria-hidden="true" />} src={activeImageSrc} alt={activeAlt} className="h-full w-full object-contain" />
-              <span className="absolute bottom-3 right-3 rounded bg-surface p-2"><icons.zoomIn size={20} aria-hidden="true" /></span>
-            </button>
-          ) : (
-            <icons.noImage size={24} className="text-muted-foreground" aria-hidden="true" />
-          )}
-          {show3D && (
-            <div className="absolute inset-0">
-              {view3D.kind === "model" ? (
-                <ProductViewer3D url={view3D.url} name={product.name} />
-              ) : (
-                <MaterialPreview3D
-                  shape={view3D.shape} colour={view3D.colour} finish={view3D.finish}
-                  label={`3D colour preview: ${selected?.title ?? product.name}`}
-                />
-              )}
-            </div>
-          )}
-        </div>
-        {activeFullSrc && (
-          <dialog ref={zoom} aria-label={product.name} className="store-dialog">
-            <form method="dialog" className="mb-2 flex justify-end">
-              <button aria-label="Close enlarged image" className="store-icon"><icons.close size={20} aria-hidden="true" /></button>
-            </form>
-            <FallbackImage fallback={<p className="p-8 text-center text-sm text-muted-foreground">This picture is not available right now.</p>} src={activeFullSrc} loading="lazy" alt={activeAlt} className="max-h-[72vh] w-full object-contain" />
-          </dialog>
-        )}
-        {(product.media.length > 1 || can3D) && (
-          <div className="flex flex-wrap gap-2">
-            {product.media.map((m, index) => (
-              <button
-                key={m.id}
-                type="button"
-                aria-label={m.alt_text || `Product image ${index + 1}`}
-                aria-pressed={!show3D && m.id === activeImage?.id}
-                onClick={() => { setImageId(m.id); setWants3D(false); }}
-                className="h-16 w-16 overflow-hidden rounded border border-border bg-muted aria-pressed:border-primary"
-              >
-                <FallbackImage fallback={<icons.noImage size={20} className="mx-auto text-muted-foreground" aria-hidden="true" />} src={resolvePublicBackendUrl(m.thumb_url || m.image_url)} alt="" className="h-full w-full object-cover" />
-              </button>
-            ))}
-            {can3D && (
-              <button
-                type="button" aria-label="3D view" aria-pressed={show3D} onClick={() => setWants3D(!show3D)}
-                className="grid h-16 w-16 place-items-center content-center gap-0.5 rounded border border-border bg-surface text-xs font-bold text-foreground aria-pressed:border-primary aria-pressed:text-primary"
-              >
-                <icons.view3d size={20} aria-hidden="true" />3D
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+    <div className={cn("grid items-start gap-6", preview ? "md:grid-cols-2" : "lg:grid-cols-2 lg:gap-12")}>
+      <ProductPhotos product={product} card={card} variant={look} />
 
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            {product.brand_name} • {product.category_name}
-          </p>
-          <Title className="mt-1 text-3xl font-bold tracking-tight text-foreground">{product.name}</Title>
-          <p className="mt-2 text-sm text-muted-foreground">{product.short_description}</p>
+          <p className="text-sm font-semibold text-muted-foreground">{product.brand_name} · {product.category_name}</p>
+          <Title className={cn("mt-1 font-bold tracking-tight", preview ? "text-2xl" : "text-3xl md:text-4xl")}>{product.name}</Title>
+          {product.short_description && <p className="mt-3 text-muted-foreground">{product.short_description}</p>}
         </div>
 
         {selected && (
-          <div className="rounded-lg border border-border bg-surface p-4 space-y-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <div className="flex flex-wrap items-baseline gap-2">
-                <span className="text-2xl font-bold text-foreground">₹{selected.price_inr}</span>
-                <span className="text-sm text-muted-foreground">+ GST</span>
-                {discountPct > 0 && (
-                  <>
-                    <span className="text-sm text-muted-foreground">MRP <s>₹{selected.mrp_inr}</s></span>
-                    <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">
-                      {discountPct}% OFF
-                    </span>
-                  </>
-                )}
-              </div>
-              <span
-                aria-live="polite"
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
-                  selected.stock_status === "in_stock"
-                    ? "bg-primary/15 text-primary"
-                    : "bg-muted text-muted-foreground"
-                }`}
-              >
-                {selected.stock_status === "in_stock" ? "In Stock" : "Out of Stock"}
-              </span>
+          <div className="space-y-3">
+            <Price amount={selected.price_inr} gstRate={selected.gst_rate} mrp={selected.mrp_inr} size="large" />
+            <div className="flex flex-wrap items-center gap-2">
+              <span aria-live="polite"><Badge tone={inStock ? "success" : "neutral"}>{inStock ? "In stock" : "Out of stock"}</Badge></span>
+              {selected.low_stock_count !== null && <Badge tone="warning">Only {selected.low_stock_count} left in stock</Badge>}
             </div>
-            <p className="text-sm text-foreground">
-              {formatInr(priceWithGst(selected.price_inr, selected.gst_rate))} including{" "}
-              {Number(selected.gst_rate)}% GST
+            <p className="text-sm text-muted-foreground">
+              SKU: <span className="font-semibold text-foreground">{selected.sku}</span>
+              {" · "}GST {Number(selected.gst_rate)}%{selected.hsn_code && ` · HSN ${selected.hsn_code}`}
             </p>
-            <p className="text-xs text-muted-foreground">
-              SKU: <span className="font-mono text-foreground">{selected.sku}</span> • GST{" "}
-              {selected.gst_rate}% • HSN {selected.hsn_code}
+          </div>
+        )}
+
+        {selected && variants.length > 0 && (asSwatches || variants.length > 1) && (
+          <div>
+            <p className="text-sm text-muted-foreground">
+              {asSwatches ? "Colour" : "Option"}: <b className="font-semibold text-foreground">{selected.title}</b>
             </p>
-            {selected.low_stock_count !== null && (
-              <p className="text-xs font-medium text-amber-400">
-                Only {selected.low_stock_count} left in stock
-              </p>
+            {asSwatches ? (
+              <Swatches
+                size="large" label="Colour" selected={selected.id} onSelect={select}
+                items={variants.map((variant) => ({
+                  key: variant.id, name: variant.title, soldOut: variant.stock_status !== "in_stock",
+                  hex: card.variants.find((item) => item.id === variant.id)?.hex ?? null,
+                }))}
+              />
+            ) : (
+              <div role="group" aria-label="Option" className="mt-2 flex flex-wrap gap-2">
+                {variants.map((variant) => (
+                  <button
+                    key={variant.id} type="button" aria-pressed={variant.id === selected.id} onClick={() => select(variant.id)}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md border border-input bg-surface px-3 py-2 text-left text-sm font-semibold hover:bg-muted aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary"
+                  >
+                    {variant.colour_hex && <span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-input" style={{ backgroundColor: variant.colour_hex }} />}
+                    <span>{variant.title}</span>
+                    {variant.stock_status !== "in_stock" && <span className="font-normal text-muted-foreground">Out of stock</span>}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
         )}
 
-        {product.variants.length > 0 && (
-          <div className="space-y-2">
-            <p className="text-sm font-semibold text-foreground">Select Variant</p>
-            <div className="flex flex-wrap gap-2">
-              {product.variants.map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  aria-pressed={v.id === selected?.id}
-                  onClick={() => { setSelectedId(v.id); setImageId(null); }}
-                  className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
-                    v.id === selected?.id
-                      ? "border-primary bg-primary/10 text-foreground"
-                      : "border-border bg-surface text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {v.colour_hex && (
-                    <span
-                      className="inline-block h-3.5 w-3.5 rounded-full border border-border"
-                      style={{ backgroundColor: v.colour_hex }}
-                    />
-                  )}
-                  <span>{v.title}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+        {details.length > 0 && (
+          <dl className="grid gap-x-8 text-sm sm:grid-cols-2">
+            {details.map((item) => (
+              <div key={item.code} className="flex justify-between gap-3 border-b border-border py-2">
+                <dt className="text-muted-foreground">{item.name}</dt>
+                <dd className="text-right font-semibold">{item.value} {item.unit}</dd>
+              </div>
+            ))}
+          </dl>
         )}
 
-        {selected?.resolved_attributes &&
-          selected.resolved_attributes.some((a) => a.source === "variant" || a.is_variant_attribute) && (
-            <div className="rounded-md border border-border bg-muted/40 p-3 space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Variant Specifications
-              </p>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                {selected.resolved_attributes
-                  .filter((a) => a.source === "variant" || a.is_variant_attribute)
-                  .map((a) => (
-                    <div key={a.code} className="flex justify-between gap-2">
-                      <dt className="text-muted-foreground">{a.name}</dt>
-                      <dd className="font-medium text-foreground">
-                        {a.value} {a.unit}
-                      </dd>
-                    </div>
-                  ))}
-              </dl>
-            </div>
+        <div ref={buttons} className="flex flex-wrap gap-3">
+          <QuantityStepper label="Quantity" value={quantity} onChange={setQuantity} min={minimum} max={Math.max(100, minimum)} disabled={!inStock} />
+          <Button size="lg" className="min-w-40 flex-1" loading={busy === "cart"} disabled={cannotBuy} onClick={() => void add("panel")}>
+            {busy === "cart" ? "Adding…" : "Add to cart"}
+          </Button>
+          {!preview && (
+            <Button size="lg" variant="outline" className="min-w-40 flex-1" loading={busy === "buy"} disabled={cannotBuy} onClick={() => void add("buy")}>
+              Buy now
+            </Button>
           )}
+        </div>
+        {minimum > 1 && <p className="text-sm text-muted-foreground">The smallest order is {minimum} pieces.</p>}
 
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <label htmlFor={qtyId} className="sr-only">
-            Quantity
-          </label>
-          <input
-            id={qtyId}
-            type="number"
-            min={minOrderQty}
-            max={100}
-            value={quantity}
-            onChange={(e) => setQuantity(Math.max(minOrderQty, Math.min(100, Math.trunc(Number(e.target.value)) || minOrderQty)))}
-            className="h-10 w-20 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
-          />
-          <Button
-            type="button"
-            disabled={!hydrated || busy || !selected || selected.stock_status !== "in_stock"}
-            onClick={() => void handleAddToCart()}
-          >
-            {busy ? "Reserving..." : "Add to Cart"}
-          </Button>
-          {!preview && <Button type="button" variant="outline" disabled={!hydrated || busy || selected?.stock_status !== "in_stock"} onClick={() => void handleAddToCart(true)}>Buy Now</Button>}
-          <Button type="button" variant="outline" onClick={handleAddToWishlist} disabled={!selected}>
-            Save to Wishlist
-          </Button>
-          <Link href={`/compare?ids=${product.id}`} className="store-button store-button-secondary">Compare</Link>
-          {!preview && <Link href="/b2b#enterprise-enquiry" className="text-sm font-semibold text-primary underline">Bulk enquiry</Link>}
+        <div ref={messages} className="space-y-3 empty:hidden">
+          {added && (
+            <Alert tone="success">{added} <Link href="/cart" className="font-semibold text-primary underline">View cart</Link></Alert>
+          )}
+          {error && <Alert>{error}</Alert>}
+          {wishlist.error && (
+            <Alert>
+              {wishlist.error.text} {wishlist.error.signIn && <Link href="/login" className="font-semibold text-primary underline">Sign in</Link>}
+            </Alert>
+          )}
         </div>
 
-        {statusMsg && (
-          <div role="status" className="rounded-md border border-primary/40 bg-primary/10 p-3 text-sm">
-            {statusMsg}{" "}
-            <Link href="/cart" className="font-semibold text-primary underline">
-              View Cart
+        <div className="-ml-3 flex flex-wrap gap-x-1">
+          {selected && (
+            <Button variant="ghost" size="sm" aria-pressed={isSaved} disabled={!hydrated} onClick={() => void wishlist.toggle(selected.id)}>
+              <icons.wishlist size={20} fill={isSaved ? "currentColor" : "none"} className={isSaved ? "text-danger" : undefined} aria-hidden="true" />
+              {isSaved ? "Saved to wishlist" : "Save to wishlist"}
+            </Button>
+          )}
+          <Link href={`/compare?ids=${product.id}`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            <icons.compare size={20} aria-hidden="true" /> Compare
+          </Link>
+          {!preview && (
+            <Link href="/b2b#enterprise-enquiry" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              <icons.corporate size={20} aria-hidden="true" /> Bulk enquiry
             </Link>
-          </div>
-        )}
-        {errorMsg && (
-          <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
-            {errorMsg}
-          </div>
+          )}
+        </div>
+
+        {!preview && (
+          <ul className="grid gap-4 rounded-lg border border-border bg-surface p-4 text-sm">
+            <li className="flex gap-3">
+              <icons.delivery size={20} className="shrink-0 text-primary" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">Delivery</p>
+                <p className="text-muted-foreground">
+                  {!!product.lead_time_days && `Ready to send in ${product.lead_time_days} business ${product.lead_time_days === 1 ? "day" : "days"}. `}
+                  The delivery cost is worked out at checkout from your address.
+                </p>
+              </div>
+            </li>
+            {!!product.warranty_months && (
+              <li className="flex gap-3">
+                <icons.warranty size={20} className="shrink-0 text-primary" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold">Warranty</p>
+                  <p className="text-muted-foreground">{product.warranty_months} {product.warranty_months === 1 ? "month" : "months"}</p>
+                </div>
+              </li>
+            )}
+          </ul>
         )}
       </div>
+
+      {!preview && selected && (
+        <BuyBar target={buttons}>
+          <p className="min-w-0 text-sm text-muted-foreground">
+            <strong className="block font-display text-lg leading-tight text-foreground">{formatPrice(selected.price_inr)}</strong> + GST
+          </p>
+          <Button size="lg" loading={busy === "cart"} disabled={cannotBuy} onClick={() => void add("bar")}>
+            {!inStock ? "Out of stock" : busy === "cart" ? "Adding…" : "Add to cart"}
+          </Button>
+        </BuyBar>
+      )}
     </div>
   );
 }

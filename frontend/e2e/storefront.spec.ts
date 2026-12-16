@@ -73,7 +73,7 @@ test("reduced motion keeps product photos and offers no 3D view", async ({ brows
   const page = await context.newPage();
   await page.goto("/products/demo-pla-plus-filament");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("button", { name: "3D view" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "View in 3D" })).toHaveCount(0);
   await expect(page.locator("main canvas")).toHaveCount(0);
   await context.close();
 });
@@ -87,6 +87,6 @@ test("an open product page follows stock changes", async ({ page }) => {
     await route.fulfill({ response, json: product });
   });
   await page.goto("/products/demo-pla-plus-filament");
-  await expect(page.getByText("Out of Stock", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add to Cart" })).toBeDisabled();
+  await expect(page.getByText("Out of stock", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add to cart", exact: true })).toBeDisabled();
 });

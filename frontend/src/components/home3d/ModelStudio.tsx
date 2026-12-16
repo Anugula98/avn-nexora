@@ -11,7 +11,7 @@ import type { StorefrontLink } from "@/services/storefront";
 import type { Measurements } from "@/three/stl";
 import type { Turntable as View } from "@/three/turntable";
 import { Swatches } from "@/components/ui/swatches";
-import { Turntable } from "./Turntable";
+import { Turntable } from "@/components/three/Turntable";
 
 const COLOURS = [
   { key: "Orange", name: "Orange", hex: "#f08a24" },

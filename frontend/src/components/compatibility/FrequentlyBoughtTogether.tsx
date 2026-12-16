@@ -1,67 +1,66 @@
 "use client";
 
-import React, { useState } from "react";
 import Link from "next/link";
-import { addToCart, type CompatibleProductItem } from "@/services/catalog";
+import { useState } from "react";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { icons } from "@/components/ui/icons";
+import { toast } from "@/components/ui/toast";
+import { useHydrated } from "@/hooks/useHydrated";
+import { formatPrice } from "@/lib/price";
+import { ApiError } from "@/services/api";
+import { addToCart, type CompatibleProductItem } from "@/services/catalog";
 
 export function FrequentlyBoughtTogether({ items }: { items: CompatibleProductItem[] }) {
-  const actionable = items.filter((i) => i.default_variant_id !== null).slice(0, 3);
+  const shown = items.filter((item) => item.default_variant_id !== null).slice(0, 3);
+  const hydrated = useHydrated();
   const [busyId, setBusyId] = useState<number | null>(null);
   const [addedIds, setAddedIds] = useState<number[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!actionable.length) return null;
+  if (!shown.length) return null;
 
-  async function quickAdd(item: CompatibleProductItem) {
+  async function add(item: CompatibleProductItem) {
     if (!item.default_variant_id) return;
     setBusyId(item.id);
+    setError(null);
     try {
       await addToCart(item.default_variant_id, 1);
-      setAddedIds((prev) => [...prev, item.id]);
+      setAddedIds((ids) => [...ids, item.id]);
+      toast({ text: `Added ${item.name} to cart.`, link: { label: "View cart", href: "/cart" } });
+    } catch (problem) {
+      setError(`${item.name}: ${problem instanceof ApiError ? problem.message : "could not be added to the cart."}`);
     } finally {
       setBusyId(null);
     }
   }
 
   return (
-    <section className="space-y-3 border-t border-border pt-6">
+    <section className="space-y-5 border-t border-border pt-8">
       <div>
-        <h2 className="text-xl font-bold">Recommended Add-Ons</h2>
-        <p className="text-xs text-muted-foreground">
-          Commercial add-on suggestions (verify technical fitment in the compatibility table below).
-        </p>
+        <h2 className="text-2xl font-bold">Goes well with this</h2>
+        <p className="mt-1 text-muted-foreground">Check the compatibility table below before you order.</p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {actionable.map((item) => {
-          const isAdded = addedIds.includes(item.id);
+      {error && <Alert>{error}</Alert>}
+      <ul className="grid gap-4 md:grid-cols-3">
+        {shown.map((item) => {
+          const added = addedIds.includes(item.id);
           return (
-            <div
-              key={item.id}
-              className="flex flex-col justify-between gap-2 rounded-lg border border-border bg-surface p-3"
-            >
-              <div>
-                <Link
-                  href={`/products/${item.slug}`}
-                  className="text-sm font-semibold text-foreground hover:text-primary"
-                >
-                  {item.name}
-                </Link>
-                <p className="text-xs text-muted-foreground">
-                  {item.brand_name} • ₹{item.min_price_inr} + GST
-                </p>
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
+              <div className="min-w-0 text-sm">
+                <Link href={`/products/${item.slug}`} className="text-base font-semibold hover:text-primary hover:underline">{item.name}</Link>
+                <p className="text-muted-foreground">{item.brand_name}</p>
+                <p><b className="font-semibold">{formatPrice(item.min_price_inr)}</b> <span className="text-muted-foreground">+ GST</span></p>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busyId === item.id || isAdded}
-                onClick={() => void quickAdd(item)}
-              >
-                {isAdded ? "Added to Cart" : busyId === item.id ? "Adding..." : "Quick Add"}
+              <Button variant="outline" loading={busyId === item.id} disabled={!hydrated || added} onClick={() => void add(item)}>
+                {added && <icons.done size={16} aria-hidden="true" />}
+                {added ? "Added" : busyId === item.id ? "Adding…" : "Add"}
+                <span className="sr-only"> {item.name}{added ? "" : " to cart"}</span>
               </Button>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }

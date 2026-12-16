@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   createScene: vi.fn(),
   addTurntable: vi.fn(),
   addToCart: vi.fn(),
+  addToWishlist: vi.fn(),
+  removeFromWishlist: vi.fn(),
   loadGlb: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -19,13 +21,16 @@ vi.mock("@/three/printerScene", () => ({ createPrinterScene: mocks.createScene }
 vi.mock("@/three/turntable", () => ({ addTurntable: mocks.addTurntable, loadGlb: mocks.loadGlb }));
 vi.mock("@/services/catalog", async (original) => ({
   ...(await original<typeof import("@/services/catalog")>()), addToCart: mocks.addToCart,
+  addToWishlist: mocks.addToWishlist, removeFromWishlist: mocks.removeFromWishlist,
 }));
 
 import { Categories } from "@/components/home3d/Categories";
-import { mapProduct } from "@/components/home3d/mapProduct";
+import { mapProduct } from "@/components/catalog/mapProduct";
 import { ModelStudio } from "@/components/home3d/ModelStudio";
 import { PrinterHero } from "@/components/home3d/PrinterHero";
-import { ProductCard3D } from "@/components/home3d/ProductCard3D";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { Toaster } from "@/components/ui/toast";
+import { ApiError } from "@/services/api";
 import type { Product, ProductVariant } from "@/services/catalog";
 
 const variant = (id: number, over: Partial<ProductVariant> = {}): ProductVariant => ({
@@ -61,7 +66,7 @@ afterEach(() => {
 describe("product mapping", () => {
   it("measures the discount from MRP to the price with GST", () => {
     const [first] = mapProduct(product()).variants;
-    expect(first).toMatchObject({ price: 599, priceWithGst: 706.82, mrp: 1299, discount: 46 });
+    expect(first).toMatchObject({ price: 599, gstRate: 18, mrp: 1299, discount: 46 });
   });
 
   it("keeps variants without a colour value and tells repeated colours apart", () => {
@@ -82,7 +87,7 @@ describe("product mapping", () => {
 
 describe("product card", () => {
   it("shows nine colours, then all of them", () => {
-    render(<ProductCard3D product={product()} />);
+    render(<ProductCard product={product()} />);
     const colours = within(screen.getByRole("group", { name: /Colour of/ }));
     expect(colours.getAllByRole("button")).toHaveLength(10);
     fireEvent.click(colours.getByRole("button", { name: "Show 3 more colours" }));
@@ -91,9 +96,9 @@ describe("product card", () => {
 
   it("changes the 3D colour, SKU, price and stock with the swatch, and adds that variant to the cart", async () => {
     mocks.addToCart.mockResolvedValue({});
-    const { container } = render(<ProductCard3D product={product({ min_order_quantity: 2, variants: [
+    const { container } = render(<><ProductCard product={product({ min_order_quantity: 2, variants: [
       variant(1), variant(2, { price_inr: "700.00" }), variant(3, { stock_status: "out_of_stock" }),
-    ] })} />);
+    ] })} /><Toaster /></>);
     await screen.findByRole("img", { name: /in Colour 1/ });
     fireEvent.click(screen.getByRole("button", { name: "Colour 2" }));
     expect(mocks.view.setColor).toHaveBeenLastCalledWith("#000002");
@@ -113,12 +118,52 @@ describe("product card", () => {
     const variants = product().variants.map((item) => ({
       ...item, stock_status: item.id === 11 ? "in_stock" as const : "out_of_stock" as const,
     }));
-    render(<ProductCard3D product={product({ variants })} />);
+    render(<ProductCard product={product({ variants })} />);
     expect(screen.getByRole("button", { name: "Colour 11" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("shows four colours in a narrow column, with the chosen one among them", () => {
+    const variants = product().variants.map((item) => ({
+      ...item, stock_status: item.id === 11 ? "in_stock" as const : "out_of_stock" as const,
+    }));
+    render(<ProductCard product={product({ variants })} compact />);
+    const colours = within(screen.getByRole("group", { name: /Colour of/ }));
+    expect(colours.getAllByRole("button")).toHaveLength(5);
+    expect(colours.getByRole("button", { name: "Colour 11" })).toHaveAttribute("aria-pressed", "true");
+    expect(colours.getByRole("button", { name: "Show 8 more colours" })).toBeInTheDocument();
+  });
+
+  it("sends the customer to the product page when it cannot tell the options apart by colour", () => {
+    render(<ProductCard product={product({ variants: [
+      variant(1, { colour: "", price_inr: "900.00", stock_status: "out_of_stock" }), variant(2, { colour: "", price_inr: "700.00" }),
+    ] })} />);
+    expect(screen.getByText("From")).toBeInTheDocument();
+    expect(screen.getByText("₹700")).toBeInTheDocument();
+    expect(screen.getByText("In stock")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add to cart/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View options/ })).toHaveAttribute("href", "/products/pla-matte");
+  });
+
+  it("saves the chosen colour to the wishlist, takes it off again, and asks a visitor to sign in", async () => {
+    mocks.addToWishlist.mockResolvedValue([]);
+    mocks.removeFromWishlist.mockResolvedValue(undefined);
+    render(<ProductCard product={product()} />);
+    const save = screen.getByRole("button", { name: /Save .* to wishlist/ });
+    fireEvent.click(save);
+    await waitFor(() => expect(save).toHaveAttribute("aria-pressed", "true"));
+    expect(mocks.addToWishlist).toHaveBeenCalledWith(1);
+    fireEvent.click(save);
+    await waitFor(() => expect(save).toHaveAttribute("aria-pressed", "false"));
+    expect(mocks.removeFromWishlist).toHaveBeenCalledWith(1);
+
+    mocks.addToWishlist.mockRejectedValue(new ApiError("Authentication credentials were not provided.", 403));
+    fireEvent.click(save);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sign in to save products to your wishlist.");
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
+  });
+
   it("shows a product's photo first, with the 3D view as an option", async () => {
-    render(<ProductCard3D product={product({ image_url: "https://example.invalid/p.png" })} />);
+    render(<ProductCard product={product({ image_url: "https://example.invalid/p.png" })} />);
     expect(screen.getByRole("img", { name: "AVN Nexora PLA Matte Filament" })).toBeInTheDocument();
     expect(mocks.addTurntable).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /3D view/ }));

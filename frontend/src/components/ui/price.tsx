@@ -3,11 +3,15 @@ import { discountFromMrp, formatPrice, priceWithGst } from "@/lib/price";
 import { Badge } from "./badge";
 
 /** A catalogue price, which is before GST: the price, MRP, discount, and what it comes to with GST. */
-export function Price({ amount, gstRate, mrp, size = "default", className }: {
+export function Price({ amount, gstRate, mrp, from = false, showDiscount = true, size = "default", className }: {
   amount: number | string;
   gstRate: number | string;
   /** MRP includes all taxes. It is shown only when it is above the price with GST. */
   mrp?: number | string | null;
+  /** For several prices: "From ₹1,299". */
+  from?: boolean;
+  /** Switch off where the discount is already shown, for example on the picture. */
+  showDiscount?: boolean;
   size?: "default" | "large";
   className?: string;
 }) {
@@ -15,6 +19,7 @@ export function Price({ amount, gstRate, mrp, size = "default", className }: {
   return (
     <div className={className}>
       <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        {from && <span>From </span>}
         <strong className={cn("font-display font-bold text-foreground", size === "large" ? "text-3xl" : "text-xl")}>
           {formatPrice(amount)}
         </strong>{" "}
@@ -22,7 +27,7 @@ export function Price({ amount, gstRate, mrp, size = "default", className }: {
         {discount > 0 && mrp && (
           <>
             <span>MRP <s>{formatPrice(mrp)}</s></span>{" "}
-            <Badge tone="success">{discount}% off</Badge>
+            {showDiscount && <Badge tone="success">{discount}% off</Badge>}
           </>
         )}
       </p>{" "}

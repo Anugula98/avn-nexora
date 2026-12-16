@@ -56,7 +56,7 @@ print("STATE=" + json.dumps(o and {"order": o.status, "payment": [p.status for p
 async function addToCart(page) {
   await page.goto(`${web}/shop`, { waitUntil: "domcontentloaded" });
   await page.getByRole("link", { name: /eSUN PLA\+/i }).first().click({ timeout: 20_000 });
-  await page.getByRole("button", { name: /Add to Cart/i }).click({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click({ timeout: 20_000 });
 }
 
 async function checkout(page) {

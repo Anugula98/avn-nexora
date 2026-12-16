@@ -1,80 +1,66 @@
 "use client";
 
-import React, { useState } from "react";
-import { checkCompatibilityApi, type CompatibilityCheckResult } from "@/services/catalog";
+import { useState } from "react";
+import { Alert } from "@/components/ui/alert";
+import { statusLabel } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
+import { useHydrated } from "@/hooks/useHydrated";
+import { checkCompatibilityApi, type CompatibilityCheckResult } from "@/services/catalog";
 import { CompatibilityStatus } from "./CompatibilityStatus";
 
 export function CompatibilityChecker({
   sourceSlug,
   targetOptions,
-  label = "Check Compatibility with Printer",
+  label = "Your printer",
 }: {
   sourceSlug: string;
   targetOptions: { slug: string; name: string }[];
   label?: string;
 }) {
-  const [selectedTarget, setSelectedTarget] = useState<string>(targetOptions[0]?.slug ?? "");
+  const hydrated = useHydrated();
+  const [target, setTarget] = useState(targetOptions[0]?.slug ?? "");
   const [result, setResult] = useState<CompatibilityCheckResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!targetOptions.length) return null;
 
-  async function handleCheck() {
-    if (!selectedTarget) return;
+  async function check() {
+    if (!target) return;
     setLoading(true);
     setError(null);
+    setResult(null);
     try {
-      const res = await checkCompatibilityApi({
-        source_product: selectedTarget,
-        target_product: sourceSlug,
-      });
-      setResult(res);
+      setResult(await checkCompatibilityApi({ source_product: target, target_product: sourceSlug }));
     } catch {
-      setError("Could not evaluate compatibility right now.");
+      setError("The compatibility could not be checked right now. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-4 space-y-3">
-      <p className="text-sm font-semibold text-foreground">{label}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label={label}
-          value={selectedTarget}
-          onChange={(e) => {
-            setSelectedTarget(e.target.value);
-            setResult(null);
-          }}
-          className="min-h-10 flex-1 min-w-[200px] rounded-md border border-border bg-background px-3 text-sm text-foreground"
-        >
-          {targetOptions.map((opt) => (
-            <option key={opt.slug} value={opt.slug}>
-              {opt.name}
-            </option>
-          ))}
-        </select>
-        <Button type="button" onClick={() => void handleCheck()} disabled={loading}>
-          {loading ? "Checking..." : "Check Compatibility"}
-        </Button>
+    <div className="max-w-2xl space-y-4 rounded-lg border border-border bg-surface p-4 sm:p-6">
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label={label} className="min-w-52 flex-1">
+          <Select value={target} onChange={(event) => { setTarget(event.target.value); setResult(null); }}>
+            {targetOptions.map((option) => <option key={option.slug} value={option.slug}>{option.name}</option>)}
+          </Select>
+        </Field>
+        <Button loading={loading} disabled={!hydrated} onClick={() => void check()}>{loading ? "Checking…" : "Check"}</Button>
       </div>
-      {error && <p className="text-xs text-red-700 dark:text-red-300">{error}</p>}
-      {result && (
-        <div className="space-y-1 rounded-md border border-border bg-muted/40 p-3 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CompatibilityStatus
-              status={result.status}
-              isVerified={result.is_verified}
-              source={result.verification_source}
-            />
-            <span className="text-muted-foreground">Basis: {result.basis.replace(/_/g, " ")}</span>
+      {error && <Alert>{error}</Alert>}
+      <div aria-live="polite">
+        {result && (
+          <div className="space-y-2 text-sm">
+            <CompatibilityStatus status={result.status} isVerified={result.is_verified} source={result.verification_source} />
+            <p className="text-muted-foreground">Based on: {statusLabel(result.basis).toLowerCase()}</p>
+            {result.notes && <p>{result.notes}</p>}
           </div>
-          {result.notes && <p className="text-muted-foreground">{result.notes}</p>}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

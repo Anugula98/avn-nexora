@@ -9,10 +9,12 @@ vi.mock("next/dynamic", () => ({
       return <div data-testid="viewer">{JSON.stringify(props)}</div>;
     },
 }));
+vi.mock("@/components/three/Turntable", () => ({
+  Turntable: ({ model, colour }: Record<string, unknown>) => <div data-testid="viewer">{JSON.stringify({ model, colour })}</div>,
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
-import { product3DView, variantFinish } from "@/lib/filament";
 import type { Product, ProductVariant } from "@/services/catalog";
 import { canRun3D } from "@/lib/webgl";
 
@@ -28,7 +30,7 @@ const filament: Product = {
   variants: [variant(1, "Matte Black", "#111111"), variant(2, "Silk Cyan", "#00e5ff"), variant(3, "Sample", "")],
 };
 const MODEL = "https://res.cloudinary.com/demo/raw/upload/printer.glb";
-const tab = () => screen.queryByRole("button", { name: "3D view" });
+const tab = () => screen.queryByRole("button", { name: "View in 3D" });
 const shown = () => JSON.parse(screen.getByTestId("viewer").textContent ?? "{}");
 
 beforeEach(() => {
@@ -41,16 +43,16 @@ afterEach(() => {
 });
 
 describe("product page 3D view", () => {
-  it("opens on the image, then previews the chosen colour and finish", () => {
+  it("opens on the image, then shows the chosen colour in 3D", () => {
     render(<ProductInteractive product={filament} />);
     expect(screen.queryByTestId("viewer")).not.toBeInTheDocument();
     fireEvent.click(tab()!);
-    expect(shown()).toMatchObject({ shape: "spool", colour: "#111111", finish: { name: "matte" } });
+    expect(shown()).toEqual({ model: "spool", colour: "#111111" });
     fireEvent.click(screen.getByRole("button", { name: "Silk Cyan" }));
-    expect(shown()).toMatchObject({ colour: "#00e5ff", finish: { name: "silk" } });
-    expect(screen.getByLabelText("Enlarge product image")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Front" }));
+    expect(shown()).toEqual({ model: "spool", colour: "#00e5ff" });
+    fireEvent.click(tab()!);
     expect(screen.queryByTestId("viewer")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Enlarge product image")).toBeInTheDocument();
   });
 
   it("offers the model of any product that has one", () => {
@@ -59,15 +61,31 @@ describe("product page 3D view", () => {
     expect(shown()).toEqual({ url: MODEL, name: "PLA" });
   });
 
-  it("shows no 3D control without a model, without a usable colour, or without WebGL", () => {
+  it("shows no 3D control without a model or without WebGL", () => {
     const { unmount } = render(<ProductInteractive product={{ ...filament, product_type: "printer" }} />);
     expect(tab()).not.toBeInTheDocument();
     unmount();
-    const plain = render(<ProductInteractive product={{ ...filament, variants: [filament.variants[2]] }} />);
-    expect(tab()).not.toBeInTheDocument();
-    plain.unmount();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
     render(<ProductInteractive product={filament} />);
+    expect(tab()).not.toBeInTheDocument();
+  });
+
+  it("shows the chosen variant's own photo until another picture is picked", () => {
+    const media = [
+      ...filament.media, { ...filament.media[0], id: 10, variant_id: 2, image_url: "/cyan.png", alt_text: "Cyan spool", is_primary: false },
+    ];
+    render(<ProductInteractive product={{ ...filament, media }} />);
+    const shownPhoto = () => screen.getByRole("button", { name: "Enlarge product image" }).querySelector("img");
+    expect(shownPhoto()).toHaveAttribute("alt", "Front");
+    fireEvent.click(screen.getByRole("button", { name: "Silk Cyan" }));
+    expect(shownPhoto()).toHaveAttribute("alt", "Cyan spool");
+    fireEvent.click(screen.getByRole("button", { name: "Front" }));
+    expect(shownPhoto()).toHaveAttribute("alt", "Front");
+  });
+
+  it("uses the 3D view as the picture of a product without photos", () => {
+    render(<ProductInteractive product={{ ...filament, product_type: "resin", media: [] }} />);
+    expect(shown()).toEqual({ model: "resin", colour: "#111111" });
     expect(tab()).not.toBeInTheDocument();
   });
 
@@ -80,19 +98,5 @@ describe("product page 3D view", () => {
       getParameter: () => renderer,
     } as unknown as RenderingContext);
     expect(canRun3D()).toBe(expected);
-  });
-});
-
-describe("finish from variant words", () => {
-  it.each([
-    ["Matte Black", "matte"], ["Silk Gold", "silk"], ["Metallic Silver 1kg", "metallic"],
-    ["Electric Cyan", "satin"], ["Formatted", "satin"],
-  ])("%s is %s", (title, finish) => {
-    expect(variantFinish(variant(1, title, "")).name).toBe(finish);
-  });
-
-  it("uses a bottle for resin", () => {
-    const view = product3DView({ ...filament, product_type: "resin" }, filament.variants[0]);
-    expect(view).toMatchObject({ kind: "material", shape: "bottle" });
   });
 });

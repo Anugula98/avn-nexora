@@ -37,25 +37,25 @@ describe("live stock", () => {
   it("corrects a cached page at once and again after 30 seconds", async () => {
     mockApi([api({ price_inr: "850.00", low_stock_count: 2 })]);
     render(<ProductInteractive product={product} />);
-    expect(screen.getByText("₹900.00")).toBeInTheDocument();
+    expect(screen.getByText("₹900")).toBeInTheDocument();
     await pass(0);
-    expect(screen.getByText("₹850.00")).toBeInTheDocument();
+    expect(screen.getByText("₹850")).toBeInTheDocument();
     expect(screen.getByText(/Only 2 left/)).toBeInTheDocument();
 
     mockApi([api({ stock_status: "out_of_stock" })]);
     await pass(30_000);
-    expect(screen.getByText("Out of Stock")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add to Cart" })).toBeDisabled();
+    expect(screen.getByText("Out of stock")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add to cart" })).toBeDisabled();
   });
 
   it("keeps the last values while the API fails, and stops a withdrawn variant from being bought", async () => {
     mockApi([{ path: "/catalog/products/pla/", networkError: true }]);
     render(<ProductInteractive product={product} />);
     await pass(30_000);
-    expect(screen.getByText("In Stock")).toBeInTheDocument();
+    expect(screen.getByText("In stock")).toBeInTheDocument();
     mockApi([{ path: "/catalog/products/pla/", body: { ...product, variants: [] } }]);
     await pass(30_000);
-    expect(screen.getByText("Out of Stock")).toBeInTheDocument();
+    expect(screen.getByText("Out of stock")).toBeInTheDocument();
   });
 
   it("pauses in a hidden tab, refreshes on return and stops after leaving the page", async () => {

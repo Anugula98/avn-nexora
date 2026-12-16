@@ -41,7 +41,7 @@ export function Toaster() {
 
   return (
     // Not role="status": this box is on every page, and a page's own status message uses that role.
-    <div aria-live="polite" aria-atomic="true" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center sm:justify-end">
+    <div aria-live="polite" aria-atomic="true" className="toaster pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center sm:justify-end">
       {shown && (
         <div
           key={shown.key}

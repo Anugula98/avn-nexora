@@ -1,4 +1,3 @@
-import React from "react";
 import { CompatibilityChecker } from "./CompatibilityChecker";
 
 export function PrinterCompatibilitySelector({
@@ -10,12 +9,9 @@ export function PrinterCompatibilitySelector({
 }) {
   if (!printers.length) return null;
   return (
-    <section className="border-t border-border pt-6">
-      <CompatibilityChecker
-        sourceSlug={productSlug}
-        targetOptions={printers}
-        label="Check Compatibility With Your 3D Printer"
-      />
+    <section className="space-y-5 border-t border-border pt-8">
+      <h2 className="text-2xl font-bold">Does it fit your printer?</h2>
+      <CompatibilityChecker sourceSlug={productSlug} targetOptions={printers} />
     </section>
   );
 }

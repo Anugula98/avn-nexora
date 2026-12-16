@@ -2,7 +2,7 @@ import { icons, type LucideIcon } from "@/components/ui/icons";
 import Link from "next/link";
 import { CategoryTileImage } from "@/components/storefront/CategoryTileImage";
 import { editorialImageUrl, type CategoryModel, type StorefrontLink } from "@/services/storefront";
-import { Turntable } from "./Turntable";
+import { Turntable } from "@/components/three/Turntable";
 
 /** Icon and camera position for each built-in model in three/models.js. */
 const VIEW: Record<CategoryModel, { Icon: LucideIcon; angle: number; elevation: number; zoom: number }> = {

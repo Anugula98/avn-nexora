@@ -32,6 +32,6 @@ describe("prices before and with GST", () => {
     } as unknown as Product} />);
     expect(screen.getByText("+ GST")).toBeInTheDocument();
     expect(screen.getByText("₹706.82 incl. GST")).toBeInTheDocument();
-    expect(screen.getByText("46% OFF")).toBeInTheDocument();
+    expect(screen.getByText("46% off")).toBeInTheDocument();
   });
 });

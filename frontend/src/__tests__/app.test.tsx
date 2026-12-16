@@ -116,13 +116,13 @@ describe("AVN Nexora Frontend Phase 0 & 1", () => {
     };
 
     render(<ProductInteractive product={filamentProduct} />);
-    expect(screen.getByText("₹1299.00")).toBeInTheDocument();
+    expect(screen.getByText("₹1,299")).toBeInTheDocument();
     expect(screen.getByText("FIL-BLK")).toBeInTheDocument();
-    expect(screen.getByText("In Stock")).toBeInTheDocument();
+    expect(screen.getByText("In stock")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Electric Cyan/i }));
-    expect(screen.getByText("₹1399.00")).toBeInTheDocument();
+    expect(screen.getByText("₹1,399")).toBeInTheDocument();
     expect(screen.getByText("FIL-CYN")).toBeInTheDocument();
-    expect(screen.getByText("Out of Stock")).toBeInTheDocument();
+    expect(screen.getByText("Out of stock")).toBeInTheDocument();
   });
 });

@@ -1,10 +1,16 @@
-import { discountFromMrp, priceWithGst } from "@/lib/price";
+import { discountFromMrp } from "@/lib/price";
 import { resolvePublicBackendUrl } from "@/services/api";
 import type { Product, ProductVariant } from "@/services/catalog";
 
 /** Shown on the spool when a variant has no colour value in the catalogue. */
 export const NEUTRAL_COLOUR = "#9aa3a9";
 const HEX = /^#[0-9a-f]{6}$/i;
+
+/** A picture's address, with the sizes the API has made of it. */
+export interface CardPhoto {
+  src: string;
+  srcSet?: string;
+}
 
 export interface CardVariant {
   id: number;
@@ -14,11 +20,11 @@ export interface CardVariant {
   /** Null when the catalogue has no colour value, for example "Transparent". */
   hex: string | null;
   price: number;
-  priceWithGst: number;
+  gstRate: number;
   mrp: number | null;
   discount: number;
   inStock: boolean;
-  photo: string | null;
+  photo: CardPhoto | null;
 }
 
 export interface CardProduct {
@@ -34,7 +40,9 @@ export interface CardProduct {
   ownBrand: boolean;
   finish: "satin" | "matte" | "gloss";
   label: string;
-  photo: string | null;
+  photo: CardPhoto | null;
+  /** Lifestyle photos and finished prints fill the frame; product shots show the whole item. */
+  fillFrame: boolean;
   hasColours: boolean;
   variants: CardVariant[];
 }
@@ -57,8 +65,14 @@ function labelOf(product: Product): string {
   return name && name.length <= 22 ? name : product.variants[0]?.material || "Filament";
 }
 
-function photoOf(media?: Product["media"][number]): string | null {
-  return media ? resolvePublicBackendUrl(media.medium_url || media.image_url) : null;
+export function photoOf(media?: Product["media"][number]): CardPhoto | null {
+  if (!media) return null;
+  const { thumb_url: small, medium_url: medium, image_url: full } = media;
+  return {
+    src: resolvePublicBackendUrl(medium || full),
+    srcSet: small && medium && small !== medium
+      ? `${resolvePublicBackendUrl(small)} 300w, ${resolvePublicBackendUrl(medium)} 800w` : undefined,
+  };
 }
 
 function mapVariant(variant: ProductVariant, product: Product, repeated: Set<string>): CardVariant {
@@ -69,7 +83,7 @@ function mapVariant(variant: ProductVariant, product: Product, repeated: Set<str
     name: variant.colour && !repeated.has(variant.colour) ? variant.colour : variant.title,
     hex: HEX.test(variant.colour_hex) ? variant.colour_hex : null,
     price: Number(variant.price_inr),
-    priceWithGst: priceWithGst(variant.price_inr, variant.gst_rate),
+    gstRate: Number(variant.gst_rate),
     mrp: discount > 0 ? Number(variant.mrp_inr) : null,
     discount,
     inStock: variant.stock_status === "in_stock",
@@ -77,7 +91,7 @@ function mapVariant(variant: ProductVariant, product: Product, repeated: Set<str
   };
 }
 
-/** Maps the catalogue API product to what the 3D product card needs. */
+/** Maps the catalogue API product to what the product card and the 3D view need. */
 export function mapProduct(product: Product): CardProduct {
   const seen = new Set<string>();
   const repeated = new Set<string>();
@@ -98,7 +112,9 @@ export function mapProduct(product: Product): CardProduct {
     ownBrand: /^avn nexora$/i.test(product.brand_name),
     finish: finishOf(`${product.name} ${product.variants[0]?.material ?? ""}`),
     label: labelOf(product),
-    photo: photoOf(main) ?? (plainPhoto ? resolvePublicBackendUrl(plainPhoto) : null),
+    photo: photoOf(main) ?? (plainPhoto ? { src: resolvePublicBackendUrl(plainPhoto) } : null),
+    fillFrame: ["printed_product", "service"].includes(product.product_type)
+      || /lifestyle/i.test(`${main?.image_url ?? plainPhoto} ${main?.alt_text ?? ""}`),
     hasColours: product.variants.some((variant) => variant.colour),
     variants: product.variants.map((variant) => mapVariant(variant, product, repeated)),
   };

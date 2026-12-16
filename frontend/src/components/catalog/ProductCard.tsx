@@ -1,120 +1,155 @@
+"use client";
+
 import Link from "next/link";
-import { icons } from "@/components/ui/icons";
+import { useMemo, useState } from "react";
 import { FallbackImage } from "@/components/media/FallbackImage";
-import { Card } from "@/components/ui/card";
-import type { Product } from "@/services/catalog";
-import { resolvePublicBackendUrl } from "@/services/api";
-import { discountFromMrp, formatInr, priceWithGst } from "@/lib/price";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { icons } from "@/components/ui/icons";
+import { Price } from "@/components/ui/price";
+import { Swatches } from "@/components/ui/swatches";
+import { toast } from "@/components/ui/toast";
+import { useCanRun3D } from "@/hooks/useCanRun3D";
+import { useHydrated } from "@/hooks/useHydrated";
+import { useWishlist } from "@/hooks/useWishlist";
+import { ApiError } from "@/services/api";
+import { addToCart, type Product } from "@/services/catalog";
+import { mapProduct } from "./mapProduct";
+import { MaterialView } from "./MaterialView";
 import { QuickProduct } from "./QuickProduct";
 
-export function ProductCard({ product, list = false }: { product: Product; list?: boolean }) {
-  const prices = product.variants.map((variant) => Number(variant.price_inr)).filter(Number.isFinite);
-  const price = prices.length ? Math.min(...prices) : null;
-  const priceLabel = price === null ? "Price unavailable" : formatInr(price);
-  const lowestVariant = product.variants.find((v) => Number(v.price_inr) === price);
-  const discountPct = lowestVariant
-    ? discountFromMrp(lowestVariant.price_inr, lowestVariant.gst_rate, lowestVariant.mrp_inr)
-    : 0;
-  const mrpLabel = discountPct > 0 ? formatInr(Number(lowestVariant?.mrp_inr)) : null;
-  const anyInStock = product.variants.some((v) => v.stock_status === "in_stock");
-  const primaryImage = product.media.find((m) => m.is_primary) || product.media[0];
-  const fallbackRaw = product.thumbnail_url || product.image_url || "";
-  const fallbackImageUrl = fallbackRaw ? resolvePublicBackendUrl(fallbackRaw) : "";
-  // Product shots show the whole item; lifestyle photos and finished prints fill the frame.
-  const lifestyle =
-    ["printed_product", "service"].includes(product.product_type) ||
-    /lifestyle/i.test(`${primaryImage?.image_url ?? fallbackRaw} ${primaryImage?.alt_text ?? ""}`);
-  const imageClass = `h-full w-full ${lifestyle ? "object-cover" : "object-contain p-3"}`;
-  const noImage = <icons.noImage className="text-muted-foreground" size={24} aria-hidden="true" />;
-  const swatches = product.variants.filter((v) => v.colour_hex);
+/**
+ * The one product card: homepage, shop, search and related products. A product without a photo
+ * shows its 3D illustration. Styles: "Product cards" in globals.css.
+ */
+export function ProductCard({ product, compact = false, list = false }: {
+  product: Product;
+  /** Shows 4 colours instead of 9, for narrow columns. */
+  compact?: boolean;
+  /** Picture left, details in the middle, price and buttons right. */
+  list?: boolean;
+}) {
+  const card = useMemo(() => mapProduct(product), [product]);
+  const { variants } = card;
+  const limit = compact ? 4 : 9;
+  const [selectedId, setSelectedId] = useState((variants.find((variant) => variant.inStock) ?? variants[0])?.id);
+  const [allColours, setAllColours] = useState(false);
+  const [wants3D, setWants3D] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [cartError, setCartError] = useState<string | null>(null);
+  const wishlist = useWishlist();
+  const hydrated = useHydrated();
 
+  const selected = variants.find((variant) => variant.id === selectedId) ?? variants[0];
+  // Without colours the card cannot say which variant it would add, so the choice is made on the product page.
+  const mustChoose = !card.hasColours && variants.length > 1;
+  const cheapest = mustChoose ? variants.reduce((low, variant) => variant.price < low.price ? variant : low) : selected;
+  const manyPrices = mustChoose && variants.some((variant) => variant.price !== cheapest.price);
+  const inStock = mustChoose ? variants.some((variant) => variant.inStock) : Boolean(selected?.inStock);
+
+  const photo = selected?.photo ?? card.photo;
+  const can3D = useCanRun3D(Boolean(photo && card.model));
+  const show3D = card.model !== null && (!photo || (wants3D && can3D));
+
+  let shown = allColours ? variants : variants.slice(0, limit);
+  if (selected && !shown.includes(selected)) shown = [...shown.slice(0, -1), selected];
+  const isSaved = Boolean(selected) && wishlist.saved.includes(selected.id);
+
+  function select(id: string | number) {
+    setSelectedId(Number(id));
+    setCartError(null);
+    wishlist.clearError();
+  }
+
+  async function add() {
+    setBusy(true);
+    setCartError(null);
+    try {
+      await addToCart(selected.id, card.minQuantity);
+      toast({ text: `Added ${selected.name} (${selected.sku}) to cart.`, link: { label: "View cart", href: "/cart" } });
+    } catch (error) {
+      setCartError(error instanceof ApiError ? error.message : "Could not add to cart.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const noPicture = <icons.noImage size={24} aria-hidden="true" />;
   return (
-    <Card className="flex flex-col justify-between overflow-hidden rounded-md p-3 transition-colors hover:border-primary/60">
-      <div>
-        <Link href={`/products/${product.slug}`} className={list ? "grid items-start gap-4 sm:grid-cols-[10rem_1fr]" : "block"}>
-          <div className="relative mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded bg-muted">
-            {primaryImage ? (
-              <FallbackImage
-                fallback={noImage}
-                src={resolvePublicBackendUrl(primaryImage.medium_url || primaryImage.image_url)}
-                srcSet={primaryImage.thumb_url && primaryImage.medium_url && primaryImage.thumb_url !== primaryImage.medium_url
-                  ? `${resolvePublicBackendUrl(primaryImage.thumb_url)} 300w, ${resolvePublicBackendUrl(primaryImage.medium_url)} 800w` : undefined}
-                sizes={list ? "160px" : "(max-width: 460px) 100vw, (max-width: 1200px) 40vw, 320px"}
-                alt={primaryImage.alt_text || product.name}
-                loading="lazy"
-                decoding="async"
-                className={imageClass}
-              />
-            ) : fallbackImageUrl ? (
-              <FallbackImage
-                fallback={noImage}
-                src={fallbackImageUrl}
-                alt={product.name}
-                loading="lazy"
-                decoding="async"
-                className={imageClass}
-              />
-            ) : (
-              noImage
-            )}
-            {discountPct > 0 && (
-              <span className="absolute left-2 top-2 rounded bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">
-                {discountPct}% OFF
-              </span>
-            )}
-          </div>
-          <div><p className="text-xs font-medium text-muted-foreground">
-            {product.brand_name} • {product.category_name}
-          </p>
-          <h3 className="mt-1 text-base font-bold text-foreground line-clamp-2">{product.name}</h3></div>
-        </Link>
-        <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
-          {product.short_description}
-        </p>
-
-        {swatches.length > 0 && (
-          <div className="mt-2 flex items-center gap-1.5" aria-label="Available colours">
-            {swatches.map((v) => (
-              <span
-                key={v.id}
-                title={v.colour}
-                className="inline-block h-4 w-4 rounded-full border border-border"
-                style={{ backgroundColor: v.colour_hex }}
-              />
-            ))}
-          </div>
+    <article className="product-card" data-sku={selected?.sku} data-list={list || undefined} data-turn>
+      <div className="product-card-view">
+        {show3D ? <MaterialView card={card} variant={selected} /> : photo ? (
+          <FallbackImage
+            src={photo.src} srcSet={photo.srcSet} sizes="(max-width: 620px) 50vw, (max-width: 1280px) 33vw, 420px"
+            alt={card.title} fallback={noPicture} loading="lazy" decoding="async"
+            className={card.fillFrame ? "object-cover" : "object-contain p-3"}
+          />
+        ) : noPicture}
+        {!!cheapest?.discount && <span className="product-card-off">{cheapest.discount}% off</span>}
+        {selected && (
+          <button
+            type="button" className="product-card-save" aria-pressed={isSaved} disabled={!hydrated}
+            aria-label={`Save ${card.title} to wishlist`} onClick={() => void wishlist.toggle(selected.id)}
+          >
+            <icons.wishlist size={20} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
+          </button>
+        )}
+        {photo && card.model && can3D && (
+          <button type="button" className="product-card-3d" aria-pressed={show3D} onClick={() => setWants3D(!wants3D)}>
+            <icons.view3d size={16} aria-hidden="true" />3D view<span className="sr-only"> of {card.title}</span>
+          </button>
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <span className="text-base font-bold text-foreground">
-            {prices.some((value) => value !== price) ? "From " : ""}{priceLabel}
-          </span>
-          {lowestVariant && <span className="text-xs text-muted-foreground">+ GST</span>}
-          {mrpLabel && (
-            <span className="text-xs text-muted-foreground">MRP <s>{mrpLabel}</s></span>
-          )}
-          {lowestVariant && (
-            <span className="w-full text-xs text-muted-foreground">
-              {formatInr(priceWithGst(lowestVariant.price_inr, lowestVariant.gst_rate))} incl. GST
-            </span>
+      <div className="product-card-body">
+        <h3><Link href={card.url}>{card.title}</Link></h3>
+        {card.text && <p className="product-card-text">{card.text}</p>}
+        {card.hasColours && selected && (
+          <>
+            <p className="product-card-colour">Colour: <b>{selected.name}</b></p>
+            <Swatches
+              label={`Colour of ${card.title}`} selected={selected.id} onSelect={select}
+              items={shown.map(({ id, name, hex, inStock: available }) => ({ key: id, name, hex, soldOut: !available }))}
+              more={variants.length - shown.length} onMore={() => setAllColours(true)}
+            />
+          </>
+        )}
+      </div>
+
+      <div className="product-card-side">
+        <div className="product-card-buy">
+          {cheapest ? (
+            <div>
+              <Price
+                amount={cheapest.price} gstRate={cheapest.gstRate} mrp={cheapest.mrp}
+                from={manyPrices} showDiscount={false}
+              />
+              <p className="product-card-stock" data-in-stock={inStock} aria-live="polite">
+                {inStock ? "In stock" : "Out of stock"}
+              </p>
+            </div>
+          ) : <p className="text-sm text-muted-foreground">Price unavailable</p>}
+          {inStock && !mustChoose ? (
+            <Button loading={busy} disabled={!hydrated} onClick={() => void add()}>
+              {busy ? "Adding…" : "Add to cart"}
+              <span className="sr-only"> {card.title}{card.hasColours && `, ${selected.name}`}</span>
+            </Button>
+          ) : (
+            <Link className={buttonVariants({ variant: "outline" })} href={card.url}>
+              {inStock ? "View options" : "View details"}<span className="sr-only"> of {card.title}</span>
+            </Link>
           )}
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-            anyInStock
-              ? "bg-primary/15 text-primary"
-              : "bg-muted text-muted-foreground"
-          }`}
-        >
-          {anyInStock ? "In Stock" : "Out of Stock"}
-        </span>
+        {cartError && <p role="alert" className="mt-2 text-sm text-danger">{cartError}</p>}
+        {wishlist.error && (
+          <p role="alert" className="mt-2 text-sm text-danger">
+            {wishlist.error.text} {wishlist.error.signIn && <Link href="/login" className="font-semibold underline">Sign in</Link>}
+          </p>
+        )}
+        <div className="product-card-links">
+          <QuickProduct slug={card.slug} name={card.title} />
+          <Link href={`/compare?ids=${card.id}`}>Compare<span className="sr-only"> {card.title}</span></Link>
+        </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <QuickProduct slug={product.slug} name={product.name} />
-        <Link href={`/compare?ids=${product.id}`} className="text-sm font-semibold text-primary hover:underline">Compare<span className="sr-only"> {product.name}</span></Link>
-      </div>
-    </Card>
+    </article>
   );
 }

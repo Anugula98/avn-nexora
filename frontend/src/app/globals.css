@@ -17,6 +17,20 @@
   font-display: swap;
 }
 
+/* three/models.js draws its labels with these names. They are the fonts the site already loads. */
+@font-face {
+  font-family: "Inter Variable";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk Variable";
+  src: url("/fonts/space-grotesk-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 :root {
   --bg-primary: #eef3f6;
   --bg-surface: #ffffff;
@@ -233,6 +247,80 @@ h1, h2, h3 { font-family: var(--font-display); }
 .swatches .swatches-more::before { display: none; }
 .swatches[data-size="large"] button { width: 2.75rem; }
 .swatches[data-size="large"] button::before { width: 1.75rem; height: 1.75rem; }
+
+/* 3D views: components/three/Turntable.tsx */
+.turntable { position: relative; width: 100%; height: 100%; }
+.turntable canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.4s; touch-action: pan-y; }
+.turntable-fallback { display: grid; place-items: center; width: 100%; height: 100%; transition: opacity 0.4s; }
+.turntable[data-ready="true"] canvas { opacity: 1; }
+.turntable[data-ready="true"] .turntable-fallback { opacity: 0; }
+.turntable[data-drag] { cursor: grab; user-select: none; touch-action: pan-y; }
+.turntable[data-drag]:active { cursor: grabbing; }
+
+/* Product cards: components/catalog/ProductCard.tsx. The layout follows the width of the card, not of the screen. */
+.product-card { container-type: inline-size; position: relative; display: flex; flex-direction: column; height: 100%; min-width: 0; }
+/* The title link covers the card; the buttons lie above it. */
+.product-card h3 a::after { content: ""; position: absolute; inset: 0; }
+.product-card h3 a:focus-visible { outline: none; }
+.product-card:has(h3 a:focus-visible) { outline: 2px solid var(--accent-primary); outline-offset: 4px; border-radius: var(--radius-image); }
+.product-card-body .swatches, .product-card-view button, .product-card-side :is(a, button) { position: relative; z-index: 1; }
+.product-card-view { position: relative; display: grid; place-items: center; aspect-ratio: 1.12; margin-bottom: 0.85rem; overflow: hidden; border-radius: var(--radius-image); color: var(--text-muted); background: var(--stage); }
+.product-card-view > :is(img, .turntable) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.product-card-off { position: absolute; top: 0.6rem; left: 0.6rem; padding: 0.15rem 0.55rem; border-radius: var(--radius); background: var(--on-graphite); color: var(--graphite); font-size: 0.875rem; font-weight: 600; }
+.product-card-view .product-card-save, .product-card-view .product-card-3d { position: absolute; right: 0.5rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 2.75rem; height: 2.75rem; border-radius: var(--radius); background: var(--bg-surface); color: var(--text-primary); font-size: 0.875rem; font-weight: 600; }
+.product-card-view .product-card-save { top: 0.5rem; }
+.product-card-view .product-card-3d { bottom: 0.5rem; padding: 0 0.7rem; }
+.product-card-view button:hover { background: var(--bg-muted); }
+.product-card-view .product-card-save[aria-pressed="true"] { color: var(--danger); }
+.product-card-view .product-card-3d[aria-pressed="true"] { background: var(--accent-primary); color: var(--accent-foreground); }
+.product-card h3 { font-size: 1rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+.product-card h3 a { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.product-card:hover h3 a:hover { color: var(--accent-text); }
+.product-card-text { display: none; margin-top: 0.4rem; color: var(--text-muted); font-size: 0.94rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.product-card-colour { margin-top: 0.6rem; overflow: hidden; color: var(--text-muted); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+.product-card-colour b { color: var(--text-primary); font-weight: 600; }
+.product-card-body .swatches { --ring: var(--bg-primary); margin-left: -0.375rem; }
+.product-card-side { margin-top: auto; padding-top: 0.75rem; }
+.product-card-buy { display: grid; gap: 0.75rem; }
+.product-card-stock { margin-top: 0.15rem; color: var(--text-muted); font-size: 0.875rem; font-weight: 600; }
+.product-card-stock[data-in-stock="true"] { color: var(--success); }
+.product-card-links { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.25rem; }
+.product-card-links > :is(a, button) { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent-text); font-size: 0.875rem; font-weight: 600; }
+.product-card-links > :is(a, button):hover { text-decoration: underline; }
+@container (min-width: 19rem) {
+  .product-card h3 { font-size: 1.25rem; }
+  .product-card-text { display: -webkit-box; }
+}
+@container (min-width: 20.5rem) {
+  .product-card-buy { display: flex; flex-wrap: wrap; align-items: center; }
+  /* The button takes a whole line when it does not fit beside the price. */
+  .product-card-buy > :first-child { flex: 99 1 auto; }
+  .product-card-buy > :is(a, button) { flex: 1 0 auto; }
+}
+
+/* The list view: picture left, details in the middle, price and buttons right. */
+.product-card[data-list] { display: grid; grid-template-columns: 7rem minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 1rem; padding: 0.75rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-card); background: var(--bg-surface); }
+.product-card[data-list] .product-card-body .swatches { --ring: var(--bg-surface); }
+.product-card[data-list] .product-card-view { grid-row: 1 / 3; align-self: start; margin: 0; aspect-ratio: 1; }
+.product-card[data-list] .product-card-off { top: 0.35rem; left: 0.35rem; }
+.product-card[data-list] .product-card-buy { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@media (max-width: 639px) {
+  .product-card[data-list] .product-card-view { grid-row: 1; }
+  .product-card[data-list] .product-card-side { grid-column: 1 / -1; }
+  .product-card[data-list] .product-card-view .product-card-3d, .product-card[data-list] .product-card-off { display: none; }
+  .product-card[data-list] .product-card-view .product-card-save { top: 0.25rem; right: 0.25rem; }
+}
+@media (min-width: 640px) {
+  .product-card[data-list] { grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr) 13rem; grid-template-rows: auto; gap: 1.25rem; padding: 1rem; }
+  .product-card[data-list] .product-card-view { grid-row: 1; aspect-ratio: 1.12; }
+  .product-card[data-list] .product-card-side { margin: 0; padding: 0; }
+}
+
+/* The price and "Add to cart" at the bottom of a phone's product page: components/catalog/BuyBar.tsx */
+@media (max-width: 1023px) {
+  body:has(.buy-bar) { padding-bottom: 5rem; }
+  body:has(.buy-bar) .toaster { bottom: 5.75rem; }
+}
 
 @media (max-width: 62rem) {
   .store-nav-toggle, .store-header .store-mobile-account { display: grid; }
