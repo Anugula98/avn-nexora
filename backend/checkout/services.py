@@ -20,6 +20,7 @@ from promotions.services import (
     get_coupon_by_code,
     redeem_coupon,
 )
+from shipping.areas import delivery_area_problem
 
 
 class CheckoutChangedError(Exception):
@@ -46,6 +47,8 @@ def _compute_session_totals(
     if not items:
         raise ValidationError("Cart is empty.")
 
+    if problem := delivery_area_problem(pin_code):
+        raise ValidationError(problem)
     try:
         svc = shipping_provider.check_serviceability(pin_code)
         if not svc.serviceable:

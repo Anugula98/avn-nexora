@@ -15,12 +15,23 @@ class ReturnPolicySettings(models.Model):
     eligible_product_types = models.JSONField(
         default=list,
         help_text=(
-            "Product types eligible for return, e.g. printer, scanner, accessory, spare_part"
+            "Product types a customer can ask to return: printer, scanner, accessory, spare_part, "
+            "filament, resin, printed_product. Check seal and condition before you approve."
         ),
     )
     allowed_reasons = models.JSONField(default=list)
+    warranty_shipping_inr = models.DecimalField(
+        "warranty shipping charge (INR)",
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        help_text="What the customer pays for shipping per warranty claim. 0: the shop pays.",
+    )
     requires_legal_review = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [*non_negative("returnpolicy", "warranty_shipping_inr")]
 
 
 class ReturnRequest(models.Model):
@@ -124,6 +135,13 @@ class WarrantyClaim(models.Model):
     issue_description = models.TextField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_SUBMITTED)
     support_ticket_id = models.PositiveBigIntegerField(null=True, blank=True)
+    shipping_charge_inr = models.DecimalField(
+        "shipping charge (INR)",
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        help_text="The charge that applied when the customer made the claim.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

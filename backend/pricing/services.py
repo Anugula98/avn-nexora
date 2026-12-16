@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import Max
 
 from audit.services import record_audit_event
+from checkout.sellers import charges_gst
 from pricing.calculator import (
     PricingInputs,
     QuantityBreakRule,
@@ -155,7 +156,7 @@ def estimate_price(
             packaging_per_unit_inr=pv.packaging_per_unit_inr,
             markup_percent=pv.markup_percent,
             minimum_charge_inr=pv.minimum_charge_inr,
-            gst_rate_percent=pv.gst_rate_percent,
+            gst_rate_percent=pv.gst_rate_percent if charges_gst() else Decimal("0.00"),
             shipping_inr=shipping_inr,
             quantity_breaks=breaks,
         )

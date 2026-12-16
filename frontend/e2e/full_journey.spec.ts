@@ -21,7 +21,7 @@ for (const [label, width, height] of [["phone", 390, 844], ["desktop", 1440, 900
 
     // Filter: the form is in a drawer on a phone.
     if (label === "phone") await page.getByRole("button", { name: /^Filters/ }).click();
-    await page.getByLabel("Price before GST (₹) from").fill("1000");
+    await page.getByLabel(/^Price .*from$/).fill("1000");
     await page.getByRole("button", { name: "Apply filters" }).click();
     await expect(page).toHaveURL(/min_price=1000/);
 
@@ -45,7 +45,7 @@ for (const [label, width, height] of [["phone", 390, 844], ["desktop", 1440, 900
     await page.getByLabel("City").fill(buyer.city);
     await page.getByLabel("State").selectOption(buyer.state);
     await page.getByLabel("PIN Code").fill(buyer.pin);
-    await page.getByRole("button", { name: /Calculate Shipping & GST/i }).click();
+    await page.getByRole("button", { name: /Calculate total/i }).click();
     await page.getByRole("button", { name: /Confirm Order/i }).click();
     await expect(page.getByRole("heading", { name: "Order received" })).toBeVisible({ timeout: 20_000 });
     await payWithTestCheckout(page);

@@ -26,7 +26,12 @@ class Seller(models.Model):
 
     legal_name = models.CharField(max_length=200, default="AVN Nexora Manufacturing Pvt Ltd")
     trade_name = models.CharField(max_length=200, blank=True, default="")
-    gstin = models.CharField(max_length=15, blank=True, default="29AABCA0000A1Z5")
+    gstin = models.CharField(
+        max_length=15,
+        blank=True,
+        default="29AABCA0000A1Z5",
+        help_text="Leave empty while not registered for GST: the shop then charges no GST.",
+    )
     pan = models.CharField(
         max_length=10,
         blank=True,

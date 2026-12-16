@@ -400,7 +400,9 @@ class AdminVariantCreateView(APIView):
             new_values={"sku": variant.sku, "price_inr": str(variant.price_inr)},
             ip_address=get_client_ip(request),
         )
-        return Response(ProductVariantSerializer(variant).data, status=status.HTTP_201_CREATED)
+        # Staff see the stored rate, also while the shop charges no GST.
+        data = ProductVariantSerializer(variant, context={"charges_gst": True}).data
+        return Response(data, status=status.HTTP_201_CREATED)
 
 
 class AdminProductMediaUploadView(APIView):

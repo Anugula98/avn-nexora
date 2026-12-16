@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
 import { toast } from "@/components/ui/toast";
 import { useHydrated } from "@/hooks/useHydrated";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, gstSuffix } from "@/lib/price";
 import { ApiError } from "@/services/api";
 import { addToCart, type CompatibleProductItem } from "@/services/catalog";
 
@@ -50,7 +50,7 @@ export function FrequentlyBoughtTogether({ items }: { items: CompatibleProductIt
               <div className="min-w-0 text-sm">
                 <Link href={`/products/${item.slug}`} className="text-base font-semibold hover:text-primary hover:underline">{item.name}</Link>
                 <p className="text-muted-foreground">{item.brand_name}</p>
-                <p><b className="font-semibold">{formatPrice(item.min_price_inr)}</b> <span className="text-muted-foreground">+ GST</span></p>
+                <p><b className="font-semibold">{formatPrice(item.min_price_inr)}</b><span className="text-muted-foreground">{gstSuffix(item.gst_rate)}</span></p>
               </div>
               <Button variant="outline" loading={busyId === item.id} disabled={!hydrated || added} onClick={() => void add(item)}>
                 {added && <icons.done size={16} aria-hidden="true" />}

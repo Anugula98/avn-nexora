@@ -82,10 +82,13 @@ def _write_private_pdf(rel_name: str, pdf_bytes: bytes) -> str:
 def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
     """The invoice as a PDF, from the stored record only, so it can be made again unchanged."""
     seller = invoice.seller_snapshot
+    # An order taken before the seller gave up its GSTIN still shows the GST that was paid.
+    with_gst = bool(seller["gstin"]) or invoice.tax_inr > 0
     lines = [
-        f"TAX INVOICE: {invoice.invoice_number}",
+        f"{'TAX INVOICE' if with_gst else 'INVOICE'}: {invoice.invoice_number}",
         f"Order Reference: {order_number} | FY: {invoice.financial_year}",
-        f"Seller: {seller['legal_name']} | GSTIN: {seller['gstin']}",
+        f"Seller: {seller['legal_name']} | "
+        + (f"GSTIN: {seller['gstin']}" if seller["gstin"] else "not registered for GST"),
         f"Place of Supply: {invoice.place_of_supply} | "
         f"Buyer GSTIN: {invoice.buyer_gstin or 'Unregistered'}",
         f"Buyer: {invoice.buyer_snapshot['recipient_name']} ({invoice.customer_email})",
@@ -93,14 +96,24 @@ def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
     ]
     lines.extend(
         f"{line['sku']} | HSN {line['hsn_code']} | Qty {line['quantity']} | "
-        f"Taxable INR {line['taxable_value_inr']} | GST {line['gst_rate']}%"
+        + (
+            f"Taxable INR {line['taxable_value_inr']} | GST {line['gst_rate']}%"
+            if with_gst
+            else f"INR {line['taxable_value_inr']}"
+        )
         for line in invoice.lines_snapshot
     )
     lines.extend(
         [
             "--- Totals ---",
-            f"CGST: INR {invoice.cgst_inr} | SGST: INR {invoice.sgst_inr} | "
-            f"IGST: INR {invoice.igst_inr}",
+            *(
+                [
+                    f"CGST: INR {invoice.cgst_inr} | SGST: INR {invoice.sgst_inr} | "
+                    f"IGST: INR {invoice.igst_inr}"
+                ]
+                if with_gst
+                else []
+            ),
             f"Shipping: INR {invoice.shipping_inr} | Grand Total: INR {invoice.total_inr}",
             f"Total in Words: {invoice.total_in_words}",
             f"Note: {seller['invoice_footer']}",

@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { icons } from "@/components/ui/icons";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState, ErrorState } from "@/components/ui/states";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, hasGst } from "@/lib/price";
 import { fetchBrands, fetchCategories, fetchProductFacets, fetchProducts, type Category, type ProductFacets } from "@/services/catalog";
 import { Choose, FromTo, Keyword, type Choice } from "./CatalogFields";
 import { CatalogFilters, CatalogSort } from "./CatalogFilters";
@@ -83,6 +83,7 @@ export async function CatalogListing({
     || (route === "/search" ? "Search" : types.find((item) => item.value === type)?.label || "Shop");
   const page = Number(filters.page || 1);
   const isList = filters.view === "list";
+  const gst = products?.results.some((product) => product.variants.some((variant) => hasGst(variant.gst_rate)));
 
   function href(update: Record<string, string | undefined>) {
     const next = new URLSearchParams({ ...filters });
@@ -138,7 +139,7 @@ export async function CatalogListing({
             <Choose name="material" label="Material" options={material} value={filters.material} />
             <Choose name="colour" label="Colour" options={colour} value={filters.colour} />
             <FromTo
-              label="Price before GST (₹)" from={{ name: "min_price", value: filters.min_price }}
+              label={gst ? "Price before GST (₹)" : "Price (₹)"} from={{ name: "min_price", value: filters.min_price }}
               to={{ name: "max_price", value: filters.max_price }}
             />
             <Choose name="brand" label="Brand" any="All brands" options={bySlug(brands)} value={filters.brand} />

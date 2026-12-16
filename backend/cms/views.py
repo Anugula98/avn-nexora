@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 from accounts.rbac import RBACPermission
 from audit.services import record_audit_event
 from cms.models import Banner, BlogPost, NavigationItem, Page, RedirectRule
+from cms.policy_values import fill_policy_values
 from cms.serializers import (
     BannerSerializer,
     BlogPostSerializer,
@@ -66,6 +67,7 @@ class PublicPageDetailView(APIView):
         except PermissionError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
         data = dict(PageSerializer(page).data)
+        data["body"] = fill_policy_values(page.body)
         site_url = getattr(settings, "PUBLIC_SITE_URL", "http://localhost")
         data["structured_data"] = build_page_structured_data(page=page, site_url=site_url)
         return Response(data, status=status.HTTP_200_OK)
@@ -77,7 +79,11 @@ class PublicLegalListView(APIView):
     @extend_schema(responses=PageSerializer(many=True))
     def get(self, request: Request) -> Response:
         qs = Page.objects.filter(page_type=Page.TYPE_LEGAL, status=Page.STATUS_PUBLISHED)
-        return Response(PageSerializer(qs, many=True).data, status=status.HTTP_200_OK)
+        pages = [
+            {**page, "body": fill_policy_values(page["body"])}
+            for page in PageSerializer(qs, many=True).data
+        ]
+        return Response(pages, status=status.HTTP_200_OK)
 
 
 class PublicBlogListView(APIView):

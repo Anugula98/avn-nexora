@@ -44,7 +44,7 @@ def test_paid_invoice_shipped_and_delivered_emails(order_flow):
     n = order.order_number
     assert subjects() == [
         f"Payment Confirmed for Order {n}",
-        f"GST Invoice Ready for Order {n}",
+        f"Invoice Ready for Order {n}",
         f"Order {n} Shipped",
         f"Order {n} Delivered",
     ]

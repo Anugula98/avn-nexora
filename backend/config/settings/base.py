@@ -259,6 +259,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "payments.tasks.catch_up_payments_task",
         "schedule": 300.0,
     },
+    # Sends order emails whose job was lost with Redis, or which the mail server refused.
+    "send-unsent-emails": {
+        "task": "notifications.tasks.send_unsent_emails_task",
+        "schedule": 300.0,
+    },
     "reconcile-payments": {
         "task": "payments.tasks.reconcile_payments_task",
         "schedule": 86400.0,
@@ -732,6 +737,16 @@ UNFOLD = {
                         "link": reverse_lazy("admin:shipping_shipment_changelist"),
                     },
                     {
+                        "title": "Delivery Areas",
+                        "icon": "pin_drop",
+                        "link": reverse_lazy("admin:shipping_deliveryarea_changelist"),
+                    },
+                    {
+                        "title": "Return and Warranty Settings",
+                        "icon": "tune",
+                        "link": reverse_lazy("admin:returns_returnpolicysettings_changelist"),
+                    },
+                    {
                         "title": "Returns",
                         "icon": "assignment_return",
                         "link": reverse_lazy("admin:returns_returnrequest_changelist"),
@@ -914,6 +929,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 12,
 }
+
+# /api/schema/ and /api/docs/ list every route. Production turns them off unless asked.
+API_DOCS_ENABLED = os.environ.get("API_DOCS_ENABLED", "True").lower() in ("true", "1")
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "AVN Nexora API",

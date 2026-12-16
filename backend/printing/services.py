@@ -5,11 +5,13 @@ import logging
 import os
 import tempfile
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any, Protocol
 
+from django.apps import apps
 from django.db import transaction
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
@@ -409,6 +411,57 @@ def cleanup_abandoned_uploads() -> int:
             logger.warning(
                 "Failed deleting abandoned model object %s", model_file.storage_key, exc_info=True
             )
+            continue  # keep the row, so that the next run tries again
+        model_file.status = ModelFile.STATUS_EXPIRED
+        model_file.save(update_fields=["status", "updated_at"])
+        cleaned += 1
+    return cleaned
+
+
+def assert_model_file_available(model_file_id: str) -> None:
+    """Refuse new work on a file that was deleted after the retention period."""
+    if ModelFile.objects.filter(pk=model_file_id, status=ModelFile.STATUS_EXPIRED).exists():
+        raise ModelFileStateError("This 3D file is no longer stored. Upload it again.")
+
+
+def _needed_model_file_ids(finished_before: datetime) -> list[uuid.UUID]:
+    """Files that an open quote, an order or a print job still needs."""
+    quote_model = apps.get_model("quotations", "QuoteRequest")
+    job_model = apps.get_model("manufacturing", "PrintJob")
+    # A finished order keeps its file for one more period: a faulty print may be made again.
+    finished_order = Q(
+        order__status__in=("delivered", "returned", "refunded", "cancelled"),
+        order__updated_at__lte=finished_before,
+    )
+    quotes = quote_model.objects.exclude(status__in=("rejected", "expired")).exclude(finished_order)
+    jobs = (
+        job_model.objects.filter(model_file_id__isnull=False)
+        .exclude(status__in=("packed", "cancelled"))
+        .exclude(finished_order)
+    )
+    return [
+        *quotes.values_list("model_file_id", flat=True),
+        *jobs.values_list("model_file_id", flat=True),
+    ]
+
+
+def cleanup_expired_uploads() -> int:
+    """Delete finished uploads after the retention period, unless something still needs them."""
+    now = timezone.now()
+    keep_for = timedelta(days=get_storage_settings().completed_upload_retention_days)
+    due = ModelFile.objects.filter(
+        status__in=(ModelFile.STATUS_UPLOADED, ModelFile.STATUS_MANUAL_REVIEW_ONLY),
+        expires_at__lte=now,
+    ).exclude(id__in=_needed_model_file_ids(now - keep_for))
+    cleaned = 0
+    for model_file in due:
+        try:
+            delete_object(model_file.storage_key)
+        except Exception:
+            logger.warning(
+                "Failed deleting expired model object %s", model_file.storage_key, exc_info=True
+            )
+            continue  # keep the row, so that the next run tries again
         model_file.status = ModelFile.STATUS_EXPIRED
         model_file.save(update_fields=["status", "updated_at"])
         cleaned += 1

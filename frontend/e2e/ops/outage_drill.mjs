@@ -65,7 +65,7 @@ async function checkout(page) {
     await page.getByLabel(label).fill(value, { timeout: 20_000 });
   await page.getByLabel("State").selectOption("Karnataka");
   await page.getByLabel("Address", { exact: true }).fill("10 DEMO Road");
-  await page.getByRole("button", { name: /Calculate Shipping & GST/i }).click();
+  await page.getByRole("button", { name: /Calculate total/i }).click();
   await page.getByRole("button", { name: /Confirm Order/i }).click({ timeout: 40_000 });
   await page.getByRole("heading", { name: "Order received" }).waitFor({ timeout: 60_000 });
   return (await page.locator("span.font-mono").first().textContent()).trim();

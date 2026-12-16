@@ -57,6 +57,30 @@ def test_local_settings_are_not_checked():
     assert ids(REQUIRE_EMAIL=False, EMAIL_HOST="") == []
 
 
+# Local settings took only EMAIL_BACKEND from .env, so no real mail provider could be tried locally.
+def test_local_settings_use_the_mail_server_from_the_environment(monkeypatch):
+    values = {
+        "EMAIL_BACKEND": SMTP,
+        "EMAIL_HOST": "smtp.example.com",
+        "EMAIL_PORT": "2525",
+        "EMAIL_USE_TLS": "True",
+        "EMAIL_HOST_USER": "shop",
+        "EMAIL_HOST_PASSWORD": "not-a-real-one",
+    }
+    for name, value in values.items():
+        monkeypatch.setenv(name, value)
+    import config.settings.development as development
+
+    try:
+        development = importlib.reload(development)
+        assert {name: str(getattr(development, name)) for name in values} == values
+        assert development.EMAIL_TIMEOUT == 10
+    finally:
+        monkeypatch.undo()
+        importlib.reload(development)
+        importlib.reload(base)
+
+
 def test_production_checks_email_and_limits_the_wait(monkeypatch):
     monkeypatch.setenv("DJANGO_SECRET_KEY", "x" * 60)
     import config.settings.production as production

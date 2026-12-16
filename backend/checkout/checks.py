@@ -20,7 +20,8 @@ def _placeholders() -> list[str]:
     unset = [
         name
         for name in ("legal_name", "gstin", "pan", "address", "bank_details")
-        if getattr(seller, name) in ("", getattr(placeholder, name))
+        # An empty GSTIN is an answer: not registered for GST.
+        if getattr(seller, name) in ("" if name != "gstin" else None, getattr(placeholder, name))
     ]
     if seller.requires_professional_review:
         unset.append("professional review")

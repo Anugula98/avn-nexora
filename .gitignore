@@ -54,3 +54,6 @@ secrets/
 
 # SQLite is not used (F4); keep stray database files out of git
 *.sqlite3
+
+# Policy pages with the owner's real name, address and phone (this repository is public)
+data/private/

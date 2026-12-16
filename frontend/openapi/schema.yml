@@ -12991,6 +12991,8 @@ components:
           maxLength: 200
         gstin:
           type: string
+          description: 'Leave empty while not registered for GST: the shop then charges
+            no GST.'
           maxLength: 15
         pan:
           type: string
@@ -14875,6 +14877,8 @@ components:
         gstin:
           type: string
           readOnly: true
+          description: 'Leave empty while not registered for GST: the shop then charges
+            no GST.'
         state_name:
           type: string
           readOnly: true
@@ -16095,6 +16099,8 @@ components:
           maxLength: 200
         gstin:
           type: string
+          description: 'Leave empty while not registered for GST: the shop then charges
+            no GST.'
           maxLength: 15
         pan:
           type: string
@@ -18109,6 +18115,10 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        gst_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
         stock_status:
           type: string
       required:
@@ -18118,6 +18128,7 @@ components:
       - product_name
       - product_slug
       - price_inr
+      - gst_rate
       - stock_status
   securitySchemes:
     cookieAuth:

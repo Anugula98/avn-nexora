@@ -14,7 +14,8 @@ import { toast } from "@/components/ui/toast";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useLiveStock } from "@/hooks/useLiveStock";
 import { useWishlist } from "@/hooks/useWishlist";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, gstSuffix, hasGst } from "@/lib/price";
+import { warrantyText } from "@/lib/warranty";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import { addToCart, type Product } from "@/services/catalog";
@@ -103,7 +104,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
             </div>
             <p className="text-sm text-muted-foreground">
               SKU: <span className="font-semibold text-foreground">{selected.sku}</span>
-              {" · "}GST {Number(selected.gst_rate)}%{selected.hsn_code && ` · HSN ${selected.hsn_code}`}
+              {hasGst(selected.gst_rate) && ` · GST ${Number(selected.gst_rate)}%`}{selected.hsn_code && ` · HSN ${selected.hsn_code}`}
             </p>
           </div>
         )}
@@ -203,12 +204,12 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
                 </p>
               </div>
             </li>
-            {!!product.warranty_months && (
+            {product.warranty_months !== undefined && (
               <li className="flex gap-3">
                 <icons.warranty size={20} className="shrink-0 text-primary" aria-hidden="true" />
                 <div>
                   <p className="font-semibold">Warranty</p>
-                  <p className="text-muted-foreground">{product.warranty_months} {product.warranty_months === 1 ? "month" : "months"}</p>
+                  <p className="text-muted-foreground">{warrantyText(product.warranty_months)}</p>
                 </div>
               </li>
             )}
@@ -219,7 +220,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
       {!preview && selected && (
         <BuyBar target={buttons}>
           <p className="min-w-0 text-sm text-muted-foreground">
-            <strong className="block font-display text-lg leading-tight text-foreground">{formatPrice(selected.price_inr)}</strong> + GST
+            <strong className="block font-display text-lg leading-tight text-foreground">{formatPrice(selected.price_inr)}</strong>{gstSuffix(selected.gst_rate)}
           </p>
           <Button size="lg" loading={busy === "cart"} disabled={cannotBuy} onClick={() => void add("bar")}>
             {!inStock ? "Out of stock" : busy === "cart" ? "Adding…" : "Add to cart"}

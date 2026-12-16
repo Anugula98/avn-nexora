@@ -3,11 +3,11 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import HttpResponse
 from django.urls import include, path
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
 from accounts.two_step import two_step_view
+from common.api_docs import ApiDocsView, ApiSchemaView
 from common.metrics import prometheus_metrics_view
 from common.views import healthz, readyz, root_index
 from editorial.api import api_router as wagtail_api_router
@@ -33,8 +33,8 @@ urlpatterns = [
         name="published-post",
     ),
     path("api/v2/cms/", wagtail_api_router.urls),
-    path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
-    path("api/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
+    path("api/schema/", ApiSchemaView.as_view(), name="api-schema"),
+    path("api/docs/", ApiDocsView.as_view(url_name="api-schema"), name="api-docs"),
     path("api/v1/", include("accounts.urls")),
     path("api/v1/", include("catalog.urls")),
     path("api/v1/", include("tax.urls")),

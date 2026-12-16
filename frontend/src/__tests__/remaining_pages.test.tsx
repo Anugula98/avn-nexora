@@ -29,7 +29,7 @@ describe("compare page", () => {
       { path: "/catalog/products/", body: { count: products.length, next: null, previous: null, results: products } },
       { path: "/catalog/compare/", body: {
         product_type: "filament",
-        products: [PLA, PETG].map((item) => ({ ...item, brand: "AVN Nexora" })),
+        products: [PLA, PETG].map((item) => ({ ...item, brand: "AVN Nexora", gst_rate: item === PLA ? "18.00" : "0.00" })),
         attribute_rows: [{ code: "temp", name: "Nozzle", unit: "°C", values: ["210", ""] }],
       } },
     ]);
@@ -43,7 +43,8 @@ describe("compare page", () => {
     expect(await screen.findByRole("rowheader", { name: "Nozzle (°C)" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Your choice (2 of 4)" })).toBeInTheDocument();
     expect(window.location.search).toBe("?ids=1,2");
-    expect(screen.getAllByText("₹1,299 + GST")).toHaveLength(2);
+    expect(screen.getByText("₹1,299 + GST")).toBeInTheDocument();
+    expect(screen.getByText("₹1,299")).toBeInTheDocument(); // the rate 0: GST is not mentioned
     fireEvent.click(screen.getByRole("button", { name: "Remove PLA+" }));
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(window.location.search).toBe("?ids=2");

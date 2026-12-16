@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from accounts.rbac import has_permission
 from audit.services import record_audit_event
+from checkout.sellers import charges_gst
 from events.models import EventType
 from events.services import emit
 from integrations.payment import PaymentProvider, get_checkout_provider
@@ -22,8 +23,13 @@ from pricing.services import (
     PricingRateNotFoundError,
     estimate_for_configuration,
 )
-from printing.services import get_configuration_full_snapshot, get_configuration_pricing_context
+from printing.services import (
+    assert_model_file_available,
+    get_configuration_full_snapshot,
+    get_configuration_pricing_context,
+)
 from quotations.models import QuotationSettings, QuoteRequest, QuoteStatusHistory
+from shipping.areas import delivery_area_problem
 
 logger = logging.getLogger(__name__)
 
@@ -156,6 +162,7 @@ def submit_quote_request(
 ) -> QuoteRequest:
     """Create a submitted QuoteRequest from a saved ModelConfiguration with auto-estimate."""
     ctx = get_configuration_pricing_context(configuration_id=configuration_id, user=user)
+    assert_model_file_available(ctx["model_file_id"])
 
     estimate_payload: dict[str, Any] = {}
     pricing_version = 1
@@ -222,6 +229,8 @@ def send_manual_quote(
     if locked.status in (QuoteRequest.STATUS_ACCEPTED, QuoteRequest.STATUS_PAID):
         raise QuoteTransitionError("Cannot edit price after quote has been accepted or paid.")
 
+    if not charges_gst():
+        gst_rate_percent = Decimal("0.00")
     subtotal = _round_inr(final_subtotal_inr)
     shipping = _round_inr(shipping_inr)
     gst_amount = _round_inr(subtotal * (gst_rate_percent / HUNDRED))
@@ -348,6 +357,8 @@ def _order_for_accepted_quote(
     )
 
     if locked.order_id is None:
+        if problem := delivery_area_problem(address_data["pin_code"]):
+            raise QuoteTransitionError(problem)
         order = create_order_from_quote(
             user_id=user.pk,
             customer_email=locked.customer_email,

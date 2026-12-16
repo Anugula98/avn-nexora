@@ -31,6 +31,7 @@ from catalog.models import (
 # --- Schema-only serializers -------------------------------------------------------------
 # Describe the dicts returned by SerializerMethodFields so the OpenAPI schema (and the typed
 # frontend client generated from it) knows their shape. Never used to (de)serialize data.
+from checkout.sellers import charges_gst, sales_gst_rate
 from media_master.models import MediaLink
 
 
@@ -118,6 +119,13 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "low_stock_count",
             "resolved_attributes",
         ]
+
+    def to_representation(self, instance: ProductVariant) -> dict[str, Any]:
+        data = super().to_representation(instance)
+        if "charges_gst" not in self.context:  # once for a whole list
+            self.context["charges_gst"] = charges_gst()
+        data["gst_rate"] = str(sales_gst_rate(instance.gst_rate, gst=self.context["charges_gst"]))
+        return data
 
     @extend_schema_field(ResolvedAttributeSchemaSerializer(many=True))
     def get_resolved_attributes(self, obj: ProductVariant) -> list[dict[str, Any]]:

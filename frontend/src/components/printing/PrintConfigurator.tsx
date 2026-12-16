@@ -524,7 +524,7 @@ export function PrintConfigurator() {
                   )}
                   {estimate?.id === savedConfig.id && (
                     <p>{estimate.total
-                      ? `Estimated print cost ${formatPrice(estimate.total)} including tax, before shipping. Request a quote for the final price.`
+                      ? `Estimated print cost ${formatPrice(estimate.total)} including any tax, before shipping. Request a quote for the final price.`
                       : "An automatic estimate is not available. Request a quote and we will work out the price."}</p>
                   )}
                 </div>

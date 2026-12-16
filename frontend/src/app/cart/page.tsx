@@ -9,7 +9,7 @@ import { icons } from "@/components/ui/icons";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, hasGst } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import { addToCart, getCart, removeFromCart, saveCartItemForLater, type CartSummary } from "@/services/catalog";
@@ -108,7 +108,9 @@ export default function CartPage() {
                     {item.product_name}
                   </Link>
                   <p className="mt-1 break-words text-sm text-muted-foreground">{item.title} · SKU {item.sku}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{formatPrice(item.unit_price_inr)} each + {Number(item.gst_rate)}% GST</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {formatPrice(item.unit_price_inr)} each{hasGst(item.gst_rate) && ` + ${Number(item.gst_rate)}% GST`}
+                  </p>
                 </div>
                 <div className="flex items-center justify-between gap-4 sm:justify-end">
                   <QuantityStepper
@@ -154,7 +156,9 @@ export default function CartPage() {
               <span>Subtotal</span>
               <strong className={cn("font-display text-2xl tabular-nums", counting && "opacity-50")}>{formatPrice(cart.subtotal_inr)}</strong>
             </p>
-            <p className="text-sm text-muted-foreground">GST and shipping are added at checkout.</p>
+            <p className="text-sm text-muted-foreground">
+              {cart.items.some((item) => hasGst(item.gst_rate)) ? "GST and shipping are" : "Shipping is"} added at checkout.
+            </p>
             <Link href="/checkout" className={buttonVariants({ size: "lg", className: "w-full" })}>Proceed to Checkout</Link>
             <Link href="/shop" className={buttonVariants({ variant: "outline", className: "w-full" })}>Continue shopping</Link>
           </Card>

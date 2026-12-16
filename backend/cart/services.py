@@ -178,6 +178,7 @@ def list_wishlist(user_id: int) -> list[dict[str, Any]]:
                 "product_name": v["product_name"],
                 "product_slug": v["product_slug"],
                 "price_inr": str(v["price_inr"]),
+                "gst_rate": str(v["gst_rate"]),
                 "stock_status": stock_map.get(item.variant_id, {}).get("status", "out_of_stock"),
             }
         )

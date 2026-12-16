@@ -4,7 +4,7 @@ from typing import Any
 
 from celery import shared_task
 
-from notifications.services import dispatch_notification
+from notifications.services import dispatch_notification, send_queued_email, unsent_email_ids
 
 
 # Retries a failed send (SMTP down) up to 3 times, backing off; each attempt is logged.
@@ -25,3 +25,14 @@ def send_notification_task(
         recipient_phone=recipient_phone,
     )
     return int(log.pk)
+
+
+@shared_task
+def send_queued_email_task(log_id: int) -> str:
+    return send_queued_email(log_id)
+
+
+@shared_task
+def send_unsent_emails_task() -> int:
+    """Send order emails whose job was lost with Redis, or which the mail server refused."""
+    return sum(send_queued_email(pk) == "sent" for pk in unsent_email_ids())

@@ -8,7 +8,7 @@ import { Drawer } from "@/components/ui/dialog";
 import { icons } from "@/components/ui/icons";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/useHydrated";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, hasGst } from "@/lib/price";
 import { getCart, type CartSummary } from "@/services/catalog";
 
 export function MiniCart({ count }: { count: number | undefined }) {
@@ -69,7 +69,9 @@ export function MiniCart({ count }: { count: number | undefined }) {
               <span>Subtotal</span>
               <strong className="font-display text-xl tabular-nums">{formatPrice(cart.subtotal_inr)}</strong>
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">GST and shipping are added at checkout.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {cart.items.some((item) => hasGst(item.gst_rate)) ? "GST and shipping are" : "Shipping is"} added at checkout.
+            </p>
           </div>
         )}
         <div className="mt-2 grid gap-3">

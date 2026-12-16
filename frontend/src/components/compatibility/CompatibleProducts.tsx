@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FallbackImage } from "@/components/media/FallbackImage";
 import { icons } from "@/components/ui/icons";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, gstSuffix } from "@/lib/price";
 import { resolvePublicBackendUrl } from "@/services/api";
 import type { CompatibleProductItem } from "@/services/catalog";
 import { CompatibilityStatus } from "./CompatibilityStatus";
@@ -34,7 +34,7 @@ export function CompatibleProducts({ title, items, emptyHint }: {
                 <span className="min-w-0 space-y-1 text-sm">
                   <span className="block text-base font-semibold">{item.name}</span>
                   <span className="block text-muted-foreground">{item.brand_name}</span>
-                  <span className="block"><b className="font-semibold">{formatPrice(item.min_price_inr)}</b> <span className="text-muted-foreground">+ GST</span></span>
+                  <span className="block"><b className="font-semibold">{formatPrice(item.min_price_inr)}</b><span className="text-muted-foreground">{gstSuffix(item.gst_rate)}</span></span>
                   <CompatibilityStatus status={item.compatibility_status} isVerified={item.is_verified} source={item.verification_source} />
                 </span>
               </Link>

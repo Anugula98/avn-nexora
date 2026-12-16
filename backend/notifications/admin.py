@@ -14,6 +14,6 @@ class EmailTemplateAdmin(CSVAdminMixin, ModelAdmin):
 
 @admin.register(NotificationLog)
 class NotificationLogAdmin(CSVAdminMixin, ModelAdmin):
-    list_display = ("channel", "event_key", "recipient", "subject", "status")
+    list_display = ("channel", "event_key", "recipient", "subject", "status", "attempts")
     list_filter = ("channel", "status", "event_key")
     search_fields = ("recipient", "subject", "event_key")

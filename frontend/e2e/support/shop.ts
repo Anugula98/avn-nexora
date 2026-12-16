@@ -26,7 +26,7 @@ export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", produ
   await page.getByLabel("State").selectOption(buyer.state);
   await page.getByLabel("PIN Code").fill(buyer.pin);
   if (coupon) await page.getByLabel(/Coupon Code/i).fill(coupon);
-  await page.getByRole("button", { name: /Calculate Shipping & GST/i }).click();
+  await page.getByRole("button", { name: /Calculate total/i }).click();
   const confirm = page.getByRole("button", { name: /Confirm Order/i });
   await expect(confirm).toBeVisible();
   const totals = {

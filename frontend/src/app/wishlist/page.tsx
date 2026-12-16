@@ -11,7 +11,7 @@ import { icons } from "@/components/ui/icons";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState, SignInNeeded } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, gstSuffix } from "@/lib/price";
 import { ApiError } from "@/services/api";
 import { addToCart, getWishlist, removeFromWishlist, type WishlistItem } from "@/services/catalog";
 
@@ -75,7 +75,7 @@ export default function WishlistPage() {
                       {item.product_name}
                     </Link>
                     <p className="break-words text-sm text-muted-foreground">{item.title} · SKU {item.sku}</p>
-                    <p><strong className="font-display text-xl">{formatPrice(item.price_inr)}</strong> <span className="text-sm text-muted-foreground">+ GST</span></p>
+                    <p><strong className="font-display text-xl">{formatPrice(item.price_inr)}</strong><span className="text-sm text-muted-foreground">{gstSuffix(item.gst_rate)}</span></p>
                     <Badge tone={inStock ? "success" : "neutral"}>{inStock ? "In stock" : "Out of stock"}</Badge>
                   </div>
                   <div className="flex gap-2">

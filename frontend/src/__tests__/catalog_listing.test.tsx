@@ -20,7 +20,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   mocks.fetchProducts.mockResolvedValue({
-    count: 30, next: "more", previous: null, results: Array.from({ length: 12 }, (_, id) => ({ id, name: `Product ${id}` })),
+    count: 30, next: "more", previous: null, results: Array.from({ length: 12 }, (_, id) => ({ id, name: `Product ${id}`, variants: [] })),
   });
   mocks.facets.mockResolvedValue({
     material: ["PLA", "PETG"], colour: [], product_types: [{ value: "filament", label: "Filament" }],

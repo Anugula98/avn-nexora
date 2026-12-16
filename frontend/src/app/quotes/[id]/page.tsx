@@ -133,7 +133,7 @@ export default function QuoteDetailPage() {
             <h2 className="text-xl font-bold">Price</h2>
             <dl className="mt-4 space-y-3">
               {quote.final_subtotal_inr && <Amount label="Subtotal" value={quote.final_subtotal_inr} />}
-              {quote.gst_amount_inr && <Amount label="GST" value={quote.gst_amount_inr} />}
+              {quote.gst_amount_inr && Number(quote.gst_amount_inr) > 0 && <Amount label="GST" value={quote.gst_amount_inr} />}
               <Amount label="Shipping" value={quote.shipping_inr} />
               <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
                 <dt className="text-lg font-bold">Total</dt>

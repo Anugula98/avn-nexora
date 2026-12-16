@@ -67,14 +67,18 @@ def _ats_expression() -> Any:
 
 
 def _sellable_levels() -> QuerySet[InventoryLevel]:
-    return InventoryLevel.objects.filter(warehouse__is_active=True)
+    """Rows the shop may sell from: active warehouses, except bins marked as not sellable."""
+    return InventoryLevel.objects.filter(warehouse__is_active=True).exclude(
+        warehouse_location__is_sellable=False
+    )
 
 
 def _lock_levels(variant_id: int) -> list[InventoryLevel]:
-    """Lock this variant's rows in active warehouses (inventory rows only, not warehouses)."""
+    """Lock this variant's sellable rows (inventory rows only, not warehouses or bins)."""
     return list(
-        InventoryLevel.objects.select_for_update(of=("self",))
-        .filter(variant_id=variant_id, warehouse__is_active=True)
+        _sellable_levels()
+        .select_for_update(of=("self",))
+        .filter(variant_id=variant_id)
         .order_by("-quantity_on_hand", "pk")
     )
 

@@ -22,6 +22,7 @@ from catalog.models import (
     VariantCompatibility,
     VerificationStatusChoices,
 )
+from checkout.sellers import sales_gst_rate
 
 ALLOWED_OPERATORS = {
     "eq",
@@ -448,6 +449,7 @@ def _product_card_payload(
         "brand_name": product.brand.name,
         "image_url": product.thumbnail_url or product.image_url,
         "min_price_inr": str(first_variant.effective_price_inr) if first_variant else "0.00",
+        "gst_rate": str(sales_gst_rate(first_variant.gst_rate)) if first_variant else "0.00",
         "default_variant_id": first_variant.pk if first_variant else None,
         "relationship": relationship,
         "compatibility_status": status_label,

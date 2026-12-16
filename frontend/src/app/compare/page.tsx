@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Loading, SkeletonCards } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { Table } from "@/components/ui/table";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, gstSuffix } from "@/lib/price";
 import { ApiError } from "@/services/api";
 import { compareProductsApi, fetchProducts, type CompareResult, type Product } from "@/services/catalog";
 
@@ -176,7 +176,7 @@ export default function ComparePage() {
                   {current.table.products.map((product) => (
                     <th key={product.id} scope="col">
                       <Link href={`/products/${product.slug}`} className="inline-flex min-h-11 items-center text-primary hover:underline">{product.name}</Link>
-                      <p className="font-normal text-muted-foreground">{formatPrice(product.min_price_inr)} + GST</p>
+                      <p className="font-normal text-muted-foreground">{formatPrice(product.min_price_inr)}{gstSuffix(product.gst_rate)}</p>
                     </th>
                   ))}
                 </tr>

@@ -287,7 +287,7 @@ export default function CheckoutPage() {
               <Input id="chk-coupon" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
             </Field>
             <Button type="submit" size="lg" variant={session ? "outline" : "default"} className="w-full" loading={busy && !session}>
-              {busy && !session ? "Calculating…" : "Calculate Shipping & GST"}
+              {busy && !session ? "Calculating…" : "Calculate total"}
             </Button>
           </form>
         </Card>
@@ -299,7 +299,7 @@ export default function CheckoutPage() {
           </CardHeader>
           {!session ? (
             <p className="text-sm text-muted-foreground">
-              Enter your delivery address and PIN code to calculate shipping and GST.
+              Enter your delivery address and PIN code to see the shipping charge and the total.
             </p>
           ) : (
             <div className="space-y-3">
@@ -315,7 +315,7 @@ export default function CheckoutPage() {
                   <Row label="CGST" value={formatPrice(session.cgst_inr)} muted />
                   <Row label="SGST" value={formatPrice(session.sgst_inr)} muted />
                 </>
-              ) : (
+              ) : Number(session.igst_inr) > 0 && (
                 <Row label="IGST" value={formatPrice(session.igst_inr)} muted />
               )}
               <Row label={`Shipping (est. ${session.estimated_days} days)`} value={formatPrice(session.shipping_inr)} />

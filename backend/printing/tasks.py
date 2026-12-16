@@ -6,14 +6,19 @@ from celery import shared_task
 from celery.exceptions import SoftTimeLimitExceeded
 from django.conf import settings
 
-from printing.services import cleanup_abandoned_uploads, mark_analysis_failure, run_model_analysis
+from printing.services import (
+    cleanup_abandoned_uploads,
+    cleanup_expired_uploads,
+    mark_analysis_failure,
+    run_model_analysis,
+)
 from printing.storage import StorageUnavailableError
 
 
 @shared_task
 def cleanup_abandoned_model_files() -> int:
-    """Clean up abandoned pending model file uploads past retention."""
-    return cleanup_abandoned_uploads()
+    """Delete abandoned uploads, and finished uploads past the retention period."""
+    return cleanup_abandoned_uploads() + cleanup_expired_uploads()
 
 
 @shared_task(

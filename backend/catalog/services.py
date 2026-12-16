@@ -43,6 +43,7 @@ from catalog.models import (
     VariantAttributeValue,
 )
 from catalog.tasks import generate_responsive_media
+from checkout.sellers import charges_gst, sales_gst_rate
 from common.cloudinary_storage import catalog_image_url
 from common.media_service import MediaService, MediaServiceError
 from common.queueing import enqueue
@@ -76,13 +77,14 @@ def get_variant_info(variant_id: int) -> dict[str, Any] | None:
         "sku": variant.sku,
         "title": variant.title,
         "price_inr": variant.price_inr,
-        "gst_rate": variant.gst_rate,
+        "gst_rate": sales_gst_rate(variant.gst_rate),
         "hsn_code": variant.hsn_code,
     }
 
 
 def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
     """Batch-fetch variant metadata by IDs."""
+    gst = charges_gst()
     variants = ProductVariant.objects.select_related("product").filter(pk__in=variant_ids)
     return {
         v.pk: {
@@ -93,7 +95,7 @@ def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
             "sku": v.sku,
             "title": v.title,
             "price_inr": v.price_inr,
-            "gst_rate": v.gst_rate,
+            "gst_rate": sales_gst_rate(v.gst_rate, gst=gst),
             "hsn_code": v.hsn_code,
             "is_active": v.is_active and v.product.is_active,
         }
@@ -407,6 +409,15 @@ def compare_products(product_ids: list[int]) -> dict[str, Any]:
                 "brand": p.brand.name,
                 "min_price_inr": str(
                     min((v.price_inr for v in p.variants.all()), default=Decimal("0.00"))
+                ),
+                "gst_rate": str(
+                    sales_gst_rate(
+                        min(
+                            p.variants.all(), key=lambda v: v.price_inr
+                        ).gst_rate
+                        if p.variants.all()
+                        else Decimal("0.00")
+                    )
                 ),
                 "image_url": pictures[0].image_url if (pictures := p.gallery()) else "",
             }

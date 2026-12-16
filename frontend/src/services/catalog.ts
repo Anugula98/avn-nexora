@@ -124,6 +124,7 @@ export interface CompareResult {
     slug: string;
     brand: string;
     min_price_inr: string;
+    gst_rate: string;
     image_url: string;
   }[];
   attribute_rows: {
@@ -168,6 +169,7 @@ export interface WishlistItem {
   product_name: string;
   product_slug: string;
   price_inr: string;
+  gst_rate: string;
   stock_status: string;
 }
 
@@ -275,6 +277,7 @@ export interface CompatibleProductItem {
   brand_name: string;
   image_url: string;
   min_price_inr: string;
+  gst_rate: string;
   default_variant_id: number | null;
   relationship: string;
   compatibility_status: "compatible" | "potential_compatible" | "incompatible" | "unknown";

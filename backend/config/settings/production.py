@@ -19,6 +19,7 @@ CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "None")
 CSRF_COOKIE_SAMESITE = os.environ.get("CSRF_COOKIE_SAMESITE", "None")
 REQUIRE_RAZORPAY = True
+API_DOCS_ENABLED = os.environ.get("API_DOCS_ENABLED", "").lower() in ("true", "1")
 REQUIRE_SHIPPING_WEBHOOK_TOKEN = True
 REQUIRE_COURIER = True  # see common/checks.py
 

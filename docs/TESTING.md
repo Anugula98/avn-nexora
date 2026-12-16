@@ -529,3 +529,27 @@ changed browser test (10 MB instead of 16 MB) was not run here; it runs in GitHu
 stored, 19 MB was refused by Cloudinary ("Maximum is 10485760") and 49 MB stopped the API (more than 512 MB of memory; it
 restarted by itself). With the limit at 10 MB: just under 10 MB stored, 10.4 MB refused, and 12.3 MB announced as 1 MB
 refused while uploading. 3D checks stay "pending": staging has no worker.
+
+### Launch fixes (L-21, L-49, L-52, L-57, L-76 to L-78, 2026-12-16)
+
+Branch `launch-fixes-dec16`, on top of `db46d14`. PostgreSQL 17.4 on Windows, fake payment and courier, files on local disk.
+Nothing was checked on staging or against Cloudinary.
+
+| Check | Result |
+| --- | --- |
+| New tests before the code | Failed: three of the six new files could not be loaded, because what they test did not exist |
+| Backend, PostgreSQL, full | 1532 passed, 4 skipped |
+| mypy, ruff, missing migrations, API schema | Clean; none; unchanged |
+| New migrations on a database with data | Existing emails kept and none sent again; an unchanged list of returnable products extended, a changed one kept |
+| All browser tests, Chromium, production build of the shop | 100 passed |
+| In the browser: PIN code outside the delivery areas, PIN code inside, policy page with changed settings | Refused with a clear message; order placed; page shows the settings |
+| Redis really stopped, order email saved; Redis and a real worker started | The email was sent once, to a local mail catcher |
+
+## Real email on your own computer (Gmail)
+
+1. In the Google account: turn on 2-Step Verification, then create an **app password**. The normal password does not work.
+2. In `.env` (never in a file that git tracks): `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`, `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=True`, `EMAIL_HOST_USER` and `DEFAULT_FROM_EMAIL` (both the Gmail address), `EMAIL_HOST_PASSWORD` (the app password).
+3. Restart the API. In a second terminal, in `backend`: `python ../scripts/ops/local_worker.py`. The plain `celery` command stops on Windows, because its Redis is too old.
+4. Sign up in the shop with an address you can open: that mail is sent at once. Invoice and payment mails come from the worker.
+
+Checked 2026-12-16 with these settings, a real worker and a mail catcher on the same computer (encryption and login required): the sign-up and invoice mails arrived. With production settings also the password reset and payment mails. Later that day with the owner's Gmail login: Gmail accepted the sign-up, password reset, payment and invoice mails. Whether they reached the inbox or the spam folder is for the owner to check.

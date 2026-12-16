@@ -28,6 +28,7 @@ from b2b.models import (
     RFQMessage,
 )
 from catalog.services import get_variants_by_ids
+from checkout.sellers import charges_gst
 from events.models import EventType
 from events.services import emit
 from invoices.services import get_invoices_for_order_ids, issue_invoice_for_order
@@ -714,6 +715,7 @@ def convert_purchase_order_to_order(
     if not has_permission(actor, "accounts.manage_order"):
         _assert_prices_agreed(po)
 
+    free_text_rate = Decimal("18.00") if charges_gst() else Decimal("0.00")
     po_lines = list(po.lines.all())
     variant_ids = [int(line.variant_id) for line in po_lines if line.variant_id]
     variants_map = get_variants_by_ids(variant_ids) if variant_ids else {}
@@ -749,7 +751,7 @@ def convert_purchase_order_to_order(
             variant_title=(variant["title"] if variant else "Custom / B2B")[:150],
             quantity=line.quantity,
             unit_price_inr=line.unit_price_inr,
-            gst_rate=Decimal(str(variant["gst_rate"])) if variant else Decimal("18.00"),
+            gst_rate=Decimal(str(variant["gst_rate"])) if variant else free_text_rate,
             hsn_code=variant["hsn_code"] if variant else "9988",
             line_total_inr=line.line_total_inr,
         )

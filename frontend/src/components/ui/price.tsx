@@ -1,8 +1,11 @@
 import { cn } from "@/lib/utils";
-import { discountFromMrp, formatPrice, priceWithGst } from "@/lib/price";
+import { discountFromMrp, formatPrice, hasGst, priceWithGst } from "@/lib/price";
 import { Badge } from "./badge";
 
-/** A catalogue price, which is before GST: the price, MRP, discount, and what it comes to with GST. */
+/**
+ * A catalogue price, which is before GST: the price, MRP, discount, and what it comes to with GST.
+ * The rate is 0 while the seller is not registered for GST; then GST is not mentioned.
+ */
 export function Price({ amount, gstRate, mrp, from = false, showDiscount = true, size = "default", className }: {
   amount: number | string;
   gstRate: number | string;
@@ -23,7 +26,7 @@ export function Price({ amount, gstRate, mrp, from = false, showDiscount = true,
         <strong className={cn("font-display font-bold text-foreground", size === "large" ? "text-3xl" : "text-xl")}>
           {formatPrice(amount)}
         </strong>{" "}
-        <span>+ GST</span>{" "}
+        {hasGst(gstRate) && <span>+ GST</span>}{" "}
         {discount > 0 && mrp && (
           <>
             <span>MRP <s>{formatPrice(mrp)}</s></span>{" "}
@@ -31,7 +34,9 @@ export function Price({ amount, gstRate, mrp, from = false, showDiscount = true,
           </>
         )}
       </p>{" "}
-      <p className="mt-1 text-sm text-muted-foreground">{formatPrice(priceWithGst(amount, gstRate))} incl. GST</p>
+      {hasGst(gstRate) && (
+        <p className="mt-1 text-sm text-muted-foreground">{formatPrice(priceWithGst(amount, gstRate))} incl. GST</p>
+      )}
     </div>
   );
 }

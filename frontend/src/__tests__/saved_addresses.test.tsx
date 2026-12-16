@@ -96,7 +96,7 @@ describe("checkout with saved addresses", () => {
   ];
   async function confirm() {
     fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: "buyer@demo.invalid" } });
-    fireEvent.click(screen.getByRole("button", { name: /Calculate Shipping/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Calculate total/ }));
     return screen.findByRole("button", { name: /Confirm Order/ });
   }
 

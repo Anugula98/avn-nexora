@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from audit.services import record_audit_event
 from catalog.models import ProductVariant
+from checkout.sellers import charges_gst
 from pricing.models import (
     CostPrice,
     Currency,
@@ -289,6 +290,8 @@ def _resolve_uncached(
     tax_info = resolve_tax_for_item(product=variant.product, variant=variant, on_date=eff_date)
     gst_rate = Decimal(str(tax_info["gst_rate"])) if tax_info["resolved"] else Decimal("0.00")
     cess_rate = Decimal(str(tax_info.get("cess_rate") or "0.00"))
+    if not charges_gst():
+        gst_rate = cess_rate = Decimal("0.00")
     line_gross = round_paisa(unit_price * qty)
 
     gst_breakdown = (
@@ -354,6 +357,8 @@ def calculate_sku_margin(
     )
     if gst_rate_override is not None:
         gst_rate = Decimal(str(gst_rate_override))
+    elif not charges_gst():
+        gst_rate = Decimal("0.00")
     else:
         tax_info = resolve_tax_for_item(product=variant.product, variant=variant, on_date=eff_date)
         gst_rate = Decimal(str(tax_info["gst_rate"])) if tax_info["resolved"] else variant.gst_rate
