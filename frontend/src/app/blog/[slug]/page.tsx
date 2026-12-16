@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { StorefrontHome } from "@/components/storefront/StorefrontHome";
 import { getBlogPost } from "@/services/storefront";
 
@@ -21,8 +21,8 @@ export default async function ArticlePage({ params }: PageProps) {
   const post = await getBlogPost((await params).slug);
   if (!post) notFound();
   return (
-    <article className="mx-auto max-w-4xl space-y-7">
-      <Link href="/blog" className="text-sm font-semibold text-primary hover:underline">Back to blog</Link>
+    <article className="mx-auto max-w-4xl space-y-6">
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Blog", href: "/blog" }, { label: post.title }]} />
       <StorefrontHome home={{ ...post, subtitle: "", description: post.intro, announcement: [], navigation: [], footer: [] }} />
     </article>
   );

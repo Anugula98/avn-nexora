@@ -1,14 +1,15 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { icons } from "@/components/ui/icons";
+import { EmptyState } from "@/components/ui/states";
 
 export default function NotFound() {
   return (
-    <div className="store-empty">
-      <h1>Page not found</h1>
-      <p className="text-muted-foreground">This page may have moved or been removed.</p>
-      <div className="flex flex-wrap gap-2">
-        <Link href="/" className="store-button">Go to the homepage</Link>
-        <Link href="/shop" className="store-button store-button-secondary">Browse the shop</Link>
-      </div>
+    <div className="mx-auto max-w-2xl py-8 md:py-16">
+      <EmptyState icon={icons.search} heading="h1" title="Page not found" text="This page may have moved or been removed. Search at the top, or start again from here.">
+        <Link href="/shop" className={buttonVariants()}>Browse the shop</Link>
+        <Link href="/" className={buttonVariants({ variant: "outline" })}>Go to the homepage</Link>
+      </EmptyState>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FallbackImage } from "@/components/media/FallbackImage";
+import { buttonVariants } from "@/components/ui/button";
 import { icons, type LucideIcon } from "@/components/ui/icons";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { CategoryTileImage } from "./CategoryTileImage";
@@ -82,9 +83,9 @@ export function StorefrontSectionView({ section, hero = false }: { section: Stor
           {section.title && <Heading id={`section-${section.id}`}>{section.title}</Heading>}
           {section.description && <p className="store-section-description">{section.description}</p>}
           {!useLinkGrid && !!section.links?.length && (
-            <div className="store-cta-row">
+            <div className={`store-cta-row ${section.background === "graphite" ? "dark" : ""}`}>
               {section.links.map((item, linkIndex) => (
-                <Link key={item.href} href={item.href} className={`store-button ${linkIndex > 0 ? "store-button-secondary" : ""}`}>
+                <Link key={item.href} href={item.href} className={buttonVariants({ variant: linkIndex > 0 ? "outline" : "default" })}>
                   {item.label}<icons.next size={16} aria-hidden="true" />
                 </Link>
               ))}

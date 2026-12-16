@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getStorefront, getStorefrontForCachedPage, shareMetadata } from "@/services/storefront";
 import { siteJsonLd } from "@/lib/site";
+import { buttonVariants } from "@/components/ui/button";
 import { Home3D } from "@/components/home3d/Home3D";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +27,7 @@ export default async function HomePage() {
     return (
       <div className="store-empty">
         <h1>AVN Nexora</h1>
-        <Link href="/shop" className="store-button">Explore the shop</Link>
+        <Link href="/shop" className={buttonVariants()}>Explore the shop</Link>
       </div>
     );
   }

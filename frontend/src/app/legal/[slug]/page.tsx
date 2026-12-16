@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Alert } from "@/components/ui/alert";
+import { PageHeader } from "@/components/ui/page-header";
+import { RichText } from "@/components/ui/rich-text";
 import { apiUrl } from "@/services/api";
 
 interface CmsPagePayload {
@@ -68,7 +71,7 @@ export default async function LegalPage({
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6 py-4">
       {page.structured_data && (
         <script
           type="application/ld+json"
@@ -77,15 +80,11 @@ export default async function LegalPage({
           }}
         />
       )}
-      <h1 className="text-3xl font-bold">{page.title}</h1>
+      <PageHeader title={page.title} />
       {page.requires_professional_review && (
-        <div className="rounded border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
-          {page.review_disclaimer || "Requires professional legal review before launch."}
-        </div>
+        <Alert tone="warning">{page.review_disclaimer || "Requires professional legal review before launch."}</Alert>
       )}
-      <article className="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed">
-        {page.body}
-      </article>
+      <article><RichText text={page.body} title={page.title} /></article>
     </div>
   );
 }

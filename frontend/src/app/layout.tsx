@@ -4,7 +4,7 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Toaster } from "@/components/ui/toast";
-import { getStorefront, shareMetadata } from "@/services/storefront";
+import { getPublishedPolicies, getStorefront, shareMetadata } from "@/services/storefront";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -20,7 +20,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const storefront = await getStorefront();
+  const [storefront, policies] = await Promise.all([getStorefront(), getPublishedPolicies()]);
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-background text-foreground antialiased">
@@ -28,7 +28,7 @@ export default async function RootLayout({
           <a className="skip-link" href="#main-content">Skip to content</a>
           <Header navigation={storefront?.navigation} announcement={storefront?.announcement[0]} />
           <main id="main-content" tabIndex={-1} className="store-width flex-1 w-full py-8">{children}</main>
-          <Footer groups={storefront?.footer} />
+          <Footer groups={storefront?.footer} published={policies} />
           <Toaster />
         </ThemeProvider>
       </body>

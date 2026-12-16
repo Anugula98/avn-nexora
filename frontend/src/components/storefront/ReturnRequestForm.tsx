@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { icons } from "@/components/ui/icons";
-import { Input } from "@/components/ui/input";
+import { fileInput, Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { apiRequest } from "@/services/api";
 
@@ -105,7 +105,7 @@ export function ReturnRequestForm({ order, lines: ordered }: { order: number; li
           </fieldset>
           <Field label="Reason"><Textarea name="reason" required maxLength={255} /></Field>
           <Field label="Photos of the problem (optional)" hint={`Up to ${MAX_PHOTOS} photos, 10 MB each. Only you and our staff can see them.`}>
-            <Input name="photos" type="file" multiple accept="image/png,image/jpeg,image/webp" className="h-auto min-h-11 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold file:text-foreground" />
+            <Input name="photos" type="file" multiple accept="image/png,image/jpeg,image/webp" className={fileInput} />
           </Field>
           {error && <Alert>{error}</Alert>}
           <Button type="submit" loading={busy}>{busy ? "Submitting…" : "Submit return request"}</Button>

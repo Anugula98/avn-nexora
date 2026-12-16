@@ -11,6 +11,10 @@
 | `MaterialView`, `mapProduct` | Spool or resin bottle in the chosen colour; the product data that cards and 3D need |
 | `PrintConfigurator` | Existing upload, preview, configuration and quotation flow |
 | `PaymentCheckout` | Razorpay button, test payment and payment messages, after an order is made |
+| `Navigation` | The shop's links, in the bar under the header and in the mobile menu. Escape closes an open group |
+| `PageHeader` | The title of a page, with one line of text and an optional action |
+| `RichText` | Text from Django admin: headings, lists, quotes, tables, bold and links. HTML stays plain text |
+| `useSignedIn` | Says whether the visitor is signed in, without an error for guests |
 | `AuthCard`, `AccountHeader`, `AccountCollection` | The box of the sign-in pages, the top of an account page, and a page with one list of records |
 | `AddressFields` | The boxes of a delivery address, for the address book and quotations |
 | `TrackingForm` | Order and shipment lookup with guest credentials or authenticated ownership; refreshes itself until the order is finished |

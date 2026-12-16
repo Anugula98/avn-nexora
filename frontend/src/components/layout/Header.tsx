@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { Drawer } from "@/components/ui/dialog";
 import { icons } from "@/components/ui/icons";
+import { useHydrated } from "@/hooks/useHydrated";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CART_CHANGED, getCartBadges } from "@/services/catalog";
 import type { StorefrontLink } from "@/services/storefront";
 import { StoreSearch } from "./StoreSearch";
 import { MiniCart } from "./MiniCart";
+import { Navigation } from "./Navigation";
 import { useTheme } from "./ThemeProvider";
 
 const standardNavigation: StorefrontLink[] = [
@@ -27,12 +31,11 @@ export function Header({
   announcement?: StorefrontLink;
 }) {
   const { theme, toggleTheme } = useTheme();
+  const hydrated = useHydrated(); // a click before this would be lost
   const [mobile, setMobile] = useState(false);
-  const [group, setGroup] = useState<string | null>(null);
   const [badges, setBadges] = useState<Awaited<ReturnType<typeof getCartBadges>>>();
   const pathname = usePathname();
-  const mobileToggle = useRef<HTMLButtonElement>(null);
-  const nav = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
   const links = navigation?.length ? navigation : standardNavigation;
 
   useEffect(() => {
@@ -54,29 +57,19 @@ export function Header({
     };
   }, [pathname]);
 
-  function closeNavigation() {
-    setMobile(false);
-    setGroup(null);
-  }
+  const closeMenu = () => menu.current?.close();
+  const ThemeIcon = theme === "dark" ? icons.light : icons.dark;
+  const themeLabel = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
 
   return (
-    <header className="store-header" onKeyDown={(event) => {
-      if (event.key !== "Escape") return;
-      if (group) {
-        nav.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();
-        setGroup(null);
-      } else if (mobile) {
-        closeNavigation();
-        mobileToggle.current?.focus();
-      }
-    }}>
+    <header className="store-header">
       {announcement && (
         <div className="store-announcement">
           <Link href={announcement.href}>{announcement.label}<icons.next size={16} aria-hidden="true" /></Link>
         </div>
       )}
       <div className="store-masthead store-width">
-        <Link href="/" className="store-brand" onClick={closeNavigation}>
+        <Link href="/" className="store-brand">
           <span className="store-brand-mark"><icons.logo size={24} aria-hidden="true" /></span>
           <span>AVN <strong>Nexora</strong></span>
         </Link>
@@ -88,61 +81,32 @@ export function Header({
             {!!badges?.wishlist_count && <span className="store-count" aria-hidden="true">{badges.wishlist_count}</span>}
           </Link>
           <MiniCart count={badges?.cart_count} />
-          <button
-            type="button" className="store-icon" onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-          >
-            {theme === "dark" ? <icons.light size={20} aria-hidden="true" /> : <icons.dark size={20} aria-hidden="true" />}
+          <button type="button" className="store-icon store-theme" onClick={toggleTheme} aria-label={themeLabel}>
+            <ThemeIcon size={20} aria-hidden="true" />
           </button>
           <button
-            type="button" className="store-icon store-nav-toggle" ref={mobileToggle}
-            aria-label="Toggle navigation" aria-controls="store-navigation" aria-expanded={mobile}
-            onClick={() => { setMobile(!mobile); setGroup(null); }}
+            type="button" className="store-icon store-nav-toggle" disabled={!hydrated}
+            aria-label="Toggle navigation" aria-haspopup="dialog" aria-expanded={mobile}
+            onClick={() => { setMobile(true); menu.current?.showModal(); }}
           >
             <icons.menu size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
-      <nav
-        ref={nav} id="store-navigation" aria-label="Primary"
-        className="store-navigation" data-expanded={mobile}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setGroup(null);
-        }}
-      >
-        <ul className="store-width store-nav-items">
-          {links.map((item, index) => {
-            const id = `store-menu-${index}`;
-            return (
-              <li key={id} className="store-nav-item">
-                <Link href={item.href} onClick={closeNavigation}>{item.label}</Link>
-                {item.children && item.children.length > 0 && (
-                  <>
-                    <button
-                      type="button" className="store-disclosure" aria-label={`${item.label} menu`}
-                      aria-expanded={group === id} aria-controls={id}
-                      onClick={() => setGroup(group === id ? null : id)}
-                    >
-                      <icons.down size={16} aria-hidden="true" />
-                    </button>
-                    <ul id={id} className="store-mega-menu" hidden={group !== id}>
-                      {item.children.map((child) => (
-                        <li key={child.href}>
-                          <Link href={child.href} onClick={closeNavigation}>
-                            <strong>{child.label}</strong>
-                            {child.description && <span>{child.description}</span>}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </li>
-            );
-          })}
-          <li className="store-nav-item store-mobile-account"><Link href="/login" onClick={closeNavigation}>Sign In</Link></li>
-        </ul>
-      </nav>
+      <Navigation links={links} className="store-navigation" />
+      <Drawer ref={menu} title="Menu" closeLabel="Close menu" onClose={() => setMobile(false)}>
+        {mobile && (
+          <>
+            <Navigation links={links} className="store-menu" onNavigate={closeMenu} />
+            <div className="mt-6 grid gap-3">
+              <Link href="/login" onClick={closeMenu} className={buttonVariants({ size: "lg" })}>Sign In</Link>
+              <button type="button" onClick={toggleTheme} className={buttonVariants({ variant: "outline", size: "lg" })}>
+                <ThemeIcon size={20} aria-hidden="true" />{themeLabel}
+              </button>
+            </div>
+          </>
+        )}
+      </Drawer>
     </header>
   );
 }

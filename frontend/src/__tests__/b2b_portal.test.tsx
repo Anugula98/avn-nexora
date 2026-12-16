@@ -26,11 +26,11 @@ describe("B2B portal", () => {
       { method: "POST", path: "/b2b/organisations/register/", status: 201, body: { legal_name: ORG.organisation.legal_name, status: "pending" } },
       { path: "/b2b/organisations/me/", body: ORG },
     ]);
-    const fill = (placeholder: string | RegExp, value: string) =>
-      fireEvent.change(screen.getByPlaceholderText(placeholder), { target: { value } });
-    fill("Legal Company Name", ORG.organisation.legal_name);
-    fill(/15-char GSTIN/, ORG.organisation.gstin);
-    fill("Address Line 1", "Plot 42, DEMO MIDC");
+    const fill = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fill("Legal company name", ORG.organisation.legal_name);
+    fill("GSTIN", ORG.organisation.gstin);
+    fill("Address", "Plot 42, DEMO MIDC");
     fill("City", "Pune");
     fireEvent.change(screen.getByLabelText("State"), { target: { value: "Maharashtra" } });
     fill("PIN Code", "411018");

@@ -96,6 +96,19 @@ export async function getStorefrontForCachedPage(): Promise<Storefront | null> {
 }
 export const getEditorialPage = cache((slug: string) => fetchEditorial<EditorialContent>(`landing/${encodeURIComponent(slug)}/`));
 export const getBlogPost = cache((slug: string) => fetchEditorial<EditorialContent>(`blog/${encodeURIComponent(slug)}/`));
+/** The slugs of the policies that are published, or null when the API does not answer. */
+export const getPublishedPolicies = cache(async (): Promise<string[] | null> => {
+  try {
+    const response = await fetch(`${getServerApiBase()}/cms/legal/`, {
+      signal: AbortSignal.timeout(3500),
+      next: { revalidate: 30 },
+    });
+    if (!response.ok) return null;
+    return ((await response.json()) as { slug: string }[]).map((page) => page.slug);
+  } catch {
+    return null;
+  }
+});
 /** Open Graph and Twitter settings with the link-preview picture, if there is one. */
 export function shareMetadata(home: Storefront | null) {
   const images = home?.shareImage ? [{ ...home.shareImage, url: editorialImageUrl(home.shareImage.url) }] : [];

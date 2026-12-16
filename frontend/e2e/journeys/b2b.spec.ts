@@ -26,12 +26,12 @@ test("B2B: register → RFQ → quote → PO → approval → order → invoice"
 
   if (!(await myOrg(buyer.request))) {
     await buyer.goto("/b2b");
-    await buyer.getByPlaceholder("Legal Company Name").fill("DEMO Robotics Pvt Ltd");
-    await buyer.getByPlaceholder(/15-char GSTIN/).fill("27AABCU9603R1ZM");
-    await buyer.getByPlaceholder("Address Line 1").fill("Plot 42, DEMO MIDC");
-    await buyer.getByPlaceholder("City").fill("Pune");
+    await buyer.getByLabel("Legal company name").fill("DEMO Robotics Pvt Ltd");
+    await buyer.getByLabel("GSTIN").fill("27AABCU9603R1ZM");
+    await buyer.getByLabel("Address", { exact: true }).fill("Plot 42, DEMO MIDC");
+    await buyer.getByLabel("City").fill("Pune");
     await buyer.getByLabel("State").selectOption("Maharashtra");
-    await buyer.getByPlaceholder("PIN Code").fill("411018");
+    await buyer.getByLabel("PIN Code").fill("411018");
     await buyer.getByRole("button", { name: /Register/ }).click();
     await expect(buyer.getByRole("heading", { name: "DEMO Robotics Pvt Ltd" })).toBeVisible();
   }

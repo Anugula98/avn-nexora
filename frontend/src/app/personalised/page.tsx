@@ -1,9 +1,20 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Alert } from "@/components/ui/alert";
+import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { icons } from "@/components/ui/icons";
+import { fileInput, Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
+import { Select } from "@/components/ui/select";
+import { EmptyState, ErrorState, SignInNeeded } from "@/components/ui/states";
+import { Textarea } from "@/components/ui/textarea";
+import { useSignedIn } from "@/hooks/useSignedIn";
 import { ApiError } from "@/services/api";
-import { getCartBadges } from "@/services/catalog";
 import {
   approvePersonalisedDesign,
   createPersonalisedOrder,
@@ -19,42 +30,43 @@ import {
 export default function PersonalisedProductsPage() {
   const [types, setTypes] = useState<PersonalisedProductTypeDto[]>([]);
   const [orders, setOrders] = useState<PersonalisedOrderDto[]>([]);
+  const [ordersState, setOrdersState] = useState<"loading" | "ready" | "failed">("loading");
+  const signedIn = useSignedIn();
   const [selectedCode, setSelectedCode] = useState("");
   const [customText, setCustomText] = useState("");
   const [optionValues, setOptionValues] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const [typesFailed, setTypesFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [assetsBusy, setAssetsBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
     let active = true;
-    const controller = new AbortController();
     listPersonalisedTypes()
       .then((res) => {
         if (!active) return;
         setTypes(res);
         if (res.length > 0) setSelectedCode(res[0].code);
       })
-      .catch(() => {
-        if (active) setError("Personalised product options could not be loaded.");
-      });
-    getCartBadges(controller.signal).then(
-      (badges) => {
-        if (!active || !badges.authenticated) return;
-        listPersonalisedOrders()
-          .then((res) => {
-            if (active) setOrders(res);
-          })
-          .catch(() => undefined);
-      },
-      () => undefined,
-    );
-    return () => {
-      active = false;
-      controller.abort();
-    };
+      .catch(() => { if (active) setTypesFailed(true); });
+    return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    let active = true;
+    listPersonalisedOrders().then(
+      // Keep an order made while this list was on its way.
+      (res) => {
+        if (!active) return;
+        setOrders((shown) => [...shown.filter((order) => !res.some((listed) => listed.id === order.id)), ...res]);
+        setOrdersState("ready");
+      },
+      () => { if (active) setOrdersState("failed"); },
+    );
+    return () => { active = false; };
+  }, [signedIn]);
 
   const selectedType = types.find((t) => t.code === selectedCode) ?? null;
 
@@ -134,129 +146,108 @@ export default function PersonalisedProductsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl py-4 space-y-8">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-          Personalised 3D Printed Products
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Order custom statues, busts, keychains, nameplates, corporate gifts, miniatures, and home
-          décor. Every design goes through preview and customer approval before production.
-        </p>
-      </div>
+    <div className="mx-auto max-w-5xl space-y-8 py-4">
+      <PageHeader
+        title="Personalised 3D Printed Products"
+        text="Statues, busts, keychains, nameplates, gifts and home décor with your own text or photo. You see a preview and approve it before we print."
+      />
 
-      {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {error}
-        </p>
-      )}
-      {message && <p role="status" className="rounded-md border border-border bg-surface p-3 text-sm">{message}</p>}
+      {error && <Alert>{error}</Alert>}
+      {message && <Alert tone="success">{message}</Alert>}
 
-      <form onSubmit={handleSubmit} className="rounded-xl border border-border bg-surface p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-foreground">Start a Personalised Order</h2>
-        <div>
-          <label htmlFor="ptype" className="block text-sm font-medium text-foreground mb-1">
-            Product Type
-          </label>
-          <select
-            id="ptype"
-            value={selectedCode}
-            onChange={(e) => { setSelectedCode(e.target.value); setOptionValues({}); }}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-          >
-            {types.map((t) => (
-              <option key={t.id} value={t.code}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      {typesFailed ? (
+        <ErrorState title="The products could not be loaded" onRetry={() => window.location.reload()} />
+      ) : (
+        <form onSubmit={handleSubmit}>
+          <Card className="space-y-4">
+            <h2 className="text-xl font-bold">Start a personalised order</h2>
+            {signedIn === false && <Alert tone="info"><Link href="/login">Sign in</Link> first, so that you can see the preview of your design.</Alert>}
+            <Field label="Product Type">
+              <Select id="ptype" value={selectedCode} onChange={(e) => { setSelectedCode(e.target.value); setOptionValues({}); }}>
+                {types.map((t) => <option key={t.id} value={t.code}>{t.name}</option>)}
+              </Select>
+            </Field>
+            {selectedType?.description && <p className="text-sm text-muted-foreground">{selectedType.description}</p>}
 
-        {(selectedType?.option_schema ?? []).map((field) => (
-          <div key={field.key}>
-            <label htmlFor={`opt-${field.key}`} className="block text-sm font-medium text-foreground mb-1">
-              {field.label}
-            </label>
-            <input
-              id={`opt-${field.key}`}
-              required={field.required}
-              value={optionValues[field.key] ?? ""}
-              onChange={(e) =>
-                setOptionValues({ ...optionValues, [field.key]: e.target.value })
-              }
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-            />
-          </div>
-        ))}
-
-        <div>
-          <label htmlFor="custom-text" className="block text-sm font-medium text-foreground mb-1">
-            Custom Text / Design Instructions
-          </label>
-          <textarea
-            id="custom-text"
-            rows={3}
-            value={customText}
-            onChange={(e) => setCustomText(e.target.value)}
-            placeholder="Engraving text, pose notes, or gift message..."
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-          />
-        </div>
-
-        <Button type="submit" disabled={busy || !selectedCode}>
-          {busy ? "Submitting..." : "Submit Personalised Order"}
-        </Button>
-      </form>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">Your Design Reviews</h2>
-        {orders.map((order) => (
-          <div key={order.id} role="group" aria-label={`Personalised order ${order.order_number}`} className="rounded-xl border border-border bg-surface p-4 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-semibold text-foreground">
-                {order.order_number} — {order.product_type_name}
-              </p>
-              <span className="text-xs font-medium text-muted-foreground">
-                Status: <strong className="text-foreground">{order.status}</strong>
-              </span>
-            </div>
-            {order.status === "preview_uploaded" && (
-              <div className="flex flex-wrap items-start gap-2">
-                <Button type="button" size="sm" onClick={() => handleApprove(order.id)}>
-                  Approve Design
-                </Button>
-                <form className="flex flex-wrap items-start gap-2" onSubmit={(event) => {
-                  event.preventDefault();
-                  const notes = String(new FormData(event.currentTarget).get("notes") || "").trim();
-                  if (notes) void handleRevision(order.id, notes);
-                }}>
-                  <input name="notes" aria-label="Revision instructions" required maxLength={2000} placeholder="Revision instructions" className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm" />
-                  <Button size="sm" variant="outline" type="submit">Request Revision</Button>
-                </form>
+            {!!selectedType?.option_schema.length && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {selectedType.option_schema.map((field) => (
+                  <Field key={field.key} label={field.label}>
+                    <Input
+                      id={`opt-${field.key}`} required={field.required} value={optionValues[field.key] ?? ""}
+                      onChange={(e) => setOptionValues({ ...optionValues, [field.key]: e.target.value })}
+                    />
+                  </Field>
+                ))}
               </div>
             )}
+
+            <Field label="Design instructions" hint="The text to engrave, the pose, or a gift message.">
+              <Textarea id="custom-text" rows={3} value={customText} onChange={(e) => setCustomText(e.target.value)} />
+            </Field>
+
+            <Button type="submit" size="lg" loading={busy} disabled={!selectedCode}>
+              {busy ? "Submitting…" : "Submit Personalised Order"}
+            </Button>
+          </Card>
+        </form>
+      )}
+
+      <section aria-labelledby="design-reviews" className="space-y-4">
+        <h2 id="design-reviews" className="text-2xl font-bold">Your designs</h2>
+        {signedIn === false && !orders.length ? <SignInNeeded what="see your designs" heading="h3" />
+          : ordersState === "failed" && !orders.length ? <ErrorState title="Your designs could not be loaded" heading="h3" onRetry={() => window.location.reload()} />
+            : ordersState === "ready" && !orders.length && <EmptyState icon={icons.personalised} title="No designs yet" heading="h3" text="Your order and its preview will appear here." />}
+        {orders.map((order) => (
+          <div key={order.id} role="group" aria-label={`Personalised order ${order.order_number}`} className="space-y-4 rounded-lg border border-border bg-surface p-4 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="text-lg font-bold">{order.product_type_name}</h3>
+                <p className="text-sm text-muted-foreground">{order.order_number}</p>
+              </div>
+              <StatusBadge status={order.status} />
+            </div>
+            {order.custom_text && <p className="whitespace-pre-wrap break-words text-muted-foreground">{order.custom_text}</p>}
+
             {!!order.assets.length && (
-              <ul className="space-y-1 text-sm">
+              <ul className="flex flex-wrap gap-x-6">
                 {order.assets.map((asset) => (
-                  <li key={asset.id}>
-                    <button type="button" className="font-semibold text-primary underline" onClick={() => void downloadAsset(asset.id)}>
-                      {asset.role === "staff_preview" ? "Download design preview" : "Download reference"} · {asset.original_name}
+                  <li key={asset.id} className="min-w-0">
+                    <button type="button" className="inline-flex min-h-11 items-center gap-2 text-left text-sm font-semibold text-primary hover:underline" onClick={() => void downloadAsset(asset.id)}>
+                      <icons.download size={16} className="shrink-0" aria-hidden="true" />
+                      <span className="break-all">{asset.role === "staff_preview" ? "Download design preview" : "Download reference"} · {asset.original_name}</span>
                     </button>
                   </li>
                 ))}
               </ul>
             )}
+
+            {order.status === "preview_uploaded" && (
+              <div className="space-y-4 border-t border-border pt-4">
+                <p className="font-semibold">Is this design right for you?</p>
+                <Button type="button" onClick={() => handleApprove(order.id)}>Approve Design</Button>
+                <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={(event) => {
+                  event.preventDefault();
+                  const notes = String(new FormData(event.currentTarget).get("notes") || "").trim();
+                  if (notes) void handleRevision(order.id, notes);
+                }}>
+                  <Field label="Revision instructions" className="flex-1">
+                    <Input name="notes" required maxLength={2000} placeholder="What should we change?" />
+                  </Field>
+                  <Button variant="outline" type="submit">Request Revision</Button>
+                </form>
+              </div>
+            )}
+
             {["submitted", "revision_requested"].includes(order.status) && (
-              <form className="mt-3 flex flex-wrap items-end gap-3 border-t border-border pt-3" onSubmit={(event) => void handleReference(event, order.id)}>
-                <label className="grid min-w-0 gap-1 text-sm">Reference image
-                  <input name="reference" type="file" accept="image/jpeg,image/png,image/webp" required className="max-w-full" />
-                </label>
-                <label className="grid gap-1 text-sm">Reference type
-                  <select name="role" className="rounded-md border border-border bg-surface px-2 py-1.5">
-                    <option value="customer_photo">Photo</option><option value="customer_logo">Logo</option>
-                  </select>
-                </label>
-                <Button type="submit" size="sm" variant="outline" disabled={assetsBusy === order.id}>
+              <form className="grid gap-4 border-t border-border pt-4 sm:grid-cols-[minmax(0,1fr)_10rem_auto] sm:items-end" onSubmit={(event) => void handleReference(event, order.id)}>
+                <Field label="Reference image">
+                  <Input name="reference" type="file" accept="image/jpeg,image/png,image/webp" required className={fileInput} />
+                </Field>
+                <Field label="Reference type">
+                  <Select name="role"><option value="customer_photo">Photo</option><option value="customer_logo">Logo</option></Select>
+                </Field>
+                <Button type="submit" variant="outline" loading={assetsBusy === order.id}>
                   {assetsBusy === order.id ? "Uploading…" : "Upload reference"}
                 </Button>
               </form>

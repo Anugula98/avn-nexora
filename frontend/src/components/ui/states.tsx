@@ -9,7 +9,7 @@ interface StateProps {
   text?: string;
   /** What to do next: a Button or a Link. */
   children?: ReactNode;
-  heading?: "h1" | "h2";
+  heading?: "h1" | "h2" | "h3";
 }
 
 function State({ icon: Icon, title, text, children, heading: Heading = "h2", role }: StateProps & { role?: "alert" }) {

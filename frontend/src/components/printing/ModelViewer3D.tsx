@@ -6,6 +6,9 @@ import { Grid, OrbitControls } from "@react-three/drei";
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, EdgesGeometry, type PerspectiveCamera } from "three";
 import type { OrbitControls as Controls } from "three-stdlib";
 import { CameraButtons } from "@/components/three/CameraButtons";
+import { segment, segments } from "@/components/three/segments";
+import { Alert } from "@/components/ui/alert";
+import { icons } from "@/components/ui/icons";
 import { useInView } from "@/hooks/useInView";
 import { cssColor } from "@/lib/cssColor";
 import { loadModel } from "@/lib/three/loadModel";
@@ -160,12 +163,13 @@ export function ModelViewer3D({
       <div
         role="region"
         aria-label="3D model preview"
-        className="flex h-72 sm:h-96 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/40 p-6 text-center"
+        className="flex h-72 sm:h-96 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-input p-6 text-center [background:var(--stage)]"
       >
-        <p className="text-sm font-medium text-foreground">
+        <icons.model size={24} className="text-primary" aria-hidden="true" />
+        <p className="max-w-prose font-medium">
           {format === "step"
-            ? "STEP files are stored for manual engineering review. 3D browser preview is available for STL, 3MF, and OBJ."
-            : "Upload a .stl, .3mf, or .obj file to preview it in 3D."}
+            ? "Our engineers check STEP files by hand. A 3D preview is available for STL, 3MF and OBJ files."
+            : "Upload an STL, 3MF or OBJ file to see it in 3D."}
         </p>
       </div>
     );
@@ -176,7 +180,7 @@ export function ModelViewer3D({
       <div
         role="region"
         aria-label="3D model preview fallback"
-        className="flex h-72 sm:h-96 flex-col items-center justify-center rounded-lg border border-border bg-muted/40 p-6 text-center"
+        className="flex h-72 sm:h-96 flex-col items-center justify-center rounded-xl border border-border p-6 text-center [background:var(--stage)]"
       >
         <p className="text-sm font-semibold text-foreground">
           3D preview unavailable (WebGL is disabled in this browser)
@@ -187,8 +191,8 @@ export function ModelViewer3D({
           </p>
         )}
         {!fitsAnyPrinter && (
-          <p className="mt-2 text-sm font-medium text-red-700 dark:text-red-400">
-            Exceeds all registered printer build volumes.
+          <p className="mt-2 text-sm font-medium text-danger">
+            Too big for all our printers.
           </p>
         )}
       </div>
@@ -203,7 +207,7 @@ export function ModelViewer3D({
         ref={frame}
         role="region"
         aria-label="Interactive 3D model viewer"
-        className="relative h-72 sm:h-96 w-full overflow-hidden rounded-lg border border-border bg-surface"
+        className="relative h-72 sm:h-96 w-full overflow-hidden rounded-xl border border-border bg-surface"
       >
         <ViewerCanvas
           frame={frame} controls={controls} model={model.model} mode={mode} colorHex={colorHex}
@@ -215,32 +219,27 @@ export function ModelViewer3D({
           </p>
         )}
         {model.failed && (
-          <div
-            role="alert"
-            className="absolute inset-x-3 top-3 rounded border border-red-500/40 bg-background/95 px-3 py-2 text-sm text-red-700 dark:text-red-400"
-          >
-            Could not load the 3D preview. Your file is saved; the dimensions below are still accurate.
+          <div className="absolute inset-x-3 top-3 rounded-md bg-surface">
+            <Alert>The 3D preview could not be loaded. Your file is saved, and the size below is still right.</Alert>
           </div>
         )}
         {dimensionsMm && (
-          <div className="pointer-events-none absolute bottom-3 left-3 rounded bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground shadow border border-border">
+          <div className="pointer-events-none absolute bottom-3 left-3 rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium">
             {dimensionsMm.x} × {dimensionsMm.y} × {dimensionsMm.z} mm
             {(!fitsAnyPrinter || !fitsPrinter) && (
-              <span className="ml-2 font-semibold text-red-700 dark:text-red-400">
-                • {fitsAnyPrinter ? `Too big for ${printer?.name}` : "Exceeds build volume"}
+              <span className="ml-2 font-semibold text-danger">
+                • {fitsAnyPrinter ? `Too big for ${printer?.name}` : "Too big for our printers"}
               </span>
             )}
           </div>
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="Model display" className="inline-flex rounded-md border border-border p-0.5 text-xs">
+        <div role="group" aria-label="Model display" className={segments}>
           {viewModes.map((item) => (
             <button
               key={item.mode} type="button" aria-pressed={mode === item.mode} onClick={() => setMode(item.mode)}
-              className={`rounded px-2.5 py-1.5 font-medium ${
-                mode === item.mode ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-              }`}
+              className={segment(mode === item.mode)}
             >
               {item.label}
             </button>

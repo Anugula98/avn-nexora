@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { icons } from "@/components/ui/icons";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { icons, productTypeIcons, type LucideIcon } from "@/components/ui/icons";
 import { fetchStoreSearchSuggestions } from "@/services/catalog";
 
-type Suggestion = { name: string; href: string; kind: "Category" | "Product" };
+type Suggestion = { name: string; href: string; kind: "Category" | "Product"; icon: LucideIcon };
 
 export function StoreSearch() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  /** Null until the shop has answered for the words in the box. */
+  const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     if (!open || query.trim().length < 2) return;
@@ -20,11 +22,16 @@ export function StoreSearch() {
       try {
         const next = await fetchStoreSearchSuggestions(query.trim(), controller.signal);
         if (!controller.signal.aborted) setSuggestions([
-          ...next.categories.map((item) => ({ name: item.name, href: `/categories/${encodeURIComponent(item.slug)}`, kind: "Category" as const })),
-          ...next.products.map((item) => ({ name: item.name, href: `/products/${encodeURIComponent(item.slug)}`, kind: "Product" as const })),
+          ...next.categories.map((item) => ({
+            name: item.name, href: `/categories/${encodeURIComponent(item.slug)}`, kind: "Category" as const, icon: icons.category,
+          })),
+          ...next.products.map((item) => ({
+            name: item.name, href: `/products/${encodeURIComponent(item.slug)}`, kind: "Product" as const,
+            icon: productTypeIcons[item.product_type] ?? icons.model,
+          })),
         ]);
       } catch {
-        if (!controller.signal.aborted) setSuggestions([]);
+        if (!controller.signal.aborted) setSuggestions(null);
       }
     }, 250);
     return () => {
@@ -32,6 +39,20 @@ export function StoreSearch() {
       controller.abort();
     };
   }, [open, query]);
+
+  function handleKey(event: KeyboardEvent) {
+    if (event.key === "Escape" && open) {
+      setOpen(false);
+      input.current?.focus();
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    // The box first, then the suggestions, and round again.
+    const stops = [input.current, ...(list.current?.querySelectorAll("a") ?? [])];
+    if (stops.length < 2) return;
+    event.preventDefault();
+    const now = Math.max(0, stops.indexOf(document.activeElement as HTMLInputElement));
+    stops[(now + (event.key === "ArrowDown" ? 1 : stops.length - 1)) % stops.length]?.focus();
+  }
 
   return (
     <form
@@ -41,41 +62,40 @@ export function StoreSearch() {
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && open) {
-          setOpen(false);
-          input.current?.focus();
-        }
-      }}
+      onKeyDown={handleKey}
     >
       <input
         ref={input}
         name="q"
         type="search"
         aria-label="Search products"
-        placeholder="Search printers, filament, parts…"
+        placeholder="Search printers, filament…"
         autoComplete="off"
         maxLength={100}
         value={query}
         onFocus={() => setOpen(true)}
         onChange={(event) => {
           setQuery(event.target.value);
-          setSuggestions([]);
+          setSuggestions(null);
           setOpen(true);
         }}
       />
       <button type="submit" aria-label="Submit search"><icons.search size={20} aria-hidden="true" /></button>
-      {open && suggestions.length > 0 && (
-        <ul aria-label="Search suggestions" className="store-search-results">
-          {suggestions.map((item) => (
+      {open && suggestions && (suggestions.length ? (
+        <ul ref={list} aria-label="Search suggestions" className="store-search-results">
+          {suggestions.map(({ icon: Icon, ...item }) => (
             <li key={item.href}>
-                  <Link href={item.href} onClick={() => setOpen(false)}>
-                    <span>{item.name}</span><span className="text-xs text-muted-foreground">{item.kind}</span>
+              <Link href={item.href} onClick={() => setOpen(false)}>
+                <Icon size={20} aria-hidden="true" />
+                <span className="min-w-0 flex-1 break-words font-medium">{item.name}</span>
+                <span className="text-muted-foreground">{item.kind}</span>
               </Link>
             </li>
           ))}
         </ul>
-      )}
+      ) : (
+        <p role="status" className="store-search-results px-4 py-3 text-sm text-muted-foreground">No suggestions for “{query.trim()}”.</p>
+      ))}
     </form>
   );
 }

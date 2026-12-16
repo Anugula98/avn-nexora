@@ -12,3 +12,7 @@ export const Input = React.forwardRef<
   <input ref={ref} type={type} className={cn(fieldClass, "h-11 py-2", className)} {...props} />
 ));
 Input.displayName = "Input";
+
+/** For a file box: it grows with the file name, and its button has the colours of the shop. */
+export const fileInput =
+  "h-auto min-h-11 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:font-semibold file:text-foreground";

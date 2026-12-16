@@ -26,8 +26,8 @@ it("keeps a new ticket on the page when the first list arrives after it", async 
 
   render(<SupportCenterPage />);
   await vi.waitFor(() => expect(apiRequest).toHaveBeenCalledWith("/support/tickets/"));
-  fireEvent.change(screen.getByPlaceholderText("Ticket Subject"), { target: { value: "New problem" } });
-  fireEvent.change(screen.getByPlaceholderText("Describe your issue"), { target: { value: "It clicks." } });
+  fireEvent.change(screen.getByLabelText("Subject"), { target: { value: "New problem" } });
+  fireEvent.change(screen.getByLabelText("Describe your issue"), { target: { value: "It clicks." } });
   fireEvent.click(screen.getByRole("button", { name: "Submit Ticket" }));
   expect(await screen.findByText(/SUP-2 — New problem/)).toBeInTheDocument();
 

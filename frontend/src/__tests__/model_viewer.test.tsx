@@ -38,14 +38,14 @@ describe("3D viewer when the model cannot be loaded", () => {
   it("says so when the file request fails, instead of an empty scene", async () => {
     mockApi([{ path: /model\.stl/, status: 404, body: null }]);
     render(viewer());
-    expect(await screen.findByRole("alert")).toHaveTextContent(/could not load the 3D preview/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/3D preview could not be loaded/);
     expect(screen.getByText(/100 × 50 × 20 mm/)).toBeInTheDocument();
   });
 
   it("says so when the file is not a readable model", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { status: 200 })));
     render(viewer());
-    expect(await screen.findByRole("alert")).toHaveTextContent(/could not load the 3D preview/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/3D preview could not be loaded/);
   });
 });
 
@@ -61,7 +61,7 @@ describe("3D viewer controls", () => {
     expect(screen.getByText(/200 × 100 × 40 mm/)).toBeInTheDocument();
     expect(screen.getByText(/Too big for Small One/)).toBeInTheDocument();
     rerender(viewer({ printer, dimensionsMm: { x: 900, y: 900, z: 900 }, fitsAnyPrinter: false }));
-    expect(screen.getByText(/Exceeds build volume/)).toBeInTheDocument();
+    expect(screen.getByText(/Too big for our printers/)).toBeInTheDocument();
   });
 
   it("switches the display mode and explains the overhang colours", () => {

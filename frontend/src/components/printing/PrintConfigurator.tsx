@@ -4,7 +4,17 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { icons } from "@/components/ui/icons";
-import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
+import { statusLabel } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { segment, segments } from "@/components/three/segments";
+import { formatPrice } from "@/lib/price";
 import { ApiError } from "@/services/api";
 import { submitQuoteRequest, type QuoteRequestDto } from "@/services/quotations";
 import {
@@ -266,27 +276,32 @@ export function PrintConfigurator() {
         {["Upload model", "Set print options", "Review and request quote"].map((step, index) => (
           <li
             key={step} aria-current={index === currentStep ? "step" : undefined}
-            className={`flex items-center gap-2 rounded-md border px-3 py-2 ${index === currentStep ? "border-primary bg-surface font-semibold" : "border-border text-muted-foreground"}`}
+            className={`flex min-h-11 items-center gap-3 rounded-md border px-3 ${index === currentStep ? "border-primary bg-surface font-semibold" : "border-border text-muted-foreground"}`}
           >
-            {index < currentStep ? <icons.done size={16} aria-label="Complete" /> : <span aria-hidden="true">{index + 1}.</span>}
+            {index < currentStep
+              ? <icons.done size={20} className="text-success" aria-label="Complete" />
+              : <span aria-hidden="true" className="font-display font-bold">{index + 1}</span>}
             {step}
           </li>
         ))}
       </ol>
-      <section className="rounded-xl border border-border bg-surface p-4 sm:p-6">
+
+      <Card className="space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-foreground">1. Upload 3D Model</h2>
-            <p className="text-sm text-muted-foreground">
-              Supported formats: STL, 3MF, OBJ (3D preview) and STEP (manual engineering review).
+            <h2 className="text-xl font-bold">1. Upload your 3D model</h2>
+            <p className="mt-1 text-muted-foreground">
+              STL, 3MF and OBJ files show a 3D preview. Our engineers check STEP files by hand.
             </p>
           </div>
           <label
             htmlFor="model-file-input"
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-within:ring-2 focus-within:ring-primary"
+            className={buttonVariants({ size: "lg", className: `shrink-0 cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${uploading ? "opacity-60" : ""}` })}
           >
-            <icons.customPrint className="h-4 w-4" aria-hidden="true" />
-            <span>{uploading ? "Uploading..." : "Choose 3D File"}</span>
+            {uploading
+              ? <icons.loading size={20} className="animate-spin" aria-hidden="true" />
+              : <icons.customPrint size={20} aria-hidden="true" />}
+            <span>{uploading ? "Uploading…" : "Choose 3D File"}</span>
             <input
               id="model-file-input"
               type="file"
@@ -298,107 +313,66 @@ export function PrintConfigurator() {
           </label>
         </div>
 
-        {uploadError && (
-          <p role="alert" className="mt-3 text-sm font-medium text-red-700 dark:text-red-400">
-            {uploadError}
-          </p>
-        )}
+        {uploadError && <Alert>{uploadError}</Alert>}
 
         {modelFile && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-            <span className="font-semibold text-foreground">{modelFile.original_name}</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-4 text-sm text-muted-foreground">
+            <span className="break-all font-semibold text-foreground">{modelFile.original_name}</span>
             <span>Format: {modelFile.format.toUpperCase()}</span>
-            <span>Analysis: {modelFile.analysis_status}</span>
+            <span>Analysis: {statusLabel(modelFile.analysis_status)}</span>
             {modelFile.analysis_result?.triangle_count !== undefined && (
-              <span>Triangles: {modelFile.analysis_result.triangle_count.toLocaleString()}</span>
+              <span>Triangles: {modelFile.analysis_result.triangle_count.toLocaleString("en-IN")}</span>
             )}
           </div>
         )}
-      </section>
+      </Card>
 
       {plainWarnings.length > 0 && (
-        <section
-          role="status"
-          aria-label="Model analysis warnings"
-          className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-foreground"
-        >
-          <div className="flex items-start gap-2">
-            <icons.warning className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
-            <ul className="list-disc space-y-1 pl-4">
-              {plainWarnings.map((warning) => (
-                <li key={warning}>{warning}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <Alert tone="warning">
+          <ul aria-label="Model analysis warnings" className="space-y-1">
+            {plainWarnings.map((warning) => <li key={warning}>{warning}</li>)}
+          </ul>
+        </Alert>
       )}
 
-      {modelFile?.analysis_error && (
-        <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-400">
-          {modelFile.analysis_error}
-        </p>
-      )}
+      {modelFile?.analysis_error && <Alert>{modelFile.analysis_error}</Alert>}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 space-y-4">
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-4 lg:col-span-7">
           <ModelViewer3D
             signedUrl={signedUrl}
             format={modelFile?.format ?? null}
             scalePercent={scalePercent}
-            colorHex={selectedColor?.hex_code ?? "#06B6D4"}
+            colorHex={selectedColor?.hex_code ?? ""}
             dimensionsMm={scaledDims}
             fitsAnyPrinter={fitsAnyPrinter}
             printer={previewPrinter}
           />
 
           {baseDims && (
-            <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-foreground">Scale &amp; Dimensions</h3>
-                <div className="inline-flex rounded-md border border-border p-0.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setScaleUnit("percent")}
-                    className={`rounded px-2.5 py-1 font-medium ${
-                      scaleUnit === "percent"
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground"
-                    }`}
-                  >
+            <Card className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-lg font-bold">Scale and size</h3>
+                <div role="group" aria-label="Set the size by" className={segments}>
+                  <button type="button" aria-pressed={scaleUnit === "percent"} onClick={() => setScaleUnit("percent")} className={segment(scaleUnit === "percent")}>
                     Percent (%)
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setScaleUnit("mm")}
-                    className={`rounded px-2.5 py-1 font-medium ${
-                      scaleUnit === "mm"
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground"
-                    }`}
-                  >
+                  <button type="button" aria-pressed={scaleUnit === "mm"} onClick={() => setScaleUnit("mm")} className={segment(scaleUnit === "mm")}>
                     Width (mm)
                   </button>
                 </div>
               </div>
 
               {printers.length > 0 && (
-                <div>
-                  <label htmlFor="preview-printer" className="block text-xs font-medium text-muted-foreground mb-1">
-                    Show build volume of
-                  </label>
-                  <select
-                    id="preview-printer"
-                    value={previewPrinter?.id ?? 0}
-                    onChange={(e) => setPrinterId(Number(e.target.value))}
-                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-                  >
+                <Field label="Show build volume of">
+                  <Select id="preview-printer" value={previewPrinter?.id ?? 0} onChange={(e) => setPrinterId(Number(e.target.value))}>
                     {printers.map((printer) => (
                       <option key={printer.id} value={printer.id}>
                         {printer.name} ({printer.build_volume_x_mm} × {printer.build_volume_y_mm} × {printer.build_volume_z_mm} mm)
                       </option>
                     ))}
-                  </select>
-                </div>
+                  </Select>
+                </Field>
               )}
 
               <input
@@ -408,48 +382,31 @@ export function PrintConfigurator() {
                 max={Math.max(300, Math.ceil(scalePercent))}
                 value={scalePercent}
                 onChange={(e) => setScalePercent(Number(e.target.value))}
-                className="w-full accent-primary"
+                className="h-11 w-full cursor-pointer accent-primary"
               />
 
               {scaleUnit === "percent" ? (
-                <div>
-                  <label htmlFor="scale-percent-input" className="block text-xs font-medium text-muted-foreground mb-1">
-                    Scale (%)
-                  </label>
-                  <input
-                    id="scale-percent-input"
-                    type="number"
-                    min={5}
-                    max={5000}
-                    step={1}
-                    value={scalePercent}
+                <Field label="Scale (%)">
+                  <Input
+                    id="scale-percent-input" type="number" inputMode="numeric" min={5} max={5000} step={1} value={scalePercent}
                     onChange={(e) => setScalePercent(Math.max(5, Number(e.target.value) || 100))}
-                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
                   />
-                </div>
+                </Field>
               ) : (
-                <div>
-                  <label htmlFor="scale-mm-input" className="block text-xs font-medium text-muted-foreground mb-1">
-                    Target Width X (mm)
-                  </label>
-                  <input
-                    id="scale-mm-input"
-                    type="number"
-                    min={1}
-                    step={0.5}
-                    value={scaledDims?.x ?? baseDims.x}
+                <Field label="Target width X (mm)">
+                  <Input
+                    id="scale-mm-input" type="number" inputMode="decimal" min={1} step={0.5} value={scaledDims?.x ?? baseDims.x}
                     onChange={(e) => handleTargetWidthMmChange(e.target.value)}
-                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
                   />
-                </div>
+                </Field>
               )}
 
               {scaledDims && (
-                <p className="text-xs text-muted-foreground">
-                  Current dimensions: <strong className="text-foreground">{scaledDims.x} × {scaledDims.y} × {scaledDims.z} mm</strong> ({scalePercent}%)
+                <p className="text-sm text-muted-foreground">
+                  Size now: <strong className="text-foreground">{scaledDims.x} × {scaledDims.y} × {scaledDims.z} mm</strong> ({scalePercent}%)
                 </p>
               )}
-            </div>
+            </Card>
           )}
         </div>
 
@@ -457,245 +414,131 @@ export function PrintConfigurator() {
           onSubmit={handleSubmit}
           onChange={() => { setSavedConfig(null); setCreatedQuote(null); }}
           aria-label="Print configuration"
-          className="lg:col-span-5 rounded-xl border border-border bg-surface p-4 sm:p-6 space-y-4"
+          className="min-w-0 lg:col-span-5"
         >
-          <h2 className="text-lg font-semibold text-foreground">2. Configure Print</h2>
+          <Card className="space-y-4">
+            <h2 className="text-xl font-bold">2. Choose the print options</h2>
 
-          {optionsError && (
-            <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-              {optionsError}
-            </p>
-          )}
+            {optionsError && <Alert>{optionsError}</Alert>}
 
-          <div>
-            <label htmlFor="print-material" className="block text-sm font-medium text-foreground mb-1">
-              Material
-            </label>
-            <select
-              id="print-material"
-              value={materialId}
-              onChange={(e) => setMaterialId(Number(e.target.value))}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-              required
-            >
-              {(options?.materials ?? []).map((mat) => (
-                <option key={mat.id} value={mat.id}>
-                  {mat.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            <Field label="Material">
+              <Select id="print-material" value={materialId} onChange={(e) => setMaterialId(Number(e.target.value))} required>
+                {(options?.materials ?? []).map((mat) => <option key={mat.id} value={mat.id}>{mat.name}</option>)}
+              </Select>
+            </Field>
 
-          <div>
-            <span className="block text-sm font-medium text-foreground mb-1.5">Colour</span>
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Colour">
-              {compatibleColors.map((col) => {
-                const selected = col.id === effectiveColorId;
-                return (
-                  <button
-                    key={col.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => setColorId(col.id)}
-                    className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium ${
-                      selected
-                        ? "border-primary bg-primary/10 text-foreground"
-                        : "border-border bg-background text-muted-foreground"
-                    }`}
-                  >
-                    <span
-                      className="inline-block h-3.5 w-3.5 rounded-full border border-border"
-                      style={{ backgroundColor: col.hex_code }}
-                      aria-hidden="true"
-                    />
-                    <span>{col.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="print-layer-height" className="block text-sm font-medium text-foreground mb-1">
-                Layer Height
-              </label>
-              <select
-                id="print-layer-height"
-                value={effectiveLayerHeightId}
-                onChange={(e) => setLayerHeightId(Number(e.target.value))}
-                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-                required
-              >
-                {compatibleLayerHeights.map((lh) => (
-                  <option key={lh.id} value={lh.id}>
-                    {lh.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="print-infill" className="block text-sm font-medium text-foreground mb-1">
-                Infill
-              </label>
-              <select
-                id="print-infill"
-                value={effectiveInfillId}
-                onChange={(e) => setInfillId(Number(e.target.value))}
-                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-                required
-              >
-                {compatibleInfills.map((inf) => (
-                  <option key={inf.id} value={inf.id}>
-                    {inf.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="print-finish" className="block text-sm font-medium text-foreground mb-1">
-                Finishing
-              </label>
-              <select
-                id="print-finish"
-                value={effectiveFinishId}
-                onChange={(e) => setFinishId(Number(e.target.value))}
-                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-                required
-              >
-                {compatibleFinishes.map((fin) => (
-                  <option key={fin.id} value={fin.id}>
-                    {fin.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="print-delivery" className="block text-sm font-medium text-foreground mb-1">
-                Delivery Preference
-              </label>
-              <select
-                id="print-delivery"
-                value={deliveryOptionId}
-                onChange={(e) => setDeliveryOptionId(Number(e.target.value))}
-                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-                required
-              >
-                {(options?.delivery_options ?? []).map((del) => (
-                  <option key={del.id} value={del.id}>
-                    {del.name}
-                    {del.estimated_days_label ? ` (${del.estimated_days_label})` : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 items-end">
-            <div>
-              <label htmlFor="print-quantity" className="block text-sm font-medium text-foreground mb-1">
-                Quantity
-              </label>
-              <input
-                id="print-quantity"
-                type="number"
-                min={1}
-                max={1000}
-                value={quantity}
-                onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-              />
-            </div>
-
-            {selectedMaterial?.supports_allowed && (
-              <label className="flex items-center gap-2 py-2 text-sm font-medium text-foreground">
-                <input
-                  id="print-supports"
-                  type="checkbox"
-                  checked={supportsEnabled}
-                  onChange={(e) => setSupportsEnabled(e.target.checked)}
-                  className="h-4 w-4 rounded border-border"
-                />
-                <span>Include Supports</span>
-              </label>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="print-notes" className="block text-sm font-medium text-foreground mb-1">
-              Notes (optional)
-            </label>
-            <textarea
-              id="print-notes"
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Orientation preferences or tolerances..."
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
-            />
-          </div>
-
-          {submitError && (
-            <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
-              {submitError}
-            </p>
-          )}
-
-          {savedConfig && (
-            <div
-              role="status"
-              className="space-y-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-foreground"
-            >
-              <div className="flex items-start gap-2">
-                <icons.done className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
-                <span>
-                  Configuration saved for <strong>{savedConfig.material_name}</strong> ({savedConfig.color_name}, {savedConfig.layer_height_label}, qty {savedConfig.quantity}).
-                </span>
-              </div>
-              {!createdQuote ? (
-                <div className="flex flex-wrap gap-2">
-                  {!modelFile?.manual_review_required && (
-                    <Button type="button" variant="outline" onClick={() => void handleEstimate()} disabled={estimating}>
-                      {estimating ? "Calculating estimate…" : "Estimate print cost"}
-                    </Button>
-                  )}
-                  <Button
-                  type="button"
-                  onClick={handleRequestQuote}
-                  disabled={quoteSubmitting}
-                >
-                  {quoteSubmitting ? "Submitting Quote Request..." : "Request Quote"}
-                  </Button>
+            {compatibleColors.length > 0 && (
+              <div>
+                <span className="mb-1.5 block text-sm font-medium">Colour</span>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Colour">
+                  {compatibleColors.map((col) => {
+                    const selected = col.id === effectiveColorId;
+                    return (
+                      <button
+                        key={col.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setColorId(col.id)}
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm font-medium ${
+                          selected ? "border-primary bg-primary/10 text-foreground" : "border-input text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <span className="size-4 rounded-full border border-input" style={{ backgroundColor: col.hex_code }} aria-hidden="true" />
+                        <span>{col.name}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              ) : (
-                <p className="text-xs">
-                  Quote <strong>{createdQuote.quote_number}</strong> submitted!{" "}
-                  <Link href={`/quotes/${createdQuote.id}`} className="underline text-primary">
-                    View quote status
-                  </Link>
-                </p>
-              )}
-              {estimate?.id === savedConfig.id && (
-                <p>{estimate.total
-                  ? `Estimated print cost ₹${estimate.total} including tax, before shipping. Request a quote for the final price.`
-                  : "An automated estimate is unavailable. Request a manual quote for this configuration."}</p>
+              </div>
+            )}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Layer height">
+                <Select id="print-layer-height" value={effectiveLayerHeightId} onChange={(e) => setLayerHeightId(Number(e.target.value))} required>
+                  {compatibleLayerHeights.map((lh) => <option key={lh.id} value={lh.id}>{lh.label}</option>)}
+                </Select>
+              </Field>
+              <Field label="Infill">
+                <Select id="print-infill" value={effectiveInfillId} onChange={(e) => setInfillId(Number(e.target.value))} required>
+                  {compatibleInfills.map((inf) => <option key={inf.id} value={inf.id}>{inf.label}</option>)}
+                </Select>
+              </Field>
+              <Field label="Finishing">
+                <Select id="print-finish" value={effectiveFinishId} onChange={(e) => setFinishId(Number(e.target.value))} required>
+                  {compatibleFinishes.map((fin) => <option key={fin.id} value={fin.id}>{fin.name}</option>)}
+                </Select>
+              </Field>
+              <Field label="Delivery">
+                <Select id="print-delivery" value={deliveryOptionId} onChange={(e) => setDeliveryOptionId(Number(e.target.value))} required>
+                  {(options?.delivery_options ?? []).map((del) => (
+                    <option key={del.id} value={del.id}>
+                      {del.name}{del.estimated_days_label ? ` (${del.estimated_days_label})` : ""}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Quantity">
+                <Input
+                  id="print-quantity" type="number" inputMode="numeric" min={1} max={1000} value={quantity}
+                  onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
+                />
+              </Field>
+              {selectedMaterial?.supports_allowed && (
+                <Checkbox id="print-supports" className="self-end" checked={supportsEnabled} onChange={(e) => setSupportsEnabled(e.target.checked)}>
+                  Include supports
+                </Checkbox>
               )}
             </div>
-          )}
 
-          <Button
-            type="submit"
-            disabled={!modelFile || !options || submitting || uploading}
-            className="w-full"
-          >
-            {submitting ? "Saving Configuration..." : "Save Configuration"}
-          </Button>
+            <Field label="Notes (optional)">
+              <Textarea
+                id="print-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)}
+                placeholder="Which side faces up, or how exact it must be"
+              />
+            </Field>
+
+            {submitError && <Alert>{submitError}</Alert>}
+
+            {savedConfig && (
+              <Alert tone="success">
+                <div className="space-y-3">
+                  <p>
+                    Configuration saved for <strong>{savedConfig.material_name}</strong> ({savedConfig.color_name}, {savedConfig.layer_height_label}, qty {savedConfig.quantity}).
+                  </p>
+                  {!createdQuote ? (
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" onClick={handleRequestQuote} loading={quoteSubmitting}>
+                        {quoteSubmitting ? "Sending the request…" : "Request Quote"}
+                      </Button>
+                      {!modelFile?.manual_review_required && (
+                        <Button type="button" variant="outline" onClick={() => void handleEstimate()} loading={estimating}>
+                          {estimating ? "Calculating estimate…" : "Estimate print cost"}
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
+                    <p>
+                      Quote <strong>{createdQuote.quote_number}</strong> submitted!{" "}
+                      <Link href={`/quotes/${createdQuote.id}`}>View quote status</Link>
+                    </p>
+                  )}
+                  {estimate?.id === savedConfig.id && (
+                    <p>{estimate.total
+                      ? `Estimated print cost ${formatPrice(estimate.total)} including tax, before shipping. Request a quote for the final price.`
+                      : "An automatic estimate is not available. Request a quote and we will work out the price."}</p>
+                  )}
+                </div>
+              </Alert>
+            )}
+
+            <Button
+              type="submit" size="lg" className="w-full" loading={submitting}
+              variant={savedConfig ? "outline" : "default"} disabled={!modelFile || !options || uploading}
+            >
+              {submitting ? "Saving…" : "Save Configuration"}
+            </Button>
+            {!modelFile && <p className="text-center text-sm text-muted-foreground">Upload a model first.</p>}
+          </Card>
         </form>
       </div>
     </div>

@@ -12,7 +12,7 @@ test("upload → preview → configure → quote → accept → pay → job → 
   // Upload and preview.
   await page.goto("/custom-print");
   await page.locator("#model-file-input").setInputFiles(CUBE);
-  await expect(page.getByText(/Analysis: (ok|warning)/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/Analysis: (ok|warning)/i)).toBeVisible({ timeout: 30_000 });
   // The viewer needs WebGL. Browsers without it (headless Firefox on CI's GPU-less Linux runners)
   // must get the labelled fallback with the model's dimensions instead: assert whichever applies.
   const webgl = await page.evaluate(() => {

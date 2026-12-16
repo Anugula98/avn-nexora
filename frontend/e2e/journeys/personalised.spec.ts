@@ -34,7 +34,7 @@ test("personalised order with a revision, then design approval", async ({ page, 
   await page.reload();
   await card.getByLabel("Revision instructions").fill("DEMO: make the text larger");
   await card.getByRole("button", { name: "Request Revision" }).click();
-  await expect(card.getByText("revision_requested")).toBeVisible();
+  await expect(card.getByText("Revision requested")).toBeVisible();
 
   await uploadPreview("DEMO preview v2");
   await page.reload();
@@ -46,5 +46,5 @@ test("personalised order with a revision, then design approval", async ({ page, 
   });
   expect(started.ok(), await started.text()).toBeTruthy();
   await page.reload();
-  await expect(card.getByText(/in_production|production/)).toBeVisible();
+  await expect(card.getByText("In production")).toBeVisible();
 });

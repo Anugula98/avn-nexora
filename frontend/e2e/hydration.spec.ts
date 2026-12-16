@@ -17,12 +17,12 @@ test("B2B registration typed before the page is interactive is not lost", async 
     (req) => req.method() === "POST" && req.url().includes("/b2b/organisations/register/"),
     { timeout: 30_000 },
   );
-  await page.getByPlaceholder("Legal Company Name").fill("DEMO Early Typist Pvt Ltd");
-  await page.getByPlaceholder(/15-char GSTIN/).fill("27AABCU9603R1ZM");
-  await page.getByPlaceholder("Address Line 1").fill("1 DEMO Road");
-  await page.getByPlaceholder("City").fill("Pune");
+  await page.getByLabel("Legal company name").fill("DEMO Early Typist Pvt Ltd");
+  await page.getByLabel("GSTIN").fill("27AABCU9603R1ZM");
+  await page.getByLabel("Address", { exact: true }).fill("1 DEMO Road");
+  await page.getByLabel("City").fill("Pune");
   await page.getByLabel("State").selectOption("Maharashtra");
-  await page.getByPlaceholder("PIN Code").fill("411018");
+  await page.getByLabel("PIN Code").fill("411018");
   await page.getByRole("button", { name: /Register Organisation/ }).click();
 
   const req = await registration;

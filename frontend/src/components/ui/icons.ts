@@ -79,4 +79,15 @@ export const icons = {
   unverified: CircleDashed,
 } satisfies Record<string, LucideIcon>;
 
+/** By the product type that the API gives. */
+export const productTypeIcons: Record<string, LucideIcon | undefined> = {
+  printer: icons.printers,
+  scanner: icons.scanners,
+  filament: icons.filaments,
+  resin: icons.resins,
+  accessory: icons.accessories,
+  spare_part: icons.spareParts,
+  service: icons.customPrint,
+};
+
 export type { LucideIcon };

@@ -64,7 +64,9 @@ test("reduced motion keeps the static hero image", async ({ browser }) => {
 test("footer shows policies and the year alongside the CMS link groups", async ({ page }) => {
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
-  await expect(footer.getByRole("link", { name: "Returns" })).toHaveAttribute("href", "/legal/returns");
+  // Only a published policy has a link.
+  const published = await (await page.request.get("/api/v1/cms/legal/")).json() as { slug: string }[];
+  await expect(footer.getByRole("link", { name: "Returns" })).toHaveCount(published.some((item) => item.slug === "returns") ? 1 : 0);
   await expect(footer.getByText(`© ${new Date().getFullYear()} AVN Nexora`)).toBeVisible();
 });
 

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/ui/page-header";
+import { RichText } from "@/components/ui/rich-text";
 import { apiUrl } from "@/services/api";
 import { StorefrontHome } from "@/components/storefront/StorefrontHome";
 import { getEditorialPage } from "@/services/storefront";
@@ -81,7 +83,7 @@ export default async function CmsLandingPage({
   }
 
   return (
-    <article className="mx-auto max-w-4xl px-4 py-10 space-y-6">
+    <article className="mx-auto max-w-3xl space-y-6 py-4">
       {page.structured_data && (
         <script
           type="application/ld+json"
@@ -90,10 +92,8 @@ export default async function CmsLandingPage({
           }}
         />
       )}
-      <h1 className="text-3xl font-bold">{page.title}</h1>
-      <div className="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed">
-        {page.body}
-      </div>
+      <PageHeader title={page.title} />
+      <RichText text={page.body} title={page.title} />
     </article>
   );
 }

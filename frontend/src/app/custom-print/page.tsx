@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/ui/page-header";
 import { PrintConfigurator } from "@/components/printing/PrintConfigurator";
 
 export const metadata: Metadata = {
@@ -9,15 +10,11 @@ export const metadata: Metadata = {
 
 export default function CustomPrintPage() {
   return (
-    <div className="mx-auto max-w-6xl py-4">
-      <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          Custom 3D Printing
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Upload a 3D model to inspect dimensions, check printer fit, and configure print options.
-        </p>
-      </div>
+    <div className="space-y-8 py-4">
+      <PageHeader
+        title="Custom 3D Printing"
+        text="Upload a 3D model, check its size, choose how it is printed and ask for a price."
+      />
       <PrintConfigurator />
     </div>
   );

@@ -24,7 +24,12 @@ const policies = [
   { label: "Terms", href: "/legal/terms" },
 ];
 
-export function Footer({ groups }: { groups?: StorefrontLink[] }) {
+export function Footer({ groups, published }: {
+  groups?: StorefrontLink[];
+  /** The policies that can be read now. Null when the shop could not ask: then every link stays. */
+  published?: string[] | null;
+}) {
+  const shown = policies.filter((item) => !published || published.includes(item.href.split("/").pop()!));
   const links = groups?.length ? groups : standardFooter;
   const { email, phone, city, gstin, social } = siteDetails();
   return (
@@ -59,9 +64,11 @@ export function Footer({ groups }: { groups?: StorefrontLink[] }) {
               {city && <span>{city}</span>}
             </address>
           )}
-          <ul className="store-footer-row" aria-label="Policies">
-            {policies.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
-          </ul>
+          {!!shown.length && (
+            <ul className="store-footer-row" aria-label="Policies">
+              {shown.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
+            </ul>
+          )}
           {!!social.length && (
             <ul className="store-footer-row" aria-label="Social media">
               {social.map((item) => (
