@@ -25,7 +25,7 @@ class CustomerOrderListView(APIView):
         orders = (
             Order.objects.filter(user_id=request.user.pk)
             .select_related("shipping_address", "channel", "seller")
-            .prefetch_related("lines", "status_history")
+            .prefetch_related("lines__variant__product__media_links__media_asset", "status_history")
         )
         return Response(OrderSerializer(orders, many=True).data)
 
@@ -41,7 +41,7 @@ class AdminOrderListView(APIView):
     def get(self, request: Request) -> Response:
         qs = (
             Order.objects.select_related("shipping_address", "channel", "seller")
-            .prefetch_related("lines", "status_history")
+            .prefetch_related("lines__variant__product__media_links__media_asset", "status_history")
             .all()
         )
         if status_filter := str(request.query_params.get("status", "")).strip():

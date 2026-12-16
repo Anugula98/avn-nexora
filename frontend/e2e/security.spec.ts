@@ -47,8 +47,8 @@ test.describe("a customer stays inside their own data", () => {
   test("the owner sees who sold the goods on their order and invoice", async ({ page }) => {
     await useRole(page, "customer");
     await page.goto("/orders");
-    const order = page.getByRole("group", { name: `Order ${owner.orderNumber}` });
-    await expect(order.getByText(/^Sold by .+ GSTIN \w{15}$/)).toBeVisible();
+    await page.getByRole("group", { name: `Order ${owner.orderNumber}` }).getByRole("link").click();
+    await expect(page.getByText(/^Sold by .+ GSTIN \w{15}$/)).toBeVisible();
 
     await page.goto("/account/invoices");
     const invoice = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Download invoice" }) }).first();

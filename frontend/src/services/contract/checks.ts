@@ -66,6 +66,7 @@ export type Checks = [
   Expect<Agrees<QuoteCheckoutResponse, ResponseOf<"/api/v1/quotations/{quote_id}/checkout/", "post">>>,
   // Orders, invoices and returns
   Expect<Agrees<CustomerOrder, RowOf<"/api/v1/orders/">>>,
+  Expect<Agrees<CustomerOrder, ResponseOf<"/api/v1/orders/{order_number}/">>>,
   Expect<Agrees<OrderLine, Schema["OrderLine"]>>,
   Expect<Agrees<PublicSeller, Schema["PublicSeller"]>>,
   Expect<Agrees<AdminOrder, RowOf<"/api/v1/admin/orders/">>>,

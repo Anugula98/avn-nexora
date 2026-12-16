@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import InvoicesPage from "@/app/account/invoices/page";
 import OrdersPage from "@/app/orders/page";
+import { OrderDetails } from "@/components/orders/OrderDetails";
 import { TrackingForm } from "@/app/tracking/TrackingForm";
 import type { CustomerInvoice, CustomerOrder, TrackingResult } from "@/services/responses";
 import { mockApi } from "@/test/mockApi";
@@ -11,8 +12,8 @@ const seller = {
   state_name: "Karnataka", address: "1 DEMO Road, Bengaluru",
 };
 const order: CustomerOrder = {
-  id: 1, order_number: "AVN-1", status: "shipped", total_inr: "805.82",
-  created_at: "2026-12-14T10:00:00Z", lines: [], seller,
+  id: 1, order_number: "AVN-1", status: "shipped", discount_inr: "0.00", tax_inr: "0.00", shipping_inr: "0.00",
+  total_inr: "805.82", created_at: "2026-12-14T10:00:00Z", lines: [], seller, shipping_address: null, status_history: [],
 };
 const invoice: CustomerInvoice = {
   id: 7, invoice_number: "AVN-INV/2026-27/000001", issued_at: "2026-12-14T10:00:00Z",
@@ -53,8 +54,8 @@ describe.each([
 
 describe("seller details", () => {
   it("names the seller and GSTIN on an order", async () => {
-    mockApi([{ path: "/orders/", body: [order] }]);
-    render(<OrdersPage />);
+    mockApi([{ path: "/orders/AVN-1/", body: order }]);
+    render(<OrderDetails number="AVN-1" />);
     expect(await screen.findByText(/Sold by DEMO Shop \(DEMO Legal Pvt Ltd\)/)).toHaveTextContent("GSTIN 29ABCDE1234F1Z5");
   });
 
@@ -67,8 +68,8 @@ describe("seller details", () => {
   });
 
   it("leaves out what an unregistered seller does not have", async () => {
-    mockApi([{ path: "/orders/", body: [{ ...order, seller: { ...seller, trade_name: "", gstin: "" } }] }]);
-    render(<OrdersPage />);
+    mockApi([{ path: "/orders/AVN-1/", body: { ...order, seller: { ...seller, trade_name: "", gstin: "" } } }]);
+    render(<OrderDetails number="AVN-1" />);
     expect((await screen.findByText(/Sold by/)).textContent).toBe("Sold by DEMO Legal Pvt Ltd");
   });
 });
@@ -100,15 +101,15 @@ describe("returns on a delivered order", () => {
   const filament = { id: 2, variant_id: 5, name: "Filament", variant_title: "1 kg", quantity: 1 };
 
   it("offers only the items the returns API accepts", async () => {
-    mockApi([{ path: "/orders/", body: [{ ...order, status: "delivered", lines: [custom, filament] }] }]);
-    render(<OrdersPage />);
+    mockApi([{ path: "/orders/AVN-1/", body: { ...order, status: "delivered", lines: [custom, filament] } }]);
+    render(<OrderDetails number="AVN-1" />);
     expect(await screen.findByLabelText(/Filament/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Custom print/)).not.toBeInTheDocument();
   });
 
   it("points to support when the order holds only custom prints", async () => {
-    mockApi([{ path: "/orders/", body: [{ ...order, status: "delivered", lines: [custom] }] }]);
-    render(<OrdersPage />);
+    mockApi([{ path: "/orders/AVN-1/", body: { ...order, status: "delivered", lines: [custom] } }]);
+    render(<OrderDetails number="AVN-1" />);
     expect(await screen.findByRole("link", { name: "Contact support" })).toHaveAttribute("href", "/support");
     expect(screen.queryByText("Request a return")).not.toBeInTheDocument();
   });

@@ -11991,6 +11991,8 @@ components:
       - pin_code
     OrderLine:
       type: object
+      description: The line as it was sold, plus the product's page and picture as
+        they are now.
       properties:
         id:
           type: integer
@@ -12029,6 +12031,19 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
+        product_slug:
+          type: string
+          description: Empty for a custom print, and for a product that is no longer
+            in the shop.
+          readOnly: true
+        product_type:
+          type: string
+          readOnly: true
+        image_url:
+          type: string
+          description: A picture of the variant, else the product's main one. Empty
+            without a picture.
+          readOnly: true
       required:
       - id
       - variant_id
@@ -12040,6 +12055,9 @@ components:
       - gst_rate
       - hsn_code
       - line_total_inr
+      - product_slug
+      - product_type
+      - image_url
     OrderStatusEnum:
       enum:
       - pending_payment

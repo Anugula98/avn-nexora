@@ -14,8 +14,12 @@ async function shipAndDeliver(browser: Browser, request: Page["request"], orderN
   return staff;
 }
 
-function orderCard(page: Page, orderNumber: string) {
-  return page.getByRole("group", { name: `Order ${orderNumber}` });
+/** Opens an order from the list, as a customer does. */
+async function openOrder(page: Page, orderNumber: string) {
+  await page.goto("/orders");
+  await page.getByRole("group", { name: `Order ${orderNumber}` }).getByRole("link").click();
+  await expect(page.getByRole("heading", { level: 1, name: `Order ${orderNumber}` })).toBeVisible();
+  return page.getByRole("main");
 }
 
 test("failed payment, then a successful retry", async ({ page }) => {
@@ -48,11 +52,12 @@ test("customer cancels before shipment", async ({ page }) => {
   const { orderNumber } = await guestCheckout(page, buyer);
   await payWithTestCheckout(page);
 
-  await page.goto("/orders");
-  const card = orderCard(page, orderNumber);
-  await card.getByRole("button", { name: "Cancel Order" }).click();
-  await expect(card.getByText("cancelled")).toBeVisible();
-  await expect(card.getByRole("button", { name: "Cancel Order" })).toHaveCount(0);
+  const order = await openOrder(page, orderNumber);
+  await order.getByRole("button", { name: "Cancel Order" }).click();
+  await page.getByRole("dialog", { name: "Cancel this order?" }).getByRole("button", { name: "Yes, cancel it" }).click();
+  await expect(order.getByRole("status")).toContainText(`Order ${orderNumber} is cancelled.`);
+  await expect(order.getByRole("list", { name: "Order progress" }).getByText("Cancelled")).toBeVisible();
+  await expect(order.getByRole("button", { name: "Cancel Order" })).toHaveCount(0);
 });
 
 test("return with a partial refund and a credit note", async ({ page, browser, request }) => {
@@ -62,8 +67,8 @@ test("return with a partial refund and a credit note", async ({ page, browser, r
   await payWithTestCheckout(page);
   await shipAndDeliver(browser, request, orderNumber);
 
-  await page.goto("/orders");
-  const card = orderCard(page, orderNumber);
+  const card = await openOrder(page, orderNumber);
+  await expect(card.getByText(/Tracking number/)).toBeVisible();
   await card.getByText("Request a return").click();
   await card.getByRole("spinbutton").first().fill("1");
   await card.getByLabel("Reason").fill("DEMO: wrong colour");

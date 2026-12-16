@@ -3,13 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { accountPages } from "@/components/account/accountPages";
 import { AddressBook } from "@/components/address/AddressBook";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
-import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { Loading, Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 import { ErrorState, SignInNeeded } from "@/components/ui/states";
@@ -23,17 +23,6 @@ import {
   updateProfile,
   UserProfile,
 } from "@/services/auth";
-
-const PAGES = [
-  { label: "Orders", text: "Track, cancel or return", href: "/orders", icon: icons.orders },
-  { label: "Quotations", text: "Custom print prices", href: "/quotes", icon: icons.quotations },
-  { label: "Wishlist", text: "Products you saved", href: "/wishlist", icon: icons.wishlist },
-  { label: "Invoices", text: "Download your bills", href: "/account/invoices", icon: icons.invoices },
-  { label: "Returns", text: "Status and refunds", href: "/account/returns", icon: icons.returns },
-  { label: "Uploaded models", text: "Your 3D files", href: "/account/models", icon: icons.model },
-  { label: "Personalised designs", text: "Previews and changes", href: "/personalised", icon: icons.personalised },
-  { label: "Support", text: "Ask us for help", href: "/support", icon: icons.support },
-];
 
 export default function AccountPage() {
   const router = useRouter();
@@ -152,7 +141,7 @@ export default function AccountPage() {
 
       <nav aria-label="Account">
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {PAGES.map(({ label, text, href, icon: Icon }) => (
+          {accountPages.map(({ label, text, href, icon: Icon }) => (
             <li key={href}>
               <Link href={href} className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-4 hover:border-primary sm:flex-row sm:items-center">
                 <span className="grid size-11 shrink-0 place-items-center rounded-md bg-muted text-primary"><Icon size={20} aria-hidden="true" /></span>

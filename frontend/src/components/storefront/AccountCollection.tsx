@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AccountHeader } from "@/components/account/AccountHeader";
+import { AccountShell } from "@/components/account/AccountShell";
 import type { LucideIcon } from "@/components/ui/icons";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState, SignInNeeded } from "@/components/ui/states";
@@ -34,13 +35,13 @@ export function AccountCollection<Item>({ title, path, icon, empty, what, action
   }, [load]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 py-4">
+    <AccountShell>
       <AccountHeader title={title} action={action} />
       {problem === "signIn" ? <SignInNeeded what={what} />
         : problem ? <ErrorState title="Your records could not be loaded" onRetry={() => void load()} />
           : items === undefined ? <Loading><SkeletonRows /></Loading>
             : items.length ? children(items) : <EmptyState icon={icon} title={empty} />}
-    </div>
+    </AccountShell>
   );
 }
 

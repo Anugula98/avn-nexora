@@ -5600,6 +5600,7 @@ export interface components {
             readonly state: string;
             readonly pin_code: string;
         };
+        /** @description The line as it was sold, plus the product's page and picture as they are now. */
         OrderLine: {
             readonly id: number;
             readonly variant_id: number | null;
@@ -5614,6 +5615,11 @@ export interface components {
             readonly hsn_code: string;
             /** Format: decimal */
             readonly line_total_inr: string;
+            /** @description Empty for a custom print, and for a product that is no longer in the shop. */
+            readonly product_slug: string;
+            readonly product_type: string;
+            /** @description A picture of the variant, else the product's main one. Empty without a picture. */
+            readonly image_url: string;
         };
         /**
          * @description * `pending_payment` - Pending Payment

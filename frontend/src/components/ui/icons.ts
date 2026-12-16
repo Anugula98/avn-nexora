@@ -1,5 +1,5 @@
 import {
-  ArrowRight, Box, Building2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
+  ArrowRight, Box, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
   CircleHelp, Cog, Download, Eye, FileText, FlaskConical, GitCompare, Headphones, Heart, ImageOff, Info, Layers3, LayoutGrid,
   List, LoaderCircle, LockKeyhole, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Play, Plus,
   Printer, ReceiptIndianRupee, RotateCcw, Rotate3d, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Spool, Sun,
@@ -73,6 +73,7 @@ export const icons = {
   // Messages
   loading: LoaderCircle,
   done: CircleCheck,
+  check: Check, // a finished step, inside a filled circle
   info: Info,
   warning: TriangleAlert,
   unknown: CircleHelp,

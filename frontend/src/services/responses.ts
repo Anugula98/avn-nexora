@@ -11,14 +11,39 @@ export interface PublicSeller {
   address?: string;
 }
 
+/** The last three are as the product is now, and empty for a custom print. */
+export interface CustomerOrderLine extends OrderLine {
+  line_total_inr: string;
+  /** Empty when the product is no longer in the shop. */
+  product_slug: string;
+  product_type: string;
+  image_url: string;
+}
+
 export interface CustomerOrder {
   id: number;
   order_number: string;
   status: string;
+  discount_inr: string;
+  tax_inr: string;
+  shipping_inr: string;
   total_inr: string;
   created_at: string;
   seller: PublicSeller;
-  lines: OrderLine[];
+  lines: CustomerOrderLine[];
+  /** Null for an order that staff made without one. */
+  shipping_address: OrderAddress | null;
+  status_history: { to_status: string; created_at: string }[];
+}
+
+export interface OrderAddress {
+  recipient_name: string;
+  phone: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  pin_code: string;
 }
 
 export interface AdminOrder {

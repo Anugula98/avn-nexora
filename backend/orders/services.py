@@ -379,7 +379,7 @@ def get_order_for_lookup(
     """Resolve an order only if authenticated owner, matching email, or matching token."""
     order = (
         Order.objects.select_related("shipping_address", "channel")
-        .prefetch_related("lines", "status_history")
+        .prefetch_related("lines__variant__product__media_links__media_asset", "status_history")
         .filter(order_number=order_number)
         .first()
     )

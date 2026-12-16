@@ -4,14 +4,14 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { useRole } from "./support/helpers";
 
-// Key public pages; "@product" and "@category" resolve to the first product in the catalogue.
+// Key public pages; "@product" and "@category" resolve to the first product in the catalogue, and "@order" to the customer's latest order.
 const PAGES = [
   "/", "/shop", "@category", "@product", "/search?q=pla", "/cart", "/checkout", "/custom-print",
   "/personalised", "/compare", "/wishlist", "/tracking", "/quotes", "/b2b", "/support", "/login",
   "/register", "/forgot-password", "/blog", "/legal/returns",
 ];
 // Pages that only show their content to a signed-in customer.
-const ACCOUNT_PAGES = ["/account", "/orders", "/account/invoices", "/account/returns", "/account/models"];
+const ACCOUNT_PAGES = ["/account", "/orders", "@order", "/account/invoices", "/account/returns", "/account/models"];
 const THEMES = ["light", "dark"] as const;
 const OUT = path.join(__dirname, "..", "test-results", "axe");
 // Checked on top of WCAG A/AA: one top-level <main>, and a page heading.
@@ -19,6 +19,7 @@ const EXTRA_RULES = ["landmark-no-duplicate-main", "landmark-main-is-top-level",
 
 async function resolve(page: Page, route: string): Promise<string> {
   if (!route.startsWith("@")) return route;
+  if (route === "@order") return `/orders/${(await (await page.request.get("/api/v1/orders/")).json())[0].order_number}`;
   const product = (await (await page.request.get("/api/v1/catalog/products/")).json()).results[0];
   return route === "@product" ? `/products/${product.slug}` : `/categories/${product.category_slug}`;
 }

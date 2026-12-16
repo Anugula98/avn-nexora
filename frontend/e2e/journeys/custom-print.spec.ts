@@ -94,7 +94,7 @@ test("upload → preview → configure → quote → accept → pay → job → 
 
   await courierUpdate(request, awb, "Delivered");
   await page.goto("/orders");
-  await expect(page.getByRole("group").filter({ hasText: "delivered" }).first()).toBeVisible();
+  await expect(page.getByRole("group", { name: /^Order / }).filter({ hasText: "delivered" }).first()).toBeVisible();
 });
 
 test("a file that is not a 3D model is rejected with a clear message", async ({ page }) => {

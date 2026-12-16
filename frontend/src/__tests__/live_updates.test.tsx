@@ -6,7 +6,7 @@ import { ProductInteractive } from "@/components/catalog/ProductInteractive";
 import { fetchProductBySlug, type Product } from "@/services/catalog";
 import { mockApi } from "@/test/mockApi";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/orders", useRouter: () => ({ push: vi.fn() }) }));
 
 const variant = {
   id: 1, sku: "PLA-1", title: "Black", price_inr: "900.00", gst_rate: "18", hsn_code: "3916", colour: "", colour_hex: "",
@@ -97,7 +97,7 @@ describe("live order status", () => {
     await pass(0);
     expect(screen.getByText("Paid")).toBeInTheDocument();
     const calls = mockApi([{ path: "/orders/", body: [order("delivered")] }]);
-    await pass(30_000);
+    await pass(10_000);
     expect(screen.getByText("Delivered")).toBeInTheDocument();
     await pass(120_000);
     expect(calls).toHaveLength(1);

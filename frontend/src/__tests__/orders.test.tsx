@@ -1,0 +1,142 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import OrdersPage from "@/app/orders/page";
+import { OrderDetails } from "@/components/orders/OrderDetails";
+import { orderSteps } from "@/lib/orders";
+import type { CustomerOrder, CustomerOrderLine } from "@/services/responses";
+import { mockApi } from "@/test/mockApi";
+
+const line = (id: number, changes: Partial<CustomerOrderLine> = {}): CustomerOrderLine => ({
+  id, variant_id: id, name: `DEMO spool ${id}`, variant_title: "Black", quantity: 1, line_total_inr: "599.00",
+  product_slug: `spool-${id}`, product_type: "filament", image_url: "", ...changes,
+});
+const order = (changes: Partial<CustomerOrder> = {}): CustomerOrder => ({
+  id: 1, order_number: "AVN-1", status: "paid", discount_inr: "100.00", tax_inr: "0.00", shipping_inr: "149.00",
+  total_inr: "1247.00", created_at: "2026-12-14T10:00:00Z", seller: { legal_name: "DEMO Shop" },
+  lines: [line(1), line(2, { quantity: 2 })],
+  shipping_address: { recipient_name: "DEMO Buyer", phone: "9876543210", line1: "1 DEMO Road", city: "Bengaluru", state: "Karnataka", pin_code: "560001" },
+  status_history: [{ to_status: "paid", created_at: "2026-12-14T10:05:00Z" }],
+  ...changes,
+});
+const tracking = (shipment: object | null = null) => ({ path: "/orders/AVN-1/tracking/", body: { order_number: "AVN-1", order_status: "paid", shipment } });
+
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+describe("list of orders", () => {
+  it("shows each order with its first item, and filters by status", async () => {
+    mockApi([{ path: "/orders/", body: [order(), order({ id: 2, order_number: "AVN-2", status: "delivered", lines: [line(3)] })] }]);
+    render(<OrdersPage />);
+    const card = within(await screen.findByRole("group", { name: "Order AVN-1" }));
+    expect(card.getByRole("link", { name: "AVN-1" })).toHaveAttribute("href", "/orders/AVN-1");
+    expect(card.getByText("DEMO spool 1")).toHaveTextContent("and 1 more");
+    expect(card.getByText("₹1,247")).toBeInTheDocument();
+    expect(screen.getByText(/updates by itself/)).toBeInTheDocument();
+
+    expect(screen.queryByRole("button", { name: /^Cancelled/ })).not.toBeInTheDocument(); // no such order
+    fireEvent.click(screen.getByRole("button", { name: "Delivered (1)" }));
+    expect(screen.queryByRole("group", { name: "Order AVN-1" })).not.toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Order AVN-2" })).toBeInTheDocument();
+  });
+});
+
+describe("order steps", () => {
+  const words = (value: CustomerOrder) => orderSteps(value).map((step) => `${step.label}: ${step.state}`);
+  const history = (...names: string[]) => names.map((to_status) => ({ to_status, created_at: "2026-12-15T10:00:00Z" }));
+
+  it("shows what is still to come while the order is on its way", () => {
+    const expected = ["Order placed: done", "Payment confirmed: done", "Shipped: next", "Delivered: next"];
+    expect(words(order())).toEqual(expected);
+    expect(words(order({ status: "processing", status_history: history("paid", "processing") }))).toEqual(expected);
+  });
+  it("ends at a cancellation, also before payment", () => {
+    expect(words(order({ status: "cancelled", status_history: history("cancelled") }))).toEqual(["Order placed: done", "Cancelled: stopped"]);
+    expect(words(order({ status: "cancelled", status_history: history("paid", "cancelled") })))
+      .toEqual(["Order placed: done", "Payment confirmed: done", "Cancelled: stopped"]);
+  });
+  it("continues after the delivery of a returned order", () => {
+    expect(words(order({ status: "returned", status_history: history("paid", "processing", "shipped", "delivered", "return_requested", "returned") })))
+      .toEqual(["Order placed: done", "Payment confirmed: done", "Shipped: done", "Delivered: done", "Return requested: done", "Returned: done"]);
+  });
+});
+
+describe("one order", () => {
+  it("shows the items, the address and how the total is made up", async () => {
+    mockApi([{ path: "/orders/AVN-1/", body: order({ lines: [line(1), line(2, { quantity: 2, product_slug: "", variant_id: null })] }) }, tracking()]);
+    render(<OrderDetails number="AVN-1" />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Order AVN-1" })).toBeInTheDocument();
+    expect(screen.getByText("3 items")).toBeInTheDocument();
+    expect(screen.getByText("You saved ₹100")).toBeInTheDocument();
+    expect(screen.getByText("1 DEMO Road")).toBeInTheDocument();
+    expect(screen.getByText("Shipping").parentElement).toHaveTextContent("₹149");
+    expect(screen.queryByText("GST")).not.toBeInTheDocument(); // none was charged
+    const items = within(screen.getByRole("list", { name: "Items in this order" }));
+    expect(items.getByRole("link", { name: "DEMO spool 1" })).toHaveAttribute("href", "/products/spool-1");
+    expect(items.queryByRole("link", { name: "DEMO spool 2" })).not.toBeInTheDocument();
+  });
+
+  it("updates the status and the courier's reports by itself", async () => {
+    vi.useFakeTimers();
+    const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+    mockApi([{ path: "/orders/AVN-1/", body: order() }, tracking()]);
+    render(<OrderDetails number="AVN-1" />);
+    await pass(0);
+    expect(screen.getByText("Paid")).toBeInTheDocument();
+    mockApi([{ path: "/orders/AVN-1/", body: order({ status: "shipped" }) }, tracking({
+      awb_number: "DEMO123", courier: "DEMO Courier", status: "in_transit",
+      events: [{ courier_status: "Picked up", location: "Bengaluru", description: "", occurred_at: "2026-12-15T10:00:00Z" }],
+    })]);
+    await pass(10_000);
+    expect(screen.getByText(/Tracking number DEMO123/)).toBeInTheDocument();
+    expect(screen.getByText("Picked up")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel Order" })).not.toBeInTheDocument();
+  });
+
+  it("still shows the order when the courier's updates fail", async () => {
+    mockApi([{ path: "/orders/AVN-1/", body: order() }, { path: "/orders/AVN-1/tracking/", status: 503 }]);
+    render(<OrderDetails number="AVN-1" />);
+    expect(await screen.findByRole("heading", { name: "Order AVN-1" })).toBeInTheDocument();
+  });
+
+  it.each([
+    [404, "This order was not found"],
+    [500, "Your order could not be loaded"],
+  ])("explains a %s", async (status, title) => {
+    mockApi([{ path: "/orders/AVN-1/", status }, tracking()]);
+    render(<OrderDetails number="AVN-1" />);
+    expect(await screen.findByRole("heading", { name: title })).toBeInTheDocument();
+  });
+});
+
+describe("cancelling an order", () => {
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal ??= function show(this: HTMLDialogElement) { this.open = true; };
+    HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) { this.open = false; };
+  });
+
+  it.each([
+    ["paid", /₹1,247 will be refunded/],
+    ["pending_payment", /^Order AVN-1 is cancelled\.$/],
+  ])("asks first, then tells the customer what happens to a %s order", async (status, message) => {
+    const calls = mockApi([
+      { path: "/orders/AVN-1/", body: order({ status }) }, tracking(),
+      { method: "POST", path: "/orders/AVN-1/cancel/", body: order({ status: "cancelled" }) },
+    ]);
+    render(<OrderDetails number="AVN-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel Order" }));
+    expect(calls.some((call) => call.method === "POST")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(message);
+    expect(calls.filter((call) => call.method === "POST")).toHaveLength(1);
+  });
+
+  it("says why an order cannot be cancelled", async () => {
+    mockApi([
+      { path: "/orders/AVN-1/", body: order() }, tracking(),
+      { method: "POST", path: "/orders/AVN-1/cancel/", status: 400, body: { detail: "DEMO: already shipped." } },
+    ]);
+    render(<OrderDetails number="AVN-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel Order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("DEMO: already shipped.");
+  });
+});
