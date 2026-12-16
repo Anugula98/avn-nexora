@@ -71,7 +71,7 @@ class OrderAddressSerializer(serializers.ModelSerializer):
 class OrderStatusHistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderStatusHistory
-        fields = ["from_status", "to_status", "actor_email", "reason", "created_at"]
+        fields = ["from_status", "to_status", "reason", "created_at"]
         read_only_fields = fields
 
 

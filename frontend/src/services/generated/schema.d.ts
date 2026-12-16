@@ -5637,8 +5637,6 @@ export interface components {
         OrderStatusHistory: {
             readonly from_status: string;
             readonly to_status: string;
-            /** Format: email */
-            readonly actor_email: string;
             readonly reason: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -6870,8 +6868,6 @@ export interface components {
             readonly id: number;
             readonly from_status: string;
             readonly to_status: string;
-            /** Format: email */
-            readonly actor_email: string;
             readonly reason: string;
             /** Format: date-time */
             readonly created_at: string;

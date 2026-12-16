@@ -12089,10 +12089,6 @@ components:
         to_status:
           type: string
           readOnly: true
-        actor_email:
-          type: string
-          format: email
-          readOnly: true
         reason:
           type: string
           readOnly: true
@@ -12103,7 +12099,6 @@ components:
       required:
       - from_status
       - to_status
-      - actor_email
       - reason
       - created_at
     OrderTracking:
@@ -15394,10 +15389,6 @@ components:
         to_status:
           type: string
           readOnly: true
-        actor_email:
-          type: string
-          format: email
-          readOnly: true
         reason:
           type: string
           readOnly: true
@@ -15409,7 +15400,6 @@ components:
       - id
       - from_status
       - to_status
-      - actor_email
       - reason
       - created_at
     RFQAttachment:

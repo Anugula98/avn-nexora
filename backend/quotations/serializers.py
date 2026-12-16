@@ -12,7 +12,7 @@ from quotations.models import QuoteRequest, QuoteStatusHistory
 class QuoteStatusHistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = QuoteStatusHistory
-        fields = ["id", "from_status", "to_status", "actor_email", "reason", "created_at"]
+        fields = ["id", "from_status", "to_status", "reason", "created_at"]
         read_only_fields = fields
 
 

@@ -4,7 +4,6 @@ export interface QuoteStatusHistoryDto {
   id: number;
   from_status: string;
   to_status: string;
-  actor_email: string;
   reason: string;
   created_at: string;
 }
