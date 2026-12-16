@@ -27,6 +27,7 @@ from inventory.models import (
     SupplierProduct,
     WarehouseLocation,
 )
+from inventory.services import get_available_to_sell
 from inventory.wms_serializers import (
     GoodsReceiptSerializer,
     InventoryAdjustmentSerializer,
@@ -49,8 +50,7 @@ class PublicStockAvailabilityView(APIView):
 
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, variant_id: int) -> Response:
-        levels = InventoryLevel.objects.filter(variant_id=variant_id, warehouse__is_active=True)
-        total_ats = sum(lv.available_to_sell for lv in levels)
+        total_ats = get_available_to_sell(variant_id)
         return Response(
             {
                 "variant_id": variant_id,

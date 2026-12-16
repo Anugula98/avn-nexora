@@ -1,8 +1,8 @@
 """Customer emails for order events.
 
-Called from the services that change orders. Each email is queued only after the surrounding
-transaction commits (a rolled-back change emails nobody), and a failure to queue or send never
-breaks the order change: it is logged, and NotificationLog records failed sends.
+Called from the services that change orders. Each email is saved in NotificationLog together with
+the order change (a rolled-back change emails nobody) and queued once that commits. A failure to
+queue or send never breaks the order change: send_unsent_emails_task tries again later.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from typing import Any
 
 from django.db import transaction
 
-from notifications.models import EmailTemplate
+from notifications.models import EmailTemplate, NotificationLog
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +35,13 @@ def notify_order(event_key: str, order: Any, **extra: Any) -> None:
         "total_inr": str(order.total_inr),
         **{key: str(value) for key, value in extra.items()},
     }
-    transaction.on_commit(lambda: _enqueue(event_key, recipient, context))
+    log = NotificationLog.objects.create(
+        event_key=event_key,
+        recipient=recipient,
+        status=NotificationLog.STATUS_QUEUED,
+        context=context,
+    )
+    transaction.on_commit(lambda: _enqueue(log.pk))
 
 
 def notify_order_status(order: Any, to_status: str) -> None:
@@ -53,12 +59,10 @@ def notify_order_status(order: Any, to_status: str) -> None:
     notify_order(event_key, order, **extra)
 
 
-def _enqueue(event_key: str, recipient: str, context: dict[str, str]) -> None:
-    from notifications.tasks import send_notification_task
+def _enqueue(log_id: int) -> None:
+    from notifications.tasks import send_queued_email_task
 
     try:
-        send_notification_task.delay(event_key, recipient, context)
+        send_queued_email_task.delay(log_id)
     except Exception:  # noqa: BLE001 - email must never break the order flow
-        logger.exception(
-            "Could not send %s email for order %s", event_key, context.get("order_number")
-        )
+        logger.exception("Could not queue order email %s; it is sent later", log_id)

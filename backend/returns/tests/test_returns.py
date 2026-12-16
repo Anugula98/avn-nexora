@@ -108,8 +108,9 @@ def test_return_policy_window_ineligible_type_and_restock_only_after_inspection(
 ) -> None:
     settings.MEDIA_ROOT = tmp_path
 
-    # Ineligible product type (filament) rejected
-    fil_order, fil_var, _ = _setup_delivered_order("filament")
+    # Ineligible product type rejected. This was filament until the owner's returns policy of
+    # 2026-12-16 allowed unopened filament and resin back (test_warranty_shipping.py).
+    fil_order, fil_var, _ = _setup_delivered_order("service")
     with pytest.raises(ValidationError, match="not eligible for return"):
         create_return_request(
             order_id=fil_order.pk,

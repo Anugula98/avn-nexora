@@ -9,6 +9,7 @@ from django.contrib import admin
 from rest_framework.test import APIClient
 
 from cms.models import Page
+from cms.policy_values import fill_policy_values
 
 DRAFTS = Path(__file__).resolve().parents[3] / "data" / "avn_nexora_policy_pages.csv"
 
@@ -27,4 +28,6 @@ def test_policy_drafts_import_hidden_and_show_once_published() -> None:
         page = Page.objects.get(slug=slug)
         page.status = Page.STATUS_PUBLISHED
         page.save()
-        assert client.get(f"/api/v1/cms/pages/{slug}/").json()["body"] == page.body
+        shown = client.get(f"/api/v1/cms/pages/{slug}/").json()["body"]
+        assert shown == fill_policy_values(page.body)  # e.g. the current return period
+        assert "{{" not in shown

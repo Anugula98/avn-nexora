@@ -51,7 +51,7 @@ Put your evidence (order number, date, name) next to each tick. Never write keys
 
 ## 5. Soft launch (owner, after 0 to 4 and a restore you have checked, L-08)
 
-- [ ] Invite few people; publish a small catalogue. **The app has no setting to limit PIN codes** (L-57): decide how.
+- [ ] Invite few people; publish a small catalogue. To limit delivery to chosen PIN codes, add them in Django admin, *Delivery Areas* (L-57).
 - [ ] Keep off in Django admin → Feature flags: `multi_vendor`, `digital_marketplace`, `image_to_3d`, `slicer_auto_quote`. POS and other sales channels are not built, so they have no flags.
 - [ ] Every day for two weeks, note: payment mismatches, stock mismatches, failed webhooks, queue depth, error rate, support tickets.
 

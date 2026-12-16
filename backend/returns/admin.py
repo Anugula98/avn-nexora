@@ -25,7 +25,12 @@ from returns.models import (
 
 @admin.register(ReturnPolicySettings)
 class ReturnPolicySettingsAdmin(CSVAdminMixin, ModelAdmin):
-    list_display = ("return_window_days", "requires_legal_review", "updated_at")
+    list_display = (
+        "return_window_days",
+        "warranty_shipping_inr",
+        "requires_legal_review",
+        "updated_at",
+    )
 
 
 class ReturnPhotoInline(TabularInline):
@@ -145,5 +150,11 @@ class WarrantyRegistrationAdmin(CSVAdminMixin, ModelAdmin):
 
 @admin.register(WarrantyClaim)
 class WarrantyClaimAdmin(CSVAdminMixin, ModelAdmin):
-    list_display = ("registration", "status", "support_ticket_id", "created_at")
+    list_display = (
+        "registration",
+        "status",
+        "shipping_charge_inr",
+        "support_ticket_id",
+        "created_at",
+    )
     list_filter = ("status",)

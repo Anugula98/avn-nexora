@@ -23,8 +23,13 @@ from pricing.services import (
     PricingRateNotFoundError,
     estimate_for_configuration,
 )
-from printing.services import get_configuration_full_snapshot, get_configuration_pricing_context
+from printing.services import (
+    assert_model_file_available,
+    get_configuration_full_snapshot,
+    get_configuration_pricing_context,
+)
 from quotations.models import QuotationSettings, QuoteRequest, QuoteStatusHistory
+from shipping.areas import delivery_area_problem
 
 logger = logging.getLogger(__name__)
 
@@ -157,6 +162,7 @@ def submit_quote_request(
 ) -> QuoteRequest:
     """Create a submitted QuoteRequest from a saved ModelConfiguration with auto-estimate."""
     ctx = get_configuration_pricing_context(configuration_id=configuration_id, user=user)
+    assert_model_file_available(ctx["model_file_id"])
 
     estimate_payload: dict[str, Any] = {}
     pricing_version = 1
@@ -351,6 +357,8 @@ def _order_for_accepted_quote(
     )
 
     if locked.order_id is None:
+        if problem := delivery_area_problem(address_data["pin_code"]):
+            raise QuoteTransitionError(problem)
         order = create_order_from_quote(
             user_id=user.pk,
             customer_email=locked.customer_email,

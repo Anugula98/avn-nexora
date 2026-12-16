@@ -39,7 +39,15 @@ def get_return_policy() -> ReturnPolicySettings:
     if policy is None:
         policy = ReturnPolicySettings.objects.create(
             return_window_days=7,
-            eligible_product_types=["printer", "scanner", "accessory", "spare_part"],
+            eligible_product_types=[
+                "printer",
+                "scanner",
+                "accessory",
+                "spare_part",
+                "filament",
+                "resin",
+                "printed_product",
+            ],
             allowed_reasons=["defective", "damaged_in_transit", "wrong_item"],
         )
     return policy
@@ -353,4 +361,5 @@ def file_warranty_claim(
         registration=reg,
         issue_description=issue_description,
         status=WarrantyClaim.STATUS_SUBMITTED,
+        shipping_charge_inr=get_return_policy().warranty_shipping_inr,
     )

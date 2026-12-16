@@ -32,6 +32,7 @@ from printing.tasks import analyze_model_file
 from quotations.models import QuoteRequest
 from quotations.serializers import QuoteCheckoutSerializer
 from quotations.tasks import expire_stale_quotes_task
+from shipping.models import DeliveryArea
 
 User = get_user_model()
 
@@ -282,3 +283,39 @@ def test_expired_quote_cannot_be_accepted_and_expiry_task(tmp_private_storage):
     QuoteRequest.objects.filter(id=q2_id).update(expires_at=timezone.now() - timedelta(minutes=5))
     assert expire_stale_quotes_task() == 1
     assert QuoteRequest.objects.get(id=q2_id).status == QuoteRequest.STATUS_EXPIRED
+
+
+@pytest.mark.django_db
+def test_no_quote_for_a_file_that_is_no_longer_stored(tmp_private_storage):
+    user = User.objects.create_user(email="gone@example.com", password="StrongPassword123!")
+    config_id = _setup_configured_model(user=user)
+    ModelFile.objects.update(status=ModelFile.STATUS_EXPIRED)
+    client = APIClient()
+    client.force_authenticate(user)
+    res = client.post("/api/v1/quotations/", {"configuration_id": config_id}, format="json")
+    assert res.status_code == 400
+    assert "no longer stored" in res.json()["detail"]
+
+
+@pytest.mark.django_db
+def test_a_quote_is_not_sold_outside_the_delivery_areas(tmp_private_storage):
+    user = User.objects.create_user(email="area@example.com", password="StrongPassword123!")
+    config_id = _setup_configured_model(user=user)
+    client = APIClient()
+    client.force_authenticate(user)
+    res = client.post("/api/v1/quotations/", {"configuration_id": config_id}, format="json")
+    quote = QuoteRequest.objects.get(id=res.json()["id"])
+    QuoteRequest.objects.filter(pk=quote.pk).update(
+        status="accepted", final_subtotal_inr="100.00", final_total_inr="100.00"
+    )
+    DeliveryArea.objects.create(pin_prefix="560")
+    res = client.post(
+        f"/api/v1/quotations/{quote.pk}/checkout/",
+        {
+            "recipient_name": "D", "phone": "9999999999", "line1": "MG Road",
+            "city": "Delhi", "state": "Delhi", "pin_code": "110001",
+        },
+        format="json",
+    )
+    assert res.status_code == 400
+    assert "do not deliver to PIN code 110001" in res.json()["detail"]

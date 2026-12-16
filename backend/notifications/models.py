@@ -36,6 +36,7 @@ class NotificationLog(models.Model):
     CHANNEL_EMAIL = "email"
     CHANNEL_SMS = "sms"
 
+    STATUS_QUEUED = "queued"
     STATUS_SENT = "sent"
     STATUS_FAILED = "failed"
     STATUS_SKIPPED = "skipped"
@@ -47,6 +48,11 @@ class NotificationLog(models.Model):
     body = models.TextField(blank=True, default="")
     status = models.CharField(max_length=16, default=STATUS_SENT)
     error_message = models.CharField(max_length=255, blank=True, default="")
+    # Order emails are saved with their details before they are sent, so that one which could not
+    # be queued or sent is tried again (notifications.tasks.send_unsent_emails_task).
+    context = models.JSONField(null=True, blank=True, editable=False)
+    attempts = models.PositiveSmallIntegerField(default=0, editable=False)
+    last_attempt_at = models.DateTimeField(null=True, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

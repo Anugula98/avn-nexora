@@ -18,6 +18,7 @@ REQUIRED = {
     "payments.tasks.expire_unpaid_orders_task": 5 * 60,
     "payments.tasks.reconcile_payments_task": 24 * 3600,
     "payments.tasks.catch_up_payments_task": 5 * 60,
+    "notifications.tasks.send_unsent_emails_task": 5 * 60,
     "shipping.tasks.poll_shipment_tracking_task": 30 * 60,
     "quotations.tasks.expire_stale_quotes_task": 24 * 3600,
     "inventory.tasks.release_expired_reservations_task": 5 * 60,

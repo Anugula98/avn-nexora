@@ -154,8 +154,8 @@ Keep stock at zero for everything except one test product. Write the evidence in
 
 ## Known limits
 
-- **Emails queued while Redis is down are lost** (L-52). Payments and invoices are caught up.
-- **No limit on delivery to chosen PIN codes** (L-57).
+- **Emails queued while Redis is down** are sent by the worker within minutes after it is back (L-52).
+- **Delivery to chosen PIN codes only:** Django admin, *Delivery Areas* (L-57). Empty means everywhere the courier goes.
 - **Large 3D files.** An upload keeps one of the API's 12 threads busy until it has arrived (10 MB at 10 Mbit/s: about 8 seconds), and checking the file is heavy for the worker (L-63).
 - **Capacity is not measured** (L-13). The API runs 3 processes with 4 threads each; load-test staging before a campaign.
-- `/api/docs/` is public: it lists the API's routes but no data (L-21).
+- `/api/docs/` and `/api/schema/` answer 404. `API_DOCS_ENABLED=true` on the API shows them (L-21).

@@ -311,4 +311,11 @@ class WarrantyClaimView(APIView):
             )
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
-        return Response({"id": claim.pk, "status": claim.status}, status=status.HTTP_201_CREATED)
+        return Response(
+            {
+                "id": claim.pk,
+                "status": claim.status,
+                "shipping_charge_inr": f"{claim.shipping_charge_inr:.2f}",
+            },
+            status=status.HTTP_201_CREATED,
+        )

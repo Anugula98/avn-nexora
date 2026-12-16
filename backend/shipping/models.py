@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from django.core.validators import RegexValidator
 from django.db import models
 
 from common.db_constraints import non_negative, positive
@@ -81,3 +82,23 @@ class ShippingRate(models.Model):
 
     class Meta:
         constraints = [*non_negative("shiprate", "flat_rate_inr")]
+
+
+class DeliveryArea(models.Model):
+    """Where the shop delivers. While no area is active, the courier's own coverage decides."""
+
+    pin_prefix = models.CharField(
+        "PIN code or its first digits",
+        max_length=6,
+        unique=True,
+        validators=[RegexValidator(r"^[1-9][0-9]{0,5}$", "Enter 1 to 6 digits.")],
+        help_text="560034 is one PIN code, 560 is every PIN code that starts with 560.",
+    )
+    name = models.CharField(max_length=80, blank=True, default="")
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["pin_prefix"]
+
+    def __str__(self) -> str:
+        return f"{self.pin_prefix} {self.name}".strip()

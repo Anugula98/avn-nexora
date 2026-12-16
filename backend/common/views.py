@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import connections, transaction
 from django.http import HttpRequest, JsonResponse
@@ -12,16 +13,15 @@ logger = logging.getLogger(__name__)
 
 def root_index(request: HttpRequest) -> JsonResponse:
     """Root status endpoint for platform health probes and browser visits."""
-    return JsonResponse(
-        {
-            "service": "AVN Nexora API",
-            "status": "ok",
-            "health": "/healthz",
-            "ready": "/readyz",
-            "docs": "/api/docs/",
-        },
-        status=200,
-    )
+    data = {
+        "service": "AVN Nexora API",
+        "status": "ok",
+        "health": "/healthz",
+        "ready": "/readyz",
+    }
+    if settings.API_DOCS_ENABLED:
+        data["docs"] = "/api/docs/"
+    return JsonResponse(data, status=200)
 
 
 # Probes run outside the request transaction (ATOMIC_REQUESTS) so that a database outage is

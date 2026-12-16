@@ -1,8 +1,8 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from common.admin_mixins import CSVAdminMixin
-from shipping.models import Shipment, ShipmentItem, ShippingRate, TrackingEvent
+from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
+from shipping.models import DeliveryArea, Shipment, ShipmentItem, ShippingRate, TrackingEvent
 
 
 @admin.register(Shipment)
@@ -29,3 +29,10 @@ class ShippingRateAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("pin_prefix", "carrier", "flat_rate_inr", "estimated_days", "is_active")
     list_filter = ("is_active", "carrier")
     search_fields = ("pin_prefix", "carrier")
+
+
+@admin.register(DeliveryArea)
+class DeliveryAreaAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+    list_display = ("pin_prefix", "name", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("pin_prefix", "name")

@@ -42,7 +42,7 @@ To handle your orders, quotes, returns and support requests, to send messages ab
 Only companies we need to run the shop: Razorpay (payments), our courier Delhivery (delivery), Cloudinary (file storage), [email provider] (emails) and [hosting provider] (hosting). We do not sell your data.
 
 5. How long we keep it
-Invoices and order records: [period required by tax law]. Uploaded 3D files: [30 days, once automatic deletion works]. Account data: until you ask us to delete it, unless the law requires us to keep it.
+Invoices and order records: [period required by tax law]. Uploaded 3D files: {{upload_retention_days}} days, or longer while an open quote or order needs them. Account data: until you ask us to delete it, unless the law requires us to keep it.
 
 6. Your rights
 You can ask to see, correct or delete your data, and withdraw your consent, by writing to [email].
@@ -70,7 +70,7 @@ When your order ships, you get a tracking number. You can follow your order on o
 6. Damaged or missing parcels
 If a parcel arrives damaged or incomplete, take photos and contact us within 48 hours at [email].",Shipping Policy | AVN Nexora,"Delivery areas, dispatch times and shipping charges.",/legal/shipping,true,Draft: requires professional legal review before launch.
 Returns and Refunds Policy,returns,legal,draft,"1. Return period
-You can ask for a return within 7 days of delivery.
+You can ask for a return within {{return_window_days}} days of delivery.
 
 2. What can be returned
 Printers, scanners, accessories and spare parts: unused, complete and in their original packaging. Filament and resin: only while the original seal is unopened.
@@ -101,6 +101,6 @@ Products of other brands are covered by their maker's warranty.
 Contact us at [email] with your order number, the serial number if there is one, a short description and photos or a video.
 
 5. What we do
-We repair or replace the item, or refund it if neither is possible. [Who pays for shipping? Suggestion: we do, if the warranty covers the fault.]
+We repair or replace the item, or refund it if neither is possible. {{warranty_shipping}}
 
 Your rights under Indian consumer law stay the same.",Warranty Policy | AVN Nexora,Warranty cover and how to make a claim.,/legal/warranty,true,Draft: requires professional legal review before launch.

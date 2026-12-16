@@ -356,7 +356,7 @@ def receive_goods_against_po(
 
 def get_inventory_reports() -> dict[str, Any]:
     """Build stock availability, low-stock, expiring batch, and valuation summary."""
-    levels = list(InventoryLevel.objects.select_related("warehouse"))
+    levels = list(InventoryLevel.objects.select_related("warehouse", "warehouse_location"))
     rules = {
         (r.variant_id, r.warehouse_id): r
         for r in ReorderRule.objects.filter(is_active=True)
@@ -368,7 +368,8 @@ def get_inventory_reports() -> dict[str, Any]:
 
     for lv in levels:
         total_units += lv.quantity_on_hand
-        ats = lv.available_to_sell
+        bin_ = lv.warehouse_location
+        ats = lv.available_to_sell if bin_ is None or bin_.is_sellable else 0
         if lv.warehouse.is_active:  # as on the storefront
             total_ats += ats
         rule = rules.get((lv.variant_id, lv.warehouse_id))

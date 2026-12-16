@@ -103,7 +103,7 @@ Every call has a 30-second limit, so a hanging service cannot block a worker.
 
 ## Periodic jobs (Celery beat)
 
-`CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. All 11 jobs are checked by `common/tests/test_beat_schedule.py`.
+`CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. All 12 jobs are checked by `common/tests/test_beat_schedule.py`.
 
 | Job | Every |
 | --- | --- |
@@ -113,7 +113,8 @@ Every call has a 30-second limit, so a hanging service cannot block a worker.
 | `payments.tasks.expire_unpaid_orders_task` (added F4) | 5 min |
 | `payments.tasks.catch_up_payments_task` (added A4; payments and invoices whose job was lost, up to 7 days back) | 5 min |
 | `shipping.tasks.poll_shipment_tracking_task` (added F4) | 15 min |
-| `printing.tasks.cleanup_abandoned_model_files` | 1 h |
+| `printing.tasks.cleanup_abandoned_model_files` (also deletes finished uploads past their period) | 1 h |
+| `notifications.tasks.send_unsent_emails_task` | 5 min |
 | `quotations.tasks.expire_stale_quotes_task` (added F4) | 1 h |
 | `payments.tasks.reconcile_payments_task` (added F4) | 1 day |
 | `manufacturing.tasks.check_printer_maintenance_reminders_task` | 1 day |
