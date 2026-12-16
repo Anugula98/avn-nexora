@@ -11,7 +11,7 @@ import type { Schema } from "@/services/contract/agreement";
 import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
 import { SavedAddressSelect } from "@/components/address/SavedAddressSelect";
 import { stateAfterPinChange } from "@/components/address/pinState";
-import { StateInput } from "@/components/address/StateInput";
+import { StateSelect } from "@/components/address/StateSelect";
 import { type DeliveryAddress, deliveryAddress, findSaved, useSavedAddresses } from "@/components/address/useSavedAddresses";
 import { getMe } from "@/services/auth";
 import type { ConfirmedCheckout } from "@/services/responses";
@@ -226,7 +226,7 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <Label htmlFor="chk-state">State</Label>
-                <StateInput id="chk-state" required value={stateName} onChange={(e) => setStateName(e.target.value)} />
+                <StateSelect id="chk-state" required value={stateName} onChange={(e) => setStateName(e.target.value)} />
               </div>
               <div>
                 <Label htmlFor="chk-pin">PIN Code</Label>

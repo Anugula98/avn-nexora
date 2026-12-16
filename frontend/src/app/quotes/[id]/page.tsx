@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { SavedAddressSelect } from "@/components/address/SavedAddressSelect";
 import { stateAfterPinChange } from "@/components/address/pinState";
-import { StateInput } from "@/components/address/StateInput";
+import { StateSelect } from "@/components/address/StateSelect";
 import { deliveryAddress, findSaved, useSavedAddresses } from "@/components/address/useSavedAddresses";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/services/api";
@@ -213,9 +213,9 @@ export default function QuoteDetailPage() {
               onChange={(e) => setAddress({ ...address, city: e.target.value })}
               className="rounded-md border border-border bg-background px-3 py-2 text-sm"
             />
-            <StateInput
+            <StateSelect
               required
-              placeholder="State"
+              aria-label="State"
               value={address.state}
               onChange={(e) => setAddress({ ...address, state: e.target.value })}
               className="rounded-md border border-border bg-background px-3 py-2 text-sm"

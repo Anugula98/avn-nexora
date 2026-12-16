@@ -15,7 +15,7 @@ test("guest checkout up to payment step", async ({ page }) => {
   await page.getByLabel(/Phone/i).fill("9876543210");
   await page.getByLabel(/^Address$/i).fill("10 MG Road");
   await page.getByLabel(/City/i).fill("Bengaluru");
-  await page.getByLabel(/State/i).fill("Karnataka");
+  await page.getByLabel(/State/i).selectOption("Karnataka");
   await page.getByLabel(/PIN Code/i).fill("560001");
   await page.getByRole("button", { name: /Calculate Shipping & GST/i }).click();
 

@@ -61,8 +61,9 @@ async function addToCart(page) {
 
 async function checkout(page) {
   await page.goto(`${web}/checkout`);
-  for (const [label, value] of [["Email", "drill@example.com"], ["Recipient Name", "DEMO Drill"], ["Phone", "9876543210"], ["City", "Bengaluru"], ["State", "Karnataka"], ["PIN Code", "560001"]])
+  for (const [label, value] of [["Email", "drill@example.com"], ["Recipient Name", "DEMO Drill"], ["Phone", "9876543210"], ["City", "Bengaluru"], ["PIN Code", "560001"]])
     await page.getByLabel(label).fill(value, { timeout: 20_000 });
+  await page.getByLabel("State").selectOption("Karnataka");
   await page.getByLabel("Address", { exact: true }).fill("10 DEMO Road");
   await page.getByRole("button", { name: /Calculate Shipping & GST/i }).click();
   await page.getByRole("button", { name: /Confirm Order/i }).click({ timeout: 40_000 });

@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import CheckoutPage from "@/app/checkout/page";
 import { AddressBook } from "@/components/address/AddressBook";
 import { stateAfterPinChange, stateForPin } from "@/components/address/pinState";
+import { StateSelect } from "@/components/address/StateSelect";
+import { STATES } from "@/components/address/states";
 import type { Address } from "@/services/auth";
 import { mockApi } from "@/test/mockApi";
 
@@ -61,6 +63,24 @@ describe("state from the PIN code", () => {
     expect(stateAfterPinChange("560001", "411018", "Karnataka")).toBe("Maharashtra");
     expect(stateAfterPinChange("560001", "605001", "Karnataka")).toBe("");
     expect(stateAfterPinChange("56", "560", "Tamil Nadu")).toBe("Tamil Nadu");
+  });
+});
+
+describe("state dropdown", () => {
+  it("offers every state, and the PIN code only suggests names it has", () => {
+    render(<StateSelect aria-label="State" value="" onChange={() => {}} required />);
+    const select = screen.getByRole("combobox", { name: "State" });
+    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Select state", ...STATES]);
+    expect(select).toBeInvalid(); // the browser stops an empty choice before it is sent
+    for (let prefix = 100; prefix < 1000; prefix++) {
+      const state = stateForPin(`${prefix}001`);
+      if (state) expect(STATES).toContain(state);
+    }
+  });
+
+  it("still shows a saved state with an older spelling", () => {
+    render(<StateSelect aria-label="State" value="Orissa" onChange={() => {}} />);
+    expect(screen.getByLabelText("State")).toHaveValue("Orissa");
   });
 });
 

@@ -32,7 +32,7 @@ describe("B2B portal", () => {
     fill(/15-char GSTIN/, ORG.organisation.gstin);
     fill("Address Line 1", "Plot 42, DEMO MIDC");
     fill("City", "Pune");
-    fill("State", "Maharashtra");
+    fireEvent.change(screen.getByLabelText("State"), { target: { value: "Maharashtra" } });
     fill("PIN Code", "411018");
     fireEvent.click(screen.getByRole("button", { name: "Register Organisation" }));
 

@@ -23,7 +23,7 @@ export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", produ
   await page.getByLabel("Phone").fill(buyer.phone);
   await page.getByLabel("Address", { exact: true }).fill(buyer.line1);
   await page.getByLabel("City").fill(buyer.city);
-  await page.getByLabel("State").fill(buyer.state);
+  await page.getByLabel("State").selectOption(buyer.state);
   await page.getByLabel("PIN Code").fill(buyer.pin);
   if (coupon) await page.getByLabel(/Coupon Code/i).fill(coupon);
   await page.getByRole("button", { name: /Calculate Shipping & GST/i }).click();

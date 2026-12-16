@@ -30,7 +30,7 @@ test("B2B: register → RFQ → quote → PO → approval → order → invoice"
     await buyer.getByPlaceholder(/15-char GSTIN/).fill("27AABCU9603R1ZM");
     await buyer.getByPlaceholder("Address Line 1").fill("Plot 42, DEMO MIDC");
     await buyer.getByPlaceholder("City").fill("Pune");
-    await buyer.getByPlaceholder("State").fill("Maharashtra");
+    await buyer.getByLabel("State").selectOption("Maharashtra");
     await buyer.getByPlaceholder("PIN Code").fill("411018");
     await buyer.getByRole("button", { name: /Register/ }).click();
     await expect(buyer.getByRole("heading", { name: "DEMO Robotics Pvt Ltd" })).toBeVisible();
