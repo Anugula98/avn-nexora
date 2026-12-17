@@ -18,8 +18,8 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | Open, potential blockers that need a check | 10 |
 | Open, non-blocking improvements | 19 |
 | Resolved | 25 |
-| Readiness areas not verified | 4 of 19 |
-| Readiness | 16% (3 of 19 areas pass) |
+| Readiness areas not verified | 3 of 19 |
+| Readiness | 21% (4 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -67,7 +67,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Security | FAIL | Tests for rights and access pass. Open: scanner ([PROD-026](#prod-026)), test key in the history ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
 | API reliability | NOT VERIFIED | Tests and local drills pass; never watched on a paid server ([PROD-032](#prod-032)) |
-| Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys last recorded on 2026-12-16; Safari on the real address open ([PROD-031](#prod-031)) |
+| Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
 | Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
 | Authorization | FAIL | The API refuses by default, tested for every route. Django admin does not fit the roles ([PROD-080](#prod-080)) |
 | Infrastructure | FAIL | Production does not exist ([PROD-060](#prod-060)) |
@@ -77,7 +77,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
 | Backup and disaster recovery | FAIL | No backups ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | No review ([PROD-007](#prod-007)), no deletion ([PROD-091](#prod-091)) |
-| Testing | NOT VERIFIED | Full backend run on 2026-12-17: 1,533 passed, 9 failed. 8 of the 9 failed on database time-outs and passed alone; 1 needs a package missing on this computer. CI of the current commit could not be read |
+| Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people, stock not counted ([PROD-072](#prod-072)) |
 | Domain, SSL, DNS | FAIL | No production domain is set up ([PROD-060](#prod-060)) |
 | Email and notifications | FAIL | No provider ([PROD-004](#prod-004)) |

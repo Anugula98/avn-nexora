@@ -220,12 +220,12 @@ Diagrams are checked for type and structure by the script. All 56 were also draw
 
 Also run: ruff, formatting of the new scripts and mypy (445 files) without findings; 618 backend tests that read documents, scripts or routes passed. Earlier test results of the same day are in the [test run history](10-testing/TEST_RUN_HISTORY.md).
 
-CI runs these checks from the next push on (step *Documentation is current and consistent* in `.github/workflows/ci.yml`). They have not run on GitHub yet.
+CI runs these checks on every push (step *Documentation is current and consistent* in `.github/workflows/ci.yml`). They passed on GitHub in run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547).
 
 ## Not done, or not certain
 
-- **Not seen:** GitHub's results, Render, Neon, Cloudinary, Razorpay and Delhivery. Statements about them come from earlier records.
-- **Not run:** browser tests, production build, load tests.
+- **Not seen:** Render, Neon, Cloudinary, Razorpay and Delhivery. Statements about them come from earlier records.
+- **Not run:** load tests. Browser tests and the production build ran in CI only.
 - **People:** business goals, personas and responsible roles are drawn from the product and the owner's notes. The owner should confirm them.
 - **Law:** compliance documents are a starting point for professionals.
 - **Examples in the API pages** are made from the schema, not recorded from a running server.

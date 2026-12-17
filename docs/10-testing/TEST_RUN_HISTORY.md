@@ -2,9 +2,27 @@
 
 Results of earlier test sessions, newest first. They show what was tested when; they say nothing about the code of today. How to test: [testing strategy](TESTING_STRATEGY.md). Numbers such as "defect 36" belong to the archived reports.
 
+## CI on `main` (2026-12-17)
+
+Run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547), commit `ef56d7a`, result read from GitHub: **all 11 jobs passed** in 20 minutes, at the first attempt.
+
+| Job | Result |
+| --- | --- |
+| backend (PostgreSQL), with the documentation checks, the second transaction mode and `pip-audit` | Passed |
+| backend-sqlite | Passed |
+| frontend, with the production build | Passed |
+| e2e: Chromium in three parts, tablet and phone, Firefox, WebKit | Passed |
+| e2e: Lighthouse | Passed |
+| docker-build, with Trivy | Passed |
+
+Two faults found by the failed runs before it, both fixed:
+
+- The API pages listed files in another order on Linux than on Windows (`336705e`).
+- A test counted the `SAVEPOINT` commands of the second transaction mode as queries (`ef56d7a`).
+
 ## Documentation review (2026-12-17)
 
-Windows 11, Python 3.12, PostgreSQL 17.4, fake providers, commit `67ea814`.
+Windows 11, Python 3.14, PostgreSQL 17.4, fake providers, commit `67ea814`.
 
 | Check | Result |
 | --- | --- |
@@ -17,7 +35,7 @@ Windows 11, Python 3.12, PostgreSQL 17.4, fake providers, commit `67ea814`.
 | The 8 failures with "connection timeout expired", run alone | All passed; the tests with 50 and 100 connections needed `DB_CONNECT_TIMEOUT=120` |
 | The 9th failure, `test_sentry_receives_errors_without_personal_data` | Fails because `sentry-sdk` is not installed on this computer |
 | `check --deploy` with production settings and made-up values | Only `avn.W005`, caused by test keys in the local `.env` |
-| Not run | Browser tests, production build, load tests, anything on staging or production |
+| Not run on this computer | Browser tests, production build, load tests, anything on staging or production |
 
 ## Production setup (2026-12-15)
 

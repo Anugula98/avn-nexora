@@ -30,6 +30,6 @@ When a browser job fails, GitHub keeps traces, screenshots and videos for it.
 
 **Deployment:** staging follows `main`. Production never deploys by itself.
 
-The state of the last run could not be read on 2026-12-17, because this computer has no access to GitHub's results. Look at the *Actions* page. Earlier green runs are in the [test run history](../10-testing/TEST_RUN_HISTORY.md).
+Last recorded run: [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547) on 2026-12-17, commit `ef56d7a`, all 11 jobs passed. For the newest result look at the *Actions* page. Earlier runs are in the [test run history](../10-testing/TEST_RUN_HISTORY.md).
 
 A push that changes the workflow file needs a token with the `workflow` scope: `gh auth refresh -h github.com -s workflow`.
