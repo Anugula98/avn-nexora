@@ -1,0 +1,100 @@
+# Archived documents (2026-12-17)
+
+Documents that the new structure replaced. They are kept for their history and are **not maintained**; statements in them may be wrong today. Useful facts were moved to the document in the second column before archiving.
+
+| Old document | Use now |
+| --- | --- |
+| [ADMIN_GUIDE.md](ADMIN_GUIDE.md) | [ADMINISTRATION_GUIDE.md](../../12-operations/ADMINISTRATION_GUIDE.md) |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | [TECHNICAL_ARCHITECTURE.md](../../03-architecture/TECHNICAL_ARCHITECTURE.md) |
+| [BAMBU_LAB_INTEGRATION.md](BAMBU_LAB_INTEGRATION.md) | [INTEGRATION_ARCHITECTURE.md](../../03-architecture/INTEGRATION_ARCHITECTURE.md) |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | [DEPLOYMENT_GUIDE.md](../../11-devops/DEPLOYMENT_GUIDE.md) |
+| [F1_REPORT.md](F1_REPORT.md) | [PROJECT_ROADMAP.md](../../13-project-management/PROJECT_ROADMAP.md) |
+| [F2_REPORT.md](F2_REPORT.md) | [PROJECT_ROADMAP.md](../../13-project-management/PROJECT_ROADMAP.md) |
+| [F3_REPORT.md](F3_REPORT.md) | [TEST_RUN_HISTORY.md](../../10-testing/TEST_RUN_HISTORY.md) |
+| [F4_REPORT.md](F4_REPORT.md) | [TEST_RUN_HISTORY.md](../../10-testing/TEST_RUN_HISTORY.md) |
+| [FEATURE_MATRIX.md](FEATURE_MATRIX.md) | [FEATURE_CATALOG.md](../../02-product/FEATURE_CATALOG.md) |
+| [FRD.md](FRD.md) | [FUNCTIONAL_REQUIREMENTS.md](../../02-product/FUNCTIONAL_REQUIREMENTS.md) |
+| [IMPLEMENTATION_TRACKER.md](IMPLEMENTATION_TRACKER.md) | [REQUIREMENTS_TRACEABILITY_MATRIX.md](../../02-product/REQUIREMENTS_TRACEABILITY_MATRIX.md) |
+| [INTEGRATIONS.md](INTEGRATIONS.md) | [INTEGRATION_ARCHITECTURE.md](../../03-architecture/INTEGRATION_ARCHITECTURE.md) |
+| [LAUNCH_GATE.md](LAUNCH_GATE.md) | [PRODUCTION_LAUNCH_BLOCKERS.md](../../PRODUCTION_LAUNCH_BLOCKERS.md) |
+| [OWNER_CHECKLIST.md](OWNER_CHECKLIST.md) | [PRODUCTION_RENDER.md](../../11-devops/PRODUCTION_RENDER.md) |
+| [PERFORMANCE.md](PERFORMANCE.md) | [PERFORMANCE_TESTING.md](../../10-testing/PERFORMANCE_TESTING.md) |
+| [PHASE_A_REPORT.md](PHASE_A_REPORT.md) | [PROJECT_ROADMAP.md](../../13-project-management/PROJECT_ROADMAP.md) |
+| [PRD.md](PRD.md) | [PRD.md](../../02-product/PRD.md) |
+| [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) | [IMPLEMENTATION_PLAN.md](../../13-project-management/IMPLEMENTATION_PLAN.md) |
+| [PRODUCTION_RENDER.md](PRODUCTION_RENDER.md) | [PRODUCTION_RENDER.md](../../11-devops/PRODUCTION_RENDER.md) |
+| [REDESIGN_STEP1.md](REDESIGN_STEP1.md) | [DESIGN_SYSTEM.md](../../08-ui-ux/DESIGN_SYSTEM.md) |
+| [ROADMAP.md](ROADMAP.md) | [PROJECT_ROADMAP.md](../../13-project-management/PROJECT_ROADMAP.md) |
+| [SECURITY.md](SECURITY.md) | [SECURITY_ARCHITECTURE.md](../../03-architecture/SECURITY_ARCHITECTURE.md) |
+| [STAGING_RENDER.md](STAGING_RENDER.md) | [STAGING_RENDER.md](../../11-devops/STAGING_RENDER.md) |
+| [TESTING.md](TESTING.md) | [TESTING_STRATEGY.md](../../10-testing/TESTING_STRATEGY.md) |
+| [TRD.md](TRD.md) | [TRD.md](../../03-architecture/TRD.md) |
+| [USER_GUIDE.md](USER_GUIDE.md) | [USER_GUIDE.md](../../12-operations/USER_GUIDE.md) |
+| [api_integration.md](api_integration.md) | [API_STANDARDS.md](../../07-api/API_STANDARDS.md) |
+| [cloudinary_configuration.md](cloudinary_configuration.md) | [DEPLOYMENT_GUIDE.md](../../11-devops/DEPLOYMENT_GUIDE.md) |
+| [csv_import_order.md](csv_import_order.md) | [CATALOGUE_IMPORT_GUIDE.md](../../12-operations/CATALOGUE_IMPORT_GUIDE.md) |
+| [custom_print_pricing.md](custom_print_pricing.md) | [pricing.md](../../04-modules/modules/pricing.md) |
+| [design_system.md](design_system.md) | [DESIGN_SYSTEM.md](../../08-ui-ux/DESIGN_SYSTEM.md) |
+| [frontend_component_catalog.md](frontend_component_catalog.md) | [DESIGN_SYSTEM.md](../../08-ui-ux/DESIGN_SYSTEM.md) |
+| [gst_admin_guide.md](gst_admin_guide.md) | [ADMINISTRATION_GUIDE.md](../../12-operations/ADMINISTRATION_GUIDE.md) |
+| [gst_calculation_engine.md](gst_calculation_engine.md) | [tax.md](../../04-modules/modules/tax.md) |
+| [gst_hsn_sac_master.md](gst_hsn_sac_master.md) | [tax.md](../../04-modules/modules/tax.md) |
+| [gst_implementation_tracker.md](gst_implementation_tracker.md) | [tax.md](../../04-modules/modules/tax.md) |
+| [gst_import_export_guide.md](gst_import_export_guide.md) | [CATALOGUE_IMPORT_GUIDE.md](../../12-operations/CATALOGUE_IMPORT_GUIDE.md) |
+| [gst_invoice_guide.md](gst_invoice_guide.md) | [invoices.md](../../04-modules/modules/invoices.md) |
+| [gst_tax_api.md](gst_tax_api.md) | [API_CATALOG.md](../../07-api/API_CATALOG.md) |
+| [gst_tax_architecture.md](gst_tax_architecture.md) | [tax.md](../../04-modules/modules/tax.md) |
+| [gst_tax_data_model.md](gst_tax_data_model.md) | [tax.md](../../06-database/tables/tax.md) |
+| [gst_testing.md](gst_testing.md) | [TEST_CASES.md](../../10-testing/TEST_CASES.md) |
+| [inventory_admin_guide.md](inventory_admin_guide.md) | [ADMINISTRATION_GUIDE.md](../../12-operations/ADMINISTRATION_GUIDE.md) |
+| [inventory_api.md](inventory_api.md) | [API_CATALOG.md](../../07-api/API_CATALOG.md) |
+| [inventory_architecture.md](inventory_architecture.md) | [inventory.md](../../04-modules/modules/inventory.md) |
+| [inventory_data_model.md](inventory_data_model.md) | [inventory.md](../../06-database/tables/inventory.md) |
+| [inventory_implementation_tracker.md](inventory_implementation_tracker.md) | [inventory.md](../../04-modules/modules/inventory.md) |
+| [inventory_import_export.md](inventory_import_export.md) | [CATALOGUE_IMPORT_GUIDE.md](../../12-operations/CATALOGUE_IMPORT_GUIDE.md) |
+| [inventory_ledger.md](inventory_ledger.md) | [inventory.md](../../04-modules/modules/inventory.md) |
+| [inventory_testing.md](inventory_testing.md) | [TEST_CASES.md](../../10-testing/TEST_CASES.md) |
+| [media_admin_guide.md](media_admin_guide.md) | [ADMINISTRATION_GUIDE.md](../../12-operations/ADMINISTRATION_GUIDE.md) |
+| [media_api.md](media_api.md) | [API_CATALOG.md](../../07-api/API_CATALOG.md) |
+| [media_architecture.md](media_architecture.md) | [media_master.md](../../04-modules/modules/media_master.md) |
+| [media_data_model.md](media_data_model.md) | [media_master.md](../../06-database/tables/media_master.md) |
+| [media_folder_structure.md](media_folder_structure.md) | [DEPLOYMENT_GUIDE.md](../../11-devops/DEPLOYMENT_GUIDE.md) |
+| [media_image_standards.md](media_image_standards.md) | [media_master.md](../../04-modules/modules/media_master.md) |
+| [media_implementation_tracker.md](media_implementation_tracker.md) | [media_master.md](../../04-modules/modules/media_master.md) |
+| [media_import_export.md](media_import_export.md) | [CATALOGUE_IMPORT_GUIDE.md](../../12-operations/CATALOGUE_IMPORT_GUIDE.md) |
+| [media_security.md](media_security.md) | [DATA_PROTECTION.md](../../09-security/DATA_PROTECTION.md) |
+| [media_testing.md](media_testing.md) | [TEST_CASES.md](../../10-testing/TEST_CASES.md) |
+| [pricing_admin_guide.md](pricing_admin_guide.md) | [ADMINISTRATION_GUIDE.md](../../12-operations/ADMINISTRATION_GUIDE.md) |
+| [pricing_api.md](pricing_api.md) | [API_CATALOG.md](../../07-api/API_CATALOG.md) |
+| [pricing_architecture.md](pricing_architecture.md) | [pricing.md](../../04-modules/modules/pricing.md) |
+| [pricing_data_model.md](pricing_data_model.md) | [pricing.md](../../06-database/tables/pricing.md) |
+| [pricing_engine.md](pricing_engine.md) | [pricing.md](../../04-modules/modules/pricing.md) |
+| [pricing_implementation_tracker.md](pricing_implementation_tracker.md) | [pricing.md](../../04-modules/modules/pricing.md) |
+| [pricing_import_export.md](pricing_import_export.md) | [CATALOGUE_IMPORT_GUIDE.md](../../12-operations/CATALOGUE_IMPORT_GUIDE.md) |
+| [pricing_testing.md](pricing_testing.md) | [TEST_CASES.md](../../10-testing/TEST_CASES.md) |
+| [procurement_management.md](procurement_management.md) | [inventory.md](../../04-modules/modules/inventory.md) |
+| [product_attribute_admin_guide.md](product_attribute_admin_guide.md) | [ADMINISTRATION_GUIDE.md](../../12-operations/ADMINISTRATION_GUIDE.md) |
+| [product_attribute_api_contracts.md](product_attribute_api_contracts.md) | [API_CATALOG.md](../../07-api/API_CATALOG.md) |
+| [product_attribute_architecture.md](product_attribute_architecture.md) | [catalog.md](../../04-modules/modules/catalog.md) |
+| [product_attribute_code_audit.md](product_attribute_code_audit.md) | [catalog.md](../../04-modules/modules/catalog.md) |
+| [product_attribute_import_guide.md](product_attribute_import_guide.md) | [CATALOGUE_IMPORT_GUIDE.md](../../12-operations/CATALOGUE_IMPORT_GUIDE.md) |
+| [product_attribute_model_schema.md](product_attribute_model_schema.md) | [catalog.md](../../06-database/tables/catalog.md) |
+| [product_attribute_test_plan.md](product_attribute_test_plan.md) | [TEST_CASES.md](../../10-testing/TEST_CASES.md) |
+| [product_compatibility_admin_guide.md](product_compatibility_admin_guide.md) | [ADMINISTRATION_GUIDE.md](../../12-operations/ADMINISTRATION_GUIDE.md) |
+| [product_compatibility_api.md](product_compatibility_api.md) | [API_CATALOG.md](../../07-api/API_CATALOG.md) |
+| [product_compatibility_architecture.md](product_compatibility_architecture.md) | [catalog.md](../../04-modules/modules/catalog.md) |
+| [product_compatibility_data_model.md](product_compatibility_data_model.md) | [catalog.md](../../06-database/tables/catalog.md) |
+| [product_compatibility_implementation_tracker.md](product_compatibility_implementation_tracker.md) | [catalog.md](../../04-modules/modules/catalog.md) |
+| [product_compatibility_import_guide.md](product_compatibility_import_guide.md) | [CATALOGUE_IMPORT_GUIDE.md](../../12-operations/CATALOGUE_IMPORT_GUIDE.md) |
+| [product_compatibility_rule_engine.md](product_compatibility_rule_engine.md) | [catalog.md](../../04-modules/modules/catalog.md) |
+| [product_compatibility_testing.md](product_compatibility_testing.md) | [TEST_CASES.md](../../10-testing/TEST_CASES.md) |
+| [stock_reservation.md](stock_reservation.md) | [inventory.md](../../04-modules/modules/inventory.md) |
+| [storefront_architecture.md](storefront_architecture.md) | [storefront.md](../../04-modules/modules/storefront.md) |
+| [ui_ux_audit.md](ui_ux_audit.md) | [UI_UX_OVERVIEW.md](../../08-ui-ux/UI_UX_OVERVIEW.md) |
+| [ui_ux_implementation_tracker.md](ui_ux_implementation_tracker.md) | [UI_UX_OVERVIEW.md](../../08-ui-ux/UI_UX_OVERVIEW.md) |
+| [wagtail_cms_guide.md](wagtail_cms_guide.md) | [ADMINISTRATION_GUIDE.md](../../12-operations/ADMINISTRATION_GUIDE.md) |
+| [warehouse_management.md](warehouse_management.md) | [inventory.md](../../04-modules/modules/inventory.md) |
+
+`API_DOCUMENTATION.md` and `DATABASE_ERD.md` were generated. Their successors are generated too, so no copy is kept here; old versions are in the git history.
+
+Numbers `L-01` to `L-79` in these documents are `PROD-001` to `PROD-079` in the [launch blockers](../../PRODUCTION_LAUNCH_BLOCKERS.md). Older documents: [2026-12-11](../2026-12-11/README.md).

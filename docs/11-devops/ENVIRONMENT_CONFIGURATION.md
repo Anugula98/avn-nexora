@@ -1,0 +1,87 @@
+# Environment configuration
+
+Every setting the code reads from the environment. `.env.example` is the template. Values for production, with the place to enter them, are in [production on Render](PRODUCTION_RENDER.md#3-fill-in-the-environment-group-avn-prod-shared).
+
+Never commit a value that is secret, and never put one into a `NEXT_PUBLIC_` variable: those end up in the browser.
+
+## Settings modules
+
+| Module | For |
+| --- | --- |
+| `config.settings.development` | Own computer |
+| `config.settings.production` | Staging and production |
+| `config.settings.ci`, `test`, `test_postgres`, `test_sqlite`, `e2e` | Tests |
+
+## Core
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `DJANGO_SETTINGS_MODULE` | development | Which settings to use |
+| `DJANGO_SECRET_KEY` | — | **Secret.** Production does not start without it |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Host names of the API |
+| `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS` | local addresses | Address of the shop |
+| `SECURE_SSL_REDIRECT` | True in production | Redirect to HTTPS |
+| `SESSION_COOKIE_SAMESITE`, `CSRF_COOKIE_SAMESITE` | `None` in production | Cookie rule for other sites |
+| `API_DOCS_ENABLED` | off in production | Show `/api/docs/` and `/api/schema/` |
+| `PUBLIC_API_ORIGIN` | Render's address | Where browsers send 3D files |
+| `WAGTAILADMIN_BASE_URL` | `http://localhost:8000` | Links in Wagtail mails |
+| `LOG_LEVEL` | `INFO` | Detail of the log |
+
+## Database, queue, limits
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `DATABASE_URL` or `POSTGRES_*` | compose values | **Secret.** Database |
+| `DATABASE_URL_DIRECT` | — | Address without pooler, for migrations |
+| `DB_CONN_MAX_AGE` | 600 | Seconds a connection is kept |
+| `DB_CONNECT_TIMEOUT` | 5 | Seconds to wait for a connection |
+| `REDIS_URL`, `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND` | compose values | Cache and queue |
+| `CLIENT_IP_HEADER` | — | Header with the visitor's address |
+| `SHOP_PROXY_SECRET` | — | **Secret.** Same on API and shop |
+
+## Outside systems
+
+| Variable | Meaning |
+| --- | --- |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | **Secret.** Payments |
+| `DELHIVERY_API_KEY`, `DELHIVERY_PICKUP_LOCATION` | **Secret** key; exact name of the pickup place |
+| `DELHIVERY_TEST_MODE` | Delhivery's test system. Never in production |
+| `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_PICKUP_LOCATION`, `SHIPROCKET_WEBHOOK_TOKEN` | **Secret.** Only after a switch to Shiprocket |
+| `DELIVERY_PROVIDER` | Overrides the courier flags. Empty in production |
+| `CLOUDINARY_URL`, or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | **Secret.** Pictures and private files |
+| `CLOUDINARY_FOLDER_PREFIX`, `CLOUDINARY_ALLOWED_DOMAINS` | Folder per environment; allowed picture hosts |
+| `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Mail. The password is **secret** |
+| `SUPPORT_INBOUND_WEBHOOK_SECRET` | **Secret.** Incoming support mail |
+| `CLAMAV_ENABLED`, `CLAMAV_HOST`, `CLAMAV_PORT`, `CLAMAV_TIMEOUT_SECONDS` | Virus scanner |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE` | Error reports |
+| `METRICS_TOKEN` | **Secret.** Opens `/metrics` |
+
+## Limits for files
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `ANALYSIS_SOFT_TIME_LIMIT_SECONDS`, `ANALYSIS_TIME_LIMIT_SECONDS` | 60, 90 | Time for checking a 3D file |
+| `MODEL_3MF_MAX_ENTRIES`, `MODEL_3MF_MAX_EXPANDED_BYTES`, `MODEL_3MF_MAX_COMPRESSION_RATIO` | 256, 200 MB, 100 | Protection against packed bombs |
+| `CSV_IMPORT_BATCH_SIZE` | 20 | Rows per step in admin imports |
+
+## Shop, read when it is built
+
+| Variable | Meaning |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | API address for the browser: **the shop's own address** plus `/api/v1` |
+| `NEXT_PUBLIC_SITE_URL` | Address of the shop. Also needed on the API and worker for links in mails |
+| `INTERNAL_API_URL` | API address for the shop's server |
+| `NEXT_PUBLIC_CONTACT_*`, `NEXT_PUBLIC_SOCIAL_*`, `NEXT_PUBLIC_GSTIN` | Details shown on the pages; empty ones are left out |
+| `NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD` | Only shows a text. The checkout does not apply it |
+
+A change needs a new build, not just a restart.
+
+## Switches for staging only
+
+`ALLOW_FAKE_COURIER`, `ALLOW_UNSCANNED_UPLOADS`, `ALLOW_LOCAL_FILE_STORAGE`, `ALLOW_DEMO_SEED`. Never in production.
+
+## Start-up checks
+
+`python manage.py check --deploy` names a missing setting with a code (`avn.E001` to `avn.W006`). The codes are explained in [production on Render](PRODUCTION_RENDER.md#4-first-deploy).
+
+Many business settings are not here but in Django admin: feature flags, seller, delivery areas, return policy, print prices.

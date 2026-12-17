@@ -1,0 +1,65 @@
+# Monitoring and logging
+
+How to see that the system works, and what each alert means.
+
+## Logs
+
+- One JSON line per entry on standard output, with time, level, logger and message, and where known the request, path and status. On Render: service → *Logs*.
+- `LOG_LEVEL` sets the detail. Use `DEBUG` only for a short time.
+- Never log passwords, keys, card data or full addresses. `python scripts/ops/secret_scan.py` searches logs and database.
+
+## Health, metrics and alerts
+
+- **`/healthz`:** process liveness; always 200 while the process runs.
+- **`/readyz`:** checks PostgreSQL and the cache. Answers 503 with the failing check named.
+  - F4 fixed two problems. With `ATOMIC_REQUESTS` it raised instead of answering 503, and with no connect timeout one probe took 4 min 23 s when the database was unreachable.
+  - Measured in F4 against an unreachable database: answered 503 in 10.2 s (two addresses × 5 s).
+- **`/metrics`:** Prometheus text format, requires `Authorization: Bearer $METRICS_TOKEN`, and off
+  without that setting. nginx answers 404 for it (A4); Prometheus reads `backend:8000/metrics` inside
+  the network. On Render the API host is public, so there the token is the only protection.
+  Checked 2026-12-14: staging answers 404 on both hosts.
+- **Alert rules:** `infrastructure/observability/prometheus-alerts.yml`, each with the first thing to
+  do. `prometheus-alerts.test.yml` proves which alert fires for which failure; CI runs both with
+  `promtool`.
+- **No Alertmanager routing exists, so alerts reach nobody yet** (launch gate [PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
+- **Sentry:** set `SENTRY_DSN` (and `SENTRY_ENVIRONMENT`, for example `staging`). Before A4 the package
+  was not installed and the setting was ignored without a word. Request bodies, cookies, headers,
+  query strings, variables and job arguments are never sent (`config/sentry.py`). No real Sentry
+  project has received an event yet ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
+
+| Failure | Alert |
+| --- | --- |
+| API or PostgreSQL down | `BackendReadinessDown` |
+| Redis down | `CeleryBrokerUnreachable` |
+| Worker or scheduler stopped | `WorkerStopped`, `CeleryQueueBacklog`, `StockCheckNotRunning` |
+| Payment provider does not answer | `PaymentProviderErrors` |
+| Many failed payments | `PaymentFailureSpike` |
+| Webhooks refused, or stored but not processed | `WebhooksRejected`, `PaymentWebhooksStuck` |
+| Many server errors | `ServerErrors` |
+| Stock or payment differences | `StockMismatch`, `PaymentMismatch` |
+| Paid order without an invoice | `PaidOrderWithoutInvoice` |
+
+Server errors, provider errors and refused webhooks are counted in Redis, so they are not counted
+while Redis itself is down.
+
+### What customers see in an outage
+
+Measured 2026-12-14 in a browser with `scripts/ops/drill_stack.py` and
+`frontend/e2e/ops/outage_drill.mjs`: each part was really stopped, with an order waiting at the payment
+step. Demo data, fake payment provider, Windows. Report:
+[`a4_evidence/outage_drill_report.json`](../a4_evidence/outage_drill_report.json).
+
+| Stopped | The customer sees | The waiting order |
+| --- | --- | --- |
+| PostgreSQL | The home page stays. Shop: "The catalog is temporarily unavailable." Checkout and payment: "The shop is temporarily unavailable. Please try again in a few minutes." | Paid on the second try, once the database was back |
+| Redis | Everything works, but slowly (each step up to 14 s on Windows). Confirmation emails queued in that time are lost | Paid at once. The invoice follows within 10 minutes of Redis and the worker running |
+| Payment provider | Browsing works. Confirming a new order: "The order was saved. Retry to reopen payment." | Not affected |
+| Mail server (tested 2026-12-15) | Sign-up: "We could not send the confirmation email, so no account was created. Please try again in a few minutes." Password reset: the usual answer, but no mail; the error is in the log | Not affected. Order emails are retried 3 times |
+| Worker | Nothing. Invoices and emails wait | Paid at once; the invoice came when the worker was back |
+
+Fixed in A4: without Redis a payment hung for 64 seconds and was not recorded; a shop with its
+database down said "No matching products"; jobs lost with Redis were never made up for.
+
+## What is missing
+
+Nobody receives alerts today ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)). The smallest useful setup is a Sentry project with mail alerts, and an outside check of `/readyz` every minute.

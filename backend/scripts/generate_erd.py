@@ -1,6 +1,6 @@
-"""Regenerate docs/DATABASE_ERD.md from the Django models (do not edit that file by hand).
+"""Regenerate the ERD page in docs/06-database from the Django models (do not edit it by hand).
 
-    cd backend && python scripts/generate_erd.py            # writes ../docs/DATABASE_ERD.md
+    cd backend && python scripts/generate_erd.py            # writes the page
     cd backend && python scripts/generate_erd.py --check    # exit 1 if the file is stale
 
 Sections: one Mermaid ER diagram per domain (every local model, its primary key, foreign
@@ -29,7 +29,7 @@ from django.db import models  # noqa: E402
 
 from common.integrity import SOFT_LINKS, USER  # noqa: E402
 
-OUT = Path(settings.BASE_DIR).parent / "docs" / "DATABASE_ERD.md"
+OUT = Path(settings.BASE_DIR).parent / "docs" / "06-database" / "ENTITY_RELATIONSHIP_DIAGRAM.md"
 
 DOMAINS: dict[str, tuple[str, ...]] = {
     "Identity, audit and platform": (
@@ -78,8 +78,8 @@ def col_type(field: models.Field) -> str:  # type: ignore[type-arg]
         "BigAutoField": "bigint",
         "AutoField": "int",
         "UUIDField": "uuid",
-        "ForeignKey": "fk",
-        "OneToOneField": "fk",
+        "ForeignKey": "ref",
+        "OneToOneField": "ref",
         "DecimalField": "decimal",
     }.get(t, t.replace("Field", "").lower() or "field")
 

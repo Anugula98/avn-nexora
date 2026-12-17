@@ -1,0 +1,107 @@
+# Content (Wagtail)
+
+`editorial` · Implemented
+
+## Business purpose
+
+The home page, header, footer and editorial pages.
+
+## Design
+
+Wagtail pages with a preview and revisions. The shop reads them through a small public API.
+
+## Features
+
+- Home page, header, footer, announcement, 3D home section, landing pages and blog
+
+## Rules
+
+- Links may only use safe addresses.
+- Only published pages are public.
+
+## Screens
+
+Shop: `/`, `/blog`. Staff: Wagtail at `/cms-admin/`.
+
+## Permissions
+
+Wagtail groups. Two-step login applies as in Django admin.
+
+## Processes
+
+[PROC-025](../../05-processes/PROCESS_CATALOG.md)
+
+## Integrations
+
+Cloudinary for pictures.
+
+## Testing
+
+Storefront data, publishing and the 3D section.
+
+## Known limitations
+
+- Two content systems exist side by side; see [technical debt](../../13-project-management/TECHNICAL_DEBT.md).
+
+## Reference
+
+This part is generated from the code by `backend/scripts/generate_reference_docs.py`.
+
+<!-- generated:start -->
+
+### Tables
+
+| ID | Model | Purpose |
+| --- | --- | --- |
+| DB-149 | [`editorial.EditorialHomePage`](../../06-database/tables/editorial.md#db-149--editorialeditorialhomepage) | The home page, header and footer in Wagtail |
+| DB-150 | [`editorial.EditorialPage`](../../06-database/tables/editorial.md#db-150--editorialeditorialpage) | Content pages in Wagtail |
+| DB-151 | [`editorial.EditorialBlogIndexPage`](../../06-database/tables/editorial.md#db-151--editorialeditorialblogindexpage) | The blog overview in Wagtail |
+| DB-152 | [`editorial.EditorialBlogPostPage`](../../06-database/tables/editorial.md#db-152--editorialeditorialblogpostpage) | Blog posts in Wagtail |
+
+### Functions
+
+| Function | File | What it does |
+| --- | --- | --- |
+| `storefront_url` | `editorial/blocks.py` | — |
+| `check_hex` | `editorial/blocks.py` | — |
+| `safe_url` | `editorial/storefront.py` | — |
+| `image_payload` | `editorial/storefront.py` | — |
+| `tile_image` | `editorial/storefront.py` | — |
+| `share_image` | `editorial/storefront.py` | The picture shown when a page is shared, or None when staff have not set one. |
+| `populated_categories` | `editorial/storefront.py` | — |
+| `serialize_links` | `editorial/storefront.py` | — |
+| `editorial_sections` | `editorial/storefront.py` | — |
+| `storefront_payload` | `editorial/storefront.py` | — |
+| `published_storefront` | `editorial/storefront.py` | — |
+| `published_editorial` | `editorial/storefront.py` | — |
+| `published_blog` | `editorial/storefront.py` | — |
+
+### API operations
+
+| ID | Operation | Access |
+| --- | --- | --- |
+| [API-135](../../07-api/api-modules/cms-v2.md#api-135--get-apiv2cmsblog) | GET `/api/v2/cms/blog/` | Public (published content) |
+| [API-136](../../07-api/api-modules/cms-v2.md#api-136--get-apiv2cmsblogslugslug) | GET `/api/v2/cms/blog/<slug:slug>/` | Public (published content) |
+| [API-137](../../07-api/api-modules/cms-v2.md#api-137--get-apiv2cmsdocuments) | GET `/api/v2/cms/documents/` | Public |
+| [API-138](../../07-api/api-modules/cms-v2.md#api-138--get-apiv2cmsdocumentsintpk) | GET `/api/v2/cms/documents/<int:pk>/` | Public |
+| [API-139](../../07-api/api-modules/cms-v2.md#api-139--get-apiv2cmsdocumentsfind) | GET `/api/v2/cms/documents/find/` | Public |
+| [API-140](../../07-api/api-modules/cms-v2.md#api-140--get-apiv2cmsimages) | GET `/api/v2/cms/images/` | Public |
+| [API-141](../../07-api/api-modules/cms-v2.md#api-141--get-apiv2cmsimagesintpk) | GET `/api/v2/cms/images/<int:pk>/` | Public |
+| [API-142](../../07-api/api-modules/cms-v2.md#api-142--get-apiv2cmsimagesfind) | GET `/api/v2/cms/images/find/` | Public |
+| [API-143](../../07-api/api-modules/cms-v2.md#api-143--get-apiv2cmslandingslugslug) | GET `/api/v2/cms/landing/<slug:slug>/` | Public (published content) |
+| [API-144](../../07-api/api-modules/cms-v2.md#api-144--get-apiv2cmspages) | GET `/api/v2/cms/pages/` | Public |
+| [API-145](../../07-api/api-modules/cms-v2.md#api-145--get-apiv2cmspagesintpk) | GET `/api/v2/cms/pages/<int:pk>/` | Public |
+| [API-146](../../07-api/api-modules/cms-v2.md#api-146--get-apiv2cmspagesfind) | GET `/api/v2/cms/pages/find/` | Public |
+| [API-147](../../07-api/api-modules/cms-v2.md#api-147--get-apiv2cmsstorefront) | GET `/api/v2/cms/storefront/` | Public (published content) |
+
+### Commands
+
+`python manage.py seed_storefront`.
+
+### Dependencies and tests
+
+- **Uses:** [catalog](catalog.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
+- **Used by:** no other module
+- **Tests** in `backend/editorial/tests/`: `test_home_3d.py`, `test_storefront.py`, `test_wagtail_cms.py`
+
+<!-- generated:end -->

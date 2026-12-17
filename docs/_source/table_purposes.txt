@@ -1,0 +1,157 @@
+# Purpose and lifecycle of every table. "app.Model | business purpose | lifecycle".
+# Lifecycle codes: S setup data, kept and switched off instead of deleted; T business record, kept
+# (no automatic deletion exists); L append-only ledger, the model refuses changes and deletion;
+# X temporary. Text after the code adds detail.
+# Read by backend/scripts/generate_reference_docs.py, which fails when a model has no line.
+common.FeatureFlag | Switches for optional features, changed by staff without a release | S Cached for 5 minutes; the admin clears the cache on save
+common.DeadLetterTask | Background jobs that failed for good, so that nothing is lost without a trace | T
+accounts.User | Every person who signs in: customers and staff | T Deactivated, not deleted. No self-service erasure exists
+accounts.Address | A customer's saved delivery addresses | T The customer can delete an address; orders keep their own copy
+audit.AuditLog | Who changed what, when and from where | L
+events.DomainEvent | Business events saved in the same transaction as the change (outbox) | L Only the processing fields change. Old events are not cleaned up
+accounting.AccountingExport | A finance request for the accounting files of a seller and period | X The file content is cleared after its expiry date; the request row stays
+catalog.Brand | Manufacturers shown in the shop | S
+catalog.Model3D | 3D pictures that staff can give to a category | S
+catalog.Category | The shop's category tree | S
+catalog.Product | A product page: text, pictures, type, warranty and weight | S
+catalog.ProductVariant | A sellable SKU with price, MRP, HSN code and GST rate | S Orders protect a sold variant from deletion
+catalog.AttributeGroup | Headings that specification attributes are shown under | S
+catalog.AttributeDefinition | A specification field, such as nozzle size, with its type and rules | S
+catalog.AttributeOption | Allowed values of a choice attribute | S
+catalog.ProductTypeAttribute | Which attributes a product type uses, and which it requires | S
+catalog.AttributeValue | A product's specification values | S
+catalog.VariantAttributeValue | A variant's specification values | S
+catalog.CompatibilityType | Kinds of compatibility, such as "fits printer" | S
+catalog.ProductCompatibility | Which products work together, with a check status | S Only verified records count as confirmed
+catalog.VariantCompatibility | Which variants work together, with a check status | S Only verified records count as confirmed
+catalog.CompatibilityRule | Rules that decide compatibility from attributes | S
+catalog.BundleItem | The variants inside a bundle product | S
+tax.TaxCategory | Tax treatment groups, such as taxable or exempt | S
+tax.TaxRate | GST rates with their CGST, SGST, IGST split and dates | S Rates end by date; a new rate is a new row
+tax.HSNCode | Goods classification codes | S
+tax.SACCode | Service classification codes | S
+tax.ProductTaxMapping | A product's tax classification | S
+tax.VariantTaxMapping | A variant's tax classification, when it differs from the product | S
+tax.TaxJurisdiction | Indian states and union territories with GST codes | S
+tax.TaxRule | Conditional tax treatment rules | S
+inventory.Warehouse | Places where stock is kept | S
+inventory.Supplier | Companies we buy from | S
+inventory.StockLevel | Old stock quantities, replaced by inventory.InventoryLevel | L Frozen since F1: read-only, kept for history
+inventory.StockMovement | Old stock history, replaced by inventory.InventoryMovement | L Frozen since F1: read-only, kept for history
+inventory.StockReservation | Old cart holds, replaced by inventory.InventoryReservation | L Frozen since F1: read-only, kept for history
+inventory.WarehouseLocation | Zones, racks and bins; a bin can be marked not sellable | S
+inventory.StockPolicy | How a variant is tracked and whether it may be back-ordered | S
+inventory.InventoryLevel | Current stock per variant, warehouse and bin: the single source of truth | T Changed only by the inventory services
+inventory.InventoryBatch | Stock received together, with dates and quality status | T
+inventory.SerialNumber | Individually tracked units | T
+inventory.InventoryMovement | Every stock change | L
+inventory.InventoryReservation | Stock held for a cart | X Expires after 15 minutes by default; the row stays as history
+inventory.InventoryAdjustment | Requested corrections that need approval | T
+inventory.InventoryTransfer | Stock moved between warehouses | T
+inventory.InventoryTransferItem | Lines of a stock transfer | T
+inventory.ReorderRule | When and how much to reorder per variant and warehouse | S
+inventory.SupplierProduct | What each supplier sells, with price and lead time | S
+inventory.PurchaseOrder | Orders to suppliers | T
+inventory.PurchaseOrderItem | Lines of a supplier order | T
+inventory.GoodsReceipt | Goods received against a supplier order | T View-only in the admin; no screen creates one
+inventory.GoodsReceiptItem | Lines of a goods receipt | T
+cart.Cart | A shopping cart of a guest session or a customer | X A guest cart is merged and deleted at sign-in; other carts are not cleaned up
+cart.CartItem | A variant and quantity in a cart | X Deleted when the order is placed
+cart.WishlistItem | A variant a customer saved for later | T The customer can remove it
+orders.SalesChannel | Where an order came from; a label only | S
+orders.Order | A customer order with its status and totals | T
+orders.OrderLine | What was ordered, with price and tax at that moment | T A snapshot: catalogue changes do not alter it
+orders.OrderAddress | The delivery address of an order | T A snapshot of the address used
+orders.OrderStatusHistory | Every status change of an order, with who and why | T
+promotions.Coupon | Discount codes with limits and dates | S
+promotions.CouponRedemption | A coupon used on an order | T Released when the order is cancelled before payment
+checkout.Seller | The legal entity on invoices; an empty GSTIN means no GST is charged | S
+checkout.CheckoutSession | A calculated checkout that waits for confirmation | X Not cleaned up automatically
+payments.Payment | A payment of an order at the provider | T
+payments.PaymentEvent | Provider webhooks, stored once each before processing | T
+payments.Refund | A refund of a payment | T A database trigger keeps the sum within the paid amount
+payments.ReconciliationMismatch | Differences finance must look at | T Marked resolved, not deleted
+shipping.Shipment | The parcel of an order with its tracking number | T
+shipping.ShipmentItem | What is in a parcel | T
+shipping.TrackingEvent | Courier scans, stored once each | T
+shipping.ShippingRate | Own flat shipping rates per PIN prefix | S
+shipping.DeliveryArea | PIN codes the shop delivers to; none active means no limit of ours | S
+invoices.InvoiceCounter | The last used invoice and credit note number per seller and year | T
+invoices.Invoice | An issued invoice with frozen seller, buyer and line details | L
+invoices.CreditNote | An issued credit note for an invoice | L A database trigger keeps the sum within the invoice total
+returns.ReturnPolicySettings | Return period, returnable product types and warranty shipping charge | S One row
+returns.ReturnRequest | A customer's request to return items | T
+returns.ReturnPhoto | Photos of a returned item, in private storage | T Not covered by a cleanup job
+returns.WarrantyRegistration | A serial number registered for warranty | T
+returns.WarrantyClaim | A claim under warranty | T
+notifications.EmailTemplate | Editable text of order emails | S
+notifications.NotificationLog | Order emails waiting, sent, failed or skipped | T Unsent emails are tried for two days
+printing.PrintingStorageSettings | Upload size limit and storage periods of 3D files | S One row
+printing.ModelFile | A customer's 3D file and the result of its check | X The file is deleted after the storage period (30 days by default) unless an open quote, order or print job needs it; the row stays as "expired"
+printing.PrinterProfile | Printer sizes used to check whether a model fits | S
+printing.PrintMaterial | Materials offered for custom prints | S
+printing.PrintColor | Colours offered for custom prints | S
+printing.PrintLayerHeight | Layer heights offered for custom prints | S
+printing.PrintInfillOption | Infill percentages offered for custom prints | S
+printing.PrintFinishOption | Finishes offered for custom prints | S
+printing.PrintDeliveryOption | Delivery speeds offered for custom prints | S
+printing.ModelConfiguration | Print options a customer chose for a 3D file | T
+printing.PersonalisedProductType | Personalised products with their option fields | S
+printing.PersonalisedOrder | A personalised product that needs design approval | T
+printing.PersonalisedAsset | Photos, logos and previews of a personalised order | T Not covered by a cleanup job
+printing.DesignRevision | History of previews, change requests and approval | T
+pricing.PricingConfigVersion | A version of the custom print price settings | T A new version replaces the old one; quotes keep their version number
+pricing.MaterialRate | Material density and price per gram in a version | T
+pricing.FinishRate | Finishing charge in a version | T
+pricing.QuantityBreak | Quantity discount in a version | T
+pricing.Currency | Currencies; the shop sells in INR | S
+pricing.CustomerPriceGroup | Customer groups with their own prices | S
+pricing.PriceList | Price lists with dates and priority | S
+pricing.PriceListItem | A variant's price in a price list | S
+pricing.QuantityPriceTier | Quantity prices of a price list item | S
+pricing.CostPrice | What a variant costs us | S
+pricing.PriceHistory | Every price change | L
+pricing.PricingRule | Conditional price rules | S
+pricing.CurrencyExchangeRate | Exchange rates; no price calculation reads them yet | S
+quotations.QuotationSettings | How long quotes are valid, and the review target | S One row
+quotations.QuoteRequest | A request for a custom print price, and the answer | T
+quotations.QuoteStatusHistory | Every status change of a quote | T
+manufacturing.Printer | The shop's printers with size, materials and maintenance dates | S
+manufacturing.MaintenanceLog | Maintenance done on a printer | T
+manufacturing.Spool | Material spools with the remaining weight | T
+manufacturing.PrintJob | A print to make for a paid quote or an approved personalised order | T
+manufacturing.PrintJobEvent | Every step of a print job | T
+manufacturing.QCChecklistTemplate | Quality checklists | S
+manufacturing.QualityInspection | The result of a quality check | T
+manufacturing.PackingChecklist | The packing check of a print job | T
+manufacturing.JobCostRecord | Actual material, machine and labour cost of a print job | T
+b2b.Organisation | A business customer, verified by staff | T
+b2b.OrganisationMembership | Who belongs to a company, with role and spending limit | T Switched off instead of deleted
+b2b.BulkPriceTier | Quantity prices for every buyer | S
+b2b.OrganisationPriceListItem | Prices agreed with one company | S
+b2b.RequestForQuote | A company's request for prices, and the answer | T
+b2b.RFQLineItem | Lines of a request for quote | T
+b2b.PurchaseOrder | A company's purchase order with its approval | T
+b2b.PurchaseOrderLineItem | Lines of a company purchase order | T
+b2b.RFQAttachment | File references on a request for quote | T
+b2b.RFQMessage | Messages on a request for quote | T
+b2b.EnterpriseEnquiry | Business enquiries from the website | T
+support.SupportTicket | A customer question with priority and deadlines | T
+support.TicketMessage | Messages and internal notes of a ticket | T
+support.TicketAttachment | Files on a ticket, in private storage | T Not covered by a cleanup job
+support.CannedReply | Reply templates | S
+support.TicketAssignmentRule | Who gets tickets of a category | S
+support.ServiceRequest | A printer repair, installation or maintenance request | T
+support.ServiceRequestStatusHistory | Every step of a service request | T
+support.HelpArticle | Help articles and frequently asked questions | S
+cms.Banner | Banners with a start and end date | S
+cms.NavigationItem | Menu items | S
+cms.Page | Landing and legal pages with a draft state | S Draft, published or archived
+cms.BlogPost | Blog posts with a draft state | S Draft, published or archived
+cms.RedirectRule | Old addresses and where they lead | S
+editorial.EditorialHomePage | The home page, header and footer in Wagtail | S Wagtail keeps revisions
+editorial.EditorialPage | Content pages in Wagtail | S Wagtail keeps revisions
+editorial.EditorialBlogIndexPage | The blog overview in Wagtail | S Wagtail keeps revisions
+editorial.EditorialBlogPostPage | Blog posts in Wagtail | S Wagtail keeps revisions
+media_master.MediaAsset | The picture and file library | S Safe delete refuses while something uses it
+media_master.MediaLink | Where a library picture is used: products, brands, categories and site slots | S

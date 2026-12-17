@@ -1,0 +1,140 @@
+# Support and service
+
+`support` · Partially implemented: agents have no reply screen, and the deadline check is not scheduled
+
+## Business purpose
+
+Tickets, service requests and help articles.
+
+## Design
+
+Tickets and service requests with their own status rules. Attachments are checked and stored privately. Inbound email finds its ticket by the number in the subject or text.
+
+## Features
+
+- Tickets with priority and deadlines
+- Automatic assignment
+- Internal notes
+- Attachments
+- Reply templates
+- Service requests with a quote
+- Help articles and suggestions
+
+## Rules
+
+- Response and solution deadlines are 1 and 8 hours for urgent, 4 and 24 for high, 12 and 48 for medium, 24 and 72 for low ([BR-R30](../../01-business/BUSINESS_RULES.md)).
+- Attachments have at most 10 MB.
+
+## Screens
+
+Shop: `/support`. Django admin: tickets, messages, templates, rules, service requests and help articles as plain records.
+
+## Permissions
+
+Owner for tickets. `accounts.manage_support` for staff. Inbound email needs the shared secret.
+
+## Processes
+
+[PROC-019](../../05-processes/PROCESS_CATALOG.md), [PROC-020](../../05-processes/PROCESS_CATALOG.md)
+
+## Integrations
+
+A mail provider that forwards inbound email (not set up).
+
+## Testing
+
+Tickets, deadlines, inbound email, service steps, articles and reports.
+
+## Known limitations
+
+- The job that marks missed deadlines is not scheduled ([PROD-084](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-084)).
+- Agents have no reply screen ([PROD-081](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081)).
+- The sender of an inbound email is not compared with the ticket's customer.
+
+## Reference
+
+This part is generated from the code by `backend/scripts/generate_reference_docs.py`.
+
+<!-- generated:start -->
+
+### Tables
+
+| ID | Model | Purpose |
+| --- | --- | --- |
+| DB-032 | [`support.SupportTicket`](../../06-database/tables/support.md#db-032--supportsupportticket) | A customer question with priority and deadlines |
+| DB-033 | [`support.TicketMessage`](../../06-database/tables/support.md#db-033--supportticketmessage) | Messages and internal notes of a ticket |
+| DB-034 | [`support.TicketAttachment`](../../06-database/tables/support.md#db-034--supportticketattachment) | Files on a ticket, in private storage |
+| DB-144 | [`support.CannedReply`](../../06-database/tables/support.md#db-144--supportcannedreply) | Reply templates |
+| DB-035 | [`support.TicketAssignmentRule`](../../06-database/tables/support.md#db-035--supportticketassignmentrule) | Who gets tickets of a category |
+| DB-036 | [`support.ServiceRequest`](../../06-database/tables/support.md#db-036--supportservicerequest) | A printer repair, installation or maintenance request |
+| DB-037 | [`support.ServiceRequestStatusHistory`](../../06-database/tables/support.md#db-037--supportservicerequeststatushistory) | Every step of a service request |
+| DB-145 | [`support.HelpArticle`](../../06-database/tables/support.md#db-145--supporthelparticle) | Help articles and frequently asked questions |
+
+### Functions
+
+| Function | File | What it does |
+| --- | --- | --- |
+| `read_attachment` | `support/services.py` | — |
+| `validate_ticket_attachment` | `support/services.py` | — |
+| `create_ticket` | `support/services.py` | — |
+| `list_customer_tickets` | `support/services.py` | — |
+| `assert_ticket_access` | `support/services.py` | Return True if user is Support Agent/staff; raise PermissionError for non-owners. |
+| `add_ticket_attachment` | `support/services.py` | — |
+| `reply_to_ticket` | `support/services.py` | — |
+| `ingest_inbound_email` | `support/services.py` | Thread an inbound customer email reply onto the matching SupportTicket. |
+| `flag_sla_breaches` | `support/services.py` | Flag tickets whose first-response or resolution SLA deadlines have passed. |
+| `create_service_request` | `support/services.py` | — |
+| `assert_service_request_access` | `support/services.py` | — |
+| `transition_service_request` | `support/services.py` | — |
+| `search_help_articles` | `support/services.py` | — |
+| `get_support_cockpit_report` | `support/services.py` | — |
+| `check_support_sla_breaches` | `support/tasks.py` | — |
+
+### API operations
+
+| ID | Operation | Access |
+| --- | --- | --- |
+| [API-302](../../07-api/api-modules/support.md#api-302--get-apiv1supportadminassignment-rules) | GET `/api/v1/support/admin/assignment-rules/` | Staff: `accounts.manage_support` |
+| [API-303](../../07-api/api-modules/support.md#api-303--post-apiv1supportadminassignment-rules) | POST `/api/v1/support/admin/assignment-rules/` | Staff: `accounts.manage_support` |
+| [API-304](../../07-api/api-modules/support.md#api-304--get-apiv1supportadmincanned-replies) | GET `/api/v1/support/admin/canned-replies/` | Staff: `accounts.manage_support` |
+| [API-305](../../07-api/api-modules/support.md#api-305--post-apiv1supportadmincanned-replies) | POST `/api/v1/support/admin/canned-replies/` | Staff: `accounts.manage_support` |
+| [API-306](../../07-api/api-modules/support.md#api-306--post-apiv1supportadminkb) | POST `/api/v1/support/admin/kb/` | Staff: `accounts.manage_support` |
+| [API-307](../../07-api/api-modules/support.md#api-307--get-apiv1supportadminreports) | GET `/api/v1/support/admin/reports/` | Staff: `accounts.manage_support` |
+| [API-308](../../07-api/api-modules/support.md#api-308--post-apiv1supportadminsla-check) | POST `/api/v1/support/admin/sla-check/` | Staff: `accounts.manage_support` |
+| [API-309](../../07-api/api-modules/support.md#api-309--get-apiv1supportadmintickets) | GET `/api/v1/support/admin/tickets/` | Staff: `accounts.manage_support` |
+| [API-310](../../07-api/api-modules/support.md#api-310--post-apiv1supportadminticketsuuidticket_idassign) | POST `/api/v1/support/admin/tickets/<uuid:ticket_id>/assign/` | Staff: `accounts.manage_support` |
+| [API-311](../../07-api/api-modules/support.md#api-311--get-apiv1supportattachmentsintattachment_iddownload-link) | GET `/api/v1/support/attachments/<int:attachment_id>/download-link/` | Signed in |
+| [API-312](../../07-api/api-modules/support.md#api-312--get-apiv1supportattachmentsintattachment_iddownload) | GET `/api/v1/support/attachments/<int:attachment_id>/download/` | Signed in |
+| [API-313](../../07-api/api-modules/support.md#api-313--post-apiv1supportinbound-email) | POST `/api/v1/support/inbound-email/` | Public |
+| [API-314](../../07-api/api-modules/support.md#api-314--get-apiv1supportkb) | GET `/api/v1/support/kb/` | Public |
+| [API-315](../../07-api/api-modules/support.md#api-315--get-apiv1supportkbsuggest) | GET `/api/v1/support/kb/suggest/` | Public |
+| [API-316](../../07-api/api-modules/support.md#api-316--get-apiv1supportservice-requests) | GET `/api/v1/support/service-requests/` | Signed in |
+| [API-317](../../07-api/api-modules/support.md#api-317--post-apiv1supportservice-requests) | POST `/api/v1/support/service-requests/` | Signed in |
+| [API-318](../../07-api/api-modules/support.md#api-318--get-apiv1supportservice-requestsuuidrequest_id) | GET `/api/v1/support/service-requests/<uuid:request_id>/` | Signed in |
+| [API-319](../../07-api/api-modules/support.md#api-319--post-apiv1supportservice-requestsuuidrequest_idtransition) | POST `/api/v1/support/service-requests/<uuid:request_id>/transition/` | Signed in |
+| [API-320](../../07-api/api-modules/support.md#api-320--get-apiv1supporttickets) | GET `/api/v1/support/tickets/` | Signed in |
+| [API-321](../../07-api/api-modules/support.md#api-321--post-apiv1supporttickets) | POST `/api/v1/support/tickets/` | Signed in |
+| [API-322](../../07-api/api-modules/support.md#api-322--get-apiv1supportticketsuuidticket_id) | GET `/api/v1/support/tickets/<uuid:ticket_id>/` | Signed in |
+| [API-323](../../07-api/api-modules/support.md#api-323--post-apiv1supportticketsuuidticket_idattachments) | POST `/api/v1/support/tickets/<uuid:ticket_id>/attachments/` | Signed in |
+| [API-324](../../07-api/api-modules/support.md#api-324--post-apiv1supportticketsuuidticket_idreply) | POST `/api/v1/support/tickets/<uuid:ticket_id>/reply/` | Signed in |
+
+### Django admin screens
+
+| Screen | Own actions |
+| --- | --- |
+| support tickets | — |
+| ticket messages | — |
+| ticket attachments | — |
+| canned replys | — |
+| ticket assignment rules | — |
+| service requests | — |
+| service request status historys | — |
+| help articles | — |
+
+### Dependencies and tests
+
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [printing](printing.md)
+- **Used by:** [common](common.md)
+- **Tests** in `backend/support/tests/`: `test_inbound_secret_setting.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
+
+<!-- generated:end -->

@@ -1,0 +1,29 @@
+# "app | name | business purpose | implementation status". Read by backend/scripts/generate_reference_docs.py.
+accounts | Accounts and access | Customers and staff sign in, manage their profile and get their role | Implemented
+audit | Audit log | Keeps a permanent record of who changed what | Implemented
+events | Domain events | Records business events reliably, so that other parts can react | Partially implemented: events are saved and processed, but the only handler writes a log line
+common | Platform services | Shared parts: feature flags, health checks, start-up checks, admin import and export, rate limits | Implemented
+integrations | Outside providers | One interface each for payment, courier and SMS providers | Partially implemented: no SMS provider
+catalog | Catalogue | Products, variants, categories, specifications and compatibility | Implemented
+media_master | Media library | Pictures and files with their usage, rights and checks | Implemented in Django admin; its API is switched off by a flag
+pricing | Pricing | Print price settings, price lists, quantity prices, costs and margins | Partially implemented: price lists and rules answer the price API, but checkout does not use them
+tax | GST and tax | GST rates, HSN and SAC codes and the tax classification of products | Partially implemented: checkout uses the rate on the variant, not this module's mappings
+promotions | Promotions | Coupons with limits and dates | Implemented
+inventory | Inventory and procurement | Stock per warehouse, holds, ledger, transfers, suppliers and purchase orders | Partially implemented: no screen receives goods against a supplier order
+cart | Cart and wishlist | Lets customers collect products before they buy | Implemented
+checkout | Checkout and sellers | Calculates shipping, discount and GST, and places the order | Implemented
+orders | Orders | The order, its lines and its allowed status changes | Implemented
+payments | Payments and refunds | Takes payments, refunds them and compares both with the provider | Implemented; never used with live keys
+invoices | Invoices and credit notes | Issues numbered, unchangeable invoices and credit notes | Implemented; not reviewed by an accountant
+accounting | Accounting export | Gives finance the files an accountant needs | Implemented; not reviewed by an accountant
+shipping | Shipping | Books couriers, tracks parcels and limits delivery areas | Implemented; never used with a live courier account
+returns | Returns and warranty | Returns, inspection, refunds, warranty registration and claims | Implemented
+printing | Custom print files and personalised products | Takes 3D files, checks them, and handles personalised designs | Implemented; a personalised order has no price and cannot be paid for online
+quotations | Print quotes | Turns a checked 3D file into a price, an order and a payment | Implemented
+manufacturing | Manufacturing | Printers, spools, print jobs, quality checks and packing | Implemented with manual entry; there is no connection to printers
+b2b | Business customers | Companies, agreed prices, requests for quote and purchase orders | Partially implemented: most steps exist only in the API
+support | Support and service | Tickets, service requests and help articles | Partially implemented: agents have no reply screen, and the deadline check is not scheduled
+notifications | Notifications | Sends order emails and keeps track of them | Implemented for email; no SMS
+cms | Content (Django admin) | Banners, menus, legal pages, blog posts and redirects | Implemented
+editorial | Content (Wagtail) | The home page, header, footer and editorial pages | Implemented
+storefront | Shop website (Next.js) | Everything customers see, and a few staff pages | Implemented

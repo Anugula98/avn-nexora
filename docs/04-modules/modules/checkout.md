@@ -1,0 +1,104 @@
+# Checkout and sellers
+
+`checkout` · Implemented
+
+## Business purpose
+
+Calculates shipping, discount and GST, and places the order.
+
+## Design
+
+A session stores a calculated total and a snapshot of prices. Confirming it checks everything again, then creates the order in one transaction. Confirming twice returns the same order.
+
+## Features
+
+- Address and PIN check
+- Delivery areas
+- Courier coverage and rate
+- Coupon
+- GST split
+- Changed-price confirmation
+- Seller details
+
+## Rules
+
+- GST is CGST plus SGST inside the seller's state and IGST outside it ([BR-R04](../../01-business/BUSINESS_RULES.md)).
+- Without a GSTIN on the seller, no GST is charged ([BR-R07](../../01-business/BUSINESS_RULES.md)).
+- If the courier does not answer, shipping is INR 149 with 5 days ([BR-R12](../../01-business/BUSINESS_RULES.md)).
+- If a price or the stock changed, the customer must agree to the new total.
+
+## Screens
+
+Shop: `/checkout`. Django admin: *Sellers*, *Checkout sessions*.
+
+## Permissions
+
+Public for customers. `accounts.manage_finance` for seller details in the API.
+
+## Processes
+
+[PROC-005](../../05-processes/PROCESS_CATALOG.md)
+
+## Integrations
+
+The chosen courier for coverage and rates.
+
+## Testing
+
+Totals, the GST split, selling without GST, changed prices, sellers and repeated confirmation.
+
+## Known limitations
+
+- The parcel weight for the rate is fixed at 1 kg ([PROD-092](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-092)).
+- GST on shipping is undecided ([PROD-033](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-033)).
+
+## Reference
+
+This part is generated from the code by `backend/scripts/generate_reference_docs.py`.
+
+<!-- generated:start -->
+
+### Tables
+
+| ID | Model | Purpose |
+| --- | --- | --- |
+| DB-043 | [`checkout.Seller`](../../06-database/tables/checkout.md#db-043--checkoutseller) | The legal entity on invoices; an empty GSTIN means no GST is charged |
+| DB-095 | [`checkout.CheckoutSession`](../../06-database/tables/checkout.md#db-095--checkoutcheckoutsession) | A calculated checkout that waits for confirmation |
+
+### Functions
+
+| Function | File | What it does |
+| --- | --- | --- |
+| `check_seller_details` | `checkout/checks.py` | — |
+| `get_default_seller` | `checkout/sellers.py` | The seller for new orders; created with placeholder details on first use. |
+| `charges_gst` | `checkout/sellers.py` | Whether the shop adds GST: a seller without a GSTIN is not registered and may not (L-75). |
+| `sales_gst_rate` | `checkout/sellers.py` | The GST rate to charge and show for a stored rate. ``gst`` saves the lookup in a list. |
+| `seller_snapshot` | `checkout/sellers.py` | What an invoice keeps, so that later edits of the seller never change it. |
+| `save_seller` | `checkout/sellers.py` | Save an edited seller together with its audit row. |
+| `create_checkout_session` | `checkout/services.py` | — |
+| `confirm_checkout_session` | `checkout/services.py` | Re-validate cart, coupon, and stock, then idempotently create the Order. |
+| `calculate_gst_for_lines` | `checkout/tax.py` | Compute per-line GST split: CGST+SGST for intra-state, IGST for inter-state. |
+
+### API operations
+
+| ID | Operation | Access |
+| --- | --- | --- |
+| [API-108](../../07-api/api-modules/checkout.md#api-108--get-apiv1admincheckoutseller-settings) | GET `/api/v1/admin/checkout/seller-settings/` | Staff: `accounts.manage_finance` |
+| [API-109](../../07-api/api-modules/checkout.md#api-109--patch-apiv1admincheckoutseller-settings) | PATCH `/api/v1/admin/checkout/seller-settings/` | Staff: `accounts.manage_finance` |
+| [API-110](../../07-api/api-modules/checkout.md#api-110--post-apiv1checkoutsessions) | POST `/api/v1/checkout/sessions/` | Public |
+| [API-111](../../07-api/api-modules/checkout.md#api-111--post-apiv1checkoutsessionsstrsession_tokenconfirm) | POST `/api/v1/checkout/sessions/<str:session_token>/confirm/` | Public |
+
+### Django admin screens
+
+| Screen | Own actions |
+| --- | --- |
+| sellers | — |
+| checkout sessions | — |
+
+### Dependencies and tests
+
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
+- **Used by:** [b2b](b2b.md), [catalog](catalog.md), [invoices](invoices.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [tax](tax.md)
+- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_seller.py`, `test_seller_without_gst.py`
+
+<!-- generated:end -->

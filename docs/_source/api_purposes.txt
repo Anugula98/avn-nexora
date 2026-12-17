@@ -1,0 +1,269 @@
+# Purpose of every API operation. One line per view: "View | text" or "View | GET=text ; POST=text".
+# Read by backend/scripts/generate_reference_docs.py, which fails when an operation has no line.
+ApiDocsView | Interactive API documentation (Swagger UI). Answers 404 in production unless API_DOCS_ENABLED is true.
+ApiSchemaView | The OpenAPI schema. Answers 404 in production unless API_DOCS_ENABLED is true.
+AdminAuditLogListView | List audit log entries for staff who review changes.
+AdminAttributeDefinitionListCreateView | GET=List product attribute definitions ; POST=Create an attribute definition
+AdminAttributeDefinitionDetailView | PATCH=Change an attribute definition ; DELETE=Delete an attribute definition
+AdminAttributeGroupListCreateView | GET=List the groups that attributes are shown under ; POST=Create an attribute group
+AdminAttributeGroupDetailView | PATCH=Change an attribute group ; DELETE=Delete an attribute group
+AdminAttributeOptionListCreateView | GET=List the allowed values of choice attributes ; POST=Add an allowed value
+AdminAttributeOptionDetailView | PATCH=Change an allowed value ; DELETE=Delete an allowed value
+AdminBrandListCreateView | GET=List all brands for staff ; POST=Create a brand
+AdminCategoryListCreateView | GET=List all categories for staff ; POST=Create a category
+AdminCompatibilityRuleListCreateView | GET=List compatibility rules ; POST=Create a compatibility rule
+AdminCompatibilityRuleDetailView | PATCH=Change a compatibility rule ; DELETE=Delete a compatibility rule
+AdminCompatibilityTypeListCreateView | GET=List kinds of compatibility ; POST=Create a kind of compatibility
+AdminProductCompatibilityListCreateView | GET=List product-to-product compatibility records ; POST=Create a product-to-product compatibility record
+AdminProductCompatibilityVerifyView | Verify or reject a product compatibility record.
+AdminProductTypeAttributeListCreateView | GET=List which attributes belong to which product type ; POST=Attach an attribute to a product type
+AdminProductTypeAttributeDetailView | PATCH=Change a product type's attribute ; DELETE=Detach an attribute from a product type
+AdminProductListCreateView | GET=List products for staff, including inactive ones ; POST=Create a product
+AdminProductDetailView | GET=Read one product for staff ; PATCH=Change a product ; DELETE=Delete a product
+AdminProductAttributeValueView | GET=Read a product's attribute values ; POST=Set a product's attribute value ; DELETE=Remove a product's attribute value
+AdminProductMediaUploadView | Upload a picture for a product.
+AdminVariantCreateView | Create a variant (SKU) of a product.
+AdminProductCSVExportView | Download the catalogue as CSV.
+AdminProductCSVImportView | Create or update products and variants from a CSV file.
+AdminVariantCompatibilityListCreateView | GET=List variant-to-variant compatibility records ; POST=Create a variant-to-variant compatibility record
+AdminVariantCompatibilityVerifyView | Verify or reject a variant compatibility record.
+AdminVariantAttributeValueView | GET=Read a variant's attribute values ; POST=Set a variant's attribute value ; DELETE=Remove a variant's attribute value
+AdminSellerSettingsView | GET=Read the default seller's legal and tax details ; PATCH=Change the default seller's details
+AdminFeatureFlagView | GET=List feature flags ; PATCH=Switch a feature flag on or off
+AdminInventoryAdjustmentListCreateView | GET=List stock adjustments ; POST=Request a stock adjustment, which waits for approval
+AdminInventoryAdjustmentApproveView | Approve a stock adjustment and change the stock.
+AdminInventoryBatchListCreateView | GET=List stock batches ; POST=Create a stock batch
+AdminGoodsReceiptListView | List goods receipts.
+AdminInventoryMovementListView | Read the stock ledger.
+AdminInventoryLevelListView | List stock levels per variant, warehouse and bin.
+AdminWarehouseLocationListCreateView | GET=List warehouse bins and zones ; POST=Create a warehouse bin or zone
+AdminStockMovementListView | List recent stock movements.
+AdminStockPolicyListCreateView | GET=List stock policies ; POST=Create a stock policy
+AdminPurchaseOrderListView | List purchase orders to suppliers.
+AdminReorderRuleListCreateView | GET=List reorder rules ; POST=Create a reorder rule
+AdminInventoryReportView | Read the stock summary report.
+AdminInventoryReservationListView | List stock reservations.
+AdminSerialNumberListCreateView | GET=List serial numbers ; POST=Register a serial number
+AdminStockListAdjustView | GET=List stock for the staff stock screen ; POST=Adjust the stock of a variant in a warehouse
+AdminSupplierProductListCreateView | GET=List what each supplier sells ; POST=Link a supplier to a variant
+AdminSupplierListCreateView | GET=List suppliers ; POST=Create a supplier
+AdminInventoryTransferListView | List stock transfers between warehouses.
+AdminWarehouseListCreateView | GET=List warehouses ; POST=Create a warehouse
+AdminInvoiceRegisterCSVView | Download the invoice register as CSV.
+AdminGSTSummaryView | Read invoice totals less credit notes, with the GST split.
+AdminMediaAssetListView | List pictures and files in the media library.
+AdminSafeDeleteAssetView | Delete a media asset only when nothing uses it.
+AdminRegisterAssetView | Add an uploaded file to the media library.
+AdminSignedUploadView | Get a signature for a direct upload to Cloudinary.
+AdminMediaReportView | Read the media library report.
+AdminNotificationLogListView | List sent, failed and waiting emails.
+AdminEmailTemplateListView | List email templates.
+AdminEmailTemplateDetailView | Change the text of an email template.
+AdminOrderListView | List orders for staff.
+AdminOrderTransitionView | Move an order to another status, as far as the order rules allow.
+AdminReconciliationListView | List the latest 100 differences between our payments and the payment provider's.
+AdminCostPriceListCreateView | GET=List cost prices ; POST=Create a cost price
+AdminCurrencyExchangeRateListCreateView | GET=List exchange rates ; POST=Create an exchange rate
+AdminPriceHistoryListView | List price changes.
+AdminMarginCalculatorView | Calculate the margin of a variant.
+AdminPriceListItemListCreateView | GET=List prices per price list ; POST=Create a price in a price list
+AdminPriceListListCreateView | GET=List price lists ; POST=Create a price list
+AdminQuantityPriceTierListCreateView | GET=List quantity price tiers ; POST=Create a quantity price tier
+AdminPricingRuleListCreateView | GET=List pricing rules ; POST=Create a pricing rule
+AdminCouponListCreateView | GET=List coupons ; POST=Create a coupon
+AdminCouponDetailView | GET=Read one coupon ; PATCH=Change a coupon ; DELETE=Delete a coupon
+AdminReturnApproveView | Approve a return and book the reverse pickup with the courier.
+AdminReturnInspectView | Record the inspection of a return, and refund or reject it.
+AdminShipmentCreateView | Book a shipment with the courier and mark the order shipped.
+AdminTaxCategoryListCreateView | GET=List tax categories ; POST=Create a tax category
+AdminHSNCodeListCreateView | GET=List HSN codes ; POST=Create an HSN code
+AdminProductTaxMappingListCreateView | GET=List the tax classification of products ; POST=Classify a product for tax
+AdminTaxRateListCreateView | GET=List GST rates ; POST=Create a GST rate
+AdminTaxReportsView | Read tax classification reports.
+AdminTaxRuleListCreateView | GET=List tax rules ; POST=Create a tax rule
+AdminSACCodeListCreateView | GET=List SAC codes ; POST=Create an SAC code
+AdminVariantTaxMappingListCreateView | GET=List the tax classification of variants ; POST=Classify a variant for tax
+AdminTaxVerifyView | Verify or reject a tax record.
+AdminUserListCreateView | GET=List user accounts ; POST=Create a staff account
+AdminUserDetailView | GET=Read one user account ; PATCH=Change a user's details or roles
+AddressListCreateView | GET=List the customer's saved addresses ; POST=Save an address
+AddressDetailView | PATCH=Change a saved address ; DELETE=Delete a saved address
+CsrfCookieView | Set the CSRF cookie that every write request needs.
+LoginView | Sign in with email, password and, when two-step login is on, a one-time code.
+LogoutView | Sign out and end the session.
+MeView | GET=Read the signed-in user's profile, roles and permissions ; PATCH=Change the signed-in user's name or phone
+MFADisableView | Switch two-step login off for the signed-in user.
+MFAEnableView | Switch two-step login on after checking a code.
+MFASetupView | Create a two-step secret for an authenticator app.
+PasswordResetRequestView | Send a password reset email. The answer does not show whether the account exists.
+PasswordResetConfirmView | Set a new password with the link from the email.
+RegisterView | Create a customer account and send the confirmation email.
+VerifyEmailView | Confirm an email address with the emailed token.
+ResendVerificationView | Send the confirmation email again. The answer is the same for every address.
+AdminBulkPriceTierView | Create a quantity price tier for business orders.
+AdminEnterpriseEnquiryListView | List business enquiries.
+AdminEnterpriseEnquiryAssignView | Assign a business enquiry or change its status.
+AdminOrganisationCreditTermsView | Allow or stop credit terms for a company.
+AdminOrganisationPriceListView | Set an agreed price for a company.
+AdminVerifyOrganisationView | Verify, reject or suspend a company.
+AdminB2BReportView | Read the business sales report.
+AdminQuoteRFQView | Answer a company's request for quote with prices.
+EnterpriseEnquiryCreateView | Send a business enquiry.
+OrganisationMemberAddView | Add a member to a company. Staff only since 2026-12-14.
+OrganisationOrdersView | List the orders of a company's members.
+OrganisationOrderInvoiceView | Get the invoice of a company order.
+OrganisationPriceListView | List the company's agreed prices.
+OrganisationPOListCreateView | GET=List the company's purchase orders ; POST=Create a purchase order
+OrganisationPOApproveView | Approve or reject a company purchase order.
+OrganisationPOConvertView | Turn an approved purchase order into an order.
+OrganisationRFQListCreateView | GET=List the company's requests for quote ; POST=Send a request for quote
+OrganisationRFQAttachmentView | Attach a file reference to a request for quote.
+OrganisationRFQMessageView | GET=Read the messages of a request for quote ; POST=Write a message on a request for quote
+OrganisationRFQRespondView | Accept or reject a quoted request.
+OrganisationStatementView | Read the company's account statement, as JSON or CSV.
+MyOrganisationView | Read the signed-in user's company.
+RegisterOrganisationView | Register a company, which waits for verification.
+CartView | Read the cart with current prices and stock.
+CartBadgeView | Read the number of cart and wishlist items for the header.
+CartItemAddUpdateView | Add a variant to the cart or change its quantity.
+CartItemDeleteView | Remove a variant from the cart.
+CartItemSaveForLaterView | Move a cart item to the wishlist.
+PublicAttributeSchemaView | List the visible attributes of a product type.
+BrandListView | List active brands.
+CategoryListView | List active categories.
+ProductCompareView | Compare products side by side.
+CompatibilityCheckView | Check whether two products or variants work together.
+CompatibilityTypeListView | List kinds of compatibility.
+ProductFacetsView | List filter values with their counts.
+ProductListView | List, search, filter and sort products.
+ProductDetailView | Read one product with variants, stock, pictures and attributes.
+ProductCompatibleListView | List products that work with this product.
+SearchSuggestionsView | Suggest products while the customer types.
+CheckoutSessionCreateView | Calculate a checkout: address, shipping, coupon, tax and total.
+CheckoutSessionConfirmView | Place the order of a checkout session and start its payment.
+AdminBannerListCreateView | GET=List banners ; POST=Create a banner
+AdminBlogListCreateView | GET=List blog posts ; POST=Create a blog post
+AdminBlogPublishView | Publish a blog post.
+AdminSeedLegalPagesView | Create the standard legal page drafts.
+AdminNavigationListCreateView | GET=List menu items ; POST=Create a menu item
+AdminPageListCreateView | GET=List pages ; POST=Create a page
+AdminPageDetailView | PATCH=Change a page ; DELETE=Delete a page
+AdminPagePublishView | Publish a page.
+AdminRedirectListCreateView | GET=List redirects ; POST=Create a redirect
+PublicBannerListView | List banners that are live now.
+PublicBlogListView | List published blog posts.
+PublicBlogDetailView | Read one published blog post.
+PublicLegalListView | List published legal pages.
+PublicNavigationListView | List published menu items.
+PublicPageDetailView | Read one published page.
+PublicRedirectResolveView | Find where an old address now leads.
+PublicSitemapView | List the addresses for the sitemap.
+PublicStockAvailabilityView | Read the stock of one variant.
+CustomerInvoiceListView | List the customer's invoices.
+InvoiceDownloadLinkView | Get a short-lived download link for an invoice.
+InvoiceDownloadFileView | Download an invoice PDF with a signed link.
+ManufacturingDashboardView | Read production figures: queue, failures, material and on-time delivery.
+PrintJobQueueView | List print jobs that need an operator.
+PrintJobAssignView | Give a print job a printer, operator, priority and due date.
+PrintJobCompleteView | Mark a print job as printed and record material and time.
+PrintJobFailView | Mark a print job as failed, with reason, waste and photo.
+PrintJobInspectView | Record the quality check. A failed check creates a reprint.
+PrintJobPackView | Record the packing check.
+PrintJobPauseView | Pause a print job.
+PrintJobReprintView | Create a reprint of a failed print job.
+PrintJobStartView | Start or resume a print job.
+PrintJobFromPersonalisedView | Create a print job from an approved personalised order.
+CustomerOrderManufacturingStatusView | Read the production status of an order in customer words.
+OrderMarginReportView | Compare quoted and actual production cost of an order.
+OrderHandoffShippingView | Book the shipment of a finished print order.
+PrinterListCreateView | GET=List printers ; POST=Register a printer
+PrinterDetailView | GET=Read one printer ; PATCH=Change a printer
+PrinterMaintenanceLogView | Record maintenance of a printer.
+SpoolListCreateView | GET=List material spools ; POST=Register a spool and take it from stock
+CustomerPrivateMediaUploadView | Upload a private customer file.
+PublicVariantMediaResolveView | Find the pictures of a variant.
+CustomerOrderListView | List the customer's orders.
+OrderDetailLookupView | Read one order: its owner, or a guest with the order's email or token.
+OrderCancelView | Cancel an order that has not shipped, and refund it if it was paid.
+OrderTrackingView | GET=Track an order's parcel ; POST=Track an order's parcel as a guest, with the email in the body
+InitiatePaymentView | Start or resume the payment of an order.
+VerifyPaymentView | Check the payment signature after checkout and mark the order paid.
+PaymentWebhookView | Receive signed payment and refund events from Razorpay.
+AdminPricingVersionListCreateView | GET=List versions of the print price settings ; POST=Create a new version of the print price settings
+CurrencyListView | List currencies.
+PublicCustomerPriceGroupListView | List customer price groups.
+PriceEstimateView | Estimate the price of a custom print.
+SKUResolvePriceView | Work out the price of a SKU for a quantity and customer group.
+AdminPrintOptionView | Create a print option such as a material, colour or finish.
+AdminPersonalisedPreviewUploadView | Upload a design preview for the customer to approve.
+AdminPersonalisedStartProductionView | Send an approved personalised order to production.
+AdminPrinterProfileListCreateView | GET=List printer sizes used for fit checks ; POST=Create a printer size
+AdminPrinterProfileDetailView | Change a printer size.
+AdminPrintingStorageSettingsView | GET=Read upload limits and storage periods ; PATCH=Change upload limits and storage periods
+ModelFileListView | List the customer's or guest's 3D files.
+ModelFileDetailView | Read one 3D file with the result of its check.
+CompleteModelUploadView | Finish an upload: check the stored file and queue its scan and analysis.
+ConfigureModelFileView | Save the print options chosen for a 3D file.
+DirectModelUploadView | Receive a 3D file at its signed upload address.
+ModelFileDownloadUrlView | Get a short-lived download link for a 3D file.
+SignedModelDownloadView | Download a 3D file with a signed link.
+ClaimGuestUploadsView | Move 3D files uploaded as a guest to the signed-in customer.
+PrintOptionsView | List materials, colours, layer heights, infill, finishes and delivery options.
+PersonalisedAssetDownloadUrlView | Get a short-lived link to a personalised order's file.
+PersonalisedAssetDownloadView | Download a personalised order's file with a signed link.
+PersonalisedOrderListCreateView | GET=List the customer's personalised orders ; POST=Create a personalised order
+PersonalisedOrderDetailView | Read one personalised order with its design history.
+PersonalisedApproveView | Approve the design preview.
+PersonalisedAssetUploadView | Upload a photo or logo for a personalised order.
+PersonalisedRevisionView | Ask for a change to the design preview.
+PersonalisedProductTypeListView | List personalised product types.
+InitModelUploadView | Start a 3D file upload and get a signed upload address.
+ValidateCouponView | Check a coupon against the cart.
+CustomerQuoteListCreateView | GET=List the customer's print quotes ; POST=Request a print quote
+CustomerQuoteDetailView | Read one print quote.
+CustomerQuoteAcceptView | Accept a print quote.
+CustomerQuoteCheckoutView | Create the order of an accepted quote and start its payment.
+CustomerQuoteRejectView | Reject a print quote.
+CustomerQuoteRevisionView | Ask for a change to a print quote.
+AdminQuoteListView | List print quotes for staff.
+AdminQuoteSendView | Set the final price of a print quote and send it.
+AdminQuoteRejectView | Reject a print quote request.
+AdminQuoteReviewView | Mark a print quote as under review.
+ReturnRequestCreateView | GET=List the customer's returns ; POST=Request a return
+ReturnPhotoUploadView | Add a photo to a return request.
+ReturnPhotoLinkView | Get a short-lived link to a return photo.
+ReturnPhotoDownloadView | Download a return photo with a signed link.
+ShippingWebhookView | Receive signed tracking events from the courier.
+AdminAssignmentRuleListCreateView | GET=List ticket assignment rules ; POST=Create a ticket assignment rule
+AdminCannedReplyListCreateView | GET=List reply templates ; POST=Create a reply template
+AdminHelpArticleCreateView | Create a help article.
+AdminSupportReportView | Read support figures.
+AdminSLACheckView | Mark tickets that have passed their response or solution deadline.
+AdminTicketListView | List support tickets for staff.
+AdminTicketAssignView | Assign a support ticket.
+TicketAttachmentLinkView | Get a short-lived link to a ticket attachment.
+TicketAttachmentDownloadView | Download a ticket attachment with a signed link.
+InboundEmailWebhookView | Add an inbound email reply to its ticket.
+HelpArticleListView | List or search help articles.
+HelpArticleSuggestView | Suggest help articles for a ticket subject.
+CustomerServiceRequestListCreateView | GET=List the customer's service requests ; POST=Create a printer service request
+ServiceRequestDetailView | Read one service request.
+ServiceRequestTransitionView | Move a service request to its next step.
+CustomerTicketListCreateView | GET=List the customer's support tickets ; POST=Open a support ticket
+CustomerTicketDetailView | Read one support ticket with its messages.
+TicketAttachmentUploadView | Attach a file to a support ticket.
+TicketReplyView | Reply to a support ticket, or add an internal note as staff.
+TaxEstimateView | Estimate the GST of a line.
+TaxJurisdictionListView | List Indian states with their GST codes.
+ProductTaxResolveView | Read the tax classification of a product.
+GSTINValidateView | Check the format and check digit of a GSTIN.
+WarrantyClaimView | File a warranty claim for a registered serial number.
+WarrantyRegisterView | Register the warranty of a product the customer bought.
+WishlistListCreateView | GET=List the wishlist ; POST=Add a variant to the wishlist
+WishlistDeleteView | Remove a variant from the wishlist.
+published_blog | List published Wagtail blog posts.
+published_editorial | Read one published Wagtail page.
+published_storefront | Read the published home page, header and footer.
+PublicDocumentsAPIViewSet | List or read public Wagtail documents.
+PublicImagesAPIViewSet | List or read public Wagtail images.
+PublicPagesAPIViewSet | List or read published Wagtail pages.

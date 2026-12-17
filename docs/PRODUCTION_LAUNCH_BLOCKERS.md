@@ -1,0 +1,2644 @@
+# Production launch blockers
+
+**Recommendation: NO-GO** (2026-12-17). Production does not exist yet, and 8 P0 and 29 P1 findings are open.
+
+This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
+
+## Summary
+
+| | Number |
+| --- | --- |
+| Findings in total | 105 |
+| Open | 80 |
+| Open P0 | 8 |
+| Open P1 | 29 |
+| Open P2 | 23 |
+| Open P3 | 20 |
+| Open, confirmed blockers | 51 |
+| Open, potential blockers that need a check | 10 |
+| Open, non-blocking improvements | 19 |
+| Resolved | 25 |
+| Readiness areas not verified | 4 of 19 |
+| Readiness | 16% (3 of 19 areas pass) |
+
+The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
+
+### Why NO-GO
+
+1. Nothing of production has been created: no services, database, mail, scanner or storage.
+2. No real payment, refund, email or parcel has gone through the system.
+3. There is no backup and no alert that reaches a person.
+4. Seller details are placeholders, stock is not counted, and the policy pages are drafts without a review.
+
+### What has to happen first
+
+```mermaid
+flowchart LR
+    A[Accounts: mail, Cloudinary, courier, Razorpay live] --> B[Production on Render: PROD-060]
+    B --> C[Worker, scanner, storage, mail]
+    C --> D[Seller, stock, policy pages]
+    D --> E[Live payment, parcel, refund]
+    B --> F[Backups and alerts]
+    G[Accountant and lawyer] --> D
+    E --> H{Owner decides}
+    F --> H
+```
+
+The launch becomes possible when no P0 or P1 is open **and** the owner has personally checked the live payment (PROD-001), the live refund (PROD-002) and the restore (PROD-008).
+
+## What the words mean
+
+| Priority | Meaning |
+| --- | --- |
+| P0 | Launch is impossible |
+| P1 | Must be solved before launch |
+| P2 | Solve soon after launch, or before the feature is used |
+| P3 | Improvement |
+
+**Confirmed blocker:** seen in the code, in a test or on staging. **Potential blocker requiring verification:** solved or likely fine, but it must be seen in production. **Non-blocking improvement:** does not stop the launch. **Resolved blocker:** fixed, with evidence; kept for the history.
+
+**Blocked** means that we wait for an account, a server or an outside professional. **Open** means that work can start.
+
+## Readiness checklist
+
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Application functionality | FAIL | Main journeys work in tests; some staff tasks have no screen ([PROD-081](#prod-081)), and most roles cannot open theirs ([PROD-080](#prod-080)) |
+| Security | FAIL | Tests for rights and access pass. Open: scanner ([PROD-026](#prod-026)), test key in the history ([PROD-024](#prod-024)) |
+| Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
+| API reliability | NOT VERIFIED | Tests and local drills pass; never watched on a paid server ([PROD-032](#prod-032)) |
+| Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys last recorded on 2026-12-16; Safari on the real address open ([PROD-031](#prod-031)) |
+| Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
+| Authorization | FAIL | The API refuses by default, tested for every route. Django admin does not fit the roles ([PROD-080](#prod-080)) |
+| Infrastructure | FAIL | Production does not exist ([PROD-060](#prod-060)) |
+| Deployment | FAIL | The blueprint has never been built ([PROD-060](#prod-060)); rollback not tried on Render ([PROD-010](#prod-010)) |
+| Performance | NOT VERIFIED | No load test on a server ([PROD-013](#prod-013)) |
+| Monitoring | FAIL | Rules exist, nobody receives an alert ([PROD-011](#prod-011)) |
+| Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
+| Backup and disaster recovery | FAIL | No backups ([PROD-008](#prod-008)) |
+| Data privacy | FAIL | No review ([PROD-007](#prod-007)), no deletion ([PROD-091](#prod-091)) |
+| Testing | NOT VERIFIED | Full backend run on 2026-12-17: 1,533 passed, 9 failed. 8 of the 9 failed on database time-outs and passed alone; 1 needs a package missing on this computer. CI of the current commit could not be read |
+| Operational readiness | FAIL | Guides exist; no named people, stock not counted ([PROD-072](#prod-072)) |
+| Domain, SSL, DNS | FAIL | No production domain is set up ([PROD-060](#prod-060)) |
+| Email and notifications | FAIL | No provider ([PROD-004](#prod-004)) |
+| Third-party integrations | FAIL | No live call to Razorpay or Delhivery by the app ([PROD-001](#prod-001), [PROD-003](#prod-003)) |
+
+## Open findings
+
+Sorted by priority. The responsible roles are proposals until the owner names people.
+
+### P0: Launch is impossible
+
+| ID | Finding | Classification | Status | Responsible |
+| --- | --- | --- | --- | --- |
+| [PROD-001](#prod-001) | No real payment has been taken | Confirmed blocker | Blocked | Owner |
+| [PROD-004](#prod-004) | No production email | Confirmed blocker | Blocked | Infrastructure lead |
+| [PROD-005](#prod-005) | No production file storage | Confirmed blocker | Blocked | Infrastructure lead |
+| [PROD-026](#prod-026) | No virus scanner service | Confirmed blocker | Blocked | Engineering |
+| [PROD-027](#prod-027) | Mail provider not chosen | Confirmed blocker | Blocked | Owner |
+| [PROD-030](#prod-030) | No background worker | Confirmed blocker | Blocked | Owner |
+| [PROD-060](#prod-060) | Production does not exist | Confirmed blocker | Open | Owner |
+| [PROD-075](#prod-075) | Seller details are placeholders | Confirmed blocker | Open | Owner |
+
+### P1: Must be solved before launch
+
+| ID | Finding | Classification | Status | Responsible |
+| --- | --- | --- | --- | --- |
+| [PROD-002](#prod-002) | No real refund has been made | Confirmed blocker | Blocked | Owner |
+| [PROD-003](#prod-003) | The app has never booked a real parcel | Confirmed blocker | Blocked | Operations lead |
+| [PROD-006](#prod-006) | No accountant or lawyer has checked the shop | Confirmed blocker | Blocked | Owner |
+| [PROD-007](#prod-007) | No data-protection review | Confirmed blocker | Blocked | Owner |
+| [PROD-008](#prod-008) | No backups and no restore of real size | Confirmed blocker | Blocked | Infrastructure lead |
+| [PROD-009](#prod-009) | Outages were not rehearsed on a server | Confirmed blocker | Blocked | Infrastructure lead |
+| [PROD-010](#prod-010) | Rollback was not rehearsed on Render | Confirmed blocker | Blocked | Infrastructure lead |
+| [PROD-011](#prod-011) | Alerts reach nobody | Confirmed blocker | Blocked | Infrastructure lead |
+| [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
+| [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
+| [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
+| [PROD-023](#prod-023) | The virus scanner was never tried for real | Confirmed blocker | Blocked | Infrastructure lead |
+| [PROD-024](#prod-024) | A Razorpay test key is in the public git history | Confirmed blocker | Open | Owner |
+| [PROD-025](#prod-025) | Staging is incomplete | Confirmed blocker | Open | Owner, engineering |
+| [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | Potential blocker requiring verification | Open | Owner |
+| [PROD-032](#prod-032) | The API sleeps on the free plan | Confirmed blocker | Blocked | Owner |
+| [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
+| [PROD-047](#prod-047) | Invoice numbers are too long for GST | Confirmed blocker | Open | Accountant, engineering |
+| [PROD-051](#prod-051) | File limit of the production Cloudinary account | Potential blocker requiring verification | Open | Owner |
+| [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
+| [PROD-062](#prod-062) | Large 3D files in production | Potential blocker requiring verification | Open | Owner |
+| [PROD-063](#prod-063) | Memory for checking 3D files | Potential blocker requiring verification | Open | Owner |
+| [PROD-070](#prod-070) | Prices without GST in production | Potential blocker requiring verification | Open | Owner |
+| [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
+| [PROD-073](#prod-073) | Policy pages are missing | Confirmed blocker | Open | Owner, lawyer |
+| [PROD-074](#prod-074) | Cloudinary address in production | Potential blocker requiring verification | Open | Owner |
+| [PROD-080](#prod-080) | Most roles cannot open their Django admin screens | Confirmed blocker | Open | Engineering |
+| [PROD-081](#prod-081) | No screens for some staff and customer tasks | Confirmed blocker | Open | Owner, engineering |
+| [PROD-091](#prod-091) | Customers cannot delete or download their data | Confirmed blocker | Open | Engineering |
+
+### P2: Solve soon after launch, or before the feature is used
+
+| ID | Finding | Classification | Status | Responsible |
+| --- | --- | --- | --- | --- |
+| [PROD-012](#prod-012) | Docker Compose cannot check 3D files | Confirmed blocker | Open | Engineering lead |
+| [PROD-017](#prod-017) | Support by email is not connected | Confirmed blocker | Blocked | Support lead |
+| [PROD-029](#prod-029) | Part refund closes the order as refunded | Confirmed blocker | Open | Owner, finance |
+| [PROD-033](#prod-033) | GST on delivery charges | Confirmed blocker | Open | Accountant |
+| [PROD-035](#prod-035) | Which document for a refund without an invoice? | Confirmed blocker | Open | Accountant |
+| [PROD-048](#prod-048) | Company orders take no stock | Confirmed blocker | Open | Owner, engineering |
+| [PROD-050](#prod-050) | No screen to receive supplier goods | Confirmed blocker | Open | Owner |
+| [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
+| [PROD-071](#prod-071) | Sample data in the shop | Potential blocker requiring verification | Open | Owner |
+| [PROD-082](#prod-082) | Total of a converted company order lacks GST | Confirmed blocker | Open | Engineering |
+| [PROD-083](#prod-083) | Exclusions of a coupon do nothing | Confirmed blocker | Open | Engineering |
+| [PROD-084](#prod-084) | Missed ticket deadlines are not noticed | Confirmed blocker | Open | Engineering |
+| [PROD-085](#prod-085) | Some statuses can be edited by hand | Confirmed blocker | Open | Engineering |
+| [PROD-089](#prod-089) | Unknown product address answers 200 | Confirmed blocker | Open | Engineering |
+| [PROD-090](#prod-090) | No lock file for Python | Confirmed blocker | Open | Engineering |
+| [PROD-092](#prod-092) | Delivery price ignores the weight | Confirmed blocker | Open | Engineering |
+| [PROD-093](#prod-093) | Price lists, tiers and tax mappings do not reach the checkout | Confirmed blocker | Open | Owner, engineering |
+| [PROD-094](#prod-094) | Shipping opens after the first checked print | Confirmed blocker | Open | Engineering |
+| [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
+| [PROD-097](#prod-097) | Some emails can be lost | Confirmed blocker | Open | Engineering |
+| [PROD-099](#prod-099) | Personalised products have no price or payment | Confirmed blocker | Open | Owner, engineering |
+| [PROD-100](#prod-100) | Return period counts from the wrong day | Confirmed blocker | Open | Engineering |
+| [PROD-107](#prod-107) | 47 findings in the base images need a yes | Confirmed blocker | Open | Owner |
+
+### P3: Improvement
+
+| ID | Finding | Classification | Status | Responsible |
+| --- | --- | --- | --- | --- |
+| [PROD-018](#prod-018) | SMS is not built | Non-blocking improvement | Open | Product owner |
+| [PROD-020](#prod-020) | Two open choices for page speed | Non-blocking improvement | Open | Engineering lead |
+| [PROD-045](#prod-045) | Django version needs a yes | Non-blocking improvement | Open | Owner |
+| [PROD-053](#prod-053) | Company admins cannot add members | Non-blocking improvement | Open | Owner |
+| [PROD-057](#prod-057) | Choose where to deliver | Non-blocking improvement | Open | Owner |
+| [PROD-086](#prod-086) | Compose runs migrations at each start | Non-blocking improvement | Open | Engineering |
+| [PROD-087](#prod-087) | Guest token compared in a simple way | Non-blocking improvement | Open | Engineering |
+| [PROD-088](#prod-088) | Webhook secret has a fallback | Non-blocking improvement | Open | Engineering |
+| [PROD-096](#prod-096) | Compose for staging does not fit the code | Non-blocking improvement | Open | Engineering |
+| [PROD-098](#prod-098) | Files and lists that are out of date | Non-blocking improvement | Open | Engineering |
+| [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
+| [PROD-102](#prod-102) | Cookies allow other sites in production | Non-blocking improvement | Open | Engineering |
+| [PROD-103](#prod-103) | No content security policy | Non-blocking improvement | Open | Engineering |
+| [PROD-104](#prod-104) | One person can create and approve a stock change | Non-blocking improvement | Open | Owner |
+| [PROD-105](#prod-105) | Sender of a support email is not checked | Non-blocking improvement | Open | Engineering |
+| [PROD-106](#prod-106) | Any staff member may merge product tags | Potential blocker requiring verification | Open | Engineering |
+| [PROD-108](#prod-108) | Two flags are not in the list | Non-blocking improvement | Open | Engineering |
+| [PROD-109](#prod-109) | Old restore script is dangerous | Non-blocking improvement | Open | Engineering |
+| [PROD-110](#prod-110) | Warranty claim cannot point to a ticket | Non-blocking improvement | Open | Engineering |
+| [PROD-111](#prod-111) | Planned pages do not appear by themselves | Non-blocking improvement | Open | Engineering |
+
+## Resolved findings
+
+| ID | Finding | Priority | Note |
+| --- | --- | --- | --- |
+| [PROD-015](#prod-015) | One-time codes could be used twice | P2 | Fixed 2026-12-14 |
+| [PROD-016](#prod-016) | Where do staff work? | P2 | What is still missing is [PROD-081](#prod-081) |
+| [PROD-019](#prod-019) | A test database was in git | P3 | Done 2026-12-11 |
+| [PROD-021](#prod-021) | List of API routes was public | P3 | Fixed 2026-12-16 |
+| [PROD-028](#prod-028) | Order emails were never sent | P1 | Fixed 2026-12-11 |
+| [PROD-034](#prod-034) | Staff could type order and payment statuses | P1 | Fixed 2026-12-12. Other records: [PROD-085](#prod-085) |
+| [PROD-036](#prod-036) | A repeated refund could pay twice | P0 | Fixed 2026-12-13 |
+| [PROD-038](#prod-038) | Cancelling did not refund | P0 | Fixed 2026-12-13 |
+| [PROD-039](#prod-039) | Refund form looked failed after it had worked | P3 | Fixed 2026-12-13 |
+| [PROD-040](#prod-040) | Cancelling did not stop the print | P1 | Fixed 2026-12-13 |
+| [PROD-041](#prod-041) | A late message could undo a refund's status | P1 | Fixed 2026-12-13 |
+| [PROD-042](#prod-042) | Any staff member could become a superuser | P0 | Fixed 2026-12-13. Merging tags is [PROD-106](#prod-106) |
+| [PROD-043](#prod-043) | A payment message could be lost | P0 | Fixed 2026-12-13 |
+| [PROD-044](#prod-044) | Gaps in invoice numbers | P1 | Fixed 2026-12-13 |
+| [PROD-046](#prod-046) | Financial year used world time | P2 | Fixed 2026-12-13 |
+| [PROD-049](#prod-049) | Stock in a blocked bin was sold | P2 | Fixed 2026-12-16 |
+| [PROD-052](#prod-052) | Order emails were lost with Redis | P1 | Fixed 2026-12-16. Other mails: [PROD-097](#prod-097) |
+| [PROD-055](#prod-055) | Admin login skipped two-step login | P0 | Fixed 2026-12-14 |
+| [PROD-056](#prod-056) | Courier requests were incomplete | P1 | Fixed 2026-12-15. The real proof is [PROD-003](#prod-003) |
+| [PROD-058](#prod-058) | No second confirmation email | P2 | Fixed 2026-12-15 |
+| [PROD-059](#prod-059) | Production could start without email | P1 | Fixed 2026-12-15 |
+| [PROD-076](#prod-076) | Customer 3D files were never deleted | P1 | Fixed 2026-12-16. Needs the worker. Other files: [PROD-095](#prod-095) |
+| [PROD-077](#prod-077) | Allowed returns were refused | P2 | Fixed 2026-12-16 |
+| [PROD-078](#prod-078) | Who pays shipping for a warranty claim | P3 | Built 2026-12-16 |
+| [PROD-079](#prod-079) | Policy pages could be imported only once | P2 | Fixed 2026-12-16. Content: [PROD-073](#prod-073) |
+
+## Details
+
+### PROD-001
+
+| | |
+| --- | --- |
+| Title | No real payment has been taken |
+| Priority | P0 |
+| Category | Payments |
+| Classification | Confirmed blocker |
+| Description | The shop has only used Razorpay's test mode. Nobody has paid a live order. |
+| Business impact | The shop may be unable to take money on the first day |
+| Technical impact | Live keys, webhook address and secret are untested |
+| Evidence | Test mode: 4 sandbox tests and one card payment on 2026-12-11; webhook on staging 2026-12-13 |
+| Affected module | payments |
+| Affected file paths | `backend/integrations/payment.py`, `backend/payments/services.py` |
+| Root cause | Live mode is not activated |
+| Recommended resolution | Enter live keys, create the live webhook with its own secret, pay one small order per payment method |
+| Dependencies | [PROD-060](#prod-060), [PROD-030](#prod-030) |
+| Required testing | [TC-101](10-testing/TEST_CASES.md) |
+| Acceptance criteria | A live order is paid, has an invoice and an email, and the daily comparison shows no difference |
+| Responsible role | Owner |
+| Status | Blocked |
+| Resolution notes | The owner checks this personally |
+
+### PROD-002
+
+| | |
+| --- | --- |
+| Title | No real refund has been made |
+| Priority | P1 |
+| Category | Payments |
+| Classification | Confirmed blocker |
+| Description | Refunds ran with the fake provider and in test mode only. |
+| Business impact | Customers may wait for their money |
+| Technical impact | A refund can fail for reasons of the live account, such as too little balance |
+| Evidence | Part refund in test mode 2026-12-11; full refund on staging 2026-12-13 (test mode) |
+| Affected module | payments, returns |
+| Affected file paths | `backend/payments/services.py`, `backend/returns/services.py` |
+| Root cause | Needs a live payment first |
+| Recommended resolution | Cancel one paid order; return another with a part refund |
+| Dependencies | [PROD-001](#prod-001), [PROD-003](#prod-003) |
+| Required testing | [TC-102](10-testing/TEST_CASES.md) |
+| Acceptance criteria | Money arrives at the bank, both credit notes exist, stock and order status are right |
+| Responsible role | Owner |
+| Status | Blocked |
+| Resolution notes | The owner checks this personally |
+
+### PROD-003
+
+| | |
+| --- | --- |
+| Title | The app has never booked a real parcel |
+| Priority | P1 |
+| Category | Shipping |
+| Classification | Confirmed blocker |
+| Description | Delhivery requests were tested only against a stand-in. One booking was made by hand in Delhivery's portal. |
+| Business impact | Orders cannot be sent if the first real call fails |
+| Technical impact | Address format, key and lookup after a lost answer are unproved |
+| Evidence | `shipping/tests/test_delhivery.py`; portal booking 2026-12-15 |
+| Affected module | shipping |
+| Affected file paths | `backend/integrations/shipping.py` |
+| Root cause | Delhivery gives no test key for our server |
+| Recommended resolution | Set the live key and pickup name, then send one order to your own address and return it, before the shop opens |
+| Dependencies | [PROD-060](#prod-060), [PROD-022](#prod-022) |
+| Required testing | [TC-103](10-testing/TEST_CASES.md) |
+| Acceptance criteria | The tracking number exists at Delhivery, the order becomes delivered by itself, the return is collected |
+| Responsible role | Operations lead |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-004
+
+| | |
+| --- | --- |
+| Title | No production email |
+| Priority | P0 |
+| Category | Email |
+| Classification | Confirmed blocker |
+| Description | No mail provider is set up, and the domain has no SPF, DKIM or DMARC for it. |
+| Business impact | Nobody can confirm an account or gets an invoice |
+| Technical impact | Production does not start without a mail server (`avn.E004`) |
+| Evidence | Local mail catcher 2026-12-15; Gmail login accepted mails 2026-12-16 |
+| Affected module | notifications, accounts |
+| Affected file paths | `backend/config/settings/production.py`, `backend/common/checks.py` |
+| Root cause | Provider not chosen |
+| Recommended resolution | Choose a provider with port 587, set the six mail settings on API and worker, add the DNS records |
+| Dependencies | [PROD-027](#prod-027) |
+| Required testing | [TC-104](10-testing/TEST_CASES.md) |
+| Acceptance criteria | Sign-up, reset, payment and invoice mails arrive in a real inbox, not in spam |
+| Responsible role | Infrastructure lead |
+| Status | Blocked |
+| Resolution notes | The owner arranges this (2026-12-15) |
+
+### PROD-005
+
+| | |
+| --- | --- |
+| Title | No production file storage |
+| Priority | P0 |
+| Category | Infrastructure |
+| Classification | Confirmed blocker |
+| Description | Render empties its disks at every deploy. Without Cloudinary all uploads disappear. |
+| Business impact | Lost customer files and pictures |
+| Technical impact | Private files and pictures go to the local disk |
+| Evidence | Default storage in `backend/config/settings/base.py`; staging uses Cloudinary since 2026-12-16 |
+| Affected module | media_master, printing, invoices |
+| Affected file paths | `backend/common/cloudinary_storage.py`, `backend/printing/storage.py` |
+| Root cause | No production account |
+| Recommended resolution | Create the account and own keys; set `CLOUDINARY_URL` and a folder prefix |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | Upload a picture and a 3D model, deploy again, open both |
+| Acceptance criteria | Both files open after the second deploy |
+| Responsible role | Infrastructure lead |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-006
+
+| | |
+| --- | --- |
+| Title | No accountant or lawyer has checked the shop |
+| Priority | P1 |
+| Category | Legal |
+| Classification | Confirmed blocker |
+| Description | Tax setup, invoice layout and policy pages were written without a professional review. |
+| Business impact | Fines, void terms, wrong tax |
+| Technical impact | Changes may be needed in the invoice and the checkout |
+| Evidence | No signed review exists |
+| Affected module | invoices, tax, cms |
+| Affected file paths | `backend/invoices/`, `data/avn_nexora_policy_pages.csv` |
+| Root cause | Work for outside professionals |
+| Recommended resolution | Give both the [compliance checklist](14-compliance/COMPLIANCE_CHECKLIST.md) |
+| Dependencies | [PROD-075](#prod-075), [PROD-073](#prod-073) |
+| Required testing | Review of real documents from staging |
+| Acceptance criteria | Both checklists are signed with name and date |
+| Responsible role | Owner |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-007
+
+| | |
+| --- | --- |
+| Title | No data-protection review |
+| Priority | P1 |
+| Category | Data privacy |
+| Classification | Confirmed blocker |
+| Description | Notice, retention, providers and requests of customers were not reviewed under the DPDP Act 2023. |
+| Business impact | Legal risk |
+| Technical impact | Deletion and export are missing ([PROD-091](#prod-091)) |
+| Evidence | No review exists |
+| Affected module | accounts |
+| Affected file paths | [Data privacy](14-compliance/DATA_PRIVACY.md) |
+| Root cause | Work for a lawyer |
+| Recommended resolution | Review, decide the periods, then build what is missing |
+| Dependencies | [PROD-091](#prod-091), [PROD-095](#prod-095) |
+| Required testing | Review |
+| Acceptance criteria | Periods and privacy page are approved |
+| Responsible role | Owner |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-008
+
+| | |
+| --- | --- |
+| Title | No backups and no restore of real size |
+| Priority | P1 |
+| Category | Backup |
+| Classification | Confirmed blocker |
+| Description | No scheduled backup exists for production. |
+| Business impact | All orders could be lost |
+| Technical impact | Target is 15 minutes of data loss and 1 hour to restore; nothing provides it |
+| Evidence | Local drill PASS 2026-12-14 with demo data: `docs/a4_evidence/restore_drill_report.json` |
+| Affected module | database |
+| Affected file paths | `scripts/ops/restore_drill.py` |
+| Root cause | Production database does not exist |
+| Recommended resolution | Choose a Neon plan with point-in-time restore for at least 7 days; restore once and compare |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | [TC-109](10-testing/TEST_CASES.md) |
+| Acceptance criteria | A restore from an hour ago was compared and the owner read the result |
+| Responsible role | Infrastructure lead |
+| Status | Blocked |
+| Resolution notes | The owner checks this personally |
+
+### PROD-009
+
+| | |
+| --- | --- |
+| Title | Outages were not rehearsed on a server |
+| Priority | P1 |
+| Category | Reliability |
+| Classification | Confirmed blocker |
+| Description | Drills ran only on a developer PC. |
+| Business impact | Longer outages |
+| Technical impact | Alerts and recovery on Render are unproved |
+| Evidence | Local drills PASS: `docs/a4_evidence/outage_drill_report.json` |
+| Affected module | all |
+| Affected file paths | `scripts/ops/drill_stack.py` |
+| Root cause | Staging has no worker and no alerts |
+| Recommended resolution | Repeat the drills on staging |
+| Dependencies | [PROD-030](#prod-030), [PROD-011](#prod-011) |
+| Required testing | Drills for database, payment and queue |
+| Acceptance criteria | Each outage raised an alert that reached a person, and the shop recovered |
+| Responsible role | Infrastructure lead |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-010
+
+| | |
+| --- | --- |
+| Title | Rollback was not rehearsed on Render |
+| Priority | P1 |
+| Category | Deployment |
+| Classification | Confirmed blocker |
+| Description | Rolling back ran only locally. |
+| Business impact | A bad release stays online longer |
+| Technical impact | Render's rollback with a changed database is untested |
+| Evidence | Local rehearsal PASS in 17 s: `docs/a4_evidence/rollback_rehearsal.json` |
+| Affected module | all |
+| Affected file paths | `scripts/ops/rollback_rehearsal.py` |
+| Root cause | Not tried yet |
+| Recommended resolution | Deploy, roll back and go forward once |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | [TC-108](10-testing/TEST_CASES.md) |
+| Acceptance criteria | Rollback and return worked within 10 minutes |
+| Responsible role | Infrastructure lead |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-011
+
+| | |
+| --- | --- |
+| Title | Alerts reach nobody |
+| Priority | P1 |
+| Category | Monitoring |
+| Classification | Confirmed blocker |
+| Description | 15 alert rules exist, but no Prometheus, no routing and no Sentry project. |
+| Business impact | Failures are noticed by customers first |
+| Technical impact | Errors are only in the log |
+| Evidence | `infrastructure/observability/` has no routing; `SENTRY_DSN` is empty |
+| Affected module | common |
+| Affected file paths | `infrastructure/observability/prometheus-alerts.yml`, `backend/config/sentry.py` |
+| Root cause | No monitoring host and no on-call person |
+| Recommended resolution | Create a Sentry project with mail alerts and an outside check of `/readyz` every minute; later Prometheus |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | Cause a test error and stop the API |
+| Acceptance criteria | A person got both messages within 5 minutes |
+| Responsible role | Infrastructure lead |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-012
+
+| | |
+| --- | --- |
+| Title | Docker Compose cannot check 3D files |
+| Priority | P2 |
+| Category | Infrastructure |
+| Classification | Confirmed blocker |
+| Description | The analysis worker has no access to uploaded files, neither on disk nor at Cloudinary. The API has no volume for uploads. |
+| Business impact | None on Render; custom print fails for anyone who runs Compose |
+| Technical impact | No shared volume; isolated network |
+| Evidence | Read in `docker-compose.yml`; not run |
+| Affected module | printing |
+| Affected file paths | `docker-compose.yml` |
+| Root cause | The design isolated the worker but gave it no file access |
+| Recommended resolution | Shared read-only volume, or allow access to Cloudinary only |
+| Dependencies | — |
+| Required testing | Upload a file in Compose |
+| Acceptance criteria | Check ends with *ok*, and files survive a new container |
+| Responsible role | Engineering lead |
+| Status | Open |
+| Resolution notes | Render uses one worker that reads from Cloudinary |
+
+### PROD-013
+
+| | |
+| --- | --- |
+| Title | Capacity is unknown |
+| Priority | P1 |
+| Category | Performance |
+| Classification | Confirmed blocker |
+| Description | No load test ran on a server like production. |
+| Business impact | The shop may be slow or down in a campaign |
+| Technical impact | 12 requests at once in the production plan |
+| Evidence | F3 figures come from a Windows PC: `docs/f3_baseline/` |
+| Affected module | all |
+| Affected file paths | `render.production.yaml`, `scripts/load/locustfile.py` |
+| Root cause | No suitable environment |
+| Recommended resolution | Load test on staging with the production plan |
+| Dependencies | [PROD-030](#prod-030), [PROD-032](#prod-032) |
+| Required testing | [Performance testing](10-testing/PERFORMANCE_TESTING.md) |
+| Acceptance criteria | 95% under the targets at the expected number of visitors, under 1% errors |
+| Responsible role | Engineering lead |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-014
+
+| | |
+| --- | --- |
+| Title | Nobody has used the shop with a keyboard or screen reader |
+| Priority | P1 |
+| Category | Accessibility |
+| Classification | Confirmed blocker |
+| Description | Only automatic checks ran. |
+| Business impact | Customers may be unable to buy |
+| Technical impact | Tools find only a part of the problems |
+| Evidence | axe: 0 findings; Lighthouse 100 (2026-12-14) |
+| Affected module | storefront |
+| Affected file paths | `frontend/src/` |
+| Root cause | Not done yet |
+| Recommended resolution | Keyboard and NVDA or TalkBack through a full purchase |
+| Dependencies | — |
+| Required testing | [TC-105](10-testing/TEST_CASES.md) |
+| Acceptance criteria | A purchase works with both; serious problems are fixed |
+| Responsible role | QA lead |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-015
+
+| | |
+| --- | --- |
+| Title | One-time codes could be used twice |
+| Priority | P2 |
+| Category | Security |
+| Classification | Resolved blocker |
+| Description | A code worked again for about 90 seconds. |
+| Business impact | Misuse of a seen code |
+| Technical impact | No record of used codes |
+| Evidence | `accounts/tests/test_totp_single_use.py` |
+| Affected module | accounts |
+| Affected file paths | `backend/accounts/two_step.py` |
+| Root cause | Last step was not stored |
+| Recommended resolution | Each code works once |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Second use is refused |
+| Responsible role | Engineering lead |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-14 |
+
+### PROD-016
+
+| | |
+| --- | --- |
+| Title | Where do staff work? |
+| Priority | P2 |
+| Category | Product |
+| Classification | Resolved blocker |
+| Description | Staff had no screens for several tasks. |
+| Business impact | — |
+| Technical impact | — |
+| Evidence | Owner decision 2026-12-12 |
+| Affected module | returns, support, b2b |
+| Affected file paths | `backend/returns/admin.py` |
+| Root cause | Open decision |
+| Recommended resolution | Staff work in Django admin |
+| Dependencies | — |
+| Required testing | — |
+| Acceptance criteria | Decision is written down |
+| Responsible role | Product owner |
+| Status | Resolved |
+| Resolution notes | What is still missing is [PROD-081](#prod-081) |
+
+### PROD-017
+
+| | |
+| --- | --- |
+| Title | Support by email is not connected |
+| Priority | P2 |
+| Category | Email |
+| Classification | Confirmed blocker |
+| Description | Replies to ticket mails go nowhere. |
+| Business impact | Customers believe they answered |
+| Technical impact | Provider routing and the shared secret are missing |
+| Evidence | API tested: `support/tests/test_inbound_secret_setting.py` |
+| Affected module | support |
+| Affected file paths | `backend/support/views.py` |
+| Root cause | Needs the mail provider |
+| Recommended resolution | Set the secret and route incoming mail |
+| Dependencies | [PROD-004](#prod-004) |
+| Required testing | Reply to a ticket mail |
+| Acceptance criteria | The reply appears in the ticket |
+| Responsible role | Support lead |
+| Status | Blocked |
+| Resolution notes | Until then, mails must not invite replies |
+
+### PROD-018
+
+| | |
+| --- | --- |
+| Title | SMS is not built |
+| Priority | P3 |
+| Category | Product |
+| Classification | Non-blocking improvement |
+| Description | Only a class that sends nothing exists. |
+| Business impact | No SMS about parcels |
+| Technical impact | `NullSMSProvider` |
+| Evidence | `backend/integrations/sms.py` |
+| Affected module | notifications |
+| Affected file paths | `backend/integrations/sms.py` |
+| Root cause | No decision |
+| Recommended resolution | Decide; in India it needs DLT registration |
+| Dependencies | — |
+| Required testing | — |
+| Acceptance criteria | A decision is written down |
+| Responsible role | Product owner |
+| Status | Open |
+| Resolution notes | Not needed for launch |
+
+### PROD-019
+
+| | |
+| --- | --- |
+| Title | A test database was in git |
+| Priority | P3 |
+| Category | Repository |
+| Classification | Resolved blocker |
+| Description | `db_manual_test.sqlite3` was tracked. |
+| Business impact | — |
+| Technical impact | Test data only |
+| Evidence | F4 security pass |
+| Affected module | — |
+| Affected file paths | `.gitignore` |
+| Root cause | Committed by mistake |
+| Recommended resolution | Removed; `*.sqlite3` is ignored |
+| Dependencies | — |
+| Required testing | — |
+| Acceptance criteria | File is gone |
+| Responsible role | Owner |
+| Status | Resolved |
+| Resolution notes | Done 2026-12-11 |
+
+### PROD-020
+
+| | |
+| --- | --- |
+| Title | Two open choices for page speed |
+| Priority | P3 |
+| Category | Performance |
+| Classification | Non-blocking improvement |
+| Description | Keep `experimental.inlineCss`? Cache product pages longer? |
+| Business impact | Small |
+| Technical impact | — |
+| Evidence | F3 report |
+| Affected module | storefront |
+| Affected file paths | `frontend/next.config.ts` |
+| Root cause | Not decided |
+| Recommended resolution | Decide after the load test |
+| Dependencies | [PROD-013](#prod-013) |
+| Required testing | Lighthouse |
+| Acceptance criteria | A decision is written down |
+| Responsible role | Engineering lead |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-021
+
+| | |
+| --- | --- |
+| Title | List of API routes was public |
+| Priority | P3 |
+| Category | Security |
+| Classification | Resolved blocker |
+| Description | `/api/docs/` and `/api/schema/` were open. |
+| Business impact | — |
+| Technical impact | Helps attackers a little |
+| Evidence | `common/tests/test_api_docs_setting.py` |
+| Affected module | common |
+| Affected file paths | `backend/config/settings/production.py` |
+| Root cause | Default was on |
+| Recommended resolution | Production answers 404 |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | 404 in production |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-16 |
+
+### PROD-022
+
+| | |
+| --- | --- |
+| Title | No live courier account |
+| Priority | P1 |
+| Category | Shipping |
+| Classification | Confirmed blocker |
+| Description | Delhivery was chosen (2026-12-15), but the live key is missing. |
+| Business impact | Nothing can be sent |
+| Technical impact | Production does not start without it (`avn.E003`) |
+| Evidence | Start-up check |
+| Affected module | shipping |
+| Affected file paths | `backend/common/checks.py` |
+| Root cause | Account work |
+| Recommended resolution | Get the live key, register the pickup address, ask for a daily pickup, top up the wallet |
+| Dependencies | — |
+| Required testing | `check --deploy` |
+| Acceptance criteria | No `avn.E003` |
+| Responsible role | Operations lead |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-023
+
+| | |
+| --- | --- |
+| Title | The virus scanner was never tried for real |
+| Priority | P1 |
+| Category | Security |
+| Classification | Confirmed blocker |
+| Description | Tests use a stand-in. |
+| Business impact | Harmful files could reach staff |
+| Technical impact | Unknown behaviour of the real scanner |
+| Evidence | `printing/tests/test_printing_analysis.py` |
+| Affected module | printing |
+| Affected file paths | `backend/printing/scanner.py` |
+| Root cause | No scanner is running |
+| Recommended resolution | Run the test command of [production on Render](11-devops/PRODUCTION_RENDER.md) |
+| Dependencies | [PROD-026](#prod-026) |
+| Required testing | Command with the EICAR pattern |
+| Acceptance criteria | First line `clean=False`, second `clean=True` |
+| Responsible role | Infrastructure lead |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-024
+
+| | |
+| --- | --- |
+| Title | A Razorpay test key is in the public git history |
+| Priority | P1 |
+| Category | Security |
+| Classification | Confirmed blocker |
+| Description | The test key and its secret were committed before F4 and removed from the files later. |
+| Business impact | Strangers can use the test account |
+| Technical impact | No live key was exposed |
+| Evidence | [Security findings](09-security/SECURITY_FINDINGS.md), S-F4-15 and S-A5-05 |
+| Affected module | payments |
+| Affected file paths | git history |
+| Root cause | Keys were written into settings |
+| Recommended resolution | Regenerate the secret in Razorpay's test mode; update `.env` and staging |
+| Dependencies | — |
+| Required testing | Old key is refused |
+| Acceptance criteria | The old secret no longer works |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | The value is not repeated here |
+
+### PROD-025
+
+| | |
+| --- | --- |
+| Title | Staging is incomplete |
+| Priority | P1 |
+| Category | Infrastructure |
+| Classification | Confirmed blocker |
+| Description | The shop and API run on Render, but without worker, real mail, scanner and courier. |
+| Business impact | Problems show up only in production |
+| Technical impact | Jobs never run there |
+| Evidence | Checks from outside 2026-12-11 to 2026-12-16 |
+| Affected module | all |
+| Affected file paths | `render.yaml` |
+| Root cause | Services were created by hand |
+| Recommended resolution | Add the worker; align the settings with `render.yaml` |
+| Dependencies | [PROD-030](#prod-030) |
+| Required testing | Walkthrough in [staging on Render](11-devops/STAGING_RENDER.md) |
+| Acceptance criteria | An order on staging gets its invoice by itself |
+| Responsible role | Owner, engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-026
+
+| | |
+| --- | --- |
+| Title | No virus scanner service |
+| Priority | P0 |
+| Category | Security |
+| Classification | Confirmed blocker |
+| Description | Production refuses to start without one (`avn.E001`). |
+| Business impact | No launch, or no custom print |
+| Technical impact | Defined in `render.production.yaml`, not created |
+| Evidence | `common/tests/`, start-up check |
+| Affected module | printing |
+| Affected file paths | `render.production.yaml` |
+| Root cause | Production does not exist |
+| Recommended resolution | Create `avn-prod-clamav` first |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | [PROD-023](#prod-023) |
+| Acceptance criteria | The scanner is live before the API |
+| Responsible role | Engineering |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-027
+
+| | |
+| --- | --- |
+| Title | Mail provider not chosen |
+| Priority | P0 |
+| Category | Email |
+| Classification | Confirmed blocker |
+| Description | Decision behind [PROD-004](#prod-004). |
+| Business impact | As [PROD-004](#prod-004) |
+| Technical impact | — |
+| Evidence | Owner arranges it (2026-12-15) |
+| Affected module | notifications |
+| Affected file paths | — |
+| Root cause | Open decision |
+| Recommended resolution | Choose a provider with SMTP on port 587 and incoming mail |
+| Dependencies | — |
+| Required testing | — |
+| Acceptance criteria | Account exists and the domain is verified |
+| Responsible role | Owner |
+| Status | Blocked |
+| Resolution notes | — |
+
+### PROD-028
+
+| | |
+| --- | --- |
+| Title | Order emails were never sent |
+| Priority | P1 |
+| Category | Email |
+| Classification | Resolved blocker |
+| Description | Code existed but nothing called it. |
+| Business impact | Customers heard nothing |
+| Technical impact | — |
+| Evidence | `notifications/tests/` |
+| Affected module | notifications |
+| Affected file paths | `backend/notifications/events.py` |
+| Root cause | Missing calls |
+| Recommended resolution | Emails follow each order step |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Emails are sent |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-11 |
+
+### PROD-029
+
+| | |
+| --- | --- |
+| Title | Part refund closes the order as refunded |
+| Priority | P2 |
+| Category | Payments |
+| Classification | Confirmed blocker |
+| Description | The order becomes *refunded* after a part refund too. |
+| Business impact | Reports count such orders as fully refunded |
+| Technical impact | No status for a part refund |
+| Evidence | `backend/returns/services.py` |
+| Affected module | payments, orders |
+| Affected file paths | `backend/orders/services.py` |
+| Root cause | Business decision open |
+| Recommended resolution | Decide; also subscribe the live webhook to `refund.processed` and `refund.failed` |
+| Dependencies | [PROD-001](#prod-001) |
+| Required testing | Part refund |
+| Acceptance criteria | Decision is written down; both events arrive |
+| Responsible role | Owner, finance |
+| Status | Open |
+| Resolution notes | Status tracking of refunds was fixed 2026-12-11 |
+
+### PROD-030
+
+| | |
+| --- | --- |
+| Title | No background worker |
+| Priority | P0 |
+| Category | Infrastructure |
+| Classification | Confirmed blocker |
+| Description | Staging has none, and production does not exist. Without it there are no invoices, emails, tracking, file checks or comparisons. |
+| Business impact | Orders are paid but nothing follows |
+| Technical impact | Jobs wait in Redis |
+| Evidence | Seen on staging 2026-12-12; works locally within 5 seconds |
+| Affected module | all |
+| Affected file paths | `render.production.yaml`, `render.yaml` |
+| Root cause | Needs a paid service |
+| Recommended resolution | Create the worker; exactly one instance |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | Pay an order |
+| Acceptance criteria | Invoice and email follow within a minute; the scheduler logs every 5 minutes |
+| Responsible role | Owner |
+| Status | Blocked |
+| Resolution notes | The owner arranges it (2026-12-15) |
+
+### PROD-031
+
+| | |
+| --- | --- |
+| Title | Login in Safari and Firefox on the real address |
+| Priority | P1 |
+| Category | Frontend |
+| Classification | Potential blocker requiring verification |
+| Description | If the shop is built with the API's address, these browsers do not keep the session. |
+| Business impact | Many phone customers cannot sign in |
+| Technical impact | Cookies of another site are blocked |
+| Evidence | Fixed on staging 2026-12-13, checked in Chromium only |
+| Affected module | storefront |
+| Affected file paths | `frontend/next.config.ts` |
+| Root cause | Wrong build setting |
+| Recommended resolution | Set `NEXT_PUBLIC_API_URL` to the shop's own address; test on an iPhone and in Firefox |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | [TC-104](10-testing/TEST_CASES.md) in both browsers |
+| Acceptance criteria | Sign-in lasts over several pages |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-032
+
+| | |
+| --- | --- |
+| Title | The API sleeps on the free plan |
+| Priority | P1 |
+| Category | Infrastructure |
+| Classification | Confirmed blocker |
+| Description | After a pause the API needed 56 to 90 seconds. |
+| Business impact | Visitors leave; payment messages time out |
+| Technical impact | Plan of staging |
+| Evidence | Measured 2026-12-12 |
+| Affected module | all |
+| Affected file paths | `render.production.yaml` |
+| Root cause | Free plan |
+| Recommended resolution | Use the plans in `render.production.yaml` |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | First request in the morning |
+| Acceptance criteria | Answer within 2 seconds after an hour of rest |
+| Responsible role | Owner |
+| Status | Blocked |
+| Resolution notes | The owner arranges it (2026-12-15) |
+
+### PROD-033
+
+| | |
+| --- | --- |
+| Title | GST on delivery charges |
+| Priority | P2 |
+| Category | Tax |
+| Classification | Confirmed blocker |
+| Description | Delivery is charged without GST. With goods it usually has the rate of the goods. |
+| Business impact | Wrong tax after registration |
+| Technical impact | The rule is fixed in the checkout |
+| Evidence | `backend/checkout/services.py` |
+| Affected module | checkout |
+| Affected file paths | `backend/checkout/services.py` |
+| Root cause | Tax question |
+| Recommended resolution | Ask the accountant, then change the code |
+| Dependencies | [PROD-006](#prod-006) |
+| Required testing | Order in both states |
+| Acceptance criteria | The accountant agrees with a sample invoice |
+| Responsible role | Accountant |
+| Status | Open |
+| Resolution notes | Has no effect while there is no GSTIN |
+
+### PROD-034
+
+| | |
+| --- | --- |
+| Title | Staff could type order and payment statuses |
+| Priority | P1 |
+| Category | Orders |
+| Classification | Resolved blocker |
+| Description | Records could be edited or imported past the rules. |
+| Business impact | Wrong stock and money |
+| Technical impact | — |
+| Evidence | `orders/tests/`, `common/tests/` |
+| Affected module | orders, payments |
+| Affected file paths | `backend/common/admin_ops.py` |
+| Root cause | Plain admin forms |
+| Recommended resolution | Records are locked; actions call the services |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Fields are read only |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-12. Other records: [PROD-085](#prod-085) |
+
+### PROD-035
+
+| | |
+| --- | --- |
+| Title | Which document for a refund without an invoice? |
+| Priority | P2 |
+| Category | Finance |
+| Classification | Confirmed blocker |
+| Description | The case is listed for finance, but the right document is not known. |
+| Business impact | Gap in the books |
+| Technical impact | Listed as `credit_note_missing` |
+| Evidence | `payments/tests/` |
+| Affected module | invoices, payments |
+| Affected file paths | `backend/payments/services.py` |
+| Root cause | Tax question |
+| Recommended resolution | Ask the accountant |
+| Dependencies | [PROD-006](#prod-006) |
+| Required testing | — |
+| Acceptance criteria | The answer is written into the operations guide |
+| Responsible role | Accountant |
+| Status | Open |
+| Resolution notes | Detection fixed 2026-12-16 |
+
+### PROD-036
+
+| | |
+| --- | --- |
+| Title | A repeated refund could pay twice |
+| Priority | P0 |
+| Category | Payments |
+| Classification | Resolved blocker |
+| Description | A lost answer from Razorpay led to a second refund. |
+| Business impact | Loss of money |
+| Technical impact | — |
+| Evidence | `payments/tests/` |
+| Affected module | payments |
+| Affected file paths | `backend/integrations/payment.py` |
+| Root cause | No repeat key |
+| Recommended resolution | Refunds carry a repeat key |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | One refund per request |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-13 |
+
+### PROD-037
+
+| | |
+| --- | --- |
+| Title | The live webhook must point to the right address |
+| Priority | P1 |
+| Category | Payments |
+| Classification | Potential blocker requiring verification |
+| Description | On staging it first pointed to a wrong address. |
+| Business impact | Paid orders stay unpaid until the catch-up job |
+| Technical impact | — |
+| Evidence | Corrected and seen on staging 2026-12-13 |
+| Affected module | payments |
+| Affected file paths | Razorpay dashboard |
+| Root cause | Typing error |
+| Recommended resolution | Create the live webhook with the right address, secret and 4 events |
+| Dependencies | [PROD-001](#prod-001) |
+| Required testing | Live payment |
+| Acceptance criteria | Razorpay shows delivered events |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-038
+
+| | |
+| --- | --- |
+| Title | Cancelling did not refund |
+| Priority | P0 |
+| Category | Payments |
+| Classification | Resolved blocker |
+| Description | A paid order was cancelled without a refund. |
+| Business impact | Angry customers |
+| Technical impact | — |
+| Evidence | Staging 2026-12-13 in test mode |
+| Affected module | orders, payments |
+| Affected file paths | `backend/orders/services.py` |
+| Root cause | Missing step |
+| Recommended resolution | Cancelling refunds in full; a failure is listed |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Refund leaves at once |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-13 |
+
+### PROD-039
+
+| | |
+| --- | --- |
+| Title | Refund form looked failed after it had worked |
+| Priority | P3 |
+| Category | Returns |
+| Classification | Resolved blocker |
+| Description | A second click showed an error. |
+| Business impact | Confusion |
+| Technical impact | — |
+| Evidence | `returns/tests/` |
+| Affected module | returns |
+| Affected file paths | `backend/returns/admin.py` |
+| Root cause | Filtered list |
+| Recommended resolution | Clear message; the button blocks a second click |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | One refund, clear message |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-13 |
+
+### PROD-040
+
+| | |
+| --- | --- |
+| Title | Cancelling did not stop the print |
+| Priority | P1 |
+| Category | Manufacturing |
+| Classification | Resolved blocker |
+| Description | Jobs of cancelled orders went on. |
+| Business impact | Wasted material |
+| Technical impact | — |
+| Evidence | `manufacturing/tests/` |
+| Affected module | manufacturing |
+| Affected file paths | `backend/manufacturing/services.py` |
+| Root cause | Missing link |
+| Recommended resolution | Waiting jobs are cancelled; staff stop started ones |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | No print for a cancelled order |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-13 |
+
+### PROD-041
+
+| | |
+| --- | --- |
+| Title | A late message could undo a refund's status |
+| Priority | P1 |
+| Category | Payments |
+| Classification | Resolved blocker |
+| Description | The payment went back to *captured*. |
+| Business impact | False list of open refunds |
+| Technical impact | — |
+| Evidence | `payments/tests/` |
+| Affected module | payments |
+| Affected file paths | `backend/payments/services.py` |
+| Root cause | Order of messages |
+| Recommended resolution | Late messages cannot go back |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Status stays |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-13 |
+
+### PROD-042
+
+| | |
+| --- | --- |
+| Title | Any staff member could become a superuser |
+| Priority | P0 |
+| Category | Security |
+| Classification | Resolved blocker |
+| Description | Imports only checked for staff. |
+| Business impact | Full takeover from inside |
+| Technical impact | — |
+| Evidence | `common/tests/` |
+| Affected module | accounts, common |
+| Affected file paths | `backend/common/admin_mixins.py` |
+| Root cause | Missing permission checks |
+| Recommended resolution | Export, import and actions check permissions |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Limited staff cannot raise their rights |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-13. Merging tags is [PROD-106](#prod-106) |
+
+### PROD-043
+
+| | |
+| --- | --- |
+| Title | A payment message could be lost |
+| Priority | P0 |
+| Category | Payments |
+| Classification | Resolved blocker |
+| Description | A repeat was ignored although the first had failed. |
+| Business impact | Paid order stays unpaid |
+| Technical impact | — |
+| Evidence | `payments/tests/test_webhook_idempotency.py` |
+| Affected module | payments |
+| Affected file paths | `backend/payments/services.py` |
+| Root cause | Stored but not processed |
+| Recommended resolution | A repeat processes a waiting event |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | No message is lost |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-13 |
+
+### PROD-044
+
+| | |
+| --- | --- |
+| Title | Gaps in invoice numbers |
+| Priority | P1 |
+| Category | Invoices |
+| Classification | Resolved blocker |
+| Description | A failed invoice used up a number. |
+| Business impact | Problem in an audit |
+| Technical impact | — |
+| Evidence | `invoices/tests/` |
+| Affected module | invoices |
+| Affected file paths | `backend/invoices/services.py` |
+| Root cause | Number and document were saved apart |
+| Recommended resolution | Both are saved together |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | No gaps |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-13 |
+
+### PROD-045
+
+| | |
+| --- | --- |
+| Title | Django version needs a yes |
+| Priority | P3 |
+| Category | Infrastructure |
+| Classification | Non-blocking improvement |
+| Description | 6.1.4 is installed. An old commit text says 5.2. |
+| Business impact | Shorter support time than a long-term version |
+| Technical impact | — |
+| Evidence | `backend/pyproject.toml`; CI runs on 6.1.4 |
+| Affected module | all |
+| Affected file paths | `backend/pyproject.toml` |
+| Root cause | Commit text was wrong |
+| Recommended resolution | Confirm 6.1.4 |
+| Dependencies | — |
+| Required testing | Full test run |
+| Acceptance criteria | Confirmation is written down |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-046
+
+| | |
+| --- | --- |
+| Title | Financial year used world time |
+| Priority | P2 |
+| Category | Invoices |
+| Classification | Resolved blocker |
+| Description | Invoices in the night of 1 April got the old year. |
+| Business impact | Wrong number |
+| Technical impact | — |
+| Evidence | `invoices/tests/` |
+| Affected module | invoices |
+| Affected file paths | `backend/invoices/services.py` |
+| Root cause | UTC date |
+| Recommended resolution | Uses Indian time |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Right year |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-13 |
+
+### PROD-047
+
+| | |
+| --- | --- |
+| Title | Invoice numbers are too long for GST |
+| Priority | P1 |
+| Category | Tax |
+| Classification | Confirmed blocker |
+| Description | `AVN-INV/2026-27/000001` has 22 characters; rule 46(b) allows 16. |
+| Business impact | Invoices may be refused |
+| Technical impact | The format is fixed in code |
+| Evidence | `backend/invoices/services.py` |
+| Affected module | invoices |
+| Affected file paths | `backend/invoices/services.py` |
+| Root cause | Format chosen early |
+| Recommended resolution | Agree a format such as `AV/26-27/000001`, then change the code |
+| Dependencies | [PROD-006](#prod-006) |
+| Required testing | Invoice and credit note |
+| Acceptance criteria | At most 16 characters |
+| Responsible role | Accountant, engineering |
+| Status | Open |
+| Resolution notes | Must be done before the first live invoice; the numbers cannot be changed later |
+
+### PROD-048
+
+| | |
+| --- | --- |
+| Title | Company orders take no stock |
+| Priority | P2 |
+| Category | B2B |
+| Classification | Confirmed blocker |
+| Description | Converting a purchase order does not reduce stock. |
+| Business impact | The same goods are sold twice |
+| Technical impact | No stock movement |
+| Evidence | `backend/b2b/services.py` |
+| Affected module | b2b, inventory |
+| Affected file paths | `backend/b2b/services.py` |
+| Root cause | Never built |
+| Recommended resolution | Decide: refuse when stock is short, or allow made-to-order lines |
+| Dependencies | — |
+| Required testing | Convert with too little stock |
+| Acceptance criteria | Stock and ledger match the order |
+| Responsible role | Owner, engineering |
+| Status | Open |
+| Resolution notes | Not needed while companies do not buy this way |
+
+### PROD-049
+
+| | |
+| --- | --- |
+| Title | Stock in a blocked bin was sold |
+| Priority | P2 |
+| Category | Inventory |
+| Classification | Resolved blocker |
+| Description | Bins marked as not sellable were counted. |
+| Business impact | Sale of damaged goods |
+| Technical impact | — |
+| Evidence | `inventory/tests/test_unsellable_bins.py` |
+| Affected module | inventory |
+| Affected file paths | `backend/inventory/services.py` |
+| Root cause | Missing filter |
+| Recommended resolution | Such stock is not available |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Not sold |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-16 |
+
+### PROD-050
+
+| | |
+| --- | --- |
+| Title | No screen to receive supplier goods |
+| Priority | P2 |
+| Category | Inventory |
+| Classification | Confirmed blocker |
+| Description | The service exists, but no screen calls it. |
+| Business impact | Supplier orders never show as received |
+| Technical impact | — |
+| Evidence | `backend/inventory/admin.py` |
+| Affected module | inventory |
+| Affected file paths | `backend/inventory/wms_services.py` |
+| Root cause | Never built |
+| Recommended resolution | Decide whether to build it; until then use a stock adjustment |
+| Dependencies | — |
+| Required testing | — |
+| Acceptance criteria | Received goods raise stock and close the order |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | Way around exists |
+
+### PROD-051
+
+| | |
+| --- | --- |
+| Title | File limit of the production Cloudinary account |
+| Priority | P1 |
+| Category | Infrastructure |
+| Classification | Potential blocker requiring verification |
+| Description | Staging's account takes 10 MB; production's is unknown. |
+| Business impact | Uploads fail |
+| Technical impact | The limit of the shop is 10 MB |
+| Evidence | Checked on staging 2026-12-16 |
+| Affected module | printing |
+| Affected file paths | `backend/printing/models.py` |
+| Root cause | Depends on the plan |
+| Recommended resolution | Upload a file just under 10 MB |
+| Dependencies | [PROD-005](#prod-005) |
+| Required testing | Step 7 of production on Render |
+| Acceptance criteria | It ends with *ok* or *warning* |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | Limit lowered in code 2026-12-16 |
+
+### PROD-052
+
+| | |
+| --- | --- |
+| Title | Order emails were lost with Redis |
+| Priority | P1 |
+| Category | Email |
+| Classification | Resolved blocker |
+| Description | A lost job lost the email. |
+| Business impact | Customers heard nothing |
+| Technical impact | — |
+| Evidence | `notifications/tests/test_email_outbox.py` |
+| Affected module | notifications |
+| Affected file paths | `backend/notifications/events.py` |
+| Root cause | Emails were only in the queue |
+| Recommended resolution | Saved with the order and sent later |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Sent after recovery |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-16. Other mails: [PROD-097](#prod-097) |
+
+### PROD-053
+
+| | |
+| --- | --- |
+| Title | Company admins cannot add members |
+| Priority | P3 |
+| Category | B2B |
+| Classification | Non-blocking improvement |
+| Description | Only staff can, for security. |
+| Business impact | More work for staff |
+| Technical impact | — |
+| Evidence | [Security findings](09-security/SECURITY_FINDINGS.md), S-A5-01 |
+| Affected module | b2b |
+| Affected file paths | `backend/b2b/views.py` |
+| Root cause | Closed a hole |
+| Recommended resolution | Decide whether invitations are needed |
+| Dependencies | — |
+| Required testing | — |
+| Acceptance criteria | A decision is written down |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-054
+
+| | |
+| --- | --- |
+| Title | Invoice before payment |
+| Priority | P2 |
+| Category | Tax |
+| Classification | Confirmed blocker |
+| Description | A company member can get the invoice of an unpaid prepaid order. |
+| Business impact | Tax due without money |
+| Technical impact | — |
+| Evidence | `backend/invoices/services.py` |
+| Affected module | invoices, b2b |
+| Affected file paths | `backend/invoices/services.py` |
+| Root cause | Needed for credit terms |
+| Recommended resolution | Ask the accountant; perhaps only with credit terms |
+| Dependencies | [PROD-006](#prod-006) |
+| Required testing | — |
+| Acceptance criteria | The rule is agreed and built |
+| Responsible role | Accountant |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-055
+
+| | |
+| --- | --- |
+| Title | Admin login skipped two-step login |
+| Priority | P0 |
+| Category | Security |
+| Classification | Resolved blocker |
+| Description | A password alone opened Django admin and Wagtail. |
+| Business impact | Takeover with a stolen password |
+| Technical impact | — |
+| Evidence | `accounts/tests/test_two_step_staff.py` |
+| Affected module | accounts |
+| Affected file paths | `backend/accounts/two_step.py` |
+| Root cause | Separate login pages |
+| Recommended resolution | Both ask for the code |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | No access without a code |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-14 |
+
+### PROD-056
+
+| | |
+| --- | --- |
+| Title | Courier requests were incomplete |
+| Priority | P1 |
+| Category | Shipping |
+| Classification | Resolved blocker |
+| Description | Address, items and pickup place were missing. |
+| Business impact | No parcel could be sent |
+| Technical impact | — |
+| Evidence | `shipping/tests/test_delhivery.py`, `shipping/tests/test_shiprocket.py` |
+| Affected module | shipping |
+| Affected file paths | `backend/integrations/shipping.py` |
+| Root cause | Built without the references |
+| Recommended resolution | Rebuilt after both references |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Stand-ins accept the requests |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-15. The real proof is [PROD-003](#prod-003) |
+
+### PROD-057
+
+| | |
+| --- | --- |
+| Title | Choose where to deliver |
+| Priority | P3 |
+| Category | Shipping |
+| Classification | Non-blocking improvement |
+| Description | Delivery can be limited to PIN codes. No list exists. |
+| Business impact | Orders from places you do not want |
+| Technical impact | An empty list means everywhere |
+| Evidence | `shipping/tests/test_delivery_areas.py` |
+| Affected module | shipping |
+| Affected file paths | `backend/shipping/areas.py` |
+| Root cause | Decision |
+| Recommended resolution | Enter the areas for the soft launch, or decide for everywhere |
+| Dependencies | — |
+| Required testing | Checkout with a PIN code outside |
+| Acceptance criteria | The decision is written down |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | Built 2026-12-16 |
+
+### PROD-058
+
+| | |
+| --- | --- |
+| Title | No second confirmation email |
+| Priority | P2 |
+| Category | Accounts |
+| Classification | Resolved blocker |
+| Description | After 24 hours a customer was locked out. |
+| Business impact | Lost customers |
+| Technical impact | — |
+| Evidence | `accounts/tests/test_resend_verification.py` |
+| Affected module | accounts |
+| Affected file paths | `backend/accounts/services.py` |
+| Root cause | Never built |
+| Recommended resolution | The email can be sent again |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | New link works |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-15 |
+
+### PROD-059
+
+| | |
+| --- | --- |
+| Title | Production could start without email |
+| Priority | P1 |
+| Category | Email |
+| Classification | Resolved blocker |
+| Description | Links in emails led to `localhost`. |
+| Business impact | Nobody could sign up |
+| Technical impact | — |
+| Evidence | `common/tests/test_mail_settings.py` |
+| Affected module | common |
+| Affected file paths | `backend/common/checks.py` |
+| Root cause | No check |
+| Recommended resolution | `avn.E004` stops the start |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | No start without mail |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-15 |
+
+### PROD-060
+
+| | |
+| --- | --- |
+| Title | Production does not exist |
+| Priority | P0 |
+| Category | Infrastructure |
+| Classification | Confirmed blocker |
+| Description | No service, database, domain or account of production has been created. |
+| Business impact | No launch |
+| Technical impact | Every production check is open |
+| Evidence | `render.production.yaml` was never built by Render |
+| Affected module | all |
+| Affected file paths | `render.production.yaml` |
+| Root cause | Waits for accounts and money |
+| Recommended resolution | Follow [production on Render](11-devops/PRODUCTION_RENDER.md) from step 1 |
+| Dependencies | — |
+| Required testing | Steps 4 and 7 |
+| Acceptance criteria | All services are live, `/readyz` answers 200 |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-061
+
+| | |
+| --- | --- |
+| Title | Visitor addresses in production |
+| Priority | P1 |
+| Category | Security |
+| Classification | Potential blocker requiring verification |
+| Description | Limits and audit log need Render to pass on the real address. |
+| Business impact | All customers share one limit, or limits can be avoided |
+| Technical impact | Two settings, easy to get wrong without a message |
+| Evidence | Passed on staging 2026-12-16; `common/tests/test_client_ip.py` |
+| Affected module | common |
+| Affected file paths | `backend/common/ratelimit.py`, `frontend/src/proxy.ts` |
+| Root cause | Depends on the host |
+| Recommended resolution | Compare the audit log with your own address from two networks |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | Step 7 |
+| Acceptance criteria | Both entries show the right address |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | Fixed in code 2026-12-15 |
+
+### PROD-062
+
+| | |
+| --- | --- |
+| Title | Large 3D files in production |
+| Priority | P1 |
+| Category | API |
+| Classification | Potential blocker requiring verification |
+| Description | Files above 2.5 MB failed before. The browser now sends them straight to the API. |
+| Business impact | Custom print fails |
+| Technical impact | Needs the right API address |
+| Evidence | Staging 2026-12-16: 1, 8.5 and 10 MB worked |
+| Affected module | printing |
+| Affected file paths | `backend/printing/services.py` |
+| Root cause | Limits of two servers |
+| Recommended resolution | Repeat with the production address, also on mobile data |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | Step 7 |
+| Acceptance criteria | A file just under 10 MB works, 11 MB is refused clearly |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | Fixed in code 2026-12-15 |
+
+### PROD-063
+
+| | |
+| --- | --- |
+| Title | Memory for checking 3D files |
+| Priority | P1 |
+| Category | Performance |
+| Classification | Potential blocker requiring verification |
+| Description | A 62 MB model needed 1 GB. The limit is now 10 MB. |
+| Business impact | A large file could stop invoices and emails |
+| Technical impact | One worker does everything |
+| Evidence | Measured on a PC 2026-12-15; never on Render |
+| Affected module | printing |
+| Affected file paths | `backend/printing/analyzer.py` |
+| Root cause | Heavy library |
+| Recommended resolution | Upload two large files at once and watch the memory |
+| Dependencies | [PROD-030](#prod-030) |
+| Required testing | Step 7 |
+| Acceptance criteria | The worker stays under 80% of its memory |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-070
+
+| | |
+| --- | --- |
+| Title | Prices without GST in production |
+| Priority | P1 |
+| Category | Pricing |
+| Classification | Potential blocker requiring verification |
+| Description | Prices exclude GST (owner, 2026-12-16). The price list must say so in production too. |
+| Business impact | Customers see wrong prices |
+| Technical impact | *Price includes tax* on `retail-inr` must be off |
+| Evidence | Right on staging since 2026-12-16 |
+| Affected module | pricing, catalog |
+| Affected file paths | `backend/pricing/` |
+| Root cause | New databases start with another value |
+| Recommended resolution | Untick it in production |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | Open a product |
+| Acceptance criteria | Product page, cart and checkout agree |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | Display fixed in code 2026-12-16 |
+
+### PROD-071
+
+| | |
+| --- | --- |
+| Title | Sample data in the shop |
+| Priority | P2 |
+| Category | Catalogue |
+| Classification | Potential blocker requiring verification |
+| Description | Sample discounts and the sample finish *Matte* came with old templates. |
+| Business impact | Wrong prices or facts in public |
+| Technical impact | The public price API reads them |
+| Evidence | Discounts off on staging 2026-12-16 |
+| Affected module | pricing, catalog |
+| Affected file paths | Django admin data |
+| Root cause | Templates held sample rows |
+| Recommended resolution | Do not import sample files in production; correct the finish |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | Look through every product |
+| Acceptance criteria | No sample value is left |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-072
+
+| | |
+| --- | --- |
+| Title | Stock has not been counted |
+| Priority | P1 |
+| Category | Inventory |
+| Classification | Confirmed blocker |
+| Description | Every quantity in the shop must come from a count. |
+| Business impact | Sales of goods that are not there |
+| Technical impact | A blank count is now skipped, not saved as 0 |
+| Evidence | `data/avn_nexora_stock_count.csv` is still being filled in |
+| Affected module | inventory |
+| Affected file paths | `backend/inventory/management/commands/import_inventory_csv.py` |
+| Root cause | Work to do |
+| Recommended resolution | Count, import, compare |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | Compare 10 products |
+| Acceptance criteria | Shop and shelf agree |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | The import fault was fixed 2026-12-16 |
+
+### PROD-073
+
+| | |
+| --- | --- |
+| Title | Policy pages are missing |
+| Priority | P1 |
+| Category | Legal |
+| Classification | Confirmed blocker |
+| Description | Terms, privacy, shipping, returns and warranty are hidden drafts. |
+| Business impact | Not legal to sell; customers do not know the rules |
+| Technical impact | The footer links show "not found" |
+| Evidence | Seen on staging 2026-12-16 |
+| Affected module | cms |
+| Affected file paths | `data/avn_nexora_policy_pages.csv` |
+| Root cause | Drafts with open questions |
+| Recommended resolution | Fill in every [bracket], have them reviewed, import, publish |
+| Dependencies | [PROD-006](#prod-006) |
+| Required testing | Open the 4 footer links |
+| Acceptance criteria | All pages are public without brackets |
+| Responsible role | Owner, lawyer |
+| Status | Open |
+| Resolution notes | Private details stay out of the public repository |
+
+### PROD-074
+
+| | |
+| --- | --- |
+| Title | Cloudinary address in production |
+| Priority | P1 |
+| Category | Infrastructure |
+| Classification | Potential blocker requiring verification |
+| Description | On staging the address had no key, and every upload failed. |
+| Business impact | Custom print fails |
+| Technical impact | `avn.E002` now stops the start |
+| Evidence | Corrected on staging 2026-12-16 |
+| Affected module | printing |
+| Affected file paths | `backend/common/checks.py` |
+| Root cause | Typing error |
+| Recommended resolution | Enter the full address; the check shows mistakes |
+| Dependencies | [PROD-005](#prod-005) |
+| Required testing | `check --deploy` and one upload |
+| Acceptance criteria | No `avn.E002`; the upload works |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | Check added 2026-12-16 |
+
+### PROD-075
+
+| | |
+| --- | --- |
+| Title | Seller details are placeholders |
+| Priority | P0 |
+| Category | Tax |
+| Classification | Confirmed blocker |
+| Description | A new database has a sample seller with a sample GSTIN. With any GSTIN the shop charges GST, although the business is not registered. |
+| Business impact | GST taken without the right to; invoices with a wrong name |
+| Technical impact | The seller record decides |
+| Evidence | `checkout/tests/test_seller_without_gst.py`; `avn.W002` |
+| Affected module | checkout, invoices |
+| Affected file paths | `backend/checkout/models.py` |
+| Root cause | Placeholder from a migration |
+| Recommended resolution | Before the first order: empty the GSTIN, enter legal name, PAN, address and bank |
+| Dependencies | [PROD-060](#prod-060) |
+| Required testing | [TC-101](10-testing/TEST_CASES.md) |
+| Acceptance criteria | Invoice shows the real name and no GST |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | Never enter an invented GSTIN |
+
+### PROD-076
+
+| | |
+| --- | --- |
+| Title | Customer 3D files were never deleted |
+| Priority | P1 |
+| Category | Data privacy |
+| Classification | Resolved blocker |
+| Description | Uploads stayed for ever. |
+| Business impact | Breaks the privacy promise |
+| Technical impact | — |
+| Evidence | `printing/tests/test_upload_retention.py` |
+| Affected module | printing |
+| Affected file paths | `backend/printing/services.py` |
+| Root cause | Never built |
+| Recommended resolution | Deleted after 30 days |
+| Dependencies | [PROD-030](#prod-030) |
+| Required testing | Automated |
+| Acceptance criteria | Old files are gone |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-16. Needs the worker. Other files: [PROD-095](#prod-095) |
+
+### PROD-077
+
+| | |
+| --- | --- |
+| Title | Allowed returns were refused |
+| Priority | P2 |
+| Category | Returns |
+| Classification | Resolved blocker |
+| Description | Filament, resin and prints could not be returned, even if broken. |
+| Business impact | Against our policy |
+| Technical impact | — |
+| Evidence | `returns/tests/test_warranty_shipping.py` |
+| Affected module | returns |
+| Affected file paths | `backend/returns/services.py` |
+| Root cause | Fixed list in code |
+| Recommended resolution | Types are a setting |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Allowed types work |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-16 |
+
+### PROD-078
+
+| | |
+| --- | --- |
+| Title | Who pays shipping for a warranty claim |
+| Priority | P3 |
+| Category | Returns |
+| Classification | Resolved blocker |
+| Description | There was no setting. |
+| Business impact | Disputes |
+| Technical impact | — |
+| Evidence | `returns/tests/test_warranty_shipping.py` |
+| Affected module | returns |
+| Affected file paths | `backend/returns/models.py` |
+| Root cause | Never built |
+| Recommended resolution | Setting in Django admin, default 0 |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Claim keeps the charge |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Built 2026-12-16 |
+
+### PROD-079
+
+| | |
+| --- | --- |
+| Title | Policy pages could be imported only once |
+| Priority | P2 |
+| Category | Content |
+| Classification | Resolved blocker |
+| Description | A draft with brackets stayed public. |
+| Business impact | Embarrassing public text |
+| Technical impact | — |
+| Evidence | `cms/tests/test_policy_page_drafts.py` |
+| Affected module | cms |
+| Affected file paths | `backend/cms/` |
+| Root cause | Import refused existing pages |
+| Recommended resolution | Import replaces the page and hides it |
+| Dependencies | — |
+| Required testing | Automated |
+| Acceptance criteria | Second import works |
+| Responsible role | Engineering |
+| Status | Resolved |
+| Resolution notes | Fixed 2026-12-16. Content: [PROD-073](#prod-073) |
+
+### PROD-080
+
+| | |
+| --- | --- |
+| Title | Most roles cannot open their Django admin screens |
+| Priority | P1 |
+| Category | Authorization |
+| Classification | Confirmed blocker |
+| Description | Django admin asks for its own table permissions, and the roles hold only the named API permissions. Each customer registration also resets the roles, so permissions added by hand disappear. |
+| Business impact | Staff cannot work, or everybody becomes a superuser |
+| Technical impact | `ensure_rbac_groups()` sets the permissions of every role again at each registration |
+| Evidence | Proved 2026-12-17 with a throwaway test: no view permission for Product, Inventory, Quotation Manager, Support Agent, Marketing, Content Editor and Admin; an added permission was gone after one registration |
+| Affected module | accounts, common |
+| Affected file paths | `backend/accounts/rbac.py`, `backend/common/admin_ops.py` |
+| Root cause | Two permission systems; only some screens accept the named permission |
+| Recommended resolution | Give each role its table permissions in `rbac.py`, or let every admin screen accept the named permission; do not reset roles at registration |
+| Dependencies | — |
+| Required testing | Sign in to Django admin once per role |
+| Acceptance criteria | Each role can do its work without a superuser, and nothing more |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | Until then: permissions for the person, not the role. No blocker while only superusers work |
+
+### PROD-081
+
+| | |
+| --- | --- |
+| Title | No screens for some staff and customer tasks |
+| Priority | P1 |
+| Category | Product |
+| Classification | Confirmed blocker |
+| Description | Only the API offers: answering tickets, uploading a preview and starting production of a personalised product, quotes and purchase orders of companies, registering a warranty. |
+| Business impact | These services cannot be offered as they are |
+| Technical impact | Services and tests exist; screens are missing |
+| Evidence | No page in `frontend/src/app/` and no admin action calls these services |
+| Affected module | support, printing, b2b, returns |
+| Affected file paths | `backend/support/`, `backend/printing/`, `backend/b2b/`, `backend/returns/` |
+| Root cause | Built API first; screens were left for Django admin |
+| Recommended resolution | Build admin actions for ticket replies and previews first; hide services that cannot be handled |
+| Dependencies | [PROD-080](#prod-080) |
+| Required testing | One complete case of each kind without API tools |
+| Acceptance criteria | Staff finish each case in Django admin |
+| Responsible role | Owner, engineering |
+| Status | Open |
+| Resolution notes | If hidden at launch, this drops to P2 |
+
+### PROD-082
+
+| | |
+| --- | --- |
+| Title | Total of a converted company order lacks GST |
+| Priority | P2 |
+| Category | Tax |
+| Classification | Confirmed blocker |
+| Description | With a GSTIN set, the order has no GST, but its invoice adds it. The order also gets the phone number 0000000000. |
+| Business impact | The company pays less than the invoice says |
+| Technical impact | Two ways of calculating |
+| Evidence | Proved 2026-12-17: order 1,000.00, invoice 1,180.00 |
+| Affected module | b2b, invoices |
+| Affected file paths | `backend/b2b/services.py` |
+| Root cause | Conversion does not call the tax calculation |
+| Recommended resolution | Calculate tax at conversion as the checkout does; ask for a phone number |
+| Dependencies | — |
+| Required testing | Convert a purchase order with a GSTIN |
+| Acceptance criteria | Order, payment and invoice agree |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | No effect while there is no GSTIN. Becomes P1 at registration |
+
+### PROD-083
+
+| | |
+| --- | --- |
+| Title | Exclusions of a coupon do nothing |
+| Priority | P2 |
+| Category | Promotions |
+| Classification | Confirmed blocker |
+| Description | Excluded categories and brands are not given to the calculation at checkout. |
+| Business impact | Discounts on goods that should have none |
+| Technical impact | Checkout sends no category or brand |
+| Evidence | Proved 2026-12-17: discount of 100.00 on an excluded product |
+| Affected module | promotions, checkout |
+| Affected file paths | `backend/promotions/services.py`, `backend/checkout/services.py` |
+| Root cause | Missing data in the call |
+| Recommended resolution | Pass category and brand of each line |
+| Dependencies | — |
+| Required testing | Coupon with an excluded category |
+| Acceptance criteria | The excluded line gets no discount |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | Do not use exclusions until fixed |
+
+### PROD-084
+
+| | |
+| --- | --- |
+| Title | Missed ticket deadlines are not noticed |
+| Priority | P2 |
+| Category | Support |
+| Classification | Confirmed blocker |
+| Description | The check exists but is not in the schedule. |
+| Business impact | Customers wait too long |
+| Technical impact | Counted only when staff start it |
+| Evidence | `CELERY_BEAT_SCHEDULE` has 12 jobs without it |
+| Affected module | support |
+| Affected file paths | `backend/support/tasks.py`, `backend/config/settings/base.py` |
+| Root cause | Never scheduled |
+| Recommended resolution | Add it to the schedule, every 15 minutes |
+| Dependencies | [PROD-030](#prod-030) |
+| Required testing | Ticket past its deadline |
+| Acceptance criteria | It is marked and a person is told |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-085
+
+| | |
+| --- | --- |
+| Title | Some statuses can be edited by hand |
+| Priority | P2 |
+| Category | Data integrity |
+| Classification | Confirmed blocker |
+| Description | Quotes, shipments, companies and tickets are open forms in Django admin and can be imported from CSV. |
+| Business impact | Records without history, email or stock change |
+| Technical impact | The rules in the services are skipped |
+| Evidence | The admin classes do not use `LockedRecordsMixin` |
+| Affected module | quotations, shipping, b2b, support |
+| Affected file paths | `backend/quotations/admin.py`, `backend/shipping/admin.py`, `backend/b2b/admin.py`, `backend/support/admin.py` |
+| Root cause | Only money records were locked |
+| Recommended resolution | Lock the fields and offer actions |
+| Dependencies | [PROD-080](#prod-080) |
+| Required testing | Try to edit a status |
+| Acceptance criteria | Only allowed steps are possible |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-086
+
+| | |
+| --- | --- |
+| Title | Compose runs migrations at each start |
+| Priority | P3 |
+| Category | Deployment |
+| Classification | Non-blocking improvement |
+| Description | Several copies of the API would start them together. |
+| Business impact | None with one copy |
+| Technical impact | Race between copies |
+| Evidence | `docker-compose.yml`, earlier finding D-F4-14 |
+| Affected module | all |
+| Affected file paths | `docker-compose.yml`, `backend/Dockerfile` |
+| Root cause | Simple start command |
+| Recommended resolution | Run migrations as a separate step |
+| Dependencies | — |
+| Required testing | Start two copies |
+| Acceptance criteria | Migrations run once |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | Render does it right |
+
+### PROD-087
+
+| | |
+| --- | --- |
+| Title | Guest token compared in a simple way |
+| Priority | P3 |
+| Category | Security |
+| Classification | Non-blocking improvement |
+| Description | The comparison takes slightly different times. |
+| Business impact | Very small |
+| Technical impact | 192 random bits make an attack impractical |
+| Evidence | [Security findings](09-security/SECURITY_FINDINGS.md), S-F4-13 |
+| Affected module | orders |
+| Affected file paths | `backend/orders/services.py` |
+| Root cause | Written before the review |
+| Recommended resolution | Use `secrets.compare_digest` |
+| Dependencies | — |
+| Required testing | Existing tests |
+| Acceptance criteria | Constant time |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-088
+
+| | |
+| --- | --- |
+| Title | Webhook secret has a fallback |
+| Priority | P3 |
+| Category | Security |
+| Classification | Non-blocking improvement |
+| Description | If it is empty, the key secret is used. |
+| Business impact | Messages are refused, not accepted |
+| Technical impact | Hides a missing setting |
+| Evidence | [Security findings](09-security/SECURITY_FINDINGS.md), S-F4-14 |
+| Affected module | payments |
+| Affected file paths | `backend/integrations/payment.py` |
+| Root cause | Convenience |
+| Recommended resolution | Remove the fallback and add a start-up check |
+| Dependencies | — |
+| Required testing | Start without the secret |
+| Acceptance criteria | The check names it |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-089
+
+| | |
+| --- | --- |
+| Title | Unknown product address answers 200 |
+| Priority | P2 |
+| Category | Frontend |
+| Classification | Confirmed blocker |
+| Description | The page says "not found", but the status is 200. |
+| Business impact | Search engines list dead pages |
+| Technical impact | Wrong status |
+| Evidence | F4 report, defect 34; `frontend/src/app/products/` |
+| Affected module | storefront |
+| Affected file paths | `frontend/src/app/products/` |
+| Root cause | Streaming starts before the product is known |
+| Recommended resolution | Decide the status before the page starts |
+| Dependencies | — |
+| Required testing | Request an unknown product |
+| Acceptance criteria | Status 404 |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | Not tried again on 2026-12-17 |
+
+### PROD-090
+
+| | |
+| --- | --- |
+| Title | No lock file for Python |
+| Priority | P2 |
+| Category | Build |
+| Classification | Confirmed blocker |
+| Description | Each build takes the newest allowed versions. |
+| Business impact | A release can fail without a change of ours |
+| Technical impact | Versions may differ from the tested ones |
+| Evidence | `backend/pyproject.toml` has ranges; no lock file |
+| Affected module | all |
+| Affected file paths | `backend/pyproject.toml` |
+| Root cause | Never added |
+| Recommended resolution | Add a lock file and use it in images and CI |
+| Dependencies | — |
+| Required testing | Build twice |
+| Acceptance criteria | Both images have the same versions |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-091
+
+| | |
+| --- | --- |
+| Title | Customers cannot delete or download their data |
+| Priority | P1 |
+| Category | Data privacy |
+| Classification | Confirmed blocker |
+| Description | There is no function, and no written way for staff. |
+| Business impact | Legal risk |
+| Technical impact | Orders and invoices must stay, the rest could go |
+| Evidence | No route in the [API catalogue](07-api/API_CATALOG.md) |
+| Affected module | accounts |
+| Affected file paths | `backend/accounts/services.py` |
+| Root cause | Never built |
+| Recommended resolution | First: a written way for staff. Then: a function that removes what the law does not need |
+| Dependencies | [PROD-007](#prod-007) |
+| Required testing | Ask for both as a test customer |
+| Acceptance criteria | Both requests are done within the promised time |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | A written manual way may be enough for launch; the lawyer decides |
+
+### PROD-092
+
+| | |
+| --- | --- |
+| Title | Delivery price ignores the weight |
+| Priority | P2 |
+| Category | Shipping |
+| Classification | Confirmed blocker |
+| Description | The checkout asks for a price for 1 kg, whatever is in the cart. The table *Shipping rates* has no effect. |
+| Business impact | Loss on heavy parcels |
+| Technical impact | Weight is fixed; the table is not read |
+| Evidence | Proved 2026-12-17: own rate of 1.00 ignored, 99.00 charged |
+| Affected module | checkout, shipping |
+| Affected file paths | `backend/checkout/services.py` |
+| Root cause | Never connected |
+| Recommended resolution | Add up the weights of the cart; use or remove the table |
+| Dependencies | — |
+| Required testing | Cart of 5 kg |
+| Acceptance criteria | The price matches the courier's |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | The real parcel uses the right weight |
+
+### PROD-093
+
+| | |
+| --- | --- |
+| Title | Price lists, tiers and tax mappings do not reach the checkout |
+| Priority | P2 |
+| Category | Pricing |
+| Classification | Confirmed blocker |
+| Description | The checkout uses the price and rate of the variant, and agreed company prices. |
+| Business impact | Staff change a price list and nothing happens |
+| Technical impact | Two price sources |
+| Evidence | Read in `backend/cart/services.py`, `backend/checkout/services.py` |
+| Affected module | pricing, checkout |
+| Affected file paths | `backend/pricing/`, `backend/tax/` |
+| Root cause | Both were built but not connected |
+| Recommended resolution | Decide: connect them or hide the screens |
+| Dependencies | — |
+| Required testing | Change a tier price |
+| Acceptance criteria | Product page and checkout agree |
+| Responsible role | Owner, engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-094
+
+| | |
+| --- | --- |
+| Title | Shipping opens after the first checked print |
+| Priority | P2 |
+| Category | Manufacturing |
+| Classification | Confirmed blocker |
+| Description | An order with several prints can ship when one passed the check. |
+| Business impact | Incomplete or unchecked parcel |
+| Technical impact | The gate looks for any passed job |
+| Evidence | `backend/shipping/services.py` |
+| Affected module | shipping, manufacturing |
+| Affected file paths | `backend/shipping/services.py` |
+| Root cause | Written for one job per order |
+| Recommended resolution | Ask for all jobs of the order |
+| Dependencies | — |
+| Required testing | Order with two jobs |
+| Acceptance criteria | Both must pass |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | Until then: check by hand |
+
+### PROD-095
+
+| | |
+| --- | --- |
+| Title | Old data is never removed |
+| Priority | P2 |
+| Category | Data privacy |
+| Classification | Confirmed blocker |
+| Description | Guest carts, checkout sessions, processed events, return photos, personalised pictures and ticket files stay for ever. |
+| Business impact | Privacy; growing cost |
+| Technical impact | No cleanup job |
+| Evidence | `CELERY_BEAT_SCHEDULE` |
+| Affected module | cart, checkout, events, returns, printing, support |
+| Affected file paths | `backend/config/settings/base.py` |
+| Root cause | Never built |
+| Recommended resolution | Decide the periods ([retention](14-compliance/RETENTION_POLICY.md)), then add jobs |
+| Dependencies | [PROD-007](#prod-007) |
+| Required testing | Old test data |
+| Acceptance criteria | Data is gone after the period |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-096
+
+| | |
+| --- | --- |
+| Title | Compose for staging does not fit the code |
+| Priority | P3 |
+| Category | Deployment |
+| Classification | Non-blocking improvement |
+| Description | The scheduler gets production settings without the values they need, and nginx stops files above 10 MB. |
+| Business impact | None; Render is used |
+| Technical impact | Start would fail |
+| Evidence | Read in `docker-compose.staging.yml`; not run |
+| Affected module | all |
+| Affected file paths | `docker-compose.staging.yml`, `infrastructure/nginx/default.conf` |
+| Root cause | Settings grew, the file did not |
+| Recommended resolution | Repair it or delete it |
+| Dependencies | — |
+| Required testing | Start the stack |
+| Acceptance criteria | All services are healthy |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-097
+
+| | |
+| --- | --- |
+| Title | Some emails can be lost |
+| Priority | P2 |
+| Category | Email |
+| Classification | Confirmed blocker |
+| Description | Quote, workshop and low stock emails are sent once. A failure is not repeated. |
+| Business impact | A customer misses a quote, which expires |
+| Technical impact | Not in the saved queue of order emails |
+| Evidence | `backend/quotations/services.py` |
+| Affected module | quotations, manufacturing, inventory, support |
+| Affected file paths | `backend/quotations/services.py` |
+| Root cause | Only order emails were changed |
+| Recommended resolution | Send them through the same saved queue |
+| Dependencies | [PROD-052](#prod-052) |
+| Required testing | Stop the mail server, send a quote |
+| Acceptance criteria | The email arrives later |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-098
+
+| | |
+| --- | --- |
+| Title | Files and lists that are out of date |
+| Priority | P3 |
+| Category | Repository |
+| Classification | Non-blocking improvement |
+| Description | Results of browser tests are tracked in git; packaging and coverage lists miss some modules. |
+| Business impact | None |
+| Technical impact | Coverage does not count tax, support, cms, media_master |
+| Evidence | `backend/pyproject.toml`; `frontend/test-results/` |
+| Affected module | — |
+| Affected file paths | `backend/pyproject.toml`, `.gitignore` |
+| Root cause | Grew over time |
+| Recommended resolution | Remove the results from git; complete the lists |
+| Dependencies | — |
+| Required testing | CI |
+| Acceptance criteria | Coverage counts all modules |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-099
+
+| | |
+| --- | --- |
+| Title | Personalised products have no price or payment |
+| Priority | P2 |
+| Category | Product |
+| Classification | Confirmed blocker |
+| Description | The process ends with a print job, without an order. |
+| Business impact | Money is collected outside; no invoice |
+| Technical impact | No link to an order |
+| Evidence | `backend/printing/services.py` |
+| Affected module | printing |
+| Affected file paths | `backend/printing/services.py` |
+| Root cause | Never built |
+| Recommended resolution | Price and order like a print quote; until then use a quote or hide the page |
+| Dependencies | [PROD-081](#prod-081) |
+| Required testing | Personalised product from design to invoice |
+| Acceptance criteria | It has an order, payment and invoice |
+| Responsible role | Owner, engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-100
+
+| | |
+| --- | --- |
+| Title | Return period counts from the wrong day |
+| Priority | P2 |
+| Category | Returns |
+| Classification | Confirmed blocker |
+| Description | It counts from the last change of the order, not from delivery. *Received* and *inspected* are never set. |
+| Business impact | Too long or disputed periods |
+| Technical impact | Any change of the order moves the date |
+| Evidence | `backend/returns/services.py` |
+| Affected module | returns |
+| Affected file paths | `backend/returns/services.py` |
+| Root cause | Delivery date is not passed |
+| Recommended resolution | Use the delivery time of the shipment |
+| Dependencies | — |
+| Required testing | Order delivered 8 days ago, changed today |
+| Acceptance criteria | The return is refused |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-101
+
+| | |
+| --- | --- |
+| Title | Purchase test on WebKit iPad is unreliable on Windows |
+| Priority | P3 |
+| Category | Testing |
+| Classification | Non-blocking improvement |
+| Description | It stops now and then at different steps. |
+| Business impact | None known |
+| Technical impact | Passes on Linux in CI |
+| Evidence | [Test run history](10-testing/TEST_RUN_HISTORY.md) |
+| Affected module | storefront |
+| Affected file paths | `frontend/e2e/` |
+| Root cause | Not known |
+| Recommended resolution | Try on a real iPad |
+| Dependencies | [PROD-031](#prod-031) |
+| Required testing | — |
+| Acceptance criteria | A purchase on an iPad works |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-102
+
+| | |
+| --- | --- |
+| Title | Cookies allow other sites in production |
+| Priority | P3 |
+| Category | Security |
+| Classification | Non-blocking improvement |
+| Description | `SameSite` is `None` by default, from the time when shop and API had different addresses. |
+| Business impact | Small |
+| Technical impact | Only the CSRF token protects |
+| Evidence | `backend/config/settings/production.py` |
+| Affected module | config |
+| Affected file paths | `backend/config/settings/production.py` |
+| Root cause | No longer needed since [PROD-031](#prod-031) |
+| Recommended resolution | Set both to `Lax` by the environment, test sign-in, then change the default |
+| Dependencies | [PROD-031](#prod-031) |
+| Required testing | Sign-in and upload |
+| Acceptance criteria | Everything works with `Lax` |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-103
+
+| | |
+| --- | --- |
+| Title | No content security policy |
+| Priority | P3 |
+| Category | Security |
+| Classification | Non-blocking improvement |
+| Description | Browsers get no list of allowed scripts. |
+| Business impact | Injected script would run |
+| Technical impact | Other security headers are set |
+| Evidence | No match in `frontend/next.config.ts` |
+| Affected module | storefront |
+| Affected file paths | `frontend/next.config.ts` |
+| Root cause | Never added |
+| Recommended resolution | Start in report mode, allow Razorpay and Cloudinary |
+| Dependencies | — |
+| Required testing | Purchase with the policy on |
+| Acceptance criteria | No blocked script |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-104
+
+| | |
+| --- | --- |
+| Title | One person can create and approve a stock change |
+| Priority | P3 |
+| Category | Authorization |
+| Classification | Non-blocking improvement |
+| Description | The approver is recorded but may be the creator. |
+| Business impact | Theft is easier to hide |
+| Technical impact | No comparison of both people |
+| Evidence | `backend/inventory/wms_services.py` |
+| Affected module | inventory |
+| Affected file paths | `backend/inventory/wms_services.py` |
+| Root cause | No such rule was asked for |
+| Recommended resolution | Decide; refuse the same person above a limit |
+| Dependencies | — |
+| Required testing | Approve an own adjustment |
+| Acceptance criteria | Behaviour matches the decision |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-105
+
+| | |
+| --- | --- |
+| Title | Sender of a support email is not checked |
+| Priority | P3 |
+| Category | Security |
+| Classification | Non-blocking improvement |
+| Description | A mail with a ticket number is added as the customer's, whoever sent it. |
+| Business impact | False messages in a ticket |
+| Technical impact | Only the provider's secret is checked |
+| Evidence | `backend/support/services.py` |
+| Affected module | support |
+| Affected file paths | `backend/support/services.py` |
+| Root cause | Left out |
+| Recommended resolution | Mark mails from another address |
+| Dependencies | [PROD-017](#prod-017) |
+| Required testing | Mail from another address |
+| Acceptance criteria | Staff see a warning |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-106
+
+| | |
+| --- | --- |
+| Title | Any staff member may merge product tags |
+| Priority | P3 |
+| Category | Authorization |
+| Classification | Potential blocker requiring verification |
+| Description | The page of the tag library checks only for staff. |
+| Business impact | Mixed-up tags |
+| Technical impact | — |
+| Evidence | Noted 2026-12-13; not checked again |
+| Affected module | catalog |
+| Affected file paths | `backend/catalog/admin.py` |
+| Root cause | Page of a library |
+| Recommended resolution | Remove or protect the action |
+| Dependencies | [PROD-080](#prod-080) |
+| Required testing | Limited staff account |
+| Acceptance criteria | Refused |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-107
+
+| | |
+| --- | --- |
+| Title | 47 findings in the base images need a yes |
+| Priority | P2 |
+| Category | Security |
+| Classification | Confirmed blocker |
+| Description | High findings in Debian packages without a fix. The app does not use them. |
+| Business impact | Low |
+| Technical impact | Nothing to install |
+| Evidence | CI scan 2026-12-14; [written exception](09-security/SECURITY_FINDINGS.md) |
+| Affected module | all |
+| Affected file paths | `backend/Dockerfile` |
+| Root cause | No fix exists |
+| Recommended resolution | Read and approve the exception; look again each month |
+| Dependencies | — |
+| Required testing | CI scan |
+| Acceptance criteria | Approval with name and date |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-108
+
+| | |
+| --- | --- |
+| Title | Two flags are not in the list |
+| Priority | P3 |
+| Category | Configuration |
+| Classification | Non-blocking improvement |
+| Description | `sms_notifications` and `show_low_stock_count` are read but never created. |
+| Business impact | Staff do not know them |
+| Technical impact | A missing flag counts as off |
+| Evidence | `backend/common/flags.py` |
+| Affected module | common |
+| Affected file paths | `backend/notifications/services.py`, `backend/inventory/services.py` |
+| Root cause | Forgotten |
+| Recommended resolution | Add them to the default list |
+| Dependencies | — |
+| Required testing | Open *Feature flags* |
+| Acceptance criteria | Both are there |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-109
+
+| | |
+| --- | --- |
+| Title | Old restore script is dangerous |
+| Priority | P3 |
+| Category | Backup |
+| Classification | Non-blocking improvement |
+| Description | It writes into the existing database and then fails or doubles rows. |
+| Business impact | Damage in an emergency |
+| Technical impact | — |
+| Evidence | `scripts/restore.ps1`, read |
+| Affected module | database |
+| Affected file paths | `scripts/restore.ps1` |
+| Root cause | Older than the drill script |
+| Recommended resolution | Remove it, or refuse a database that is not empty |
+| Dependencies | — |
+| Required testing | — |
+| Acceptance criteria | Only one way to restore |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | Use `scripts/ops/restore_drill.py` |
+
+### PROD-110
+
+| | |
+| --- | --- |
+| Title | Warranty claim cannot point to a ticket |
+| Priority | P3 |
+| Category | Data integrity |
+| Classification | Non-blocking improvement |
+| Description | The field holds a number, tickets have a UUID. |
+| Business impact | None today; the field is unused |
+| Technical impact | Wrong type |
+| Evidence | `backend/returns/models.py` |
+| Affected module | returns, support |
+| Affected file paths | `backend/returns/models.py` |
+| Root cause | Ticket IDs changed |
+| Recommended resolution | Change the type when claims and tickets are connected |
+| Dependencies | — |
+| Required testing | — |
+| Acceptance criteria | A claim opens its ticket |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-111
+
+| | |
+| --- | --- |
+| Title | Planned pages do not appear by themselves |
+| Priority | P3 |
+| Category | Content |
+| Classification | Non-blocking improvement |
+| Description | Wagtail's job for future dates is not scheduled. |
+| Business impact | Late announcements |
+| Technical impact | `publish_scheduled_pages` is not in the schedule |
+| Evidence | `CELERY_BEAT_SCHEDULE` |
+| Affected module | editorial |
+| Affected file paths | `backend/config/settings/base.py` |
+| Root cause | Never added |
+| Recommended resolution | Add it to the schedule |
+| Dependencies | [PROD-030](#prod-030) |
+| Required testing | Page with a future date |
+| Acceptance criteria | It appears on time |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | — |
+
+## Keeping this file up to date
+
+- **New finding:** next free number, all fields, evidence that somebody else can repeat. Never use a number twice.
+- **Solved:** set *Classification* to *Resolved blocker* and *Status* to *Resolved*; write date, commit and test into *Resolution notes*; move the row to the resolved table. Never delete a finding.
+- **Change of priority:** write the reason into *Resolution notes*.
+- **Summary and checklist:** count again after every change. `python scripts/validate_docs.py` in `backend` compares the numbers with the details.
+- **PASS** needs evidence from production or, where the row says so, from CI. Without access, write NOT VERIFIED.
+- **Who decides:** only the project owner changes the recommendation to GO. CONDITIONAL GO needs a written list of conditions, dates and people, and no open P0.

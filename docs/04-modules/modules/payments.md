@@ -1,0 +1,127 @@
+# Payments and refunds
+
+`payments` · Implemented; never used with live keys
+
+## Business purpose
+
+Takes payments, refunds them and compares both with the provider.
+
+## Design
+
+Every provider event is stored once and then processed in the background. Capture, webhook and the catch-up job all lead to the same idempotent function. A database trigger keeps refunds within the paid amount.
+
+## Features
+
+- Razorpay checkout
+- Signature check
+- Webhooks
+- Refunds with a retry key
+- Expiry of unpaid orders
+- Daily comparison with the provider
+
+## Rules
+
+- An order is paid only after the provider confirms the amount ([BR-R14](../../01-business/BUSINESS_RULES.md)).
+- An unpaid order is cancelled after 30 minutes ([BR-R15](../../01-business/BUSINESS_RULES.md)).
+- A payment that arrives after cancellation is refunded ([BR-R16](../../01-business/BUSINESS_RULES.md)).
+- Refunds never exceed what was paid ([BR-R17](../../01-business/BUSINESS_RULES.md)).
+
+## Screens
+
+Shop: the payment step of `/checkout` and a retry on the order. Django admin: *Payments*, *Payment events*, *Refunds*, *Reconciliation mismatches* (all locked). A staff page exists at `/admin/finance`.
+
+## Permissions
+
+Order owner or guest with email or token. `accounts.manage_finance` for staff. The webhook needs a valid signature.
+
+## Processes
+
+[PROC-006](../../05-processes/PROCESS_CATALOG.md), [PROC-007](../../05-processes/PROCESS_CATALOG.md), [PROC-010](../../05-processes/PROCESS_CATALOG.md), [PROC-011](../../05-processes/PROCESS_CATALOG.md), [PROC-023](../../05-processes/PROCESS_CATALOG.md)
+
+## Integrations
+
+Razorpay.
+
+## Testing
+
+Capture, repeated and lost webhooks, refund retries, refund status, races and access.
+
+## Known limitations
+
+- Never used with live keys ([PROD-001](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-001), [PROD-002](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-002)).
+- If the webhook secret is empty, the key secret is tried ([PROD-088](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-088)).
+
+## Reference
+
+This part is generated from the code by `backend/scripts/generate_reference_docs.py`.
+
+<!-- generated:start -->
+
+### Tables
+
+| ID | Model | Purpose |
+| --- | --- | --- |
+| DB-096 | [`payments.Payment`](../../06-database/tables/payments.md#db-096--paymentspayment) | A payment of an order at the provider |
+| DB-099 | [`payments.PaymentEvent`](../../06-database/tables/payments.md#db-099--paymentspaymentevent) | Provider webhooks, stored once each before processing |
+| DB-097 | [`payments.Refund`](../../06-database/tables/payments.md#db-097--paymentsrefund) | A refund of a payment |
+| DB-098 | [`payments.ReconciliationMismatch`](../../06-database/tables/payments.md#db-098--paymentsreconciliationmismatch) | Differences finance must look at |
+
+### Functions
+
+| Function | File | What it does |
+| --- | --- | --- |
+| `checkout_payment_payload` | `payments/services.py` | — |
+| `initiate_payment` | `payments/services.py` | Create or reuse a server-side Payment order for a pending_payment Order. |
+| `mark_payment_captured` | `payments/services.py` | Idempotently mark payment captured and transition order to paid exactly once. |
+| `verify_and_capture_payment` | `payments/services.py` | — |
+| `record_webhook_event` | `payments/services.py` | Store webhook event idempotently. Returns (event, created). |
+| `get_unprocessed_event` | `payments/services.py` | A stored event whose processing never finished, e.g. the broker was down. |
+| `process_payment_event` | `payments/services.py` | Process a recorded PaymentEvent idempotently. |
+| `process_waiting_events` | `payments/services.py` | Process webhooks that were stored but whose job was lost. Returns how many were finished. |
+| `payments_without_invoice` | `payments/services.py` | Captured payments whose order still has no invoice. |
+| `issue_missing_invoices` | `payments/services.py` | Issue invoices whose job was lost. Orders cancelled in the meantime get none. |
+| `expire_unpaid_orders` | `payments/services.py` | Cancel expired pending_payment orders and release stock & coupon redemptions. |
+| `reconcile_payments` | `payments/services.py` | Compare captured local payments against provider records and flag mismatches. |
+| `apply_refund_status` | `payments/services.py` | Record the provider's final refund status. False if the refund is not known (yet). |
+| `issue_refund` | `payments/services.py` | Idempotently issue a full or partial refund; never exceed captured payment amount. |
+| `credit_refund` | `payments/services.py` | Credit note for a refund. Never raises: without one, finance gets an open mismatch. |
+| `refund_cancelled_order` | `payments/services.py` | Refund whatever is still captured on a cancelled order. None if nothing is left. |
+| `auto_refund_cancelled_order` | `payments/services.py` | Refund right after a cancellation. Never raises: a failure is flagged for finance. |
+| `process_payment_event_task` | `payments/tasks.py` | — |
+| `expire_unpaid_orders_task` | `payments/tasks.py` | — |
+| `catch_up_payments_task` | `payments/tasks.py` | Every 5 minutes: finish payments and invoices whose job was lost in an outage. |
+| `reconcile_payments_task` | `payments/tasks.py` | — |
+
+### Scheduled jobs
+
+| Job | Task | Schedule |
+| --- | --- | --- |
+| `expire-unpaid-orders` | `payments.tasks.expire_unpaid_orders_task` | every 300 s |
+| `catch-up-payments` | `payments.tasks.catch_up_payments_task` | every 300 s |
+| `reconcile-payments` | `payments.tasks.reconcile_payments_task` | every 86400 s |
+
+### API operations
+
+| ID | Operation | Access |
+| --- | --- | --- |
+| [API-224](../../07-api/api-modules/payments.md#api-224--get-apiv1adminpaymentsreconciliation) | GET `/api/v1/admin/payments/reconciliation/` | Staff: `accounts.manage_finance` |
+| [API-225](../../07-api/api-modules/payments.md#api-225--post-apiv1paymentsordersstrorder_numberinitiate) | POST `/api/v1/payments/orders/<str:order_number>/initiate/` | Public |
+| [API-226](../../07-api/api-modules/payments.md#api-226--post-apiv1paymentsverify) | POST `/api/v1/payments/verify/` | Public |
+| [API-227](../../07-api/api-modules/payments.md#api-227--post-apiv1paymentswebhook) | POST `/api/v1/payments/webhook/` | Public |
+
+### Django admin screens
+
+| Screen | Own actions |
+| --- | --- |
+| payments | — |
+| payment events | — |
+| refunds | — |
+| reconciliation mismatchs | — |
+
+### Dependencies and tests
+
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [events](events.md), [integrations](integrations.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [promotions](promotions.md), [quotations](quotations.md)
+- **Used by:** [accounting](accounting.md), [checkout](checkout.md), [common](common.md), [orders](orders.md), [quotations](quotations.md), [returns](returns.md)
+- **Tests** in `backend/payments/tests/`: `test_cancel_refund.py`, `test_e2e_checkout.py`, `test_initiate_access.py`, `test_payments.py`, `test_refund_idempotency.py`, `test_refund_status.py`, `test_webhook_idempotency.py`
+
+<!-- generated:end -->
