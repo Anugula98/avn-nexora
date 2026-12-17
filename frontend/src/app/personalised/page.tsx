@@ -2,6 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { AccountShell } from "@/components/account/AccountShell";
+import { LiveNote } from "@/components/account/LiveNote";
+import { Picture } from "@/components/account/Picture";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +16,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
 import { EmptyState, ErrorState, SignInNeeded } from "@/components/ui/states";
 import { Textarea } from "@/components/ui/textarea";
+import { usePolling } from "@/hooks/usePolling";
 import { useSignedIn } from "@/hooks/useSignedIn";
+import { ACCOUNT_POLL_MS, withLatest } from "@/lib/accountRecords";
 import { ApiError } from "@/services/api";
 import {
   approvePersonalisedDesign,
@@ -60,13 +65,19 @@ export default function PersonalisedProductsPage() {
       // Keep an order made while this list was on its way.
       (res) => {
         if (!active) return;
-        setOrders((shown) => [...shown.filter((order) => !res.some((listed) => listed.id === order.id)), ...res]);
+        setOrders((shown) => withLatest(shown, res));
         setOrdersState("ready");
       },
       () => { if (active) setOrdersState("failed"); },
     );
     return () => { active = false; };
   }, [signedIn]);
+
+  const live = orders.some((order) => ["submitted", "revision_requested", "approved"].includes(order.status));
+  usePolling(async (signal) => {
+    const latest = await listPersonalisedOrders(signal);
+    if (!signal.aborted) setOrders((shown) => withLatest(shown, latest));
+  }, live, false, ACCOUNT_POLL_MS);
 
   const selectedType = types.find((t) => t.code === selectedCode) ?? null;
 
@@ -146,7 +157,7 @@ export default function PersonalisedProductsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 py-4">
+    <AccountShell menu={signedIn === true} className="space-y-8">
       <PageHeader
         title="Personalised 3D Printed Products"
         text="Statues, busts, keychains, nameplates, gifts and home décor with your own text or photo. You see a preview and approve it before we print."
@@ -194,18 +205,22 @@ export default function PersonalisedProductsPage() {
       )}
 
       <section aria-labelledby="design-reviews" className="space-y-4">
-        <h2 id="design-reviews" className="text-2xl font-bold">Your designs</h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 id="design-reviews" className="text-2xl font-bold">Your designs</h2>
+          {live && <LiveNote />}
+        </div>
         {signedIn === false && !orders.length ? <SignInNeeded what="see your designs" heading="h3" />
           : ordersState === "failed" && !orders.length ? <ErrorState title="Your designs could not be loaded" heading="h3" onRetry={() => window.location.reload()} />
             : ordersState === "ready" && !orders.length && <EmptyState icon={icons.personalised} title="No designs yet" heading="h3" text="Your order and its preview will appear here." />}
         {orders.map((order) => (
           <div key={order.id} role="group" aria-label={`Personalised order ${order.order_number}`} className="space-y-4 rounded-lg border border-border bg-surface p-4 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-2">
+            <div aria-live="polite"><StatusBadge status={order.status} /></div>
+            <div className="flex items-center gap-4">
+              <Picture icon={icons.personalised} />
               <div className="min-w-0">
                 <h3 className="text-lg font-bold">{order.product_type_name}</h3>
-                <p className="text-sm text-muted-foreground">{order.order_number}</p>
+                <p className="break-all text-sm text-muted-foreground">{order.order_number}</p>
               </div>
-              <StatusBadge status={order.status} />
             </div>
             {order.custom_text && <p className="whitespace-pre-wrap break-words text-muted-foreground">{order.custom_text}</p>}
 
@@ -255,6 +270,6 @@ export default function PersonalisedProductsPage() {
           </div>
         ))}
       </section>
-    </div>
+    </AccountShell>
   );
 }

@@ -82,6 +82,19 @@ def get_variant_info(variant_id: int) -> dict[str, Any] | None:
     }
 
 
+def get_variant_pictures(variant_ids: list[int]) -> dict[int, dict[str, str]]:
+    """For each variant its product type and a small picture ("" without one)."""
+    variants = (
+        ProductVariant.objects.filter(pk__in=variant_ids)
+        .select_related("product")
+        .prefetch_related("product__media_links__media_asset")
+    )
+    return {
+        v.pk: {"product_type": v.product.product_type, "image_url": v.picture_url()}
+        for v in variants
+    }
+
+
 def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
     """Batch-fetch variant metadata by IDs."""
     gst = charges_gst()

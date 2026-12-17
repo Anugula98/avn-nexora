@@ -27,7 +27,9 @@ class CustomerInvoiceListView(APIView):
 
     @extend_schema(responses=CustomerInvoiceSerializer(many=True))
     def get(self, request: Request) -> Response:
-        invoices = Invoice.objects.filter(user_id=request.user.pk).order_by("-pk")
+        invoices = (
+            Invoice.objects.filter(user_id=request.user.pk).select_related("order").order_by("-pk")
+        )
         return Response(
             CustomerInvoiceSerializer(invoices, many=True).data,
             headers={"Cache-Control": "private, no-store"},

@@ -10,11 +10,20 @@ from invoices.models import Invoice
 
 
 class CustomerInvoiceSerializer(serializers.ModelSerializer):
+    order_number = serializers.CharField(source="order.order_number", read_only=True)
     seller = serializers.SerializerMethodField()
 
     class Meta:
         model = Invoice
-        fields = ["id", "invoice_number", "order_id", "issued_at", "total_inr", "seller"]
+        fields = [
+            "id",
+            "invoice_number",
+            "order_id",
+            "order_number",
+            "issued_at",
+            "total_inr",
+            "seller",
+        ]
 
     @extend_schema_field(PublicSellerSerializer)
     def get_seller(self, invoice: Invoice) -> dict[str, Any]:

@@ -271,6 +271,19 @@ class ProductVariant(models.Model):
             return self.price_inr
         return self.sale_price_inr
 
+    def picture_url(self) -> str:
+        """A small picture of this variant, else the product's main one. Empty without a picture.
+
+        Prefetch ``product__media_links__media_asset`` when reading several variants.
+        """
+        links = self.product.gallery()
+        own = [link for link in links if link.variant_id == self.pk]
+        shared = [link for link in links if link.variant_id is None]
+        if not (own or shared):
+            return ""
+        picture = (own or shared)[0]
+        return str(picture.thumb_url or picture.image_url)
+
     def __str__(self) -> str:
         return f"{self.sku} ({self.title})"
 

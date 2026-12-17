@@ -57,6 +57,7 @@ export interface AdminOrder {
 export interface CustomerInvoice {
   id: number;
   invoice_number: string;
+  order_number: string;
   issued_at: string;
   total_inr: string;
   seller: PublicSeller;
@@ -65,6 +66,8 @@ export interface CustomerInvoice {
 export interface CustomerReturn {
   id: number;
   order_id: number;
+  order_number: string;
+  created_at: string;
   status: string;
   return_awb: string;
   refund_amount_inr: string;

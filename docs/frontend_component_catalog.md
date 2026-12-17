@@ -15,9 +15,11 @@
 | `PageHeader` | The title of a page, with one line of text and an optional action |
 | `RichText` | Text from Django admin: headings, lists, quotes, tables, bold and links. HTML stays plain text |
 | `useSignedIn` | Says whether the visitor is signed in, without an error for guests |
-| `AuthCard`, `AccountHeader`, `AccountCollection` | The box of the sign-in pages, the top of an account page, and a page with one list of records |
-| `AccountShell`, `accountPages` | The account menu beside My Orders and the record lists (wide screens); the one list of account pages |
-| `OrderDetails`, `OrderSteps`, `ItemPicture`, `LiveNote` | One order: progress, parcel, items, address, payment, cancel and return. The steps come from the order's own history (`src/lib/orders.ts`) |
+| `AuthCard`, `AccountHeader` | The box of the sign-in pages, and the top of an account page |
+| `AccountCollection` | A whole page with one list of records: loading, sign-in, empty, filter buttons and live updates. Orders, quotations, invoices, returns and models use it |
+| `RecordCard`, `Picture`, `RecordSummary`, `ProgressSteps`, `FilterChips`, `LiveNote` | The parts of those pages: one record, its picture or icon, the band on top of one order or quotation, its steps, filters, and the "Live" note |
+| `AccountShell`, `accountPages` | The account menu at the left of every account page (wide screens); the one list of account pages |
+| `OrderDetails`, `ItemPicture` | One order: progress, parcel, items, address, payment, cancel and return. The steps come from the order's own history (`src/lib/accountRecords.ts`) |
 | `AddressFields` | The boxes of a delivery address, for the address book and quotations |
 | `TrackingForm` | Order and shipment lookup with guest credentials or authenticated ownership; refreshes itself until the order is finished |
 | `TrustStrip`, `CategoryTileImage` | Home page delivery, warranty, payment and support facts; category tile picture with an icon when the image is missing |
@@ -40,8 +42,8 @@
 
 ## Live data
 
-- `usePolling(refresh, enabled)` runs every 30 seconds while the tab is visible and at once when the visitor returns. My Orders
-  and the page of one order use 10 seconds (`ORDER_POLL_MS`), and stop when the orders are finished.
+- `usePolling(refresh, enabled)` runs every 30 seconds while the tab is visible and at once when the visitor returns. Account
+  pages use 10 seconds (`ACCOUNT_POLL_MS`), and only while a record can still change by itself.
 - `useLiveStock(slug, variants)` keeps price and stock current. Product pages themselves are cached for up to 60 seconds, so
   anything that must be exact belongs in this hook. The cart and checkout always check stock on the server.
 - **Follow-up: Server-Sent Events.** The API runs on two or three synchronous Gunicorn workers and each open stream would occupy

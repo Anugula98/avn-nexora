@@ -56,6 +56,8 @@ class ReturnRequestInput(serializers.Serializer):
 class CustomerReturnSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     order_id = serializers.IntegerField()
+    order_number = serializers.CharField()
+    created_at = serializers.DateTimeField()
     status = serializers.CharField()
     return_awb = serializers.CharField(allow_blank=True)
     refund_amount_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
@@ -153,12 +155,14 @@ class ReturnRequestCreateView(APIView):
 
     @extend_schema(responses=CustomerReturnSerializer(many=True))
     def get(self, request: Request) -> Response:
-        rows = ReturnRequest.objects.filter(user_id=request.user.pk)
+        rows = ReturnRequest.objects.filter(user_id=request.user.pk).select_related("order")
         return Response(
             [
                 {
                     "id": r.pk,
                     "order_id": r.order_id,
+                    "order_number": r.order.order_number,
+                    "created_at": r.created_at,
                     "status": r.status,
                     "return_awb": r.return_awb,
                     "refund_amount_inr": str(r.refund_amount_inr),

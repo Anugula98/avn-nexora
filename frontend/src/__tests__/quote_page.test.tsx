@@ -65,7 +65,7 @@ describe("customer quote page", () => {
       { method: "POST", path: "/quotations/q-1/accept/", body: quote({ status: "accepted" }) },
     ]);
     render(<QuoteDetailPage />);
-    expect(await screen.findByText("₹1,240")).toBeInTheDocument();
+    expect(await screen.findAllByText("₹1,240")).toHaveLength(2); // at the top and in the price box
     fireEvent.click(screen.getByRole("button", { name: /accept/i }));
     expect(await screen.findByText(/Current Status:/)).toHaveTextContent("Accepted");
     expect(calls.some((c) => c.method === "POST" && c.path === "/quotations/q-1/accept/")).toBe(true);

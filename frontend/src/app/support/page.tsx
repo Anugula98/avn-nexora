@@ -2,6 +2,8 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
+import { AccountShell } from "@/components/account/AccountShell";
+import { LiveNote } from "@/components/account/LiveNote";
 import { Accordion } from "@/components/ui/accordion";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge, statusLabel } from "@/components/ui/badge";
@@ -15,7 +17,9 @@ import { Select } from "@/components/ui/select";
 import { EmptyState, SignInNeeded } from "@/components/ui/states";
 import { Textarea } from "@/components/ui/textarea";
 import { useHydrated } from "@/hooks/useHydrated";
+import { usePolling } from "@/hooks/usePolling";
 import { useSignedIn } from "@/hooks/useSignedIn";
+import { ACCOUNT_POLL_MS, withLatest } from "@/lib/accountRecords";
 import { siteDetails } from "@/lib/site";
 import { apiRequest } from "@/services/api";
 import type { HelpArticle, SupportTicket } from "@/services/responses";
@@ -76,13 +80,19 @@ export default function SupportCenterPage() {
       // Keep a ticket created while this list was on its way.
       (res) => {
         if (!active) return;
-        setTickets((shown) => [...shown.filter((ticket) => !res.some((listed) => listed.id === ticket.id)), ...res]);
+        setTickets((shown) => withLatest(shown, res));
         setTicketsReady(true);
       },
       () => undefined,
     );
     return () => { active = false; };
   }, [signedIn]);
+
+  const live = tickets.some((ticket) => !["resolved", "closed"].includes(ticket.status));
+  usePolling(async (signal) => {
+    const latest = await apiRequest<SupportTicket[]>("/support/tickets/", { signal });
+    if (!signal.aborted) setTickets((shown) => withLatest(shown, latest));
+  }, live, false, ACCOUNT_POLL_MS);
 
   async function handleCreateTicket(e: FormEvent) {
     e.preventDefault();
@@ -106,7 +116,7 @@ export default function SupportCenterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 py-4">
+    <AccountShell menu={signedIn === true} className="space-y-8">
       <PageHeader title="Support &amp; Help Center" text="Read a help article, or write to our team." />
 
       {(email || phone) && (
@@ -181,7 +191,10 @@ export default function SupportCenterPage() {
         </form>
 
         <section aria-labelledby="your-tickets" className="space-y-4">
-          <h2 id="your-tickets" className="text-xl font-bold">Your tickets</h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h2 id="your-tickets" className="text-xl font-bold">Your tickets</h2>
+            {live && <LiveNote />}
+          </div>
           {!tickets.length ? (
             signedIn === false ? <SignInNeeded what="see your tickets" heading="h3" />
               : ticketsReady && <EmptyState icon={icons.support} title="No tickets yet" heading="h3" text="Your messages and our answers will appear here." />
@@ -210,6 +223,6 @@ export default function SupportCenterPage() {
           )}
         </section>
       </div>
-    </div>
+    </AccountShell>
   );
 }

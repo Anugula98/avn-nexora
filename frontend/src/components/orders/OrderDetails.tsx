@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { LiveNote } from "@/components/account/LiveNote";
+import { ProgressSteps } from "@/components/account/ProgressSteps";
+import { RecordSummary } from "@/components/account/RecordSummary";
 import { ReturnRequestForm } from "@/components/storefront/ReturnRequestForm";
 import { SoldBy } from "@/components/storefront/SoldBy";
 import { Alert } from "@/components/ui/alert";
@@ -14,14 +17,12 @@ import { icons } from "@/components/ui/icons";
 import { Loading, Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { usePolling } from "@/hooks/usePolling";
-import { formatDate, formatDateTime } from "@/lib/date";
-import { canCancel, countItems, isFinished, ORDER_POLL_MS, orderSteps } from "@/lib/orders";
+import { formatDateTime } from "@/lib/date";
+import { ACCOUNT_POLL_MS, canCancel, countItems, isFinished, orderSteps } from "@/lib/accountRecords";
 import { formatPrice } from "@/lib/price";
 import { ApiError, apiRequest } from "@/services/api";
 import type { CustomerOrder, TrackingResult } from "@/services/responses";
 import { ItemPicture } from "./ItemPicture";
-import { LiveNote } from "./LiveNote";
-import { OrderSteps } from "./OrderSteps";
 
 type Shipment = NonNullable<TrackingResult["shipment"]>;
 
@@ -55,7 +56,7 @@ export function OrderDetails({ number }: { number: string }) {
   }, [load]);
 
   const live = !!order && !isFinished(order);
-  usePolling(load, live, false, ORDER_POLL_MS);
+  usePolling(load, live, false, ACCOUNT_POLL_MS);
 
   async function cancel() {
     if (!order) return;
@@ -99,20 +100,10 @@ export function OrderDetails({ number }: { number: string }) {
     <div className="space-y-8 py-4">
       <div className="space-y-4">
         <Breadcrumb items={way} />
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-lg border border-border bg-surface p-4 sm:p-6">
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold sm:text-2xl">Order <span className="inline-block break-all">{order.order_number}</span></h1>
-            <p className="text-muted-foreground">{items} {items === 1 ? "item" : "items"}</p>
-          </div>
-          <div className="sm:border-l sm:border-input sm:pl-8">
-            <p className="font-display text-xl font-bold tabular-nums">{formatPrice(order.total_inr)}</p>
-            {saved > 0 && <p className="font-semibold text-success">You saved {formatPrice(saved)}</p>}
-          </div>
-          {formatDate(order.created_at) && (
-            <p className="text-muted-foreground sm:border-l sm:border-input sm:pl-8"><time dateTime={order.created_at}>{formatDate(order.created_at)}</time></p>
-          )}
-          <span aria-live="polite" className="sm:ml-auto"><StatusBadge status={order.status} /></span>
-        </div>
+        <RecordSummary
+          kind="Order" number={order.order_number} note={`${items} ${items === 1 ? "item" : "items"}`}
+          total={order.total_inr} saved={saved} date={order.created_at} status={<StatusBadge status={order.status} />}
+        />
         {error && <Alert>{error}</Alert>}
         {notice && <Alert tone="success">{notice}</Alert>}
       </div>
@@ -123,7 +114,7 @@ export function OrderDetails({ number }: { number: string }) {
             <h2 id="order-items" className="text-xl font-bold">Items and delivery</h2>
             {live && <LiveNote />}
           </div>
-          <OrderSteps steps={orderSteps(order)} />
+          <ProgressSteps label="Order progress" steps={orderSteps(order)} />
           {shipment && <ShipmentBox shipment={shipment} />}
 
           <div className="rounded-lg border border-border bg-surface">

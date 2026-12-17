@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import OrdersPage from "@/app/orders/page";
 import { OrderDetails } from "@/components/orders/OrderDetails";
-import { orderSteps } from "@/lib/orders";
+import { orderSteps } from "@/lib/accountRecords";
 import type { CustomerOrder, CustomerOrderLine } from "@/services/responses";
 import { mockApi } from "@/test/mockApi";
 
@@ -108,11 +108,6 @@ describe("one order", () => {
 });
 
 describe("cancelling an order", () => {
-  beforeAll(() => {
-    HTMLDialogElement.prototype.showModal ??= function show(this: HTMLDialogElement) { this.open = true; };
-    HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) { this.open = false; };
-  });
-
   it.each([
     ["paid", /₹1,247 will be refunded/],
     ["pending_payment", /^Order AVN-1 is cancelled\.$/],

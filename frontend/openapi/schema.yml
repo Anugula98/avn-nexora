@@ -10146,6 +10146,9 @@ components:
         order_id:
           type: integer
           readOnly: true
+        order_number:
+          type: string
+          readOnly: true
         issued_at:
           type: string
           format: date-time
@@ -10162,6 +10165,7 @@ components:
       - id
       - invoice_number
       - order_id
+      - order_number
       - issued_at
       - total_inr
       - seller
@@ -10213,6 +10217,11 @@ components:
           type: integer
         order_id:
           type: integer
+        order_number:
+          type: string
+        created_at:
+          type: string
+          format: date-time
         status:
           type: string
         return_awb:
@@ -10224,6 +10233,8 @@ components:
       required:
       - id
       - order_id
+      - order_number
+      - created_at
       - status
       - return_awb
       - refund_amount_inr
@@ -12041,8 +12052,6 @@ components:
           readOnly: true
         image_url:
           type: string
-          description: A picture of the variant, else the product's main one. Empty
-            without a picture.
           readOnly: true
       required:
       - id
@@ -18129,6 +18138,10 @@ components:
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
         stock_status:
           type: string
+        product_type:
+          type: string
+        image_url:
+          type: string
       required:
       - variant_id
       - sku
@@ -18138,6 +18151,8 @@ components:
       - price_inr
       - gst_rate
       - stock_status
+      - product_type
+      - image_url
   securitySchemes:
     cookieAuth:
       type: apiKey

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AccountShell } from "@/components/account/AccountShell";
 import { accountPages } from "@/components/account/accountPages";
 import { AddressBook } from "@/components/address/AddressBook";
 import { Alert } from "@/components/ui/alert";
@@ -129,18 +130,24 @@ export default function AccountPage() {
 
   const staffRoles = user.roles.filter((role) => role !== "Customer");
   return (
-    <div className="space-y-8 py-4">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Your account</h1>
-          <p className="mt-2 break-words text-muted-foreground">{user.email}</p>
-          {staffRoles.length > 0 && <p className="mt-1 text-sm text-muted-foreground">Roles: {staffRoles.join(", ")}</p>}
+    <AccountShell className="space-y-8">
+      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Your account</h1>
+
+      <Card className="flex flex-wrap items-center gap-4">
+        <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-full bg-primary/10 font-display text-2xl font-bold text-primary">
+          {(user.full_name || user.email).charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0 flex-1 basis-40">
+          {user.full_name && <p className="break-words text-lg font-bold">{user.full_name}</p>}
+          <p className="break-all text-muted-foreground">{user.email}</p>
+          {staffRoles.length > 0 && <p className="text-sm text-muted-foreground">Roles: {staffRoles.join(", ")}</p>}
         </div>
         <Button variant="outline" onClick={handleLogout}>Sign Out</Button>
-      </div>
+      </Card>
 
-      <nav aria-label="Account">
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {/* Wide screens have the same links in the menu on the left. */}
+      <nav aria-label="Account" className="lg:hidden">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4">
           {accountPages.map(({ label, text, href, icon: Icon }) => (
             <li key={href}>
               <Link href={href} className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-4 hover:border-primary sm:flex-row sm:items-center">
@@ -208,6 +215,6 @@ export default function AccountPage() {
       </div>
 
       <AddressBook />
-    </div>
+    </AccountShell>
   );
 }

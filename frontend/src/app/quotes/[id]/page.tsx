@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
+import { LiveNote } from "@/components/account/LiveNote";
+import { ProgressSteps } from "@/components/account/ProgressSteps";
+import { RecordSummary } from "@/components/account/RecordSummary";
 import { AddressFields } from "@/components/address/AddressFields";
 import { SavedAddressSelect } from "@/components/address/SavedAddressSelect";
 import { deliveryAddress, findSaved, useSavedAddresses, type DeliveryAddress } from "@/components/address/useSavedAddresses";
@@ -16,6 +19,8 @@ import { Field } from "@/components/ui/field";
 import { Loading, Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/states";
 import { Textarea } from "@/components/ui/textarea";
+import { usePolling } from "@/hooks/usePolling";
+import { ACCOUNT_POLL_MS, isQuoteOpen, quoteSteps } from "@/lib/accountRecords";
 import { formatDate, formatDateTime } from "@/lib/date";
 import { formatPrice } from "@/lib/price";
 import { ApiError } from "@/services/api";
@@ -64,6 +69,13 @@ export default function QuoteDetailPage() {
         setError(err instanceof ApiError ? err.message : "Could not load quote.")
       );
   }, [quoteId]);
+
+  // Only while the shop has to act: a refresh must not disturb a customer who is accepting or paying.
+  const live = !!quote && isQuoteOpen(quote);
+  usePolling(async (signal) => {
+    const latest = await getCustomerQuote(quoteId, signal);
+    if (!signal.aborted) setQuote(latest);
+  }, live, false, ACCOUNT_POLL_MS);
 
   async function handleAccept() {
     if (!quote) return;
@@ -119,15 +131,22 @@ export default function QuoteDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 py-4">
-      <div>
+    <div className="space-y-6 py-4">
+      <div className="space-y-4">
         <Breadcrumb items={[{ label: "Account", href: "/account" }, { label: "Quotations", href: "/quotes" }, { label: quote.quote_number }]} />
-        <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">{quote.quote_number}</h1>
-        <p className="mt-3 text-muted-foreground">Current Status: <StatusBadge status={quote.status} className="ml-1" /></p>
+        <RecordSummary
+          kind="Quotation" number={quote.quote_number} total={quote.final_total_inr} date={quote.created_at}
+          status={<p className="text-sm text-muted-foreground">Current Status: <StatusBadge status={quote.status} className="ml-1" /></p>}
+        />
+        {error && <Alert>{error}</Alert>}
       </div>
-      {error && <Alert>{error}</Alert>}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="text-xl font-bold">Progress</h2>
+        {live && <LiveNote />}
+      </div>
+      <ProgressSteps label="Quotation progress" steps={quoteSteps(quote)} />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {quote.final_total_inr && (
           <Card className="lg:order-last">
             <h2 className="text-xl font-bold">Price</h2>

@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AccountHeader } from "@/components/account/AccountHeader";
+import { AccountShell } from "@/components/account/AccountShell";
+import { Picture } from "@/components/account/Picture";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { icons } from "@/components/ui/icons";
+import { icons, productTypeIcons } from "@/components/ui/icons";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState, SignInNeeded } from "@/components/ui/states";
 import { toast } from "@/components/ui/toast";
@@ -52,7 +54,7 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="space-y-6 py-4">
+    <AccountShell>
       <AccountHeader title="Wishlist" />
       {error && <Alert>{error}</Alert>}
       {!items ? (
@@ -64,19 +66,22 @@ export default function WishlistPage() {
           <Link href="/shop" className={buttonVariants()}>Browse products</Link>
         </EmptyState>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => {
             const inStock = item.stock_status === "in_stock";
             return (
               <li key={item.variant_id}>
                 <Card className="flex h-full flex-col gap-4 sm:p-5">
-                  <div className="flex-1 space-y-2">
-                    <Link href={`/products/${encodeURIComponent(item.product_slug)}`} className="flex min-h-11 items-center font-display text-lg font-bold leading-snug hover:text-primary">
+                  <div className="flex flex-1 items-start gap-4">
+                    <Picture src={item.image_url} icon={productTypeIcons[item.product_type] ?? icons.orders} />
+                    <div className="min-w-0 flex-1 space-y-2">
+                    <Link href={`/products/${encodeURIComponent(item.product_slug)}`} className="block break-words font-semibold hover:text-primary hover:underline">
                       {item.product_name}
                     </Link>
                     <p className="break-words text-sm text-muted-foreground">{item.title} · SKU {item.sku}</p>
                     <p><strong className="font-display text-xl">{formatPrice(item.price_inr)}</strong><span className="text-sm text-muted-foreground">{gstSuffix(item.gst_rate)}</span></p>
                     <Badge tone={inStock ? "success" : "neutral"}>{inStock ? "In stock" : "Out of stock"}</Badge>
+                    </div>
                   </div>
                   <div className="flex gap-2">
                     <Button className="flex-1" disabled={!inStock || busy} onClick={() => void handleMoveToCart(item)}>Move to cart</Button>
@@ -93,6 +98,6 @@ export default function WishlistPage() {
           })}
         </ul>
       )}
-    </div>
+    </AccountShell>
   );
 }

@@ -96,7 +96,6 @@ describe("search suggestions", () => {
 describe("mobile menu", () => {
   it("opens a group and closes it with Escape, without closing the menu", async () => {
     mockApi([]);
-    HTMLDialogElement.prototype.showModal ??= function show(this: HTMLDialogElement) { this.open = true; };
     render(<Header navigation={[{ label: "Shop", href: "/shop", children: [{ label: "Resins", href: "/categories/resins" }] }]} />);
     fireEvent.click(screen.getByRole("button", { name: "Toggle navigation" }));
     const menu = await screen.findByRole("dialog", { name: "Menu" });

@@ -79,12 +79,8 @@ export async function submitQuoteRequest(
   });
 }
 
-export async function listCustomerQuotes(): Promise<QuoteRequestDto[]> {
-  return apiRequest<QuoteRequestDto[]>("/quotations/");
-}
-
-export async function getCustomerQuote(quoteId: string): Promise<QuoteRequestDto> {
-  return apiRequest<QuoteRequestDto>(`/quotations/${quoteId}/`);
+export async function getCustomerQuote(quoteId: string, signal?: AbortSignal): Promise<QuoteRequestDto> {
+  return apiRequest<QuoteRequestDto>(`/quotations/${quoteId}/`, { signal });
 }
 
 export async function acceptQuote(quoteId: string): Promise<QuoteRequestDto> {

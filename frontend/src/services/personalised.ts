@@ -37,8 +37,8 @@ export async function listPersonalisedTypes(): Promise<PersonalisedProductTypeDt
   return apiRequest<PersonalisedProductTypeDto[]>("/printing/personalised/types/");
 }
 
-export async function listPersonalisedOrders(): Promise<PersonalisedOrderDto[]> {
-  return apiRequest<PersonalisedOrderDto[]>("/printing/personalised/orders/");
+export async function listPersonalisedOrders(signal?: AbortSignal): Promise<PersonalisedOrderDto[]> {
+  return apiRequest<PersonalisedOrderDto[]>("/printing/personalised/orders/", { signal });
 }
 
 export async function createPersonalisedOrder(payload: {

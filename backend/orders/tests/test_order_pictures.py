@@ -1,4 +1,4 @@
-"""My Orders shows a picture of each item and links to its product."""
+"""The account pages show pictures of products and link records to their order."""
 
 from __future__ import annotations
 
@@ -11,9 +11,12 @@ from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
 from accounts.models import User
+from cart.models import WishlistItem
 from catalog.models import Brand, Category, Product, ProductVariant
+from invoices.services import issue_invoice_for_order
 from media_master.models import MediaAsset, MediaLink
 from orders.models import Order, OrderLine
+from returns.models import ReturnRequest
 
 pytestmark = pytest.mark.django_db
 
@@ -114,3 +117,32 @@ def test_pictures_need_no_query_per_order(buyer: User, black: ProductVariant) ->
     _order(buyer, black)
     _order(buyer, black)
     assert queries() == one
+
+
+def test_the_wishlist_shows_the_kind_and_picture_of_a_product(
+    buyer: User, black: ProductVariant
+) -> None:
+    WishlistItem.objects.create(user_id=buyer.pk, variant_id=black.pk)
+    client = APIClient()
+    client.force_authenticate(buyer)
+    item = client.get("/api/v1/wishlist/").json()[0]
+    assert (item["product_type"], item["image_url"]) == ("filament", "")
+    _picture(black.product, "main", is_primary=True)
+    assert "main" in client.get("/api/v1/wishlist/").json()[0]["image_url"]
+
+
+def test_invoices_and_returns_name_their_order(buyer: User, black: ProductVariant) -> None:
+    client = APIClient()
+    client.force_authenticate(buyer)
+    for _ in range(2):
+        order = _order(buyer, black)
+        issue_invoice_for_order(order_id=order.pk)
+        ReturnRequest.objects.create(
+            order=order, user=buyer, customer_email=buyer.email, reason="DEMO"
+        )
+    for url in ("/api/v1/invoices/", "/api/v1/returns/"):
+        with CaptureQueriesContext(connection) as captured:
+            rows = client.get(url).json()
+        assert rows[0]["order_number"] == order.order_number
+        assert len(captured) == 1
+    assert rows[0]["created_at"]
