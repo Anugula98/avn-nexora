@@ -144,5 +144,7 @@ def test_invoices_and_returns_name_their_order(buyer: User, black: ProductVarian
         with CaptureQueriesContext(connection) as captured:
             rows = client.get(url).json()
         assert rows[0]["order_number"] == order.order_number
-        assert len(captured) == 1
+        # With a transaction per request, Django adds SAVEPOINT commands; they read no data.
+        reads = [q["sql"] for q in captured if "SAVEPOINT" not in q["sql"]]
+        assert len(reads) == 1, reads
     assert rows[0]["created_at"]
