@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16-alpine
+        image: postgres:16-alpine
         env:
           POSTGRES_DB: avn_nexora_test
           POSTGRES_USER: postgres
@@ -88,6 +88,14 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: config.settings.ci
         run: python scripts/generate_erd.py --check
+      - name: Documentation is current and consistent
+        working-directory: backend
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.ci
+        run: |
+          python scripts/generate_api_docs.py --check
+          python scripts/generate_reference_docs.py --check
+          python scripts/validate_docs.py
       - name: Run tests with coverage (PostgreSQL)
         working-directory: backend
         env:
