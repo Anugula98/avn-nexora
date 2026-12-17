@@ -41,16 +41,7 @@ class OrderLineSerializer(serializers.ModelSerializer):
         return line.variant.product.product_type if line.variant else ""
 
     def get_image_url(self, line: OrderLine) -> str:
-        """A picture of the variant, else the product's main one. Empty without a picture."""
-        if line.variant is None:
-            return ""
-        links = line.variant.product.gallery()
-        own = [link for link in links if link.variant_id == line.variant_id]
-        shared = [link for link in links if link.variant_id is None]
-        if not (own or shared):
-            return ""
-        picture = (own or shared)[0]
-        return str(picture.thumb_url or picture.image_url)
+        return line.variant.picture_url() if line.variant else ""
 
 
 class OrderAddressSerializer(serializers.ModelSerializer):

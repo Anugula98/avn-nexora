@@ -1,13 +1,13 @@
 import { icons } from "@/components/ui/icons";
 import { formatDateTime } from "@/lib/date";
-import type { OrderStep } from "@/lib/orders";
+import type { Step } from "@/lib/accountRecords";
 import { cn } from "@/lib/utils";
 
-/** The way of an order: side by side on a wide screen, below each other on a phone. */
-export function OrderSteps({ steps }: { steps: OrderStep[] }) {
+/** The way of an order, quotation or return: side by side on a wide screen, below each other on a phone. */
+export function ProgressSteps({ label: name, steps }: { label: string; steps: Step[] }) {
   const last = steps.findLastIndex((step) => step.state !== "next");
   return (
-    <ol aria-label="Order progress" className="flex flex-col sm:flex-row">
+    <ol aria-label={name} className="flex flex-col sm:flex-row">
       {steps.map(({ label, at, state }, index) => {
         const Mark = state === "stopped" ? icons.close : icons.check;
         const following = steps[index + 1];

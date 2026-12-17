@@ -16,7 +16,7 @@ const order: CustomerOrder = {
   total_inr: "805.82", created_at: "2026-12-14T10:00:00Z", lines: [], seller, shipping_address: null, status_history: [],
 };
 const invoice: CustomerInvoice = {
-  id: 7, invoice_number: "AVN-INV/2026-27/000001", issued_at: "2026-12-14T10:00:00Z",
+  id: 7, order_number: "AVN-1", invoice_number: "AVN-INV/2026-27/000001", issued_at: "2026-12-14T10:00:00Z",
   total_inr: "805.82", seller,
 };
 
@@ -64,7 +64,10 @@ describe("seller details", () => {
     render(<InvoicesPage />);
     expect(await screen.findByText(invoice.invoice_number)).toBeInTheDocument();
     expect(screen.getByText(/Sold by DEMO Shop/)).toHaveTextContent("1 DEMO Road, Bengaluru");
-    expect(screen.getByText(/14 Dec 2026/).parentElement).toHaveTextContent("₹805.82");
+    const card = screen.getByRole("group", { name: `Invoice ${invoice.invoice_number}` });
+    expect(card).toHaveTextContent("14 Dec 2026");
+    expect(card).toHaveTextContent("₹805.82");
+    expect(screen.getByRole("link", { name: "AVN-1" })).toHaveAttribute("href", "/orders/AVN-1");
   });
 
   it("leaves out what an unregistered seller does not have", async () => {

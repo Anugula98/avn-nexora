@@ -34,6 +34,19 @@ describe("address book", () => {
     expect(calls.find((c) => c.method === "PATCH")?.body).toMatchObject({ city: "Mumbai", line1: "2 DEMO Road" });
   });
 
+  it("adds an address in a dialog that keeps the form when the server refuses it", async () => {
+    mockApi([list, { method: "POST", path: "/auth/addresses/", status: 400, body: { detail: "DEMO: wrong PIN code." } }]);
+    render(<AddressBook />);
+    await screen.findByRole("list", { name: "Saved addresses" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add an address" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Add an address" }));
+    fireEvent.change(dialog.getByLabelText("City"), { target: { value: "Pune" } });
+    fireEvent.submit(dialog.getByRole("button", { name: "Add Address" }).closest("form")!);
+    expect(await dialog.findByRole("alert")).toHaveTextContent("DEMO: wrong PIN code.");
+    expect(dialog.getByLabelText("City")).toHaveValue("Pune");
+  });
+
   it("reloads when the customer returns to the tab", async () => {
     const calls = mockApi([list]);
     render(<AddressBook />);

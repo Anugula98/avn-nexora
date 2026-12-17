@@ -171,6 +171,9 @@ export interface WishlistItem {
   price_inr: string;
   gst_rate: string;
   stock_status: string;
+  product_type: string;
+  /** Empty when the product has no picture. */
+  image_url: string;
 }
 
 export function getServerApiBase(): string {

@@ -8,7 +8,7 @@ from django.db import transaction
 from django.http import HttpRequest
 
 from cart.models import Cart, CartItem, WishlistItem
-from catalog.services import get_variant_info, get_variants_by_ids
+from catalog.services import get_variant_info, get_variant_pictures, get_variants_by_ids
 from inventory.services import get_stock_status_map, release_reservation, reserve_stock
 
 MAX_ITEM_QUANTITY = 10
@@ -165,6 +165,7 @@ def list_wishlist(user_id: int) -> list[dict[str, Any]]:
     items = list(WishlistItem.objects.filter(user_id=user_id))
     variants_map = get_variants_by_ids([i.variant_id for i in items])
     stock_map = get_stock_status_map([i.variant_id for i in items])
+    pictures = get_variant_pictures(list(variants_map))
     result = []
     for item in items:
         v = variants_map.get(item.variant_id)
@@ -180,6 +181,7 @@ def list_wishlist(user_id: int) -> list[dict[str, Any]]:
                 "price_inr": str(v["price_inr"]),
                 "gst_rate": str(v["gst_rate"]),
                 "stock_status": stock_map.get(item.variant_id, {}).get("status", "out_of_stock"),
+                **pictures[item.variant_id],
             }
         )
     return result

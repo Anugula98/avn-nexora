@@ -4915,6 +4915,7 @@ export interface components {
             readonly id: number;
             invoice_number: string;
             readonly order_id: number;
+            readonly order_number: string;
             /** Format: date-time */
             readonly issued_at: string;
             /** Format: decimal */
@@ -4937,6 +4938,9 @@ export interface components {
         CustomerReturn: {
             id: number;
             order_id: number;
+            order_number: string;
+            /** Format: date-time */
+            created_at: string;
             status: string;
             return_awb: string;
             /** Format: decimal */
@@ -5618,7 +5622,6 @@ export interface components {
             /** @description Empty for a custom print, and for a product that is no longer in the shop. */
             readonly product_slug: string;
             readonly product_type: string;
-            /** @description A picture of the variant, else the product's main one. Empty without a picture. */
             readonly image_url: string;
         };
         /**
@@ -7844,6 +7847,8 @@ export interface components {
             /** Format: decimal */
             gst_rate: string;
             stock_status: string;
+            product_type: string;
+            image_url: string;
         };
     };
     responses: never;
