@@ -57,21 +57,22 @@ class Command(BaseCommand):
             )
 
     def _workshop(self) -> None:
-        """One available demo printer and PLA spool, so the operator console can run a job."""
+        """Seed demo printers and a PLA spool for parallel operator console jobs."""
         Printer = apps.get_model("manufacturing", "Printer")
         Spool = apps.get_model("manufacturing", "Spool")
-        Printer.objects.update_or_create(
-            name="DEMO Printer 1",
-            defaults={
-                "model_name": "DEMO CoreXY",
-                "build_volume_x_mm": 256,
-                "build_volume_y_mm": 256,
-                "build_volume_z_mm": 256,
-                "nozzle_sizes_mm": [0.4],
-                "supported_materials": ["pla", "petg"],
-                "status": "available",
-            },
-        )
+        for printer_name in ("DEMO Printer 1", "DEMO Printer 2"):
+            Printer.objects.update_or_create(
+                name=printer_name,
+                defaults={
+                    "model_name": "DEMO CoreXY",
+                    "build_volume_x_mm": 256,
+                    "build_volume_y_mm": 256,
+                    "build_volume_z_mm": 256,
+                    "nozzle_sizes_mm": [0.4],
+                    "supported_materials": ["pla", "petg"],
+                    "status": "available",
+                },
+            )
         Spool.objects.update_or_create(
             spool_code="DEMO-SPOOL-PLA-1",
             defaults={

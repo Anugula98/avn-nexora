@@ -80,7 +80,20 @@ test("upload → preview → configure → quote → accept → pay → job → 
 
   await maker.goto("/admin/manufacturing");
   const jobCard = maker.getByRole("group", { name: `Job ${job.job_number}` });
-  await jobCard.getByLabel(`Assign printer for ${job.job_number}`).selectOption({ label: "DEMO Printer 1 (available)" });
+  const printerSelect = jobCard.getByLabel(`Assign printer for ${job.job_number}`);
+  let chosenPrinter = "";
+  await expect(async () => {
+    const options = await printerSelect.locator("option").all();
+    for (const opt of options) {
+      const text = (await opt.textContent()) ?? "";
+      if (text.endsWith("(available)")) {
+        chosenPrinter = (await opt.getAttribute("value")) ?? "";
+        break;
+      }
+    }
+    expect(chosenPrinter).not.toBe("");
+  }).toPass({ timeout: 30_000 });
+  await printerSelect.selectOption(chosenPrinter);
   await jobCard.getByRole("button", { name: "Start" }).click();
   await jobCard.getByLabel(`Actual grams for ${job.job_number}`).fill("14.5");
   await jobCard.getByLabel(`Actual hours for ${job.job_number}`).fill("1.5");
