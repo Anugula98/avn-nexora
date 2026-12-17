@@ -300,7 +300,7 @@ def shop_files() -> dict[str, str]:
     root = REPO / "frontend" / "src"
     return {
         path.relative_to(REPO).as_posix(): path.read_text(encoding="utf-8")
-        for path in sorted(root.rglob("*.ts*"))
+        for path in sorted(root.rglob("*.ts*"), key=Path.as_posix)  # same order on Windows
         if "__tests__" not in path.parts
         and path.name != "schema.d.ts"
         and "contract" not in path.parts

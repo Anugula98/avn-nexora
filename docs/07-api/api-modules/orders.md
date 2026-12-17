@@ -173,7 +173,7 @@ List the customer's orders.
 | Authentication | Signed session cookie |
 | View | `orders.views.CustomerOrderListView` |
 | Related tables | `orders.Order` |
-| Called by | `frontend/src/app/account/returns/page.tsx`, `frontend/src/app/orders/page.tsx`, `frontend/src/app/tracking/TrackingForm.tsx`, `frontend/src/components/account/accountPages.ts`, `frontend/src/components/account/OrderLink.tsx`, `frontend/src/components/layout/Footer.tsx`, `frontend/src/components/orders/OrderDetails.tsx` |
+| Called by | `frontend/src/app/account/returns/page.tsx`, `frontend/src/app/orders/page.tsx`, `frontend/src/app/tracking/TrackingForm.tsx`, `frontend/src/components/account/OrderLink.tsx`, `frontend/src/components/account/accountPages.ts`, `frontend/src/components/layout/Footer.tsx`, `frontend/src/components/orders/OrderDetails.tsx` |
 
 **Responses**
 

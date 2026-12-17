@@ -388,7 +388,7 @@ def python_files(label: str) -> list[Path]:
     skip = {"migrations", "tests", "__pycache__", ".venv"}
     return [
         p
-        for p in sorted((BACKEND / label).rglob("*.py"))
+        for p in sorted((BACKEND / label).rglob("*.py"), key=Path.as_posix)
         if not skip & set(p.relative_to(BACKEND).parts)
     ]
 
@@ -432,7 +432,7 @@ def public_functions(label: str) -> list[str]:
 def catalogue_operations() -> dict[str, list[str]]:
     """Catalogue rows per module, from the generated API pages."""
     found: dict[str, list[str]] = defaultdict(list)
-    for page in sorted((DOCS / "07-api" / "api-modules").glob("*.md")):
+    for page in sorted((DOCS / "07-api" / "api-modules").glob("*.md"), key=Path.as_posix):
         for part in page.read_text(encoding="utf-8").split("\n## ")[1:]:
             title, _, rest = part.partition("\n")
             view = re.search(r"\| View \| `([\w.]+)` \|", rest)
@@ -504,7 +504,9 @@ def module_block(label: str) -> list[str]:
             "",
         ]
     commands = BACKEND / label / "management" / "commands"
-    names = [p.stem for p in sorted(commands.glob("*.py")) if p.stem != "__init__"]
+    names = [
+        p.stem for p in sorted(commands.glob("*.py"), key=Path.as_posix) if p.stem != "__init__"
+    ]
     if names:
         lines += ["### Commands", "", ", ".join(f"`python manage.py {n}`" for n in names) + ".", ""]
     used_by = sorted(other for other, uses in DEPENDS.items() if label in uses)
