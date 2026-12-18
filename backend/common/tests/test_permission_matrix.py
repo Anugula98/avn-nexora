@@ -86,6 +86,8 @@ PUBLIC: dict[str, set[str]] = {
     "api/v1/promotions/validate/": {"post"},
     "api/v1/checkout/sessions/": {"post"},
     "api/v1/checkout/sessions/<str:session_token>/confirm/": {"post"},
+    # Public PIN-code delivery estimate on product and checkout pages.
+    "api/v1/shipping/estimate/": {"get"},
     # Guest order access: needs the order's email or lookup token (orders.services).
     "api/v1/orders/<str:order_number>/": {"get"},
     "api/v1/orders/<str:order_number>/tracking/": {"get", "post"},
