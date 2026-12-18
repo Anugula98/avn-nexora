@@ -475,7 +475,7 @@ Create a price list.
 | `description` | string | No | — |
 | `currency` | integer | Yes | — |
 | `customer_price_group` | integer | No | — |
-| `priority` | int64 | No | at least 0; at most 9223372036854775807 |
+| `priority` | integer | No | at least 0; at most 2147483647 |
 | `price_includes_tax` | boolean | No | — |
 | `effective_from` | date | Yes | — |
 | `effective_to` | date | No | — |
@@ -584,8 +584,8 @@ Create a quantity price tier.
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
 | `price_list_item` | integer | Yes | — |
-| `minimum_quantity` | int64 | Yes | at least 0; at most 9223372036854775807 |
-| `maximum_quantity` | int64 | No | at least 0; at most 9223372036854775807 |
+| `minimum_quantity` | integer | Yes | at least 0; at most 2147483647 |
+| `maximum_quantity` | integer | No | at least 0; at most 2147483647 |
 | `pricing_method` | string | No | one of `fixed_unit_price`, `discount_percentage` |
 | `discount_percentage` | decimal | No | pattern `^-?\d{0,3}(?:\.\d{0,2})?$` |
 | `fixed_unit_price` | decimal | No | pattern `^-?\d{0,10}(?:\.\d{0,2})?$` |
@@ -696,7 +696,7 @@ Create a pricing rule.
 | `description` | string | No | — |
 | `conditions` | any | No | — |
 | `actions` | any | No | — |
-| `priority` | int64 | No | at least 0; at most 9223372036854775807 |
+| `priority` | integer | No | at least 0; at most 2147483647 |
 | `is_stackable` | boolean | No | — |
 | `effective_from` | date | Yes | — |
 | `effective_to` | date | No | — |

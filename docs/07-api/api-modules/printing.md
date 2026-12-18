@@ -236,9 +236,9 @@ Create a printer size.
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
 | `name` | string | Yes | at most 120 characters; at least 1 characters |
-| `build_volume_x_mm` | int64 | No | at least 0; at most 9223372036854775807 |
-| `build_volume_y_mm` | int64 | No | at least 0; at most 9223372036854775807 |
-| `build_volume_z_mm` | int64 | No | at least 0; at most 9223372036854775807 |
+| `build_volume_x_mm` | integer | No | at least 0; at most 2147483647 |
+| `build_volume_y_mm` | integer | No | at least 0; at most 2147483647 |
+| `build_volume_z_mm` | integer | No | at least 0; at most 2147483647 |
 | `is_active` | boolean | No | — |
 | `notes` | string | No | at most 255 characters |
 
@@ -302,9 +302,9 @@ Change a printer size.
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
 | `name` | string | No | at most 120 characters; at least 1 characters |
-| `build_volume_x_mm` | int64 | No | at least 0; at most 9223372036854775807 |
-| `build_volume_y_mm` | int64 | No | at least 0; at most 9223372036854775807 |
-| `build_volume_z_mm` | int64 | No | at least 0; at most 9223372036854775807 |
+| `build_volume_x_mm` | integer | No | at least 0; at most 2147483647 |
+| `build_volume_y_mm` | integer | No | at least 0; at most 2147483647 |
+| `build_volume_z_mm` | integer | No | at least 0; at most 2147483647 |
 | `is_active` | boolean | No | — |
 | `notes` | string | No | at most 255 characters |
 
@@ -394,10 +394,10 @@ Change upload limits and storage periods.
 
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
-| `max_file_size_mb` | int64 | No | at least 0; at most 9223372036854775807 |
-| `abandoned_upload_retention_hours` | int64 | No | at least 0; at most 9223372036854775807 |
-| `completed_upload_retention_days` | int64 | No | at least 0; at most 9223372036854775807 |
-| `signed_url_expiry_seconds` | int64 | No | at least 0; at most 9223372036854775807 |
+| `max_file_size_mb` | integer | No | at least 0; at most 2147483647 |
+| `abandoned_upload_retention_hours` | integer | No | at least 0; at most 2147483647 |
+| `completed_upload_retention_days` | integer | No | at least 0; at most 2147483647 |
+| `signed_url_expiry_seconds` | integer | No | at least 0; at most 2147483647 |
 
 Example request:
 

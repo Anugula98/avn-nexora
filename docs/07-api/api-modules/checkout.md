@@ -69,11 +69,11 @@ Change the default seller's details.
 | `pan` | string | No | at most 10 characters; pattern `^[A-Z]{5}[0-9]{4}[A-Z]$` |
 | `state_name` | string | No | at most 100 characters; at least 1 characters |
 | `state_code` | string | No | at most 4 characters; at least 1 characters |
-| `address` | string | No | at least 1 characters |
+| `address` | string | No | — |
 | `bank_details` | string | No | — |
 | `invoice_prefix` | string | No | at most 20 characters; at least 1 characters |
 | `credit_note_prefix` | string | No | at most 20 characters; at least 1 characters |
-| `invoice_footer` | string | No | at most 255 characters; at least 1 characters |
+| `invoice_footer` | string | No | at most 255 characters |
 | `requires_professional_review` | boolean | No | — |
 
 Example request:

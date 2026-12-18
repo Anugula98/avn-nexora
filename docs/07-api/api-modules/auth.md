@@ -417,6 +417,8 @@ Example request:
 | 400 | The input is invalid, or a business rule refuses the request |
 | 403 | Not signed in, not allowed, or the CSRF token is missing |
 
+The schema does not describe the 200 body; see the view.
+
 ## API-361 · GET `/api/v1/auth/me/export/`
 
 Export the signed-in customer's personal data as JSON.
@@ -436,6 +438,8 @@ Export the signed-in customer's personal data as JSON.
 | --- | --- |
 | 200 | Success |
 | 403 | Not signed in, not allowed, or the CSRF token is missing |
+
+The schema does not describe the 200 body; see the view.
 
 ## API-011 · POST `/api/v1/auth/mfa/disable/`
 

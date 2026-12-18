@@ -24,7 +24,7 @@ Create a quantity price tier for business orders.
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
 | `variant_id` | int64 | Yes | at least 0; at most 9223372036854775807 |
-| `min_quantity` | int64 | Yes | at least 0; at most 9223372036854775807 |
+| `min_quantity` | integer | Yes | at least 0; at most 2147483647 |
 | `unit_price_inr` | decimal | Yes | pattern `^-?\d{0,10}(?:\.\d{0,2})?$` |
 | `is_active` | boolean | No | — |
 
@@ -234,7 +234,7 @@ Set an agreed price for a company.
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
 | `variant_id` | int64 | Yes | at least 0; at most 9223372036854775807 |
-| `min_quantity` | int64 | No | at least 0; at most 9223372036854775807 |
+| `min_quantity` | integer | No | at least 0; at most 2147483647 |
 | `negotiated_unit_price_inr` | decimal | Yes | pattern `^-?\d{0,10}(?:\.\d{0,2})?$` |
 | `is_active` | boolean | No | — |
 

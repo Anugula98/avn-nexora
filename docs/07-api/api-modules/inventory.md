@@ -65,7 +65,7 @@ Request a stock adjustment, which waits for approval.
 | --- | --- | --- | --- |
 | `variant_id` | int64 | Yes | at least 0; at most 9223372036854775807 |
 | `adjustment_type` | string | No | at most 24 characters; at least 1 characters |
-| `quantity` | int64 | Yes | at least -9223372036854775808; at most 9223372036854775807 |
+| `quantity` | integer | Yes | at least -2147483648; at most 2147483647 |
 | `reason` | string | Yes | at most 255 characters; at least 1 characters |
 | `status` | string | No | one of `pending`, `approved`, `rejected` |
 | `approved_at` | date-time | No | — |
@@ -232,7 +232,7 @@ Create a stock batch.
 | `manufacturing_date` | date | No | — |
 | `received_date` | date | No | — |
 | `expiry_date` | date | No | — |
-| `quantity` | int64 | No | at least 0; at most 9223372036854775807 |
+| `quantity` | integer | No | at least 0; at most 2147483647 |
 | `quality_status` | string | No | one of `approved`, `quarantine`, `expired`, `damaged` |
 | `unit_cost` | decimal | No | pattern `^-?\d{0,10}(?:\.\d{0,2})?$` |
 | `is_active` | boolean | No | — |
@@ -466,7 +466,7 @@ Create a warehouse bin or zone.
 | `code` | string | Yes | at most 32 characters; at least 1 characters |
 | `name` | string | Yes | at most 120 characters; at least 1 characters |
 | `location_type` | string | No | one of `zone`, `rack`, `shelf`, `bin`, `receiving`, `packing`, `quarantine`, `damaged` |
-| `capacity` | int64 | No | at least 0; at most 9223372036854775807 |
+| `capacity` | integer | No | at least 0; at most 2147483647 |
 | `is_sellable` | boolean | No | — |
 | `is_active` | boolean | No | — |
 
@@ -757,12 +757,12 @@ Create a reorder rule.
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
 | `variant_id` | int64 | Yes | at least 0; at most 9223372036854775807 |
-| `minimum_stock` | int64 | No | at least 0; at most 9223372036854775807 |
-| `maximum_stock` | int64 | No | at least 0; at most 9223372036854775807 |
-| `reorder_point` | int64 | No | at least 0; at most 9223372036854775807 |
-| `reorder_quantity` | int64 | No | at least 0; at most 9223372036854775807 |
-| `safety_stock` | int64 | No | at least 0; at most 9223372036854775807 |
-| `lead_time_days` | int64 | No | at least 0; at most 9223372036854775807 |
+| `minimum_stock` | integer | No | at least 0; at most 2147483647 |
+| `maximum_stock` | integer | No | at least 0; at most 2147483647 |
+| `reorder_point` | integer | No | at least 0; at most 2147483647 |
+| `reorder_quantity` | integer | No | at least 0; at most 2147483647 |
+| `safety_stock` | integer | No | at least 0; at most 2147483647 |
+| `lead_time_days` | integer | No | at least 0; at most 2147483647 |
 | `auto_replenishment_enabled` | boolean | No | — |
 | `is_active` | boolean | No | — |
 | `warehouse` | integer | Yes | — |
@@ -1138,8 +1138,8 @@ Link a supplier to a variant.
 | `supplier_sku` | string | No | at most 80 characters |
 | `procurement_price` | decimal | No | pattern `^-?\d{0,10}(?:\.\d{0,2})?$` |
 | `currency_code` | string | No | at most 8 characters; at least 1 characters |
-| `minimum_order_quantity` | int64 | No | at least 0; at most 9223372036854775807 |
-| `lead_time_days` | int64 | No | at least 0; at most 9223372036854775807 |
+| `minimum_order_quantity` | integer | No | at least 0; at most 2147483647 |
+| `lead_time_days` | integer | No | at least 0; at most 2147483647 |
 | `is_preferred` | boolean | No | — |
 | `is_active` | boolean | No | — |
 | `supplier` | integer | Yes | — |
@@ -1245,7 +1245,7 @@ Create a supplier.
 | `phone` | string | No | at most 20 characters |
 | `gstin` | string | No | at most 15 characters |
 | `contact_person` | string | No | at most 120 characters |
-| `lead_time_days` | int64 | No | at least 0; at most 9223372036854775807 |
+| `lead_time_days` | integer | No | at least 0; at most 2147483647 |
 | `is_active` | boolean | No | — |
 
 Example request:

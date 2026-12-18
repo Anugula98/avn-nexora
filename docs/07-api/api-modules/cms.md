@@ -295,7 +295,7 @@ Create a banner.
 | `link_url` | string | No | at most 500 characters |
 | `cta_label` | string | No | at most 80 characters |
 | `placement` | string | No | one of `hero`, `promo_bar`, `category` |
-| `sort_order` | int64 | No | at least 0; at most 9223372036854775807 |
+| `sort_order` | integer | No | at least 0; at most 2147483647 |
 | `is_published` | boolean | No | — |
 | `starts_at` | date-time | No | — |
 | `ends_at` | date-time | No | — |
@@ -600,7 +600,7 @@ Create a menu item.
 | `href` | string | Yes | at most 300 characters; at least 1 characters |
 | `location` | string | No | one of `header`, `footer`, `mega_menu` |
 | `parent` | uuid | No | — |
-| `sort_order` | int64 | No | at least 0; at most 9223372036854775807 |
+| `sort_order` | integer | No | at least 0; at most 2147483647 |
 | `is_published` | boolean | No | — |
 
 Example request:
@@ -962,7 +962,7 @@ Create a redirect.
 | --- | --- | --- | --- |
 | `source_path` | string | Yes | at most 300 characters; at least 1 characters |
 | `target_path` | string | Yes | at most 300 characters; at least 1 characters |
-| `status_code` | int64 | No | at least 0; at most 9223372036854775807 |
+| `status_code` | integer | No | at least 0; at most 32767 |
 | `is_active` | boolean | No | — |
 
 Example request:
