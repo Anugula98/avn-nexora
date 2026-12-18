@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AVN Nexora OMS — Orders</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0B111A; color: #E2E8F0; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 16px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid #334155; background: #151E2B; color: #E2E8F0; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { border-color: #10B981; }
+    .btn-primary { background: #10B981; border-color: #10B981; color: #042F2E; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .card { background: #151E2B; border: 1px solid #1E293B; border-radius: 12px; padding: 14px 16px; }
+    .stat-val { font-size: 24px; font-weight: 700; color: #FFFFFF; }
+    .stat-lbl { font-size: 12px; color: #94A3B8; margin-top: 2px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    input, select { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #0F172A; color: #E2E8F0; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px; text-align: left; border-top: 1px solid #1E293B; }
+    th { background: #0F172A; color: #94A3B8; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; border-top: 0; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #1E293B; color: #CBD5E1; }
+    .badge-paid, .badge-delivered { background: rgba(16,185,129,.15); color: #34D399; }
+    .badge-shipped, .badge-processing { background: rgba(20,184,166,.15); color: #2DD4BF; }
+    .badge-cancelled { background: rgba(244,63,94,.15); color: #FB7185; }
+    .msg { padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; }
+    .msg-success { background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35); color: #6EE7B7; }
+    .msg-error { background: rgba(244,63,94,.12); border: 1px solid rgba(244,63,94,.35); color: #FDA4AF; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1 style="margin:0;font-size:24px;">AVN Nexora — Order Management System (OMS)</h1>
+        <p style="margin:4px 0 0;font-size:13px;color:#94A3B8;">Manage orders, delivery details, status transitions, and Delhivery shipments.</p>
+      </div>
+      <div class="nav">
+        <a class="btn" href="/admin/">Django Admin</a>
+        <a class="btn" href="/admin/orders/order/">Orders in Admin</a>
+      </div>
+    </div>
+
+    {% for message in messages %}
+      <div class="msg {% if 'error' in message.tags %}msg-error{% else %}msg-success{% endif %}">{{ message }}</div>
+    {% endfor %}
+
+    <div class="stats">
+      <div class="card"><div class="stat-val">{{ counts.total }}</div><div class="stat-lbl">Total Orders</div></div>
+      <div class="card"><div class="stat-val">{{ counts.paid }}</div><div class="stat-lbl">Paid (Ready)</div></div>
+      <div class="card"><div class="stat-val">{{ counts.processing }}</div><div class="stat-lbl">Processing</div></div>
+      <div class="card"><div class="stat-val">{{ counts.shipped }}</div><div class="stat-lbl">Shipped</div></div>
+      <div class="card"><div class="stat-val">{{ counts.delivered }}</div><div class="stat-lbl">Delivered</div></div>
+    </div>
+
+    <form method="get" class="filters">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search order #, name or email...">
+      <select name="status">
+        <option value="">All statuses</option>
+        {% for val, lbl in status_choices %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ lbl }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">Filter</button>
+      {% if q or status_filter %}
+        <a href="{% url 'oms-list' %}" class="btn">Reset</a>
+      {% endif %}
+    </form>
+
+    <div class="card" style="padding:0;overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Expected Delivery</th>
+            <th>Total</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td>
+                <strong>{{ order.order_number }}</strong>
+                <div style="font-size:12px;color:#94A3B8;">{{ order.created_at|date:"d M Y, H:i" }}</div>
+              </td>
+              <td>
+                {% if order.customer_name %}<div><strong>{{ order.customer_name }}</strong></div>{% elif order.shipping_address %}<div><strong>{{ order.shipping_address.recipient_name }}</strong></div>{% endif %}
+                <div style="color:#94A3B8;">{{ order.customer_email }}</div>
+              </td>
+              <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+              <td style="color:#94A3B8;">{% if order.expected_delivery_date %}{{ order.expected_delivery_date|date:"d M Y" }}{% else %}—{% endif %}</td>
+              <td><strong>₹{{ order.total_inr }}</strong></td>
+              <td>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a class="btn" href="{% url 'oms-detail' order.pk %}">Manage</a>
+                  {% if order.status == 'paid' or order.status == 'processing' %}
+                    <form method="post" style="margin:0;">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="ship">
+                      <input type="hidden" name="order_id" value="{{ order.pk }}">
+                      <button type="submit" class="btn btn-primary">Create Shipment</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" style="color:#94A3B8;">No orders found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

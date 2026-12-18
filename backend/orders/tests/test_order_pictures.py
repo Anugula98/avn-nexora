@@ -145,6 +145,7 @@ def test_invoices_and_returns_name_their_order(buyer: User, black: ProductVarian
             rows = client.get(url).json()
         assert rows[0]["order_number"] == order.order_number
         # With a transaction per request, Django adds SAVEPOINT commands; they read no data.
+        # /api/v1/invoices/ also runs one constant query for paid orders missing an invoice.
         reads = [q["sql"] for q in captured if "SAVEPOINT" not in q["sql"]]
-        assert len(reads) == 1, reads
+        assert len(reads) <= (2 if url == "/api/v1/invoices/" else 1), reads
     assert rows[0]["created_at"]

@@ -81,6 +81,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "id",
             "order_number",
             "lookup_token",
+            "customer_name",
             "customer_email",
             "channel",
             "seller",
@@ -99,3 +100,22 @@ class OrderSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = fields
+
+
+class AdminOrderAddressUpdateSerializer(serializers.Serializer):
+    recipient_name = serializers.CharField(max_length=150, required=False)
+    phone = serializers.CharField(max_length=20, required=False)
+    line1 = serializers.CharField(max_length=255, required=False)
+    line2 = serializers.CharField(max_length=255, required=False, allow_blank=True)
+    city = serializers.CharField(max_length=100, required=False)
+    state = serializers.CharField(max_length=100, required=False)
+    pin_code = serializers.RegexField(r"^\d{6}$", required=False)
+
+
+class AdminOrderUpdateSerializer(serializers.Serializer):
+    customer_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    estimated_days = serializers.IntegerField(
+        min_value=1, max_value=90, required=False, allow_null=True
+    )
+    expected_delivery_date = serializers.DateField(required=False, allow_null=True)
+    shipping_address = AdminOrderAddressUpdateSerializer(required=False)

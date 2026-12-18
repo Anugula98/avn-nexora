@@ -175,7 +175,11 @@ export function OrderDetails({ number }: { number: string }) {
       const items = Array.isArray(list) ? list : list.results ?? [];
       const match = items.find((inv) => inv.order_number === order.order_number);
       if (!match) {
-        setInvoiceError("Invoice is not available yet — it is generated after payment.");
+        setInvoiceError(
+          order.status === "pending_payment"
+            ? "Invoice is not available yet — it is generated after payment."
+            : "Invoice is not available yet — please try again in a moment.",
+        );
         return;
       }
       const data = await apiRequest<{ download_url: string }>(`/invoices/${match.id}/download-link/`, { cache: "no-store" });

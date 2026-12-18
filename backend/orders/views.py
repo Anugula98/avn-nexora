@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 from accounts.rbac import RBACPermission
 from orders import services
 from orders.models import Order
-from orders.serializers import OrderSerializer
+from orders.serializers import AdminOrderUpdateSerializer, OrderSerializer
 
 
 class CustomerOrderListView(APIView):
@@ -49,7 +49,11 @@ class AdminOrderListView(APIView):
         if channel := str(request.query_params.get("channel", "")).strip():
             qs = qs.filter(channel__code=channel)
         if q := str(request.query_params.get("q", "")).strip():
-            qs = qs.filter(Q(order_number__icontains=q) | Q(customer_email__icontains=q))
+            qs = qs.filter(
+                Q(order_number__icontains=q)
+                | Q(customer_email__icontains=q)
+                | Q(customer_name__icontains=q)
+            )
         return Response(OrderSerializer(qs[:100], many=True).data)
 
 
@@ -110,6 +114,37 @@ class AdminOrderTransitionView(APIView):
                 updated = services.transition(
                     order_id, to_status, actor=request.user, reason=reason
                 )
+        except Order.DoesNotExist:
+            return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(OrderSerializer(updated).data)
+
+
+class AdminOrderDetailView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_order"
+
+    @extend_schema(responses=OrderSerializer)
+    def get(self, request: Request, order_id: int) -> Response:
+        order = get_object_or_404(
+            Order.objects.select_related("shipping_address", "channel", "seller").prefetch_related(
+                "lines__variant__product__media_links__media_asset", "status_history"
+            ),
+            pk=order_id,
+        )
+        return Response(OrderSerializer(order).data)
+
+    @extend_schema(request=AdminOrderUpdateSerializer, responses=OrderSerializer)
+    def patch(self, request: Request, order_id: int) -> Response:
+        serializer = AdminOrderUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            updated = services.update_order_details(
+                order_id=order_id,
+                data=serializer.validated_data,
+                actor=request.user,
+            )
         except Order.DoesNotExist:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
         except DjangoValidationError as exc:

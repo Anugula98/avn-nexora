@@ -36,7 +36,7 @@ SESSION_KEY = "two_step"
 PENDING = "pending"
 DONE = "done"
 NEW_SECRET_KEY = "two_step_new_secret"  # noqa: S105
-STAFF_PATHS = ("/admin/", "/cms-admin/")
+STAFF_PATHS = ("/admin/", "/cms-admin/", "/oms/")
 
 
 def needs_two_step(user: User) -> bool:

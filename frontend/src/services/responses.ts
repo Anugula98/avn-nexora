@@ -53,7 +53,17 @@ export interface AdminOrder {
   order_number: string;
   customer_email: string;
   status: string;
+  subtotal_inr: string;
+  discount_inr: string;
+  tax_inr: string;
+  shipping_inr: string;
   total_inr: string;
+  estimated_days?: number | null;
+  expected_delivery_date?: string | null;
+  created_at: string;
+  lines: CustomerOrderLine[];
+  shipping_address: OrderAddress | null;
+  status_history: { from_status: string; to_status: string; reason: string; created_at: string }[];
 }
 
 export interface CustomerInvoice {

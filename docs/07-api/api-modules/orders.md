@@ -63,6 +63,69 @@ Example 200 response (`list of Order`):
 ]
 ```
 
+## API-362 · GET `/api/v1/admin/orders/<int:order_id>/`
+
+Read full details of one order for staff.
+
+| | |
+| --- | --- |
+| Access | Staff: `accounts.manage_order` |
+| Authentication | Signed session cookie |
+| View | `orders.views.AdminOrderDetailView` |
+| Related tables | `orders.Order` |
+| Called by | `frontend/src/app/admin/orders/page.tsx` |
+
+**Parameters**
+
+| Name | In | Type | Required | Notes |
+| --- | --- | --- | --- | --- |
+| `order_id` | path | int | Yes | — |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+| 404 | Not found, not visible to this caller, or hidden by a feature flag |
+
+## API-363 · PATCH `/api/v1/admin/orders/<int:order_id>/`
+
+Read full details of one order for staff.
+
+| | |
+| --- | --- |
+| Access | Staff: `accounts.manage_order` |
+| Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
+| View | `orders.views.AdminOrderDetailView` |
+| Services | `orders.services.update_order_details` |
+| Related tables | `audit.AuditLog`, `orders.Order` |
+| Called by | `frontend/src/app/admin/orders/page.tsx` |
+
+**Parameters**
+
+| Name | In | Type | Required | Notes |
+| --- | --- | --- | --- | --- |
+| `order_id` | path | int | Yes | — |
+
+**Request body** (`application/json`, checked by `AdminOrderUpdateSerializer`)
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `customer_name` | char | No |
+| `estimated_days` | integer | No |
+| `expected_delivery_date` | date | No |
+| `shipping_address` | adminorderaddressupdateserializer | No |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 400 | The input is invalid, or a business rule refuses the request |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+| 404 | Not found, not visible to this caller, or hidden by a feature flag |
+
 ## API-218 · POST `/api/v1/admin/orders/<int:order_id>/transition/`
 
 Move an order to another status, as far as the order rules allow.
@@ -74,7 +137,7 @@ Move an order to another status, as far as the order rules allow.
 | View | `orders.views.AdminOrderTransitionView` |
 | Services | `orders.services.cancel_order`, `orders.services.transition` |
 | Related tables | `audit.AuditLog`, `events.DomainEvent`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.Warehouse`, `orders.Order`, `orders.OrderStatusHistory` |
-| Called by | No shop page found; staff tool, provider or API only |
+| Called by | `frontend/src/app/admin/orders/page.tsx` |
 
 **Parameters**
 

@@ -78,7 +78,8 @@ List the customer's invoices.
 | Access | Signed in |
 | Authentication | Signed session cookie |
 | View | `invoices.views.CustomerInvoiceListView` |
-| Related tables | `invoices.Invoice` |
+| Services | `invoices.services.ensure_invoices_for_user` |
+| Related tables | `checkout.Seller`, `events.DomainEvent`, `invoices.Invoice`, `invoices.InvoiceCounter`, `orders.Order` |
 | Called by | `frontend/src/app/account/invoices/page.tsx`, `frontend/src/components/orders/OrderDetails.tsx` |
 
 **Responses**

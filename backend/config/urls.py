@@ -3,6 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import HttpResponse
 from django.urls import include, path
+from django.views.generic import RedirectView
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
@@ -12,6 +13,7 @@ from common.metrics import prometheus_metrics_view
 from common.views import healthz, readyz, root_index
 from editorial.api import api_router as wagtail_api_router
 from editorial.storefront import published_blog, published_editorial, published_storefront
+from orders.oms import oms_detail_view, oms_list_view
 
 urlpatterns = [
     path("", root_index, name="root-index"),
@@ -21,6 +23,9 @@ urlpatterns = [
     path("metrics", prometheus_metrics_view, name="prometheus-metrics"),
     path("admin/two-step/", two_step_view, name="staff-two-step"),
     path("admin/", admin.site.urls),
+    path("oms", RedirectView.as_view(url="/oms/", permanent=False)),
+    path("oms/", oms_list_view, name="oms-list"),
+    path("oms/<int:order_id>/", oms_detail_view, name="oms-detail"),
     path("cms-admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
     path("api/v2/cms/storefront/", published_storefront, name="published-storefront"),

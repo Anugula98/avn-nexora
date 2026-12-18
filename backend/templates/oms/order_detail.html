@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage {{ order.order_number }} — AVN Nexora OMS</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0B111A; color: #E2E8F0; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .grid { display: grid; gap: 20px; grid-template-columns: 2fr 1fr; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #151E2B; border: 1px solid #1E293B; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid #334155; background: #1E293B; color: #E2E8F0; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { border-color: #10B981; }
+    .btn-primary { background: #10B981; border-color: #10B981; color: #042F2E; }
+    .btn-danger { background: rgba(244,63,94,.15); border-color: rgba(244,63,94,.45); color: #FDA4AF; }
+    label { display: block; font-size: 12px; color: #94A3B8; margin-bottom: 4px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid #334155; background: #0F172A; color: #E2E8F0; font-size: 14px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .full { margin-bottom: 12px; }
+    .msg { padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; }
+    .msg-success { background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35); color: #6EE7B7; }
+    .msg-error { background: rgba(244,63,94,.12); border: 1px solid rgba(244,63,94,.35); color: #FDA4AF; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { padding: 8px 0; border-top: 1px solid #1E293B; font-size: 14px; }
+    li:first-child { border-top: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <a href="{% url 'oms-list' %}" style="color:#34D399;text-decoration:none;font-size:13px;">&larr; Back to OMS Orders</a>
+        <h1 style="margin:6px 0 0;font-size:24px;">Order {{ order.order_number }}</h1>
+        <p style="margin:4px 0 0;font-size:13px;color:#94A3B8;">{{ order.customer_email }} • Status: <strong>{{ order.get_status_display }}</strong> • Total: <strong>₹{{ order.total_inr }}</strong></p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <a class="btn" href="/admin/orders/order/{{ order.pk }}/change/">Edit in Django Admin</a>
+      </div>
+    </div>
+
+    {% for message in messages %}
+      <div class="msg {% if 'error' in message.tags %}msg-error{% else %}msg-success{% endif %}">{{ message }}</div>
+    {% endfor %}
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:16px;">Edit Order &amp; Delivery Details</h2>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_details">
+            <div class="full">
+              <label>Customer Name</label>
+              <input type="text" name="customer_name" value="{{ order.customer_name }}">
+            </div>
+            <div class="row2">
+              <div>
+                <label>Expected Delivery Date</label>
+                <input type="date" name="expected_delivery_date" value="{% if order.expected_delivery_date %}{{ order.expected_delivery_date|date:'Y-m-d' }}{% endif %}">
+              </div>
+              <div>
+                <label>Estimated Days</label>
+                <input type="number" min="1" max="90" name="estimated_days" value="{{ order.estimated_days|default:'' }}">
+              </div>
+            </div>
+            {% if address %}
+              <div class="row2">
+                <div><label>Recipient Name</label><input type="text" name="recipient_name" value="{{ address.recipient_name }}"></div>
+                <div><label>Phone</label><input type="text" name="phone" value="{{ address.phone }}"></div>
+              </div>
+              <div class="full"><label>Address Line 1</label><input type="text" name="line1" value="{{ address.line1 }}"></div>
+              <div class="full"><label>Address Line 2</label><input type="text" name="line2" value="{{ address.line2 }}"></div>
+              <div class="row2">
+                <div><label>City</label><input type="text" name="city" value="{{ address.city }}"></div>
+                <div><label>State</label><input type="text" name="state" value="{{ address.state }}"></div>
+              </div>
+              <div class="full"><label>PIN Code</label><input type="text" maxlength="6" name="pin_code" value="{{ address.pin_code }}"></div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">Save Details</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:16px;">Items</h2>
+          <ul>
+            {% for line in order.lines.all %}
+              <li style="display:flex;justify-content:space-between;gap:12px;">
+                <span>{{ line.name }} ({{ line.sku }}) &times; {{ line.quantity }}</span>
+                <strong>₹{{ line.line_total_inr }}</strong>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:16px;">Status &amp; Courier Actions</h2>
+          {% if shipment %}
+            <p style="font-size:13px;color:#34D399;margin:0 0 12px;">
+              Courier: <strong>{{ shipment.courier }}</strong><br>
+              AWB: <strong>{{ shipment.awb_number }}</strong> ({{ shipment.status }})
+            </p>
+          {% endif %}
+          {% if order.status == 'paid' or order.status == 'processing' %}
+            <form method="post" style="margin-bottom:12px;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="ship">
+              <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Create Shipment (Delhivery)</button>
+            </form>
+          {% endif %}
+
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="transition">
+            <div class="full">
+              <label>Reason / Note (optional)</label>
+              <input type="text" name="reason" placeholder="Reason for status change...">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              {% if order.status == 'paid' %}
+                <button type="submit" name="to_status" value="processing" class="btn">Mark Processing</button>
+              {% endif %}
+              {% if order.status == 'shipped' %}
+                <button type="submit" name="to_status" value="delivered" class="btn btn-primary">Mark Delivered</button>
+              {% endif %}
+              {% if order.status == 'pending_payment' or order.status == 'paid' or order.status == 'processing' %}
+                <button type="submit" name="to_status" value="cancelled" class="btn btn-danger">Cancel &amp; Refund</button>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 12px;font-size:16px;">Status History</h2>
+          <ul>
+            {% for h in order.status_history.all %}
+              <li>
+                <strong>{{ h.to_status }}</strong>
+                <div style="font-size:12px;color:#94A3B8;">{{ h.created_at|date:"d M Y, H:i" }}{% if h.reason %} • {{ h.reason }}{% endif %}</div>
+              </li>
+            {% empty %}
+              <li style="color:#94A3B8;">No transitions yet.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

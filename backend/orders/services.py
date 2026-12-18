@@ -117,6 +117,11 @@ def transition(
     return order
 
 
+def _customer_name(actor: Any, address_data: dict[str, str]) -> str:
+    full_name = str(getattr(actor, "full_name", "") or "").strip()
+    return (full_name or str(address_data.get("recipient_name", "")).strip())[:150]
+
+
 @transaction.atomic
 def create_order_from_cart(
     *,
@@ -153,6 +158,7 @@ def create_order_from_cart(
     order = Order.objects.create(
         user_id=user_id,
         channel=channel or get_default_channel(),
+        customer_name=_customer_name(actor, address_data),
         customer_email=customer_email.strip().lower(),
         subtotal_inr=subtotal,
         discount_inr=discount_inr,
@@ -256,6 +262,7 @@ def create_order_from_quote(
     order = Order.objects.create(
         user_id=user_id,
         channel=channel or get_default_channel(),
+        customer_name=_customer_name(actor, address_data),
         customer_email=customer_email.strip().lower(),
         subtotal_inr=subtotal_inr,
         discount_inr=Decimal("0.00"),
@@ -449,3 +456,90 @@ def get_order_snapshot_for_invoice(order_id: int) -> dict[str, Any]:
             for line in order.lines.all()
         ],
     }
+
+
+@transaction.atomic
+def update_order_details(
+    *,
+    order_id: int,
+    data: dict[str, Any],
+    actor: Any = None,
+) -> Order:
+    """Update editable OMS order fields (customer name, delivery estimate, shipping address)."""
+    order = Order.objects.select_for_update().select_related("shipping_address").get(pk=order_id)
+    old_values: dict[str, Any] = {}
+    new_values: dict[str, Any] = {}
+    order_fields: list[str] = []
+
+    if "customer_name" in data:
+        val = str(data["customer_name"] or "").strip()[:150]
+        if val != order.customer_name:
+            old_values["customer_name"] = order.customer_name
+            new_values["customer_name"] = val
+            order.customer_name = val
+            order_fields.append("customer_name")
+
+    if "estimated_days" in data:
+        est = data["estimated_days"]
+        if est != order.estimated_days:
+            old_values["estimated_days"] = order.estimated_days
+            new_values["estimated_days"] = est
+            order.estimated_days = est
+            order_fields.append("estimated_days")
+            if est is not None and "expected_delivery_date" not in data:
+                new_date = timezone.localdate() + timedelta(days=int(est))
+                old_values["expected_delivery_date"] = (
+                    order.expected_delivery_date.isoformat()
+                    if order.expected_delivery_date
+                    else None
+                )
+                new_values["expected_delivery_date"] = new_date.isoformat()
+                order.expected_delivery_date = new_date
+                order_fields.append("expected_delivery_date")
+
+    if "expected_delivery_date" in data:
+        dt = data["expected_delivery_date"]
+        if dt != order.expected_delivery_date:
+            old_values["expected_delivery_date"] = (
+                order.expected_delivery_date.isoformat() if order.expected_delivery_date else None
+            )
+            new_values["expected_delivery_date"] = dt.isoformat() if dt else None
+            order.expected_delivery_date = dt
+            order_fields.append("expected_delivery_date")
+
+    if order_fields:
+        order_fields.append("updated_at")
+        order.save(update_fields=order_fields)
+
+    if addr_data := data.get("shipping_address"):
+        addr = getattr(order, "shipping_address", None)
+        if addr is None:
+            raise ValidationError("This order has no shipping address to update.")
+        addr_fields: list[str] = []
+        for field in ("recipient_name", "phone", "line1", "line2", "city", "state", "pin_code"):
+            if field in addr_data:
+                new_val = str(addr_data[field] or "").strip()
+                cur_val = getattr(addr, field)
+                if new_val != cur_val:
+                    old_values[f"shipping_address.{field}"] = cur_val
+                    new_values[f"shipping_address.{field}"] = new_val
+                    setattr(addr, field, new_val)
+                    addr_fields.append(field)
+        if addr_fields:
+            addr.save(update_fields=addr_fields)
+
+    if new_values:
+        record_audit_event(
+            action="update_order_details",
+            model_name="orders.Order",
+            object_id=str(order.pk),
+            actor=actor,
+            old_values=old_values,
+            new_values=new_values,
+        )
+
+    return (
+        Order.objects.select_related("shipping_address", "channel", "seller")
+        .prefetch_related("lines__variant__product__media_links__media_asset", "status_history")
+        .get(pk=order.pk)
+    )

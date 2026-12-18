@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import io
+import logging
 import threading
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
@@ -26,6 +27,7 @@ from orders.services import get_order_snapshot_for_invoice
 DOWNLOAD_SALT = "invoices.download"
 DOWNLOAD_MAX_AGE_SECONDS = 300
 
+logger = logging.getLogger(__name__)
 _sqlite_counter_lock = threading.Lock()
 
 
@@ -268,6 +270,29 @@ def issue_invoice_for_order(
         invoice_number=invoice.invoice_number,
     )
     return invoice
+
+
+def ensure_invoices_for_user(user_id: int) -> None:
+    """Issue any missing invoices for a customer's paid orders (e.g. when no worker is running)."""
+    from orders.models import Order
+
+    paid_statuses = (
+        Order.STATUS_PAID,
+        Order.STATUS_PROCESSING,
+        Order.STATUS_SHIPPED,
+        Order.STATUS_DELIVERED,
+    )
+    existing_order_ids = Invoice.objects.filter(user_id=user_id).values_list("order_id", flat=True)
+    missing_ids = list(
+        Order.objects.filter(user_id=user_id, status__in=paid_statuses)
+        .exclude(pk__in=existing_order_ids)
+        .values_list("pk", flat=True)[:20]
+    )
+    for oid in missing_ids:
+        try:
+            issue_invoice_for_order(order_id=oid)
+        except Exception:  # noqa: BLE001
+            logger.exception("Failed to issue lazy invoice for order %s", oid)
 
 
 @transaction.atomic

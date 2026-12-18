@@ -60,6 +60,7 @@ AdminNotificationLogListView | List sent, failed and waiting emails.
 AdminEmailTemplateListView | List email templates.
 AdminEmailTemplateDetailView | Change the text of an email template.
 AdminOrderListView | List orders for staff.
+AdminOrderDetailView | Read full details of one order for staff.
 AdminOrderTransitionView | Move an order to another status, as far as the order rules allow.
 AdminReconciliationListView | List the latest 100 differences between our payments and the payment provider's.
 AdminCostPriceListCreateView | GET=List cost prices ; POST=Create a cost price
