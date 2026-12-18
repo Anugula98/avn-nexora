@@ -130,9 +130,9 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
 | [PROD-073](#prod-073) | Policy pages are missing | Confirmed blocker | Open | Owner, lawyer |
 | [PROD-074](#prod-074) | Cloudinary address in production | Potential blocker requiring verification | Open | Owner |
-| [PROD-080](#prod-080) | Most roles cannot open their Django admin screens | Confirmed blocker | Resolved | Engineering |
-| [PROD-081](#prod-081) | No screens for some staff and customer tasks | Confirmed blocker | Resolved | Owner, engineering |
-| [PROD-091](#prod-091) | Customers cannot delete or download their data | Confirmed blocker | Resolved | Engineering |
+| [PROD-080](#prod-080) | Most roles cannot open their Django admin screens | Resolved blocker | Resolved | Engineering |
+| [PROD-081](#prod-081) | No screens for some staff and customer tasks | Resolved blocker | Resolved | Owner, engineering |
+| [PROD-091](#prod-091) | Customers cannot delete or download their data | Resolved blocker | Resolved | Engineering |
 
 ### P2: Solve soon after launch, or before the feature is used
 
@@ -1905,7 +1905,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Most roles cannot open their Django admin screens |
 | Priority | P1 |
 | Category | Authorization |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Django admin asks for its own table permissions, and the roles hold only the named API permissions. Each customer registration also resets the roles, so permissions added by hand disappear. |
 | Business impact | Staff cannot work, or everybody becomes a superuser |
 | Technical impact | `ensure_rbac_groups()` sets the permissions of every role again at each registration |
@@ -1928,7 +1928,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | No screens for some staff and customer tasks |
 | Priority | P1 |
 | Category | Product |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Only the API offers: answering tickets, uploading a preview and starting production of a personalised product, quotes and purchase orders of companies, registering a warranty. |
 | Business impact | These services cannot be offered as they are |
 | Technical impact | Services and tests exist; screens are missing |
@@ -2158,7 +2158,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Customers cannot delete or download their data |
 | Priority | P1 |
 | Category | Data privacy |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | There is no function, and no written way for staff. |
 | Business impact | Legal risk |
 | Technical impact | Orders and invoices must stay, the rest could go |
