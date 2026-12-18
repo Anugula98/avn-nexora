@@ -134,7 +134,7 @@ export default async function AboutPage() {
                     return (
                       <li key={item.title} className="flex items-start gap-3">
                         <span className="mt-0.5 rounded-md border border-border bg-background p-2 text-primary">
-                          <Icon size={18} aria-hidden="true" />
+                          <Icon size={20} aria-hidden="true" />
                         </span>
                         <div>
                           <p className="font-semibold text-foreground">{item.title}</p>
@@ -202,7 +202,7 @@ export default async function AboutPage() {
             <dl className="space-y-4 text-sm">
               {contact.email && (
                 <div className="flex items-start gap-3">
-                  <icons.mail size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                  <icons.mail size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                   <div>
                     <dt className="font-medium text-muted-foreground">Email</dt>
                     <dd>
@@ -216,7 +216,7 @@ export default async function AboutPage() {
 
               {contact.phone && (
                 <div className="flex items-start gap-3">
-                  <icons.phone size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                  <icons.phone size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                   <div>
                     <dt className="font-medium text-muted-foreground">Phone</dt>
                     <dd>
@@ -233,7 +233,7 @@ export default async function AboutPage() {
 
               {(contact.city || contact.address) && (
                 <div className="flex items-start gap-3">
-                  <icons.location size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                  <icons.location size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                   <div>
                     <dt className="font-medium text-muted-foreground">Location</dt>
                     {contact.city && <dd className="font-medium text-foreground">{contact.city}</dd>}
@@ -246,7 +246,7 @@ export default async function AboutPage() {
 
               {contact.support_hours && (
                 <div className="flex items-start gap-3">
-                  <icons.clock size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                  <icons.clock size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                   <div>
                     <dt className="font-medium text-muted-foreground">Support hours</dt>
                     <dd className="font-medium text-foreground">{contact.support_hours}</dd>
@@ -256,7 +256,7 @@ export default async function AboutPage() {
 
               {contact.gstin && (
                 <div className="flex items-start gap-3">
-                  <icons.invoices size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                  <icons.invoices size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                   <div>
                     <dt className="font-medium text-muted-foreground">GSTIN</dt>
                     <dd className="font-mono text-xs font-semibold text-foreground">{contact.gstin}</dd>
@@ -289,7 +289,7 @@ export default async function AboutPage() {
                       className={buttonVariants({ variant: "outline", size: "sm" })}
                     >
                       {item.label}
-                      <icons.external size={14} aria-hidden="true" />
+                      <icons.external size={16} aria-hidden="true" />
                     </a>
                   </li>
                 ))}

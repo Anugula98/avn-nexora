@@ -559,7 +559,7 @@ export function OrderDetails({ number }: { number: string }) {
                 onClick={() => void downloadInvoice()}
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white hover:underline disabled:opacity-50"
               >
-                <icons.download size={15} aria-hidden="true" />
+                <icons.download size={16} aria-hidden="true" />
                 {downloadingInvoice ? "Preparing invoice…" : "Download Invoice"}
               </button>
               {invoiceError && <Alert>{invoiceError}</Alert>}

@@ -214,7 +214,7 @@ class WarrantyClaimAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
 
         updated = 0
         for claim in queryset.filter(status=WarrantyClaim.STATUS_APPROVED):
-            claim.status = WarrantyClaim.STATUS_COMPLETED
+            claim.status = WarrantyClaim.STATUS_RESOLVED
             claim.save(update_fields=["status"])
             record_audit_event(
                 action="complete_warranty_claim",

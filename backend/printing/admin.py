@@ -160,7 +160,7 @@ class PersonalisedOrderAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
                 upload_staff_design_preview(
                     order=order,
                     staff_user=request.user,
-                    original_name=uploaded.name,
+                    original_name=uploaded.name or "preview.png",
                     payload=uploaded.read(),
                     notes=notes,
                 )
