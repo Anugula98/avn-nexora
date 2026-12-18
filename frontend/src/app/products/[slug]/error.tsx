@@ -1,20 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/states";
 
-/** The shop's API did not answer; the product itself may be fine. */
-export default function ProductError({ retry }: { retry: () => void }) {
+export default function ProductError({ reset }: { error: Error; reset: () => void }) {
   return (
-    <>
-      <title>Product not loaded | AVN Nexora</title>
+    <div className="py-12">
       <ErrorState
-        heading="h1" title="This product could not be loaded"
-        text="The shop is busy or restarting. Please try again in a moment." onRetry={retry}
+        title="Could not load this product right now"
+        heading="h1"
+        text="Our server may be waking up. Please try again in a moment."
+        onRetry={reset}
       >
-        <Link href="/shop" className={buttonVariants({ variant: "outline" })}>Back to shop</Link>
+        <Button onClick={reset}>Try again</Button>
+        <Link href="/shop" className={buttonVariants({ variant: "outline" })}>
+          Back to shop
+        </Link>
       </ErrorState>
-    </>
+    </div>
   );
 }

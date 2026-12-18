@@ -12,6 +12,8 @@ export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [shippingId, setShippingId] = useState<number | null>(null);
   const [denied, setDenied] = useState<DeniedStatus | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -36,14 +38,19 @@ export default function AdminOrdersPage() {
 
   async function handleShip(orderId: number) {
     setError(null);
+    setNotice(null);
+    setShippingId(orderId);
     try {
-      await apiRequest("/admin/shipping/shipments/", {
+      const shipment = await apiRequest<{ awb_number: string; courier: string }>("/admin/shipping/shipments/", {
         method: "POST",
         body: JSON.stringify({ order_id: orderId }),
       });
+      setNotice(`Shipment created via ${shipment.courier || "courier"} (AWB: ${shipment.awb_number}).`);
       await load(query);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not create shipment.");
+    } finally {
+      setShippingId(null);
     }
   }
 
@@ -55,6 +62,11 @@ export default function AdminOrdersPage() {
       {error && (
         <div role="alert" className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
           {error}
+        </div>
+      )}
+      {notice && (
+        <div role="status" className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">
+          {notice}
         </div>
       )}
       <div className="flex gap-2">
@@ -97,8 +109,8 @@ export default function AdminOrdersPage() {
                 <td className="p-3">₹{o.total_inr}</td>
                 <td className="p-3">
                   {(o.status === "paid" || o.status === "processing") && (
-                    <Button size="sm" onClick={() => handleShip(o.id)}>
-                      Create Shipment
+                    <Button size="sm" loading={shippingId === o.id} onClick={() => handleShip(o.id)}>
+                      {shippingId === o.id ? "Shipping…" : "Create Shipment"}
                     </Button>
                   )}
                 </td>

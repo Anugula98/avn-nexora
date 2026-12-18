@@ -92,6 +92,23 @@ function stageName(status: string): string {
   }
 }
 
+const DELHIVERY_TRACK_URL = (
+  process.env.NEXT_PUBLIC_DELHIVERY_TRACK_URL || "https://www.delhivery.com/track-v2/package/"
+).replace(/\/?$/, "/");
+const SHIPROCKET_TRACK_URL = (
+  process.env.NEXT_PUBLIC_SHIPROCKET_TRACK_URL || "https://shiprocket.co/tracking/"
+).replace(/\/?$/, "/");
+const DEFAULT_COURIER = process.env.NEXT_PUBLIC_DEFAULT_COURIER || "Delhivery";
+const ORIGIN_HUB_NAME = process.env.NEXT_PUBLIC_ORIGIN_HUB_NAME || "AVN Bengaluru Hub";
+const DELIVERY_WINDOW = process.env.NEXT_PUBLIC_DELIVERY_WINDOW || "10:00 AM – 4:00 PM";
+
+function courierTrackingUrl(courier: string, awb: string): string {
+  const base = courier.toLowerCase().includes("shiprocket")
+    ? SHIPROCKET_TRACK_URL
+    : DELHIVERY_TRACK_URL;
+  return `${base}${encodeURIComponent(awb)}`;
+}
+
 /** One order of the signed-in customer. Guests use the tracking page. */
 export function OrderDetails({ number }: { number: string }) {
   const path = `/orders/${encodeURIComponent(number)}/` as const;
@@ -104,6 +121,7 @@ export function OrderDetails({ number }: { number: string }) {
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
   const [invoiceError, setInvoiceError] = useState("");
   const question = useRef<HTMLDialogElement>(null);
+  const notShippedModal = useRef<HTMLDialogElement>(null);
 
   const load = useCallback((signal?: AbortSignal) => Promise.all([
     apiRequest<CustomerOrder>(path, { signal, cache: "no-store" }),
@@ -193,9 +211,9 @@ export function OrderDetails({ number }: { number: string }) {
     ? new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" }).format(new Date(order.expected_delivery_date))
     : "";
   const stepper = buildOrderStepper(order);
-  const courierName = shipment?.courier || "Delhivery";
+  const courierName = shipment?.courier || DEFAULT_COURIER;
   const trackingId = shipment?.awb_number || "";
-  const trackUrl = `/tracking?order=${encodeURIComponent(order.order_number)}`;
+  const delhiveryUrl = trackingId ? courierTrackingUrl(courierName, trackingId) : "";
   const paidAt = order.status_history.findLast((e) => e.to_status === "paid")?.created_at;
 
   // Build activity feed from courier events when available, else from order status history.
@@ -387,7 +405,7 @@ export function OrderDetails({ number }: { number: string }) {
                     <circle cx="162" cy="84" r="7" fill="#10B981" />
                   </svg>
                   <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-                    <span>AVN Bengaluru Hub</span>
+                    <span>{ORIGIN_HUB_NAME}</span>
                     <span>{address ? `${address.city}, ${address.state}` : "Destination"}</span>
                   </div>
                 </div>
@@ -396,12 +414,25 @@ export function OrderDetails({ number }: { number: string }) {
                   {" • "}
                   {trackingId ? `Tracking number ${trackingId}` : "Tracking ID: Pending assignment"}
                 </p>
-                <Link
-                  href={trackUrl}
-                  className={buttonVariants({ variant: "outline", className: "w-full border-slate-700 bg-transparent text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800/60" })}
-                >
-                  Track Live on Map
-                </Link>
+                {delhiveryUrl ? (
+                  <a
+                    href={delhiveryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({ variant: "outline", className: "w-full border-slate-700 bg-transparent text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800/60" })}
+                  >
+                    Track Live on Map <icons.external size={16} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full border-slate-700 bg-transparent text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800/60"
+                    onClick={() => notShippedModal.current?.showModal()}
+                  >
+                    Track Live on Map
+                  </Button>
+                )}
               </div>
 
               {/* Right: Live Activity Feed */}
@@ -435,7 +466,7 @@ export function OrderDetails({ number }: { number: string }) {
                   <div>
                     <p className="text-slate-400">Expected Delivery:</p>
                     <p className="font-semibold text-slate-200">
-                      {expectedShort ? `${expectedShort} (10:00 AM – 4:00 PM)` : "Pending"}
+                      {expectedShort ? `${expectedShort} (${DELIVERY_WINDOW})` : "Pending"}
                     </p>
                   </div>
                   <div>
@@ -540,12 +571,25 @@ export function OrderDetails({ number }: { number: string }) {
           </section>
 
           <div className="space-y-3">
-            <Link
-              href={trackUrl}
-              className={buttonVariants({ variant: "outline", className: "w-full border-slate-700 bg-[#151E2B] text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800" })}
-            >
-              Track on {courierName} <icons.external size={16} aria-hidden="true" />
-            </Link>
+            {delhiveryUrl ? (
+              <a
+                href={delhiveryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "outline", className: "w-full border-slate-700 bg-[#151E2B] text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800" })}
+              >
+                Track on {courierName} <icons.external size={16} aria-hidden="true" />
+              </a>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-slate-700 bg-[#151E2B] text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800"
+                onClick={() => notShippedModal.current?.showModal()}
+              >
+                Track on {courierName} <icons.external size={16} aria-hidden="true" />
+              </Button>
+            )}
             <Link
               href="/support"
               className={buttonVariants({ variant: "outline", className: "w-full border-slate-700 bg-[#151E2B] text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800" })}
@@ -567,6 +611,16 @@ export function OrderDetails({ number }: { number: string }) {
           </div>
         </div>
       </div>
+
+      <Modal ref={notShippedModal} title="Shipment not dispatched yet">
+        <p className="text-muted-foreground">
+          Once your product is shipped, we will update your live tracking and {courierName} map link here.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <Button variant="outline" onClick={() => notShippedModal.current?.close()}>Close</Button>
+          <Link href="/orders" className={buttonVariants()}>Return to Orders</Link>
+        </div>
+      </Modal>
 
       <Modal ref={question} title="Cancel this order?">
         <p className="text-muted-foreground">

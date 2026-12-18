@@ -210,11 +210,21 @@ export async function fetchProductBySlug(
   init: RequestInit = { cache: "no-store" }
 ): Promise<Product | null> {
   const base = getServerApiBase();
-  const res = await fetch(apiUrl(base, `/catalog/products/${encodeURIComponent(slug)}/`), init);
-  if (res.status === 404) return null;
-  // Not "not found": a cached page must not turn into a 404 because the API was busy.
-  if (!res.ok) throw new Error(`Product request failed (${res.status})`);
-  return res.json() as Promise<Product>;
+  const url = apiUrl(base, `/catalog/products/${encodeURIComponent(slug)}/`);
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await fetch(url, init);
+      if (res.status === 404) return null;
+      if (res.ok) return res.json() as Promise<Product>;
+      if (res.status < 500 || attempt === 1) {
+        throw new Error(`Product request failed (${res.status})`);
+      }
+    } catch (err) {
+      if (attempt === 1) throw err;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+  throw new Error("Product request failed");
 }
 
 export async function fetchCategories(): Promise<Category[]> {

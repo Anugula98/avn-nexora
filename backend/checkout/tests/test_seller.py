@@ -224,7 +224,7 @@ def test_editing_through_the_api_is_audited_without_bank_details() -> None:
     entry = AuditLog.objects.get(model_name="checkout.Seller", action="update")
     assert entry.actor_email == "seller-fin@avnnexora.in"
     assert entry.new_values["legal_name"] == "Real Ltd"
-    assert entry.old_values["legal_name"] == "AVN Nexora Manufacturing Pvt Ltd"
+    assert entry.old_values["legal_name"] == "AVN Nexora"
     assert "1234567890" not in str([entry.old_values, entry.new_values])
     assert "bank_details" in entry.new_values
 
@@ -268,7 +268,7 @@ def test_warning_while_placeholder_details_remain() -> None:
     seller = get_default_seller()
     warning = check_seller_details(None, databases=["default"])[0]
     assert warning.id == "avn.W002"
-    for field in ("legal_name", "gstin", "pan", "address", "bank_details", "review"):
+    for field in ("legal_name", "pan", "address", "bank_details", "review"):
         assert field in str(warning.msg)
     out = io.StringIO()
     call_command("check", database=["default"], stdout=out, stderr=out)

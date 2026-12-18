@@ -520,8 +520,8 @@ class DelhiveryShippingProvider(ShippingProvider):
     """
 
     code = "delhivery"
-    LIVE_URL = "https://track.delhivery.com"
-    TEST_URL = "https://staging-express.delhivery.com"
+    LIVE_URL = os.environ.get("DELHIVERY_LIVE_URL", "https://track.delhivery.com").rstrip("/")
+    TEST_URL = os.environ.get("DELHIVERY_TEST_URL", "https://staging-express.delhivery.com").rstrip("/")
     EWAY_BILL_FROM_INR = Decimal("50000")
 
     def __init__(
