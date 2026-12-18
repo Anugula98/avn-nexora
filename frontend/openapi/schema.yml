@@ -3163,6 +3163,50 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/auth/me/delete/:
+    post:
+      operationId: auth_me_delete_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/me/export/:
+    get:
+      operationId: auth_me_export_retrieve
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/auth/mfa/disable/:
     post:
       operationId: auth_mfa_disable_create
@@ -8430,24 +8474,20 @@ components:
         highlights: {}
         warranty_months:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         lead_time_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         min_order_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         weight_grams:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         dimensions_cm:
           type: string
@@ -8661,14 +8701,12 @@ components:
           type: boolean
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         sort_order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         options:
           type: array
           items:
@@ -8740,14 +8778,12 @@ components:
           type: boolean
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         sort_order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
       required:
       - code
       - name
@@ -8768,9 +8804,8 @@ components:
           type: string
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
         created_at:
@@ -8806,9 +8841,8 @@ components:
           type: string
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
       required:
@@ -8837,9 +8871,8 @@ components:
           maxLength: 7
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
       required:
@@ -8874,9 +8907,8 @@ components:
           maxLength: 7
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
       required:
@@ -9053,9 +9085,8 @@ components:
           $ref: '#/components/schemas/PlacementEnum'
         sort_order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_published:
           type: boolean
         starts_at:
@@ -9106,9 +9137,8 @@ components:
           $ref: '#/components/schemas/PlacementEnum'
         sort_order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_published:
           type: boolean
         starts_at:
@@ -9282,9 +9312,8 @@ components:
           format: int64
         min_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         unit_price_inr:
           type: string
           format: decimal
@@ -9307,9 +9336,8 @@ components:
           format: int64
         min_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         unit_price_inr:
           type: string
           format: decimal
@@ -9459,9 +9487,8 @@ components:
           maxLength: 500
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         parent:
           type: integer
           nullable: true
@@ -9525,9 +9552,8 @@ components:
           maxLength: 500
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         parent:
           type: integer
           nullable: true
@@ -9615,9 +9641,8 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
         estimated_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         status:
           $ref: '#/components/schemas/CheckoutSessionStatusEnum'
         confirmed_order_id:
@@ -9715,9 +9740,8 @@ components:
         conditions: {}
         priority:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
         created_at:
@@ -9765,9 +9789,8 @@ components:
         conditions: {}
         priority:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
       required:
@@ -10085,14 +10108,12 @@ components:
         excluded_brand_slugs: {}
         per_user_limit:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         total_limit:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         times_redeemed:
           type: integer
@@ -10145,14 +10166,12 @@ components:
         excluded_brand_slugs: {}
         per_user_limit:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         total_limit:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         is_active:
           type: boolean
@@ -10326,9 +10345,8 @@ components:
           maxLength: 8
         decimal_places:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         is_default:
           type: boolean
         is_active:
@@ -10474,9 +10492,8 @@ components:
           type: string
         priority:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         requires_approval:
           type: boolean
         is_active:
@@ -11101,9 +11118,8 @@ components:
           maxLength: 24
         quantity:
           type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
+          maximum: 2147483647
+          minimum: -2147483648
         reason:
           type: string
           maxLength: 255
@@ -11159,9 +11175,8 @@ components:
           maxLength: 24
         quantity:
           type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
+          maximum: 2147483647
+          minimum: -2147483648
         reason:
           type: string
           minLength: 1
@@ -11218,9 +11233,8 @@ components:
           nullable: true
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         quality_status:
           $ref: '#/components/schemas/InventoryBatchQualityStatusEnum'
         unit_cost:
@@ -11289,9 +11303,8 @@ components:
           nullable: true
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         quality_status:
           $ref: '#/components/schemas/InventoryBatchQualityStatusEnum'
         unit_cost:
@@ -11337,34 +11350,28 @@ components:
           nullable: true
         quantity_on_hand:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         quantity_reserved:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         quantity_allocated:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         quantity_damaged:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         quantity_quarantine:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         quantity_in_transit:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         available_to_sell:
           type: integer
           readOnly: true
@@ -11407,9 +11414,8 @@ components:
           $ref: '#/components/schemas/MovementTypeEnum'
         quantity:
           type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
+          maximum: 2147483647
+          minimum: -2147483648
         source_reference:
           type: string
           maxLength: 120
@@ -11492,9 +11498,8 @@ components:
           nullable: true
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         status:
           $ref: '#/components/schemas/InventoryReservationStatusEnum'
         reserved_at:
@@ -11816,15 +11821,13 @@ components:
           maxLength: 24
         width:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         height:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         file_size_bytes:
           type: integer
@@ -12169,9 +12172,8 @@ components:
           nullable: true
         sort_order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_published:
           type: boolean
       required:
@@ -12201,9 +12203,8 @@ components:
           nullable: true
         sort_order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_published:
           type: boolean
       required:
@@ -12583,9 +12584,8 @@ components:
           format: int64
         min_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         negotiated_unit_price_inr:
           type: string
           format: decimal
@@ -12608,9 +12608,8 @@ components:
           format: int64
         min_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         negotiated_unit_price_inr:
           type: string
           format: decimal
@@ -13048,24 +13047,20 @@ components:
         highlights: {}
         warranty_months:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         lead_time_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         min_order_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         weight_grams:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         dimensions_cm:
           type: string
@@ -13150,14 +13145,12 @@ components:
           type: boolean
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         sort_order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
     PatchedAttributeGroupRequest:
       type: object
       properties:
@@ -13174,9 +13167,8 @@ components:
           type: string
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
     PatchedAttributeOptionRequest:
@@ -13202,9 +13194,8 @@ components:
           maxLength: 7
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
     PatchedCompatibilityRuleRequest:
@@ -13230,9 +13221,8 @@ components:
         conditions: {}
         priority:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
     PatchedCouponRequest:
@@ -13262,14 +13252,12 @@ components:
         excluded_brand_slugs: {}
         per_user_limit:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         total_limit:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         is_active:
           type: boolean
@@ -13315,19 +13303,16 @@ components:
           maxLength: 120
         build_volume_x_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_y_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_z_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
         notes:
@@ -13346,28 +13331,24 @@ components:
           maxLength: 120
         build_volume_x_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_y_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_z_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         nozzle_sizes_mm: {}
         supported_materials: {}
         status:
           $ref: '#/components/schemas/PrinterStatusEnum'
         maintenance_interval_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         next_maintenance_due_at:
           type: string
           format: date-time
@@ -13381,24 +13362,20 @@ components:
       properties:
         max_file_size_mb:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         abandoned_upload_retention_hours:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         completed_upload_retention_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         signed_url_expiry_seconds:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
     PatchedProductTypeAttributeRequest:
       type: object
       properties:
@@ -13410,9 +13387,8 @@ components:
           type: boolean
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
     PatchedProfileUpdateRequest:
@@ -13454,7 +13430,6 @@ components:
           maxLength: 4
         address:
           type: string
-          minLength: 1
         bank_details:
           type: string
         invoice_prefix:
@@ -13470,7 +13445,6 @@ components:
           maxLength: 20
         invoice_footer:
           type: string
-          minLength: 1
           maxLength: 255
         requires_professional_review:
           type: boolean
@@ -13621,9 +13595,8 @@ components:
         option_schema: {}
         sort_order:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
       required:
       - id
       - code
@@ -13764,9 +13737,8 @@ components:
           default: ''
         priority:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         price_includes_tax:
           type: boolean
         effective_from:
@@ -13922,9 +13894,8 @@ components:
           nullable: true
         priority:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         price_includes_tax:
           type: boolean
         effective_from:
@@ -14130,9 +14101,8 @@ components:
         actions: {}
         priority:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_stackable:
           type: boolean
         effective_from:
@@ -14184,9 +14154,8 @@ components:
         actions: {}
         priority:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_stackable:
           type: boolean
         effective_from:
@@ -14439,28 +14408,24 @@ components:
           maxLength: 120
         build_volume_x_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_y_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_z_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         nozzle_sizes_mm: {}
         supported_materials: {}
         status:
           $ref: '#/components/schemas/PrinterStatusEnum'
         maintenance_interval_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         next_maintenance_due_at:
           type: string
           format: date-time
@@ -14510,19 +14475,16 @@ components:
           maxLength: 120
         build_volume_x_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_y_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_z_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
         notes:
@@ -14550,19 +14512,16 @@ components:
           maxLength: 120
         build_volume_x_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_y_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_z_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
         notes:
@@ -14583,28 +14542,24 @@ components:
           maxLength: 120
         build_volume_x_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_y_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         build_volume_z_mm:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         nozzle_sizes_mm: {}
         supported_materials: {}
         status:
           $ref: '#/components/schemas/PrinterStatusEnum'
         maintenance_interval_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         next_maintenance_due_at:
           type: string
           format: date-time
@@ -14633,24 +14588,20 @@ components:
       properties:
         max_file_size_mb:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         abandoned_upload_retention_hours:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         completed_upload_retention_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         signed_url_expiry_seconds:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         updated_at:
           type: string
           format: date-time
@@ -14814,19 +14765,16 @@ components:
           type: boolean
         warranty_months:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         lead_time_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         min_order_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_demo:
           type: boolean
         is_bundle:
@@ -14872,9 +14820,8 @@ components:
         highlights: {}
         weight_grams:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         dimensions_cm:
           type: string
@@ -14977,19 +14924,16 @@ components:
           type: boolean
         warranty_months:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         lead_time_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         min_order_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_demo:
           type: boolean
         is_bundle:
@@ -15185,9 +15129,8 @@ components:
           type: boolean
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
       required:
@@ -15212,9 +15155,8 @@ components:
           type: boolean
         position:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
       required:
@@ -15462,9 +15404,8 @@ components:
           maxLength: 255
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         unit_price_inr:
           type: string
           format: decimal
@@ -15499,9 +15440,8 @@ components:
       properties:
         min_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         discount_percent:
           type: string
           format: decimal
@@ -15514,9 +15454,8 @@ components:
       properties:
         min_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         discount_percent:
           type: string
           format: decimal
@@ -15534,14 +15473,12 @@ components:
           type: integer
         minimum_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         maximum_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         pricing_method:
           $ref: '#/components/schemas/PricingMethodEnum'
@@ -15581,14 +15518,12 @@ components:
           type: integer
         minimum_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         maximum_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         pricing_method:
           $ref: '#/components/schemas/PricingMethodEnum'
@@ -15914,9 +15849,8 @@ components:
           maxLength: 255
         quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         target_unit_price_inr:
           type: string
           format: decimal
@@ -16048,9 +15982,8 @@ components:
           maxLength: 300
         status_code:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         is_active:
           type: boolean
         created_at:
@@ -16077,9 +16010,8 @@ components:
           maxLength: 300
         status_code:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
         is_active:
           type: boolean
       required:
@@ -16158,34 +16090,28 @@ components:
           format: int64
         minimum_stock:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         maximum_stock:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         reorder_point:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         reorder_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         safety_stock:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         lead_time_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         auto_replenishment_enabled:
           type: boolean
         is_active:
@@ -16218,34 +16144,28 @@ components:
           format: int64
         minimum_stock:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         maximum_stock:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         reorder_point:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         reorder_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         safety_stock:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         lead_time_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         auto_replenishment_enabled:
           type: boolean
         is_active:
@@ -17118,19 +17038,16 @@ components:
           readOnly: true
         quantity_on_hand:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         quantity_reserved:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         quantity_allocated:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         available_quantity:
           type: integer
           readOnly: true
@@ -17351,9 +17268,8 @@ components:
           maxLength: 120
         lead_time_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
       required:
@@ -17389,14 +17305,12 @@ components:
           maxLength: 8
         minimum_order_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         lead_time_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_preferred:
           type: boolean
         is_active:
@@ -17435,14 +17349,12 @@ components:
           maxLength: 8
         minimum_order_quantity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         lead_time_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_preferred:
           type: boolean
         is_active:
@@ -17478,9 +17390,8 @@ components:
           maxLength: 120
         lead_time_days:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         is_active:
           type: boolean
       required:
@@ -17866,9 +17777,8 @@ components:
           type: string
         priority:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         conditions: {}
         tax_treatment:
           $ref: '#/components/schemas/TaxTreatmentEnum'
@@ -17918,9 +17828,8 @@ components:
           type: string
         priority:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
         conditions: {}
         tax_treatment:
           $ref: '#/components/schemas/TaxTreatmentEnum'
@@ -18515,9 +18424,8 @@ components:
           $ref: '#/components/schemas/LocationTypeEnum'
         capacity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         is_sellable:
           type: boolean
@@ -18554,9 +18462,8 @@ components:
           $ref: '#/components/schemas/LocationTypeEnum'
         capacity:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 2147483647
           minimum: 0
-          format: int64
           nullable: true
         is_sellable:
           type: boolean

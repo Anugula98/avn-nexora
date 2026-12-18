@@ -1444,6 +1444,38 @@ export interface paths {
         patch: operations["auth_me_partial_update"];
         trace?: never;
     };
+    "/api/v1/auth/me/delete/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_me_delete_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auth_me_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/mfa/disable/": {
         parameters: {
             query?: never;
@@ -4316,13 +4348,9 @@ export interface components {
              */
             model_3d_url?: string;
             highlights?: unknown;
-            /** Format: int64 */
             warranty_months?: number;
-            /** Format: int64 */
             lead_time_days?: number;
-            /** Format: int64 */
             min_order_quantity?: number;
-            /** Format: int64 */
             weight_grams?: number | null;
             dimensions_cm?: string;
             is_featured?: boolean;
@@ -4416,9 +4444,7 @@ export interface components {
             is_variant_attribute: boolean;
             is_visible: boolean;
             is_active: boolean;
-            /** Format: int64 */
             position: number;
-            /** Format: int64 */
             sort_order: number;
             readonly options: components["schemas"]["AttributeOption"][];
         };
@@ -4439,9 +4465,7 @@ export interface components {
             is_variant_attribute?: boolean;
             is_visible?: boolean;
             is_active?: boolean;
-            /** Format: int64 */
             position?: number;
-            /** Format: int64 */
             sort_order?: number;
         };
         AttributeGroup: {
@@ -4449,7 +4473,6 @@ export interface components {
             code: string;
             name: string;
             description: string;
-            /** Format: int64 */
             position: number;
             is_active: boolean;
             /** Format: date-time */
@@ -4461,7 +4484,6 @@ export interface components {
             code: string;
             name: string;
             description?: string;
-            /** Format: int64 */
             position?: number;
             is_active?: boolean;
         };
@@ -4472,7 +4494,6 @@ export interface components {
             label: string;
             value: string;
             colour_hex: string;
-            /** Format: int64 */
             position: number;
             is_active: boolean;
         };
@@ -4482,7 +4503,6 @@ export interface components {
             label: string;
             value: string;
             colour_hex?: string;
-            /** Format: int64 */
             position?: number;
             is_active?: boolean;
         };
@@ -4542,7 +4562,6 @@ export interface components {
             link_url: string;
             cta_label: string;
             placement: components["schemas"]["PlacementEnum"];
-            /** Format: int64 */
             sort_order: number;
             is_published: boolean;
             /** Format: date-time */
@@ -4559,7 +4578,6 @@ export interface components {
             link_url?: string;
             cta_label?: string;
             placement?: components["schemas"]["PlacementEnum"];
-            /** Format: int64 */
             sort_order?: number;
             is_published?: boolean;
             /** Format: date-time */
@@ -4619,7 +4637,6 @@ export interface components {
             readonly id: number;
             /** Format: int64 */
             variant_id: number;
-            /** Format: int64 */
             min_quantity: number;
             /** Format: decimal */
             unit_price_inr: string;
@@ -4628,7 +4645,6 @@ export interface components {
         BulkPriceTierRequest: {
             /** Format: int64 */
             variant_id: number;
-            /** Format: int64 */
             min_quantity: number;
             /** Format: decimal */
             unit_price_inr: string;
@@ -4682,7 +4698,6 @@ export interface components {
             slug: string;
             /** Format: uri */
             image_url: string;
-            /** Format: int64 */
             position: number;
             parent: number | null;
             /** @default  */
@@ -4707,7 +4722,6 @@ export interface components {
             slug: string;
             /** Format: uri */
             image_url?: string;
-            /** Format: int64 */
             position?: number;
             parent?: number | null;
             description?: string;
@@ -4746,7 +4760,6 @@ export interface components {
             shipping_inr: string;
             /** Format: decimal */
             total_inr: string;
-            /** Format: int64 */
             estimated_days: number;
             status: components["schemas"]["CheckoutSessionStatusEnum"];
             readonly confirmed_order_id: number | null;
@@ -4779,7 +4792,6 @@ export interface components {
             compatibility_type: number;
             readonly compatibility_type_code: string;
             conditions: unknown;
-            /** Format: int64 */
             priority: number;
             is_active: boolean;
             /** Format: date-time */
@@ -4795,7 +4807,6 @@ export interface components {
             target_product_type: components["schemas"]["ProductTypeEnum"];
             compatibility_type: number;
             conditions?: unknown;
-            /** Format: int64 */
             priority?: number;
             is_active?: boolean;
         };
@@ -4926,9 +4937,7 @@ export interface components {
             min_cart_value_inr: string;
             excluded_category_slugs: unknown;
             excluded_brand_slugs: unknown;
-            /** Format: int64 */
             per_user_limit: number;
-            /** Format: int64 */
             total_limit: number | null;
             readonly times_redeemed: number;
             is_active: boolean;
@@ -4948,9 +4957,7 @@ export interface components {
             min_cart_value_inr?: string;
             excluded_category_slugs?: unknown;
             excluded_brand_slugs?: unknown;
-            /** Format: int64 */
             per_user_limit?: number;
-            /** Format: int64 */
             total_limit?: number | null;
             is_active?: boolean;
         };
@@ -5016,7 +5023,6 @@ export interface components {
             code: string;
             name: string;
             symbol: string;
-            /** Format: int64 */
             decimal_places: number;
             is_default: boolean;
             is_active: boolean;
@@ -5068,7 +5074,6 @@ export interface components {
             code: string;
             name: string;
             description: string;
-            /** Format: int64 */
             priority: number;
             requires_approval: boolean;
             is_active: boolean;
@@ -5328,7 +5333,6 @@ export interface components {
             /** Format: int64 */
             variant_id: number;
             adjustment_type: string;
-            /** Format: int64 */
             quantity: number;
             reason: string;
             status: components["schemas"]["ApprovalStatusEnum"];
@@ -5346,7 +5350,6 @@ export interface components {
             /** Format: int64 */
             variant_id: number;
             adjustment_type?: string;
-            /** Format: int64 */
             quantity: number;
             reason: string;
             status?: components["schemas"]["ApprovalStatusEnum"];
@@ -5369,7 +5372,6 @@ export interface components {
             received_date: string;
             /** Format: date */
             expiry_date: string | null;
-            /** Format: int64 */
             quantity: number;
             quality_status: components["schemas"]["InventoryBatchQualityStatusEnum"];
             /** Format: decimal */
@@ -5397,7 +5399,6 @@ export interface components {
             received_date?: string;
             /** Format: date */
             expiry_date?: string | null;
-            /** Format: int64 */
             quantity?: number;
             quality_status?: components["schemas"]["InventoryBatchQualityStatusEnum"];
             /** Format: decimal */
@@ -5415,17 +5416,11 @@ export interface components {
             readonly warehouse_code: string;
             warehouse_location: number | null;
             stock_policy: number | null;
-            /** Format: int64 */
             quantity_on_hand: number;
-            /** Format: int64 */
             quantity_reserved: number;
-            /** Format: int64 */
             quantity_allocated: number;
-            /** Format: int64 */
             quantity_damaged: number;
-            /** Format: int64 */
             quantity_quarantine: number;
-            /** Format: int64 */
             quantity_in_transit: number;
             readonly available_to_sell: number;
             /** Format: date-time */
@@ -5438,7 +5433,6 @@ export interface components {
             /** Format: int64 */
             variant_id: number;
             movement_type: components["schemas"]["MovementTypeEnum"];
-            /** Format: int64 */
             quantity: number;
             source_reference: string;
             destination_reference: string;
@@ -5463,7 +5457,6 @@ export interface components {
             cart_id: number | null;
             /** Format: int64 */
             order_id: number | null;
-            /** Format: int64 */
             quantity: number;
             status: components["schemas"]["InventoryReservationStatusEnum"];
             /** Format: date-time */
@@ -5600,9 +5593,7 @@ export interface components {
             delivery_type: components["schemas"]["DeliveryTypeEnum"];
             version: string;
             format: string;
-            /** Format: int64 */
             width: number | null;
-            /** Format: int64 */
             height: number | null;
             /** Format: int64 */
             file_size_bytes: number | null;
@@ -5721,7 +5712,6 @@ export interface components {
             location: components["schemas"]["LocationEnum"];
             /** Format: uuid */
             parent: string | null;
-            /** Format: int64 */
             sort_order: number;
             is_published: boolean;
         };
@@ -5731,7 +5721,6 @@ export interface components {
             location?: components["schemas"]["LocationEnum"];
             /** Format: uuid */
             parent?: string | null;
-            /** Format: int64 */
             sort_order?: number;
             is_published?: boolean;
         };
@@ -5856,7 +5845,6 @@ export interface components {
             readonly id: number;
             /** Format: int64 */
             variant_id: number;
-            /** Format: int64 */
             min_quantity: number;
             /** Format: decimal */
             negotiated_unit_price_inr: string;
@@ -5865,7 +5853,6 @@ export interface components {
         OrganisationPriceListItemRequest: {
             /** Format: int64 */
             variant_id: number;
-            /** Format: int64 */
             min_quantity?: number;
             /** Format: decimal */
             negotiated_unit_price_inr: string;
@@ -6065,13 +6052,9 @@ export interface components {
              */
             model_3d_url?: string;
             highlights?: unknown;
-            /** Format: int64 */
             warranty_months?: number;
-            /** Format: int64 */
             lead_time_days?: number;
-            /** Format: int64 */
             min_order_quantity?: number;
-            /** Format: int64 */
             weight_grams?: number | null;
             dimensions_cm?: string;
             is_featured?: boolean;
@@ -6108,16 +6091,13 @@ export interface components {
             is_variant_attribute?: boolean;
             is_visible?: boolean;
             is_active?: boolean;
-            /** Format: int64 */
             position?: number;
-            /** Format: int64 */
             sort_order?: number;
         };
         PatchedAttributeGroupRequest: {
             code?: string;
             name?: string;
             description?: string;
-            /** Format: int64 */
             position?: number;
             is_active?: boolean;
         };
@@ -6127,7 +6107,6 @@ export interface components {
             label?: string;
             value?: string;
             colour_hex?: string;
-            /** Format: int64 */
             position?: number;
             is_active?: boolean;
         };
@@ -6139,7 +6118,6 @@ export interface components {
             target_product_type?: components["schemas"]["ProductTypeEnum"];
             compatibility_type?: number;
             conditions?: unknown;
-            /** Format: int64 */
             priority?: number;
             is_active?: boolean;
         };
@@ -6156,9 +6134,7 @@ export interface components {
             min_cart_value_inr?: string;
             excluded_category_slugs?: unknown;
             excluded_brand_slugs?: unknown;
-            /** Format: int64 */
             per_user_limit?: number;
-            /** Format: int64 */
             total_limit?: number | null;
             is_active?: boolean;
         };
@@ -6176,11 +6152,8 @@ export interface components {
         };
         PatchedPrinterProfileRequest: {
             name?: string;
-            /** Format: int64 */
             build_volume_x_mm?: number;
-            /** Format: int64 */
             build_volume_y_mm?: number;
-            /** Format: int64 */
             build_volume_z_mm?: number;
             is_active?: boolean;
             notes?: string;
@@ -6188,16 +6161,12 @@ export interface components {
         PatchedPrinterRequest: {
             name?: string;
             model_name?: string;
-            /** Format: int64 */
             build_volume_x_mm?: number;
-            /** Format: int64 */
             build_volume_y_mm?: number;
-            /** Format: int64 */
             build_volume_z_mm?: number;
             nozzle_sizes_mm?: unknown;
             supported_materials?: unknown;
             status?: components["schemas"]["PrinterStatusEnum"];
-            /** Format: int64 */
             maintenance_interval_days?: number;
             /** Format: date-time */
             next_maintenance_due_at?: string | null;
@@ -6205,20 +6174,15 @@ export interface components {
             is_active?: boolean;
         };
         PatchedPrintingStorageSettingsRequest: {
-            /** Format: int64 */
             max_file_size_mb?: number;
-            /** Format: int64 */
             abandoned_upload_retention_hours?: number;
-            /** Format: int64 */
             completed_upload_retention_days?: number;
-            /** Format: int64 */
             signed_url_expiry_seconds?: number;
         };
         PatchedProductTypeAttributeRequest: {
             product_type?: components["schemas"]["ProductTypeEnum"];
             attribute?: number;
             is_required?: boolean;
-            /** Format: int64 */
             position?: number;
             is_active?: boolean;
         };
@@ -6302,7 +6266,6 @@ export interface components {
             name: string;
             description: string;
             option_schema: unknown;
-            /** Format: int64 */
             sort_order: number;
         };
         /**
@@ -6359,7 +6322,6 @@ export interface components {
             customer_price_group: number | null;
             /** @default  */
             readonly customer_group_code: string;
-            /** Format: int64 */
             priority: number;
             price_includes_tax: boolean;
             /** Format: date */
@@ -6416,7 +6378,6 @@ export interface components {
             description?: string;
             currency: number;
             customer_price_group?: number | null;
-            /** Format: int64 */
             priority?: number;
             price_includes_tax?: boolean;
             /** Format: date */
@@ -6500,7 +6461,6 @@ export interface components {
             description: string;
             conditions: unknown;
             actions: unknown;
-            /** Format: int64 */
             priority: number;
             is_stackable: boolean;
             /** Format: date */
@@ -6519,7 +6479,6 @@ export interface components {
             description?: string;
             conditions?: unknown;
             actions?: unknown;
-            /** Format: int64 */
             priority?: number;
             is_stackable?: boolean;
             /** Format: date */
@@ -6607,16 +6566,12 @@ export interface components {
             readonly id: string;
             name: string;
             model_name: string;
-            /** Format: int64 */
             build_volume_x_mm: number;
-            /** Format: int64 */
             build_volume_y_mm: number;
-            /** Format: int64 */
             build_volume_z_mm: number;
             nozzle_sizes_mm: unknown;
             supported_materials: unknown;
             status: components["schemas"]["PrinterStatusEnum"];
-            /** Format: int64 */
             maintenance_interval_days: number;
             /** Format: date-time */
             next_maintenance_due_at: string | null;
@@ -6631,11 +6586,8 @@ export interface components {
         PrinterProfile: {
             readonly id: number;
             name: string;
-            /** Format: int64 */
             build_volume_x_mm: number;
-            /** Format: int64 */
             build_volume_y_mm: number;
-            /** Format: int64 */
             build_volume_z_mm: number;
             is_active: boolean;
             notes: string;
@@ -6644,11 +6596,8 @@ export interface components {
         };
         PrinterProfileRequest: {
             name: string;
-            /** Format: int64 */
             build_volume_x_mm?: number;
-            /** Format: int64 */
             build_volume_y_mm?: number;
-            /** Format: int64 */
             build_volume_z_mm?: number;
             is_active?: boolean;
             notes?: string;
@@ -6656,16 +6605,12 @@ export interface components {
         PrinterRequest: {
             name: string;
             model_name: string;
-            /** Format: int64 */
             build_volume_x_mm?: number;
-            /** Format: int64 */
             build_volume_y_mm?: number;
-            /** Format: int64 */
             build_volume_z_mm?: number;
             nozzle_sizes_mm?: unknown;
             supported_materials?: unknown;
             status?: components["schemas"]["PrinterStatusEnum"];
-            /** Format: int64 */
             maintenance_interval_days?: number;
             /** Format: date-time */
             next_maintenance_due_at?: string | null;
@@ -6681,13 +6626,9 @@ export interface components {
          */
         PrinterStatusEnum: "available" | "printing" | "maintenance" | "offline";
         PrintingStorageSettings: {
-            /** Format: int64 */
             max_file_size_mb: number;
-            /** Format: int64 */
             abandoned_upload_retention_hours: number;
-            /** Format: int64 */
             completed_upload_retention_days: number;
-            /** Format: int64 */
             signed_url_expiry_seconds: number;
             /** Format: date-time */
             readonly updated_at: string;
@@ -6749,11 +6690,8 @@ export interface components {
             /** Format: uri */
             thumbnail_url: string;
             is_featured: boolean;
-            /** Format: int64 */
             warranty_months: number;
-            /** Format: int64 */
             lead_time_days: number;
-            /** Format: int64 */
             min_order_quantity: number;
             is_demo: boolean;
             is_bundle: boolean;
@@ -6777,7 +6715,6 @@ export interface components {
              */
             model_3d_url: string;
             highlights: unknown;
-            /** Format: int64 */
             weight_grams: number | null;
             dimensions_cm: string;
             meta_title: string;
@@ -6801,11 +6738,8 @@ export interface components {
             /** Format: uri */
             thumbnail_url: string;
             is_featured: boolean;
-            /** Format: int64 */
             warranty_months: number;
-            /** Format: int64 */
             lead_time_days: number;
-            /** Format: int64 */
             min_order_quantity: number;
             is_demo: boolean;
             is_bundle: boolean;
@@ -6871,7 +6805,6 @@ export interface components {
             readonly data_type: string;
             readonly unit: string;
             is_required: boolean;
-            /** Format: int64 */
             position: number;
             is_active: boolean;
         };
@@ -6879,7 +6812,6 @@ export interface components {
             product_type: components["schemas"]["ProductTypeEnum"];
             attribute: number;
             is_required?: boolean;
-            /** Format: int64 */
             position?: number;
             is_active?: boolean;
         };
@@ -6977,7 +6909,6 @@ export interface components {
             /** Format: int64 */
             variant_id: number | null;
             description: string;
-            /** Format: int64 */
             quantity: number;
             /** Format: decimal */
             unit_price_inr: string;
@@ -6994,13 +6925,11 @@ export interface components {
          */
         PurchaseOrderStatusEnum: "draft" | "approved" | "partially_received" | "received" | "cancelled";
         QuantityBreak: {
-            /** Format: int64 */
             min_quantity: number;
             /** Format: decimal */
             discount_percent: string;
         };
         QuantityBreakRequest: {
-            /** Format: int64 */
             min_quantity: number;
             /** Format: decimal */
             discount_percent: string;
@@ -7008,9 +6937,7 @@ export interface components {
         QuantityPriceTier: {
             readonly id: number;
             price_list_item: number;
-            /** Format: int64 */
             minimum_quantity: number;
-            /** Format: int64 */
             maximum_quantity: number | null;
             pricing_method: components["schemas"]["PricingMethodEnum"];
             /** Format: decimal */
@@ -7025,9 +6952,7 @@ export interface components {
         };
         QuantityPriceTierRequest: {
             price_list_item: number;
-            /** Format: int64 */
             minimum_quantity: number;
-            /** Format: int64 */
             maximum_quantity?: number | null;
             pricing_method?: components["schemas"]["PricingMethodEnum"];
             /** Format: decimal */
@@ -7145,7 +7070,6 @@ export interface components {
             /** Format: int64 */
             variant_id: number | null;
             description: string;
-            /** Format: int64 */
             quantity: number;
             /** Format: decimal */
             target_unit_price_inr: string | null;
@@ -7193,7 +7117,6 @@ export interface components {
             readonly id: string;
             source_path: string;
             target_path: string;
-            /** Format: int64 */
             status_code: number;
             is_active: boolean;
             /** Format: date-time */
@@ -7202,7 +7125,6 @@ export interface components {
         RedirectRuleRequest: {
             source_path: string;
             target_path: string;
-            /** Format: int64 */
             status_code?: number;
             is_active?: boolean;
         };
@@ -7229,17 +7151,11 @@ export interface components {
             readonly id: number;
             /** Format: int64 */
             variant_id: number;
-            /** Format: int64 */
             minimum_stock: number;
-            /** Format: int64 */
             maximum_stock: number;
-            /** Format: int64 */
             reorder_point: number;
-            /** Format: int64 */
             reorder_quantity: number;
-            /** Format: int64 */
             safety_stock: number;
-            /** Format: int64 */
             lead_time_days: number;
             auto_replenishment_enabled: boolean;
             is_active: boolean;
@@ -7249,17 +7165,11 @@ export interface components {
         ReorderRuleRequest: {
             /** Format: int64 */
             variant_id: number;
-            /** Format: int64 */
             minimum_stock?: number;
-            /** Format: int64 */
             maximum_stock?: number;
-            /** Format: int64 */
             reorder_point?: number;
-            /** Format: int64 */
             reorder_quantity?: number;
-            /** Format: int64 */
             safety_stock?: number;
-            /** Format: int64 */
             lead_time_days?: number;
             auto_replenishment_enabled?: boolean;
             is_active?: boolean;
@@ -7586,11 +7496,8 @@ export interface components {
             readonly warehouse_code: string;
             warehouse_location: number | null;
             readonly supplier: number | null;
-            /** Format: int64 */
             quantity_on_hand: number;
-            /** Format: int64 */
             quantity_reserved: number;
-            /** Format: int64 */
             quantity_allocated: number;
             readonly available_quantity: number;
             readonly reorder_threshold: number;
@@ -7668,7 +7575,6 @@ export interface components {
             phone: string;
             gstin: string;
             contact_person: string;
-            /** Format: int64 */
             lead_time_days: number;
             is_active: boolean;
         };
@@ -7680,9 +7586,7 @@ export interface components {
             /** Format: decimal */
             procurement_price: string;
             currency_code: string;
-            /** Format: int64 */
             minimum_order_quantity: number;
-            /** Format: int64 */
             lead_time_days: number;
             is_preferred: boolean;
             is_active: boolean;
@@ -7695,9 +7599,7 @@ export interface components {
             /** Format: decimal */
             procurement_price?: string;
             currency_code?: string;
-            /** Format: int64 */
             minimum_order_quantity?: number;
-            /** Format: int64 */
             lead_time_days?: number;
             is_preferred?: boolean;
             is_active?: boolean;
@@ -7711,7 +7613,6 @@ export interface components {
             phone?: string;
             gstin?: string;
             contact_person?: string;
-            /** Format: int64 */
             lead_time_days?: number;
             is_active?: boolean;
         };
@@ -7847,7 +7748,6 @@ export interface components {
             code: string;
             name: string;
             description: string;
-            /** Format: int64 */
             priority: number;
             conditions: unknown;
             tax_treatment: components["schemas"]["TaxTreatmentEnum"];
@@ -7865,7 +7765,6 @@ export interface components {
             code: string;
             name: string;
             description?: string;
-            /** Format: int64 */
             priority?: number;
             conditions?: unknown;
             tax_treatment?: components["schemas"]["TaxTreatmentEnum"];
@@ -8094,7 +7993,6 @@ export interface components {
             code: string;
             name: string;
             location_type: components["schemas"]["LocationTypeEnum"];
-            /** Format: int64 */
             capacity: number | null;
             is_sellable: boolean;
             is_active: boolean;
@@ -8105,7 +8003,6 @@ export interface components {
             code: string;
             name: string;
             location_type?: components["schemas"]["LocationTypeEnum"];
-            /** Format: int64 */
             capacity?: number | null;
             is_sellable?: boolean;
             is_active?: boolean;
@@ -11549,6 +11446,60 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["PatchedProfileUpdateRequest"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    auth_me_delete_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+                "application/x-www-form-urlencoded": {
+                    [key: string]: unknown;
+                };
+                "multipart/form-data": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    auth_me_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
