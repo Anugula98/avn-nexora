@@ -84,7 +84,9 @@ describe("live stock", () => {
     mockApi([]);
     await expect(fetchProductBySlug("gone")).resolves.toBeNull();
     mockApi([{ path: "/catalog/products/pla/", status: 503 }]);
-    await expect(fetchProductBySlug("pla")).rejects.toThrow("503");
+    const busy = expect(fetchProductBySlug("pla")).rejects.toThrow("503");
+    await pass(1500);
+    await busy;
   });
 });
 
