@@ -17,8 +17,8 @@ import { ACCOUNT_POLL_MS, canCancel, countItems, isFinished } from "@/lib/accoun
 import { formatDate, formatDateTime } from "@/lib/date";
 import { formatPrice } from "@/lib/price";
 import { cn } from "@/lib/utils";
-import { ApiError, apiRequest } from "@/services/api";
-import type { CustomerOrder, TrackingResult } from "@/services/responses";
+import { ApiError, apiRequest, resolvePublicBackendUrl } from "@/services/api";
+import type { CustomerInvoice, CustomerOrder, TrackingResult } from "@/services/responses";
 import { ItemPicture } from "./ItemPicture";
 
 type Shipment = NonNullable<TrackingResult["shipment"]>;
@@ -101,6 +101,8 @@ export function OrderDetails({ number }: { number: string }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  const [downloadingInvoice, setDownloadingInvoice] = useState(false);
+  const [invoiceError, setInvoiceError] = useState("");
   const question = useRef<HTMLDialogElement>(null);
 
   const load = useCallback((signal?: AbortSignal) => Promise.all([
@@ -143,6 +145,27 @@ export function OrderDetails({ number }: { number: string }) {
     } finally {
       setCancelling(false);
       question.current?.close();
+    }
+  }
+
+  async function downloadInvoice() {
+    if (!order) return;
+    setDownloadingInvoice(true);
+    setInvoiceError("");
+    try {
+      const list = await apiRequest<CustomerInvoice[] | { results: CustomerInvoice[] }>("/invoices/", { cache: "no-store" });
+      const items = Array.isArray(list) ? list : list.results ?? [];
+      const match = items.find((inv) => inv.order_number === order.order_number);
+      if (!match) {
+        setInvoiceError("Invoice is not available yet — it is generated after payment.");
+        return;
+      }
+      const data = await apiRequest<{ download_url: string }>(`/invoices/${match.id}/download-link/`, { cache: "no-store" });
+      window.location.assign(resolvePublicBackendUrl(data.download_url));
+    } catch (failure) {
+      setInvoiceError(failure instanceof Error ? failure.message : "The invoice could not be downloaded.");
+    } finally {
+      setDownloadingInvoice(false);
     }
   }
 
@@ -529,10 +552,17 @@ export function OrderDetails({ number }: { number: string }) {
             >
               <icons.support size={16} aria-hidden="true" /> Get help with this order
             </Link>
-            <div className="pt-1 text-center">
-              <Link href="/account/invoices" className="text-sm font-medium text-slate-400 hover:text-white hover:underline">
-                Download Invoice
-              </Link>
+            <div className="space-y-2 pt-1 text-center">
+              <button
+                type="button"
+                disabled={downloadingInvoice}
+                onClick={() => void downloadInvoice()}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white hover:underline disabled:opacity-50"
+              >
+                <icons.download size={15} aria-hidden="true" />
+                {downloadingInvoice ? "Preparing invoice…" : "Download Invoice"}
+              </button>
+              {invoiceError && <Alert>{invoiceError}</Alert>}
             </div>
           </div>
         </div>
