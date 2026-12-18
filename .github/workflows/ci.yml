@@ -100,6 +100,8 @@ jobs:
         working-directory: backend
         env:
           DJANGO_SETTINGS_MODULE: config.settings.ci
+          RAZORPAY_SANDBOX_KEY_ID: ${{ secrets.RAZORPAY_SANDBOX_KEY_ID }}
+          RAZORPAY_SANDBOX_KEY_SECRET: ${{ secrets.RAZORPAY_SANDBOX_KEY_SECRET }}
         run: pytest --cov=accounts --cov=audit --cov=common --cov=catalog --cov=inventory --cov=cart --cov-report=term-missing -rs
       # Every environment runs without a transaction per request (docs/ARCHITECTURE.md). The money
       # code must also work inside one.
