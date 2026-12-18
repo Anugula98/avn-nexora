@@ -19,7 +19,7 @@ from accounts.rbac import RBACPermission
 from common import counters
 from orders.services import get_order_for_lookup
 from shipping import services
-from shipping.serializers import OrderTrackingSerializer
+from shipping.serializers import DeliveryEstimateSerializer, OrderTrackingSerializer
 
 
 class AdminShipmentCreateView(APIView):
@@ -101,6 +101,26 @@ class ShippingWebhookView(APIView):
         )
 
 
+class DeliveryEstimateView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=DeliveryEstimateSerializer)
+    def get(self, request: Request) -> Response:
+        pin_code = str(request.query_params.get("pin_code", "")).strip()
+        try:
+            weight_grams = int(request.query_params.get("weight_grams", "1000") or 1000)
+        except ValueError:
+            weight_grams = 1000
+        try:
+            lead_time_days = int(request.query_params.get("lead_time_days", "0") or 0)
+        except ValueError:
+            lead_time_days = 0
+        result = services.estimate_delivery_for_pin(
+            pin_code, weight_grams=weight_grams, lead_time_days=lead_time_days
+        )
+        return Response(DeliveryEstimateSerializer(result).data, status=status.HTTP_200_OK)
+
+
 class OrderTrackingView(APIView):
     permission_classes = [AllowAny]
 
@@ -126,6 +146,8 @@ class OrderTrackingView(APIView):
             {
                 "order_number": order.order_number,
                 "order_status": order.status,
+                "estimated_days": order.estimated_days,
+                "expected_delivery_date": order.expected_delivery_date,
                 "shipment": tracking,
             },
             headers={"Cache-Control": "private, no-store"},

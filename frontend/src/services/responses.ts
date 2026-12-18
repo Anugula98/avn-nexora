@@ -28,6 +28,8 @@ export interface CustomerOrder {
   tax_inr: string;
   shipping_inr: string;
   total_inr: string;
+  estimated_days?: number | null;
+  expected_delivery_date?: string | null;
   created_at: string;
   seller: PublicSeller;
   lines: CustomerOrderLine[];
@@ -78,9 +80,21 @@ export interface ConfirmedCheckout {
   payment: CheckoutPayment;
 }
 
+export interface DeliveryEstimate {
+  pin_code: string;
+  serviceable: boolean;
+  reason: string;
+  estimated_days: number | null;
+  expected_delivery_date: string | null;
+  shipping_inr: string | null;
+  carrier: string;
+}
+
 export interface TrackingResult {
   order_number: string;
   order_status: string;
+  estimated_days?: number | null;
+  expected_delivery_date?: string | null;
   shipment: null | {
     /** Null until the courier has accepted the shipment. */
     awb_number: string | null;

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -15,6 +16,7 @@ from integrations.shipping import COURIERS, ShippingProvider, get_shipping_provi
 from manufacturing.services import assert_order_ready_to_ship
 from orders.models import Order, OrderLine
 from orders.services import transition
+from shipping.areas import delivery_area_problem
 from shipping.models import Shipment, ShipmentItem, TrackingEvent
 
 logger = logging.getLogger(__name__)
@@ -320,6 +322,61 @@ def poll_active_shipments(*, provider: ShippingProvider | None = None) -> int:
     if last_error is not None and not read:
         raise last_error
     return recorded
+
+
+def estimate_delivery_for_pin(
+    pin_code: str,
+    *,
+    weight_grams: int = DEFAULT_WEIGHT_GRAMS,
+    lead_time_days: int = 0,
+    provider: ShippingProvider | None = None,
+) -> dict[str, Any]:
+    """Return serviceability, shipping rate, and expected delivery date for a PIN code."""
+    cleaned = pin_code.strip()
+    if problem := delivery_area_problem(cleaned):
+        return {
+            "pin_code": cleaned,
+            "serviceable": False,
+            "reason": problem,
+            "estimated_days": None,
+            "expected_delivery_date": None,
+            "shipping_inr": None,
+            "carrier": "",
+        }
+    prov = provider or get_shipping_provider()
+    try:
+        svc = prov.check_serviceability(cleaned)
+        if not svc.serviceable:
+            return {
+                "pin_code": cleaned,
+                "serviceable": False,
+                "reason": svc.reason,
+                "estimated_days": None,
+                "expected_delivery_date": None,
+                "shipping_inr": None,
+                "carrier": "",
+            }
+        rates = prov.get_rates(cleaned, weight_grams=max(1, weight_grams))
+        shipping_inr = rates[0].rate_inr if rates else Decimal("0.00")
+        transit_days = rates[0].estimated_days if rates else svc.estimated_days
+        carrier = rates[0].carrier if rates else ""
+        reason = svc.reason
+    except (TimeoutError, OSError):
+        shipping_inr = Decimal("149.00")
+        transit_days = 5
+        carrier = "Standard"
+        reason = "Estimated standard delivery"
+
+    total_days = max(1, transit_days + max(0, lead_time_days))
+    return {
+        "pin_code": cleaned,
+        "serviceable": True,
+        "reason": reason,
+        "estimated_days": total_days,
+        "expected_delivery_date": timezone.localdate() + timedelta(days=total_days),
+        "shipping_inr": shipping_inr,
+        "carrier": carrier,
+    }
 
 
 def get_order_tracking(order_id: int) -> dict[str, Any] | None:

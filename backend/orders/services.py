@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from audit.services import record_audit_event
 from cart.services import clear_cart_items, get_cart_summary
@@ -127,6 +129,7 @@ def create_order_from_cart(
     tax_inr: Decimal = Decimal("0.00"),
     shipping_inr: Decimal = Decimal("0.00"),
     total_inr: Decimal | None = None,
+    estimated_days: int | None = None,
     channel: SalesChannel | None = None,
 ) -> Order:
     """Create an order from a reserved cart and commit stock in one transaction."""
@@ -142,6 +145,11 @@ def create_order_from_cart(
         total_inr if total_inr is not None else (subtotal - discount_inr + tax_inr + shipping_inr)
     )
 
+    expected_delivery = (
+        timezone.localdate() + timedelta(days=estimated_days)
+        if estimated_days is not None
+        else None
+    )
     order = Order.objects.create(
         user_id=user_id,
         channel=channel or get_default_channel(),
@@ -151,6 +159,8 @@ def create_order_from_cart(
         tax_inr=tax_inr,
         shipping_inr=shipping_inr,
         total_inr=computed_total,
+        estimated_days=estimated_days,
+        expected_delivery_date=expected_delivery,
     )
 
     OrderAddress.objects.create(

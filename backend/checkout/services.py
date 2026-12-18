@@ -242,6 +242,7 @@ def confirm_checkout_session(
                 tax_inr=totals["tax_inr"],
                 shipping_inr=totals["shipping_inr"],
                 total_inr=totals["total_inr"],
+                estimated_days=totals["estimated_days"],
             )
 
             if session.coupon_code:

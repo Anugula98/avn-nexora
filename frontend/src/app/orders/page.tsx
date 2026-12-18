@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
 import { isFinished, orderGroups } from "@/lib/accountRecords";
+import { formatDate } from "@/lib/date";
 import { formatPrice } from "@/lib/price";
 import type { CustomerOrder } from "@/services/responses";
 
@@ -41,6 +42,11 @@ export default function OrdersPage() {
               </p>
             )}
             <p className="font-display text-lg font-bold tabular-nums">{formatPrice(order.total_inr)}</p>
+            {order.expected_delivery_date && !isFinished(order) && (
+              <p className="text-sm text-muted-foreground">
+                Expected delivery: {formatDate(order.expected_delivery_date)}
+              </p>
+            )}
           </RecordCard>
         );
       }}

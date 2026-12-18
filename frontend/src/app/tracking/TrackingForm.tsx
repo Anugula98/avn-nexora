@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
-import { formatDateTime } from "@/lib/date";
+import { formatDate, formatDateTime } from "@/lib/date";
 import { usePolling } from "@/hooks/usePolling";
 import { apiRequest } from "@/services/api";
 import type { TrackingResult } from "@/services/responses";
@@ -80,6 +80,13 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
               <h2 className="break-all text-2xl font-bold">{result.order_number}</h2>
               <StatusBadge status={result.order_status} />
             </div>
+            {result.expected_delivery_date && !FINISHED.includes(result.order_status) && (
+              <p className="text-sm text-muted-foreground">
+                Expected delivery:{" "}
+                <span className="font-semibold text-foreground">{formatDate(result.expected_delivery_date)}</span>
+                {result.estimated_days ? ` (${result.estimated_days} days)` : ""}
+              </p>
+            )}
             {shipment ? (
               <div className="border-t border-border pt-6">
                 <div className="flex items-start gap-4">

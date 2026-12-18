@@ -7254,6 +7254,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/PrivateFileLink'
           description: ''
+  /api/v1/shipping/estimate/:
+    get:
+      operationId: shipping_estimate_retrieve
+      tags:
+      - shipping
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryEstimate'
+          description: ''
   /api/v1/shipping/webhook/:
     post:
       operationId: shipping_webhook_create
@@ -10260,6 +10275,37 @@ components:
         * `range` - Range
         * `json` - JSON
         * `url` - URL
+    DeliveryEstimate:
+      type: object
+      properties:
+        pin_code:
+          type: string
+        serviceable:
+          type: boolean
+        reason:
+          type: string
+        estimated_days:
+          type: integer
+          nullable: true
+        expected_delivery_date:
+          type: string
+          format: date
+          nullable: true
+        shipping_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        carrier:
+          type: string
+      required:
+      - pin_code
+      - serviceable
+      - reason
+      - estimated_days
+      - expected_delivery_date
+      - shipping_inr
+      - carrier
     DeliveryTypeEnum:
       enum:
       - upload
@@ -11928,6 +11974,15 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
+        estimated_days:
+          type: integer
+          readOnly: true
+          nullable: true
+        expected_delivery_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
         lines:
           type: array
           items:
@@ -11963,6 +12018,8 @@ components:
       - tax_inr
       - shipping_inr
       - total_inr
+      - estimated_days
+      - expected_delivery_date
       - lines
       - shipping_address
       - status_history
@@ -12117,6 +12174,13 @@ components:
           type: string
         order_status:
           type: string
+        estimated_days:
+          type: integer
+          nullable: true
+        expected_delivery_date:
+          type: string
+          format: date
+          nullable: true
         shipment:
           allOf:
           - $ref: '#/components/schemas/TrackedShipment'
@@ -12124,6 +12188,8 @@ components:
       required:
       - order_number
       - order_status
+      - estimated_days
+      - expected_delivery_date
       - shipment
     Organisation:
       type: object

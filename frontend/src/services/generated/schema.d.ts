@@ -3700,6 +3700,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shipping/estimate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["shipping_estimate_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shipping/webhook/": {
         parameters: {
             query?: never;
@@ -4959,6 +4975,17 @@ export interface components {
          * @enum {string}
          */
         DataTypeEnum: "text" | "integer" | "decimal" | "boolean" | "single_select" | "multi_select" | "range" | "json" | "url";
+        DeliveryEstimate: {
+            pin_code: string;
+            serviceable: boolean;
+            reason: string;
+            estimated_days: number | null;
+            /** Format: date */
+            expected_delivery_date: string | null;
+            /** Format: decimal */
+            shipping_inr: string | null;
+            carrier: string;
+        };
         /**
          * @description * `upload` - Public Upload
          *     * `authenticated` - Authenticated
@@ -5587,6 +5614,9 @@ export interface components {
             readonly shipping_inr: string;
             /** Format: decimal */
             readonly total_inr: string;
+            readonly estimated_days: number | null;
+            /** Format: date */
+            readonly expected_delivery_date: string | null;
             readonly lines: components["schemas"]["OrderLine"][];
             readonly shipping_address: components["schemas"]["OrderAddress"];
             readonly status_history: components["schemas"]["OrderStatusHistory"][];
@@ -5647,6 +5677,9 @@ export interface components {
         OrderTracking: {
             order_number: string;
             order_status: string;
+            estimated_days: number | null;
+            /** Format: date */
+            expected_delivery_date: string | null;
             shipment: components["schemas"]["TrackedShipment"] | null;
         };
         Organisation: {
@@ -15339,6 +15372,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PrivateFileLink"];
+                };
+            };
+        };
+    };
+    shipping_estimate_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryEstimate"];
                 };
             };
         };

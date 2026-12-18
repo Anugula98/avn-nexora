@@ -98,6 +98,8 @@ class Order(models.Model):
     tax_inr = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
     shipping_inr = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
     total_inr = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    estimated_days = models.PositiveIntegerField(null=True, blank=True)
+    expected_delivery_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

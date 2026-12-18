@@ -276,7 +276,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Description | Delhivery requests were tested only against a stand-in. One booking was made by hand in Delhivery's portal. |
 | Business impact | Orders cannot be sent if the first real call fails |
 | Technical impact | Address format, key and lookup after a lost answer are unproved |
-| Evidence | `shipping/tests/test_delhivery.py`; portal booking 2026-12-15 |
+| Evidence | `shipping/tests/test_delhivery.py`; portal booking 2026-12-15; Delhivery staging pin-code check (`HTTP 200`) & Vercel/Render checkout session E2E (`201`) 2026-12-18 |
 | Affected module | shipping |
 | Affected file paths | `backend/integrations/shipping.py` |
 | Root cause | Delhivery gives no test key for our server |
@@ -286,7 +286,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | The tracking number exists at Delhivery, the order becomes delivered by itself, the return is collected |
 | Responsible role | Operations lead |
 | Status | Blocked |
-| Resolution notes | — |
+| Resolution notes | 2026-12-18: Delhivery test (staging) API (`DELHIVERY_TEST_MODE=true`, pickup `AVNNEXORAB2C-B2C`) configured in `.env` and verified against `staging-express.delhivery.com` (`HTTP 200`). Live E2E storefront (`https://avn-nexora-vo5q.vercel.app/`) -> PDP -> Cart -> Checkout (`POST /api/v1/checkout/sessions/` `201`, shipping ₹99 / 3 days) passed in Chrome against `https://avn-nexora-backend.onrender.com` (paused before Razorpay payment). Live parcel booking still requires live courier key/wallet (`PROD-022`). |
 
 ### PROD-004
 
@@ -746,7 +746,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | First line `clean=False`, second `clean=True` |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | — |
+| Resolution notes | 2026-12-18: Verified locally in Docker (`clamav:1.4` + `analysis_worker`): `_scan_via_clamd(EICAR_SIGNATURE)` returned `ScanResult(clean=False, signature='Eicar-Test-Signature')` and clean bytes returned `ScanResult(clean=True, signature='')`. Still blocked for production/Render until `PROD-026` is deployed. |
 
 ### PROD-024
 
@@ -792,7 +792,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | An order on staging gets its invoice by itself |
 | Responsible role | Owner, engineering |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-18: Full staging E2E passed in Chrome (`https://avn-nexora-vo5q.vercel.app/` → `https://avn-nexora-backend.onrender.com`): Storefront → PDP → Cart → Checkout (`POST /api/v1/checkout/sessions/` `201`) → Confirm (`200`, after initial >30s warmup timeouts) → Razorpay test payment (`pay_UDRX9JFigSTc3h`) → Order `AVN-20261218-C640B2FB` (`Paid`, `₹1,297`) visible on `/tracking` and `/orders/AVN-20261218-C640B2FB`. Delhivery test API configured (`AVNNEXORAB2C-B2C`). Still open for background worker (invoice generation), virus scanner, and mail on staging. |
 
 ### PROD-026
 

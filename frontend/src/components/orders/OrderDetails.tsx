@@ -17,7 +17,7 @@ import { icons } from "@/components/ui/icons";
 import { Loading, Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { usePolling } from "@/hooks/usePolling";
-import { formatDateTime } from "@/lib/date";
+import { formatDate, formatDateTime } from "@/lib/date";
 import { ACCOUNT_POLL_MS, canCancel, countItems, isFinished, orderSteps } from "@/lib/accountRecords";
 import { formatPrice } from "@/lib/price";
 import { ApiError, apiRequest } from "@/services/api";
@@ -115,6 +115,13 @@ export function OrderDetails({ number }: { number: string }) {
             {live && <LiveNote />}
           </div>
           <ProgressSteps label="Order progress" steps={orderSteps(order)} />
+          {order.expected_delivery_date && !isFinished(order) && (
+            <p className="text-sm text-muted-foreground">
+              Expected delivery{address?.pin_code ? ` to ${address.pin_code}` : ""}:{" "}
+              <span className="font-semibold text-foreground">{formatDate(order.expected_delivery_date)}</span>
+              {order.estimated_days ? ` (${order.estimated_days} days)` : ""}
+            </p>
+          )}
           {shipment && <ShipmentBox shipment={shipment} />}
 
           <div className="rounded-lg border border-border bg-surface">

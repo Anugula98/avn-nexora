@@ -90,6 +90,8 @@ class OrderSerializer(serializers.ModelSerializer):
             "tax_inr",
             "shipping_inr",
             "total_inr",
+            "estimated_days",
+            "expected_delivery_date",
             "lines",
             "shipping_address",
             "status_history",

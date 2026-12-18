@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
+import { Input } from "@/components/ui/input";
 import { Price } from "@/components/ui/price";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { Swatches } from "@/components/ui/swatches";
@@ -14,11 +15,13 @@ import { toast } from "@/components/ui/toast";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useLiveStock } from "@/hooks/useLiveStock";
 import { useWishlist } from "@/hooks/useWishlist";
+import { formatDate } from "@/lib/date";
 import { formatPrice, gstSuffix, hasGst } from "@/lib/price";
 import { warrantyText } from "@/lib/warranty";
 import { cn } from "@/lib/utils";
-import { ApiError } from "@/services/api";
+import { ApiError, apiRequest, withQuery } from "@/services/api";
 import { addToCart, type Product } from "@/services/catalog";
+import type { DeliveryEstimate } from "@/services/responses";
 import { BuyBar } from "./BuyBar";
 import { mapProduct } from "./mapProduct";
 import { ProductPhotos } from "./ProductPhotos";
@@ -38,6 +41,10 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
   const [added, setAdded] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"cart" | "buy" | null>(null);
+  const [pinInput, setPinInput] = useState("");
+  const [checkingPin, setCheckingPin] = useState(false);
+  const [pinEstimate, setPinEstimate] = useState<DeliveryEstimate | null>(null);
+  const [pinError, setPinError] = useState("");
   const wishlist = useWishlist();
 
   const variants = useLiveStock(preview ? null : product.slug, product.variants);
@@ -55,6 +62,32 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
   )) ?? [];
   const isSaved = Boolean(selected) && wishlist.saved.includes(selected.id);
   const Title = preview ? "h2" : "h1";
+
+  async function checkPin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const cleaned = pinInput.trim();
+    if (!/^\d{6}$/.test(cleaned)) {
+      setPinError("Enter a valid 6-digit PIN code.");
+      setPinEstimate(null);
+      return;
+    }
+    setCheckingPin(true);
+    setPinError("");
+    try {
+      const data = await apiRequest<DeliveryEstimate>(
+        withQuery("/shipping/estimate/", {
+          pin_code: cleaned,
+          lead_time_days: product.lead_time_days || 0,
+        }),
+      );
+      setPinEstimate(data);
+    } catch (failure) {
+      setPinError(failure instanceof ApiError ? failure.message : "Could not check delivery for this PIN code.");
+      setPinEstimate(null);
+    } finally {
+      setCheckingPin(false);
+    }
+  }
 
   function select(id: string | number) {
     setSelectedId(Number(id));
@@ -196,12 +229,39 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
           <ul className="grid gap-4 rounded-lg border border-border bg-surface p-4 text-sm">
             <li className="flex gap-3">
               <icons.delivery size={20} className="shrink-0 text-primary" aria-hidden="true" />
-              <div>
+              <div className="min-w-0 flex-1 space-y-2">
                 <p className="font-semibold">Delivery</p>
                 <p className="text-muted-foreground">
                   {!!product.lead_time_days && `Ready to send in ${product.lead_time_days} business ${product.lead_time_days === 1 ? "day" : "days"}. `}
-                  The delivery cost is worked out at checkout from your address.
+                  Enter your PIN code for expected delivery and shipping cost.
                 </p>
+                <form onSubmit={(e) => void checkPin(e)} className="flex flex-wrap items-center gap-2">
+                  <Input
+                    aria-label="Delivery PIN code"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="6-digit PIN"
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    className="h-9 w-36"
+                  />
+                  <Button type="submit" variant="outline" size="sm" loading={checkingPin}>
+                    {checkingPin ? "Checking…" : "Check"}
+                  </Button>
+                </form>
+                {pinError && <p className="text-xs text-danger">{pinError}</p>}
+                {pinEstimate && (
+                  pinEstimate.serviceable ? (
+                    <p className="text-xs font-medium text-success">
+                      Expected delivery to {pinEstimate.pin_code}
+                      {pinEstimate.expected_delivery_date ? ` by ${formatDate(pinEstimate.expected_delivery_date)}` : ""}
+                      {pinEstimate.estimated_days ? ` (${pinEstimate.estimated_days} days)` : ""}
+                      {pinEstimate.shipping_inr ? ` · Shipping ${formatPrice(pinEstimate.shipping_inr)}` : ""}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-danger">{pinEstimate.reason}</p>
+                  )
+                )}
               </div>
             </li>
             {product.warranty_months !== undefined && (

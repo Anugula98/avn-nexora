@@ -8,6 +8,7 @@ urlpatterns = [
         views.AdminShipmentCreateView.as_view(),
         name="admin-shipment-create",
     ),
+    path("shipping/estimate/", views.DeliveryEstimateView.as_view(), name="shipping-estimate"),
     path("shipping/webhook/", views.ShippingWebhookView.as_view(), name="shipping-webhook"),
     path(
         "orders/<str:order_number>/tracking/",
