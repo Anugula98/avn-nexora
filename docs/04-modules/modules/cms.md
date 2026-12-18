@@ -64,6 +64,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | DB-038 | [`cms.Page`](../../06-database/tables/cms.md#db-038--cmspage) | Landing and legal pages with a draft state |
 | DB-039 | [`cms.BlogPost`](../../06-database/tables/cms.md#db-039--cmsblogpost) | Blog posts with a draft state |
 | DB-148 | [`cms.RedirectRule`](../../06-database/tables/cms.md#db-148--cmsredirectrule) | Old addresses and where they lead |
+| DB-153 | [`cms.AboutSettings`](../../06-database/tables/cms.md#db-153--cmsaboutsettings) | About page and contact settings |
 
 ### Functions
 
@@ -79,11 +80,16 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `build_page_structured_data` | `cms/services.py` | Build Schema.org WebPage JSON-LD using real values only (no invented ratings/counts). |
 | `build_sitemap_entries` | `cms/services.py` | — |
 | `resolve_redirect` | `cms/services.py` | — |
+| `get_about_payload` | `cms/services.py` | Build the public About & Contact payload from database records and site configuration. |
 
 ### API operations
 
 | ID | Operation | Access |
 | --- | --- | --- |
+| [API-355](../../07-api/api-modules/cms.md#api-355--get-apiv1cmsabout) | GET `/api/v1/cms/about/` | Public |
+| [API-356](../../07-api/api-modules/cms.md#api-356--get-apiv1cmsadminabout) | GET `/api/v1/cms/admin/about/` | Staff: `accounts.manage_content` |
+| [API-357](../../07-api/api-modules/cms.md#api-357--put-apiv1cmsadminabout) | PUT `/api/v1/cms/admin/about/` | Staff: `accounts.manage_content` |
+| [API-358](../../07-api/api-modules/cms.md#api-358--patch-apiv1cmsadminabout) | PATCH `/api/v1/cms/admin/about/` | Staff: `accounts.manage_content` |
 | [API-112](../../07-api/api-modules/cms.md#api-112--get-apiv1cmsadminbanners) | GET `/api/v1/cms/admin/banners/` | Staff: `accounts.manage_content` |
 | [API-113](../../07-api/api-modules/cms.md#api-113--post-apiv1cmsadminbanners) | POST `/api/v1/cms/admin/banners/` | Staff: `accounts.manage_content` |
 | [API-114](../../07-api/api-modules/cms.md#api-114--get-apiv1cmsadminblog) | GET `/api/v1/cms/admin/blog/` | Staff: `accounts.manage_content` |
@@ -102,6 +108,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | [API-127](../../07-api/api-modules/cms.md#api-127--get-apiv1cmsbanners) | GET `/api/v1/cms/banners/` | Public |
 | [API-128](../../07-api/api-modules/cms.md#api-128--get-apiv1cmsblog) | GET `/api/v1/cms/blog/` | Public |
 | [API-129](../../07-api/api-modules/cms.md#api-129--get-apiv1cmsblogslugslug) | GET `/api/v1/cms/blog/<slug:slug>/` | Public |
+| [API-359](../../07-api/api-modules/cms.md#api-359--post-apiv1cmscontact) | POST `/api/v1/cms/contact/` | Public |
 | [API-130](../../07-api/api-modules/cms.md#api-130--get-apiv1cmslegal) | GET `/api/v1/cms/legal/` | Public |
 | [API-131](../../07-api/api-modules/cms.md#api-131--get-apiv1cmsnavigation) | GET `/api/v1/cms/navigation/` | Public |
 | [API-132](../../07-api/api-modules/cms.md#api-132--get-apiv1cmspagesslugslug) | GET `/api/v1/cms/pages/<slug:slug>/` | Public |
@@ -117,11 +124,12 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | pages | — |
 | blog posts | — |
 | redirect rules | — |
+| About Settings | — |
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [printing](printing.md), [returns](returns.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md), [printing](printing.md), [returns](returns.md), [support](support.md)
 - **Used by:** no other module
-- **Tests** in `backend/cms/tests/`: `test_cms_seo_legal.py`, `test_policy_page_drafts.py`
+- **Tests** in `backend/cms/tests/`: `test_about_contact.py`, `test_cms_seo_legal.py`, `test_policy_page_drafts.py`
 
 <!-- generated:end -->

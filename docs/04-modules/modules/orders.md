@@ -104,7 +104,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [inventory](inventory.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [payments](payments.md), [shipping](shipping.md)
-- **Used by:** [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md)
+- **Used by:** [accounts](accounts.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md)
 - **Tests** in `backend/orders/tests/`: `test_order_pictures.py`, `test_orders.py`, `test_sales_channel.py`, `test_staff_admin.py`, `test_staff_email_privacy.py`
 
 <!-- generated:end -->

@@ -101,7 +101,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | return policy settingss | — |
 | return requests | Approve return (books reverse pickup); Inspect and refund / reject |
 | warranty registrations | — |
-| warranty claims | — |
+| warranty claims | Approve selected warranty claims; Reject selected warranty claims; Complete approved warranty claims |
 
 ### Dependencies and tests
 

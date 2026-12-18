@@ -143,13 +143,13 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Screen | Own actions |
 | --- | --- |
-| organisations | — |
+| organisations | Approve selected organisations; Reject selected organisations |
 | organisation memberships | — |
 | bulk price tiers | — |
 | organisation price list items | — |
-| request for quotes | — |
+| request for quotes | Send quote for selected RFQ |
 | rfq line items | — |
-| purchase orders | — |
+| purchase orders | Convert approved POs to orders |
 | purchase order line items | — |
 | rfq attachments | — |
 | rfq messages | — |

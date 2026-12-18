@@ -79,7 +79,7 @@ List the customer's invoices.
 | Authentication | Signed session cookie |
 | View | `invoices.views.CustomerInvoiceListView` |
 | Related tables | `invoices.Invoice` |
-| Called by | `frontend/src/app/account/invoices/page.tsx` |
+| Called by | `frontend/src/app/account/invoices/page.tsx`, `frontend/src/components/orders/OrderDetails.tsx` |
 
 **Responses**
 
@@ -121,7 +121,7 @@ Get a short-lived download link for an invoice.
 | View | `invoices.views.InvoiceDownloadLinkView` |
 | Services | `accounts.rbac.has_permission`, `invoices.services.generate_download_token` |
 | Related tables | `invoices.Invoice` |
-| Called by | `frontend/src/app/account/invoices/page.tsx` |
+| Called by | `frontend/src/app/account/invoices/page.tsx`, `frontend/src/components/orders/OrderDetails.tsx` |
 
 **Parameters**
 

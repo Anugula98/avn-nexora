@@ -754,13 +754,13 @@ Register a printer.
 | --- | --- | --- | --- |
 | `name` | string | Yes | at most 120 characters; at least 1 characters |
 | `model_name` | string | Yes | at most 120 characters; at least 1 characters |
-| `build_volume_x_mm` | integer | No | at least 0; at most 2147483647 |
-| `build_volume_y_mm` | integer | No | at least 0; at most 2147483647 |
-| `build_volume_z_mm` | integer | No | at least 0; at most 2147483647 |
+| `build_volume_x_mm` | int64 | No | at least 0; at most 9223372036854775807 |
+| `build_volume_y_mm` | int64 | No | at least 0; at most 9223372036854775807 |
+| `build_volume_z_mm` | int64 | No | at least 0; at most 9223372036854775807 |
 | `nozzle_sizes_mm` | any | No | — |
 | `supported_materials` | any | No | — |
 | `status` | string | No | one of `available`, `printing`, `maintenance`, `offline` |
-| `maintenance_interval_days` | integer | No | at least 0; at most 2147483647 |
+| `maintenance_interval_days` | int64 | No | at least 0; at most 9223372036854775807 |
 | `next_maintenance_due_at` | date-time | No | — |
 | `notes` | string | No | — |
 | `is_active` | boolean | No | — |
@@ -903,13 +903,13 @@ Change a printer.
 | --- | --- | --- | --- |
 | `name` | string | No | at most 120 characters; at least 1 characters |
 | `model_name` | string | No | at most 120 characters; at least 1 characters |
-| `build_volume_x_mm` | integer | No | at least 0; at most 2147483647 |
-| `build_volume_y_mm` | integer | No | at least 0; at most 2147483647 |
-| `build_volume_z_mm` | integer | No | at least 0; at most 2147483647 |
+| `build_volume_x_mm` | int64 | No | at least 0; at most 9223372036854775807 |
+| `build_volume_y_mm` | int64 | No | at least 0; at most 9223372036854775807 |
+| `build_volume_z_mm` | int64 | No | at least 0; at most 9223372036854775807 |
 | `nozzle_sizes_mm` | any | No | — |
 | `supported_materials` | any | No | — |
 | `status` | string | No | one of `available`, `printing`, `maintenance`, `offline` |
-| `maintenance_interval_days` | integer | No | at least 0; at most 2147483647 |
+| `maintenance_interval_days` | int64 | No | at least 0; at most 9223372036854775807 |
 | `next_maintenance_due_at` | date-time | No | — |
 | `notes` | string | No | — |
 | `is_active` | boolean | No | — |

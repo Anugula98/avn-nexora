@@ -21,17 +21,17 @@ The legal entity on invoices; an empty GSTIN means no GST is charged.
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `id` | bigint | No | — | primary key |
-| `legal_name` | varchar(200) | No | `'AVN Nexora Manufacturing Pvt Ltd'` | — |
+| `legal_name` | varchar(200) | No | `'AVN Nexora'` | — |
 | `trade_name` | varchar(200) | No | `''` | — |
-| `gstin` | varchar(15) | No | `'29AABCA0000A1Z5'` | Leave empty while not registered for GST: the shop then charges no GST. |
+| `gstin` | varchar(15) | No | `''` | Leave empty while not registered for GST: the shop then charges no GST. |
 | `pan` | varchar(10) | No | `''` | — |
 | `state_name` | varchar(100) | No | `'Karnataka'` | — |
 | `state_code` | varchar(4) | No | `'29'` | Two-digit GST state code. Decides CGST/SGST or IGST. |
-| `address` | text | No | `'Bengaluru, Karnataka, India'` | — |
-| `bank_details` | text | No | `'Bank details pending professional review'` | — |
+| `address` | text | No | `''` | — |
+| `bank_details` | text | No | `''` | — |
 | `invoice_prefix` | varchar(20) | No | `'AVN-INV'` | unique; Used from the next financial year: a year that has started keeps its series. |
 | `credit_note_prefix` | varchar(20) | No | `'AVN-CN'` | unique; As for the invoice prefix. |
-| `invoice_footer` | varchar(255) | No | `'Subject to Bengaluru jurisdiction. Tax settings require professional validation.'` | — |
+| `invoice_footer` | varchar(255) | No | `'Subject to Bengaluru jurisdiction.'` | — |
 | `requires_professional_review` | boolean | No | `True` | — |
 | `is_default` | boolean | No | `False` | The seller used for new orders. |
 | `updated_at` | timestamp with time zone | No | now | set on every save |

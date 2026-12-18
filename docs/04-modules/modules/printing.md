@@ -188,7 +188,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | print delivery options | — |
 | model configurations | — |
 | personalised product types | — |
-| personalised orders | — |
+| personalised orders | Upload staff design preview; Start production for approved orders |
 | personalised assets | — |
 | design revisions | — |
 

@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="max-width: 640px; margin: 1.5rem 0;">
+  <h2>Upload Staff Design Preview — {{ order.order_number }}</h2>
+  <p><strong>Customer:</strong> {{ order.customer.email }} &bull; <strong>Product Type:</strong> {{ order.product_type.name }} &bull; <strong>Status:</strong> {{ order.get_status_display }}</p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="upload_preview_action">
+    <input type="hidden" name="{{ action_checkbox_name }}" value="{{ order.pk }}">
+    <input type="hidden" name="apply" value="1">
+    <div style="margin-bottom: 1rem;">
+      <label for="id_preview_file" style="display: block; font-weight: 600; margin-bottom: 0.25rem;">Preview file (PNG, JPG, WebP, or PDF)</label>
+      <input id="id_preview_file" type="file" name="preview_file" required>
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <label for="id_notes" style="display: block; font-weight: 600; margin-bottom: 0.25rem;">Revision notes (optional)</label>
+      <textarea id="id_notes" name="notes" rows="4" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"></textarea>
+    </div>
+    <button type="submit" class="button default">Upload Preview</button>
+    <a href="." class="button" style="margin-left: 0.5rem;">Cancel</a>
+  </form>
+</div>
+{% endblock %}

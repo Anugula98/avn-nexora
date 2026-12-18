@@ -1,0 +1,35 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="max-width: 720px; margin: 1.5rem 0;">
+  <h2>Reply to Ticket {{ ticket.ticket_number }}</h2>
+  <p><strong>Customer:</strong> {{ ticket.customer_email }} &bull; <strong>Status:</strong> {{ ticket.get_status_display }} &bull; <strong>Subject:</strong> {{ ticket.subject }}</p>
+
+  {% if ticket.messages.all %}
+  <div style="margin: 1rem 0; padding: 1rem; border: 1px solid #d1d5db; border-radius: 6px;">
+    <h3 style="margin-top: 0;">Recent messages</h3>
+    {% for msg in ticket.messages.all %}
+      <div style="padding: 0.5rem 0; border-bottom: 1px solid #e5e7eb;">
+        <div style="font-size: 0.85rem; color: #6b7280;">{{ msg.get_direction_display }} &bull; {{ msg.sender_email }} &bull; {{ msg.created_at }}</div>
+        <div style="white-space: pre-wrap; margin-top: 0.25rem;">{{ msg.body }}</div>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="reply_ticket_action">
+    <input type="hidden" name="{{ action_checkbox_name }}" value="{{ ticket.pk }}">
+    <input type="hidden" name="apply" value="1">
+    <div style="margin-bottom: 1rem;">
+      <label for="id_body" style="display: block; font-weight: 600; margin-bottom: 0.25rem;">Reply message</label>
+      <textarea id="id_body" name="body" rows="6" required style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 4px;"></textarea>
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <label><input type="checkbox" name="is_internal" value="1"> Internal note only (not sent to customer)</label>
+    </div>
+    <button type="submit" class="button default">Send Reply</button>
+    <a href="." class="button" style="margin-left: 0.5rem;">Cancel</a>
+  </form>
+</div>
+{% endblock %}

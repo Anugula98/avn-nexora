@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from rest_framework import serializers
 
-from cms.models import Banner, BlogPost, NavigationItem, Page, RedirectRule
+from cms.models import AboutSettings, Banner, BlogPost, NavigationItem, Page, RedirectRule
 
 
 class BannerSerializer(serializers.ModelSerializer):
@@ -100,3 +100,66 @@ class RedirectRuleSerializer(serializers.ModelSerializer):
                 "Redirect target_path must be a relative path starting with '/'."
             )
         return cleaned
+
+
+class ContactInquirySerializer(serializers.Serializer):
+    TOPIC_GENERAL = "general"
+    TOPIC_CUSTOM_PRINT = "custom_print"
+    TOPIC_B2B = "b2b"
+    TOPIC_SUPPORT = "support"
+    TOPIC_CHOICES = [
+        (TOPIC_GENERAL, "General Inquiry"),
+        (TOPIC_CUSTOM_PRINT, "Custom 3D Printing"),
+        (TOPIC_B2B, "Corporate / B2B"),
+        (TOPIC_SUPPORT, "Technical Support"),
+    ]
+
+    name = serializers.CharField(max_length=120)
+    email = serializers.EmailField()
+    phone = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
+    topic = serializers.ChoiceField(choices=TOPIC_CHOICES, default=TOPIC_GENERAL)
+    subject = serializers.CharField(max_length=160)
+    message = serializers.CharField(max_length=4000)
+
+    def validate_name(self, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("Name is required.")
+        return cleaned
+
+    def validate_subject(self, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("Subject is required.")
+        return cleaned
+
+    def validate_message(self, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 10:
+            raise serializers.ValidationError("Please enter at least 10 characters.")
+        return cleaned
+
+
+class AboutSettingsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AboutSettings
+        fields = [
+            "id",
+            "title",
+            "tagline",
+            "subtitle",
+            "story",
+            "contact_email",
+            "contact_phone",
+            "contact_city",
+            "contact_address",
+            "gstin",
+            "support_hours",
+            "social_links",
+            "capabilities",
+            "highlights",
+            "seo_title",
+            "seo_description",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "updated_at"]

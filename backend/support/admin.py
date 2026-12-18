@@ -1,8 +1,14 @@
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
+from django.core.exceptions import ValidationError
+from django.db.models import QuerySet
+from django.http import HttpRequest, HttpResponse
+from django.template.response import TemplateResponse
 from django.utils.html import format_html
-from unfold.admin import ModelAdmin
+from unfold.admin import ModelAdmin, TabularInline
 
 from common.admin_mixins import CSVAdminMixin
+from common.admin_ops import ReadOnlyInlineMixin, StaffRBACMixin
 from common.private_files import private_file_link
 from support.models import (
     CannedReply,
@@ -16,8 +22,16 @@ from support.models import (
 )
 
 
+class TicketMessageInline(ReadOnlyInlineMixin, TabularInline):
+    model = TicketMessage
+    extra = 0
+    fields = ("direction", "sender_email", "body", "created_at")
+    readonly_fields = fields
+
+
 @admin.register(SupportTicket)
-class SupportTicketAdmin(CSVAdminMixin, ModelAdmin):
+class SupportTicketAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
+    view_permissions = ("accounts.manage_support",)
     list_display = (
         "ticket_number",
         "customer_email",
@@ -30,6 +44,61 @@ class SupportTicketAdmin(CSVAdminMixin, ModelAdmin):
     )
     list_filter = ("category", "priority", "status", "sla_first_response_breached")
     search_fields = ("ticket_number", "customer_email", "subject", "serial_number")
+    inlines = [TicketMessageInline]
+    actions = [*CSVAdminMixin.actions, "reply_ticket_action", "resolve_tickets_action"]
+
+    @admin.action(description="Reply to selected ticket", permissions=["manage_support"])
+    def reply_ticket_action(
+        self, request: HttpRequest, queryset: QuerySet[SupportTicket]
+    ) -> HttpResponse | None:
+        from support.services import reply_to_ticket
+
+        selected = request.POST.getlist(ACTION_CHECKBOX_NAME)
+        if len(selected) != 1 or queryset.count() > 1:
+            messages.error(request, "Select a single support ticket to reply to.")
+            return None
+        ticket = self.get_queryset(request).prefetch_related("messages").filter(pk=selected[0]).first()
+        if ticket is None:
+            messages.error(request, "That ticket no longer exists.")
+            return None
+        if request.POST.get("apply"):
+            body = (request.POST.get("body") or "").strip()
+            is_internal = request.POST.get("is_internal") == "1"
+            try:
+                reply_to_ticket(
+                    ticket=ticket,
+                    actor=request.user,
+                    body=body,
+                    is_internal=is_internal,
+                )
+            except (ValidationError, PermissionError) as exc:
+                messages.error(request, f"Ticket {ticket.ticket_number}: {exc}")
+                return None
+            messages.success(
+                request,
+                f"Ticket {ticket.ticket_number}: {'internal note' if is_internal else 'reply'} saved.",
+            )
+            return None
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta,
+            "ticket": ticket,
+            "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            "title": f"Reply to {ticket.ticket_number}",
+        }
+        return TemplateResponse(request, "admin/support/reply_ticket.html", context)
+
+    @admin.action(description="Mark selected tickets resolved", permissions=["manage_support"])
+    def resolve_tickets_action(
+        self, request: HttpRequest, queryset: QuerySet[SupportTicket]
+    ) -> None:
+        from django.utils import timezone
+
+        updated = queryset.exclude(status=SupportTicket.STATUS_RESOLVED).update(
+            status=SupportTicket.STATUS_RESOLVED,
+            resolved_at=timezone.now(),
+        )
+        messages.success(request, f"Marked {updated} ticket(s) as resolved.")
 
 
 @admin.register(TicketMessage)

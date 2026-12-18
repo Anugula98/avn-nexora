@@ -24,12 +24,12 @@ class Seller(models.Model):
     later without touching old records.
     """
 
-    legal_name = models.CharField(max_length=200, default="AVN Nexora Manufacturing Pvt Ltd")
+    legal_name = models.CharField(max_length=200, default="AVN Nexora")
     trade_name = models.CharField(max_length=200, blank=True, default="")
     gstin = models.CharField(
         max_length=15,
         blank=True,
-        default="29AABCA0000A1Z5",
+        default="",
         help_text="Leave empty while not registered for GST: the shop then charges no GST.",
     )
     pan = models.CharField(
@@ -42,10 +42,8 @@ class Seller(models.Model):
     state_code = models.CharField(
         max_length=4, default="29", help_text="Two-digit GST state code. Decides CGST/SGST or IGST."
     )
-    address = models.TextField(default="Bengaluru, Karnataka, India")
-    bank_details = models.TextField(
-        blank=True, default="Bank details pending professional review"
-    )
+    address = models.TextField(blank=True, default="")
+    bank_details = models.TextField(blank=True, default="")
     invoice_prefix = models.CharField(
         max_length=20,
         unique=True,
@@ -57,7 +55,8 @@ class Seller(models.Model):
     )
     invoice_footer = models.CharField(
         max_length=255,
-        default="Subject to Bengaluru jurisdiction. Tax settings require professional validation.",
+        blank=True,
+        default="Subject to Bengaluru jurisdiction.",
     )
     requires_professional_review = models.BooleanField(default=True)
     is_default = models.BooleanField(

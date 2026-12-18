@@ -19,10 +19,12 @@ def _placeholders() -> list[str]:
     seller = Seller.objects.filter(is_default=True).first() or placeholder
     unset = [
         name
-        for name in ("legal_name", "gstin", "pan", "address", "bank_details")
-        # An empty GSTIN is an answer: not registered for GST.
-        if getattr(seller, name) in ("" if name != "gstin" else None, getattr(placeholder, name))
+        for name in ("legal_name", "pan", "address", "bank_details")
+        if getattr(seller, name) in ("", getattr(placeholder, name))
     ]
+    # An empty GSTIN is an answer: not registered for GST.
+    if seller.gstin == "29AABCA0000A1Z5":
+        unset.append("gstin")
     if seller.requires_professional_review:
         unset.append("professional review")
     return unset

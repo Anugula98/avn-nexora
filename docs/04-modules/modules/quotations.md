@@ -113,7 +113,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [events](events.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [shipping](shipping.md)
-- **Used by:** [manufacturing](manufacturing.md), [payments](payments.md)
+- **Used by:** [accounts](accounts.md), [manufacturing](manufacturing.md), [payments](payments.md)
 - **Tests** in `backend/quotations/tests/`: `test_quotations_workflow.py`
 
 <!-- generated:end -->

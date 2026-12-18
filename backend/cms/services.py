@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from django.db import transaction
@@ -8,7 +9,8 @@ from django.utils import timezone
 
 from accounts.rbac import has_permission
 from audit.services import record_audit_event
-from cms.models import Banner, BlogPost, Page, RedirectRule
+from catalog.models import Category, Product
+from cms.models import AboutSettings, Banner, BlogPost, Page, RedirectRule
 
 LEGAL_DISCLAIMER = "Requires professional legal review before launch."
 
@@ -229,3 +231,179 @@ def build_sitemap_entries() -> list[dict[str, str]]:
 def resolve_redirect(*, path: str) -> RedirectRule | None:
     normalized = "/" + path.strip("/") if path.strip("/") else "/"
     return RedirectRule.objects.filter(source_path=normalized, is_active=True).first()
+
+
+def _web_url(value: str | None) -> str:
+    url = (value or "").strip()
+    return url if url.lower().startswith(("http://", "https://")) else ""
+
+
+def _normalize_social_links(raw: Any) -> list[dict[str, str]]:
+    if not isinstance(raw, list):
+        return []
+    links: list[dict[str, str]] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        label = str(item.get("label", "")).strip()
+        href = _web_url(str(item.get("href", "")))
+        if label and href:
+            links.append({"label": label, "href": href})
+    return links
+
+
+def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
+    """Build the public About & Contact payload from database records and site configuration."""
+    from cms.policy_values import fill_policy_values
+
+    about_cfg = AboutSettings.objects.order_by("-updated_at").first()
+    page = Page.objects.filter(slug="about", status=Page.STATUS_PUBLISHED).first()
+
+    email = (
+        (about_cfg.contact_email if about_cfg else "").strip()
+        or os.environ.get("NEXT_PUBLIC_CONTACT_EMAIL", "").strip()
+    )
+    phone = (
+        (about_cfg.contact_phone if about_cfg else "").strip()
+        or os.environ.get("NEXT_PUBLIC_CONTACT_PHONE", "").strip()
+    )
+    city = (
+        (about_cfg.contact_city if about_cfg else "").strip()
+        or os.environ.get("NEXT_PUBLIC_CONTACT_CITY", "").strip()
+    )
+    address = (about_cfg.contact_address if about_cfg else "").strip()
+    gstin = (
+        (about_cfg.gstin if about_cfg else "").strip()
+        or os.environ.get("NEXT_PUBLIC_GSTIN", "").strip()
+    )
+    support_hours = (
+        (about_cfg.support_hours if about_cfg else "").strip()
+        or os.environ.get("SUPPORT_HOURS", "").strip()
+    )
+
+    social = _normalize_social_links(about_cfg.social_links if about_cfg else [])
+    if not social:
+        social = [
+            item
+            for item in (
+                {
+                    "label": "Instagram",
+                    "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_INSTAGRAM")),
+                },
+                {
+                    "label": "YouTube",
+                    "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_YOUTUBE")),
+                },
+                {
+                    "label": "LinkedIn",
+                    "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_LINKEDIN")),
+                },
+                {
+                    "label": "Facebook",
+                    "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_FACEBOOK")),
+                },
+                {"label": "X", "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_X"))},
+            )
+            if item["href"]
+        ]
+
+    title = (
+        (page.title if page else "").strip()
+        or (about_cfg.title if about_cfg else "").strip()
+        or "About AVN Nexora"
+    )
+    tagline = (about_cfg.tagline if about_cfg else "").strip()
+    subtitle = (about_cfg.subtitle if about_cfg else "").strip()
+    raw_story = (
+        (page.body if page and page.body.strip() else "")
+        or (about_cfg.story if about_cfg else "")
+    )
+    story = fill_policy_values(raw_story) if raw_story else ""
+
+    seo_title = (
+        (page.seo_title if page and page.seo_title else "").strip()
+        or (about_cfg.seo_title if about_cfg else "").strip()
+        or title
+    )
+    seo_description = (
+        (page.seo_description if page and page.seo_description else "").strip()
+        or (about_cfg.seo_description if about_cfg else "").strip()
+        or subtitle
+    )
+
+    capabilities = (
+        list(about_cfg.capabilities)
+        if about_cfg and isinstance(about_cfg.capabilities, list)
+        else []
+    )
+    highlights = (
+        list(about_cfg.highlights)
+        if about_cfg and isinstance(about_cfg.highlights, list)
+        else []
+    )
+
+    product_count = Product.objects.filter(is_active=True, is_demo=False).count()
+    category_count = Category.objects.filter(is_active=True).count()
+    stats: list[dict[str, str]] = []
+    if product_count > 0:
+        stats.append({"label": "Products in catalog", "value": str(product_count)})
+    if category_count > 0:
+        stats.append({"label": "Product categories", "value": str(category_count)})
+
+    base = site_url.rstrip("/")
+    page_url = f"{base}/about" if base else "/about"
+
+    org: dict[str, Any] = {
+        "@type": "Organization",
+        "name": "AVN Nexora",
+        "url": base or "/",
+    }
+    if email:
+        org["email"] = email
+    if phone:
+        org["telephone"] = phone
+    if city or address:
+        postal: dict[str, str] = {"@type": "PostalAddress", "addressCountry": "IN"}
+        if city:
+            postal["addressLocality"] = city
+        if address:
+            postal["streetAddress"] = address
+        org["address"] = postal
+    if social:
+        org["sameAs"] = [item["href"] for item in social]
+
+    structured_data: dict[str, Any] = {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        "name": seo_title,
+        "description": seo_description,
+        "url": page_url,
+        "mainEntity": org,
+    }
+    if page is not None:
+        structured_data["dateModified"] = page.updated_at.isoformat()
+    elif about_cfg is not None:
+        structured_data["dateModified"] = about_cfg.updated_at.isoformat()
+
+    return {
+        "title": title,
+        "tagline": tagline,
+        "subtitle": subtitle,
+        "story": story,
+        "seo_title": seo_title,
+        "seo_description": seo_description,
+        "canonical_url": "/about",
+        "contact": {
+            "email": email,
+            "phone": phone,
+            "city": city,
+            "address": address,
+            "gstin": gstin,
+            "support_hours": support_hours,
+            "social": social,
+        },
+        "capabilities": capabilities,
+        "highlights": highlights,
+        "stats": stats,
+        "structured_data": structured_data,
+    }

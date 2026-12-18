@@ -138,3 +138,36 @@ Old addresses and where they lead.
 | `status_code` | smallint | No | `301` | — |
 | `is_active` | boolean | No | `True` | index |
 | `created_at` | timestamp with time zone | No | now | — |
+
+## DB-153 · cms.AboutSettings
+
+About page and contact settings.
+
+| | |
+| --- | --- |
+| Table | `cms_aboutsettings` |
+| Primary key | `id` |
+| Owner | `cms`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
+| Points to | — |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | No | `uuid4()` | primary key |
+| `title` | varchar(200) | No | `'About AVN Nexora'` | — |
+| `tagline` | varchar(160) | No | `''` | — |
+| `subtitle` | varchar(320) | No | `''` | — |
+| `story` | text | No | `''` | — |
+| `contact_email` | varchar(254) | No | `''` | — |
+| `contact_phone` | varchar(40) | No | `''` | — |
+| `contact_city` | varchar(120) | No | `''` | — |
+| `contact_address` | text | No | `''` | — |
+| `gstin` | varchar(32) | No | `''` | — |
+| `support_hours` | varchar(120) | No | `''` | — |
+| `social_links` | jsonb | No | `list()` | — |
+| `capabilities` | jsonb | No | `list()` | — |
+| `highlights` | jsonb | No | `list()` | — |
+| `seo_title` | varchar(200) | No | `''` | — |
+| `seo_description` | varchar(320) | No | `''` | — |
+| `updated_at` | timestamp with time zone | No | now | set on every save |

@@ -145,12 +145,15 @@ AdminBannerListCreateView | GET=List banners ; POST=Create a banner
 AdminBlogListCreateView | GET=List blog posts ; POST=Create a blog post
 AdminBlogPublishView | Publish a blog post.
 AdminSeedLegalPagesView | Create the standard legal page drafts.
+AdminAboutSettingsView | GET=Read About & Contact settings ; PUT=Replace About & Contact settings ; PATCH=Update About & Contact settings
 AdminNavigationListCreateView | GET=List menu items ; POST=Create a menu item
 AdminPageListCreateView | GET=List pages ; POST=Create a page
 AdminPageDetailView | PATCH=Change a page ; DELETE=Delete a page
 AdminPagePublishView | Publish a page.
 AdminRedirectListCreateView | GET=List redirects ; POST=Create a redirect
 PublicBannerListView | List banners that are live now.
+PublicAboutView | Read public About & Contact page settings.
+PublicContactInquiryView | Submit a public contact inquiry.
 PublicBlogListView | List published blog posts.
 PublicBlogDetailView | Read one published blog post.
 PublicLegalListView | List published legal pages.

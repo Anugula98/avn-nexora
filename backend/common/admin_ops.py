@@ -45,6 +45,24 @@ class StaffRBACMixin:
     def has_manage_manufacturing_permission(self, request: HttpRequest) -> bool:
         return has_permission(request.user, "accounts.manage_manufacturing")
 
+    def has_manage_support_permission(self, request: HttpRequest) -> bool:
+        return has_permission(request.user, "accounts.manage_support")
+
+    def has_manage_quotation_permission(self, request: HttpRequest) -> bool:
+        return has_permission(request.user, "accounts.manage_quotation")
+
+    def has_manage_product_permission(self, request: HttpRequest) -> bool:
+        return has_permission(request.user, "accounts.manage_product")
+
+    def has_manage_inventory_permission(self, request: HttpRequest) -> bool:
+        return has_permission(request.user, "accounts.manage_inventory")
+
+    def has_manage_marketing_permission(self, request: HttpRequest) -> bool:
+        return has_permission(request.user, "accounts.manage_marketing")
+
+    def has_manage_content_permission(self, request: HttpRequest) -> bool:
+        return has_permission(request.user, "accounts.manage_content")
+
 
 class LockedRecordsMixin:
     #: Fields staff may still edit by hand (empty: the record is view-only).

@@ -13,6 +13,7 @@ const standardFooter: StorefrontLink[] = [
     { label: "Sign In", href: "/login" },
     { label: "Register", href: "/register" },
     { label: "Orders", href: "/orders" },
+    { label: "About Us", href: "/about" },
     { label: "Support", href: "/support" },
   ] },
 ];

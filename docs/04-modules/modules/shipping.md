@@ -77,6 +77,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `mark_shipment_delivered` | `shipping/services.py` | For a locked shipment that is not delivered yet. |
 | `create_shipment_for_order` | `shipping/services.py` | Create or retry a shipment for a paid/processing order without duplicating. |
 | `record_tracking_event` | `shipping/services.py` | Idempotently record a tracking event and map courier status to Order status. |
+| `sync_shipment_tracking` | `shipping/services.py` | Fetch live tracking from the shipment's courier and persist events + expected delivery. |
 | `poll_active_shipments` | `shipping/services.py` | Fallback polling task for active shipments. |
 | `estimate_delivery_for_pin` | `shipping/services.py` | Return serviceability, shipping rate, and expected delivery date for a PIN code. |
 | `get_order_tracking` | `shipping/services.py` | — |

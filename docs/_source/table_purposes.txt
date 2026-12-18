@@ -149,6 +149,7 @@ cms.NavigationItem | Menu items | S
 cms.Page | Landing and legal pages with a draft state | S Draft, published or archived
 cms.BlogPost | Blog posts with a draft state | S Draft, published or archived
 cms.RedirectRule | Old addresses and where they lead | S
+cms.AboutSettings | About page and contact settings | S
 editorial.EditorialHomePage | The home page, header and footer in Wagtail | S Wagtail keeps revisions
 editorial.EditorialPage | Content pages in Wagtail | S Wagtail keeps revisions
 editorial.EditorialBlogIndexPage | The blog overview in Wagtail | S Wagtail keeps revisions

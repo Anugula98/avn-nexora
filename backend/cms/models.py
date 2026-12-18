@@ -188,3 +188,36 @@ class RedirectRule(models.Model):
 
     def __str__(self) -> str:
         return f"{self.source_path} -> {self.target_path} ({self.status_code})"
+
+
+class AboutSettings(models.Model):
+    """Database-backed About & Contact page content editable in Django Admin or CMS API."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=200, default="About AVN Nexora")
+    tagline = models.CharField(max_length=160, blank=True, default="")
+    subtitle = models.CharField(max_length=320, blank=True, default="")
+    story = models.TextField(blank=True, default="")
+
+    contact_email = models.EmailField(blank=True, default="")
+    contact_phone = models.CharField(max_length=40, blank=True, default="")
+    contact_city = models.CharField(max_length=120, blank=True, default="")
+    contact_address = models.TextField(blank=True, default="")
+    gstin = models.CharField(max_length=32, blank=True, default="")
+    support_hours = models.CharField(max_length=120, blank=True, default="")
+    social_links = models.JSONField(default=list, blank=True)
+
+    capabilities = models.JSONField(default=list, blank=True)
+    highlights = models.JSONField(default=list, blank=True)
+
+    seo_title = models.CharField(max_length=200, blank=True, default="")
+    seo_description = models.CharField(max_length=320, blank=True, default="")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "About Settings"
+        verbose_name_plural = "About Settings"
+        ordering = ["-updated_at"]
+
+    def __str__(self) -> str:
+        return self.title

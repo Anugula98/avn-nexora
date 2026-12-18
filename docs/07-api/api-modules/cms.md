@@ -7,6 +7,233 @@ Field tables and examples come from the OpenAPI schema. Example values are made 
 most 14 fields per object. Every operation can also answer 503 when the database cannot be reached.
 Error bodies: [error codes](../ERROR_CODES.md).
 
+## API-355 · GET `/api/v1/cms/about/`
+
+Read public About & Contact page settings.
+
+| | |
+| --- | --- |
+| Access | Public |
+| Authentication | None needed |
+| View | `cms.views.PublicAboutView` |
+| Services | `cms.services.get_about_payload` |
+| Related tables | `catalog.Category`, `catalog.Product`, `cms.AboutSettings`, `cms.Page` |
+| Called by | `frontend/src/services/about.ts` |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+
+The schema does not describe the 200 body; see the view.
+
+## API-356 · GET `/api/v1/cms/admin/about/`
+
+Read About & Contact settings.
+
+| | |
+| --- | --- |
+| Access | Staff: `accounts.manage_content` |
+| Authentication | Signed session cookie |
+| View | `cms.views.AdminAboutSettingsView` |
+| Related tables | `cms.AboutSettings` |
+| Called by | No shop page found; staff tool, provider or API only |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+
+Example 200 response (`AboutSettings`):
+
+```json
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "title": "text",
+  "tagline": "text",
+  "subtitle": "text",
+  "story": "text",
+  "contact_email": "customer@example.com",
+  "contact_phone": "text",
+  "contact_city": "text",
+  "contact_address": "text",
+  "gstin": "text",
+  "support_hours": "text",
+  "social_links": "text",
+  "capabilities": "text",
+  "highlights": "text"
+}
+```
+
+## API-357 · PUT `/api/v1/cms/admin/about/`
+
+Replace About & Contact settings.
+
+| | |
+| --- | --- |
+| Access | Staff: `accounts.manage_content` |
+| Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
+| View | `cms.views.AdminAboutSettingsView` |
+| Services | `audit.services.record_audit_event` |
+| Related tables | `audit.AuditLog`, `cms.AboutSettings` |
+| Called by | No shop page found; staff tool, provider or API only |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `title` | string | No | at most 200 characters; at least 1 characters |
+| `tagline` | string | No | at most 160 characters |
+| `subtitle` | string | No | at most 320 characters |
+| `story` | string | No | — |
+| `contact_email` | email | No | at most 254 characters |
+| `contact_phone` | string | No | at most 40 characters |
+| `contact_city` | string | No | at most 120 characters |
+| `contact_address` | string | No | — |
+| `gstin` | string | No | at most 32 characters |
+| `support_hours` | string | No | at most 120 characters |
+| `social_links` | any | No | — |
+| `capabilities` | any | No | — |
+| `highlights` | any | No | — |
+| `seo_title` | string | No | at most 200 characters |
+| `seo_description` | string | No | at most 320 characters |
+
+Example request:
+
+```json
+{
+  "title": "text",
+  "tagline": "text",
+  "subtitle": "text",
+  "story": "text",
+  "contact_email": "customer@example.com",
+  "contact_phone": "text",
+  "contact_city": "text",
+  "contact_address": "text",
+  "gstin": "text",
+  "support_hours": "text",
+  "social_links": "text",
+  "capabilities": "text",
+  "highlights": "text",
+  "seo_title": "text"
+}
+```
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 400 | The input is invalid, or a business rule refuses the request |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+
+Example 200 response (`AboutSettings`):
+
+```json
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "title": "text",
+  "tagline": "text",
+  "subtitle": "text",
+  "story": "text",
+  "contact_email": "customer@example.com",
+  "contact_phone": "text",
+  "contact_city": "text",
+  "contact_address": "text",
+  "gstin": "text",
+  "support_hours": "text",
+  "social_links": "text",
+  "capabilities": "text",
+  "highlights": "text"
+}
+```
+
+## API-358 · PATCH `/api/v1/cms/admin/about/`
+
+Update About & Contact settings.
+
+| | |
+| --- | --- |
+| Access | Staff: `accounts.manage_content` |
+| Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
+| View | `cms.views.AdminAboutSettingsView` |
+| Services | `audit.services.record_audit_event` |
+| Related tables | `audit.AuditLog`, `cms.AboutSettings` |
+| Called by | No shop page found; staff tool, provider or API only |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `title` | string | No | at most 200 characters; at least 1 characters |
+| `tagline` | string | No | at most 160 characters |
+| `subtitle` | string | No | at most 320 characters |
+| `story` | string | No | — |
+| `contact_email` | email | No | at most 254 characters |
+| `contact_phone` | string | No | at most 40 characters |
+| `contact_city` | string | No | at most 120 characters |
+| `contact_address` | string | No | — |
+| `gstin` | string | No | at most 32 characters |
+| `support_hours` | string | No | at most 120 characters |
+| `social_links` | any | No | — |
+| `capabilities` | any | No | — |
+| `highlights` | any | No | — |
+| `seo_title` | string | No | at most 200 characters |
+| `seo_description` | string | No | at most 320 characters |
+
+Example request:
+
+```json
+{
+  "title": "text",
+  "tagline": "text",
+  "subtitle": "text",
+  "story": "text",
+  "contact_email": "customer@example.com",
+  "contact_phone": "text",
+  "contact_city": "text",
+  "contact_address": "text",
+  "gstin": "text",
+  "support_hours": "text",
+  "social_links": "text",
+  "capabilities": "text",
+  "highlights": "text",
+  "seo_title": "text"
+}
+```
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 400 | The input is invalid, or a business rule refuses the request |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+
+Example 200 response (`AboutSettings`):
+
+```json
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "title": "text",
+  "tagline": "text",
+  "subtitle": "text",
+  "story": "text",
+  "contact_email": "customer@example.com",
+  "contact_phone": "text",
+  "contact_city": "text",
+  "contact_address": "text",
+  "gstin": "text",
+  "support_hours": "text",
+  "social_links": "text",
+  "capabilities": "text",
+  "highlights": "text"
+}
+```
+
 ## API-112 · GET `/api/v1/cms/admin/banners/`
 
 List banners.
@@ -68,7 +295,7 @@ Create a banner.
 | `link_url` | string | No | at most 500 characters |
 | `cta_label` | string | No | at most 80 characters |
 | `placement` | string | No | one of `hero`, `promo_bar`, `category` |
-| `sort_order` | integer | No | at least 0; at most 2147483647 |
+| `sort_order` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_published` | boolean | No | — |
 | `starts_at` | date-time | No | — |
 | `ends_at` | date-time | No | — |
@@ -373,7 +600,7 @@ Create a menu item.
 | `href` | string | Yes | at most 300 characters; at least 1 characters |
 | `location` | string | No | one of `header`, `footer`, `mega_menu` |
 | `parent` | uuid | No | — |
-| `sort_order` | integer | No | at least 0; at most 2147483647 |
+| `sort_order` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_published` | boolean | No | — |
 
 Example request:
@@ -735,7 +962,7 @@ Create a redirect.
 | --- | --- | --- | --- |
 | `source_path` | string | Yes | at most 300 characters; at least 1 characters |
 | `target_path` | string | Yes | at most 300 characters; at least 1 characters |
-| `status_code` | integer | No | at least 0; at most 32767 |
+| `status_code` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -903,6 +1130,53 @@ Example 200 response (`BlogPost`):
   "updated_at": "2026-12-17T10:30:00+05:30"
 }
 ```
+
+## API-359 · POST `/api/v1/cms/contact/`
+
+Submit a public contact inquiry.
+
+| | |
+| --- | --- |
+| Access | Public |
+| Authentication | None needed; with a session, also the `X-CSRFToken` header |
+| View | `cms.views.PublicContactInquiryView` |
+| Services | `support.services.create_ticket` |
+| Related tables | `audit.AuditLog`, `support.SupportTicket`, `support.TicketAssignmentRule`, `support.TicketMessage` |
+| Called by | `frontend/src/services/about.ts` |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `name` | string | Yes | at most 120 characters; at least 1 characters |
+| `email` | email | Yes | at least 1 characters |
+| `phone` | string | No | at most 30 characters |
+| `topic` | string | No | one of `general`, `custom_print`, `b2b`, `support` |
+| `subject` | string | Yes | at most 160 characters; at least 1 characters |
+| `message` | string | Yes | at most 4000 characters; at least 1 characters |
+
+Example request:
+
+```json
+{
+  "name": "text",
+  "email": "customer@example.com",
+  "phone": "text",
+  "topic": "general",
+  "subject": "text",
+  "message": "text"
+}
+```
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 201 | Created |
+| 400 | The input is invalid, or a business rule refuses the request |
+| 429 | Too many requests |
+
+The schema does not describe the 201 body; see the view.
 
 ## API-130 · GET `/api/v1/cms/legal/`
 

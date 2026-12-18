@@ -13,11 +13,13 @@ from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
 from audit.services import record_audit_event
-from cms.models import Banner, BlogPost, NavigationItem, Page, RedirectRule
+from cms.models import AboutSettings, Banner, BlogPost, NavigationItem, Page, RedirectRule
 from cms.policy_values import fill_policy_values
 from cms.serializers import (
+    AboutSettingsSerializer,
     BannerSerializer,
     BlogPostSerializer,
+    ContactInquirySerializer,
     NavigationItemSerializer,
     PageSerializer,
     RedirectRuleSerializer,
@@ -25,6 +27,7 @@ from cms.serializers import (
 from cms.services import (
     build_page_structured_data,
     build_sitemap_entries,
+    get_about_payload,
     get_active_banners,
     get_public_blog_post,
     get_public_page,
@@ -33,6 +36,9 @@ from cms.services import (
     resolve_redirect,
     seed_default_legal_pages,
 )
+from common.ratelimit import get_client_ip, is_rate_limited
+from support.models import SupportTicket
+from support.services import create_ticket
 
 
 class PublicBannerListView(APIView):
@@ -115,6 +121,65 @@ class PublicSitemapView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
         return Response({"entries": build_sitemap_entries()}, status=status.HTTP_200_OK)
+
+
+class PublicAboutView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request: Request) -> Response:
+        site_url = getattr(settings, "PUBLIC_SITE_URL", "") or getattr(
+            settings, "FRONTEND_URL", "http://localhost"
+        )
+        return Response(get_about_payload(site_url=site_url), status=status.HTTP_200_OK)
+
+
+class PublicContactInquiryView(APIView):
+    permission_classes = [AllowAny]
+
+    _TOPIC_TO_CATEGORY = {
+        ContactInquirySerializer.TOPIC_GENERAL: SupportTicket.CAT_PRODUCT,
+        ContactInquirySerializer.TOPIC_CUSTOM_PRINT: SupportTicket.CAT_TECHNICAL,
+        ContactInquirySerializer.TOPIC_B2B: SupportTicket.CAT_ORDER,
+        ContactInquirySerializer.TOPIC_SUPPORT: SupportTicket.CAT_TECHNICAL,
+    }
+
+    @extend_schema(request=ContactInquirySerializer, responses={201: OpenApiTypes.OBJECT})
+    def post(self, request: Request) -> Response:
+        if is_rate_limited("contact_inquiry", get_client_ip(request), limit=5, window_seconds=300):
+            return Response(
+                {"detail": "Too many inquiries submitted. Please try again in a few minutes."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
+        serializer = ContactInquirySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        topic_labels = dict(ContactInquirySerializer.TOPIC_CHOICES)
+        topic_label = topic_labels.get(data["topic"], "General Inquiry")
+        phone_line = f"\nPhone: {data['phone'].strip()}" if data.get("phone", "").strip() else ""
+        full_body = (
+            f"From: {data['name']} <{data['email']}>{phone_line}\n"
+            f"Topic: {topic_label}\n\n"
+            f"{data['message']}"
+        )
+
+        ticket = create_ticket(
+            customer=request.user if request.user.is_authenticated else None,
+            customer_email=data["email"],
+            subject=f"[{topic_label}] {data['subject']}"[:200],
+            category=self._TOPIC_TO_CATEGORY.get(data["topic"], SupportTicket.CAT_PRODUCT),
+            body=full_body,
+        )
+        return Response(
+            {
+                "ticket_number": ticket.ticket_number,
+                "status": ticket.status,
+                "message": "Thank you for reaching out. Our team has received your inquiry.",
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class PublicRedirectResolveView(APIView):
@@ -286,3 +351,47 @@ class AdminSeedLegalPagesView(APIView):
     def post(self, request: Request) -> Response:
         pages = seed_default_legal_pages(actor=request.user)
         return Response(PageSerializer(pages, many=True).data, status=status.HTTP_200_OK)
+
+
+class AdminAboutSettingsView(APIView):
+    permission_classes = [RBACPermission]
+    required_permission = "accounts.manage_content"
+
+    @extend_schema(responses=AboutSettingsSerializer)
+    def get(self, request: Request) -> Response:
+        obj = AboutSettings.objects.order_by("-updated_at").first()
+        if obj is None:
+            obj = AboutSettings.objects.create()
+        return Response(AboutSettingsSerializer(obj).data, status=status.HTTP_200_OK)
+
+    @extend_schema(request=AboutSettingsSerializer, responses=AboutSettingsSerializer)
+    @transaction.atomic
+    def put(self, request: Request) -> Response:
+        obj = AboutSettings.objects.order_by("-updated_at").first()
+        serializer = AboutSettingsSerializer(obj, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        saved = serializer.save()
+        record_audit_event(
+            action="update_about_settings",
+            model_name="cms.AboutSettings",
+            object_id=str(saved.id),
+            actor=request.user,
+            new_values={"title": saved.title},
+        )
+        return Response(AboutSettingsSerializer(saved).data, status=status.HTTP_200_OK)
+
+    @extend_schema(request=AboutSettingsSerializer, responses=AboutSettingsSerializer)
+    @transaction.atomic
+    def patch(self, request: Request) -> Response:
+        obj = AboutSettings.objects.order_by("-updated_at").first()
+        serializer = AboutSettingsSerializer(obj, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        saved = serializer.save()
+        record_audit_event(
+            action="update_about_settings",
+            model_name="cms.AboutSettings",
+            object_id=str(saved.id),
+            actor=request.user,
+            new_values={"title": saved.title},
+        )
+        return Response(AboutSettingsSerializer(saved).data, status=status.HTTP_200_OK)

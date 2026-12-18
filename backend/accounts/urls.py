@@ -24,6 +24,8 @@ urlpatterns = [
         name="auth-password-reset-confirm",
     ),
     path("auth/me/", views.MeView.as_view(), name="auth-me"),
+    path("auth/me/export/", views.MyDataExportView.as_view(), name="auth-me-export"),
+    path("auth/me/delete/", views.MyAccountDeleteView.as_view(), name="auth-me-delete"),
     path("auth/addresses/", views.AddressListCreateView.as_view(), name="auth-addresses"),
     path(
         "auth/addresses/<int:address_id>/",

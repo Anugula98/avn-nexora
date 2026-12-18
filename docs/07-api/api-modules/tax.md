@@ -531,7 +531,7 @@ Create a tax rule.
 | `code` | string | Yes | at most 64 characters; at least 1 characters; pattern `^[-a-zA-Z0-9_]+$` |
 | `name` | string | Yes | at most 120 characters; at least 1 characters |
 | `description` | string | No | — |
-| `priority` | integer | No | at least 0; at most 2147483647 |
+| `priority` | int64 | No | at least 0; at most 9223372036854775807 |
 | `conditions` | any | No | — |
 | `tax_treatment` | string | No | one of `taxable`, `nil_rated`, `exempt`, `zero_rated`, `non_gst` |
 | `effective_from` | date | Yes | — |

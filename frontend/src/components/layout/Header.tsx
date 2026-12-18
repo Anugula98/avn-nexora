@@ -21,6 +21,7 @@ const standardNavigation: StorefrontLink[] = [
   { label: "Corporate Orders", href: "/b2b" },
   { label: "Compare", href: "/compare" },
   { label: "My Quotes", href: "/quotes" },
+  { label: "About", href: "/about" },
   { label: "Support", href: "/support" },
 ];
 

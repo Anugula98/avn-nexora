@@ -1,6 +1,7 @@
 from django.urls import path
 
 from cms.views import (
+    AdminAboutSettingsView,
     AdminBannerListCreateView,
     AdminBlogListCreateView,
     AdminBlogPublishView,
@@ -10,9 +11,11 @@ from cms.views import (
     AdminPagePublishView,
     AdminRedirectListCreateView,
     AdminSeedLegalPagesView,
+    PublicAboutView,
     PublicBannerListView,
     PublicBlogDetailView,
     PublicBlogListView,
+    PublicContactInquiryView,
     PublicLegalListView,
     PublicNavigationListView,
     PublicPageDetailView,
@@ -21,6 +24,8 @@ from cms.views import (
 )
 
 urlpatterns = [
+    path("cms/about/", PublicAboutView.as_view(), name="cms-about"),
+    path("cms/contact/", PublicContactInquiryView.as_view(), name="cms-contact"),
     path("cms/banners/", PublicBannerListView.as_view(), name="cms-banners"),
     path("cms/navigation/", PublicNavigationListView.as_view(), name="cms-navigation"),
     path("cms/pages/<slug:slug>/", PublicPageDetailView.as_view(), name="cms-page-detail"),
@@ -58,4 +63,5 @@ urlpatterns = [
     ),
     path("cms/admin/redirects/", AdminRedirectListCreateView.as_view(), name="cms-admin-redirects"),
     path("cms/admin/legal/seed/", AdminSeedLegalPagesView.as_view(), name="cms-admin-legal-seed"),
+    path("cms/admin/about/", AdminAboutSettingsView.as_view(), name="cms-admin-about"),
 ]

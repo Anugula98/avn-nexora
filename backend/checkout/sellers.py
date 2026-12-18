@@ -46,7 +46,7 @@ def charges_gst() -> bool:
     The rates stay in the catalogue. Entering a GSTIN switches GST on again for new orders.
     """
     gstin = Seller.objects.filter(is_default=True).values_list("gstin", flat=True).first()
-    return gstin is None or bool(gstin.strip())  # none yet: it is created with a GSTIN
+    return bool(gstin and gstin.strip())
 
 
 def sales_gst_rate(stored: Decimal, *, gst: bool | None = None) -> Decimal:

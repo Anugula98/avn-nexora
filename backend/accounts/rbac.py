@@ -67,6 +67,73 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
     ROLE_CUSTOMER: ["browse_shop"],
 }
 
+ROLE_ADMIN_APPS: dict[str, tuple[str, ...]] = {
+    ROLE_SUPER_ADMIN: (
+        "accounts",
+        "accounting",
+        "audit",
+        "b2b",
+        "catalog",
+        "checkout",
+        "cms",
+        "common",
+        "editorial",
+        "events",
+        "inventory",
+        "invoices",
+        "manufacturing",
+        "media_master",
+        "notifications",
+        "orders",
+        "payments",
+        "pricing",
+        "printing",
+        "promotions",
+        "quotations",
+        "returns",
+        "shipping",
+        "support",
+        "tax",
+    ),
+    ROLE_ADMIN: (
+        "accounts",
+        "accounting",
+        "audit",
+        "b2b",
+        "catalog",
+        "checkout",
+        "cms",
+        "common",
+        "editorial",
+        "events",
+        "inventory",
+        "invoices",
+        "manufacturing",
+        "media_master",
+        "notifications",
+        "orders",
+        "payments",
+        "pricing",
+        "printing",
+        "promotions",
+        "quotations",
+        "returns",
+        "shipping",
+        "support",
+        "tax",
+    ),
+    ROLE_PRODUCT_MANAGER: ("catalog", "media_master", "pricing"),
+    ROLE_INVENTORY_MANAGER: ("inventory",),
+    ROLE_ORDER_MANAGER: ("orders", "shipping", "returns"),
+    ROLE_QUOTATION_MANAGER: ("quotations", "printing", "b2b"),
+    ROLE_MANUFACTURING_OPERATOR: ("manufacturing", "printing"),
+    ROLE_FINANCE: ("accounting", "invoices", "payments", "tax", "checkout"),
+    ROLE_SUPPORT_AGENT: ("support", "returns"),
+    ROLE_MARKETING: ("promotions",),
+    ROLE_CONTENT_EDITOR: ("cms", "editorial"),
+    ROLE_CUSTOMER: (),
+}
+
 MFA_REQUIRED_ROLES: tuple[str, ...] = (
     ROLE_SUPER_ADMIN,
     ROLE_ADMIN,
@@ -87,7 +154,11 @@ def user_requires_mfa(user: Any) -> bool:
 
 
 def ensure_rbac_groups() -> None:
-    """Create all RBAC groups and assign their explicit named permissions."""
+    """Create all RBAC groups and ensure their named and Django admin permissions exist.
+
+    Uses ``permissions.add`` rather than ``permissions.set`` so permissions added manually
+    to a group are never wiped out.
+    """
     from accounts.models import User
 
     content_type = ContentType.objects.get_for_model(User)
@@ -104,7 +175,12 @@ def ensure_rbac_groups() -> None:
     for role_name in ALL_ROLES:
         group, _ = Group.objects.get_or_create(name=role_name)
         codenames = ROLE_PERMISSIONS.get(role_name, [])
-        group.permissions.set([perms_by_codename[c] for c in codenames if c in perms_by_codename])
+        to_add = [perms_by_codename[c] for c in codenames if c in perms_by_codename]
+        admin_apps = ROLE_ADMIN_APPS.get(role_name, ())
+        if admin_apps:
+            to_add.extend(Permission.objects.filter(content_type__app_label__in=admin_apps))
+        if to_add:
+            group.permissions.add(*to_add)
 
 
 def has_permission(user: Any, perm_codename: str | None) -> bool:

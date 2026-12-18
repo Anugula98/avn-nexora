@@ -130,9 +130,19 @@ def test_a_print_quote_and_estimate_have_no_gst() -> None:
     assert Decimal(res.json()["breakdown"]["gst_amount_inr"]) == 0
 
 
+def test_new_default_seller_has_no_placeholder_gstin_and_charges_no_gst() -> None:
+    from checkout.sellers import charges_gst
+
+    assert not charges_gst()
+    seller = get_default_seller()
+    assert seller.gstin == ""
+    assert not charges_gst()
+
+
 def test_a_registered_seller_still_charges_gst() -> None:
     client = APIClient()
     _setup_checkout_cart(client)
+    _gstin("29AABCA0000A1Z5")
     session, order = _order(client)
     assert session["igst_inr"] == "180.00"
     invoice = issue_invoice_for_order(order_id=order.pk)
@@ -143,6 +153,7 @@ def test_a_registered_seller_still_charges_gst() -> None:
 def test_an_order_taken_with_gst_keeps_it_on_the_invoice() -> None:
     client = APIClient()
     _setup_checkout_cart(client)
+    _gstin("29AABCA0000A1Z5")
     _, order = _order(client)
     _gstin("")
     invoice = issue_invoice_for_order(order_id=order.pk)

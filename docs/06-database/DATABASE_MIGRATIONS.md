@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**144 migrations** in 26 modules.
+**146 migrations** in 26 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -36,8 +36,8 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | b2b | 6 | `0006_f1_db_constraints` |
 | cart | 2 | `0002_f1_db_constraints` |
 | catalog | 17 | `0017_fill_3d_models` |
-| checkout | 9 | `0009_gstin_may_be_empty` |
-| cms | 1 | `0001_initial` |
+| checkout | 10 | `0010_alter_seller_address_alter_seller_bank_details_and_more` |
+| cms | 2 | `0002_aboutsettings` |
 | common | 5 | `0005_courier_flags` |
 | editorial | 3 | `0003_homepage_3d_fields` |
 | events | 1 | `0001_initial` |
@@ -79,6 +79,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | checkout | `0004_f1_foreign_key_constraints` | Python | Yes |
 | checkout | `0005_f1_db_constraints` | Python | Yes |
 | checkout | `0007_choose_default_seller` | Python | Yes |
+| checkout | `0010_alter_seller_address_alter_seller_bank_details_and_more` | Python | Yes |
 | common | `0002_seed_flags` | Python | Yes |
 | common | `0004_f1_scope_flags` | Python | Yes |
 | common | `0005_courier_flags` | Python | Yes |

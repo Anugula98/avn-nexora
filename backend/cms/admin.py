@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from cms.models import Banner, BlogPost, NavigationItem, Page, RedirectRule
+from cms.models import AboutSettings, Banner, BlogPost, NavigationItem, Page, RedirectRule
 from common.admin_mixins import CSVAdminMixin
 
 
@@ -38,3 +38,10 @@ class BlogPostAdmin(CSVAdminMixin, ModelAdmin):
 class RedirectRuleAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("source_path", "target_path", "status_code", "is_active")
     list_filter = ("status_code", "is_active")
+
+
+@admin.register(AboutSettings)
+class AboutSettingsAdmin(CSVAdminMixin, ModelAdmin):
+    csv_match_field = "title"
+    list_display = ("title", "contact_email", "contact_city", "updated_at")
+    search_fields = ("title", "contact_email", "contact_city")

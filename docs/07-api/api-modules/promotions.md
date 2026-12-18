@@ -74,8 +74,8 @@ Create a coupon.
 | `min_cart_value_inr` | decimal | No | pattern `^-?\d{0,10}(?:\.\d{0,2})?$` |
 | `excluded_category_slugs` | any | No | — |
 | `excluded_brand_slugs` | any | No | — |
-| `per_user_limit` | integer | No | at least 0; at most 2147483647 |
-| `total_limit` | integer | No | at least 0; at most 2147483647 |
+| `per_user_limit` | int64 | No | at least 0; at most 9223372036854775807 |
+| `total_limit` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -203,8 +203,8 @@ Change a coupon.
 | `min_cart_value_inr` | decimal | No | pattern `^-?\d{0,10}(?:\.\d{0,2})?$` |
 | `excluded_category_slugs` | any | No | — |
 | `excluded_brand_slugs` | any | No | — |
-| `per_user_limit` | integer | No | at least 0; at most 2147483647 |
-| `total_limit` | integer | No | at least 0; at most 2147483647 |
+| `per_user_limit` | int64 | No | at least 0; at most 9223372036854775807 |
+| `total_limit` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:

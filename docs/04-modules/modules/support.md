@@ -122,7 +122,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Screen | Own actions |
 | --- | --- |
-| support tickets | — |
+| support tickets | Reply to selected ticket; Mark selected tickets resolved |
 | ticket messages | — |
 | ticket attachments | — |
 | canned replys | — |
@@ -134,7 +134,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [printing](printing.md)
-- **Used by:** [common](common.md)
+- **Used by:** [accounts](accounts.md), [cms](cms.md), [common](common.md)
 - **Tests** in `backend/support/tests/`: `test_inbound_secret_setting.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
 
 <!-- generated:end -->

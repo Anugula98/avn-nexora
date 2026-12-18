@@ -168,6 +168,40 @@ class LoginView(APIView):
         return Response({"user": UserSerializer(user).data}, status=status.HTTP_200_OK)
 
 
+class MyDataExportView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request: Request) -> Response:
+        payload = services.export_user_data(
+            user=request.user,  # type: ignore[arg-type]
+            ip_address=get_client_ip(request),
+            user_agent=request.META.get("HTTP_USER_AGENT", ""),
+        )
+        return Response(payload, status=status.HTTP_200_OK)
+
+
+class MyAccountDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    def post(self, request: Request) -> Response:
+        password = str(request.data.get("password") or "")
+        reason = str(request.data.get("reason") or "")
+        try:
+            result = services.request_account_deletion(
+                user=request.user,  # type: ignore[arg-type]
+                password=password,
+                reason=reason,
+                ip_address=get_client_ip(request),
+                user_agent=request.META.get("HTTP_USER_AGENT", ""),
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        logout(request)
+        return Response(result, status=status.HTTP_200_OK)
+
+
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -244,6 +278,40 @@ class MeView(APIView):
             user_agent=request.META.get("HTTP_USER_AGENT", ""),
         )
         return Response({"user": UserSerializer(user).data}, status=status.HTTP_200_OK)
+
+
+class MyDataExportView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request: Request) -> Response:
+        payload = services.export_user_data(
+            user=request.user,  # type: ignore[arg-type]
+            ip_address=get_client_ip(request),
+            user_agent=request.META.get("HTTP_USER_AGENT", ""),
+        )
+        return Response(payload, status=status.HTTP_200_OK)
+
+
+class MyAccountDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    def post(self, request: Request) -> Response:
+        password = str(request.data.get("password") or "")
+        reason = str(request.data.get("reason") or "")
+        try:
+            result = services.request_account_deletion(
+                user=request.user,  # type: ignore[arg-type]
+                password=password,
+                reason=reason,
+                ip_address=get_client_ip(request),
+                user_agent=request.META.get("HTTP_USER_AGENT", ""),
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        logout(request)
+        return Response(result, status=status.HTTP_200_OK)
 
 
 class AddressListCreateView(APIView):
@@ -332,6 +400,40 @@ class MFAEnableView(APIView):
         return Response({"user": UserSerializer(user).data}, status=status.HTTP_200_OK)
 
 
+class MyDataExportView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request: Request) -> Response:
+        payload = services.export_user_data(
+            user=request.user,  # type: ignore[arg-type]
+            ip_address=get_client_ip(request),
+            user_agent=request.META.get("HTTP_USER_AGENT", ""),
+        )
+        return Response(payload, status=status.HTTP_200_OK)
+
+
+class MyAccountDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    def post(self, request: Request) -> Response:
+        password = str(request.data.get("password") or "")
+        reason = str(request.data.get("reason") or "")
+        try:
+            result = services.request_account_deletion(
+                user=request.user,  # type: ignore[arg-type]
+                password=password,
+                reason=reason,
+                ip_address=get_client_ip(request),
+                user_agent=request.META.get("HTTP_USER_AGENT", ""),
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        logout(request)
+        return Response(result, status=status.HTTP_200_OK)
+
+
 class MFADisableView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -349,6 +451,40 @@ class MFADisableView(APIView):
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response({"user": UserSerializer(user).data}, status=status.HTTP_200_OK)
+
+
+class MyDataExportView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request: Request) -> Response:
+        payload = services.export_user_data(
+            user=request.user,  # type: ignore[arg-type]
+            ip_address=get_client_ip(request),
+            user_agent=request.META.get("HTTP_USER_AGENT", ""),
+        )
+        return Response(payload, status=status.HTTP_200_OK)
+
+
+class MyAccountDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
+    def post(self, request: Request) -> Response:
+        password = str(request.data.get("password") or "")
+        reason = str(request.data.get("reason") or "")
+        try:
+            result = services.request_account_deletion(
+                user=request.user,  # type: ignore[arg-type]
+                password=password,
+                reason=reason,
+                ip_address=get_client_ip(request),
+                user_agent=request.META.get("HTTP_USER_AGENT", ""),
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        logout(request)
+        return Response(result, status=status.HTTP_200_OK)
 
 
 class AdminUserListCreateView(APIView):

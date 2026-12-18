@@ -91,8 +91,8 @@ Create an attribute definition.
 | `is_variant_attribute` | boolean | No | — |
 | `is_visible` | boolean | No | — |
 | `is_active` | boolean | No | — |
-| `position` | integer | No | at least 0; at most 2147483647 |
-| `sort_order` | integer | No | at least 0; at most 2147483647 |
+| `position` | int64 | No | at least 0; at most 9223372036854775807 |
+| `sort_order` | int64 | No | at least 0; at most 9223372036854775807 |
 
 Example request:
 
@@ -181,8 +181,8 @@ Change an attribute definition.
 | `is_variant_attribute` | boolean | No | — |
 | `is_visible` | boolean | No | — |
 | `is_active` | boolean | No | — |
-| `position` | integer | No | at least 0; at most 2147483647 |
-| `sort_order` | integer | No | at least 0; at most 2147483647 |
+| `position` | int64 | No | at least 0; at most 9223372036854775807 |
+| `sort_order` | int64 | No | at least 0; at most 9223372036854775807 |
 
 Example request:
 
@@ -315,7 +315,7 @@ Create an attribute group.
 | `code` | string | Yes | at most 64 characters; at least 1 characters; pattern `^[-a-zA-Z0-9_]+$` |
 | `name` | string | Yes | at most 120 characters; at least 1 characters |
 | `description` | string | No | — |
-| `position` | integer | No | at least 0; at most 2147483647 |
+| `position` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -378,7 +378,7 @@ Change an attribute group.
 | `code` | string | No | at most 64 characters; at least 1 characters; pattern `^[-a-zA-Z0-9_]+$` |
 | `name` | string | No | at most 120 characters; at least 1 characters |
 | `description` | string | No | — |
-| `position` | integer | No | at least 0; at most 2147483647 |
+| `position` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -505,7 +505,7 @@ Add an allowed value.
 | `label` | string | Yes | at most 120 characters; at least 1 characters |
 | `value` | string | Yes | at most 120 characters; at least 1 characters |
 | `colour_hex` | string | No | at most 7 characters |
-| `position` | integer | No | at least 0; at most 2147483647 |
+| `position` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -572,7 +572,7 @@ Change an allowed value.
 | `label` | string | No | at most 120 characters; at least 1 characters |
 | `value` | string | No | at most 120 characters; at least 1 characters |
 | `colour_hex` | string | No | at most 7 characters |
-| `position` | integer | No | at least 0; at most 2147483647 |
+| `position` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -788,7 +788,7 @@ Create a category.
 | `name` | string | Yes | at most 120 characters; at least 1 characters |
 | `slug` | string | Yes | at most 140 characters; at least 1 characters; pattern `^[-a-zA-Z0-9_]+$` |
 | `image_url` | uri | No | at most 500 characters |
-| `position` | integer | No | at least 0; at most 2147483647 |
+| `position` | int64 | No | at least 0; at most 9223372036854775807 |
 | `parent` | integer | No | — |
 | `description` | string | No | — |
 | `meta_title` | string | No | at most 160 characters |
@@ -901,7 +901,7 @@ Create a compatibility rule.
 | `target_product_type` | string | Yes | one of `printer`, `scanner`, `filament`, `resin`, `accessory`, `spare_part`, `printed_product`, `service` |
 | `compatibility_type` | integer | Yes | — |
 | `conditions` | any | No | — |
-| `priority` | integer | No | at least 0; at most 2147483647 |
+| `priority` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -978,7 +978,7 @@ Change a compatibility rule.
 | `target_product_type` | string | No | one of `printer`, `scanner`, `filament`, `resin`, `accessory`, `spare_part`, `printed_product`, `service` |
 | `compatibility_type` | integer | No | — |
 | `conditions` | any | No | — |
-| `priority` | integer | No | at least 0; at most 2147483647 |
+| `priority` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -1395,7 +1395,7 @@ Attach an attribute to a product type.
 | `product_type` | string | Yes | one of `printer`, `scanner`, `filament`, `resin`, `accessory`, `spare_part`, `printed_product`, `service` |
 | `attribute` | integer | Yes | — |
 | `is_required` | boolean | No | — |
-| `position` | integer | No | at least 0; at most 2147483647 |
+| `position` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -1460,7 +1460,7 @@ Change a product type's attribute.
 | `product_type` | string | No | one of `printer`, `scanner`, `filament`, `resin`, `accessory`, `spare_part`, `printed_product`, `service` |
 | `attribute` | integer | No | — |
 | `is_required` | boolean | No | — |
-| `position` | integer | No | at least 0; at most 2147483647 |
+| `position` | int64 | No | at least 0; at most 9223372036854775807 |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -1612,10 +1612,10 @@ Create a product.
 | `video_url` | uri | No | at most 500 characters |
 | `model_3d_url` | uri | No | at most 500 characters |
 | `highlights` | any | No | — |
-| `warranty_months` | integer | No | at least 0; at most 2147483647 |
-| `lead_time_days` | integer | No | at least 0; at most 2147483647 |
-| `min_order_quantity` | integer | No | at least 0; at most 2147483647 |
-| `weight_grams` | integer | No | at least 0; at most 2147483647 |
+| `warranty_months` | int64 | No | at least 0; at most 9223372036854775807 |
+| `lead_time_days` | int64 | No | at least 0; at most 9223372036854775807 |
+| `min_order_quantity` | int64 | No | at least 0; at most 9223372036854775807 |
+| `weight_grams` | int64 | No | at least 0; at most 9223372036854775807 |
 | `dimensions_cm` | string | No | at most 64 characters |
 | `is_featured` | boolean | No | — |
 | `is_active` | boolean | No | — |
@@ -1760,10 +1760,10 @@ Change a product.
 | `video_url` | uri | No | at most 500 characters |
 | `model_3d_url` | uri | No | at most 500 characters |
 | `highlights` | any | No | — |
-| `warranty_months` | integer | No | at least 0; at most 2147483647 |
-| `lead_time_days` | integer | No | at least 0; at most 2147483647 |
-| `min_order_quantity` | integer | No | at least 0; at most 2147483647 |
-| `weight_grams` | integer | No | at least 0; at most 2147483647 |
+| `warranty_months` | int64 | No | at least 0; at most 9223372036854775807 |
+| `lead_time_days` | int64 | No | at least 0; at most 9223372036854775807 |
+| `min_order_quantity` | int64 | No | at least 0; at most 9223372036854775807 |
+| `weight_grams` | int64 | No | at least 0; at most 9223372036854775807 |
 | `dimensions_cm` | string | No | at most 64 characters |
 | `is_featured` | boolean | No | — |
 | `is_active` | boolean | No | — |

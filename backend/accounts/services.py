@@ -123,7 +123,9 @@ def register_user(
     user_agent: str = "",
 ) -> tuple[User, str]:
     """Register a new Customer user, send verification email, and record audit log."""
-    ensure_rbac_groups()
+    customer_group, created = Group.objects.get_or_create(name=ROLE_CUSTOMER)
+    if created:
+        ensure_rbac_groups()
     user = User.objects.create_user(
         email=email,
         password=password,
@@ -131,7 +133,6 @@ def register_user(
         phone=phone,
         is_email_verified=False,
     )
-    customer_group = Group.objects.get(name=ROLE_CUSTOMER)
     user.groups.add(customer_group)
 
     try:
@@ -777,3 +778,194 @@ def get_role_emails(role_name: str) -> list[str]:
     return list(
         User.objects.filter(is_active=True, groups__name=role_name).values_list("email", flat=True)
     )
+
+
+def export_user_data(
+    *,
+    user: User,
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> dict[str, Any]:
+    """Export personal and transactional data held for a customer account (PROD-091)."""
+    from invoices.models import Invoice
+    from orders.models import Order
+    from printing.models import ModelFile
+    from quotations.models import QuoteRequest
+    from support.models import SupportTicket
+
+    addresses = [
+        {
+            "id": addr.pk,
+            "label": addr.label,
+            "recipient_name": addr.recipient_name,
+            "phone": addr.phone,
+            "line1": addr.line1,
+            "line2": addr.line2,
+            "city": addr.city,
+            "state": addr.state,
+            "pin_code": addr.pin_code,
+            "is_default": addr.is_default,
+        }
+        for addr in Address.objects.filter(user=user)
+    ]
+
+    user_orders = list(Order.objects.filter(customer=user).order_by("-created_at"))
+    order_ids = [o.pk for o in user_orders]
+    orders = [
+        {
+            "order_number": o.order_number,
+            "status": o.status,
+            "subtotal_inr": str(o.subtotal_inr),
+            "tax_inr": str(o.tax_inr),
+            "total_inr": str(o.total_inr),
+            "created_at": o.created_at.isoformat(),
+        }
+        for o in user_orders
+    ]
+
+    invoices = [
+        {
+            "invoice_number": inv.invoice_number,
+            "order_id": inv.order_id,
+            "total_inr": str(inv.total_inr),
+            "tax_inr": str(inv.tax_inr),
+            "issued_at": inv.issued_at.isoformat(),
+        }
+        for inv in Invoice.objects.filter(order_id__in=order_ids).order_by("-issued_at")
+    ]
+
+    tickets = [
+        {
+            "ticket_number": t.ticket_number,
+            "subject": t.subject,
+            "category": t.category,
+            "status": t.status,
+            "created_at": t.created_at.isoformat(),
+        }
+        for t in SupportTicket.objects.filter(customer=user).order_by("-created_at")
+    ]
+
+    model_files = [
+        {
+            "id": str(mf.id),
+            "original_name": mf.original_name,
+            "format": mf.format,
+            "status": mf.status,
+            "created_at": mf.created_at.isoformat(),
+        }
+        for mf in ModelFile.objects.filter(owner=user).order_by("-created_at")
+    ]
+
+    quotes = [
+        {
+            "id": str(q.id),
+            "status": q.status,
+            "final_total_inr": str(q.final_total_inr) if q.final_total_inr is not None else None,
+            "created_at": q.created_at.isoformat(),
+        }
+        for q in QuoteRequest.objects.filter(customer=user).order_by("-created_at")
+    ]
+
+    record_audit_event(
+        action="export_user_data",
+        model_name="accounts.User",
+        object_id=str(user.pk),
+        actor=user,
+        actor_email=user.email,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+
+    return {
+        "exported_at": timezone.now().isoformat(),
+        "profile": {
+            "id": user.pk,
+            "email": user.email,
+            "full_name": user.full_name,
+            "phone": user.phone,
+            "is_email_verified": user.is_email_verified,
+            "mfa_enabled": user.mfa_enabled,
+            "date_joined": user.date_joined.isoformat(),
+        },
+        "addresses": addresses,
+        "orders": orders,
+        "invoices": invoices,
+        "support_tickets": tickets,
+        "model_files": model_files,
+        "quotes": quotes,
+    }
+
+
+@transaction.atomic
+def request_account_deletion(
+    *,
+    user: User,
+    password: str,
+    reason: str = "",
+    ip_address: str | None = None,
+    user_agent: str = "",
+) -> dict[str, Any]:
+    """Anonymize a customer account and remove non-statutory PII while retaining orders/invoices."""
+    import secrets
+
+    if user.is_superuser or user.is_staff:
+        raise ValidationError(
+            "Staff and superuser accounts must be deactivated by an administrator."
+        )
+    if not user.check_password(password):
+        raise AuthenticationFailed("Invalid password.")
+
+    original_email = user.email
+    deleted_addresses, _ = Address.objects.filter(user=user).delete()
+
+    from catalog.models import WishlistItem
+
+    WishlistItem.objects.filter(user=user).delete()
+
+    anonymized_email = f"deleted-{user.pk}-{secrets.token_hex(4)}@deleted.avnnexora.invalid"
+    user.email = anonymized_email
+    user.full_name = ""
+    user.phone = ""
+    user.is_email_verified = False
+    user.mfa_enabled = False
+    user.mfa_secret = ""
+    user.is_active = False
+    user.set_unusable_password()
+    user.save(
+        update_fields=[
+            "email",
+            "full_name",
+            "phone",
+            "is_email_verified",
+            "mfa_enabled",
+            "mfa_secret",
+            "is_active",
+            "password",
+        ]
+    )
+
+    record_audit_event(
+        action="delete_account",
+        model_name="accounts.User",
+        object_id=str(user.pk),
+        actor=user,
+        actor_email=original_email,
+        old_values={"email": original_email, "addresses_deleted": deleted_addresses},
+        new_values={
+            "is_active": False,
+            "anonymized": True,
+            "reason": reason.strip()[:255],
+            "retained_records": ["orders", "invoices", "audit_logs"],
+        },
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+
+    return {
+        "status": "deleted",
+        "retained_records": ["orders", "invoices", "audit_logs"],
+        "message": (
+            "Your account has been deactivated and personal profile/address data erased. "
+            "Orders, invoices, and audit logs are retained as required by law."
+        ),
+    }

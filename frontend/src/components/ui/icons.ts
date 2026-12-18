@@ -1,7 +1,7 @@
 import {
   ArrowRight, Box, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
-  CircleHelp, Cog, Download, ExternalLink, Eye, FileText, FlaskConical, GitCompare, Headphones, Heart, ImageOff, Info, Layers3, LayoutGrid,
-  List, LoaderCircle, LockKeyhole, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Play, Plus,
+  CircleHelp, Clock, Cog, Download, ExternalLink, Eye, FileText, FlaskConical, GitCompare, Headphones, Heart, ImageOff, Info, Layers3, LayoutGrid,
+  List, LoaderCircle, LockKeyhole, Mail, MapPin, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Phone, Play, Plus,
   Printer, ReceiptIndianRupee, RotateCcw, Rotate3d, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Spool, Sun,
   Trash2, TriangleAlert, Truck, Undo2, Upload, UserRound, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
 } from "lucide-react";
@@ -78,6 +78,10 @@ export const icons = {
   info: Info,
   warning: TriangleAlert,
   unknown: CircleHelp,
+  mail: Mail,
+  phone: Phone,
+  location: MapPin,
+  clock: Clock,
   unverified: CircleDashed,
 } satisfies Record<string, LucideIcon>;
 

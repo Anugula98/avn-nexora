@@ -1,7 +1,13 @@
-from django.contrib import admin
-from unfold.admin import ModelAdmin
+from django.contrib import admin, messages
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
+from django.core.exceptions import ValidationError
+from django.db.models import QuerySet
+from django.http import HttpRequest, HttpResponse
+from django.template.response import TemplateResponse
+from unfold.admin import ModelAdmin, TabularInline
 
 from common.admin_mixins import CSVAdminMixin
+from common.admin_ops import ReadOnlyInlineMixin, StaffRBACMixin
 from printing.models import (
     DesignRevision,
     ModelConfiguration,
@@ -102,11 +108,94 @@ class PersonalisedProductTypeAdmin(CSVAdminMixin, ModelAdmin):
     search_fields = ("code", "name")
 
 
+class PersonalisedAssetInline(ReadOnlyInlineMixin, TabularInline):
+    model = PersonalisedAsset
+    extra = 0
+    fields = ("role", "original_name", "mime_type", "size_bytes", "created_at")
+    readonly_fields = fields
+
+
+class DesignRevisionInline(ReadOnlyInlineMixin, TabularInline):
+    model = DesignRevision
+    extra = 0
+    fields = ("revision_number", "action", "actor", "notes", "created_at")
+    readonly_fields = fields
+
+
 @admin.register(PersonalisedOrder)
-class PersonalisedOrderAdmin(CSVAdminMixin, ModelAdmin):
+class PersonalisedOrderAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
+    view_permissions = ("accounts.manage_quotation", "accounts.manage_manufacturing")
     list_display = ("order_number", "customer", "product_type", "status")
     list_filter = ("status", "product_type")
     search_fields = ("order_number", "customer__email")
+    inlines = [PersonalisedAssetInline, DesignRevisionInline]
+    actions = [*CSVAdminMixin.actions, "upload_preview_action", "start_production_action"]
+
+    @admin.action(description="Upload staff design preview", permissions=["manage_quotation"])
+    def upload_preview_action(
+        self, request: HttpRequest, queryset: QuerySet[PersonalisedOrder]
+    ) -> HttpResponse | None:
+        from printing.services import upload_staff_design_preview
+
+        selected = request.POST.getlist(ACTION_CHECKBOX_NAME)
+        if len(selected) != 1 or queryset.count() > 1:
+            messages.error(request, "Select a single personalised order to upload a preview.")
+            return None
+        order = (
+            self.get_queryset(request)
+            .select_related("customer", "product_type")
+            .filter(pk=selected[0])
+            .first()
+        )
+        if order is None:
+            messages.error(request, "That personalised order no longer exists.")
+            return None
+        if request.POST.get("apply"):
+            uploaded = request.FILES.get("preview_file")
+            if uploaded is None:
+                messages.error(request, "Please choose a preview file to upload.")
+                return None
+            notes = (request.POST.get("notes") or "").strip()
+            try:
+                upload_staff_design_preview(
+                    order=order,
+                    staff_user=request.user,
+                    original_name=uploaded.name,
+                    payload=uploaded.read(),
+                    notes=notes,
+                )
+            except (ValidationError, Exception) as exc:
+                messages.error(request, f"Order {order.order_number}: {exc}")
+                return None
+            messages.success(request, f"Order {order.order_number}: design preview uploaded.")
+            return None
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta,
+            "order": order,
+            "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            "title": f"Upload preview for {order.order_number}",
+        }
+        return TemplateResponse(request, "admin/printing/upload_preview.html", context)
+
+    @admin.action(
+        description="Start production for approved orders",
+        permissions=["manage_manufacturing"],
+    )
+    def start_production_action(
+        self, request: HttpRequest, queryset: QuerySet[PersonalisedOrder]
+    ) -> None:
+        from printing.services import start_personalised_production
+
+        started = 0
+        for order in queryset:
+            try:
+                start_personalised_production(order=order, staff_user=request.user)
+                started += 1
+            except Exception as exc:
+                messages.error(request, f"Order {order.order_number}: {exc}")
+        if started:
+            messages.success(request, f"Started production for {started} personalised order(s).")
 
 
 @admin.register(PersonalisedAsset)
