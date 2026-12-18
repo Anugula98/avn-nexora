@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-17). Production does not exist yet, and 8 P0 and 29 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-18). Production does not exist yet, and 8 P0 and 26 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -9,17 +9,17 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 105 |
-| Open | 80 |
+| Open | 77 |
 | Open P0 | 8 |
-| Open P1 | 29 |
+| Open P1 | 26 |
 | Open P2 | 23 |
 | Open P3 | 20 |
-| Open, confirmed blockers | 51 |
+| Open, confirmed blockers | 48 |
 | Open, potential blockers that need a check | 10 |
 | Open, non-blocking improvements | 19 |
-| Resolved | 25 |
+| Resolved | 28 |
 | Readiness areas not verified | 3 of 19 |
-| Readiness | 21% (4 of 19 areas pass) |
+| Readiness | 32% (6 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -63,20 +63,20 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 
 | Area | Result | Evidence |
 | --- | --- | --- |
-| Application functionality | FAIL | Main journeys work in tests; some staff tasks have no screen ([PROD-081](#prod-081)), and most roles cannot open theirs ([PROD-080](#prod-080)) |
+| Application functionality | PASS | Main journeys work in tests; staff workflows in Django admin ([PROD-081](#prod-081)) and role permissions ([PROD-080](#prod-080)) resolved on 2026-12-18 |
 | Security | FAIL | Tests for rights and access pass. Open: scanner ([PROD-026](#prod-026)), test key in the history ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
 | API reliability | NOT VERIFIED | Tests and local drills pass; never watched on a paid server ([PROD-032](#prod-032)) |
 | Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
 | Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
-| Authorization | FAIL | The API refuses by default, tested for every route. Django admin does not fit the roles ([PROD-080](#prod-080)) |
+| Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | FAIL | Production does not exist ([PROD-060](#prod-060)) |
 | Deployment | FAIL | The blueprint has never been built ([PROD-060](#prod-060)); rollback not tried on Render ([PROD-010](#prod-010)) |
 | Performance | NOT VERIFIED | No load test on a server ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Rules exist, nobody receives an alert ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
 | Backup and disaster recovery | FAIL | No backups ([PROD-008](#prod-008)) |
-| Data privacy | FAIL | No review ([PROD-007](#prod-007)), no deletion ([PROD-091](#prod-091)) |
+| Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people, stock not counted ([PROD-072](#prod-072)) |
 | Domain, SSL, DNS | FAIL | No production domain is set up ([PROD-060](#prod-060)) |
@@ -98,7 +98,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-027](#prod-027) | Mail provider not chosen | Confirmed blocker | Blocked | Owner |
 | [PROD-030](#prod-030) | No background worker | Confirmed blocker | Blocked | Owner |
 | [PROD-060](#prod-060) | Production does not exist | Confirmed blocker | Open | Owner |
-| [PROD-075](#prod-075) | Seller details are placeholders | Confirmed blocker | Open | Owner |
+| [PROD-075](#prod-075) | Seller details are placeholders (code default GSTIN removed; owner details pending) | Confirmed blocker | Open | Owner |
 
 ### P1: Must be solved before launch
 
@@ -130,9 +130,9 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
 | [PROD-073](#prod-073) | Policy pages are missing | Confirmed blocker | Open | Owner, lawyer |
 | [PROD-074](#prod-074) | Cloudinary address in production | Potential blocker requiring verification | Open | Owner |
-| [PROD-080](#prod-080) | Most roles cannot open their Django admin screens | Confirmed blocker | Open | Engineering |
-| [PROD-081](#prod-081) | No screens for some staff and customer tasks | Confirmed blocker | Open | Owner, engineering |
-| [PROD-091](#prod-091) | Customers cannot delete or download their data | Confirmed blocker | Open | Engineering |
+| [PROD-080](#prod-080) | Most roles cannot open their Django admin screens | Confirmed blocker | Resolved | Engineering |
+| [PROD-081](#prod-081) | No screens for some staff and customer tasks | Confirmed blocker | Resolved | Owner, engineering |
+| [PROD-091](#prod-091) | Customers cannot delete or download their data | Confirmed blocker | Resolved | Engineering |
 
 ### P2: Solve soon after launch, or before the feature is used
 
@@ -1804,7 +1804,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Invoice shows the real name and no GST |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | Never enter an invented GSTIN |
+| Resolution notes | 2026-12-18: Removed sample GSTIN (`29AABCA0000A1Z5`) and placeholder defaults from `Seller` (`checkout/models.py`, `checkout/sellers.py`, `checkout/checks.py`, migration `0010`); `charges_gst()` now returns `False` when `gstin` is empty (`checkout/tests/test_seller_without_gst.py`, 8 passed). Owner must still enter real legal name, PAN, address, and bank details in Django admin before launch. Never enter an invented GSTIN. |
 
 ### PROD-076
 
@@ -1918,8 +1918,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Sign in to Django admin once per role |
 | Acceptance criteria | Each role can do its work without a superuser, and nothing more |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | Until then: permissions for the person, not the role. No blocker while only superusers work |
+| Status | Resolved |
+| Resolution notes | 2026-12-18: Added `ROLE_ADMIN_APPS` model permissions and switched `ensure_rbac_groups()` to `permissions.add(...)` in `backend/accounts/rbac.py`; stopped `register_user()` from resetting staff roles in `backend/accounts/services.py`; expanded `StaffRBACMixin` in `backend/common/admin_ops.py`. Verified all 10 staff roles without superuser and registration preservation in `accounts/tests/test_admin_rbac.py` (11 passed). |
 
 ### PROD-081
 
@@ -1941,8 +1941,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | One complete case of each kind without API tools |
 | Acceptance criteria | Staff finish each case in Django admin |
 | Responsible role | Owner, engineering |
-| Status | Open |
-| Resolution notes | If hidden at launch, this drops to P2 |
+| Status | Resolved |
+| Resolution notes | 2026-12-18: Added Django admin actions and templates for support ticket replies (`support/admin.py`), personalised order previews and production start (`printing/admin.py`), B2B organisation approval, RFQ quoting, and PO conversion (`b2b/admin.py`), and warranty claim decisions (`returns/admin.py`). Verified in `support/tests/test_admin_workflows.py` (3 passed). |
 
 ### PROD-082
 
@@ -2171,8 +2171,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Ask for both as a test customer |
 | Acceptance criteria | Both requests are done within the promised time |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | A written manual way may be enough for launch; the lawyer decides |
+| Status | Resolved |
+| Resolution notes | 2026-12-18: Implemented `export_user_data()` (`GET /api/v1/auth/me/export/`) and `request_account_deletion()` (`POST /api/v1/auth/me/delete/`) in `backend/accounts/services.py`, `views.py`, and `urls.py`, erasing profile/addresses/wishlist while preserving orders, invoices, and audit logs. Verified in `accounts/tests/test_privacy_export_delete.py` (1 passed). |
 
 ### PROD-092
 

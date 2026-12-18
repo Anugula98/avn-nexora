@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import io
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -7,6 +9,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
+from django.utils import timezone
+from PIL import Image
 
 from accounts.rbac import (
     ROLE_MANUFACTURING_OPERATOR,
@@ -15,11 +19,18 @@ from accounts.rbac import (
     ROLE_SUPPORT_AGENT,
     ensure_rbac_groups,
 )
-from b2b.models import Organisation, PurchaseOrder, PurchaseOrderLineItem, RequestForQuote, RFQLineItem
+from b2b.models import (
+    Organisation,
+    PurchaseOrder,
+    PurchaseOrderLineItem,
+    RequestForQuote,
+    RFQLineItem,
+)
 from common.testing import make_variant
 from printing.models import PersonalisedOrder, PersonalisedProductType
 from returns.models import WarrantyClaim, WarrantyRegistration
 from support.models import SupportTicket
+from support.services import create_ticket
 
 User = get_user_model()
 
@@ -42,10 +53,12 @@ def _staff_client(role: str, email: str) -> Client:
 @pytest.mark.django_db
 def test_support_agent_can_reply_to_ticket_in_django_admin():
     client = _staff_client(ROLE_SUPPORT_AGENT, "agent_wf@example.com")
-    ticket = SupportTicket.objects.create(
+    ticket = create_ticket(
+        customer=None,
         customer_email="buyer@example.com",
         subject="Nozzle clog",
         category=SupportTicket.CAT_TECHNICAL,
+        body="Nozzle is clogged.",
     )
 
     res = client.post(
@@ -59,8 +72,8 @@ def test_support_agent_can_reply_to_ticket_in_django_admin():
         follow=True,
     )
     assert res.status_code == 200
-    assert ticket.messages.count() == 1
-    assert "cold pull" in ticket.messages.first().body
+    assert ticket.messages.count() == 2
+    assert "cold pull" in ticket.messages.order_by("created_at").last().body
 
 
 @pytest.mark.django_db
@@ -77,7 +90,9 @@ def test_quotation_and_manufacturing_can_preview_and_start_personalised_order(tm
         status=PersonalisedOrder.STATUS_SUBMITTED,
     )
 
-    preview_file = SimpleUploadedFile("preview.png", b"\x89PNG\r\n\x1a\nfake", content_type="image/png")
+    buf = io.BytesIO()
+    Image.new("RGB", (8, 8), color=(255, 0, 0)).save(buf, format="PNG")
+    preview_file = SimpleUploadedFile("preview.png", buf.getvalue(), content_type="image/png")
     res = q_client.post(
         "/admin/printing/personalisedorder/",
         {
@@ -122,7 +137,6 @@ def test_b2b_org_rfq_po_and_warranty_claim_admin_workflows():
         state="Karnataka",
         pin_code="560001",
         status=Organisation.STATUS_PENDING,
-        created_by=buyer,
     )
     res_org = q_client.post(
         "/admin/b2b/organisation/",
@@ -133,10 +147,10 @@ def test_b2b_org_rfq_po_and_warranty_claim_admin_workflows():
     org.refresh_from_db()
     assert org.status == Organisation.STATUS_VERIFIED
 
-    variant = make_variant(price_inr=Decimal("500.00"))
+    variant = make_variant("500.00")
     rfq = RequestForQuote.objects.create(
         organisation=org,
-        submitted_by=buyer,
+        requested_by=buyer,
         title="Lab filaments",
         status=RequestForQuote.STATUS_SUBMITTED,
     )
@@ -163,8 +177,8 @@ def test_b2b_org_rfq_po_and_warranty_claim_admin_workflows():
         organisation=org,
         created_by=buyer,
         rfq=rfq,
+        po_number="PO-TEST-001",
         status=PurchaseOrder.STATUS_APPROVED,
-        subtotal_inr=Decimal("4500.00"),
         total_inr=Decimal("4500.00"),
     )
     PurchaseOrderLineItem.objects.create(
@@ -184,13 +198,16 @@ def test_b2b_org_rfq_po_and_warranty_claim_admin_workflows():
     po.refresh_from_db()
     assert po.order_id is not None
 
+    today = timezone.now().date()
     reg = WarrantyRegistration.objects.create(
         serial_number="SN-12345",
-        customer=buyer,
+        user_id=buyer.pk,
         customer_email=buyer.email,
         order_id=po.order_id,
         variant_id=variant.pk,
         warranty_months=12,
+        purchased_at=today,
+        expires_at=today + timedelta(days=365),
     )
     claim = WarrantyClaim.objects.create(
         registration=reg,

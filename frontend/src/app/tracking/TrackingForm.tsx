@@ -36,7 +36,6 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
     if (!trimmed) return;
     const controller = new AbortController();
     const initial: Lookup = { number: trimmed, email: "", token: "" };
-    setBusy(true);
     fetchTracking(initial, controller.signal)
       .then((res) => {
         if (controller.signal.aborted) return;
@@ -46,9 +45,6 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
       })
       .catch(() => {
         // Guest orders need email and tracking code; leave the form ready without an error.
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setBusy(false);
       });
     return () => controller.abort();
   }, [initialOrder]);

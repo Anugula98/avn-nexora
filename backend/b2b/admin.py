@@ -31,7 +31,11 @@ class OrganisationAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     list_display = ("legal_name", "gstin", "state", "status", "created_at")
     list_filter = ("status", "state")
     search_fields = ("legal_name", "gstin")
-    actions = [*CSVAdminMixin.actions, "approve_organisations_action", "reject_organisations_action"]
+    actions = [
+        *CSVAdminMixin.actions,
+        "approve_organisations_action",
+        "reject_organisations_action",
+    ]
 
     @admin.action(description="Approve selected organisations", permissions=["manage_quotation"])
     def approve_organisations_action(
@@ -42,7 +46,11 @@ class OrganisationAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         updated = 0
         for org in queryset:
             try:
-                verify_organisation(organisation=org, actor=request.user, approved=True)
+                verify_organisation(
+                    organisation=org,
+                    status=Organisation.STATUS_VERIFIED,
+                    staff_user=request.user,
+                )
                 updated += 1
             except ValidationError as exc:
                 messages.error(request, f"{org.legal_name}: {'; '.join(exc.messages)}")
@@ -58,7 +66,11 @@ class OrganisationAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         updated = 0
         for org in queryset:
             try:
-                verify_organisation(organisation=org, actor=request.user, approved=False)
+                verify_organisation(
+                    organisation=org,
+                    status=Organisation.STATUS_REJECTED,
+                    staff_user=request.user,
+                )
                 updated += 1
             except ValidationError as exc:
                 messages.error(request, f"{org.legal_name}: {'; '.join(exc.messages)}")

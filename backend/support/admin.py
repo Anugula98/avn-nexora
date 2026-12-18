@@ -57,7 +57,12 @@ class SupportTicketAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         if len(selected) != 1 or queryset.count() > 1:
             messages.error(request, "Select a single support ticket to reply to.")
             return None
-        ticket = self.get_queryset(request).prefetch_related("messages").filter(pk=selected[0]).first()
+        ticket = (
+            self.get_queryset(request)
+            .prefetch_related("messages")
+            .filter(pk=selected[0])
+            .first()
+        )
         if ticket is None:
             messages.error(request, "That ticket no longer exists.")
             return None
@@ -69,14 +74,17 @@ class SupportTicketAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
                     ticket=ticket,
                     actor=request.user,
                     body=body,
-                    is_internal=is_internal,
+                    direction=(
+                        TicketMessage.DIR_INTERNAL if is_internal else TicketMessage.DIR_OUTBOUND
+                    ),
                 )
             except (ValidationError, PermissionError) as exc:
                 messages.error(request, f"Ticket {ticket.ticket_number}: {exc}")
                 return None
+            note_type = "internal note" if is_internal else "reply"
             messages.success(
                 request,
-                f"Ticket {ticket.ticket_number}: {'internal note' if is_internal else 'reply'} saved.",
+                f"Ticket {ticket.ticket_number}: {note_type} saved.",
             )
             return None
         context = {

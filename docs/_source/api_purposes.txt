@@ -98,6 +98,8 @@ MFASetupView | Create a two-step secret for an authenticator app.
 PasswordResetRequestView | Send a password reset email. The answer does not show whether the account exists.
 PasswordResetConfirmView | Set a new password with the link from the email.
 RegisterView | Create a customer account and send the confirmation email.
+MyAccountDeleteView | Anonymise and deactivate the signed-in customer's account.
+MyDataExportView | Export the signed-in customer's personal data as JSON.
 VerifyEmailView | Confirm an email address with the emailed token.
 ResendVerificationView | Send the confirmation email again. The answer is the same for every address.
 AdminBulkPriceTierView | Create a quantity price tier for business orders.

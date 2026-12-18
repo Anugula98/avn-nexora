@@ -15,11 +15,12 @@ from django.core.mail import send_mail
 from django.db import DatabaseError, transaction
 from django.db.models import Q, QuerySet
 from django.http import HttpRequest
+from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from pyotp.utils import strings_equal
 from rest_framework import status
-from rest_framework.exceptions import APIException
+from rest_framework.exceptions import APIException, AuthenticationFailed
 
 from accounts.models import Address, User
 from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, ensure_rbac_groups, user_requires_mfa
@@ -809,7 +810,7 @@ def export_user_data(
         for addr in Address.objects.filter(user=user)
     ]
 
-    user_orders = list(Order.objects.filter(customer=user).order_by("-created_at"))
+    user_orders = list(Order.objects.filter(user_id=user.pk).order_by("-created_at"))
     order_ids = [o.pk for o in user_orders]
     orders = [
         {
@@ -918,9 +919,9 @@ def request_account_deletion(
     original_email = user.email
     deleted_addresses, _ = Address.objects.filter(user=user).delete()
 
-    from catalog.models import WishlistItem
+    from cart.models import WishlistItem
 
-    WishlistItem.objects.filter(user=user).delete()
+    WishlistItem.objects.filter(user_id=user.pk).delete()
 
     anonymized_email = f"deleted-{user.pk}-{secrets.token_hex(4)}@deleted.avnnexora.invalid"
     user.email = anonymized_email

@@ -106,11 +106,11 @@ graph LR
 | Module | Uses | Used by |
 | --- | --- | --- |
 | [accounting](modules/accounting.md) | accounts, audit, common, invoices, payments, tax | — |
-| [accounts](modules/accounts.md) | audit, cart, catalog, common, invoices, orders, printing, quotations, support | accounting, b2b, catalog, checkout, cms, common, inventory, invoices, manufacturing, media_master, notifications, orders, payments, pricing, printing, promotions, quotations, returns, shipping, support, tax |
+| [accounts](modules/accounts.md) | audit, cart, common, invoices, orders, printing, quotations, support | accounting, b2b, catalog, checkout, cms, common, inventory, invoices, manufacturing, media_master, notifications, orders, payments, pricing, printing, promotions, quotations, returns, shipping, support, tax |
 | [audit](modules/audit.md) | common | accounting, accounts, b2b, catalog, checkout, cms, common, inventory, manufacturing, media_master, notifications, orders, payments, pricing, printing, promotions, quotations, returns, shipping, support, tax |
 | [b2b](modules/b2b.md) | accounts, audit, catalog, checkout, common, events, invoices, orders | cart, orders, pricing |
 | [cart](modules/cart.md) | b2b, catalog, common, inventory | accounts, checkout, orders |
-| [catalog](modules/catalog.md) | accounts, audit, checkout, common, inventory, media_master | accounts, b2b, cart, checkout, cms, editorial, inventory, media_master, orders, pricing, returns, tax |
+| [catalog](modules/catalog.md) | accounts, audit, checkout, common, inventory, media_master | b2b, cart, checkout, cms, editorial, inventory, media_master, orders, pricing, returns, tax |
 | [checkout](modules/checkout.md) | accounts, audit, cart, catalog, common, integrations, orders, payments, promotions, shipping, tax | b2b, catalog, invoices, orders, pricing, quotations, tax |
 | [cms](modules/cms.md) | accounts, audit, catalog, common, printing, returns, support | — |
 | [common](modules/common.md) | accounts, audit, events, integrations, inventory, manufacturing, media_master, orders, payments, pricing, support, tax | accounting, accounts, audit, b2b, cart, catalog, checkout, cms, editorial, integrations, inventory, invoices, manufacturing, media_master, notifications, orders, payments, pricing, printing, promotions, quotations, returns, shipping, support, tax |
@@ -137,7 +137,6 @@ graph LR
 
 These pairs depend on each other, mostly through imports inside functions. They cannot be separated without work.
 
-- `accounts` and `catalog`
 - `accounts` and `common`
 - `accounts` and `invoices`
 - `accounts` and `orders`

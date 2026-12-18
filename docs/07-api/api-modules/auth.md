@@ -385,6 +385,58 @@ Example request:
 
 The schema does not describe the 200 body; see the view.
 
+## API-360 · POST `/api/v1/auth/me/delete/`
+
+Anonymise and deactivate the signed-in customer's account.
+
+| | |
+| --- | --- |
+| Access | Signed in |
+| Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
+| View | `accounts.views.MyAccountDeleteView` |
+| Services | `accounts.services.request_account_deletion` |
+| Related tables | `accounts.Address`, `accounts.User`, `audit.AuditLog` |
+| Called by | No shop page found; staff tool, provider or API only |
+
+**Request body**: the schema does not describe it. The code reads `password`, `reason`.
+
+Example request:
+
+```json
+{
+  "password": "…",
+  "reason": "…"
+}
+```
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 400 | The input is invalid, or a business rule refuses the request |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+
+## API-361 · GET `/api/v1/auth/me/export/`
+
+Export the signed-in customer's personal data as JSON.
+
+| | |
+| --- | --- |
+| Access | Signed in |
+| Authentication | Signed session cookie |
+| View | `accounts.views.MyDataExportView` |
+| Services | `accounts.services.export_user_data` |
+| Related tables | `accounts.Address`, `accounts.User`, `audit.AuditLog` |
+| Called by | No shop page found; staff tool, provider or API only |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+
 ## API-011 · POST `/api/v1/auth/mfa/disable/`
 
 Switch two-step login off for the signed-in user.

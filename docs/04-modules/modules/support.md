@@ -135,6 +135,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [printing](printing.md)
 - **Used by:** [accounts](accounts.md), [cms](cms.md), [common](common.md)
-- **Tests** in `backend/support/tests/`: `test_inbound_secret_setting.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
+- **Tests** in `backend/support/tests/`: `test_admin_workflows.py`, `test_inbound_secret_setting.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
 
 <!-- generated:end -->

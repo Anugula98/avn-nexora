@@ -73,7 +73,9 @@ def test_customer_registration_does_not_reset_staff_group_permissions(monkeypatc
     ensure_rbac_groups()
 
     support_group = Group.objects.get(name=ROLE_SUPPORT_AGENT)
-    extra_perm = Permission.objects.get(codename="view_auditlog")
+    extra_perm = Permission.objects.get(
+        codename="view_auditlog", content_type__app_label="accounts"
+    )
     support_group.permissions.add(extra_perm)
     assert support_group.permissions.filter(pk=extra_perm.pk).exists()
 

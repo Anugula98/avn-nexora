@@ -117,6 +117,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | [API-008](../../07-api/api-modules/auth.md#api-008--post-apiv1authlogout) | POST `/api/v1/auth/logout/` | Signed in |
 | [API-009](../../07-api/api-modules/auth.md#api-009--get-apiv1authme) | GET `/api/v1/auth/me/` | Signed in |
 | [API-010](../../07-api/api-modules/auth.md#api-010--patch-apiv1authme) | PATCH `/api/v1/auth/me/` | Signed in |
+| [API-360](../../07-api/api-modules/auth.md#api-360--post-apiv1authmedelete) | POST `/api/v1/auth/me/delete/` | Signed in |
+| [API-361](../../07-api/api-modules/auth.md#api-361--get-apiv1authmeexport) | GET `/api/v1/auth/me/export/` | Signed in |
 | [API-011](../../07-api/api-modules/auth.md#api-011--post-apiv1authmfadisable) | POST `/api/v1/auth/mfa/disable/` | Signed in |
 | [API-012](../../07-api/api-modules/auth.md#api-012--post-apiv1authmfaenable) | POST `/api/v1/auth/mfa/enable/` | Signed in |
 | [API-013](../../07-api/api-modules/auth.md#api-013--post-apiv1authmfasetup) | POST `/api/v1/auth/mfa/setup/` | Signed in |
@@ -145,7 +147,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [invoices](invoices.md), [orders](orders.md), [printing](printing.md), [quotations](quotations.md), [support](support.md)
+- **Uses:** [audit](audit.md), [cart](cart.md), [common](common.md), [invoices](invoices.md), [orders](orders.md), [printing](printing.md), [quotations](quotations.md), [support](support.md)
 - **Used by:** [accounting](accounting.md), [b2b](b2b.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [inventory](inventory.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [promotions](promotions.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md), [support](support.md), [tax](tax.md)
 - **Tests** in `backend/accounts/tests/`: `test_accounts.py`, `test_admin_rbac.py`, `test_login_csrf.py`, `test_privacy_export_delete.py`, `test_resend_verification.py`, `test_saved_addresses.py`, `test_security_owasp_phase6b.py`, `test_totp_single_use.py`, `test_two_step_staff.py`
 

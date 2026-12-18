@@ -172,7 +172,7 @@ export function OrderDetails({ number }: { number: string }) {
   const way = [{ label: "Account", href: "/account" }, { label: "My Orders", href: "/orders" }, { label: number }];
   if (!order) {
     return (
-      <div className="space-y-6 rounded-2xl bg-[#0B111A] p-4 text-slate-100 sm:p-6">
+      <div className="dark space-y-6 rounded-2xl bg-[#0B111A] p-4 text-slate-100 sm:p-6">
         <Breadcrumb items={way} />
         {problem === "missing" ? (
           <EmptyState icon={icons.orders} title="This order was not found" heading="h1" text="Sign in with the account you ordered with. If you ordered as a guest, track the order with your email address and tracking code.">
@@ -221,7 +221,7 @@ export function OrderDetails({ number }: { number: string }) {
   const latestStatusText = activityFeed[0]?.description || activityFeed[0]?.title || "Order received";
 
   return (
-    <div className="space-y-6 rounded-2xl bg-[#0B111A] p-4 text-slate-100 sm:p-6">
+    <div className="dark space-y-6 rounded-2xl bg-[#0B111A] p-4 text-slate-100 sm:p-6">
       {/* 1. Breadcrumb Row & Order Summary Header Card */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -352,7 +352,7 @@ export function OrderDetails({ number }: { number: string }) {
                         <time dateTime={step.at} className="block text-xs text-slate-400">{formatDateTime(step.at)}</time>
                       )}
                       {step.subtext && <p className="text-xs font-medium text-teal-400">{step.subtext}</p>}
-                      {step.expected && <p className="text-xs text-slate-500">{step.expected}</p>}
+                      {step.expected && <p className="text-xs text-slate-400">{step.expected}</p>}
                     </div>
                   </li>
                 );
@@ -424,7 +424,7 @@ export function OrderDetails({ number }: { number: string }) {
                         <p className="font-semibold text-slate-200">{event.title}</p>
                         {event.description && <p className="text-slate-400">{event.description}</p>}
                         {formatDateTime(event.at) && (
-                          <time dateTime={event.at} className="text-slate-500">{formatDateTime(event.at)}</time>
+                          <time dateTime={event.at} className="text-slate-400">{formatDateTime(event.at)}</time>
                         )}
                       </li>
                     ))}
