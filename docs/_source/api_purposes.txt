@@ -233,6 +233,7 @@ ReturnRequestCreateView | GET=List the customer's returns ; POST=Request a retur
 ReturnPhotoUploadView | Add a photo to a return request.
 ReturnPhotoLinkView | Get a short-lived link to a return photo.
 ReturnPhotoDownloadView | Download a return photo with a signed link.
+DeliveryEstimateView | Estimate delivery days and expected delivery date for a PIN code.
 ShippingWebhookView | Receive signed tracking events from the courier.
 AdminAssignmentRuleListCreateView | GET=List ticket assignment rules ; POST=Create a ticket assignment rule
 AdminCannedReplyListCreateView | GET=List reply templates ; POST=Create a reply template

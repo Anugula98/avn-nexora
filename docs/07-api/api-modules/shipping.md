@@ -44,6 +44,48 @@ Example request:
 
 The schema does not describe the 201 body; see the view.
 
+## API-354 · GET `/api/v1/shipping/estimate/`
+
+Estimate delivery days and expected delivery date for a PIN code.
+
+| | |
+| --- | --- |
+| Access | Public |
+| Authentication | None needed |
+| View | `shipping.views.DeliveryEstimateView` |
+| Services | `shipping.services.estimate_delivery_for_pin` |
+| Related tables | `shipping.DeliveryArea` |
+| Called by | `frontend/src/components/catalog/ProductInteractive.tsx` |
+
+**Parameters**
+
+| Name | In | Type | Required | Notes |
+| --- | --- | --- | --- | --- |
+| `pin_code` | query | string | No | Read by the code |
+| `weight_grams` | query | string | No | Read by the code |
+| `lead_time_days` | query | string | No | Read by the code |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 400 | The input is invalid, or a business rule refuses the request |
+
+Example 200 response (`DeliveryEstimate`):
+
+```json
+{
+  "pin_code": "text",
+  "serviceable": true,
+  "reason": "text",
+  "estimated_days": 1,
+  "expected_delivery_date": "2026-12-17",
+  "shipping_inr": "499.00",
+  "carrier": "text"
+}
+```
+
 ## API-301 · POST `/api/v1/shipping/webhook/`
 
 Receive signed tracking events from the courier.

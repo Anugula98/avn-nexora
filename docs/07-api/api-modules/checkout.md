@@ -238,18 +238,8 @@ Example 200 response (`ConfirmedCheckout`):
     "tax_inr": "499.00",
     "shipping_inr": "499.00",
     "total_inr": "499.00",
-    "lines": [
-      {}
-    ],
-    "shipping_address": {
-      "recipient_name": "text",
-      "phone": "text",
-      "line1": "text",
-      "line2": "text",
-      "city": "text",
-      "state": "text",
-      "pin_code": "text"
-    }
+    "estimated_days": 1,
+    "expected_delivery_date": "2026-12-17"
   },
   "payment": {
     "provider_order_id": "text",

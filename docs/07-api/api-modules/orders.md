@@ -57,18 +57,8 @@ Example 200 response (`list of Order`):
     "tax_inr": "499.00",
     "shipping_inr": "499.00",
     "total_inr": "499.00",
-    "lines": [
-      {}
-    ],
-    "shipping_address": {
-      "recipient_name": "text",
-      "phone": "text",
-      "line1": "text",
-      "line2": "text",
-      "city": "text",
-      "state": "text",
-      "pin_code": "text"
-    }
+    "estimated_days": 1,
+    "expected_delivery_date": "2026-12-17"
   }
 ]
 ```
@@ -134,32 +124,8 @@ Example 200 response (`Order`):
   "tax_inr": "499.00",
   "shipping_inr": "499.00",
   "total_inr": "499.00",
-  "lines": [
-    {
-      "id": 1,
-      "variant_id": 1,
-      "sku": "text",
-      "name": "text",
-      "variant_title": "text",
-      "quantity": 1,
-      "unit_price_inr": "499.00",
-      "gst_rate": "499.00",
-      "hsn_code": "text",
-      "line_total_inr": "499.00",
-      "product_slug": "text",
-      "product_type": "text",
-      "image_url": "text"
-    }
-  ],
-  "shipping_address": {
-    "recipient_name": "text",
-    "phone": "text",
-    "line1": "text",
-    "line2": "text",
-    "city": "text",
-    "state": "text",
-    "pin_code": "text"
-  }
+  "estimated_days": 1,
+  "expected_delivery_date": "2026-12-17"
 }
 ```
 
@@ -205,18 +171,8 @@ Example 200 response (`list of Order`):
     "tax_inr": "499.00",
     "shipping_inr": "499.00",
     "total_inr": "499.00",
-    "lines": [
-      {}
-    ],
-    "shipping_address": {
-      "recipient_name": "text",
-      "phone": "text",
-      "line1": "text",
-      "line2": "text",
-      "city": "text",
-      "state": "text",
-      "pin_code": "text"
-    }
+    "estimated_days": 1,
+    "expected_delivery_date": "2026-12-17"
   }
 ]
 ```
@@ -271,32 +227,8 @@ Example 200 response (`Order`):
   "tax_inr": "499.00",
   "shipping_inr": "499.00",
   "total_inr": "499.00",
-  "lines": [
-    {
-      "id": 1,
-      "variant_id": 1,
-      "sku": "text",
-      "name": "text",
-      "variant_title": "text",
-      "quantity": 1,
-      "unit_price_inr": "499.00",
-      "gst_rate": "499.00",
-      "hsn_code": "text",
-      "line_total_inr": "499.00",
-      "product_slug": "text",
-      "product_type": "text",
-      "image_url": "text"
-    }
-  ],
-  "shipping_address": {
-    "recipient_name": "text",
-    "phone": "text",
-    "line1": "text",
-    "line2": "text",
-    "city": "text",
-    "state": "text",
-    "pin_code": "text"
-  }
+  "estimated_days": 1,
+  "expected_delivery_date": "2026-12-17"
 }
 ```
 
@@ -360,32 +292,8 @@ Example 200 response (`Order`):
   "tax_inr": "499.00",
   "shipping_inr": "499.00",
   "total_inr": "499.00",
-  "lines": [
-    {
-      "id": 1,
-      "variant_id": 1,
-      "sku": "text",
-      "name": "text",
-      "variant_title": "text",
-      "quantity": 1,
-      "unit_price_inr": "499.00",
-      "gst_rate": "499.00",
-      "hsn_code": "text",
-      "line_total_inr": "499.00",
-      "product_slug": "text",
-      "product_type": "text",
-      "image_url": "text"
-    }
-  ],
-  "shipping_address": {
-    "recipient_name": "text",
-    "phone": "text",
-    "line1": "text",
-    "line2": "text",
-    "city": "text",
-    "state": "text",
-    "pin_code": "text"
-  }
+  "estimated_days": 1,
+  "expected_delivery_date": "2026-12-17"
 }
 ```
 
@@ -419,6 +327,8 @@ Example 200 response (`OrderTracking`):
 {
   "order_number": "text",
   "order_status": "text",
+  "estimated_days": 1,
+  "expected_delivery_date": "2026-12-17",
   "shipment": {
     "awb_number": "text",
     "courier": "text",
@@ -462,6 +372,8 @@ Example 200 response (`OrderTracking`):
 {
   "order_number": "text",
   "order_status": "text",
+  "estimated_days": 1,
+  "expected_delivery_date": "2026-12-17",
   "shipment": {
     "awb_number": "text",
     "courier": "text",

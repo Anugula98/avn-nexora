@@ -55,6 +55,8 @@ A customer order with its status and totals.
 | `tax_inr` | numeric(12, 2) | No | `Decimal('0.00')` | — |
 | `shipping_inr` | numeric(12, 2) | No | `Decimal('0.00')` | — |
 | `total_inr` | numeric(12, 2) | No | `Decimal('0.00')` | — |
+| `estimated_days` | integer | Yes | — | — |
+| `expected_delivery_date` | date | Yes | — | — |
 | `created_at` | timestamp with time zone | No | now | — |
 | `updated_at` | timestamp with time zone | No | now | set on every save |
 

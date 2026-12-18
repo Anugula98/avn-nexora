@@ -154,6 +154,7 @@
   "GET /api/v1/returns/": 294,
   "GET /api/v1/returns/photos/<int:photo_id>/download-link/": 297,
   "GET /api/v1/returns/photos/<int:photo_id>/download/": 298,
+  "GET /api/v1/shipping/estimate/": 354,
   "GET /api/v1/support/admin/assignment-rules/": 302,
   "GET /api/v1/support/admin/canned-replies/": 304,
   "GET /api/v1/support/admin/reports/": 307,

@@ -180,7 +180,7 @@ and allowed values, is on the page of its module:
 | `ends_at` | timestamp with time zone | `cms_banner` |
 | `enquiry_type` | varchar(24) | `b2b_enterpriseenquiry` |
 | `error_message` | varchar(255) | `notifications_notificationlog` |
-| `estimated_days` | integer | `checkout_checkoutsession`, `shipping_shippingrate` |
+| `estimated_days` | integer | `orders_order`, `checkout_checkoutsession`, `shipping_shippingrate` |
 | `estimated_days_label` | varchar(80) | `printing_printdeliveryoption` |
 | `estimated_grams` | numeric(10, 4) | `manufacturing_printjob` |
 | `estimated_time_hours` | numeric(10, 4) | `manufacturing_printjob` |
@@ -193,7 +193,7 @@ and allowed values, is on the page of its module:
 | `exchange_rate` | numeric(14, 6) | `currency_exchange_rates` |
 | `excluded_brand_slugs` | jsonb | `promotions_coupon` |
 | `excluded_category_slugs` | jsonb | `promotions_coupon` |
-| `expected_delivery_date` | date | `purchase_orders` |
+| `expected_delivery_date` | date | `purchase_orders`, `orders_order` |
 | `expires_at` | timestamp with time zone | `accounting_accountingexport`, `inventory_stockreservation`, `inventory_reservations`, `returns_warrantyregistration`, `printing_modelfile`, `quotations_quoterequest` |
 | `expiry_date` | date | `inventory_batches` |
 | `expiry_tracking_enabled` | boolean | `stock_policies` |

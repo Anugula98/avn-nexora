@@ -78,6 +78,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `create_shipment_for_order` | `shipping/services.py` | Create or retry a shipment for a paid/processing order without duplicating. |
 | `record_tracking_event` | `shipping/services.py` | Idempotently record a tracking event and map courier status to Order status. |
 | `poll_active_shipments` | `shipping/services.py` | Fallback polling task for active shipments. |
+| `estimate_delivery_for_pin` | `shipping/services.py` | Return serviceability, shipping rate, and expected delivery date for a PIN code. |
 | `get_order_tracking` | `shipping/services.py` | — |
 | `poll_shipment_tracking_task` | `shipping/tasks.py` | — |
 
@@ -94,6 +95,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | [API-222](../../07-api/api-modules/orders.md#api-222--get-apiv1ordersstrorder_numbertracking) | GET `/api/v1/orders/<str:order_number>/tracking/` | Public |
 | [API-223](../../07-api/api-modules/orders.md#api-223--post-apiv1ordersstrorder_numbertracking) | POST `/api/v1/orders/<str:order_number>/tracking/` | Public |
 | [API-300](../../07-api/api-modules/shipping.md#api-300--post-apiv1adminshippingshipments) | POST `/api/v1/admin/shipping/shipments/` | Staff: `accounts.manage_order` |
+| [API-354](../../07-api/api-modules/shipping.md#api-354--get-apiv1shippingestimate) | GET `/api/v1/shipping/estimate/` | Public |
 | [API-301](../../07-api/api-modules/shipping.md#api-301--post-apiv1shippingwebhook) | POST `/api/v1/shipping/webhook/` | Public |
 
 ### Django admin screens

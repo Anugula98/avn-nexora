@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**143 migrations** in 26 modules.
+**144 migrations** in 26 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -46,7 +46,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | manufacturing | 9 | `0009_printjob_cancelled_status` |
 | media_master | 6 | `0006_remove_old_media_tables` |
 | notifications | 3 | `0003_resend_order_emails` |
-| orders | 11 | `0011_order_channel_required` |
+| orders | 12 | `0012_order_estimated_days_order_expected_delivery_date` |
 | payments | 8 | `0008_p15_backfill_captured_at` |
 | pricing | 4 | `0004_f1_db_constraints` |
 | printing | 8 | `0008_keep_uploads_30_days` |
