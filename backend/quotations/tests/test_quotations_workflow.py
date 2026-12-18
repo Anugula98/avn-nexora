@@ -115,6 +115,11 @@ def _setup_configured_model(*, user) -> str:
 def test_full_quotation_to_paid_job_and_invoice(
     tmp_private_storage, settings, django_capture_on_commit_callbacks
 ):
+    from checkout.sellers import get_default_seller
+
+    seller = get_default_seller()
+    seller.gstin = "29AABCA0000A1Z5"
+    seller.save(update_fields=["gstin"])
     settings.PAYMENT_PROVIDER = "fake"
     ensure_rbac_groups()
 

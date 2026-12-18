@@ -65,6 +65,11 @@ class PricingMasterTests(TestCase):
         self.eff = date(2026, 4, 1)
 
     def test_retail_wholesale_b2b_gating_tiers_and_customer_specific(self) -> None:
+        from checkout.sellers import get_default_seller
+
+        seller = get_default_seller()
+        seller.gstin = "29AABCA0000A1Z5"
+        seller.save(update_fields=["gstin"])
         PriceListItem.objects.create(
             price_list=self.retail_list,
             variant=self.variant,

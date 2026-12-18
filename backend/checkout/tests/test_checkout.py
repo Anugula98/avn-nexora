@@ -48,6 +48,11 @@ def _setup_checkout_cart(client: APIClient, qty: int = 1) -> ProductVariant:
 
 
 def test_same_state_and_cross_state_gst_with_discount() -> None:
+    from checkout.sellers import get_default_seller
+
+    seller = get_default_seller()
+    seller.gstin = "29AABCA0000A1Z5"
+    seller.save(update_fields=["gstin"])
     now = timezone.now()
     Coupon.objects.create(
         code="FLAT100",

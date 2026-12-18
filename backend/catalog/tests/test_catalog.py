@@ -63,6 +63,11 @@ def test_modular_monolith_no_cross_app_model_imports() -> None:
 def test_product_manager_creates_printer_with_media_and_customer_denied(
     tmp_path, settings, django_capture_on_commit_callbacks
 ) -> None:
+    from checkout.sellers import get_default_seller
+
+    seller = get_default_seller()
+    seller.gstin = "29AABCA0000A1Z5"
+    seller.save(update_fields=["gstin"])
     settings.MEDIA_ROOT = tmp_path
     pm = _make_user("pm@avnnexora.in", ROLE_PRODUCT_MANAGER)
     customer = _make_user("cust@avnnexora.in", ROLE_CUSTOMER)

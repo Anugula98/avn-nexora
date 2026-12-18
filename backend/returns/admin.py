@@ -4,6 +4,7 @@ from typing import Any
 from django.contrib import admin, messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
@@ -173,17 +174,18 @@ class WarrantyClaimAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         from audit.services import record_audit_event
 
         updated = 0
-        for claim in queryset.filter(status=WarrantyClaim.STATUS_SUBMITTED):
-            claim.status = WarrantyClaim.STATUS_APPROVED
-            claim.save(update_fields=["status"])
-            record_audit_event(
-                action="approve_warranty_claim",
-                model_name="returns.WarrantyClaim",
-                object_id=str(claim.pk),
-                actor=request.user,
-                new_values={"status": claim.status},
-            )
-            updated += 1
+        with transaction.atomic():
+            for claim in queryset.filter(status=WarrantyClaim.STATUS_SUBMITTED):
+                claim.status = WarrantyClaim.STATUS_APPROVED
+                claim.save(update_fields=["status"])
+                record_audit_event(
+                    action="approve_warranty_claim",
+                    model_name="returns.WarrantyClaim",
+                    object_id=str(claim.pk),
+                    actor=request.user,
+                    new_values={"status": claim.status},
+                )
+                updated += 1
         messages.success(request, f"Approved {updated} warranty claim(s).")
 
     @admin.action(description="Reject selected warranty claims", permissions=["manage_support"])
@@ -193,17 +195,18 @@ class WarrantyClaimAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         from audit.services import record_audit_event
 
         updated = 0
-        for claim in queryset.filter(status=WarrantyClaim.STATUS_SUBMITTED):
-            claim.status = WarrantyClaim.STATUS_REJECTED
-            claim.save(update_fields=["status"])
-            record_audit_event(
-                action="reject_warranty_claim",
-                model_name="returns.WarrantyClaim",
-                object_id=str(claim.pk),
-                actor=request.user,
-                new_values={"status": claim.status},
-            )
-            updated += 1
+        with transaction.atomic():
+            for claim in queryset.filter(status=WarrantyClaim.STATUS_SUBMITTED):
+                claim.status = WarrantyClaim.STATUS_REJECTED
+                claim.save(update_fields=["status"])
+                record_audit_event(
+                    action="reject_warranty_claim",
+                    model_name="returns.WarrantyClaim",
+                    object_id=str(claim.pk),
+                    actor=request.user,
+                    new_values={"status": claim.status},
+                )
+                updated += 1
         messages.success(request, f"Rejected {updated} warranty claim(s).")
 
     @admin.action(description="Complete approved warranty claims", permissions=["manage_support"])
@@ -213,15 +216,16 @@ class WarrantyClaimAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         from audit.services import record_audit_event
 
         updated = 0
-        for claim in queryset.filter(status=WarrantyClaim.STATUS_APPROVED):
-            claim.status = WarrantyClaim.STATUS_RESOLVED
-            claim.save(update_fields=["status"])
-            record_audit_event(
-                action="complete_warranty_claim",
-                model_name="returns.WarrantyClaim",
-                object_id=str(claim.pk),
-                actor=request.user,
-                new_values={"status": claim.status},
-            )
-            updated += 1
+        with transaction.atomic():
+            for claim in queryset.filter(status=WarrantyClaim.STATUS_APPROVED):
+                claim.status = WarrantyClaim.STATUS_RESOLVED
+                claim.save(update_fields=["status"])
+                record_audit_event(
+                    action="complete_warranty_claim",
+                    model_name="returns.WarrantyClaim",
+                    object_id=str(claim.pk),
+                    actor=request.user,
+                    new_values={"status": claim.status},
+                )
+                updated += 1
         messages.success(request, f"Completed {updated} warranty claim(s).")

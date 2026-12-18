@@ -867,7 +867,7 @@ def export_user_data(
         for q in QuoteRequest.objects.filter(customer=user).order_by("-created_at")
     ]
 
-    record_audit_event(
+    record_audit_event(  # transaction-ok: the only write
         action="export_user_data",
         model_name="accounts.User",
         object_id=str(user.pk),
@@ -919,7 +919,9 @@ def request_account_deletion(
     original_email = user.email
     deleted_addresses, _ = Address.objects.filter(user=user).delete()
 
-    from cart.models import WishlistItem
+    from django.apps import apps
+
+    WishlistItem = apps.get_model("cart", "WishlistItem")
 
     WishlistItem.objects.filter(user_id=user.pk).delete()
 
