@@ -444,6 +444,27 @@ def test_parcel_coming_back_is_not_shown_as_on_its_way_or_delivered(delhivery):
     assert order.status == Order.STATUS_SHIPPED
 
 
+def test_live_tracking_reads_delhivery_scans_and_expected_delivery(delhivery):
+    from datetime import date
+
+    from shipping.services import get_order_tracking
+
+    order = _paid_order()
+    assert order.expected_delivery_date is None
+    create_shipment_for_order(order_id=order.pk)
+    row = delhivery.orders[order.order_number]
+    row["ExpectedDeliveryDate"] = "2026-12-22T18:00:00"
+    row["Scans"] = [_scan("UD", "In Transit", "2026-12-18T10:00:00")]
+
+    tracking = get_order_tracking(order.pk, live=True)
+    assert tracking is not None
+    assert len(tracking["events"]) == 1
+    assert tracking["events"][0]["courier_status"] == "in_transit"
+    assert tracking["events"][0]["occurred_at"] == "2026-12-18T04:30:00+00:00"
+    order.refresh_from_db()
+    assert order.expected_delivery_date == date(2026, 12, 22)
+
+
 def test_real_answers_from_their_test_system_are_understood(delhivery):
     """Copied from a booking on Delhivery's test system, 2026-12-15. It says serviceable: false
     for a parcel it accepted, so only status and waybill count."""

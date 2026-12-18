@@ -1,18 +1,25 @@
 from __future__ import annotations
 
 import logging
-from datetime import timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 
 from audit.services import record_audit_event
 from events.models import EventType
 from events.services import emit
-from integrations.shipping import COURIERS, ShippingProvider, get_shipping_provider
+from integrations.shipping import (
+    COURIERS,
+    ShippingProvider,
+    ShippingProviderError,
+    get_shipping_provider,
+)
 from manufacturing.services import assert_order_ready_to_ship
 from orders.models import Order, OrderLine
 from orders.services import transition
@@ -231,6 +238,7 @@ def record_tracking_event(
     event_key: str,
     location: str = "",
     description: str = "",
+    occurred_at: datetime | None = None,
 ) -> tuple[TrackingEvent | None, bool]:
     """Idempotently record a tracking event and map courier status to Order status."""
     shipment = Shipment.objects.filter(awb_number=awb_number).first()
@@ -250,6 +258,9 @@ def record_tracking_event(
                 location=location,
                 description=description,
             )
+            if occurred_at is not None:
+                TrackingEvent.objects.filter(pk=event.pk).update(occurred_at=occurred_at)
+                event.occurred_at = occurred_at
             # Courier updates can arrive late or twice: delivered stays delivered.
             shipment = Shipment.objects.select_for_update().get(pk=shipment.pk)
             if shipment.status != Shipment.STATUS_DELIVERED:
@@ -283,6 +294,63 @@ def _courier_of(shipment: Shipment, known: dict[str, ShippingProvider]) -> Shipp
     return known[name]
 
 
+def _parse_event_time(raw: Any) -> datetime | None:
+    if not raw:
+        return None
+    parsed = parse_datetime(str(raw).strip())
+    if parsed is not None and timezone.is_naive(parsed):
+        return timezone.make_aware(parsed, timezone.get_current_timezone())
+    return parsed
+
+
+def _parse_edd(raw: Any) -> date | None:
+    text = str(raw or "").strip()[:10]
+    if not text:
+        return None
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def sync_shipment_tracking(
+    shipment: Shipment,
+    *,
+    provider: ShippingProvider | None = None,
+    couriers: dict[str, ShippingProvider] | None = None,
+) -> int:
+    """Fetch live tracking from the shipment's courier and persist events + expected delivery."""
+    if not shipment.awb_number:
+        return 0
+    known = couriers if couriers is not None else {}
+    prov = provider or _courier_of(shipment, known)
+    details = prov.track_details(shipment.awb_number)
+    events = details.get("events") or []
+    edd = _parse_edd(details.get("expected_delivery_date"))
+    if edd is not None:
+        Order.objects.filter(pk=shipment.order_id).exclude(expected_delivery_date=edd).update(
+            expected_delivery_date=edd, updated_at=timezone.now()
+        )
+    recorded = 0
+    for idx, ev in enumerate(events):
+        c_status = str(ev.get("status", "in_transit"))
+        loc = str(ev.get("location", ""))
+        desc = str(ev.get("description", ""))[:255]
+        occurred_at = _parse_event_time(ev.get("occurred_at"))
+        key = f"poll:{shipment.awb_number}:{c_status}:{loc}:{idx}"
+        _, created = record_tracking_event(
+            awb_number=shipment.awb_number,
+            courier_status=c_status,
+            event_key=key,
+            location=loc,
+            description=desc,
+            occurred_at=occurred_at,
+        )
+        if created:
+            recorded += 1
+    return recorded
+
+
 def poll_active_shipments(*, provider: ShippingProvider | None = None) -> int:
     """Fallback polling task for active shipments.
 
@@ -301,24 +369,12 @@ def poll_active_shipments(*, provider: ShippingProvider | None = None) -> int:
         if not ship.awb_number:
             continue
         try:
-            events = (provider or _courier_of(ship, couriers)).track(ship.awb_number)
+            recorded += sync_shipment_tracking(ship, provider=provider, couriers=couriers)
         except OSError as exc:
             logger.warning("Could not read tracking of shipment %s: %s", ship.pk, exc)
             last_error = exc
             continue
         read += 1
-        for idx, ev in enumerate(events):
-            c_status = str(ev.get("status", "in_transit"))
-            loc = str(ev.get("location", ""))
-            key = f"poll:{ship.awb_number}:{c_status}:{loc}:{idx}"
-            _, created = record_tracking_event(
-                awb_number=ship.awb_number,
-                courier_status=c_status,
-                event_key=key,
-                location=loc,
-            )
-            if created:
-                recorded += 1
     if last_error is not None and not read:
         raise last_error
     return recorded
@@ -379,12 +435,30 @@ def estimate_delivery_for_pin(
     }
 
 
-def get_order_tracking(order_id: int) -> dict[str, Any] | None:
+def get_order_tracking(order_id: int, *, live: bool = False) -> dict[str, Any] | None:
     shipment = (
         Shipment.objects.prefetch_related("tracking_events").filter(order_id=order_id).first()
     )
     if shipment is None:
         return None
+    if (
+        live
+        and shipment.awb_number
+        and shipment.status in (Shipment.STATUS_CREATED, Shipment.STATUS_IN_TRANSIT)
+    ):
+        cache_key = f"tracking:live:{shipment.pk}"
+        if not cache.get(cache_key):
+            cache.set(cache_key, 1, timeout=30)
+            try:
+                sync_shipment_tracking(shipment)
+            except (OSError, ShippingProviderError) as exc:
+                logger.warning("Live tracking refresh failed for shipment %s: %s", shipment.pk, exc)
+            shipment = (
+                Shipment.objects.prefetch_related("tracking_events")
+                .filter(pk=shipment.pk)
+                .first()
+                or shipment
+            )
     return {
         "awb_number": shipment.awb_number,
         "courier": shipment.courier,

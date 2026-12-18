@@ -109,7 +109,10 @@ export function OrderDetails({ number }: { number: string }) {
     apiRequest<TrackingResult>(`${path}tracking/`, { signal, cache: "no-store" }).catch(() => null),
   ]).then(([latest, tracking]) => {
     if (signal?.aborted) return;
-    setOrder(latest);
+    const mergedOrder = tracking?.expected_delivery_date && !latest.expected_delivery_date
+      ? { ...latest, expected_delivery_date: tracking.expected_delivery_date, estimated_days: tracking.estimated_days }
+      : latest;
+    setOrder(mergedOrder);
     if (tracking) setShipment(tracking.shipment);
     setProblem(null);
   }), [path]);

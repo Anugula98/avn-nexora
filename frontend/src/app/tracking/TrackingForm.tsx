@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge, statusLabel } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,28 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
   const [lookup, setLookup] = useState<Lookup | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const trimmed = initialOrder.trim();
+    if (!trimmed) return;
+    const controller = new AbortController();
+    const initial: Lookup = { number: trimmed, email: "", token: "" };
+    setBusy(true);
+    fetchTracking(initial, controller.signal)
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        setResult(res);
+        setLookup(initial);
+        setError("");
+      })
+      .catch(() => {
+        // Guest orders need email and tracking code; leave the form ready without an error.
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setBusy(false);
+      });
+    return () => controller.abort();
+  }, [initialOrder]);
 
   usePolling(async (signal) => {
     if (!lookup) return;

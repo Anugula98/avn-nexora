@@ -17,6 +17,7 @@ from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
 from common import counters
+from orders.models import Order
 from orders.services import get_order_for_lookup
 from shipping import services
 from shipping.serializers import DeliveryEstimateSerializer, OrderTrackingSerializer
@@ -141,7 +142,22 @@ class OrderTrackingView(APIView):
         )
         if order is None:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
-        tracking = services.get_order_tracking(order.pk)
+        tracking = services.get_order_tracking(order.pk, live=True)
+        order.refresh_from_db(fields=["status", "estimated_days", "expected_delivery_date"])
+        if order.expected_delivery_date is None and order.status not in {
+            Order.STATUS_DELIVERED,
+            Order.STATUS_CANCELLED,
+            Order.STATUS_REFUNDED,
+            Order.STATUS_RETURNED,
+        }:
+            addr = getattr(order, "shipping_address", None)
+            pin = getattr(addr, "postal_code", "") if addr is not None else ""
+            if pin:
+                est = services.estimate_delivery_for_pin(pin)
+                if est.get("expected_delivery_date") is not None:
+                    order.estimated_days = est.get("estimated_days")
+                    order.expected_delivery_date = est["expected_delivery_date"]
+                    order.save(update_fields=["estimated_days", "expected_delivery_date"])
         return Response(
             {
                 "order_number": order.order_number,

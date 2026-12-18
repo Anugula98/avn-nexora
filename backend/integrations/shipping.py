@@ -68,6 +68,10 @@ class ShippingProvider(ABC):
     def track(self, awb: str) -> list[dict[str, str]]:
         """Fetch tracking events for an AWB."""
 
+    def track_details(self, awb: str) -> dict[str, Any]:
+        """Fetch live tracking events and optional expected_delivery_date (YYYY-MM-DD)."""
+        return {"events": self.track(awb), "expected_delivery_date": ""}
+
     @abstractmethod
     def create_return(self, order_number: str, payload: dict[str, Any]) -> dict[str, str]:
         """Book a reverse pickup: ``return_awb``, ``status`` and a ``warning`` for staff."""
@@ -741,22 +745,34 @@ class DelhiveryShippingProvider(ShippingProvider):
             "warning": self._request_pickup(),
         }
 
-    def track(self, awb: str) -> list[dict[str, str]]:
-        """Oldest first, so an event keeps its position when newer ones arrive."""
+    def track_details(self, awb: str) -> dict[str, Any]:
+        """Fetch live Delhivery scans (oldest first) and expected delivery date."""
         query = urllib.parse.urlencode({"waybill": awb})
         data = self._request("GET", f"/api/v1/packages/json/?{query}")
         rows = data.get("ShipmentData") or []
-        scans = (rows[0].get("Shipment") or {}).get("Scans") or [] if rows else []
+        shipment = (rows[0].get("Shipment") or {}) if rows else {}
+        raw_edd = str(
+            shipment.get("ExpectedDeliveryDate") or shipment.get("PromisedDeliveryDate") or ""
+        ).strip()
+        edd = raw_edd[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", raw_edd) else ""
+        scans = shipment.get("Scans") or []
         details = [scan.get("ScanDetail") or {} for scan in scans]
         details.sort(key=lambda d: str(d.get("ScanDateTime", "")))
-        return [
+        events = [
             {
                 "status": _delhivery_status(str(d.get("ScanType", "")), str(d.get("Scan", ""))),
                 "location": str(d.get("ScannedLocation") or "")[:150],
+                "description": str(d.get("Instructions") or d.get("Scan") or "")[:255],
+                "occurred_at": str(d.get("ScanDateTime") or ""),
                 "awb": awb,
             }
             for d in details
         ]
+        return {"events": events, "expected_delivery_date": edd}
+
+    def track(self, awb: str) -> list[dict[str, str]]:
+        """Oldest first, so an event keeps its position when newer ones arrive."""
+        return self.track_details(awb)["events"]
 
     def create_return(self, order_number: str, payload: dict[str, Any]) -> dict[str, str]:
         awb = self._book(f"R{payload['return_id']}-{order_number}", payload, is_return=True)
