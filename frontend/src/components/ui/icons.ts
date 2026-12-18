@@ -1,6 +1,6 @@
 import {
   ArrowRight, Box, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
-  CircleHelp, Cog, Download, Eye, FileText, FlaskConical, GitCompare, Headphones, Heart, ImageOff, Info, Layers3, LayoutGrid,
+  CircleHelp, Cog, Download, ExternalLink, Eye, FileText, FlaskConical, GitCompare, Headphones, Heart, ImageOff, Info, Layers3, LayoutGrid,
   List, LoaderCircle, LockKeyhole, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Play, Plus,
   Printer, ReceiptIndianRupee, RotateCcw, Rotate3d, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Spool, Sun,
   Trash2, TriangleAlert, Truck, Undo2, Upload, UserRound, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
@@ -69,6 +69,7 @@ export const icons = {
   minus: Minus,
   remove: Trash2,
   download: Download,
+  external: ExternalLink,
 
   // Messages
   loading: LoaderCircle,
