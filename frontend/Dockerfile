@@ -33,9 +33,11 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000
 
-# The server only needs node: drop the bundled npm (all 35 HIGH/CRITICAL findings of the
-# F4 image scan were in it) and run as the unprivileged "node" user.
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+# The server only needs node: upgrade Alpine packages (e.g. busybox CVE-2026-124747),
+# drop the bundled npm (all 35 HIGH/CRITICAL findings of the F4 image scan were in it),
+# and run as the unprivileged "node" user.
+RUN apk upgrade --no-cache && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
 COPY --from=base --chown=node:node /app/.next/standalone ./
