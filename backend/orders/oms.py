@@ -25,7 +25,7 @@ def _require_oms_permission(request: HttpRequest) -> None:
         raise PermissionDenied("Order Manager role is required.")
 
 
-@staff_member_required(login_url="/admin/login/")
+@staff_member_required(view_func=None, login_url="/admin/login/")  # None: picks the stub overload
 def oms_list_view(request: HttpRequest) -> HttpResponse:
     _require_oms_permission(request)
 
@@ -83,7 +83,7 @@ def oms_list_view(request: HttpRequest) -> HttpResponse:
     )
 
 
-@staff_member_required(login_url="/admin/login/")
+@staff_member_required(view_func=None, login_url="/admin/login/")  # None: picks the stub overload
 def oms_detail_view(request: HttpRequest, order_id: int) -> HttpResponse:
     _require_oms_permission(request)
 
@@ -143,13 +143,13 @@ def oms_detail_view(request: HttpRequest, order_id: int) -> HttpResponse:
 
         return HttpResponseRedirect(reverse("oms-detail", args=[order.pk]))
 
-    shipment = Shipment.objects.filter(order_id=order.pk).first()
+    latest_shipment = Shipment.objects.filter(order_id=order.pk).first()
     return render(
         request,
         "oms/order_detail.html",
         {
             "order": order,
             "address": getattr(order, "shipping_address", None),
-            "shipment": shipment,
+            "shipment": latest_shipment,
         },
     )

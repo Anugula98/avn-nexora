@@ -466,7 +466,13 @@ def update_order_details(
     actor: Any = None,
 ) -> Order:
     """Update editable OMS order fields (customer name, delivery estimate, shipping address)."""
-    order = Order.objects.select_for_update().select_related("shipping_address").get(pk=order_id)
+    # of=("self",): PostgreSQL refuses FOR UPDATE on the nullable side of the LEFT JOIN
+    # to shipping_address. Locking the order row is enough to serialise edits.
+    order = (
+        Order.objects.select_for_update(of=("self",))
+        .select_related("shipping_address")
+        .get(pk=order_id)
+    )
     old_values: dict[str, Any] = {}
     new_values: dict[str, Any] = {}
     order_fields: list[str] = []
