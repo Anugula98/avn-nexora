@@ -70,6 +70,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Function | File | What it does |
 | --- | --- | --- |
+| `view_only_models` | `accounts/rbac.py` | VIEW_ONLY_MODELS plus every table that inventory has frozen. |
 | `user_requires_mfa` | `accounts/rbac.py` | Return True if user holds a staff role that handles money or customer data. |
 | `ensure_rbac_groups` | `accounts/rbac.py` | Create every role and give it exactly the permissions this file defines. |
 | `role_group` | `accounts/rbac.py` | The group of a role, creating the roles first if they do not exist yet. |

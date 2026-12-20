@@ -32,8 +32,8 @@ from accounts.rbac import (
     ROLE_PRODUCT_MANAGER,
     ROLE_QUOTATION_MANAGER,
     ROLE_SUPPORT_AGENT,
-    VIEW_ONLY_MODELS,
     ensure_rbac_groups,
+    view_only_models,
 )
 from accounts.services import register_user
 
@@ -102,7 +102,7 @@ def test_no_role_can_delete_through_the_admin() -> None:
 def test_view_only_tables_cannot_be_added_or_changed_by_any_role() -> None:
     ensure_rbac_groups()
     for role in ALL_ROLES:
-        for label in VIEW_ONLY_MODELS:
+        for label in view_only_models():
             app, model = label.lower().split(".")
             for action in ("add", "change"):
                 assert f"{app}.{action}_{model}" not in _codes(role), (role, label, action)
@@ -119,8 +119,8 @@ def test_view_only_tables_follow_the_documented_lifecycle() -> None:
         staff_apps = set(ROLE_ADMIN_ACCESS[ROLE_ADMIN])
         if lifecycle[:1] in ("L", "X") and app in staff_apps:
             documented.add(label)
-    assert documented <= VIEW_ONLY_MODELS
-    for label in VIEW_ONLY_MODELS:
+    assert documented <= view_only_models()
+    for label in view_only_models():
         apps.get_model(label)  # raises LookupError for a name that does not exist
 
 

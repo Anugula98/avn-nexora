@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from django.apps import apps
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
 from rest_framework.permissions import BasePermission
@@ -134,7 +135,8 @@ ROLE_ADMIN_ACCESS: dict[str, dict[str, str]] = {
 
 #: Tables that no role adds or changes by hand: append-only ledgers (L) and temporary records (X)
 #: of docs/_source/table_purposes.txt, and the invoice number counter, whose edit would repeat
-#: invoice numbers. The services write them.
+#: invoice numbers. The services write them. The frozen old stock tables are added by
+#: ``view_only_models()``: only inventory's compatibility layer may name them.
 VIEW_ONLY_MODELS: frozenset[str] = frozenset(
     {
         "accounting.AccountingExport",
@@ -143,9 +145,6 @@ VIEW_ONLY_MODELS: frozenset[str] = frozenset(
         "events.DomainEvent",
         "inventory.InventoryMovement",
         "inventory.InventoryReservation",
-        "inventory.StockLevel",
-        "inventory.StockMovement",
-        "inventory.StockReservation",
         "invoices.CreditNote",
         "invoices.Invoice",
         "invoices.InvoiceCounter",
@@ -158,6 +157,20 @@ VIEW_ONLY_MODELS: frozenset[str] = frozenset(
         "printing.ModelFile",
     }
 )
+
+
+#: The abstract base in inventory/models.py whose save() and delete() always refuse.
+_FROZEN_BASE = "_FrozenLegacyStockModel"
+
+
+def view_only_models() -> frozenset[str]:
+    """VIEW_ONLY_MODELS plus every table that inventory has frozen."""
+    frozen = {
+        model._meta.label
+        for model in apps.get_app_config("inventory").get_models()
+        if any(base.__name__ == _FROZEN_BASE for base in model.__mro__)
+    }
+    return VIEW_ONLY_MODELS | frozen
 
 
 MFA_REQUIRED_ROLES: tuple[str, ...] = (
@@ -184,7 +197,7 @@ def _admin_permissions(role_name: str) -> list[Permission]:
     access = ROLE_ADMIN_ACCESS.get(role_name, {})
     if not access:
         return []
-    view_only = {label.lower() for label in VIEW_ONLY_MODELS}
+    view_only = {label.lower() for label in view_only_models()}
     found = []
     for perm in Permission.objects.filter(content_type__app_label__in=access).select_related(
         "content_type"
