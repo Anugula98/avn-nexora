@@ -1,0 +1,206 @@
+{
+ "agent_seed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+ "agent_public": "A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=",
+ "server_seed": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoM=",
+ "server_public": "C7w0aldmfDgBIL2cf9flHSxf3+o3zS9b9AWyxr9vLXg=",
+ "request": {
+  "method": "POST",
+  "path": "/api/v1/labelprint/agent/tasks/42/result/?a=1&b=x%20y",
+  "timestamp": "1766138400",
+  "nonce": "AbCdEfGhIjKlMnOpQr_-",
+  "body": "{\"outcome\":\"printed\",\"error\":\"\"}",
+  "message": "avn-agent-v1\nPOST\n/api/v1/labelprint/agent/tasks/42/result/?a=1&b=x%20y\n1766138400\nAbCdEfGhIjKlMnOpQr_-\n9076e601fd64191c22858b3dc6664524f89d0d4ddc4398e9ffe5bcbe9bd3c1b5",
+  "signature": "4D3BlDCYEoL+vjf+RaMEvy6V8Fm6ssztPVTxXIc+U0PyXckN8rZP5s6yP6N0n7YpY5SLg7y9X5HfqJlP66XKAQ=="
+ },
+ "task": {
+  "task_id": 77,
+  "printer_code": "zebra-1",
+  "windows_queue": "ZDesigner ZD220",
+  "dpi": 203,
+  "expires_at": "2030-01-01T00:00:00Z",
+  "zpl": "^XA\n^PW400\n^LL240\n^FO16,12^A0N,23^FB368,1,0,L^FH_^FDHello^FS\n^PQ2,0,1,N\n^XZ\n",
+  "zpl_sha256": "b4403ac45123f76711004179596d6e023405e3c6a3bdac03dc8b78957afdfdcd",
+  "message": "avn-print-v1\n77\nzebra-1\nZDesigner ZD220\n203\n2030-01-01T00:00:00Z\nb4403ac45123f76711004179596d6e023405e3c6a3bdac03dc8b78957afdfdcd",
+  "signature": "CCYy5Podw0z0I8DUz5lCXWDBTAuxUZwnnQrHfc0rQW047sdPF87AFSvHWJn8J+dgh8vhsddu+wsTRDrrEbZFCg=="
+ },
+ "scripts": [
+  {
+   "name": "barcode-40x25@203",
+   "zpl": "^XA\n^PW320\n^LL200\n^LH0,0\n^FO12,8^A0N,17^FB296,1,0,L^FH_^FDSAMPLE PLA Filament^FS\n^FO30,48^BY2^BEN,93,Y,N^FD200000000001^FS\n^FO12,164^A0N,17^FB296,1,0,C^FH_^FDSAMPLE-PLA-BLK^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "barcode-40x25@300",
+   "zpl": "^XA\n^PW472\n^LL295\n^LH0,0\n^FO18,12^A0N,25^FB437,1,0,L^FH_^FDSAMPLE PLA Filament^FS\n^FO45,71^BY3^BEN,139,Y,N^FD200000000001^FS\n^FO18,242^A0N,25^FB437,1,0,C^FH_^FDSAMPLE-PLA-BLK^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "mrp-50x30@203",
+   "zpl": "^XA\n^PW400\n^LL240\n^LH0,0\n^FO16,12^A0N,23^FB368,1,0,L^FH_^FDSAMPLE PLA Filament^FS\n^FO16,60^A0N,17^FB368,1,0,L^FH_^FDBlack, 1.75 mm, 1 kg^FS\n^FO16,96^A0N,18^FB368,1,0,L^FH_^FDMRP Rs. 999.00 (incl. of all taxes)^FS\n^FO34,148^BY2^BEN,57,Y,N^FD200000000001^FS\n^FO264,160^A0N,14^FB120,1,0,R^FH_^FDSAMPLE-PLA-BLK^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "mrp-50x30@300",
+   "zpl": "^XA\n^PW591\n^LL354\n^LH0,0\n^FO24,18^A0N,33^FB543,1,0,L^FH_^FDSAMPLE PLA Filament^FS\n^FO24,89^A0N,25^FB543,1,0,L^FH_^FDBlack, 1.75 mm, 1 kg^FS\n^FO24,142^A0N,26^FB543,1,0,L^FH_^FDMRP Rs. 999.00 (incl. of all taxes)^FS\n^FO51,219^BY3^BEN,87,Y,N^FD200000000001^FS\n^FO390,236^A0N,21^FB177,1,0,R^FH_^FDSAMPLE-PLA-BLK^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "product-70x40@203",
+   "zpl": "^XA\n^PW559\n^LL320\n^LH0,0\n^FO24,16^A0N,25^FB511,1,0,L^FH_^FDAVN Nexora^FS\n^FO24,64^A0N,28^FB511,1,0,L^FH_^FDSAMPLE PLA Filament^FS\n^FO24,116^A0N,20^FB511,1,0,L^FH_^FDBlack, 1.75 mm, 1 kg^FS\n^FO24,160^A0N,28^FB320,1,0,L^FH_^FDMRP Rs. 999.00^FS\n^FO42,216^BY2^BEN,64,Y,N^FD200000000001^FS\n^FO412,188^BQN,2,3^FH_^FDMA,https://example.com^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "product-70x40@300",
+   "zpl": "^XA\n^PW827\n^LL472\n^LH0,0\n^FO35,24^A0N,38^FB756,1,0,L^FH_^FDAVN Nexora^FS\n^FO35,94^A0N,42^FB756,1,0,L^FH_^FDSAMPLE PLA Filament^FS\n^FO35,171^A0N,29^FB756,1,0,L^FH_^FDBlack, 1.75 mm, 1 kg^FS\n^FO35,236^A0N,42^FB472,1,0,L^FH_^FDMRP Rs. 999.00^FS\n^FO71,319^BY4^BEN,98,Y,N^FD200000000001^FS\n^FO611,280^BQN,2,5^FH_^FDMA,https://example.com^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "filament-100x50@203",
+   "zpl": "^XA\n^PW799\n^LL400\n^LH0,0\n^FO32,24^A0N,31^FB480,1,0,L^FH_^FDAVN Nexora^FS\n^FO32,80^A0N,34^FB735,1,0,L^FH_^FDSAMPLE PLA Filament^FS\n^FO32,144^A0N,25^FB735,1,0,L^FH_^FDBlack, 1.75 mm, 1 kg^FS\n^FO32,200^A0N,34^FB360,1,0,L^FH_^FDMRP Rs. 999.00^FS\n^FO32,264^A0N,20^FB360,1,0,L^FH_^FDBatch B-0001  01/2027^FS\n^FO443,200^BY3^BEN,100,Y,N^FD200000000001^FS\n^FO32,328^A0N,17^FB735,1,0,L^FH_^FDMade in India  support@example.com^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "filament-100x50@300",
+   "zpl": "^XA\n^PW1181\n^LL591\n^LH0,0\n^FO47,35^A0N,46^FB709,1,0,L^FH_^FDAVN Nexora^FS\n^FO47,118^A0N,50^FB1087,1,0,L^FH_^FDSAMPLE PLA Filament^FS\n^FO47,213^A0N,38^FB1087,1,0,L^FH_^FDBlack, 1.75 mm, 1 kg^FS\n^FO47,295^A0N,50^FB531,1,0,L^FH_^FDMRP Rs. 999.00^FS\n^FO47,390^A0N,29^FB531,1,0,L^FH_^FDBatch B-0001  01/2027^FS\n^FO650,295^BY4^BEN,150,Y,N^FD200000000001^FS\n^FO47,484^A0N,25^FB1087,1,0,L^FH_^FDMade in India  support@example.com^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "electronics-100x75@203",
+   "zpl": "^XA\n^PW799\n^LL599\n^LH0,0\n^FO40,32^A0N,37^FB719,1,0,L^FH_^FDAVN Nexora^FS\n^FO40,96^A0N,34^FB719,1,0,L^FH_^FDSAMPLE PLA Filament^FS\n^FO40,168^A0N,25^FB719,1,0,L^FH_^FDBlack, 1.75 mm, 1 kg^FS\n^FO40,224^A0N,23^FB480,1,0,L^FH_^FDMRP Rs. 999.00 (incl. of all taxes)^FS\n^FO40,304^A0N,25^FB719,1,0,L^FH_^FDS/N SN0001^FS\n^FO60,360^BY2^BCN,121,Y,N,N^FH_^FD2000000000015^FS\n^FO567,384^BQN,2,6^FH_^FDMA,https://example.com^FS\n^FO40,519^A0N,17^FB480,2,0,L^FH_^FDSample Manufacturer Pvt Ltd | support@example.com^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "electronics-100x75@300",
+   "zpl": "^XA\n^PW1181\n^LL886\n^LH0,0\n^FO59,47^A0N,54^FB1063,1,0,L^FH_^FDAVN Nexora^FS\n^FO59,142^A0N,50^FB1063,1,0,L^FH_^FDSAMPLE PLA Filament^FS\n^FO59,248^A0N,38^FB1063,1,0,L^FH_^FDBlack, 1.75 mm, 1 kg^FS\n^FO59,331^A0N,34^FB709,1,0,L^FH_^FDMRP Rs. 999.00 (incl. of all taxes)^FS\n^FO59,449^A0N,38^FB1063,1,0,L^FH_^FDS/N SN0001^FS\n^FO89,531^BY3^BCN,181,Y,N,N^FH_^FD2000000000015^FS\n^FO835,563^BQN,2,8^FH_^FDMA,https://example.com^FS\n^FO59,768^A0N,25^FB709,2,0,L^FH_^FDSample Manufacturer Pvt Ltd | support@example.com^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "shipping-100x150@203",
+   "zpl": "^XA\n^PW799\n^LL1199\n^LH0,0\n^FO40,40^A0N,34^FB719,1,0,L^FH_^FDAVN Nexora^FS\n^FO40,120^GB719,2,2^FS\n^FO40,144^A0N,31^FB719,1,0,L^FH_^FDRef SAMPLE-PLA-BLK^FS\n^FO110,240^BY3^BCN,205,Y,N,N^FH_^FD2000000000015^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "shipping-100x150@300",
+   "zpl": "^XA\n^PW1181\n^LL1772\n^LH0,0\n^FO59,59^A0N,50^FB1063,1,0,L^FH_^FDAVN Nexora^FS\n^FO59,177^GB1063,3,3^FS\n^FO59,213^A0N,46^FB1063,1,0,L^FH_^FDRef SAMPLE-PLA-BLK^FS\n^FO158,354^BY4^BCN,306,Y,N,N^FH_^FD2000000000015^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "warranty-50x25@203",
+   "zpl": "^XA\n^PW400\n^LL200\n^LH0,0\n^FO16,12^A0N,20^FB368,1,0,L^FH_^FDWARRANTY 12 months^FS\n^FO16,48^A0N,20^FB368,1,0,L^FH_^FDS/N SN0001^FS\n^FO26,88^BY1^BCN,71,Y,N,N^FH_^FD2000000000015^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "warranty-50x25@300",
+   "zpl": "^XA\n^PW591\n^LL295\n^LH0,0\n^FO24,18^A0N,29^FB543,1,0,L^FH_^FDWARRANTY 12 months^FS\n^FO24,71^A0N,29^FB543,1,0,L^FH_^FDS/N SN0001^FS\n^FO44,130^BY2^BCN,108,Y,N,N^FH_^FD2000000000015^FS\n^PQ2,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "qr-injection-escaped",
+   "zpl": "^XA\n^PW400\n^LL240\n^LH0,0\n^FO28,28^BQN,2,5^FH_^FDMA,x_5EXZ_5EFO0,0_7EJR^FS\n^PQ1,0,1,N\n^XZ\n",
+   "expected": []
+  },
+  {
+   "name": "case-dg",
+   "zpl": "^XA~DGR:X.GRF,1,1,00^XZ",
+   "expected": [
+    "~DG"
+   ]
+  },
+  {
+   "name": "case-jr",
+   "zpl": "^XA~JR^XZ",
+   "expected": [
+    "~JR"
+   ]
+  },
+  {
+   "name": "case-ju",
+   "zpl": "^XA^JUS^XZ",
+   "expected": [
+    "^JU"
+   ]
+  },
+  {
+   "name": "case-sx",
+   "zpl": "^XA^SXA^XZ",
+   "expected": [
+    "^SX"
+   ]
+  },
+  {
+   "name": "case-jw",
+   "zpl": "^XA^JWD^XZ",
+   "expected": [
+    "^JW"
+   ]
+  },
+  {
+   "name": "case-df",
+   "zpl": "^XA^DFX^XZ",
+   "expected": [
+    "^DF"
+   ]
+  },
+  {
+   "name": "case-fd_ok",
+   "zpl": "^XA^A0N,20^FDhi^FS^XZ",
+   "expected": []
+  },
+  {
+   "name": "case-ctl",
+   "zpl": "^XA^FDhi\u0001^FS^XZ",
+   "expected": [
+    "non-printable characters"
+   ]
+  },
+  {
+   "name": "case-nonascii",
+   "zpl": "^XA^FDh\u00e9^FS^XZ",
+   "expected": [
+    "non-printable characters"
+   ]
+  },
+  {
+   "name": "case-big",
+   "zpl": "",
+   "expected": [
+    "script is too large"
+   ],
+   "repeat": {
+    "char": "x",
+    "count": 4100000
+   }
+  },
+  {
+   "name": "case-empty",
+   "zpl": "",
+   "expected": []
+  },
+  {
+   "name": "case-plain",
+   "zpl": "hello",
+   "expected": []
+  },
+  {
+   "name": "case-tilde_only",
+   "zpl": "~",
+   "expected": [
+    "~"
+   ]
+  },
+  {
+   "name": "case-caret_only",
+   "zpl": "^",
+   "expected": [
+    "^"
+   ]
+  },
+  {
+   "name": "case-two",
+   "zpl": "^XA^SX^SX^XZ",
+   "expected": [
+    "^SX"
+   ]
+  }
+ ]
+}

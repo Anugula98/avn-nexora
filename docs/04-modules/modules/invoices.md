@@ -74,6 +74,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `render_invoice_pdf` | `invoices/services.py` | The invoice as a PDF, from the stored record only, so it can be made again unchanged. |
 | `read_invoice_pdf` | `invoices/services.py` | The stored PDF, or the same one rebuilt when its file is gone (hosts may wipe the disk). |
 | `issue_invoice_for_order` | `invoices/services.py` | Idempotently issue an immutable GST invoice PDF for a paid order. |
+| `ensure_invoices_for_user` | `invoices/services.py` | Issue any missing invoices for a customer's paid orders (e.g. when no worker is running). |
 | `issue_credit_note` | `invoices/services.py` | Issue a gap-free credit note linked to an existing invoice. |
 | `get_invoice_id_for_order` | `invoices/services.py` | — |
 | `generate_download_token` | `invoices/services.py` | — |

@@ -116,6 +116,63 @@ def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
     }
 
 
+def get_variant_label_data(variant_id: int) -> dict[str, Any] | None:
+    """What a printed label needs for one variant, or None if it does not exist.
+
+    Unlike ``get_variant_info`` this includes inactive variants (an old stock still needs
+    labels), the brand and the MRP.
+    """
+    variant = (
+        ProductVariant.objects.select_related("product", "product__brand")
+        .filter(pk=variant_id)
+        .first()
+    )
+    if variant is None:
+        return None
+    return {
+        "id": variant.pk,
+        "sku": variant.sku,
+        "brand_name": variant.product.brand.name,
+        "product_name": variant.product.name,
+        "product_type": variant.product.product_type,
+        "variant_name": variant.title,
+        "hsn_code": variant.hsn_code,
+        "mrp_inr": variant.mrp_inr,
+        "selling_price_inr": variant.effective_price_inr,
+        "is_active": variant.is_active and variant.product.is_active,
+    }
+
+
+def search_variants_for_labels(query: str, limit: int = 20) -> list[dict[str, Any]]:
+    """Variants whose SKU, title or product name contains ``query`` (or whose id it is).
+
+    For staff screens that print labels: inactive variants are included (old stock still
+    needs labels) and are listed after active ones.
+    """
+    q = query.strip()[:100]
+    if not q:
+        return []
+    match = Q(sku__icontains=q) | Q(title__icontains=q) | Q(product__name__icontains=q)
+    if q.isdigit():
+        match |= Q(pk=int(q))
+    variants = (
+        ProductVariant.objects.select_related("product", "product__brand")
+        .filter(match)
+        .order_by("-is_active", "-product__is_active", "sku", "pk")[: max(1, min(limit, 50))]
+    )
+    return [
+        {
+            "id": v.pk,
+            "sku": v.sku,
+            "product_name": v.product.name,
+            "variant_name": v.title,
+            "brand_name": v.product.brand.name,
+            "is_active": v.is_active and v.product.is_active,
+        }
+        for v in variants
+    ]
+
+
 def get_variant_id_by_sku(sku: str) -> int | None:
     """Resolve a ProductVariant primary key by SKU without exposing models."""
     v = ProductVariant.objects.filter(sku=sku).values_list("pk", flat=True).first()

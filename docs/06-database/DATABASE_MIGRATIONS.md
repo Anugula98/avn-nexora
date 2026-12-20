@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**146 migrations** in 26 modules.
+**150 migrations** in 28 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -38,11 +38,13 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | catalog | 17 | `0017_fill_3d_models` |
 | checkout | 10 | `0010_alter_seller_address_alter_seller_bank_details_and_more` |
 | cms | 2 | `0002_aboutsettings` |
-| common | 5 | `0005_courier_flags` |
+| common | 6 | `0006_label_management_flag` |
 | editorial | 3 | `0003_homepage_3d_fields` |
 | events | 1 | `0001_initial` |
 | inventory | 6 | `0006_f1_db_constraints` |
 | invoices | 8 | `0008_seller_required` |
+| labelprint | 1 | `0001_initial` |
+| labels | 2 | `0002_print_event_output` |
 | manufacturing | 9 | `0009_printjob_cancelled_status` |
 | media_master | 6 | `0006_remove_old_media_tables` |
 | notifications | 3 | `0003_resend_order_emails` |
@@ -83,6 +85,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | common | `0002_seed_flags` | Python | Yes |
 | common | `0004_f1_scope_flags` | Python | Yes |
 | common | `0005_courier_flags` | Python | Yes |
+| common | `0006_label_management_flag` | Python | Yes |
 | inventory | `0003_seed_default_warehouse_and_policies` | Python | Yes |
 | inventory | `0005_f1_merge_legacy_stock` | Python | Yes |
 | inventory | `0006_f1_db_constraints` | Python | Yes |

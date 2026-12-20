@@ -932,6 +932,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{order_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_orders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admin_orders_partial_update"];
+        trace?: never;
+    };
     "/api/v1/admin/orders/{order_id}/transition/": {
         parameters: {
             query?: never;
@@ -2644,6 +2660,406 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/labelprint/agent/enrol/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Public by design: the one-time code is the credential. Limited by address. */
+        post: operations["labelprint_agent_enrol_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labelprint/agent/tasks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["labelprint_agent_tasks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labelprint/agent/tasks/{id}/result/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["labelprint_agent_tasks_result_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labelprint/agent/whoami/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Checks the agent's signature and clock without taking any work from the queue. */
+        get: operations["labelprint_agent_whoami_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labelprint/agents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Reads need ``read_permission``; everything else needs ``write_permission``. */
+        get: operations["labelprint_agents_list"];
+        put?: never;
+        /** @description Reads need ``read_permission``; everything else needs ``write_permission``. */
+        post: operations["labelprint_agents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labelprint/agents/{id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Reads need ``read_permission``; everything else needs ``write_permission``. */
+        post: operations["labelprint_agents_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labelprint/printers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Reads need ``read_permission``; everything else needs ``write_permission``. */
+        get: operations["labelprint_printers_list"];
+        put?: never;
+        /** @description Reads need ``read_permission``; everything else needs ``write_permission``. */
+        post: operations["labelprint_printers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labelprint/printers/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Reads need ``read_permission``; everything else needs ``write_permission``. */
+        patch: operations["labelprint_printers_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/labelprint/signing-key/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Reads need ``read_permission``; everything else needs ``write_permission``. */
+        get: operations["labelprint_signing_key_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labelprint/tasks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Reads need ``read_permission``; everything else needs ``write_permission``. */
+        get: operations["labelprint_tasks_list"];
+        put?: never;
+        /** @description Reads need ``read_permission``; everything else needs ``write_permission``. */
+        post: operations["labelprint_tasks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labelprint/tasks/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Reads need ``read_permission``; everything else needs ``write_permission``. */
+        post: operations["labelprint_tasks_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/barcodes/assign/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["labels_barcodes_assign_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/barcodes/lookup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["labels_barcodes_lookup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/jobs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["labels_jobs_list"];
+        put?: never;
+        post: operations["labels_jobs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/jobs/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["labels_jobs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/jobs/{id}/print/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["labels_jobs_print_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/jobs/{id}/reprint/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["labels_jobs_reprint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/templates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Anyone who may print can see the templates; only designers may create one. */
+        get: operations["labels_templates_list"];
+        put?: never;
+        /** @description Anyone who may print can see the templates; only designers may create one. */
+        post: operations["labels_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/templates/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["labels_templates_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/templates/{id}/draft/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["labels_templates_draft_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/templates/{id}/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["labels_templates_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/templates/{id}/publish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["labels_templates_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/variables/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The names a layout may use, their labels and sample values (read-only). */
+        get: operations["labels_variables_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labels/variants/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Variants to pick for a job or a barcode, by SKU, name or id. At most 20, none for "". */
+        get: operations["labels_variants_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manufacturing/dashboard/": {
         parameters: {
             query?: never;
@@ -4288,6 +4704,12 @@ export interface components {
             seo_title?: string;
             seo_description?: string;
         };
+        /**
+         * @description * `rendered` - Rendered
+         *     * `reprinted` - Reprinted
+         * @enum {string}
+         */
+        ActionEnum: "rendered" | "reprinted";
         AddMemberRequest: {
             user_id: number;
             role: components["schemas"]["OrganisationRoleEnum"];
@@ -4320,6 +4742,15 @@ export interface components {
             state: string;
             pin_code: string;
             is_default?: boolean;
+        };
+        AdminOrderAddressUpdateRequest: {
+            recipient_name?: string;
+            phone?: string;
+            line1?: string;
+            line2?: string;
+            city?: string;
+            state?: string;
+            pin_code?: string;
         };
         AdminProductWriteRequest: {
             name: string;
@@ -4397,6 +4828,56 @@ export interface components {
             colour_hex?: string;
             material?: string;
             is_active?: boolean;
+        };
+        Agent: {
+            readonly id: number;
+            name: string;
+            status: components["schemas"]["AgentStatusEnum"];
+            agent_version: string;
+            /** Format: date-time */
+            last_seen_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        AgentCreateRequest: {
+            name: string;
+        };
+        AgentCreated: {
+            agent: components["schemas"]["Agent"];
+            enrolment_code: string;
+            expires_in_minutes: number;
+        };
+        AgentResultRequest: {
+            outcome: components["schemas"]["OutcomeEnum"];
+            /** @default  */
+            error: string;
+        };
+        /**
+         * @description * `pending` - Waiting for enrolment
+         *     * `active` - Active
+         *     * `revoked` - Revoked
+         * @enum {string}
+         */
+        AgentStatusEnum: "pending" | "active" | "revoked";
+        /** @description What the agent receives. It verifies ``signature`` over these fields before printing. */
+        AgentTask: {
+            task_id: number;
+            printer_code: string;
+            windows_queue: string;
+            dpi: number;
+            expires_at: string;
+            zpl: string;
+            zpl_sha256: string;
+            signature: string;
+        };
+        /** @description Read-only answer for ``printagent selftest``. It changes nothing and delivers no orders. */
+        AgentWhoAmI: {
+            agent_id: number;
+            name: string;
+            server_time: string;
+            printers: {
+                [key: string]: unknown;
+            }[];
         };
         /**
          * @description * `pending` - Pending
@@ -4585,6 +5066,34 @@ export interface components {
             /** Format: date-time */
             ends_at?: string | null;
         };
+        Barcode: {
+            readonly id: number;
+            /** Format: int64 */
+            variant_id: number;
+            barcode_type: components["schemas"]["BarcodeTypeEnum"];
+            value: string;
+            /** @default false */
+            is_primary: boolean;
+            /** @default true */
+            is_active: boolean;
+            source: components["schemas"]["SourceEnum"];
+        };
+        BarcodeAssignRequest: {
+            variant_id: number;
+            /** @default ean13 */
+            barcode_type: components["schemas"]["BarcodeTypeEnum"];
+            value?: string;
+            /** @default true */
+            make_primary: boolean;
+            /** @default generated */
+            source: components["schemas"]["SourceEnum"];
+        };
+        /**
+         * @description * `ean13` - EAN-13
+         *     * `code128` - Code 128
+         * @enum {string}
+         */
+        BarcodeTypeEnum: "ean13" | "code128";
         /** @enum {unknown} */
         BlankEnum: "";
         BlogPost: {
@@ -4707,16 +5216,6 @@ export interface components {
             meta_description: string;
             is_active: boolean;
         };
-        /**
-         * @description * `order` - Order
-         *     * `product` - Product
-         *     * `technical` - Technical
-         *     * `installation` - Installation
-         *     * `repair` - Repair
-         *     * `warranty` - Warranty
-         * @enum {string}
-         */
-        CategoryEnum: "order" | "product" | "technical" | "installation" | "repair" | "warranty";
         CategoryRequest: {
             name: string;
             slug: string;
@@ -5003,7 +5502,7 @@ export interface components {
         };
         CreateTicketRequest: {
             subject: string;
-            category: components["schemas"]["CategoryEnum"];
+            category: components["schemas"]["SupportCategoryEnum"];
             /** @default medium */
             priority: components["schemas"]["PriorityEnum"];
             body: string;
@@ -5149,6 +5648,21 @@ export interface components {
          */
         DiscountTypeEnum: "percentage" | "fixed_amount" | "free_shipping";
         /**
+         * @description * `203` - 203 dpi
+         *     * `300` - 300 dpi
+         *     * `600` - 600 dpi
+         * @enum {integer}
+         */
+        DpiEnum: 203 | 300 | 600;
+        DraftRequest: {
+            layout: unknown;
+            /** Format: decimal */
+            width_mm?: string;
+            /** Format: decimal */
+            height_mm?: string;
+            sheet_config?: unknown;
+        };
+        /**
          * @description * `manufacturing` - Manufacturing
          *     * `training` - Training
          *     * `bulk_supply` - Bulk Supply
@@ -5156,6 +5670,17 @@ export interface components {
          * @enum {string}
          */
         EnquiryTypeEnum: "manufacturing" | "training" | "bulk_supply" | "general";
+        EnrolRequest: {
+            code: string;
+            public_key: string;
+            /** @default  */
+            version: string;
+        };
+        Enrolled: {
+            agent_id: number;
+            server_public_key: string;
+            poll_seconds: number;
+        };
         EnterpriseEnquiry: {
             /** Format: uuid */
             readonly id: string;
@@ -5282,7 +5807,7 @@ export interface components {
             readonly id: string;
             title: string;
             slug: string;
-            category: components["schemas"]["CategoryEnum"];
+            category: components["schemas"]["SupportCategoryEnum"];
             summary: string;
             body: string;
             is_faq: boolean;
@@ -5295,7 +5820,7 @@ export interface components {
         HelpArticleRequest: {
             title: string;
             slug: string;
-            category: components["schemas"]["CategoryEnum"];
+            category: components["schemas"]["SupportCategoryEnum"];
             summary?: string;
             body: string;
             is_faq?: boolean;
@@ -5504,6 +6029,49 @@ export interface components {
         InvoiceDownloadLink: {
             download_url: string;
         };
+        Job: {
+            readonly id: number;
+            job_number: string;
+            status: components["schemas"]["LabelJobStatusEnum"];
+            template: string;
+            template_version_number: number;
+            declarations: unknown;
+            warnings: unknown;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly items: components["schemas"]["JobItem"][];
+            readonly events: components["schemas"]["PrintEvent"][];
+        };
+        JobCreateRequest: {
+            template_code: string;
+            items: components["schemas"]["JobItemInputRequest"][];
+            declarations?: {
+                [key: string]: string;
+            };
+        };
+        JobItem: {
+            /** Format: int64 */
+            variant_id: number;
+            copies: number;
+            data_snapshot: unknown;
+        };
+        JobItemInputRequest: {
+            variant_id: number;
+            /** @default 1 */
+            copies: number;
+            extra?: {
+                [key: string]: string;
+            };
+        };
+        JobList: {
+            readonly id: number;
+            job_number: string;
+            status: components["schemas"]["LabelJobStatusEnum"];
+            template: string;
+            readonly labels: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         /**
          * @description * `state` - State (SGST)
          *     * `ut_with_legislature` - Union Territory with Legislature (SGST)
@@ -5511,6 +6079,50 @@ export interface components {
          * @enum {string}
          */
         JurisdictionTypeEnum: "state" | "ut_with_legislature" | "ut_without_legislature";
+        /**
+         * @description * `mrp` - MRP
+         *     * `barcode` - Barcode
+         *     * `product` - Product
+         *     * `shipping` - Shipping
+         *     * `a4` - A4 sheet
+         *     * `warranty` - Warranty
+         *     * `batch` - Batch
+         * @enum {string}
+         */
+        LabelCategoryEnum: "mrp" | "barcode" | "product" | "shipping" | "a4" | "warranty" | "batch";
+        /**
+         * @description * `created` - Created
+         *     * `rendered` - Rendered
+         * @enum {string}
+         */
+        LabelJobStatusEnum: "created" | "rendered";
+        LabelPrinter: {
+            readonly id: number;
+            code: string;
+            name: string;
+            windows_queue: string;
+            dpi: components["schemas"]["DpiEnum"];
+            /** Format: decimal */
+            media_width_mm: string;
+            agent_id: number | null;
+            is_active: boolean;
+        };
+        LabelPrinterRequest: {
+            code: string;
+            name: string;
+            windows_queue: string;
+            dpi?: components["schemas"]["DpiEnum"];
+            /** Format: decimal */
+            media_width_mm: string;
+            agent_id?: number | null;
+            is_active?: boolean;
+        };
+        /** @description A name that may appear between {{ }} in a layout. */
+        LabelVariable: {
+            name: string;
+            label: string;
+            sample: string;
+        };
         /**
          * @description * `header` - Header
          *     * `footer` - Footer
@@ -5730,6 +6342,7 @@ export interface components {
             readonly id: number;
             readonly order_number: string;
             readonly lookup_token: string;
+            readonly customer_name: string;
             /** Format: email */
             readonly customer_email: string;
             readonly channel: string;
@@ -5873,6 +6486,18 @@ export interface components {
          * @enum {string}
          */
         OrganisationStatusEnum: "pending_verification" | "verified" | "rejected" | "suspended";
+        /**
+         * @description * `printed` - printed
+         *     * `failed` - failed
+         * @enum {string}
+         */
+        OutcomeEnum: "printed" | "failed";
+        /**
+         * @description * `pdf` - PDF
+         *     * `zpl` - ZPL (thermal)
+         * @enum {string}
+         */
+        OutputEnum: "pdf" | "zpl";
         POLineItemInputRequest: {
             variant_id?: number | null;
             description: string;
@@ -6025,6 +6650,13 @@ export interface components {
             pin_code?: string;
             is_default?: boolean;
         };
+        PatchedAdminOrderUpdateRequest: {
+            customer_name?: string;
+            estimated_days?: number | null;
+            /** Format: date */
+            expected_delivery_date?: string | null;
+            shipping_address?: components["schemas"]["AdminOrderAddressUpdateRequest"];
+        };
         PatchedAdminProductWriteRequest: {
             name?: string;
             slug?: string;
@@ -6136,6 +6768,15 @@ export interface components {
             excluded_brand_slugs?: unknown;
             per_user_limit?: number;
             total_limit?: number | null;
+            is_active?: boolean;
+        };
+        PatchedLabelPrinterUpdateRequest: {
+            name?: string;
+            windows_queue?: string;
+            dpi?: components["schemas"]["DpiEnum"];
+            /** Format: decimal */
+            media_width_mm?: string;
+            agent_id?: number | null;
             is_active?: boolean;
         };
         PatchedPageRequest: {
@@ -6275,6 +6916,12 @@ export interface components {
          * @enum {string}
          */
         PlacementEnum: "hero" | "promo_bar" | "category";
+        PreviewRequest: {
+            layout?: unknown;
+            sample?: {
+                [key: string]: string;
+            };
+        };
         PriceEstimateInputRequest: {
             /** Format: uuid */
             configuration_id?: string;
@@ -6486,6 +7133,15 @@ export interface components {
             /** Format: date */
             effective_to?: string | null;
             is_active?: boolean;
+        };
+        PrintEvent: {
+            action: components["schemas"]["ActionEnum"];
+            copies_total: number;
+            output: components["schemas"]["OutputEnum"];
+            reason: string;
+            performed_by: number | null;
+            /** Format: date-time */
+            readonly created_at: string;
         };
         PrintJob: {
             /** Format: uuid */
@@ -7176,6 +7832,9 @@ export interface components {
             warehouse: number;
             preferred_supplier?: number | null;
         };
+        ReprintRequest: {
+            reason: string;
+        };
         RequestForQuote: {
             /** Format: uuid */
             readonly id: string;
@@ -7424,6 +8083,13 @@ export interface components {
          */
         ServiceTypeEnum: "maintenance" | "installation" | "repair";
         /**
+         * @description * `generated` - Generated in store
+         *     * `manufacturer` - From the manufacturer
+         *     * `imported` - Imported
+         * @enum {string}
+         */
+        SourceEnum: "generated" | "manufacturer" | "imported";
+        /**
          * @description * `quote_order` - Quote Order
          *     * `personalised_order` - Personalised Order
          * @enum {string}
@@ -7616,6 +8282,16 @@ export interface components {
             lead_time_days?: number;
             is_active?: boolean;
         };
+        /**
+         * @description * `order` - Order
+         *     * `product` - Product
+         *     * `technical` - Technical
+         *     * `installation` - Installation
+         *     * `repair` - Repair
+         *     * `warranty` - Warranty
+         * @enum {string}
+         */
+        SupportCategoryEnum: "order" | "product" | "technical" | "installation" | "repair" | "warranty";
         SupportTicket: {
             /** Format: uuid */
             readonly id: string;
@@ -7624,7 +8300,7 @@ export interface components {
             /** Format: email */
             readonly customer_email: string;
             readonly subject: string;
-            readonly category: components["schemas"]["CategoryEnum"];
+            readonly category: components["schemas"]["SupportCategoryEnum"];
             readonly priority: components["schemas"]["PriorityEnum"];
             readonly status: components["schemas"]["SupportTicketStatusEnum"];
             readonly order_id: number | null;
@@ -7658,6 +8334,47 @@ export interface components {
          * @enum {string}
          */
         SupportTicketStatusEnum: "open" | "in_progress" | "waiting_customer" | "resolved" | "closed";
+        /**
+         * @description A print order. ``job_number``, ``template`` and ``labels`` come from ``context["jobs"]``
+         *     (``labels.services.job_summaries``); they are "" and 0 when the view did not supply them.
+         */
+        Task: {
+            readonly id: number;
+            /** Format: int64 */
+            label_job_id: number;
+            printer: string;
+            status: components["schemas"]["TaskStatusEnum"];
+            dpi: number;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: date-time */
+            sent_at: string | null;
+            /** Format: date-time */
+            finished_at: string | null;
+            error: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly stuck: boolean;
+            readonly job_number: string;
+            readonly template: string;
+            readonly labels: number;
+        };
+        TaskCreateRequest: {
+            label_job_id: number;
+            printer_id: number;
+            /** @default  */
+            reason: string;
+        };
+        /**
+         * @description * `queued` - Queued
+         *     * `sent` - Sent
+         *     * `printed` - Printed
+         *     * `failed` - Failed
+         *     * `expired` - Expired
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        TaskStatusEnum: "queued" | "sent" | "printed" | "failed" | "expired" | "cancelled";
         TaxCategory: {
             readonly id: number;
             code: string;
@@ -7783,14 +8500,56 @@ export interface components {
          * @enum {string}
          */
         TaxTreatmentEnum: "taxable" | "nil_rated" | "exempt" | "zero_rated" | "non_gst";
+        Template: {
+            /** @default false */
+            readonly is_published: boolean;
+            readonly id: number;
+            code: string;
+            name: string;
+            category: components["schemas"]["LabelCategoryEnum"];
+            /** Format: decimal */
+            width_mm: string;
+            /** Format: decimal */
+            height_mm: string;
+            sheet_config: unknown;
+            /** @description Starter template. Copy it to change the size. */
+            is_system: boolean;
+            is_active: boolean;
+        };
+        TemplateCreateRequest: {
+            code: string;
+            name: string;
+            category: components["schemas"]["LabelCategoryEnum"];
+            /** Format: decimal */
+            width_mm: string;
+            /** Format: decimal */
+            height_mm: string;
+            sheet_config?: unknown;
+            layout?: unknown;
+        };
+        TemplateVersion: {
+            readonly id: number;
+            version: number;
+            status: components["schemas"]["PublishStatusEnum"];
+            /** Format: decimal */
+            width_mm: string;
+            /** Format: decimal */
+            height_mm: string;
+            sheet_config: unknown;
+            schema_json: unknown;
+            /** Format: date-time */
+            published_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         TicketAssignmentRule: {
             readonly id: number;
-            category: components["schemas"]["CategoryEnum"];
+            category: components["schemas"]["SupportCategoryEnum"];
             assignee: number;
             is_active: boolean;
         };
         TicketAssignmentRuleRequest: {
-            category: components["schemas"]["CategoryEnum"];
+            category: components["schemas"]["SupportCategoryEnum"];
             assignee: number;
             is_active?: boolean;
         };
@@ -7891,6 +8650,16 @@ export interface components {
             readonly name: string;
             readonly unit: string;
             value: string;
+        };
+        /** @description A variant offered by the variant picker on the print screens. */
+        VariantChoice: {
+            id: number;
+            sku: string;
+            product_name: string;
+            variant_name: string;
+            brand_name: string;
+            is_active: boolean;
+            barcode: string;
         };
         VariantCompatibility: {
             readonly id: number;
@@ -10199,6 +10968,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Order"][];
+                };
+            };
+        };
+    };
+    admin_orders_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+        };
+    };
+    admin_orders_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAdminOrderUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAdminOrderUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAdminOrderUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
                 };
             };
         };
@@ -13590,6 +14407,684 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    labelprint_agent_enrol_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrolRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EnrolRequest"];
+                "multipart/form-data": components["schemas"]["EnrolRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enrolled"];
+                };
+            };
+        };
+    };
+    labelprint_agent_tasks_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentTask"][];
+                };
+            };
+        };
+    };
+    labelprint_agent_tasks_result_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentResultRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AgentResultRequest"];
+                "multipart/form-data": components["schemas"]["AgentResultRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+        };
+    };
+    labelprint_agent_whoami_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentWhoAmI"];
+                };
+            };
+        };
+    };
+    labelprint_agents_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Agent"][];
+                };
+            };
+        };
+    };
+    labelprint_agents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AgentCreateRequest"];
+                "multipart/form-data": components["schemas"]["AgentCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentCreated"];
+                };
+            };
+        };
+    };
+    labelprint_agents_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Agent"];
+                };
+            };
+        };
+    };
+    labelprint_printers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrinter"][];
+                };
+            };
+        };
+    };
+    labelprint_printers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabelPrinterRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LabelPrinterRequest"];
+                "multipart/form-data": components["schemas"]["LabelPrinterRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrinter"];
+                };
+            };
+        };
+    };
+    labelprint_printers_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLabelPrinterUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedLabelPrinterUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedLabelPrinterUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrinter"];
+                };
+            };
+        };
+    };
+    labelprint_signing_key_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    labelprint_tasks_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"][];
+                };
+            };
+        };
+    };
+    labelprint_tasks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaskCreateRequest"];
+                "multipart/form-data": components["schemas"]["TaskCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+        };
+    };
+    labelprint_tasks_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+        };
+    };
+    labels_barcodes_assign_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BarcodeAssignRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BarcodeAssignRequest"];
+                "multipart/form-data": components["schemas"]["BarcodeAssignRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Barcode"];
+                };
+            };
+        };
+    };
+    labels_barcodes_lookup_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    labels_jobs_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobList"][];
+                };
+            };
+        };
+    };
+    labels_jobs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["JobCreateRequest"];
+                "multipart/form-data": components["schemas"]["JobCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    labels_jobs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    labels_jobs_print_create: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `203` - 203
+                 *     * `300` - 300
+                 *     * `600` - 600
+                 */
+                dpi?: 203 | 300 | 600;
+                /**
+                 * @description * `pdf` - pdf
+                 *     * `zpl` - zpl
+                 */
+                output?: "pdf" | "zpl";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    labels_jobs_reprint_create: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `203` - 203
+                 *     * `300` - 300
+                 *     * `600` - 600
+                 */
+                dpi?: 203 | 300 | 600;
+                /**
+                 * @description * `pdf` - pdf
+                 *     * `zpl` - zpl
+                 */
+                output?: "pdf" | "zpl";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReprintRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReprintRequest"];
+                "multipart/form-data": components["schemas"]["ReprintRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    labels_templates_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"][];
+                };
+            };
+        };
+    };
+    labels_templates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemplateCreateRequest"];
+                "multipart/form-data": components["schemas"]["TemplateCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"];
+                };
+            };
+        };
+    };
+    labels_templates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    labels_templates_draft_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DraftRequest"];
+                "multipart/form-data": components["schemas"]["DraftRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateVersion"];
+                };
+            };
+        };
+    };
+    labels_templates_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PreviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PreviewRequest"];
+                "multipart/form-data": components["schemas"]["PreviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    labels_templates_publish_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateVersion"];
+                };
+            };
+        };
+    };
+    labels_variables_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelVariable"][];
+                };
+            };
+        };
+    };
+    labels_variants_list: {
+        parameters: {
+            query?: {
+                /** @description SKU, product or variant name, or id */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariantChoice"][];
                 };
             };
         };

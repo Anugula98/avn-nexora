@@ -274,3 +274,27 @@ published_storefront | Read the published home page, header and footer.
 PublicDocumentsAPIViewSet | List or read public Wagtail documents.
 PublicImagesAPIViewSet | List or read public Wagtail images.
 PublicPagesAPIViewSet | List or read published Wagtail pages.
+TemplateListCreateView | GET=List label templates for staff who print labels ; POST=Create a label template
+TemplateDetailView | Show one label template with its versions.
+TemplateDraftView | Save the draft layout of a label template.
+TemplatePublishView | Publish the draft of a label template; a published version cannot change.
+TemplatePreviewView | Render a preview PDF of a label layout with sample data.
+JobCreateView | GET=List label jobs ; POST=Make a label job for variants and copies
+JobDetailView | Show one label job with its items and print history.
+JobPrintView | Render a label job as PDF or ZPL for its first print.
+JobReprintView | Render a label job again; a reprint needs a reason and is logged.
+BarcodeLookupView | Find the variant a scanned barcode belongs to.
+BarcodeAssignView | Give a variant a barcode: an existing EAN-13 or a new in-store number.
+AgentListCreateView | GET=List print agents ; POST=Create a print agent and its one-time enrolment code
+AgentRevokeView | Revoke a print agent; its waiting orders are cancelled.
+SigningKeyView | Show the public key print agents use to check print orders.
+LabelPrinterListCreateView | GET=List label printers ; POST=Add a label printer
+LabelPrinterDetailView | Change a label printer.
+TaskListCreateView | GET=List print orders ; POST=Queue a label job on a printer
+TaskCancelView | Cancel a waiting print order.
+AgentEnrolView | A print agent enrols with its one-time code and public key. Public: the code is the credential, limited by address.
+AgentWhoAmIView | A print agent checks its signature and clock without taking work.
+AgentPollView | A print agent takes its signed print orders.
+AgentResultView | A print agent reports whether an order printed.
+LabelVariableListView | List the names a label layout may use, with their labels and sample values.
+VariantSearchView | Find variants by SKU, name or id to pick for a label job or a barcode.

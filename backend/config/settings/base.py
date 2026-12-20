@@ -1,4 +1,5 @@
 import os
+from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -101,6 +102,8 @@ INSTALLED_APPS = [
     "payments.apps.PaymentsConfig",
     "shipping.apps.ShippingConfig",
     "invoices.apps.InvoicesConfig",
+    "labels.apps.LabelsConfig",
+    "labelprint.apps.LabelPrintConfig",
     "returns.apps.ReturnsConfig",
     "notifications.apps.NotificationsConfig",
     "printing.apps.PrintingConfig",
@@ -236,6 +239,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "inventory.tasks.release_expired_reservations_task",
         "schedule": 300.0,
     },
+    # Label print queue: drop used agent nonces and old scripts of finished print orders.
+    "purge-label-print-data": {
+        "task": "labelprint.tasks.purge_label_print_data_task",
+        "schedule": 86400.0,
+    },
     "publish-domain-events": {
         "task": "events.tasks.publish_events_task",
         "schedule": 60.0,
@@ -283,6 +291,13 @@ CELERY_BEAT_SCHEDULE = {
 CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "").strip()
 # The shop (frontend/src/proxy.ts) sends this with its visitor's address. Same value on both sides.
 SHOP_PROXY_SECRET = os.environ.get("SHOP_PROXY_SECRET", "").strip()
+
+# Label print agent (docs/abms/print_agent_threat_model.md). The signing key is 32 random bytes in
+# base64 (``manage.py make_label_signing_key``). Without it no print order can be queued.
+LABEL_JOB_SIGNING_KEY = os.environ.get("LABEL_JOB_SIGNING_KEY", "").strip()
+LABEL_TASK_TTL_SECONDS = int(os.environ.get("LABEL_TASK_TTL_SECONDS", "600"))
+# Days a finished print order keeps its ZPL script (up to 4 MB); hash, state and audit stay.
+LABEL_SCRIPT_RETENTION_DAYS = int(os.environ.get("LABEL_SCRIPT_RETENTION_DAYS", "30"))
 REQUIRE_CLIENT_IP = False  # production: common/checks.py warns when these are missing
 
 # Shared secret the mail provider sends (X-Support-Webhook-Secret) to the inbound-email webhook.
@@ -382,6 +397,17 @@ CLOUDINARY_ALLOWED_DOMAINS: list[str] = [
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+def _shop_link(path: str) -> Callable[[object], str]:
+    """Sidebar link to a staff page of the shop. Resolved per request: FRONTEND_URL is set below."""
+
+    def link(request: object) -> str:
+        from django.conf import settings
+
+        return f"{settings.FRONTEND_URL}{path}"
+
+    return link
+
 
 UNFOLD = {
     "SITE_TITLE": "AVN Nexora Admin",
@@ -707,6 +733,61 @@ UNFOLD = {
                 ],
             },
             {
+                "title": "Label printing",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Print labels (shop)",
+                        "icon": "print",
+                        "link": _shop_link("/admin/labels"),
+                        "permission": "labels.admin_nav.can_use_shop_label_screens",
+                    },
+                    {
+                        "title": "Printers and agents (shop)",
+                        "icon": "print_connect",
+                        "link": _shop_link("/admin/labels/printers"),
+                        "permission": "labels.admin_nav.can_use_shop_label_screens",
+                    },
+                    {
+                        "title": "Label templates",
+                        "icon": "label",
+                        "link": reverse_lazy("admin:labels_labeltemplate_changelist"),
+                        "permission": "labels.admin_nav.can_view_templates",
+                    },
+                    {
+                        "title": "Label jobs",
+                        "icon": "receipt_long",
+                        "link": reverse_lazy("admin:labels_labeljob_changelist"),
+                        "permission": "labels.admin_nav.can_view_jobs",
+                    },
+                    {
+                        "title": "Barcodes",
+                        "icon": "barcode",
+                        "link": reverse_lazy("admin:labels_barcodeidentifier_changelist"),
+                        "permission": "labels.admin_nav.can_view_barcodes",
+                    },
+                    {
+                        "title": "Print agents",
+                        "icon": "computer",
+                        "link": reverse_lazy("admin:labelprint_printagent_changelist"),
+                        "permission": "labels.admin_nav.can_view_agents",
+                    },
+                    {
+                        "title": "Label printers",
+                        "icon": "print",
+                        "link": reverse_lazy("admin:labelprint_labelprinter_changelist"),
+                        "permission": "labels.admin_nav.can_view_printers",
+                    },
+                    {
+                        "title": "Print orders",
+                        "icon": "queue",
+                        "link": reverse_lazy("admin:labelprint_printtask_changelist"),
+                        "permission": "labels.admin_nav.can_view_print_orders",
+                    },
+                ],
+            },
+            {
                 "title": "Orders & Fulfilment",
                 "separator": True,
                 "collapsible": True,
@@ -962,6 +1043,9 @@ SPECTACULAR_SETTINGS = {
         "ServiceRequestStatusEnum": "support.models.ServiceRequest.STATUS_CHOICES",
         "GoodsReceiptStatusEnum": "inventory.models.GoodsReceipt.STATUS_CHOICES",
         "OrganisationRoleEnum": "b2b.models.OrganisationMembership.ROLE_CHOICES",
+        "LabelCategoryEnum": "labels.models.LabelTemplate.CATEGORIES",
+        "SupportCategoryEnum": "support.models.SupportTicket.CATEGORY_CHOICES",
+        "LabelJobStatusEnum": "labels.models.LabelJob.STATUSES",
     },
 }
 

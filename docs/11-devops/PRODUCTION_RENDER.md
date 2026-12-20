@@ -74,6 +74,13 @@ Render fills in two settings on `avn-prod-api` and `avn-prod-web` by itself. The
 | `CLIENT_IP_HEADER` | `CF-Connecting-IP` on both. Never `X-Forwarded-For`: a visitor can write it | Yes (`avn.W006`) |
 | `SHOP_PROXY_SECRET` | Made by Render on the API and copied to the shop. Both must have the same value. After changing it, restart both | Yes (`avn.W006`) |
 
+Label printing needs one more secret, but only once the `label_management` flag is switched on. The Blueprint asks for it on `avn-prod-api` (only the API signs print orders; the worker does not need it). Leave it empty until you switch label printing on, then enter it under `avn-prod-api` > Environment:
+
+| Key | Value | Needed |
+| --- | --- | --- |
+| `LABEL_JOB_SIGNING_KEY` | The output of `python manage.py make_label_signing_key` (32 random bytes in base64). Keep it secret. After changing it, restart and give every print agent the new public key | Only with `label_management` on (`avn.W007`) |
+| `LABEL_TASK_TTL_SECONDS`, `LABEL_SCRIPT_RETENTION_DAYS` | Leave the defaults (600 seconds, 30 days) unless you have a reason | No |
+
 `EMAIL_PORT` (587) and `EMAIL_USE_TLS` are already filled in. The app cannot use port 465 (it has no setting for that kind of encryption).
 
 **Never set on production:** `ALLOW_FAKE_COURIER`, `ALLOW_UNSCANNED_UPLOADS`, `ALLOW_LOCAL_FILE_STORAGE`, `DELHIVERY_TEST_MODE`, `DELIVERY_PROVIDER`, `EMAIL_BACKEND`, `ALLOW_DEMO_SEED`. They belong to staging or tests.

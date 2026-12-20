@@ -143,3 +143,42 @@ groups:
         annotations:
           summary: "The background worker or its scheduler does not run"
           action: "Restart the worker service. Nothing is lost; jobs wait in Redis and the database."
+
+      # Label printing (flag label_management). All four are 0 while it is off. There is no alert on
+      # avn_label_agents_silent alone: a shop PC switched off at night is normal. It matters only
+      # when orders wait, which LabelPrintOrdersWaiting catches.
+      - alert: LabelSigningKeyMissing
+        expr: avn_label_signing_problem == 1
+        for: 5m
+        labels:
+          severity: high
+        annotations:
+          summary: "Label printing is on, but print orders cannot be signed: every thermal print is refused"
+          action: "Set LABEL_JOB_SIGNING_KEY (python manage.py make_label_signing_key) and restart; see avn.W007."
+
+      - alert: LabelPrintOrdersWaiting
+        expr: avn_label_print_tasks_waiting > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Thermal print orders are waiting and no print agent picks them up"
+          action: "On the shop PC: is printagent.exe running? Run printagent.exe selftest. Printers and agents shows when each agent last called."
+
+      - alert: LabelPrintOrdersStuck
+        expr: avn_label_print_tasks_stuck > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "A print agent took a print order and never said whether it printed"
+          action: "Look at the printer for the labels. Orders are never retried by themselves: queue it again with a reason only if nothing printed."
+
+      - alert: LabelPrintFailures
+        expr: increase(avn_label_print_tasks_failed_total[1h]) > 3
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 3 thermal print orders failed in an hour"
+          action: "The print queue shows the printer's error for each order: media out, printer offline or a Windows queue name that changed."

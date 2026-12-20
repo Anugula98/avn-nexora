@@ -38,6 +38,8 @@ How to see that the system works, and what each alert means.
 | Many server errors | `ServerErrors` |
 | Stock or payment differences | `StockMismatch`, `PaymentMismatch` |
 | Paid order without an invoice | `PaidOrderWithoutInvoice` |
+| Label printing on without a signing key (`avn.W007`) | `LabelSigningKeyMissing` |
+| Thermal print orders not picked up, never reported back, or failing | `LabelPrintOrdersWaiting`, `LabelPrintOrdersStuck`, `LabelPrintFailures` |
 
 Server errors, provider errors and refused webhooks are counted in Redis, so they are not counted
 while Redis itself is down.

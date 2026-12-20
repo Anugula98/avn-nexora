@@ -98,6 +98,8 @@ export const TIMEOUT_ERROR_MESSAGE = "The server took too long to respond. Try a
 export interface ApiRequestOptions extends RequestInit {
   /** Abort and throw `ApiError` (status 0) after this many milliseconds. */
   timeoutMs?: number;
+  /** Return the response body as a Blob (a PDF), not JSON. Errors are still read as JSON. */
+  asBlob?: boolean;
 }
 
 export async function apiRequest<T>(
@@ -107,6 +109,7 @@ export async function apiRequest<T>(
   const {
     timeoutMs = options.body instanceof FormData ? UPLOAD_TIMEOUT_MS : DEFAULT_TIMEOUT_MS,
     signal: callerSignal,
+    asBlob = false,
     ...init
   } = options;
   const method = (init.method || "GET").toUpperCase();
@@ -154,6 +157,10 @@ export async function apiRequest<T>(
 
     if (response.status === 204) {
       return undefined as T;
+    }
+
+    if (asBlob && response.ok) {
+      return (await response.blob()) as T;
     }
 
     let data: unknown = null;

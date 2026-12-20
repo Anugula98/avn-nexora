@@ -39,6 +39,16 @@ Never commit a value that is secret, and never put one into a `NEXT_PUBLIC_` var
 | `CLIENT_IP_HEADER` | — | Header with the visitor's address |
 | `SHOP_PROXY_SECRET` | — | **Secret.** Same on API and shop |
 
+## Label printing
+
+Only read while the `label_management` flag is on ([labelprint](../04-modules/modules/labelprint.md)).
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `LABEL_JOB_SIGNING_KEY` | — | **Secret.** 32 random bytes in base64, made by `python manage.py make_label_signing_key`. Signs every thermal print order; without a valid key every order is refused (`avn.W007`). Changing it means every print agent must be given the new public key |
+| `LABEL_TASK_TTL_SECONDS` | 600 | Seconds a print order may wait for the agent before it expires |
+| `LABEL_SCRIPT_RETENTION_DAYS` | 30 | Days a finished print order keeps its ZPL script; hash, state and audit stay (`purge_label_print_data`, daily) |
+
 ## Outside systems
 
 | Variable | Meaning |

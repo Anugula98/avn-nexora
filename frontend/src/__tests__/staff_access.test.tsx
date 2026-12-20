@@ -3,6 +3,9 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AdminFinancePage from "@/app/admin/finance/page";
 import AdminInventoryPage from "@/app/admin/inventory/page";
+import AdminLabelsPage from "@/app/admin/labels/page";
+import AdminLabelTemplatesPage from "@/app/admin/labels/templates/page";
+import AdminLabelPrintersPage from "@/app/admin/labels/printers/page";
 import AdminManufacturingPage from "@/app/admin/manufacturing/page";
 import AdminMarketingPage from "@/app/admin/marketing/page";
 import AdminOrdersPage from "@/app/admin/orders/page";
@@ -19,6 +22,9 @@ vi.mock("next/navigation", () => ({
 const PAGES: [string, () => React.ReactElement][] = [
   ["finance", () => <AdminFinancePage />],
   ["inventory", () => <AdminInventoryPage />],
+  ["labels", () => <AdminLabelsPage />],
+  ["label templates", () => <AdminLabelTemplatesPage />],
+  ["label printers", () => <AdminLabelPrintersPage />],
   ["manufacturing", () => <AdminManufacturingPage />],
   ["marketing", () => <AdminMarketingPage />],
   ["orders", () => <AdminOrdersPage />],
@@ -72,6 +78,9 @@ describe("staff pages with access and no data", () => {
   const EMPTY_TEXT: Record<string, RegExp> = {
     finance: /No unresolved mismatches/,
     inventory: /No stock levels yet/,
+    labels: /No jobs yet/,
+    "label templates": /No templates yet/,
+    "label printers": /No printers yet/,
     manufacturing: /No print jobs in the queue/,
     marketing: /No coupons yet/,
     orders: /No orders found/,

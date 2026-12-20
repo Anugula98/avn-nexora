@@ -14,6 +14,7 @@ Phases of the project and their state. What the product should offer later is in
 | Launch fixes | Courier, email, limits, GST switch, retention, delivery areas | Done 2026-12-15 and 2026-12-16 |
 | Redesign | Design system and all shop pages | Latest work on branch `account-pages`, 2026-12-17 |
 | Documentation | This structure, generated references, blocker register | 2026-12-17 |
+| ABMS labels (L1 to L3e) | Labels, barcodes, Label Studio, print queue, Windows print agent; branch `feature/abms-labels`, 2026-12-20 ([tracker](../abms/IMPLEMENTATION_TRACKER.md)) | Implemented and tested on Linux; not yet proven on Windows or real printers |
 | **Launch** | [Implementation plan](IMPLEMENTATION_PLAN.md) | **Not started: NO-GO** |
 | Soft launch | 4 to 6 weeks with few customers | After the launch decision |
 | Phase B, Phase C | Named in the old plan, without details here | Not started |

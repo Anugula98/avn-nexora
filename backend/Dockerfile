@@ -8,7 +8,9 @@ WORKDIR /app
 # upgrade: take Debian security fixes newer than the base image (F4 image scan).
 # No compiler: every dependency has a ready-made wheel (psycopg[binary] brings its own libpq). The
 # compiler's packages were most of the open HIGH findings.
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get upgrade -y && \
+    apt-get install -y --no-install-recommends fonts-dejavu-core && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml .
 # pip, setuptools: not used at run time. pip bundles part of setuptools 70.3.0, which the image scan

@@ -69,6 +69,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Function | File | What it does |
 | --- | --- | --- |
+| `oms_list_view` | `orders/oms.py` | — |
+| `oms_detail_view` | `orders/oms.py` | — |
 | `get_default_channel` | `orders/services.py` | The channel of an order that names none: the website. |
 | `emit_order_placed` | `orders/services.py` | — |
 | `transition` | `orders/services.py` | Enforce allowed order status transitions, write history and audit log. |
@@ -80,12 +82,15 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `cancel_order` | `orders/services.py` | Cancel an order before shipment and restore committed stock exactly once. |
 | `get_order_for_lookup` | `orders/services.py` | Resolve an order only if authenticated owner, matching email, or matching token. |
 | `get_order_snapshot_for_invoice` | `orders/services.py` | Return full order + lines + address snapshot for invoicing without exposing models. |
+| `update_order_details` | `orders/services.py` | Update editable OMS order fields (customer name, delivery estimate, shipping address). |
 
 ### API operations
 
 | ID | Operation | Access |
 | --- | --- | --- |
 | [API-217](../../07-api/api-modules/orders.md#api-217--get-apiv1adminorders) | GET `/api/v1/admin/orders/` | Staff: `accounts.manage_order` |
+| [API-362](../../07-api/api-modules/orders.md#api-362--get-apiv1adminordersintorder_id) | GET `/api/v1/admin/orders/<int:order_id>/` | Staff: `accounts.manage_order` |
+| [API-363](../../07-api/api-modules/orders.md#api-363--patch-apiv1adminordersintorder_id) | PATCH `/api/v1/admin/orders/<int:order_id>/` | Staff: `accounts.manage_order` |
 | [API-218](../../07-api/api-modules/orders.md#api-218--post-apiv1adminordersintorder_idtransition) | POST `/api/v1/admin/orders/<int:order_id>/transition/` | Staff: `accounts.manage_order` |
 | [API-219](../../07-api/api-modules/orders.md#api-219--get-apiv1orders) | GET `/api/v1/orders/` | Signed in |
 | [API-220](../../07-api/api-modules/orders.md#api-220--get-apiv1ordersstrorder_number) | GET `/api/v1/orders/<str:order_number>/` | Public |

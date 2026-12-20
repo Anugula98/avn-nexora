@@ -1992,6 +1992,56 @@ paths:
                 items:
                   $ref: '#/components/schemas/Order'
           description: ''
+  /api/v1/admin/orders/{order_id}/:
+    get:
+      operationId: admin_orders_retrieve
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+    patch:
+      operationId: admin_orders_partial_update
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminOrderUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminOrderUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminOrderUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
   /api/v1/admin/orders/{order_id}/transition/:
     post:
       operationId: admin_orders_transition_create
@@ -5265,6 +5315,708 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/v1/labelprint/agent/enrol/:
+    post:
+      operationId: labelprint_agent_enrol_create
+      description: 'Public by design: the one-time code is the credential. Limited
+        by address.'
+      tags:
+      - labelprint
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrolRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EnrolRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EnrolRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrolled'
+          description: ''
+  /api/v1/labelprint/agent/tasks/:
+    get:
+      operationId: labelprint_agent_tasks_list
+      tags:
+      - labelprint
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AgentTask'
+          description: ''
+  /api/v1/labelprint/agent/tasks/{id}/result/:
+    post:
+      operationId: labelprint_agent_tasks_result_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labelprint
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentResultRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AgentResultRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AgentResultRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/labelprint/agent/whoami/:
+    get:
+      operationId: labelprint_agent_whoami_retrieve
+      description: Checks the agent's signature and clock without taking any work
+        from the queue.
+      tags:
+      - labelprint
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentWhoAmI'
+          description: ''
+  /api/v1/labelprint/agents/:
+    get:
+      operationId: labelprint_agents_list
+      description: Reads need ``read_permission``; everything else needs ``write_permission``.
+      tags:
+      - labelprint
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Agent'
+          description: ''
+    post:
+      operationId: labelprint_agents_create
+      description: Reads need ``read_permission``; everything else needs ``write_permission``.
+      tags:
+      - labelprint
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AgentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AgentCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentCreated'
+          description: ''
+  /api/v1/labelprint/agents/{id}/revoke/:
+    post:
+      operationId: labelprint_agents_revoke_create
+      description: Reads need ``read_permission``; everything else needs ``write_permission``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labelprint
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+          description: ''
+  /api/v1/labelprint/printers/:
+    get:
+      operationId: labelprint_printers_list
+      description: Reads need ``read_permission``; everything else needs ``write_permission``.
+      tags:
+      - labelprint
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LabelPrinter'
+          description: ''
+    post:
+      operationId: labelprint_printers_create
+      description: Reads need ``read_permission``; everything else needs ``write_permission``.
+      tags:
+      - labelprint
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelPrinterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LabelPrinterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LabelPrinterRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelPrinter'
+          description: ''
+  /api/v1/labelprint/printers/{id}/:
+    patch:
+      operationId: labelprint_printers_partial_update
+      description: Reads need ``read_permission``; everything else needs ``write_permission``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labelprint
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelPrinterUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelPrinterUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLabelPrinterUpdateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelPrinter'
+          description: ''
+  /api/v1/labelprint/signing-key/:
+    get:
+      operationId: labelprint_signing_key_retrieve
+      description: Reads need ``read_permission``; everything else needs ``write_permission``.
+      tags:
+      - labelprint
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/labelprint/tasks/:
+    get:
+      operationId: labelprint_tasks_list
+      description: Reads need ``read_permission``; everything else needs ``write_permission``.
+      tags:
+      - labelprint
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          description: ''
+    post:
+      operationId: labelprint_tasks_create
+      description: Reads need ``read_permission``; everything else needs ``write_permission``.
+      tags:
+      - labelprint
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaskCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaskCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/labelprint/tasks/{id}/cancel/:
+    post:
+      operationId: labelprint_tasks_cancel_create
+      description: Reads need ``read_permission``; everything else needs ``write_permission``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labelprint
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: ''
+  /api/v1/labels/barcodes/assign/:
+    post:
+      operationId: labels_barcodes_assign_create
+      tags:
+      - labels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BarcodeAssignRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BarcodeAssignRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BarcodeAssignRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Barcode'
+          description: ''
+  /api/v1/labels/barcodes/lookup/:
+    get:
+      operationId: labels_barcodes_lookup_retrieve
+      tags:
+      - labels
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/labels/jobs/:
+    get:
+      operationId: labels_jobs_list
+      tags:
+      - labels
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobList'
+          description: ''
+    post:
+      operationId: labels_jobs_create
+      tags:
+      - labels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/labels/jobs/{id}/:
+    get:
+      operationId: labels_jobs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labels
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/labels/jobs/{id}/print/:
+    post:
+      operationId: labels_jobs_print_create
+      parameters:
+      - in: query
+        name: dpi
+        schema:
+          enum:
+          - 203
+          - 300
+          - 600
+          type: integer
+          default: 203
+        description: |-
+          * `203` - 203
+          * `300` - 300
+          * `600` - 600
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: output
+        schema:
+          enum:
+          - pdf
+          - zpl
+          type: string
+          default: pdf
+          minLength: 1
+        description: |-
+          * `pdf` - pdf
+          * `zpl` - zpl
+      tags:
+      - labels
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/labels/jobs/{id}/reprint/:
+    post:
+      operationId: labels_jobs_reprint_create
+      parameters:
+      - in: query
+        name: dpi
+        schema:
+          enum:
+          - 203
+          - 300
+          - 600
+          type: integer
+          default: 203
+        description: |-
+          * `203` - 203
+          * `300` - 300
+          * `600` - 600
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: output
+        schema:
+          enum:
+          - pdf
+          - zpl
+          type: string
+          default: pdf
+          minLength: 1
+        description: |-
+          * `pdf` - pdf
+          * `zpl` - zpl
+      tags:
+      - labels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReprintRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReprintRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReprintRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/labels/templates/:
+    get:
+      operationId: labels_templates_list
+      description: Anyone who may print can see the templates; only designers may
+        create one.
+      tags:
+      - labels
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Template'
+          description: ''
+    post:
+      operationId: labels_templates_create
+      description: Anyone who may print can see the templates; only designers may
+        create one.
+      tags:
+      - labels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TemplateCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TemplateCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+          description: ''
+  /api/v1/labels/templates/{id}/:
+    get:
+      operationId: labels_templates_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labels
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/labels/templates/{id}/draft/:
+    put:
+      operationId: labels_templates_draft_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DraftRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DraftRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateVersion'
+          description: ''
+  /api/v1/labels/templates/{id}/preview/:
+    post:
+      operationId: labels_templates_preview_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreviewRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/labels/templates/{id}/publish/:
+    post:
+      operationId: labels_templates_publish_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - labels
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateVersion'
+          description: ''
+  /api/v1/labels/variables/:
+    get:
+      operationId: labels_variables_list
+      description: The names a layout may use, their labels and sample values (read-only).
+      tags:
+      - labels
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LabelVariable'
+          description: ''
+  /api/v1/labels/variants/:
+    get:
+      operationId: labels_variants_list
+      description: Variants to pick for a job or a barcode, by SKU, name or id. At
+        most 20, none for "".
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: SKU, product or variant name, or id
+      tags:
+      - labels
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VariantChoice'
+          description: ''
   /api/v1/manufacturing/dashboard/:
     get:
       operationId: manufacturing_dashboard_retrieve
@@ -8305,6 +9057,14 @@ components:
         seo_description:
           type: string
           maxLength: 320
+    ActionEnum:
+      enum:
+      - rendered
+      - reprinted
+      type: string
+      description: |-
+        * `rendered` - Rendered
+        * `reprinted` - Reprinted
     AddMemberRequest:
       type: object
       properties:
@@ -8418,6 +9178,36 @@ components:
       - pin_code
       - recipient_name
       - state
+    AdminOrderAddressUpdateRequest:
+      type: object
+      properties:
+        recipient_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        line1:
+          type: string
+          minLength: 1
+          maxLength: 255
+        line2:
+          type: string
+          maxLength: 255
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        state:
+          type: string
+          minLength: 1
+          maxLength: 100
+        pin_code:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
     AdminProductWriteRequest:
       type: object
       properties:
@@ -8605,6 +9395,129 @@ components:
       - price_inr
       - sku
       - title
+    Agent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/AgentStatusEnum'
+        agent_version:
+          type: string
+          maxLength: 40
+        last_seen_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - name
+      - status
+      - agent_version
+      - last_seen_at
+      - created_at
+    AgentCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+      required:
+      - name
+    AgentCreated:
+      type: object
+      properties:
+        agent:
+          $ref: '#/components/schemas/Agent'
+        enrolment_code:
+          type: string
+        expires_in_minutes:
+          type: integer
+      required:
+      - agent
+      - enrolment_code
+      - expires_in_minutes
+    AgentResultRequest:
+      type: object
+      properties:
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+        error:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - outcome
+    AgentStatusEnum:
+      enum:
+      - pending
+      - active
+      - revoked
+      type: string
+      description: |-
+        * `pending` - Waiting for enrolment
+        * `active` - Active
+        * `revoked` - Revoked
+    AgentTask:
+      type: object
+      description: What the agent receives. It verifies ``signature`` over these fields
+        before printing.
+      properties:
+        task_id:
+          type: integer
+        printer_code:
+          type: string
+        windows_queue:
+          type: string
+        dpi:
+          type: integer
+        expires_at:
+          type: string
+        zpl:
+          type: string
+        zpl_sha256:
+          type: string
+        signature:
+          type: string
+      required:
+      - task_id
+      - printer_code
+      - windows_queue
+      - dpi
+      - expires_at
+      - zpl
+      - zpl_sha256
+      - signature
+    AgentWhoAmI:
+      type: object
+      description: Read-only answer for ``printagent selftest``. It changes nothing
+        and delivers no orders.
+      properties:
+        agent_id:
+          type: integer
+        name:
+          type: string
+        server_time:
+          type: string
+        printers:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - agent_id
+      - name
+      - server_time
+      - printers
     AnalysisStatusEnum:
       enum:
       - pending
@@ -9151,6 +10064,69 @@ components:
           nullable: true
       required:
       - title
+    Barcode:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        variant_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        barcode_type:
+          $ref: '#/components/schemas/BarcodeTypeEnum'
+        value:
+          type: string
+          maxLength: 64
+        is_primary:
+          type: boolean
+          default: false
+        is_active:
+          type: boolean
+          default: true
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+      required:
+      - id
+      - variant_id
+      - barcode_type
+      - value
+      - is_primary
+      - is_active
+      - source
+    BarcodeAssignRequest:
+      type: object
+      properties:
+        variant_id:
+          type: integer
+          minimum: 1
+        barcode_type:
+          allOf:
+          - $ref: '#/components/schemas/BarcodeTypeEnum'
+          default: ean13
+        value:
+          type: string
+          minLength: 1
+          maxLength: 64
+        make_primary:
+          type: boolean
+          default: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          default: generated
+      required:
+      - variant_id
+    BarcodeTypeEnum:
+      enum:
+      - ean13
+      - code128
+      type: string
+      description: |-
+        * `ean13` - EAN-13
+        * `code128` - Code 128
     BlankEnum:
       enum:
       - ''
@@ -9518,22 +10494,6 @@ components:
       - meta_title
       - meta_description
       - is_active
-    CategoryEnum:
-      enum:
-      - order
-      - product
-      - technical
-      - installation
-      - repair
-      - warranty
-      type: string
-      description: |-
-        * `order` - Order
-        * `product` - Product
-        * `technical` - Technical
-        * `installation` - Installation
-        * `repair` - Repair
-        * `warranty` - Warranty
     CategoryRequest:
       type: object
       properties:
@@ -10290,7 +11250,7 @@ components:
           minLength: 1
           maxLength: 200
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/SupportCategoryEnum'
         priority:
           allOf:
           - $ref: '#/components/schemas/PriorityEnum'
@@ -10658,6 +11618,31 @@ components:
         * `percentage` - Percentage
         * `fixed_amount` - Fixed Amount
         * `free_shipping` - Free Shipping
+    DpiEnum:
+      enum:
+      - 203
+      - 300
+      - 600
+      type: integer
+      description: |-
+        * `203` - 203 dpi
+        * `300` - 300 dpi
+        * `600` - 600 dpi
+    DraftRequest:
+      type: object
+      properties:
+        layout: {}
+        width_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        height_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        sheet_config: {}
+      required:
+      - layout
     EnquiryTypeEnum:
       enum:
       - manufacturing
@@ -10670,6 +11655,37 @@ components:
         * `training` - Training
         * `bulk_supply` - Bulk Supply
         * `general` - General
+    EnrolRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+        public_key:
+          type: string
+          minLength: 1
+          maxLength: 64
+        version:
+          type: string
+          default: ''
+          maxLength: 40
+      required:
+      - code
+      - public_key
+    Enrolled:
+      type: object
+      properties:
+        agent_id:
+          type: integer
+        server_public_key:
+          type: string
+        poll_seconds:
+          type: integer
+      required:
+      - agent_id
+      - server_public_key
+      - poll_seconds
     EnterpriseEnquiry:
       type: object
       properties:
@@ -10975,7 +11991,7 @@ components:
           maxLength: 200
           pattern: ^[-a-zA-Z0-9_]+$
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/SupportCategoryEnum'
         summary:
           type: string
           maxLength: 300
@@ -11017,7 +12033,7 @@ components:
           maxLength: 200
           pattern: ^[-a-zA-Z0-9_]+$
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/SupportCategoryEnum'
         summary:
           type: string
           maxLength: 300
@@ -11612,6 +12628,127 @@ components:
           type: string
       required:
       - download_url
+    Job:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        job_number:
+          type: string
+          maxLength: 32
+        status:
+          $ref: '#/components/schemas/LabelJobStatusEnum'
+        template:
+          type: string
+        template_version_number:
+          type: integer
+        declarations: {}
+        warnings: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobItem'
+          readOnly: true
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrintEvent'
+          readOnly: true
+      required:
+      - id
+      - job_number
+      - status
+      - template
+      - template_version_number
+      - declarations
+      - warnings
+      - created_at
+      - items
+      - events
+    JobCreateRequest:
+      type: object
+      properties:
+        template_code:
+          type: string
+          minLength: 1
+          pattern: ^[-a-zA-Z0-9_]+$
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobItemInputRequest'
+        declarations:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - items
+      - template_code
+    JobItem:
+      type: object
+      properties:
+        variant_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        copies:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        data_snapshot: {}
+      required:
+      - variant_id
+      - copies
+      - data_snapshot
+    JobItemInputRequest:
+      type: object
+      properties:
+        variant_id:
+          type: integer
+          minimum: 1
+        copies:
+          type: integer
+          maximum: 5000
+          minimum: 1
+          default: 1
+        extra:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - variant_id
+    JobList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        job_number:
+          type: string
+          maxLength: 32
+        status:
+          $ref: '#/components/schemas/LabelJobStatusEnum'
+        template:
+          type: string
+        labels:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - job_number
+      - status
+      - template
+      - labels
+      - created_at
     JurisdictionTypeEnum:
       enum:
       - state
@@ -11622,6 +12759,120 @@ components:
         * `state` - State (SGST)
         * `ut_with_legislature` - Union Territory with Legislature (SGST)
         * `ut_without_legislature` - Union Territory (UTGST)
+    LabelCategoryEnum:
+      enum:
+      - mrp
+      - barcode
+      - product
+      - shipping
+      - a4
+      - warranty
+      - batch
+      type: string
+      description: |-
+        * `mrp` - MRP
+        * `barcode` - Barcode
+        * `product` - Product
+        * `shipping` - Shipping
+        * `a4` - A4 sheet
+        * `warranty` - Warranty
+        * `batch` - Batch
+    LabelJobStatusEnum:
+      enum:
+      - created
+      - rendered
+      type: string
+      description: |-
+        * `created` - Created
+        * `rendered` - Rendered
+    LabelPrinter:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          maxLength: 48
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 120
+        windows_queue:
+          type: string
+          maxLength: 120
+        dpi:
+          allOf:
+          - $ref: '#/components/schemas/DpiEnum'
+          minimum: 0
+          maximum: 2147483647
+        media_width_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        agent_id:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+      - id
+      - code
+      - name
+      - windows_queue
+      - dpi
+      - media_width_mm
+      - agent_id
+      - is_active
+    LabelPrinterRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 48
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        windows_queue:
+          type: string
+          minLength: 1
+          maxLength: 120
+        dpi:
+          allOf:
+          - $ref: '#/components/schemas/DpiEnum'
+          minimum: 0
+          maximum: 2147483647
+        media_width_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        agent_id:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+      - code
+      - media_width_mm
+      - name
+      - windows_queue
+    LabelVariable:
+      type: object
+      description: A name that may appear between {{ }} in a layout.
+      properties:
+        name:
+          type: string
+        label:
+          type: string
+        sample:
+          type: string
+      required:
+      - name
+      - label
+      - sample
     LocationEnum:
       enum:
       - header
@@ -12225,6 +13476,9 @@ components:
         lookup_token:
           type: string
           readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
         customer_email:
           type: string
           format: email
@@ -12300,6 +13554,7 @@ components:
       - id
       - order_number
       - lookup_token
+      - customer_name
       - customer_email
       - channel
       - seller
@@ -12641,6 +13896,22 @@ components:
         * `verified` - Verified
         * `rejected` - Rejected
         * `suspended` - Suspended
+    OutcomeEnum:
+      enum:
+      - printed
+      - failed
+      type: string
+      description: |-
+        * `printed` - printed
+        * `failed` - failed
+    OutputEnum:
+      enum:
+      - pdf
+      - zpl
+      type: string
+      description: |-
+        * `pdf` - PDF
+        * `zpl` - ZPL (thermal)
     POLineItemInputRequest:
       type: object
       properties:
@@ -12991,6 +14262,23 @@ components:
           maxLength: 6
         is_default:
           type: boolean
+    PatchedAdminOrderUpdateRequest:
+      type: object
+      properties:
+        customer_name:
+          type: string
+          maxLength: 150
+        estimated_days:
+          type: integer
+          maximum: 90
+          minimum: 1
+          nullable: true
+        expected_delivery_date:
+          type: string
+          format: date
+          nullable: true
+        shipping_address:
+          $ref: '#/components/schemas/AdminOrderAddressUpdateRequest'
     PatchedAdminProductWriteRequest:
       type: object
       properties:
@@ -13258,6 +14546,28 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+          nullable: true
+        is_active:
+          type: boolean
+    PatchedLabelPrinterUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        windows_queue:
+          type: string
+          minLength: 1
+          maxLength: 120
+        dpi:
+          $ref: '#/components/schemas/DpiEnum'
+        media_width_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        agent_id:
+          type: integer
           nullable: true
         is_active:
           type: boolean
@@ -13614,6 +14924,14 @@ components:
         * `hero` - Hero
         * `promo_bar` - Promo Bar
         * `category` - Category
+    PreviewRequest:
+      type: object
+      properties:
+        layout: {}
+        sample:
+          type: object
+          additionalProperties:
+            type: string
     PriceEstimateInputRequest:
       type: object
       properties:
@@ -14171,6 +15489,34 @@ components:
       - code
       - effective_from
       - name
+    PrintEvent:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        copies_total:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        output:
+          $ref: '#/components/schemas/OutputEnum'
+        reason:
+          type: string
+          maxLength: 255
+        performed_by:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - copies_total
+      - output
+      - reason
+      - performed_by
+      - created_at
     PrintJob:
       type: object
       properties:
@@ -16178,6 +17524,15 @@ components:
       required:
       - variant_id
       - warehouse
+    ReprintRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+      - reason
     RequestForQuote:
       type: object
       properties:
@@ -16843,6 +18198,16 @@ components:
         * `maintenance` - Maintenance
         * `installation` - Installation
         * `repair` - Repair
+    SourceEnum:
+      enum:
+      - generated
+      - manufacturer
+      - imported
+      type: string
+      description: |-
+        * `generated` - Generated in store
+        * `manufacturer` - From the manufacturer
+        * `imported` - Imported
     SourceTypeEnum:
       enum:
       - quote_order
@@ -17396,6 +18761,22 @@ components:
           type: boolean
       required:
       - name
+    SupportCategoryEnum:
+      enum:
+      - order
+      - product
+      - technical
+      - installation
+      - repair
+      - warranty
+      type: string
+      description: |-
+        * `order` - Order
+        * `product` - Product
+        * `technical` - Technical
+        * `installation` - Installation
+        * `repair` - Repair
+        * `warranty` - Warranty
     SupportTicket:
       type: object
       properties:
@@ -17419,7 +18800,7 @@ components:
           readOnly: true
         category:
           allOf:
-          - $ref: '#/components/schemas/CategoryEnum'
+          - $ref: '#/components/schemas/SupportCategoryEnum'
           readOnly: true
         priority:
           allOf:
@@ -17528,6 +18909,104 @@ components:
         * `waiting_customer` - Waiting on Customer
         * `resolved` - Resolved
         * `closed` - Closed
+    Task:
+      type: object
+      description: |-
+        A print order. ``job_number``, ``template`` and ``labels`` come from ``context["jobs"]``
+        (``labels.services.job_summaries``); they are "" and 0 when the view did not supply them.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        label_job_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        printer:
+          type: string
+        status:
+          $ref: '#/components/schemas/TaskStatusEnum'
+        dpi:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        expires_at:
+          type: string
+          format: date-time
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        error:
+          type: string
+          maxLength: 255
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        stuck:
+          type: boolean
+          readOnly: true
+        job_number:
+          type: string
+          readOnly: true
+        template:
+          type: string
+          readOnly: true
+        labels:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - label_job_id
+      - printer
+      - status
+      - dpi
+      - expires_at
+      - sent_at
+      - finished_at
+      - error
+      - created_at
+      - stuck
+      - job_number
+      - template
+      - labels
+    TaskCreateRequest:
+      type: object
+      properties:
+        label_job_id:
+          type: integer
+          minimum: 1
+        printer_id:
+          type: integer
+        reason:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - label_job_id
+      - printer_id
+    TaskStatusEnum:
+      enum:
+      - queued
+      - sent
+      - printed
+      - failed
+      - expired
+      - cancelled
+      type: string
+      description: |-
+        * `queued` - Queued
+        * `sent` - Sent
+        * `printed` - Printed
+        * `failed` - Failed
+        * `expired` - Expired
+        * `cancelled` - Cancelled
     TaxCategory:
       type: object
       properties:
@@ -17860,6 +19339,120 @@ components:
         * `exempt` - Exempt
         * `zero_rated` - Zero-Rated (Exports / SEZ)
         * `non_gst` - Non-GST
+    Template:
+      type: object
+      properties:
+        is_published:
+          type: boolean
+          readOnly: true
+          default: false
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          maxLength: 48
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/LabelCategoryEnum'
+        width_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        height_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        sheet_config: {}
+        is_system:
+          type: boolean
+          description: Starter template. Copy it to change the size.
+        is_active:
+          type: boolean
+      required:
+      - is_published
+      - id
+      - code
+      - name
+      - category
+      - width_mm
+      - height_mm
+      - sheet_config
+      - is_system
+      - is_active
+    TemplateCreateRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 48
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        category:
+          $ref: '#/components/schemas/LabelCategoryEnum'
+        width_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        height_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        sheet_config: {}
+        layout: {}
+      required:
+      - category
+      - code
+      - height_mm
+      - name
+      - width_mm
+    TemplateVersion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/PublishStatusEnum'
+        width_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        height_mm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        sheet_config: {}
+        schema_json: {}
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - version
+      - status
+      - width_mm
+      - height_mm
+      - sheet_config
+      - schema_json
+      - published_at
+      - created_at
     TicketAssignmentRule:
       type: object
       properties:
@@ -17867,7 +19460,7 @@ components:
           type: integer
           readOnly: true
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/SupportCategoryEnum'
         assignee:
           type: integer
         is_active:
@@ -17881,7 +19474,7 @@ components:
       type: object
       properties:
         category:
-          $ref: '#/components/schemas/CategoryEnum'
+          $ref: '#/components/schemas/SupportCategoryEnum'
         assignee:
           type: integer
         is_active:
@@ -18145,6 +19738,32 @@ components:
       - name
       - unit
       - value
+    VariantChoice:
+      type: object
+      description: A variant offered by the variant picker on the print screens.
+      properties:
+        id:
+          type: integer
+        sku:
+          type: string
+        product_name:
+          type: string
+        variant_name:
+          type: string
+        brand_name:
+          type: string
+        is_active:
+          type: boolean
+        barcode:
+          type: string
+      required:
+      - id
+      - sku
+      - product_name
+      - variant_name
+      - brand_name
+      - is_active
+      - barcode
     VariantCompatibility:
       type: object
       properties:

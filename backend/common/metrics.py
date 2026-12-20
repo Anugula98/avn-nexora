@@ -15,6 +15,7 @@ from common import counters
 from common.models import DeadLetterTask
 from events.models import DomainEvent
 from inventory.reconciliation import LAST_CHECK_KEY
+from labelprint.services import health_metrics as label_health
 from manufacturing.models import PrintJob
 from orders.models import Order
 from payments.models import Payment, PaymentEvent, ReconciliationMismatch
@@ -95,6 +96,32 @@ def _health_lines() -> list[str]:
             "avn_domain_event_oldest_waiting_seconds",
             "Age of the oldest event the worker has not handled. Grows while no worker runs.",
             round((now - oldest).total_seconds()) if oldest else 0,
+        ),
+    ]
+    labels = label_health()
+    lines += [
+        *_gauge(
+            "avn_label_agents_silent", "Active print agents that have not called for 5 minutes.",
+            labels["agents_silent"],
+        ),
+        *_gauge(
+            "avn_label_print_tasks_waiting",
+            "Thermal print orders still queued 5 minutes after they were made.",
+            labels["tasks_waiting"],
+        ),
+        *_gauge(
+            "avn_label_print_tasks_stuck",
+            "Thermal print orders sent to an agent that never reported back.",
+            labels["tasks_stuck"],
+        ),
+        *_gauge(
+            "avn_label_print_tasks_failed_total", "Thermal print orders the agent reported failed.",
+            labels["tasks_failed"], kind="counter",
+        ),
+        *_gauge(
+            "avn_label_signing_problem",
+            "1 while label printing is on but print orders cannot be signed (avn.W007).",
+            labels["signing_problem"],
         ),
     ]
     if check := cache.get(LAST_CHECK_KEY):

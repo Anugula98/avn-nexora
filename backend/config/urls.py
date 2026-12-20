@@ -61,6 +61,8 @@ urlpatterns = [
     path("api/v1/", include("support.urls")),
     path("api/v1/", include("cms.urls")),
     path("api/v1/", include("media_master.urls")),
+    path("api/v1/", include("labels.urls")),
+    path("api/v1/", include("labelprint.urls")),
 ]
 
 if settings.DEBUG:
