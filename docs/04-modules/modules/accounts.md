@@ -51,7 +51,7 @@ Sign-up, sign-in, email confirmation, code reuse, two-step for staff, forged log
 ## Known limitations
 
 - There is no self-service way to delete an account or to download personal data ([PROD-091](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-091)).
-- Role groups hold only our named permissions, so most Django admin screens open for superusers only ([PROD-080](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080)).
+- Role groups hold our named permissions and the Django admin permissions of `ROLE_ADMIN_ACCESS` in `rbac.py`, without delete; every `migrate` sets them back to the code ([PROD-080](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080)).
 
 ## Reference
 

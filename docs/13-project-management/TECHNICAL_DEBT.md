@@ -4,7 +4,7 @@ Parts of the code that work, but cost time or carry a risk. Faults are in [known
 
 | Debt | Why it matters | Way out | Size |
 | --- | --- | --- | --- |
-| Two permission systems (named permissions and Django's table permissions) | Roles do not work in Django admin | One source for both ([PROD-080](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080)) | Medium |
+| Two permission systems (named permissions and Django's table permissions) | A role needs both; `rbac.py` keeps them side by side | One source for both | Small |
 | Two price sources (variant; price master) | Staff change the wrong one | Connect or remove ([PROD-093](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-093)) | Large |
 | Two tax sources (variant's rate; tax master) | Same | Same | Medium |
 | Two content systems (Wagtail; `cms` in Django admin) | Editors need two places | Move legal pages and banners to Wagtail | Medium |

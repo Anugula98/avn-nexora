@@ -189,7 +189,7 @@ A range such as "API-002 to 005" links to its first operation.
 
 | Function | What is missing | Launch item |
 | --- | --- | --- |
-| FR-005 | Role accounts cannot open most admin screens | [PROD-080](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080) |
+| FR-005 | Resolved 2026-12-20: each role opens its own admin screens, without delete | [PROD-080](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080) |
 | FR-015, FR-016 | Checkout does not use tax mappings and price lists | [PROD-093](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-093) |
 | FR-017 | Coupon exclusions have no effect at checkout | [PROD-083](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-083) |
 | FR-024 | Invoice number too long | [PROD-047](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-047) |

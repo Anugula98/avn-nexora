@@ -69,6 +69,5 @@ Tests for all of this: `common/tests/test_permission_matrix.py`, `common/tests/t
 
 ## Known gaps
 
-- Most roles cannot open their Django admin screens ([PROD-080](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080)).
 - The person who creates a stock adjustment can approve it ([PROD-104](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-104)).
 - Some status fields can be edited by hand in Django admin, past the rules ([PROD-085](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-085)).

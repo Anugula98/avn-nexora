@@ -17,7 +17,7 @@ What people click, from start to end. Rules and errors are in the linked process
 
 ## Staff
 
-Staff work in Django admin at `/admin/`. "Superuser only" marks work that the role made for it cannot do there today ([PROD-080](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080)).
+Staff work in Django admin at `/admin/`. Each role opens its own screens ([screens per role](../08-ui-ux/ROLE_BASED_SCREENS.md)).
 
 | Workflow | Where | Who can do it today |
 | --- | --- | --- |
@@ -27,12 +27,12 @@ Staff work in Django admin at `/admin/`. "Superuser only" marks work that the ro
 | Retry a refund | *Orders*, filter *refund due* → *Refund cancelled order in full (retry)* | Finance |
 | Work through print jobs | Shop page `/admin/manufacturing` | Manufacturing Operator |
 | Price a quote | Shop page `/admin/quotations` | Quotation Manager |
-| Correct stock | *Stock Adjustments* → add → *Approve selected stock adjustments* | Superuser only |
+| Correct stock | *Stock Adjustments* → add → *Approve selected stock adjustments* | Inventory Manager |
 | Correct stock, simple form | Shop page `/admin/inventory` → *Adjust Stock* | Inventory Manager |
-| Change products and prices | *Products*, *Variants*, imports | Superuser only |
+| Change products and prices | *Products*, *Variants*, imports | Product Manager |
 | Import products from a CSV text | Shop page `/admin/products` → *Import CSV* | Product Manager |
 | Create a coupon | Shop page `/admin/marketing` → *Create Coupon* | Marketing |
-| Publish pages | Django admin *CMS Pages & Slugs*; Wagtail at `/cms-admin/` | Superuser only; Wagtail also for members of its own groups |
+| Publish pages | Django admin *CMS Pages & Slugs*; Wagtail at `/cms-admin/` | Content Editor; Wagtail for members of its own groups |
 | Answer tickets | API only | Support Agent, through the API |
 
 ## Screens a customer moves through

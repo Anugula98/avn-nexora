@@ -42,7 +42,7 @@ An event is saved with its change, so neither can be lost alone. Today the handl
 
 ## ADR-009: Staff work in Django admin
 
-One place for staff work, with rights and history already there. The seven staff pages in the shop stay, but get no new features. Open: most roles cannot open their screens yet ([PROD-080](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080)).
+One place for staff work, with rights and history already there. The seven staff pages in the shop stay, but get no new features. Each role opens its own screens ([PROD-080](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080)).
 
 ## ADR-011: 3D files up to 10 MB, straight to the API
 

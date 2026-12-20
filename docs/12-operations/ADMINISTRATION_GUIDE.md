@@ -10,7 +10,7 @@ How staff work in Django admin, Wagtail and the staff pages of the shop.
 
 After five wrong attempts, wait a minute. Lost phone: a superuser removes your two-step login on your user page.
 
-**Which screens you see depends on your account.** Most roles cannot open their screens in Django admin yet; [screens per role](../08-ui-ux/ROLE_BASED_SCREENS.md) shows what works. Until that is fixed, the tasks below marked * need a superuser.
+**Which screens you see depends on your role.** [Screens per role](../08-ui-ux/ROLE_BASED_SCREENS.md) shows what each role sees and changes. Nobody but a superuser can delete; switch setup data off instead.
 
 ## The side menu
 
@@ -51,7 +51,7 @@ Screens for money and history are read only. Use their actions instead.
 
 The refund leaves at once and cannot be undone. A partial refund also closes the order as *refunded*.
 
-## Products, prices and stock *
+## Products, prices and stock
 
 | Task | How |
 | --- | --- |
@@ -68,19 +68,19 @@ The refund leaves at once and cannot be undone. A partial refund also closes the
 
 - **Quotes** at `/admin/quotations` in the shop: look at the file, enter price, delivery and GST, send or reject.
 - **Print jobs** at `/admin/manufacturing`: assign printer and spool → start → pause if needed → complete with the weight used → quality check → pack. A failed job creates a new one.
-- **Print prices** *: *Pricing Configs*. A new version applies to new estimates; old quotes keep theirs.
-- **Options** *: materials, colours, qualities, finishes. A resin colour needs its resin type.
+- **Print prices**: *Pricing Configs*. A new version applies to new estimates; old quotes keep theirs.
+- **Options**: materials, colours, qualities, finishes. A resin colour needs its resin type.
 
 ## Companies, support, personalised products
 
 | Task | Where |
 | --- | --- |
-| Verify a company * | *Organisations* → status |
-| Agreed prices * | In the company |
+| Verify a company | *Organisations* → status |
+| Agreed prices | In the company |
 | Quotes and purchase orders of companies | Only through the API |
 | Answer a ticket | Only through the API |
 | Upload a preview, start production | Only through the API |
-| Help articles * | *Help Articles* |
+| Help articles | *Help Articles* |
 
 The API-only tasks are a known gap ([PROD-081](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081)).
 
@@ -94,9 +94,9 @@ The API-only tasks are a known gap ([PROD-081](../PRODUCTION_LAUNCH_BLOCKERS.md#
 
 Do not rely on a publish date in the future: nothing starts it.
 
-**Terms, privacy, shipping, returns:** Django admin, *CMS Pages & Slugs* *. Importing the policy file replaces the pages and hides them until you publish them again. No page may still show text in [brackets].
+**Terms, privacy, shipping, returns:** Django admin, *CMS Pages & Slugs*. Importing the policy file replaces the pages and hides them until you publish them again. No page may still show text in [brackets].
 
-## Settings *
+## Settings
 
 | Setting | Where | Careful |
 | --- | --- | --- |
@@ -106,11 +106,11 @@ Do not rely on a publish date in the future: nothing starts it.
 | Return window, eligible types, warranty charge | *Return and Warranty Settings* | |
 | Seller, GSTIN | *Sellers* | With any GSTIN the shop charges GST |
 
-## Staff accounts *
+## Staff accounts (Admin)
 
 1. *Users* → *Add*: email address, a fresh password, *staff status*, and one group (role).
 2. Ask the person to sign in at once: who signs in first with the password chooses the phone for two-step login.
-3. If the role needs more screens today, give the table permissions to the **person**, not to the group. A group falls back to its standard at the next customer registration.
+3. If the person needs one more screen for a while, give that table permission to the **person**, not to the group. Each deploy sets the groups back to `backend/accounts/rbac.py`.
 4. When somebody leaves, take away *active*. Do not delete the account.
 
 ## Accounting export

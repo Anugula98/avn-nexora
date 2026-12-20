@@ -17,7 +17,6 @@ What does not work as people expect, and what to do meanwhile. Details, evidence
 
 | Issue | Meanwhile | ID |
 | --- | --- | --- |
-| Most roles see no screens in Django admin | Superuser, or permissions for the person | [PROD-080](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080) |
 | No screen to answer tickets or upload previews | API, or email outside the system | [PROD-081](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081) |
 | Excluded categories of a coupon still get the discount | Do not use exclusions | [PROD-083](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-083) |
 | Price lists, tiers and shipping rates change nothing at the checkout | Change the price of the variant | [PROD-093](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-093) |
