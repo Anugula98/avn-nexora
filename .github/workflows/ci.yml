@@ -293,6 +293,28 @@ jobs:
           path: frontend/lighthouse-results.json
           if-no-files-found: ignore
 
+  print-agent:
+    name: print agent (Go)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: print-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: print-agent/go.mod
+      - name: Formatted
+        run: test -z "$(gofmt -l .)"
+      - name: Vet (Linux and Windows)
+        run: |
+          go vet ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
+      - name: Tests (includes byte-for-byte checks against the server's test vectors)
+        run: go test -race -count=1 ./...
+      - name: Windows build
+        run: GOOS=windows GOARCH=amd64 go build -o /tmp/printagent.exe ./cmd/printagent
+
   docker-build:
     runs-on: ubuntu-latest
     needs: [backend, frontend]
