@@ -21,6 +21,7 @@ from promotions.services import (
     redeem_coupon,
 )
 from shipping.areas import delivery_area_problem
+from shipping.services import DEFAULT_WEIGHT_GRAMS
 
 
 class CheckoutChangedError(Exception):
@@ -30,6 +31,21 @@ class CheckoutChangedError(Exception):
         self.changes = changes
         self.session = session
         super().__init__("Cart prices or stock changed; please review and confirm.")
+
+
+def _cart_weight_grams(
+    items: list[dict[str, Any]], variants_map: dict[int, dict[str, Any]]
+) -> int:
+    """Weight to price the delivery for. If a product has no weight, at least the default 1 kg."""
+    total = 0
+    incomplete = False
+    for item in items:
+        weight = variants_map[int(item["variant_id"])]["weight_grams"]
+        if weight:
+            total += int(weight) * int(item["quantity"])
+        else:
+            incomplete = True
+    return max(total, DEFAULT_WEIGHT_GRAMS) if incomplete else total
 
 
 def _compute_session_totals(
@@ -47,13 +63,17 @@ def _compute_session_totals(
     if not items:
         raise ValidationError("Cart is empty.")
 
+    variants_map = get_variants_by_ids([int(i["variant_id"]) for i in items])
+
     if problem := delivery_area_problem(pin_code):
         raise ValidationError(problem)
     try:
         svc = shipping_provider.check_serviceability(pin_code)
         if not svc.serviceable:
             raise ValidationError(svc.reason)
-        rates = shipping_provider.get_rates(pin_code, weight_grams=1000)
+        rates = shipping_provider.get_rates(
+            pin_code, weight_grams=_cart_weight_grams(items, variants_map)
+        )
         shipping_inr = rates[0].rate_inr if rates else Decimal("0.00")
         estimated_days = rates[0].estimated_days if rates else svc.estimated_days
     except (TimeoutError, OSError):
@@ -61,13 +81,13 @@ def _compute_session_totals(
         shipping_inr = Decimal("149.00")
         estimated_days = 5
 
-    variant_ids = [int(i["variant_id"]) for i in items]
-    variants_map = get_variants_by_ids(variant_ids)
-
     promo_lines = [
         CartLineInput(
             variant_id=int(i["variant_id"]),
             line_total_inr=Decimal(str(i["line_total_inr"])),
+            category_slug=variants_map[int(i["variant_id"])]["category_slug"],
+            parent_category_slug=variants_map[int(i["variant_id"])]["parent_category_slug"],
+            brand_slug=variants_map[int(i["variant_id"])]["brand_slug"],
         )
         for i in items
     ]

@@ -22,7 +22,7 @@ Rules the software enforces today. "Setting" means staff can change the value in
 | BR-R16 | A payment that arrives for a cancelled order is refunded | Code | `payments/services.py` |
 | BR-R17 | Refunds of one payment can never add up to more than was paid, and credit notes never to more than the invoice | Database | triggers `refund_total_lte_paid`, `creditnote_total_lte_invoice` |
 | BR-R18 | An issued invoice or credit note never changes. Numbers have no gaps within a seller and financial year, which starts on 1 April | Code and database | `invoices/services.py` |
-| BR-R19 | Only a paid order can be shipped, and a custom print only after a quality check. With several print jobs, one passed check is enough ([PROD-094](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-094)) | Code | `shipping/services.py`, `manufacturing/services.py` |
+| BR-R19 | Only a paid order can be shipped, and a custom print only after a quality check. With several print jobs, all must pass; cancelled and reprinted ones do not count | Code | `shipping/services.py`, `manufacturing/services.py` |
 | BR-R20 | Compatibility between products is shown as confirmed only after staff verify it | Setting: verify action | `catalog/compatibility_services.py` |
 | BR-R21 | A return can be requested only for a delivered order, within 7 days, for the product types staff allow | Setting: *Return and Warranty Settings* | `returns/services.py` |
 | BR-R22 | A 3D file may have at most 10 MB | Setting: *Printing storage settings* | `printing/services.py` |

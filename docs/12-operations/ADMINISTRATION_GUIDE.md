@@ -62,7 +62,7 @@ The refund leaves at once and cannot be undone. A partial refund also closes the
 | Correct stock | *Stock Adjustments* → *Add* → save → action *Approve selected stock adjustments* |
 | Move stock | *Stock Transfers* → *Add* → *Dispatch* → *Receive* |
 | Opening stock | Import a count file. A second, different count is reported, not applied |
-| Coupon | *Coupons* → *Add*. Excluded categories and brands have **no effect** today ([PROD-083](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-083)) |
+| Coupon | *Coupons* → *Add*. Excluded categories and brands get no discount; write their slugs. A main category covers its subcategories |
 
 ## Custom printing
 

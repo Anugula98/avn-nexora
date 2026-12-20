@@ -44,7 +44,7 @@ Discount spread, limits, dates and simultaneous use.
 
 ## Known limitations
 
-- Checkout does not pass the category and brand of a product, so exclusions have no effect there ([PROD-083](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-083)).
+- An excluded main category also excludes its subcategories.
 
 ## Reference
 

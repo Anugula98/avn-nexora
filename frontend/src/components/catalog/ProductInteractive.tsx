@@ -78,6 +78,7 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
         withQuery("/shipping/estimate/", {
           pin_code: cleaned,
           lead_time_days: product.lead_time_days || 0,
+          weight_grams: product.weight_grams ? product.weight_grams * quantity : undefined,
         }),
       );
       setPinEstimate(data);

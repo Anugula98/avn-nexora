@@ -21,7 +21,7 @@ Each test case is an automated test file, a browser journey or a script in the r
 | TC-015 | Warehouses, transfers, suppliers and goods receipt service | Backend | FR-053, FR-054, FR-056 | `inventory/tests/test_wms_procurement.py` |
 | TC-016 | Checkout totals, GST split, coupon, changed price, repeated confirmation | Backend, unit, browser | FR-013 | `checkout/tests/test_checkout.py`, `frontend/src/__tests__/checkout.test.tsx`, `frontend/e2e/checkout.spec.ts` |
 | TC-017 | Seller details, and selling without GST | Backend | FR-014 | `checkout/tests/test_seller.py`, `checkout/tests/test_seller_without_gst.py` |
-| TC-018 | Coupon limits, dates and discount split | Backend | FR-017 | `promotions/tests/test_promotions.py` |
+| TC-018 | Coupon limits, dates and discount split | Backend | FR-017 | `promotions/tests/test_promotions.py`, `checkout/tests/test_weight_and_exclusions.py` |
 | TC-019 | Tax classification, GSTIN check and estimate | Backend | FR-015 | `tax/tests/test_tax_system.py` |
 | TC-020 | Price lists, quantity prices and print price formula | Backend | FR-016, FR-034 | `pricing/tests/test_pricing_master.py`, `pricing/tests/test_pricing_engine.py` |
 | TC-021 | Payment success, failure, retry and repeated webhooks | Backend, browser | FR-018, FR-019, FR-020, FR-021 | `payments/tests/test_payments.py`, `payments/tests/test_webhook_idempotency.py`, `frontend/e2e/journeys/purchase.spec.ts` |

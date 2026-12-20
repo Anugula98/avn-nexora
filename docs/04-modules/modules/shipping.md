@@ -48,7 +48,7 @@ Every request and answer of both couriers against stand-ins, delivery areas and 
 ## Known limitations
 
 - Never used with a live account ([PROD-003](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-003)).
-- The screen *Shipping rates* has no effect ([PROD-092](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-092)).
+- The screen *Shipping rates* has no effect ([PROD-112](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-112)).
 - Return parcels are not tracked.
 
 ## Reference
@@ -77,6 +77,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `mark_shipment_delivered` | `shipping/services.py` | For a locked shipment that is not delivered yet. |
 | `create_shipment_for_order` | `shipping/services.py` | Create or retry a shipment for a paid/processing order without duplicating. |
 | `record_tracking_event` | `shipping/services.py` | Idempotently record a tracking event and map courier status to Order status. |
+| `get_courier_delivered_at` | `shipping/services.py` | When the courier says it delivered the order's parcel, or None. |
 | `sync_shipment_tracking` | `shipping/services.py` | Fetch live tracking from the shipment's courier and persist events + expected delivery. |
 | `poll_active_shipments` | `shipping/services.py` | Fallback polling task for active shipments. |
 | `estimate_delivery_for_pin` | `shipping/services.py` | Return serviceability, shipping rate, and expected delivery date for a PIN code. |

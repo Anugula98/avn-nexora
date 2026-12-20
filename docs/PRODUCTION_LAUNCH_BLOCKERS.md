@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-18). Production does not exist yet, and 8 P0 and 26 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-20). Production does not exist yet, and 8 P0 and 27 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -8,16 +8,16 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 
 | | Number |
 | --- | --- |
-| Findings in total | 105 |
-| Open | 77 |
+| Findings in total | 106 |
+| Open | 74 |
 | Open P0 | 8 |
-| Open P1 | 26 |
-| Open P2 | 23 |
+| Open P1 | 27 |
+| Open P2 | 19 |
 | Open P3 | 20 |
-| Open, confirmed blockers | 48 |
+| Open, confirmed blockers | 45 |
 | Open, potential blockers that need a check | 10 |
 | Open, non-blocking improvements | 19 |
-| Resolved | 28 |
+| Resolved | 32 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -130,6 +130,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
 | [PROD-073](#prod-073) | Policy pages are missing | Confirmed blocker | Open | Owner, lawyer |
 | [PROD-074](#prod-074) | Cloudinary address in production | Potential blocker requiring verification | Open | Owner |
+| [PROD-112](#prod-112) | Delivery prices stop rising at 2 kg | Confirmed blocker | Open | Owner |
 | [PROD-080](#prod-080) | Most roles cannot open their Django admin screens | Resolved blocker | Resolved | Engineering |
 | [PROD-081](#prod-081) | No screens for some staff and customer tasks | Resolved blocker | Resolved | Owner, engineering |
 | [PROD-091](#prod-091) | Customers cannot delete or download their data | Resolved blocker | Resolved | Engineering |
@@ -148,18 +149,14 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
 | [PROD-071](#prod-071) | Sample data in the shop | Potential blocker requiring verification | Open | Owner |
 | [PROD-082](#prod-082) | Total of a converted company order lacks GST | Confirmed blocker | Open | Engineering |
-| [PROD-083](#prod-083) | Exclusions of a coupon do nothing | Confirmed blocker | Open | Engineering |
 | [PROD-084](#prod-084) | Missed ticket deadlines are not noticed | Confirmed blocker | Open | Engineering |
 | [PROD-085](#prod-085) | Some statuses can be edited by hand | Confirmed blocker | Open | Engineering |
 | [PROD-089](#prod-089) | Unknown product address answers 200 | Confirmed blocker | Open | Engineering |
 | [PROD-090](#prod-090) | No lock file for Python | Confirmed blocker | Open | Engineering |
-| [PROD-092](#prod-092) | Delivery price ignores the weight | Confirmed blocker | Open | Engineering |
 | [PROD-093](#prod-093) | Price lists, tiers and tax mappings do not reach the checkout | Confirmed blocker | Open | Owner, engineering |
-| [PROD-094](#prod-094) | Shipping opens after the first checked print | Confirmed blocker | Open | Engineering |
 | [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
 | [PROD-097](#prod-097) | Some emails can be lost | Confirmed blocker | Open | Engineering |
 | [PROD-099](#prod-099) | Personalised products have no price or payment | Confirmed blocker | Open | Owner, engineering |
-| [PROD-100](#prod-100) | Return period counts from the wrong day | Confirmed blocker | Open | Engineering |
 | [PROD-107](#prod-107) | 47 findings in the base images need a yes | Confirmed blocker | Open | Owner |
 
 ### P3: Improvement
@@ -216,6 +213,10 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-077](#prod-077) | Allowed returns were refused | P2 | Fixed 2026-12-16 |
 | [PROD-078](#prod-078) | Who pays shipping for a warranty claim | P3 | Built 2026-12-16 |
 | [PROD-079](#prod-079) | Policy pages could be imported only once | P2 | Fixed 2026-12-16. Content: [PROD-073](#prod-073) |
+| [PROD-083](#prod-083) | Exclusions of a coupon do nothing | P2 | Fixed 2026-12-20 |
+| [PROD-092](#prod-092) | Delivery price ignores the weight | P2 | Fixed 2026-12-20. The price steps and the unused table: [PROD-112](#prod-112) |
+| [PROD-094](#prod-094) | Shipping opens after the first checked print | P2 | Fixed 2026-12-20 |
+| [PROD-100](#prod-100) | Return period counts from the wrong day | P2 | Fixed 2026-12-20 |
 
 ## Details
 
@@ -1974,7 +1975,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Exclusions of a coupon do nothing |
 | Priority | P2 |
 | Category | Promotions |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Excluded categories and brands are not given to the calculation at checkout. |
 | Business impact | Discounts on goods that should have none |
 | Technical impact | Checkout sends no category or brand |
@@ -1987,8 +1988,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Coupon with an excluded category |
 | Acceptance criteria | The excluded line gets no discount |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | Do not use exclusions until fixed |
+| Status | Resolved |
+| Resolution notes | 2026-12-20: the checkout passes the category, its main category and the brand of each line; excluding a main category covers its subcategories. The redemption at order time uses the same lines. Tested in `checkout/tests/test_weight_and_exclusions.py`. |
 
 ### PROD-084
 
@@ -2181,7 +2182,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Delivery price ignores the weight |
 | Priority | P2 |
 | Category | Shipping |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The checkout asks for a price for 1 kg, whatever is in the cart. The table *Shipping rates* has no effect. |
 | Business impact | Loss on heavy parcels |
 | Technical impact | Weight is fixed; the table is not read |
@@ -2194,8 +2195,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Cart of 5 kg |
 | Acceptance criteria | The price matches the courier's |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | The real parcel uses the right weight |
+| Status | Resolved |
+| Resolution notes | 2026-12-20: the checkout adds up the weights of the cart and asks for that price; a product without a weight counts as a parcel of at least 1 kg. The delivery check on the product page sends the weight too. Tested in `checkout/tests/test_weight_and_exclusions.py`. What is left is [PROD-112](#prod-112). |
 
 ### PROD-093
 
@@ -2227,7 +2228,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Shipping opens after the first checked print |
 | Priority | P2 |
 | Category | Manufacturing |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | An order with several prints can ship when one passed the check. |
 | Business impact | Incomplete or unchecked parcel |
 | Technical impact | The gate looks for any passed job |
@@ -2240,8 +2241,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Order with two jobs |
 | Acceptance criteria | Both must pass |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | Until then: check by hand |
+| Status | Resolved |
+| Resolution notes | 2026-12-20: every job of the order must have passed or be packed; cancelled jobs and failed ones that were printed again do not count. The message names the jobs that are still open. Tested in `manufacturing/tests/test_ship_gate.py`. |
 
 ### PROD-095
 
@@ -2365,7 +2366,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Return period counts from the wrong day |
 | Priority | P2 |
 | Category | Returns |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | It counts from the last change of the order, not from delivery. *Received* and *inspected* are never set. |
 | Business impact | Too long or disputed periods |
 | Technical impact | Any change of the order moves the date |
@@ -2378,8 +2379,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Order delivered 8 days ago, changed today |
 | Acceptance criteria | The return is refused |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-20: the period counts from the courier's delivery time, else from the first time the order became delivered; a later change or a rejected return does not move it. Tested in `returns/tests/test_return_period.py`. The statuses *Received* and *inspected* are still not set by any step; this does not change the period. |
 
 ### PROD-101
 
@@ -2633,6 +2634,29 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Responsible role | Engineering |
 | Status | Open |
 | Resolution notes | — |
+
+### PROD-112
+
+| | |
+| --- | --- |
+| Title | Delivery prices stop rising at 2 kg |
+| Priority | P1 |
+| Category | Shipping |
+| Classification | Confirmed blocker |
+| Description | The price steps are fixed in the code. With Delhivery: 70.00 up to 500 g, 99.00 up to 2 kg, 149.00 for everything above. A parcel of 11 kg costs the customer the same as one of 3 kg. The table *Shipping rates* in Django admin still has no effect. |
+| Business impact | Loss on heavy parcels, such as packs of 10 spools |
+| Technical impact | Prices can only be changed by a developer |
+| Evidence | `get_rates` in `backend/integrations/shipping.py`; nothing reads `ShippingRate` |
+| Affected module | shipping, checkout |
+| Affected file paths | `backend/integrations/shipping.py`, `backend/shipping/models.py` |
+| Root cause | First prices were placeholders; the table was never connected |
+| Recommended resolution | The owner decides the price per weight from the Delhivery contract; then put the steps into the table and read it, or remove the table |
+| Dependencies | [PROD-022](#prod-022) |
+| Required testing | Carts of 0.5, 2, 5 and 11 kg |
+| Acceptance criteria | The price covers what the courier charges |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | Split from [PROD-092](#prod-092) on 2026-12-20. Until then, fill in the product weights |
 
 ## Keeping this file up to date
 

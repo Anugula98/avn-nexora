@@ -49,7 +49,7 @@ Totals, the GST split, selling without GST, changed prices, sellers and repeated
 
 ## Known limitations
 
-- The parcel weight for the rate is fixed at 1 kg ([PROD-092](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-092)).
+- The delivery price uses the weight of the cart; a product without a weight counts as at least 1 kg. The price steps stop at 2 kg ([PROD-112](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-112)).
 - GST on shipping is undecided ([PROD-033](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-033)).
 
 ## Reference
@@ -99,6 +99,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
 - **Used by:** [b2b](b2b.md), [catalog](catalog.md), [invoices](invoices.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [tax](tax.md)
-- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_seller.py`, `test_seller_without_gst.py`
+- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_seller.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
 
 <!-- generated:end -->

@@ -6,6 +6,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-20
+
+- **Delivery price:** follows the weight of the cart, also in the PIN code check on the product page. Products need a weight for this.
+- **Coupons:** excluded categories and brands get no discount.
+- **Custom prints:** an order ships only when all its prints passed the check.
+- **Returns:** the period counts from the delivery, not from the last change of the order.
+
 ### 2026-12-17
 
 - My Orders and every account page have a new layout; each order has its own page.

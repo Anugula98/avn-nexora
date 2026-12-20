@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -316,6 +316,16 @@ def create_order_from_quote(
     )
     emit_order_placed(order, actor=actor)
     return order
+
+
+def get_first_delivered_at(order_id: int) -> datetime | None:
+    """When the order first became delivered. A rejected return sets that status again."""
+    return (
+        OrderStatusHistory.objects.filter(order_id=order_id, to_status=Order.STATUS_DELIVERED)
+        .order_by("created_at", "id")
+        .values_list("created_at", flat=True)
+        .first()
+    )
 
 
 def get_order_basic_by_id(order_id: int) -> dict[str, Any]:

@@ -17,7 +17,11 @@ from events.services import emit
 from integrations.shipping import ShippingProviderError, get_shipping_provider
 from inventory.services import restore_committed_stock
 from orders.models import Order, OrderLine
-from orders.services import get_order_snapshot_for_invoice, transition
+from orders.services import (
+    get_first_delivered_at,
+    get_order_snapshot_for_invoice,
+    transition,
+)
 from payments.services import credit_refund, issue_refund
 from printing.services import check_customer_file
 from printing.storage import save_private_object
@@ -53,6 +57,20 @@ def get_return_policy() -> ReturnPolicySettings:
     return policy
 
 
+def _delivered_at(order_id: int) -> datetime:
+    """The courier's delivery time, else when the order became delivered.
+
+    An order without either falls back to its last change.
+    """
+    from shipping.services import get_courier_delivered_at
+
+    return (
+        get_courier_delivered_at(order_id)
+        or get_first_delivered_at(order_id)
+        or Order.objects.only("updated_at").get(pk=order_id).updated_at
+    )
+
+
 @transaction.atomic
 def create_return_request(
     *,
@@ -67,8 +85,7 @@ def create_return_request(
         raise ValidationError("Returns can only be requested for delivered orders.")
 
     policy = get_return_policy()
-    order_obj = Order.objects.only("updated_at").get(pk=order_id)
-    ref_time = delivered_at or order_obj.updated_at
+    ref_time = delivered_at or _delivered_at(order_id)
     if timezone.now() > ref_time + timedelta(days=policy.return_window_days):
         raise ValidationError(f"Return window of {policy.return_window_days} days has expired.")
 

@@ -98,7 +98,9 @@ def get_variant_pictures(variant_ids: list[int]) -> dict[int, dict[str, str]]:
 def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
     """Batch-fetch variant metadata by IDs."""
     gst = charges_gst()
-    variants = ProductVariant.objects.select_related("product").filter(pk__in=variant_ids)
+    variants = ProductVariant.objects.select_related(
+        "product__brand", "product__category__parent"
+    ).filter(pk__in=variant_ids)
     return {
         v.pk: {
             "id": v.pk,
@@ -111,6 +113,12 @@ def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
             "gst_rate": sales_gst_rate(v.gst_rate, gst=gst),
             "hsn_code": v.hsn_code,
             "is_active": v.is_active and v.product.is_active,
+            "brand_slug": v.product.brand.slug,
+            "category_slug": v.product.category.slug,
+            "parent_category_slug": (
+                v.product.category.parent.slug if v.product.category.parent else ""
+            ),
+            "weight_grams": v.product.weight_grams,
         }
         for v in variants
     }

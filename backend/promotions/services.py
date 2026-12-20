@@ -32,6 +32,7 @@ class CartLineInput:
     line_total_inr: Decimal
     category_slug: str = ""
     brand_slug: str = ""
+    parent_category_slug: str = ""
 
 
 @dataclass(frozen=True)
@@ -90,6 +91,7 @@ def apply_coupon(
         line
         for line in lines
         if line.category_slug.lower() not in excluded_cats
+        and line.parent_category_slug.lower() not in excluded_cats
         and line.brand_slug.lower() not in excluded_brands
         and line.line_total_inr > Decimal("0.00")
     ]

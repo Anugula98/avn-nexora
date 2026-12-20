@@ -127,7 +127,7 @@ Request a return.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `returns.views.ReturnRequestCreateView` |
 | Services | `returns.services.create_return_request` |
-| Related tables | `catalog.ProductVariant`, `events.DomainEvent`, `orders.Order`, `returns.ReturnPolicySettings`, `returns.ReturnRequest` |
+| Related tables | `catalog.ProductVariant`, `events.DomainEvent`, `orders.Order`, `orders.OrderStatusHistory`, `returns.ReturnPolicySettings`, `returns.ReturnRequest` |
 | Called by | `frontend/src/app/account/returns/page.tsx`, `frontend/src/components/storefront/ReturnRequestForm.tsx` |
 
 **Request body** (`application/json`)

@@ -286,6 +286,16 @@ def record_tracking_event(
         return None, False
 
 
+def get_courier_delivered_at(order_id: int) -> datetime | None:
+    """When the courier says it delivered the order's parcel, or None."""
+    return (
+        TrackingEvent.objects.filter(shipment__order_id=order_id, courier_status="delivered")
+        .order_by("occurred_at", "id")
+        .values_list("occurred_at", flat=True)
+        .first()
+    )
+
+
 def _courier_of(shipment: Shipment, known: dict[str, ShippingProvider]) -> ShippingProvider:
     """The courier that has this parcel, whatever the flags say now."""
     name = shipment.courier_service

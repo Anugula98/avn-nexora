@@ -107,6 +107,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md), [events](events.md), [integrations](integrations.md), [inventory](inventory.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [printing](printing.md), [shipping](shipping.md)
 - **Used by:** [cms](cms.md)
-- **Tests** in `backend/returns/tests/`: `test_refund_provider_error.py`, `test_returns.py`, `test_warranty_shipping.py`
+- **Tests** in `backend/returns/tests/`: `test_refund_provider_error.py`, `test_return_period.py`, `test_returns.py`, `test_warranty_shipping.py`
 
 <!-- generated:end -->

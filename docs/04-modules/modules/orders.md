@@ -76,6 +76,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `transition` | `orders/services.py` | Enforce allowed order status transitions, write history and audit log. |
 | `create_order_from_cart` | `orders/services.py` | Create an order from a reserved cart and commit stock in one transaction. |
 | `create_order_from_quote` | `orders/services.py` | Create a pending_payment Order for an accepted custom print quotation. |
+| `get_first_delivered_at` | `orders/services.py` | When the order first became delivered. A rejected return sets that status again. |
 | `get_order_basic_by_id` | `orders/services.py` | — |
 | `get_order_by_id` | `orders/services.py` | — |
 | `list_orders_for_user_ids` | `orders/services.py` | Return summary orders placed by the given user IDs (for B2B org isolation). |

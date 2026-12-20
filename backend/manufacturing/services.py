@@ -949,12 +949,29 @@ def _notify_customer_job_milestone(job: PrintJob, label: str) -> None:
 
 
 def assert_order_ready_to_ship(*, order_id: int) -> None:
-    """Block shipping if order has PrintJobs and none has passed QC/packing."""
+    """Block shipping until every PrintJob of the order has passed QC/packing.
+
+    Cancelled jobs, and failed ones that were printed again, no longer count. If nothing else is
+    left, the order stays blocked: nothing was made for it.
+    """
     jobs = PrintJob.objects.filter(order_id=order_id)
     if not jobs.exists():
         return
-    if not jobs.filter(status__in=[PrintJob.STATUS_QC_PASSED, PrintJob.STATUS_PACKED]).exists():
-        raise ValidationError("Order cannot ship until its print job passes quality inspection.")
+    reprinted = PrintJob.objects.filter(parent_job_id=OuterRef("pk"))
+    needed = list(
+        jobs.exclude(status=PrintJob.STATUS_CANCELLED)
+        .exclude(Q(status=PrintJob.STATUS_FAILED) & Exists(reprinted))
+        .values_list("job_number", "status")
+    )
+    if not needed:
+        raise ValidationError("Order cannot ship: all its print jobs were cancelled.")
+    passed = (PrintJob.STATUS_QC_PASSED, PrintJob.STATUS_PACKED)
+    waiting = sorted(number for number, status in needed if status not in passed)
+    if waiting:
+        raise ValidationError(
+            "Order cannot ship until every print job passes quality inspection. "
+            f"Still open: {', '.join(waiting)}."
+        )
 
 
 def _record_job_cost(job: PrintJob) -> JobCostRecord:

@@ -98,7 +98,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `complete_print_job` | `manufacturing/services.py` | — |
 | `fail_print_job` | `manufacturing/services.py` | — |
 | `reprint_failed_job` | `manufacturing/services.py` | — |
-| `assert_order_ready_to_ship` | `manufacturing/services.py` | Block shipping if order has PrintJobs and none has passed QC/packing. |
+| `assert_order_ready_to_ship` | `manufacturing/services.py` | Block shipping until every PrintJob of the order has passed QC/packing. |
 | `inspect_print_job` | `manufacturing/services.py` | Record QC inspection pass/fail; passing computes cost, failing triggers rework. |
 | `pack_print_job` | `manufacturing/services.py` | — |
 | `handoff_order_to_shipping` | `manufacturing/services.py` | Verify QC gate and create Phase 2 Shipment for a manufactured order. |
@@ -151,6 +151,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [events](events.md), [inventory](inventory.md), [orders](orders.md), [pricing](pricing.md), [printing](printing.md), [quotations](quotations.md), [shipping](shipping.md)
 - **Used by:** [common](common.md), [orders](orders.md), [payments](payments.md), [shipping](shipping.md)
-- **Tests** in `backend/manufacturing/tests/`: `test_manufacturing_jobs.py`, `test_manufacturing_registry.py`, `test_operator_console_list.py`, `test_operator_workflow.py`, `test_order_cancelled.py`, `test_qc_costing_dashboard.py`
+- **Tests** in `backend/manufacturing/tests/`: `test_manufacturing_jobs.py`, `test_manufacturing_registry.py`, `test_operator_console_list.py`, `test_operator_workflow.py`, `test_order_cancelled.py`, `test_qc_costing_dashboard.py`, `test_ship_gate.py`
 
 <!-- generated:end -->
