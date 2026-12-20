@@ -6,10 +6,43 @@ Staging runs on [Render](https://render.com) from the Blueprint in [`render.yaml
 with the database on [Neon](https://neon.com). Mail is not set up yet: staging writes mails to the
 service log. Razorpay runs in **test mode** only.
 
-Status (2026-12-11): **deployed** by the owner as `avn-nexora-frontend` and `avn-nexora-backend`
+Status (2026-12-20): **deployed** by the owner as `avn-nexora-frontend` and `avn-nexora-backend`
 (names differ from `render.yaml`). Results of the first checks: "Staging checks" below.
 
+## Current addresses (2026-12-20)
+
+| What | Address |
+| --- | --- |
+| Shop (main address, owner's choice) | https://avn-nexora-frontend.onrender.com |
+| API and Django admin | https://avn-nexora-backend.onrender.com (admin: `/admin/`) |
+| Razorpay webhook (test mode) | `https://avn-nexora-backend.onrender.com/api/v1/payments/webhook/` |
+| Old Vercel shop | https://avn-nexora-vo5q.vercel.app sends every page to the same page on the Render shop (permanent, 308) |
+
+Address settings on the two services:
+
+| Service | Key | Value |
+| --- | --- | --- |
+| Shop | `NEXT_PUBLIC_SITE_URL` | `https://avn-nexora-frontend.onrender.com` |
+| Shop | `NEXT_PUBLIC_API_URL` | `https://avn-nexora-frontend.onrender.com/api/v1` |
+| Shop | `INTERNAL_API_URL` | `https://avn-nexora-backend.onrender.com/api/v1` |
+| API | `NEXT_PUBLIC_SITE_URL` | `https://avn-nexora-frontend.onrender.com` |
+
+- `NEXT_PUBLIC_SITE_URL` never ends in `/api/v1`. With it, `robots.txt`, the sitemap and the page
+  addresses given to search engines are wrong (found and fixed 2026-12-20).
+- The API needs `NEXT_PUBLIC_SITE_URL` too. Without it, links in emails and the admin's shop links
+  open `http://localhost` (found and fixed 2026-12-20).
+- To check both from outside: `/robots.txt` on the shop names `/sitemap.xml` on the shop's own address, and
+  `/api/v1/cms/about/` on the API contains the shop's address, not `localhost`.
+- The Vercel redirect is the rule "Redirect shop to Render" in the Vercel project `avn-nexora-vo5q`
+  (CDN, Routing Rules). Keep that project: deleting it removes the redirect. It builds from another
+  GitHub repository, so a push to this one does not update it.
+- The running services use Render's free plan in Oregon, not the plans and region below. They sleep when
+  idle, so the first visit can take 50 seconds or more.
+
 ## What gets created
+
+This section and "Steps" describe a new setup from `render.yaml`. For the services that run today,
+use "Current addresses" above instead of the `avn-staging-...` names.
 
 | Render service | Type | Plan | Purpose |
 | --- | --- | --- | --- |
@@ -43,6 +76,7 @@ the pre-deploy command; check current prices on Render before creating.
    | `DATABASE_URL` | Neon pooled string |
    | `DATABASE_URL_DIRECT` | Neon direct string |
    | `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS` | `https://avn-staging-web.onrender.com` |
+   | `NEXT_PUBLIC_SITE_URL` | `https://avn-staging-web.onrender.com`, for links in emails and the admin |
    | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | **test-mode** keys, regenerated first ([PROD-024](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-024)) |
    | `RAZORPAY_WEBHOOK_SECRET` | its own value, also entered in the Razorpay webhook (step 5) |
    | `SHIPROCKET_WEBHOOK_TOKEN` | any long random value (production settings refuse webhooks without it) |
@@ -58,7 +92,7 @@ the pre-deploy command; check current prices on Render before creating.
 
    Leave the API's *Docker Command* empty, as it is today: the image's own command updates the database and
    allows 300 seconds per upload. The `--threads 4` in `render.yaml` is part of a whole command; alone it would
-   stop the API from starting. No worker runs there (seen 2026-12-16), so 3D checks and queued emails wait.
+   stop the API from starting. No worker runs there (seen 2026-12-20), so 3D checks and queued emails wait.
 4. **Deploy** and check: `https://avn-staging-api.onrender.com/readyz` returns 200 (database and
    cache reachable), the storefront loads, the worker log shows `celery@... ready` and beat
    sending `expire-unpaid-orders` every 5 minutes.
