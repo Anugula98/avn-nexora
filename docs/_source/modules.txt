@@ -15,6 +15,8 @@ checkout | Checkout and sellers | Calculates shipping, discount and GST, and pla
 orders | Orders | The order, its lines and its allowed status changes | Implemented
 payments | Payments and refunds | Takes payments, refunds them and compares both with the provider | Implemented; never used with live keys
 invoices | Invoices and credit notes | Issues numbered, unchangeable invoices and credit notes | Implemented; not reviewed by an accountant
+labels | Labels and barcodes | Barcodes for variants, versioned label layouts, label jobs and their print history, as PDF or ZPL | Implemented and tested on Linux behind a flag; not yet proven on real printers
+labelprint | Label print queue | Signed print orders for thermal printers, taken by a print agent on a shop PC | Implemented and tested on Linux behind a flag; the Windows agent has not run on Windows
 accounting | Accounting export | Gives finance the files an accountant needs | Implemented; not reviewed by an accountant
 shipping | Shipping | Books couriers, tracks parcels and limits delivery areas | Implemented; never used with a live courier account
 returns | Returns and warranty | Returns, inspection, refunds, warranty registration and claims | Implemented

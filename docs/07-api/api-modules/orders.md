@@ -42,6 +42,7 @@ Example 200 response (`list of Order`):
     "id": 1,
     "order_number": "text",
     "lookup_token": "text",
+    "customer_name": "text",
     "customer_email": "customer@example.com",
     "channel": "text",
     "seller": {
@@ -57,8 +58,7 @@ Example 200 response (`list of Order`):
     "tax_inr": "499.00",
     "shipping_inr": "499.00",
     "total_inr": "499.00",
-    "estimated_days": 1,
-    "expected_delivery_date": "2026-12-17"
+    "estimated_days": 1
   }
 ]
 ```
@@ -79,7 +79,7 @@ Read full details of one order for staff.
 
 | Name | In | Type | Required | Notes |
 | --- | --- | --- | --- | --- |
-| `order_id` | path | int | Yes | — |
+| `order_id` | path | integer | Yes | — |
 
 **Responses**
 
@@ -88,6 +88,33 @@ Read full details of one order for staff.
 | 200 | Success |
 | 403 | Not signed in, not allowed, or the CSRF token is missing |
 | 404 | Not found, not visible to this caller, or hidden by a feature flag |
+
+Example 200 response (`Order`):
+
+```json
+{
+  "id": 1,
+  "order_number": "text",
+  "lookup_token": "text",
+  "customer_name": "text",
+  "customer_email": "customer@example.com",
+  "channel": "text",
+  "seller": {
+    "legal_name": "text",
+    "trade_name": "text",
+    "gstin": "text",
+    "state_name": "text",
+    "address": "text"
+  },
+  "status": "pending_payment",
+  "subtotal_inr": "499.00",
+  "discount_inr": "499.00",
+  "tax_inr": "499.00",
+  "shipping_inr": "499.00",
+  "total_inr": "499.00",
+  "estimated_days": 1
+}
+```
 
 ## API-363 · PATCH `/api/v1/admin/orders/<int:order_id>/`
 
@@ -106,16 +133,35 @@ Read full details of one order for staff.
 
 | Name | In | Type | Required | Notes |
 | --- | --- | --- | --- | --- |
-| `order_id` | path | int | Yes | — |
+| `order_id` | path | integer | Yes | — |
 
-**Request body** (`application/json`, checked by `AdminOrderUpdateSerializer`)
+**Request body** (`application/json`)
 
-| Field | Type | Required |
-| --- | --- | --- |
-| `customer_name` | char | No |
-| `estimated_days` | integer | No |
-| `expected_delivery_date` | date | No |
-| `shipping_address` | adminorderaddressupdateserializer | No |
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `customer_name` | string | No | at most 150 characters |
+| `estimated_days` | integer | No | at least 1; at most 90 |
+| `expected_delivery_date` | date | No | — |
+| `shipping_address` | object | No | — |
+
+Example request:
+
+```json
+{
+  "customer_name": "text",
+  "estimated_days": 1,
+  "expected_delivery_date": "2026-12-17",
+  "shipping_address": {
+    "recipient_name": "text",
+    "phone": "text",
+    "line1": "text",
+    "line2": "text",
+    "city": "text",
+    "state": "text",
+    "pin_code": "text"
+  }
+}
+```
 
 **Responses**
 
@@ -125,6 +171,33 @@ Read full details of one order for staff.
 | 400 | The input is invalid, or a business rule refuses the request |
 | 403 | Not signed in, not allowed, or the CSRF token is missing |
 | 404 | Not found, not visible to this caller, or hidden by a feature flag |
+
+Example 200 response (`Order`):
+
+```json
+{
+  "id": 1,
+  "order_number": "text",
+  "lookup_token": "text",
+  "customer_name": "text",
+  "customer_email": "customer@example.com",
+  "channel": "text",
+  "seller": {
+    "legal_name": "text",
+    "trade_name": "text",
+    "gstin": "text",
+    "state_name": "text",
+    "address": "text"
+  },
+  "status": "pending_payment",
+  "subtotal_inr": "499.00",
+  "discount_inr": "499.00",
+  "tax_inr": "499.00",
+  "shipping_inr": "499.00",
+  "total_inr": "499.00",
+  "estimated_days": 1
+}
+```
 
 ## API-218 · POST `/api/v1/admin/orders/<int:order_id>/transition/`
 
@@ -172,6 +245,7 @@ Example 200 response (`Order`):
   "id": 1,
   "order_number": "text",
   "lookup_token": "text",
+  "customer_name": "text",
   "customer_email": "customer@example.com",
   "channel": "text",
   "seller": {
@@ -187,8 +261,7 @@ Example 200 response (`Order`):
   "tax_inr": "499.00",
   "shipping_inr": "499.00",
   "total_inr": "499.00",
-  "estimated_days": 1,
-  "expected_delivery_date": "2026-12-17"
+  "estimated_days": 1
 }
 ```
 
@@ -219,6 +292,7 @@ Example 200 response (`list of Order`):
     "id": 1,
     "order_number": "text",
     "lookup_token": "text",
+    "customer_name": "text",
     "customer_email": "customer@example.com",
     "channel": "text",
     "seller": {
@@ -234,8 +308,7 @@ Example 200 response (`list of Order`):
     "tax_inr": "499.00",
     "shipping_inr": "499.00",
     "total_inr": "499.00",
-    "estimated_days": 1,
-    "expected_delivery_date": "2026-12-17"
+    "estimated_days": 1
   }
 ]
 ```
@@ -275,6 +348,7 @@ Example 200 response (`Order`):
   "id": 1,
   "order_number": "text",
   "lookup_token": "text",
+  "customer_name": "text",
   "customer_email": "customer@example.com",
   "channel": "text",
   "seller": {
@@ -290,8 +364,7 @@ Example 200 response (`Order`):
   "tax_inr": "499.00",
   "shipping_inr": "499.00",
   "total_inr": "499.00",
-  "estimated_days": 1,
-  "expected_delivery_date": "2026-12-17"
+  "estimated_days": 1
 }
 ```
 
@@ -340,6 +413,7 @@ Example 200 response (`Order`):
   "id": 1,
   "order_number": "text",
   "lookup_token": "text",
+  "customer_name": "text",
   "customer_email": "customer@example.com",
   "channel": "text",
   "seller": {
@@ -355,8 +429,7 @@ Example 200 response (`Order`):
   "tax_inr": "499.00",
   "shipping_inr": "499.00",
   "total_inr": "499.00",
-  "estimated_days": 1,
-  "expected_delivery_date": "2026-12-17"
+  "estimated_days": 1
 }
 ```
 

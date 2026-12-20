@@ -185,6 +185,22 @@ Each of the 29 areas has a page in `07-api/api-modules/`, linked from the [API c
 | [DATA_PRIVACY.md](14-compliance/DATA_PRIVACY.md) | What we collect, why, and what customers can ask for. |
 | [RETENTION_POLICY.md](14-compliance/RETENTION_POLICY.md) | Draft. |
 
+## Label printing (ABMS)
+
+Implemented and tested on Linux; not yet proven on Windows or on real printers.
+
+| Document | Content |
+| --- | --- |
+| [IMPLEMENTATION_TRACKER.md](abms/IMPLEMENTATION_TRACKER.md) | State of each label-printing and POS phase. |
+| [00_repo_audit.md](abms/00_repo_audit.md) | How the ABMS specification fits the existing code. |
+| [labels_api.md](abms/labels_api.md) | The staff label and barcode API. |
+| [print_agent_protocol.md](abms/print_agent_protocol.md) | Wire protocol between the server and the print agent. |
+| [print_agent_threat_model.md](abms/print_agent_threat_model.md) | Threats to the print agent and the controls against them. |
+| [windows_pilot_checklist.md](abms/windows_pilot_checklist.md) | What a person must test on a Windows PC and a printer before go-live. |
+| [reprint_approval_design.md](abms/reprint_approval_design.md) | Design only: approval before a label reprint. |
+| [label_images_design.md](abms/label_images_design.md) | Design only: logos and marks on labels. |
+| [pos_decision_brief.md](abms/pos_decision_brief.md) | Business and CA decisions that block POS. Nothing is built. |
+
 ## Pointers
 
 Comments in the code, CI and settings still name these files. They only lead to the new place: [API_DOCUMENTATION.md](API_DOCUMENTATION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_ERD.md](DATABASE_ERD.md), [DEPLOYMENT.md](DEPLOYMENT.md), [F3_REPORT.md](F3_REPORT.md), [INTEGRATIONS.md](INTEGRATIONS.md), [LAUNCH_GATE.md](LAUNCH_GATE.md), [PRODUCTION_RENDER.md](PRODUCTION_RENDER.md), [SECURITY.md](SECURITY.md), [STAGING_RENDER.md](STAGING_RENDER.md), [TESTING.md](TESTING.md).

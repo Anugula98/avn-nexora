@@ -7,7 +7,6 @@ from typing import Any
 import pyotp
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.models import Group
 from django.contrib.auth.tokens import default_token_generator
 from django.core import signing
 from django.core.exceptions import ValidationError
@@ -23,7 +22,7 @@ from rest_framework import status
 from rest_framework.exceptions import APIException, AuthenticationFailed
 
 from accounts.models import Address, User
-from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, ensure_rbac_groups, user_requires_mfa
+from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, role_group, user_requires_mfa
 from audit.services import record_audit_event
 from common.services import is_enabled as is_flag_enabled
 
@@ -124,9 +123,7 @@ def register_user(
     user_agent: str = "",
 ) -> tuple[User, str]:
     """Register a new Customer user, send verification email, and record audit log."""
-    customer_group, created = Group.objects.get_or_create(name=ROLE_CUSTOMER)
-    if created:
-        ensure_rbac_groups()
+    customer_group = role_group(ROLE_CUSTOMER)
     user = User.objects.create_user(
         email=email,
         password=password,
@@ -710,7 +707,7 @@ def admin_create_user(
     """Create a user via admin endpoint with RBAC role assignment and audit log."""
     if role not in ALL_ROLES:
         raise ValidationError(f"Unknown role: {role}")
-    ensure_rbac_groups()
+    group = role_group(role)
     user = User.objects.create_user(
         email=email,
         password=password,
@@ -718,7 +715,6 @@ def admin_create_user(
         phone=phone,
         is_email_verified=is_email_verified,
     )
-    group = Group.objects.get(name=role)
     user.groups.add(group)
     record_audit_event(
         action="create",
@@ -757,8 +753,7 @@ def admin_update_user(
         role = data["role"]
         if role not in ALL_ROLES:
             raise ValidationError(f"Unknown role: {role}")
-        ensure_rbac_groups()
-        target.groups.set([Group.objects.get(name=role)])
+        target.groups.set([role_group(role)])
 
     record_audit_event(
         action="update",

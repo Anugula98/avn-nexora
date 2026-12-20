@@ -4,13 +4,16 @@ What is tested, with which tool, and how to run it. Results of earlier runs are 
 
 ## Levels
 
-| Level | Tool | Checks | Size on 2026-12-17 |
+| Level | Tool | Checks | Size on 2026-12-20 |
 | --- | --- | --- | --- |
-| Backend: unit, service, API | pytest on PostgreSQL | Business rules, permissions, database rules, outside systems with stand-ins | About 1,546 tests |
+| Backend: unit, service, API | pytest on PostgreSQL | Business rules, permissions, database rules, outside systems with stand-ins | 1,724 tests |
 | Backend, second opinion | pytest on SQLite | The same without locks and triggers | CI only |
-| Shop: unit and component | Vitest | Components, helpers, API contract | 271 tests in 35 files |
+| Shop: unit and component | Vitest | Components, helpers, API contract | 321 tests in 40 files |
 | Journeys in a browser | Playwright | Purchase, orders, companies, custom print, personalised, support, security headers | 7 CI suites |
 | Accessibility | axe, Lighthouse | WCAG rules that a tool can check | In the browser suites |
+| Label printing | pytest (`labels`, `labelprint`), Vitest (`label_*`, `variant_picker`) | Layouts, barcodes, PDF and ZPL, print queue, signing, replay, retention, staff screens. Implemented and tested on Linux; not yet proven on Windows or real printers | 82 backend tests; 38 shop tests in 4 files (2026-12-20) |
+| Print agent | `go test -race ./...` in `print-agent/` | The Windows agent's protocol, signatures, ZPL allow list, shared test vectors | CI job `print-agent`; Linux only |
+| Agent end to end | `print-agent/e2e/run_e2e.py` | The compiled agent against a real Django server: enrolment, one print, replay refused, tampering refused, revoke. Dry-run file, no printer | By hand; needs Go and PostgreSQL; not in CI |
 | Static | ruff, mypy, ESLint, TypeScript | Style, types | Whole code |
 | Supply chain | pip-audit, npm audit, Trivy | Known holes | CI |
 | Operations | `scripts/ops/` | Restore, outages, rollback | By hand |
@@ -25,6 +28,9 @@ What is tested, with which tool, and how to run it. Results of earlier runs are 
 | One backend module | `cd backend`, then `pytest orders` |
 | Browser journeys | `cd frontend`, then `npx playwright test --project=chromium` |
 | Documentation | `cd backend`, then `python scripts/validate_docs.py` |
+| Label printing | `cd backend`, then `pytest labels labelprint`; `cd frontend`, then `npx vitest run src/__tests__/label_ src/__tests__/variant_picker` |
+| Print agent | `cd print-agent`, then `go test -race -count=1 ./...` |
+| Agent end to end | `cd print-agent`, then `python e2e/run_e2e.py` with `PGHOST`, `PGUSER`, `PGPASSWORD` set (creates and drops its own database) |
 
 Playwright starts its own database, API and shop through `scripts/e2e_stack.py`. It needs PostgreSQL and Redis 6.2 or later; with an older Redis set `E2E_STACK_ARGS=--eager-tasks`. On Windows set `E2E_PYTHON` to the `python.exe` of the virtual environment.
 

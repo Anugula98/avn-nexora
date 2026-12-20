@@ -223,6 +223,7 @@ Example 200 response (`ConfirmedCheckout`):
     "id": 1,
     "order_number": "text",
     "lookup_token": "text",
+    "customer_name": "text",
     "customer_email": "customer@example.com",
     "channel": "text",
     "seller": {
@@ -238,8 +239,7 @@ Example 200 response (`ConfirmedCheckout`):
     "tax_inr": "499.00",
     "shipping_inr": "499.00",
     "total_inr": "499.00",
-    "estimated_days": 1,
-    "expected_delivery_date": "2026-12-17"
+    "estimated_days": 1
   },
   "payment": {
     "provider_order_id": "text",

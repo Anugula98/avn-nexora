@@ -2,6 +2,20 @@
 
 Results of earlier test sessions, newest first. They show what was tested when; they say nothing about the code of today. How to test: [testing strategy](TESTING_STRATEGY.md). Numbers such as "defect 36" belong to the archived reports.
 
+## Label printing, branch `feature/abms-labels` (2026-12-20, local, Windows)
+
+Not committed and not run in CI. Implemented and tested on Linux; not yet proven on Windows or real printers.
+
+| Check | Result |
+| --- | --- |
+| Backend, PostgreSQL, whole suite | 1,717 passed, 7 failed. None of the 7 is in label code: 4 from the order lock in `orders/services.py` (`select_for_update` with a nullable `select_related`, commit `ba327c4`), 1 from view-only rights on the old stock models (`accounts/rbac.py`, PROD-080 work), 2 not proven either way (Sentry test on Python 3.14; a Delhivery test that fails only in the whole run) |
+| `labels`, `labelprint` | All pass (82 tests) |
+| Shop: typecheck, lint, Vitest, production build | All pass; 321 tests in 40 files |
+| `generate_api_docs --check`, `generate_reference_docs --check`, `makemigrations --check` | Up to date; no changes |
+| Go tests and `print-agent/e2e/run_e2e.py` | **Not run**: Go is not installed on this computer |
+| Docker build | **Not run**: Docker was not running |
+| Windows spooler, DPAPI, a real printer, barcode scans | **Not run**: needs the [Windows pilot](../abms/windows_pilot_checklist.md) |
+
 ## CI on `main` (2026-12-17)
 
 Run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547), commit `ef56d7a`, result read from GitHub: **all 11 jobs passed** in 20 minutes, at the first attempt.

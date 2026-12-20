@@ -25,6 +25,7 @@ Status words are explained in the [documentation standards](../DOCUMENTATION_STA
 | Workshop | Connection to Bambu Lab printers | Not implemented; [notes](../03-architecture/INTEGRATION_ARCHITECTURE.md#bambu-lab) | `bambu_lab_connector` (off) |
 | Stock | Warehouses, ledger, adjustments, transfers, suppliers | Implemented | — |
 | Stock | Receiving goods | Service only, no screen | — |
+| Labels | Label designer, templates, barcodes, PDF labels, thermal (ZPL) printing through a Windows print agent ([ABMS](../abms/IMPLEMENTATION_TRACKER.md)) | Implemented and tested on Linux; not yet proven on Windows or real printers | `label_management` (off) |
 | Companies | Registration, agreed prices, enquiries | Implemented | — |
 | Companies | Requests for quote, purchase orders | API only | — |
 | Support | Tickets, service requests, help articles | Implemented for customers; agents use the API | — |

@@ -54,6 +54,9 @@ PUBLIC: dict[str, set[str]] = {
     "api/v1/auth/verify-email/": {"post"},
     "api/v1/auth/verify-email/resend/": {"post"},  # cannot sign in yet; same answer for all
     "api/v1/auth/login/": {"post"},
+    # Print agent enrolment: a one-time code (15 min, single use, hashed) is the credential;
+    # limited to 10 tries an hour per address. Hidden while label_management is off.
+    "api/v1/labelprint/agent/enrol/": {"post"},
     "api/v1/auth/password-reset/": {"post"},
     "api/v1/auth/password-reset/confirm/": {"post"},
     # Public catalogue, tax and price information.

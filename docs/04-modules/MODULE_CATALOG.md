@@ -24,6 +24,8 @@ explained in the [documentation standards](../DOCUMENTATION_STANDARDS.md).
 | MOD-014 | [Orders](modules/orders.md) | The order, its lines and its allowed status changes | Implemented |
 | MOD-015 | [Payments and refunds](modules/payments.md) | Takes payments, refunds them and compares both with the provider | Implemented; never used with live keys |
 | MOD-016 | [Invoices and credit notes](modules/invoices.md) | Issues numbered, unchangeable invoices and credit notes | Implemented; not reviewed by an accountant |
+| MOD-029 | [Labels and barcodes](modules/labels.md) | Barcodes for variants, versioned label layouts, label jobs and their print history, as PDF or ZPL | Implemented and tested on Linux behind a flag; not yet proven on real printers |
+| MOD-030 | [Label print queue](modules/labelprint.md) | Signed print orders for thermal printers, taken by a print agent on a shop PC | Implemented and tested on Linux behind a flag; the Windows agent has not run on Windows |
 | MOD-017 | [Accounting export](modules/accounting.md) | Gives finance the files an accountant needs | Implemented; not reviewed by an accountant |
 | MOD-018 | [Shipping](modules/shipping.md) | Books couriers, tracks parcels and limits delivery areas | Implemented; never used with a live courier account |
 | MOD-019 | [Returns and warranty](modules/returns.md) | Returns, inspection, refunds, warranty registration and claims | Implemented |

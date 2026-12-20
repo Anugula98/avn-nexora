@@ -193,6 +193,31 @@ Diagrams: [entity relationship diagram](ENTITY_RELATIONSHIP_DIAGRAM.md).
 | [`invoices.CreditNote`](tables/invoices.md#db-108--invoicescreditnote) | `invoice_id` | [`invoices.Invoice`](tables/invoices.md#db-107--invoicesinvoice) | many-to-one, required | PROTECT |
 | [`invoices.CreditNote`](tables/invoices.md#db-108--invoicescreditnote) | `order_id` | [`orders.Order`](tables/orders.md#db-089--ordersorder) | many-to-one, required | PROTECT |
 
+## labels
+
+| From | Column | To | Kind | On delete |
+| --- | --- | --- | --- | --- |
+| [`labels.BarcodeIdentifier`](tables/labels.md#db-155--labelsbarcodeidentifier) | `created_by_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
+| [`labels.LabelTemplate`](tables/labels.md#db-156--labelslabeltemplate) | `created_by_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
+| [`labels.LabelTemplateVersion`](tables/labels.md#db-157--labelslabeltemplateversion) | `template_id` | [`labels.LabelTemplate`](tables/labels.md#db-156--labelslabeltemplate) | many-to-one, required | PROTECT |
+| [`labels.LabelTemplateVersion`](tables/labels.md#db-157--labelslabeltemplateversion) | `published_by_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
+| [`labels.LabelTemplateVersion`](tables/labels.md#db-157--labelslabeltemplateversion) | `created_by_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
+| [`labels.LabelJob`](tables/labels.md#db-158--labelslabeljob) | `template_version_id` | [`labels.LabelTemplateVersion`](tables/labels.md#db-157--labelslabeltemplateversion) | many-to-one, required | PROTECT |
+| [`labels.LabelJob`](tables/labels.md#db-158--labelslabeljob) | `created_by_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
+| [`labels.LabelJobItem`](tables/labels.md#db-159--labelslabeljobitem) | `job_id` | [`labels.LabelJob`](tables/labels.md#db-158--labelslabeljob) | many-to-one, required | CASCADE |
+| [`labels.LabelPrintEvent`](tables/labels.md#db-160--labelslabelprintevent) | `job_id` | [`labels.LabelJob`](tables/labels.md#db-158--labelslabeljob) | many-to-one, required | PROTECT |
+| [`labels.LabelPrintEvent`](tables/labels.md#db-160--labelslabelprintevent) | `performed_by_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
+
+## labelprint
+
+| From | Column | To | Kind | On delete |
+| --- | --- | --- | --- | --- |
+| [`labelprint.PrintAgent`](tables/labelprint.md#db-161--labelprintprintagent) | `created_by_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
+| [`labelprint.AgentNonce`](tables/labelprint.md#db-162--labelprintagentnonce) | `agent_id` | [`labelprint.PrintAgent`](tables/labelprint.md#db-161--labelprintprintagent) | many-to-one, required | CASCADE |
+| [`labelprint.LabelPrinter`](tables/labelprint.md#db-163--labelprintlabelprinter) | `agent_id` | [`labelprint.PrintAgent`](tables/labelprint.md#db-161--labelprintprintagent) | many-to-one, optional | SET_NULL |
+| [`labelprint.PrintTask`](tables/labelprint.md#db-164--labelprintprinttask) | `printer_id` | [`labelprint.LabelPrinter`](tables/labelprint.md#db-163--labelprintlabelprinter) | many-to-one, required | PROTECT |
+| [`labelprint.PrintTask`](tables/labelprint.md#db-164--labelprintprinttask) | `created_by_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
+
 ## returns
 
 | From | Column | To | Kind | On delete |

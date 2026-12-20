@@ -17,6 +17,7 @@ The way from today to the first customers, and the state of what is built. Findi
 | Stock, warehouses | Implemented | Receiving supplier goods |
 | Custom print with quotes | Implemented | — |
 | Print production | Implemented | Connection to printers is not planned for launch |
+| Label printing (ABMS) | Implemented and tested on Linux; not yet proven on Windows or real printers | Windows pilot by a person; signing key; flag `label_management` stays off until then |
 | Personalised products | Partially implemented | Staff screens, price, payment |
 | Company accounts | Partially implemented | Screens for quotes and purchase orders, stock |
 | Support | Partially implemented | Agent screen, mail, deadline job |

@@ -120,6 +120,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `get_variant_info` | `catalog/services.py` | Return variant details for cross-app consumers without exposing models. |
 | `get_variant_pictures` | `catalog/services.py` | For each variant its product type and a small picture ("" without one). |
 | `get_variants_by_ids` | `catalog/services.py` | Batch-fetch variant metadata by IDs. |
+| `get_variant_label_data` | `catalog/services.py` | What a printed label needs for one variant, or None if it does not exist. |
+| `search_variants_for_labels` | `catalog/services.py` | Variants whose SKU, title or product name contains ``query`` (or whose id it is). |
 | `get_variant_id_by_sku` | `catalog/services.py` | Resolve a ProductVariant primary key by SKU without exposing models. |
 | `get_variant_sku_map` | `catalog/services.py` | Return a mapping of variant_id -> SKU string. |
 | `get_all_variant_policy_inputs` | `catalog/services.py` | Return SKU and product metadata for inventory policy/review generation. |
@@ -230,7 +232,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
-- **Used by:** [b2b](b2b.md), [cart](cart.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [inventory](inventory.md), [media_master](media_master.md), [orders](orders.md), [pricing](pricing.md), [returns](returns.md), [tax](tax.md)
+- **Used by:** [b2b](b2b.md), [cart](cart.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [inventory](inventory.md), [labels](labels.md), [media_master](media_master.md), [orders](orders.md), [pricing](pricing.md), [returns](returns.md), [tax](tax.md)
 - **Tests** in `backend/catalog/tests/`: `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`
 
 <!-- generated:end -->

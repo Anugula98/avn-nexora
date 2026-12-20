@@ -21,6 +21,7 @@ Read the last lines of the log.
 | --- | --- | --- |
 | Signed out again at once (Safari, Firefox) | The shop was built with the API's address | `NEXT_PUBLIC_API_URL` must be the shop's address. Build again |
 | 403 "CSRF" | Shop address not trusted | `CSRF_TRUSTED_ORIGINS` |
+| Every thermal print order is refused: "cannot be signed" | `LABEL_JOB_SIGNING_KEY` missing or wrong (`avn.W007`) | Set it as in [environment configuration](../11-devops/ENVIRONMENT_CONFIGURATION.md#label-printing) and restart |
 | "Too many requests" for everybody | Visitors cannot be told apart (`avn.W006`) | Set `CLIENT_IP_HEADER` and `SHOP_PROXY_SECRET` on both services |
 | Code refused | Used already, or the phone's clock is wrong | Wait for the next code; set the clock to automatic |
 | A staff member sees no screens | Role without table permissions | [Screens per role](../08-ui-ux/ROLE_BASED_SCREENS.md) |

@@ -49,14 +49,16 @@ CUSTOM_PERMISSIONS: list[tuple[str, str]] = [
     ("manage_support", "Can manage customer support tickets"),
     ("manage_marketing", "Can manage campaigns and promotions"),
     ("manage_content", "Can manage editorial content"),
+    ("manage_labels", "Can design, publish and assign barcodes and label layouts"),
+    ("print_labels", "Can make and print label jobs"),
     ("browse_shop", "Can browse storefront and manage own account"),
 ]
 
 ROLE_PERMISSIONS: dict[str, list[str]] = {
     ROLE_SUPER_ADMIN: [codename for codename, _ in CUSTOM_PERMISSIONS],
     ROLE_ADMIN: [codename for codename, _ in CUSTOM_PERMISSIONS],
-    ROLE_PRODUCT_MANAGER: ["manage_product", "browse_shop"],
-    ROLE_INVENTORY_MANAGER: ["manage_inventory", "browse_shop"],
+    ROLE_PRODUCT_MANAGER: ["manage_product", "manage_labels", "print_labels", "browse_shop"],
+    ROLE_INVENTORY_MANAGER: ["manage_inventory", "print_labels", "browse_shop"],
     ROLE_ORDER_MANAGER: ["manage_order", "browse_shop"],
     ROLE_QUOTATION_MANAGER: ["manage_quotation", "browse_shop"],
     ROLE_MANUFACTURING_OPERATOR: ["manage_manufacturing", "browse_shop"],
@@ -67,72 +69,96 @@ ROLE_PERMISSIONS: dict[str, list[str]] = {
     ROLE_CUSTOMER: ["browse_shop"],
 }
 
-ROLE_ADMIN_APPS: dict[str, tuple[str, ...]] = {
-    ROLE_SUPER_ADMIN: (
-        "accounts",
-        "accounting",
-        "audit",
-        "b2b",
-        "catalog",
-        "checkout",
-        "cms",
-        "common",
-        "editorial",
-        "events",
-        "inventory",
-        "invoices",
-        "manufacturing",
-        "media_master",
-        "notifications",
-        "orders",
-        "payments",
-        "pricing",
-        "printing",
-        "promotions",
-        "quotations",
-        "returns",
-        "shipping",
-        "support",
-        "tax",
-    ),
-    ROLE_ADMIN: (
-        "accounts",
-        "accounting",
-        "audit",
-        "b2b",
-        "catalog",
-        "checkout",
-        "cms",
-        "common",
-        "editorial",
-        "events",
-        "inventory",
-        "invoices",
-        "manufacturing",
-        "media_master",
-        "notifications",
-        "orders",
-        "payments",
-        "pricing",
-        "printing",
-        "promotions",
-        "quotations",
-        "returns",
-        "shipping",
-        "support",
-        "tax",
-    ),
-    ROLE_PRODUCT_MANAGER: ("catalog", "media_master", "pricing"),
-    ROLE_INVENTORY_MANAGER: ("inventory",),
-    ROLE_ORDER_MANAGER: ("orders", "shipping", "returns"),
-    ROLE_QUOTATION_MANAGER: ("quotations", "printing", "b2b"),
-    ROLE_MANUFACTURING_OPERATOR: ("manufacturing", "printing"),
-    ROLE_FINANCE: ("accounting", "invoices", "payments", "tax", "checkout"),
-    ROLE_SUPPORT_AGENT: ("support", "returns"),
-    ROLE_MARKETING: ("promotions",),
-    ROLE_CONTENT_EDITOR: ("cms", "editorial"),
-    ROLE_CUSTOMER: (),
+_ALL_STAFF_APPS: tuple[str, ...] = (
+    "accounts",
+    "accounting",
+    "audit",
+    "b2b",
+    "catalog",
+    "checkout",
+    "cms",
+    "common",
+    "editorial",
+    "events",
+    "inventory",
+    "invoices",
+    "labelprint",
+    "labels",
+    "manufacturing",
+    "media_master",
+    "notifications",
+    "orders",
+    "payments",
+    "pricing",
+    "printing",
+    "promotions",
+    "quotations",
+    "returns",
+    "shipping",
+    "support",
+    "tax",
+)
+
+EDIT = "edit"  # view, add and change
+VIEW = "view"
+
+#: Django admin access of each role, per app. No role may delete: setup data is switched off
+#: instead, and business records are kept (docs/_source/table_purposes.txt). Superusers keep
+#: delete. Screens that check a named permission (see common.admin_ops) work besides these.
+ROLE_ADMIN_ACCESS: dict[str, dict[str, str]] = {
+    ROLE_SUPER_ADMIN: dict.fromkeys(_ALL_STAFF_APPS, EDIT),
+    ROLE_ADMIN: dict.fromkeys(_ALL_STAFF_APPS, EDIT),
+    ROLE_PRODUCT_MANAGER: {
+        "catalog": EDIT,
+        "labels": EDIT,
+        "media_master": EDIT,
+        "pricing": EDIT,
+        "tax": EDIT,
+    },
+    ROLE_INVENTORY_MANAGER: {"inventory": EDIT},
+    ROLE_ORDER_MANAGER: {"orders": EDIT, "shipping": EDIT, "returns": EDIT},
+    ROLE_QUOTATION_MANAGER: {"quotations": EDIT, "printing": EDIT, "b2b": EDIT},
+    ROLE_MANUFACTURING_OPERATOR: {"manufacturing": EDIT, "printing": VIEW},
+    ROLE_FINANCE: {
+        "accounting": EDIT,
+        "invoices": EDIT,
+        "payments": EDIT,
+        "checkout": EDIT,
+        "tax": VIEW,
+    },
+    ROLE_SUPPORT_AGENT: {"support": EDIT, "returns": VIEW},
+    ROLE_MARKETING: {"promotions": EDIT},
+    ROLE_CONTENT_EDITOR: {"cms": EDIT, "editorial": EDIT},
+    ROLE_CUSTOMER: {},
 }
+
+#: Tables that no role adds or changes by hand: append-only ledgers (L) and temporary records (X)
+#: of docs/_source/table_purposes.txt, and the invoice number counter, whose edit would repeat
+#: invoice numbers. The services write them.
+VIEW_ONLY_MODELS: frozenset[str] = frozenset(
+    {
+        "accounting.AccountingExport",
+        "audit.AuditLog",
+        "checkout.CheckoutSession",
+        "events.DomainEvent",
+        "inventory.InventoryMovement",
+        "inventory.InventoryReservation",
+        "inventory.StockLevel",
+        "inventory.StockMovement",
+        "inventory.StockReservation",
+        "invoices.CreditNote",
+        "invoices.Invoice",
+        "invoices.InvoiceCounter",
+        "labelprint.AgentNonce",
+        "labelprint.PrintTask",
+        "labels.BarcodeCounter",
+        "labels.LabelJobItem",
+        "labels.LabelPrintEvent",
+        "pricing.PriceHistory",
+        "printing.ModelFile",
+    }
+)
+
 
 MFA_REQUIRED_ROLES: tuple[str, ...] = (
     ROLE_SUPER_ADMIN,
@@ -153,11 +179,35 @@ def user_requires_mfa(user: Any) -> bool:
     return bool(user.groups.filter(name__in=MFA_REQUIRED_ROLES).exists())
 
 
-def ensure_rbac_groups() -> None:
-    """Create all RBAC groups and ensure their named and Django admin permissions exist.
+def _admin_permissions(role_name: str) -> list[Permission]:
+    """The Django table permissions a role holds, following ROLE_ADMIN_ACCESS."""
+    access = ROLE_ADMIN_ACCESS.get(role_name, {})
+    if not access:
+        return []
+    view_only = {label.lower() for label in VIEW_ONLY_MODELS}
+    found = []
+    for perm in Permission.objects.filter(content_type__app_label__in=access).select_related(
+        "content_type"
+    ):
+        app, model = perm.content_type.app_label, perm.content_type.model
+        action = perm.codename.split("_", 1)[0]
+        if action == "view" and perm.codename == f"view_{model}":
+            found.append(perm)
+        elif (
+            action in ("add", "change")
+            and perm.codename == f"{action}_{model}"
+            and access[app] == EDIT
+            and f"{app}.{model}" not in view_only
+        ):
+            found.append(perm)
+    return found
 
-    Uses ``permissions.add`` rather than ``permissions.set`` so permissions added manually
-    to a group are never wiped out.
+
+def ensure_rbac_groups() -> None:
+    """Create every role and give it exactly the permissions this file defines.
+
+    Runs after every ``migrate`` (see accounts.apps), so a right removed here also leaves the
+    groups. Give a person an extra right on their own user, not on their group.
     """
     from accounts.models import User
 
@@ -175,12 +225,17 @@ def ensure_rbac_groups() -> None:
     for role_name in ALL_ROLES:
         group, _ = Group.objects.get_or_create(name=role_name)
         codenames = ROLE_PERMISSIONS.get(role_name, [])
-        to_add = [perms_by_codename[c] for c in codenames if c in perms_by_codename]
-        admin_apps = ROLE_ADMIN_APPS.get(role_name, ())
-        if admin_apps:
-            to_add.extend(Permission.objects.filter(content_type__app_label__in=admin_apps))
-        if to_add:
-            group.permissions.add(*to_add)
+        named = [perms_by_codename[c] for c in codenames if c in perms_by_codename]
+        group.permissions.set([*named, *_admin_permissions(role_name)])
+
+
+def role_group(role_name: str) -> Group:
+    """The group of a role, creating the roles first if they do not exist yet."""
+    group = Group.objects.filter(name=role_name).first()
+    if group is None:
+        ensure_rbac_groups()
+        group = Group.objects.get(name=role_name)
+    return group
 
 
 def has_permission(user: Any, perm_codename: str | None) -> bool:

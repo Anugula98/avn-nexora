@@ -156,3 +156,14 @@ editorial.EditorialBlogIndexPage | The blog overview in Wagtail | S Wagtail keep
 editorial.EditorialBlogPostPage | Blog posts in Wagtail | S Wagtail keeps revisions
 media_master.MediaAsset | The picture and file library | S Safe delete refuses while something uses it
 media_master.MediaLink | Where a library picture is used: products, brands, categories and site slots | S
+labels.BarcodeCounter | The next in-store barcode number per prefix | T Locked while a number is taken; an edit would repeat barcodes
+labels.BarcodeIdentifier | A scannable EAN-13 or Code 128 value that identifies one variant | S Switched off, not deleted; one primary per variant
+labels.LabelTemplate | A named label layout with its size and category | S Switched off instead of deleted
+labels.LabelTemplateVersion | One version of a label layout: draft, published or archived | S A published version cannot change and is kept
+labels.LabelJob | A request to print labels, with the template version and declarations it used | T
+labels.LabelJobItem | The variants and copies of a label job, with a frozen data snapshot | L The model refuses changes and deletion
+labels.LabelPrintEvent | Every first print and reprint of a label job, with the reason for a reprint | L
+labelprint.PrintAgent | A print agent program on a shop PC, with its public key | S Revoked, not deleted
+labelprint.AgentNonce | Request nonces a print agent used, to refuse replays | X Old rows are removed by a cleanup job
+labelprint.LabelPrinter | A thermal printer an agent prints to: Windows queue, dpi and media width | S Switched off, not deleted
+labelprint.PrintTask | One signed print order for one printer, with its state | T The printed script and signature cannot change; the script itself may be cleared from finished orders after a set time

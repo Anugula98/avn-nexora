@@ -24,6 +24,8 @@ DEFAULT_FLAGS: tuple[tuple[str, str], ...] = (
     ("courier_delhivery", "Send new shipments with Delhivery (used first when both are on)"),
     ("courier_shiprocket", "Send new shipments with Shiprocket (when Delhivery is off)"),
     ("fx_exchange_rates_api", "Exchange-rate admin API (no price calculation reads FX yet)"),
+    # ABMS: barcodes and label printing for staff (docs/abms).
+    ("label_management", "Staff API for barcodes and label printing (off until staff use it)"),
 )
 
 
