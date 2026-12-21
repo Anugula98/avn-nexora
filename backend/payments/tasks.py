@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from celery import shared_task
+from django.conf import settings
 
 from payments.models import PaymentEvent
 from payments.services import (
@@ -10,6 +11,7 @@ from payments.services import (
     issue_missing_invoices,
     process_payment_event,
     process_waiting_events,
+    purge_processed_payment_events,
     reconcile_payments,
 )
 
@@ -51,3 +53,11 @@ def catch_up_payments_task() -> int:
 @shared_task
 def reconcile_payments_task() -> int:
     return reconcile_payments()
+
+
+@shared_task
+def purge_processed_payment_events_task() -> int:
+    """Nightly (PROD-095)."""
+    return purge_processed_payment_events(
+        older_than=timedelta(days=settings.RETENTION_PAYMENT_EVENT_DAYS)
+    )

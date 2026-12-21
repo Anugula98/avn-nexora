@@ -118,6 +118,15 @@ def validate_ticket_attachment(*, file_name: str, payload: bytes) -> str:
     return clean_name
 
 
+def tickets_for_warranty_claims(claim_ids: list[int]) -> dict[int, list[SupportTicket]]:
+    """The tickets opened about each warranty claim, newest first."""
+    found: dict[int, list[SupportTicket]] = {}
+    tickets = SupportTicket.objects.filter(warranty_claim_id__in=claim_ids).order_by("-created_at")
+    for ticket in tickets.only("id", "ticket_number", "status", "warranty_claim_id"):
+        found.setdefault(int(ticket.warranty_claim_id or 0), []).append(ticket)
+    return found
+
+
 @transaction.atomic
 def create_ticket(
     *,

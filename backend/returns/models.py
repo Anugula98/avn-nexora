@@ -134,7 +134,7 @@ class WarrantyClaim(models.Model):
     )
     issue_description = models.TextField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_SUBMITTED)
-    support_ticket_id = models.PositiveBigIntegerField(null=True, blank=True)
+    # Its tickets point here (SupportTicket.warranty_claim_id); the claim keeps no ticket id.
     shipping_charge_inr = models.DecimalField(
         "shipping charge (INR)",
         max_digits=10,

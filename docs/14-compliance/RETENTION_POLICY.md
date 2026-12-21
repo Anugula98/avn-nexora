@@ -10,10 +10,11 @@
 | 3D files | 30 days, setting in Django admin; longer while needed for an order | Open |
 | Personalised pictures and previews | Kept | Open |
 | Return photos, ticket files | Kept | Open |
-| Guest carts, checkout sessions | Kept | Open |
+| Guest carts, checkout sessions | Deleted after 30 days without change (`RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS`) | Open (30 days for now, owner 2026-12-21) |
 | Support tickets | Kept | Open |
 | Audit log with internet addresses | Kept | Open |
 | Business events | Kept | Open |
+| Handled payment webhooks | Deleted after 90 days (`RETENTION_PAYMENT_EVENT_DAYS`); waiting ones stay | Open (90 days for now, owner 2026-12-21) |
 | Email log | Kept | Open |
 | Accounting export files | Emptied after their expiry date | — |
 | Server logs | As long as Render keeps them | Open |

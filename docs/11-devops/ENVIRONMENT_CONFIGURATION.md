@@ -47,6 +47,7 @@ Only read while the `label_management` flag is on ([labelprint](../04-modules/mo
 | --- | --- | --- |
 | `LABEL_JOB_SIGNING_KEY` | — | **Secret.** 32 random bytes in base64, made by `python manage.py make_label_signing_key`. Signs every thermal print order; without a valid key every order is refused (`avn.W007`). Changing it means every print agent must be given the new public key |
 | `LABEL_TASK_TTL_SECONDS` | 600 | Seconds a print order may wait for the agent before it expires |
+| `RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS`, `RETENTION_PAYMENT_EVENT_DAYS` | 30, 30, 90 | Days before the daily clean-up deletes guest carts, checkout sessions and handled payment webhooks (PROD-095) |
 | `LABEL_SCRIPT_RETENTION_DAYS` | 30 | Days a finished print order keeps its ZPL script; hash, state and audit stay (`purge_label_print_data`, daily) |
 
 ## Outside systems

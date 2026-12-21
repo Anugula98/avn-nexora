@@ -79,7 +79,15 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `save_seller` | `checkout/sellers.py` | Save an edited seller together with its audit row. |
 | `create_checkout_session` | `checkout/services.py` | — |
 | `confirm_checkout_session` | `checkout/services.py` | Re-validate cart, coupon, and stock, then idempotently create the Order. |
+| `purge_old_checkout_sessions` | `checkout/services.py` | Delete checkout sessions (address, e-mail, prices) last changed before ``older_than``. |
+| `purge_old_shopping_data_task` | `checkout/tasks.py` | — |
 | `calculate_gst_for_lines` | `checkout/tax.py` | Compute per-line GST split: CGST+SGST for intra-state, IGST for inter-state. |
+
+### Scheduled jobs
+
+| Job | Task | Schedule |
+| --- | --- | --- |
+| `purge-old-shopping-data` | `checkout.tasks.purge_old_shopping_data_task` | every 86400 s |
 
 ### API operations
 
@@ -101,6 +109,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
 - **Used by:** [b2b](b2b.md), [catalog](catalog.md), [common](common.md), [invoices](invoices.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [tax](tax.md)
-- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_seller.py`, `test_seller_registration.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
+- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_retention.py`, `test_seller.py`, `test_seller_registration.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
 
 <!-- generated:end -->

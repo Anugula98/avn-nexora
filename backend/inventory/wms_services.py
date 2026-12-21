@@ -282,14 +282,34 @@ def receive_transfer(transfer: InventoryTransfer, *, actor: Any) -> InventoryTra
 def receive_goods_against_po(
     *,
     po: PurchaseOrder,
-    receipt_number: str,
     items_payload: list[dict[str, Any]],
     actor: Any,
+    receipt_number: str = "",
     supplier_invoice_number: str = "",
 ) -> GoodsReceipt:
-    """Create GoodsReceipt, enforce PO limits, increment stock, and write ledger movements."""
-    if po.status in (PurchaseOrder.STATUS_CANCELLED, PurchaseOrder.STATUS_RECEIVED):
-        raise ValidationError("PurchaseOrder is not open for receiving.")
+    """Create GoodsReceipt, enforce PO limits, increment stock, and write ledger movements.
+
+    Only an approved (or partly received) order is received. Rows with nothing received are
+    skipped. Without a receipt number, one is made from the order number.
+    """
+    po = PurchaseOrder.objects.select_for_update().get(pk=po.pk)
+    if po.status not in (PurchaseOrder.STATUS_APPROVED, PurchaseOrder.STATUS_PARTIALLY_RECEIVED):
+        raise ValidationError(
+            f"The supplier order is {po.get_status_display().lower()}: only an approved order "
+            "can be received."
+        )
+    rows = []
+    for row in items_payload:
+        accepted = int(row.get("accepted_quantity") or 0)
+        rejected = int(row.get("rejected_quantity") or 0)
+        if accepted < 0 or rejected < 0:
+            raise ValidationError("Quantities cannot be negative.")
+        if accepted or rejected:
+            rows.append({**row, "accepted_quantity": accepted, "rejected_quantity": rejected})
+    if not rows:
+        raise ValidationError("Enter at least one quantity received.")
+    if not receipt_number:
+        receipt_number = f"GRN-{po.purchase_order_number}-{po.goods_receipts.count() + 1}"
 
     grn = GoodsReceipt.objects.create(
         receipt_number=receipt_number,
@@ -298,7 +318,7 @@ def receive_goods_against_po(
         supplier_invoice_number=supplier_invoice_number,
         received_by=actor if getattr(actor, "is_authenticated", False) else None,
     )
-    for row in items_payload:
+    for row in rows:
         po_item = PurchaseOrderItem.objects.select_for_update().get(
             pk=row["po_item_id"], purchase_order=po
         )

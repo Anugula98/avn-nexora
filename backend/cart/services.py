@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpRequest
+from django.utils import timezone
 
 from cart.models import Cart, CartItem, WishlistItem
 from catalog.services import get_variant_info, get_variant_pictures, get_variants_by_ids
@@ -221,3 +223,20 @@ def get_cart_for_owner(
 
 def clear_cart_items(cart_id: int) -> None:
     CartItem.objects.filter(cart_id=cart_id).delete()
+
+
+@transaction.atomic
+def purge_guest_carts(*, older_than: timedelta) -> int:
+    """Delete guest carts (no account) untouched for ``older_than``, with their items and holds.
+
+    A cart counts as touched when it or any of its items changed. Returns the carts deleted.
+    """
+    cutoff = timezone.now() - older_than
+    recent = CartItem.objects.filter(updated_at__gte=cutoff).values("cart_id")
+    stale = list(
+        Cart.objects.filter(user_id__isnull=True, updated_at__lt=cutoff).exclude(pk__in=recent)
+    )
+    for cart in stale:
+        release_reservation(owner_key=cart.owner_key())
+    Cart.objects.filter(pk__in=[cart.pk for cart in stale]).delete()
+    return len(stale)

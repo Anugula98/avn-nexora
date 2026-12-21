@@ -138,10 +138,5 @@ A claim under warranty.
 | `registration_id` | bigint | No | — | → [`returns.WarrantyRegistration`](returns.md#db-111--returnswarrantyregistration), on delete CASCADE; index |
 | `issue_description` | text | No | — | — |
 | `status` | varchar(20) | No | `'submitted'` | one of `submitted`, `under_review`, `approved`, `resolved`, `rejected` |
-| `support_ticket_id` | bigint | Yes | — | — |
 | `shipping_charge_inr` | numeric(10, 2) | No | `Decimal('0.00')` | The charge that applied when the customer made the claim. |
 | `created_at` | timestamp with time zone | No | now | — |
-
-**Soft links** (an ID without a foreign key, checked daily)
-
-- `support_ticket_id` → `support.SupportTicket`: DEFECT (F1): bigint column but SupportTicket.id is a UUID, and no code writes it. The working link is SupportTicket.warranty_claim_id. Drop or convert on approval.

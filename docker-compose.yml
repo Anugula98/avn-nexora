@@ -27,6 +27,20 @@ services:
       timeout: 5s
       retries: 10
 
+  # Runs the migrations once, before anything else starts (PROD-086): copies of the API started
+  # together would otherwise run them at the same time.
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    command: python manage.py migrate --noinput
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   backend:
     build:
       context: ./backend
@@ -35,10 +49,14 @@ services:
       - .env
     environment:
       CLIENT_IP_HEADER: X-Real-IP # nginx overwrites it (infrastructure/nginx)
-    command: >
-      sh -c "python manage.py migrate --noinput &&
-             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 300
+    volumes:
+      # Uploaded files outlive the container (PROD-012); the analysis worker reads them.
+      - private_files:/app/private_storage
+      - media_files:/app/media
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -56,7 +74,12 @@ services:
     env_file:
       - .env
     command: celery -A config worker -Q celery -l INFO
+    volumes:
+      - private_files:/app/private_storage
+      - media_files:/app/media
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -70,6 +93,8 @@ services:
       - .env
     command: celery -A config beat -l INFO
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -96,9 +121,14 @@ services:
     read_only: true
     tmpfs:
       - /tmp:size=256m,noexec,nosuid
+    volumes:
+      # Reads the uploaded 3D files, never writes them; no other way out of its network.
+      - private_files:/app/private_storage:ro
     networks:
       - analysis_internal
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
@@ -140,6 +170,8 @@ services:
 
 volumes:
   postgres_data:
+  private_files:
+  media_files:
 
 networks:
   analysis_internal:

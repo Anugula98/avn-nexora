@@ -93,15 +93,18 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `credit_refund` | `payments/services.py` | Credit note for a refund. Never raises: without one, finance gets an open mismatch. |
 | `refund_cancelled_order` | `payments/services.py` | Refund whatever is still captured on a cancelled order. None if nothing is left. |
 | `auto_refund_cancelled_order` | `payments/services.py` | Refund right after a cancellation. Never raises: a failure is flagged for finance. |
+| `purge_processed_payment_events` | `payments/services.py` | Delete webhook records that were handled before ``older_than``; waiting ones stay. |
 | `process_payment_event_task` | `payments/tasks.py` | — |
 | `expire_unpaid_orders_task` | `payments/tasks.py` | — |
 | `catch_up_payments_task` | `payments/tasks.py` | Every 5 minutes: finish payments and invoices whose job was lost in an outage. |
 | `reconcile_payments_task` | `payments/tasks.py` | — |
+| `purge_processed_payment_events_task` | `payments/tasks.py` | Nightly (PROD-095). |
 
 ### Scheduled jobs
 
 | Job | Task | Schedule |
 | --- | --- | --- |
+| `purge-processed-payment-events` | `payments.tasks.purge_processed_payment_events_task` | every 86400 s |
 | `expire-unpaid-orders` | `payments.tasks.expire_unpaid_orders_task` | every 300 s |
 | `catch-up-payments` | `payments.tasks.catch_up_payments_task` | every 300 s |
 | `reconcile-payments` | `payments.tasks.reconcile_payments_task` | every 86400 s |

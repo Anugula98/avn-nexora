@@ -84,13 +84,6 @@ SOFT_LINKS: tuple[SoftLink, ...] = (
     SoftLink("quotations.QuoteStatusHistory", "actor_id", USER, _AUDIT),
     SoftLink("returns.WarrantyRegistration", "user_id", USER, _AUDIT),
     SoftLink(
-        "returns.WarrantyClaim",
-        "support_ticket_id",
-        "support.SupportTicket",
-        "DEFECT (F1): bigint column but SupportTicket.id is a UUID, and no code writes it. "
-        "The working link is SupportTicket.warranty_claim_id. Drop or convert on approval.",
-    ),
-    SoftLink(
         "shipping.Shipment",
         "warehouse_id",
         "inventory.Warehouse",

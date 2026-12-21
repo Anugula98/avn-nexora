@@ -1,21 +1,45 @@
+# Staging overlay (PROD-096): docker compose -f docker-compose.yml -f docker-compose.staging.yml up
+# Every Django service runs with production settings, which refuse to start without their values:
+# copy .env.example to .env.staging (git-ignored) and fill in at least DJANGO_SECRET_KEY,
+# DJANGO_ALLOWED_HOSTS, DATABASE_URL, REDIS_URL, the mail server, the courier login, storage
+# (CLOUDINARY_URL, or ALLOW_LOCAL_FILE_STORAGE=true to use the shared volume) and the virus scanner
+# (CLAMAV_ENABLED=True, CLAMAV_HOST=clamav). Values in .env.staging win over .env.
+x-production: &production
+  env_file:
+    - .env
+    - .env.staging
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.production
+
 services:
+  migrate:
+    <<: *production
+
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    <<: *production
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.production
-    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60
+      CLIENT_IP_HEADER: X-Real-IP
+
+  celery_worker:
+    <<: *production
 
   celery_beat:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    <<: *production
+    command: celery -A config beat --loglevel=info
+
+  analysis_worker:
+    <<: *production
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.production
-    command: celery -A config beat --loglevel=info
-    depends_on:
-      - backend
+      CLAMAV_ENABLED: "True"
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+
+  frontend:
+    env_file:
+      - .env
+      - .env.staging
 
   prometheus:
     image: prom/prometheus:v2.54.1

@@ -226,6 +226,15 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "Asia/Kolkata"
 CELERY_BEAT_SCHEDULE = {
+    # Retention (PROD-095; docs/14-compliance/RETENTION_POLICY.md): once a day.
+    "purge-old-shopping-data": {
+        "task": "checkout.tasks.purge_old_shopping_data_task",
+        "schedule": 86400.0,
+    },
+    "purge-processed-payment-events": {
+        "task": "payments.tasks.purge_processed_payment_events_task",
+        "schedule": 86400.0,
+    },
     "cleanup-abandoned-model-files": {
         "task": "printing.tasks.cleanup_abandoned_model_files",
         "schedule": 3600.0,
@@ -307,6 +316,11 @@ LABEL_JOB_SIGNING_KEY = os.environ.get("LABEL_JOB_SIGNING_KEY", "").strip()
 LABEL_TASK_TTL_SECONDS = int(os.environ.get("LABEL_TASK_TTL_SECONDS", "600"))
 # Days a finished print order keeps its ZPL script (up to 4 MB); hash, state and audit stay.
 LABEL_SCRIPT_RETENTION_DAYS = int(os.environ.get("LABEL_SCRIPT_RETENTION_DAYS", "30"))
+# Days before the nightly clean-up deletes them (PROD-095). Owner's yes 2026-12-21 to 30/30/90 until
+# the data-protection review (PROD-007) decides; change here or in the environment.
+RETENTION_GUEST_CART_DAYS = int(os.environ.get("RETENTION_GUEST_CART_DAYS", "30"))
+RETENTION_CHECKOUT_SESSION_DAYS = int(os.environ.get("RETENTION_CHECKOUT_SESSION_DAYS", "30"))
+RETENTION_PAYMENT_EVENT_DAYS = int(os.environ.get("RETENTION_PAYMENT_EVENT_DAYS", "90"))
 REQUIRE_CLIENT_IP = False  # production: common/checks.py warns when these are missing
 
 # Shared secret the mail provider sends (X-Support-Webhook-Secret) to the inbound-email webhook.

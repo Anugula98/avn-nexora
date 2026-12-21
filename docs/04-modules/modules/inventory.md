@@ -20,7 +20,7 @@ Stock per warehouse, holds, ledger, transfers, suppliers and purchase orders.
 - Serial numbers
 - Counts
 - Reorder rules
-- Suppliers and supplier orders
+- Suppliers and supplier orders; *Receive goods* on a supplier order adds the accepted units to stock
 - Low stock email
 - Daily comparison with the ledger
 - Stock per godown for the scanner and the admin home (read only)
@@ -196,7 +196,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | inventory transfers | Dispatch (takes stock from the source); Receive (adds stock at the destination) |
 | reorder rules | — |
 | supplier products | — |
-| purchase orders | — |
+| purchase orders | Receive goods (adds the accepted units to stock) |
 | goods receipts | — |
 
 ### Commands
@@ -207,6 +207,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md), [events](events.md)
 - **Used by:** [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [labels](labels.md), [manufacturing](manufacturing.md), [orders](orders.md), [returns](returns.md)
-- **Tests** in `backend/inventory/tests/`: `test_inventory.py`, `test_stock_paths.py`, `test_stock_reconciliation.py`, `test_stock_recount.py`, `test_stock_single_source.py`, `test_unsellable_bins.py`, `test_wms_procurement.py`
+- **Tests** in `backend/inventory/tests/`: `test_inventory.py`, `test_receive_goods.py`, `test_stock_paths.py`, `test_stock_reconciliation.py`, `test_stock_recount.py`, `test_stock_single_source.py`, `test_unsellable_bins.py`, `test_wms_procurement.py`
 
 <!-- generated:end -->

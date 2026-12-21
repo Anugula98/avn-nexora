@@ -101,6 +101,7 @@ graph LR
     returns --> payments
     returns --> printing
     returns --> shipping
+    returns --> support
     shipping --> b2b
     shipping --> events
     shipping --> integrations
@@ -140,9 +141,9 @@ graph LR
 | [printing](modules/printing.md) | accounts, audit, common | accounts, cms, manufacturing, pricing, quotations, returns, support |
 | [promotions](modules/promotions.md) | accounts, audit, common | checkout, payments |
 | [quotations](modules/quotations.md) | accounts, audit, checkout, common, events, integrations, notifications, orders, payments, pricing, printing, shipping | accounts, manufacturing, payments |
-| [returns](modules/returns.md) | accounts, audit, catalog, common, events, integrations, inventory, notifications, orders, payments, printing, shipping | cms |
+| [returns](modules/returns.md) | accounts, audit, catalog, common, events, integrations, inventory, notifications, orders, payments, printing, shipping, support | cms |
 | [shipping](modules/shipping.md) | accounts, audit, b2b, common, events, integrations, manufacturing, orders | checkout, manufacturing, notifications, orders, quotations, returns |
-| [support](modules/support.md) | accounts, audit, common, notifications, printing | accounts, cms, common |
+| [support](modules/support.md) | accounts, audit, common, notifications, printing | accounts, cms, common, returns |
 | [tax](modules/tax.md) | accounts, audit, catalog, checkout, common, invoices | accounting, checkout, common, pricing |
 
 ## Modules that import each other

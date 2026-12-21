@@ -77,6 +77,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `save_cart_item_for_later` | `cart/services.py` | — |
 | `get_cart_for_owner` | `cart/services.py` | — |
 | `clear_cart_items` | `cart/services.py` | — |
+| `purge_guest_carts` | `cart/services.py` | Delete guest carts (no account) untouched for ``older_than``, with their items and holds. |
 
 ### API operations
 

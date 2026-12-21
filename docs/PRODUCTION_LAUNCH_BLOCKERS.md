@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 109 |
-| Open | 58 |
+| Open | 56 |
 | Open P0 | 8 |
 | Open P1 | 27 |
-| Open P2 | 12 |
-| Open P3 | 11 |
-| Open, confirmed blockers | 38 |
+| Open P2 | 11 |
+| Open P3 | 10 |
+| Open, confirmed blockers | 37 |
 | Open, potential blockers that need a check | 9 |
-| Open, non-blocking improvements | 11 |
-| Resolved | 51 |
+| Open, non-blocking improvements | 10 |
+| Resolved | 53 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -141,7 +141,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-029](#prod-029) | Part refund closes the order as refunded | Confirmed blocker | Open | Owner, finance |
 | [PROD-033](#prod-033) | GST on delivery charges | Confirmed blocker | Open | Accountant |
 | [PROD-035](#prod-035) | Which document for a refund without an invoice? | Confirmed blocker | Open | Accountant |
-| [PROD-050](#prod-050) | No screen to receive supplier goods | Confirmed blocker | Open | Owner |
 | [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
 | [PROD-071](#prod-071) | Sample data in the shop | Potential blocker requiring verification | Open | Owner |
 | [PROD-093](#prod-093) | Price lists, tiers and tax mappings do not reach the checkout | Confirmed blocker | Open | Owner, engineering |
@@ -163,7 +162,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
 | [PROD-103](#prod-103) | No content security policy | Non-blocking improvement | Open | Engineering |
 | [PROD-104](#prod-104) | One person can create and approve a stock change | Non-blocking improvement | Open | Owner |
-| [PROD-110](#prod-110) | Warranty claim cannot point to a ticket | Non-blocking improvement | Open | Engineering |
 
 ## Resolved findings
 
@@ -186,6 +184,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-046](#prod-046) | Financial year used world time | P2 | Fixed 2026-12-13 |
 | [PROD-048](#prod-048) | Company orders take no stock | P2 | Fixed 2026-12-21 |
 | [PROD-049](#prod-049) | Stock in a blocked bin was sold | P2 | Fixed 2026-12-16 |
+| [PROD-050](#prod-050) | No screen to receive supplier goods | P2 | Fixed 2026-12-21 |
 | [PROD-052](#prod-052) | Order emails were lost with Redis | P1 | Fixed 2026-12-16. Other mails: [PROD-097](#prod-097) |
 | [PROD-055](#prod-055) | Admin login skipped two-step login | P0 | Fixed 2026-12-14 |
 | [PROD-056](#prod-056) | Courier requests were incomplete | P1 | Fixed 2026-12-15. The real proof is [PROD-003](#prod-003) |
@@ -216,6 +215,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-106](#prod-106) | Any staff member may merge product tags | P3 | Fixed 2026-12-21 |
 | [PROD-108](#prod-108) | Two flags are not in the list | P3 | Fixed 2026-12-21 |
 | [PROD-109](#prod-109) | Old restore script is dangerous | P3 | Fixed 2026-12-21 |
+| [PROD-110](#prod-110) | Warranty claim cannot point to a ticket | P3 | Fixed 2026-12-21 |
 | [PROD-111](#prod-111) | Planned pages do not appear by themselves | P3 | Fixed 2026-12-21 |
 | [PROD-113](#prod-113) | Company orders are cancelled after 30 minutes | P2 | Fixed 2026-12-21 |
 | [PROD-114](#prod-114) | Bank payments are refunded outside the system | P3 | Fixed 2026-12-21 |
@@ -497,7 +497,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Check ends with *ok*, and files survive a new container |
 | Responsible role | Engineering lead |
 | Status | Open |
-| Resolution notes | Render uses one worker that reads from Cloudinary |
+| Resolution notes | 2026-12-21: fixed in the files, not run. Uploads live in named volumes (`private_files`, `media_files`) shared by the API and the worker, so they survive a new container; the analysis worker mounts `private_files` read-only and stays on its closed network. The image creates the folders so the volume belongs to the app user. To close: upload a 3D file in compose and see the check end with *ok*, then recreate the API container and download it again |
 
 ### PROD-013
 
@@ -1357,7 +1357,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | No screen to receive supplier goods |
 | Priority | P2 |
 | Category | Inventory |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The service exists, but no screen calls it. |
 | Business impact | Supplier orders never show as received |
 | Technical impact | — |
@@ -1367,11 +1367,11 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Root cause | Never built |
 | Recommended resolution | Decide whether to build it; until then use a stock adjustment |
 | Dependencies | — |
-| Required testing | — |
+| Required testing | Receive part, then the rest, of a supplier order in Django admin |
 | Acceptance criteria | Received goods raise stock and close the order |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | Way around exists |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: *Supplier orders* → tick one → *Receive goods*. The form lists each product with what is still due; accepted units go into stock at the order's godown with a ledger movement, rejected units stay due. The order becomes *partially received*, then *received*. Only an approved order is received; a draft, received or cancelled one is refused, as are negative, too large or empty quantities. Received counts can no longer be typed in the order form. Tested in `inventory/tests/test_receive_goods.py`. |
 
 ### PROD-051
 
@@ -2061,7 +2061,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Migrations run once |
 | Responsible role | Engineering |
 | Status | Open |
-| Resolution notes | Render does it right |
+| Resolution notes | 2026-12-21: fixed in the files, not run (no Docker on the working PC). A one-shot `migrate` service runs before the API and workers start, which wait for it; the image still migrates when started without a command, because the live Render API (made by hand, no Docker Command) relies on it; `render.yaml` runs migrations as a pre-deploy step. To close: `docker compose up` shows `migrate` exiting 0 once, and two API copies start without migrating |
 
 ### PROD-087
 
@@ -2268,7 +2268,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Data is gone after the period |
 | Responsible role | Engineering |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-21, owner's yes to 30/30/90 days until the review ([PROD-007](#prod-007)) decides: daily jobs delete guest carts untouched for 30 days (their stock holds are released), checkout sessions unchanged for 30 days, and handled payment webhooks older than 90 days; waiting webhooks stay. Periods: `RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS`, `RETENTION_PAYMENT_EVENT_DAYS`. Tested in `checkout/tests/test_retention.py`. Still open: return photos, personalised pictures and ticket files, which wait for the review |
 
 ### PROD-096
 
@@ -2291,7 +2291,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | All services are healthy |
 | Responsible role | Engineering |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-21: fixed in the files, not run. The staging overlay gives every Django service (migrate, API, both workers, scheduler, analysis) production settings and a git-ignored `.env.staging` with the values production needs (listed at the top of the file); nginx accepts uploads up to 110 MB, Django checks the real limit. To close: `docker compose -f docker-compose.yml -f docker-compose.staging.yml up` with all services healthy |
 
 ### PROD-097
 
@@ -2599,7 +2599,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Warranty claim cannot point to a ticket |
 | Priority | P3 |
 | Category | Data integrity |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | The field holds a number, tickets have a UUID. |
 | Business impact | None today; the field is unused |
 | Technical impact | Wrong type |
@@ -2612,8 +2612,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | — |
 | Acceptance criteria | A claim opens its ticket |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner's approval of the migration: the unused number column `support_ticket_id` is dropped (`returns/0009`; it stops instead if any claim holds a value). A ticket already names its claim (`warranty_claim_id`), and the claim screen now lists those tickets as links, in the list and on the claim. Tested in `returns/tests/test_warranty_ticket_link.py`. |
 
 ### PROD-111
 

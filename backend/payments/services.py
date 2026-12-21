@@ -774,3 +774,15 @@ def auto_refund_cancelled_order(order_id: int) -> None:
                 "provider_amount_paise": 0,
             },
         )
+
+
+@transaction.atomic
+def purge_processed_payment_events(*, older_than: timedelta) -> int:
+    """Delete webhook records that were handled before ``older_than``; waiting ones stay.
+
+    Their only later use is spotting a repeated webhook, which Razorpay stops sending after a day.
+    """
+    deleted, _ = PaymentEvent.objects.filter(
+        processed=True, created_at__lt=timezone.now() - older_than
+    ).delete()
+    return deleted

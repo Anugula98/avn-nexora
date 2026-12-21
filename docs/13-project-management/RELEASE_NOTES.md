@@ -6,6 +6,16 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-21 (tenth part)
+
+- **Warranty claims and tickets (PROD-110):** the claim screen lists the support tickets about the claim as links. Migration `returns/0009` drops the unused number column `support_ticket_id`; it stops if any claim holds a value there.
+- **Clean-up jobs (PROD-095):** guest carts and checkout sessions unchanged for 30 days, and handled payment webhooks older than 90 days, are deleted once a day. Periods can be changed with `RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS` and `RETENTION_PAYMENT_EVENT_DAYS`. Photos and files wait for the data-protection review.
+- **Docker Compose (PROD-086, PROD-096, PROD-012):** migrations run once in their own service; uploads live in volumes shared with the worker, read-only for the 3D-file checker; the staging overlay gives every service production settings from a git-ignored `.env.staging`; nginx takes uploads up to 110 MB. The image itself is unchanged apart from the upload folders, so the live Render API still updates its database on start. Not run yet: there is no Docker on the working PC.
+
+### 2026-12-21 (ninth part)
+
+- **Receive supplier goods (PROD-050):** *Supplier orders* → *Receive goods* records accepted and rejected units per product, raises stock at the order's godown and closes the order when everything has come. Only approved orders are received. No migrations, no new settings.
+
 ### 2026-12-21 (eighth part)
 
 - **Bank refunds (PROD-114):** company orders paid by bank are refunded in the system. Finance pays back by bank, then records the bank reference on the cancelled order (*Record bank refund of a cancelled company order*) or on the return. The credit note is issued and the *refund due* difference closed. No migrations, no new settings.

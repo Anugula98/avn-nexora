@@ -64,6 +64,7 @@ The refund leaves at once and cannot be undone. A partial refund also closes the
 | Correct stock | *Stock Adjustments* → *Add* → save → action *Approve selected stock adjustments* |
 | Move stock | *Stock Transfers* → *Add* → *Dispatch* → *Receive* |
 | Opening stock | Import a count file. A second, different count is reported, not applied |
+| Supplier delivery | *Supplier orders*: set the order to *Approved*, then tick it → *Receive goods* → accepted and rejected units per product. Accepted units go into stock; the order closes when everything has come |
 | Find a product by barcode | *Scan barcode*: scan, type the code or SKU, or *Use camera*. Shows prices and stock per godown |
 | Starter data | Import the files of `backend/data/import/` on their screens, in the order of its `README.md` |
 | Fields that link to another record | Type part of the name or code in the search box; lists show *CODE - Name* |

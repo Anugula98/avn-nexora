@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**151 migrations** in 28 modules.
+**152 migrations** in 28 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -54,7 +54,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | printing | 8 | `0008_keep_uploads_30_days` |
 | promotions | 4 | `0004_f1_db_constraints` |
 | quotations | 4 | `0004_f1_db_constraints` |
-| returns | 8 | `0008_return_all_goods_the_policy_covers` |
+| returns | 9 | `0009_remove_warrantyclaim_support_ticket_id` |
 | shipping | 6 | `0006_deliveryarea` |
 | support | 3 | `0003_f1_db_constraints` |
 | tax | 3 | `0003_f1_db_constraints` |
@@ -131,6 +131,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | returns | `0004_f1_foreign_key_constraints` | Python | Yes |
 | returns | `0005_f1_db_constraints` | Python | Yes |
 | returns | `0008_return_all_goods_the_policy_covers` | Python | Yes |
+| returns | `0009_remove_warrantyclaim_support_ticket_id` | Python | Yes |
 | shipping | `0002_f1_prepare_foreign_keys` | Python | Yes |
 | shipping | `0003_f1_foreign_key_constraints` | Python | Yes |
 | shipping | `0004_f1_db_constraints` | Python | Yes |

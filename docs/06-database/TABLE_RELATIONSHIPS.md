@@ -412,7 +412,6 @@ These columns hold an ID without a foreign key. `common/integrity.py` gives the 
 | `promotions.CouponRedemption` | `user_id` | `AUTH_USER_MODEL` | Audit/actor trail: the e-mail snapshot is kept, the account may be deleted. |
 | `quotations.QuoteStatusHistory` | `actor_id` | `AUTH_USER_MODEL` | Audit/actor trail: the e-mail snapshot is kept, the account may be deleted. |
 | `returns.WarrantyRegistration` | `user_id` | `AUTH_USER_MODEL` | Audit/actor trail: the e-mail snapshot is kept, the account may be deleted. |
-| `returns.WarrantyClaim` | `support_ticket_id` | `support.SupportTicket` | DEFECT (F1): bigint column but SupportTicket.id is a UUID, and no code writes it. The working link is SupportTicket.warranty_claim_id. Drop or convert on approval. |
 | `shipping.Shipment` | `warehouse_id` | `inventory.Warehouse` | Default of 1 predates multi-warehouse; fix before converting. |
 | `support.SupportTicket` | `order_id` | `orders.Order` | Tickets may cite any order id. |
 | `support.SupportTicket` | `product_id` | `catalog.Product` | Context only. |

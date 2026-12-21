@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from cart.services import get_cart_summary
 from catalog.services import get_variants_by_ids
@@ -282,3 +284,15 @@ def confirm_checkout_session(
     if changed_error is not None:
         raise changed_error
     raise RuntimeError("Unreachable")
+
+
+@transaction.atomic
+def purge_old_checkout_sessions(*, older_than: timedelta) -> int:
+    """Delete checkout sessions (address, e-mail, prices) last changed before ``older_than``.
+
+    A confirmed one is no longer needed: its order keeps its own copy of the address and prices.
+    """
+    deleted, _ = CheckoutSession.objects.filter(
+        updated_at__lt=timezone.now() - older_than
+    ).delete()
+    return deleted

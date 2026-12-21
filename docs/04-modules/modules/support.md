@@ -76,6 +76,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- | --- |
 | `read_attachment` | `support/services.py` | — |
 | `validate_ticket_attachment` | `support/services.py` | — |
+| `tickets_for_warranty_claims` | `support/services.py` | The tickets opened about each warranty claim, newest first. |
 | `create_ticket` | `support/services.py` | — |
 | `list_customer_tickets` | `support/services.py` | — |
 | `assert_ticket_access` | `support/services.py` | Return True if user is Support Agent/staff; raise PermissionError for non-owners. |
@@ -141,7 +142,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [notifications](notifications.md), [printing](printing.md)
-- **Used by:** [accounts](accounts.md), [cms](cms.md), [common](common.md)
+- **Used by:** [accounts](accounts.md), [cms](cms.md), [common](common.md), [returns](returns.md)
 - **Tests** in `backend/support/tests/`: `test_admin_workflows.py`, `test_deadlines.py`, `test_inbound_secret_setting.py`, `test_inbound_sender.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
 
 <!-- generated:end -->

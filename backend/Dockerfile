@@ -23,10 +23,14 @@ COPY . .
 
 RUN DJANGO_SETTINGS_MODULE=config.settings.development python manage.py collectstatic --noinput
 
+# The upload folders exist in the image, so a volume mounted there belongs to app (PROD-012).
 RUN addgroup --system app && adduser --system --ingroup app app && \
+    mkdir -p /app/private_storage /app/media && \
     chown -R app:app /app
 USER app
 
 EXPOSE 8000
 
+# The live Render API has no Docker Command and relies on this one (docs/11-devops/STAGING_RENDER.md):
+# it migrates on start. Compose and render.yaml run migrations as a step of their own (PROD-086).
 CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 3 --timeout 300"]

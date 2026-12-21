@@ -2,9 +2,11 @@ from collections.abc import Callable
 from typing import Any
 
 from django.contrib import admin, messages
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.exceptions import ValidationError
 from django.db.models import QuerySet
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse
+from django.template.response import TemplateResponse
 from unfold.admin import ModelAdmin, TabularInline
 
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
@@ -33,7 +35,12 @@ from inventory.models import (
     WarehouseLocation,
 )
 from inventory.wms_csv import import_wms_csv_text
-from inventory.wms_services import approve_adjustment, dispatch_transfer, receive_transfer
+from inventory.wms_services import (
+    approve_adjustment,
+    dispatch_transfer,
+    receive_goods_against_po,
+    receive_transfer,
+)
 
 
 @admin.register(Warehouse)
@@ -439,6 +446,8 @@ class SupplierProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
 class PurchaseOrderItemInline(TabularInline):
     model = PurchaseOrderItem
     extra = 1
+    # Counted by *Receive goods*, which also raises the stock; typed here they would not.
+    readonly_fields = ("received_quantity", "rejected_quantity")
 
 
 @admin.register(PurchaseOrder)
@@ -453,6 +462,74 @@ class PurchaseOrderAdmin(ModelAdmin):
         "order_date",
     )
     list_filter = ("status", "warehouse")
+    actions = ["receive_goods_action"]
+
+    @admin.action(
+        description="Receive goods (adds the accepted units to stock)", permissions=["change"]
+    )
+    def receive_goods_action(
+        self, request: HttpRequest, queryset: QuerySet[PurchaseOrder]
+    ) -> HttpResponse | None:
+        from catalog.services import get_variants_by_ids
+
+        selected = request.POST.getlist(ACTION_CHECKBOX_NAME)
+        po = self.get_queryset(request).filter(pk__in=selected).first()
+        if len(selected) != 1 or po is None:
+            messages.error(request, "Select a single supplier order to receive.")
+            return None
+        items = list(po.items.order_by("pk"))
+        error = ""
+        if request.POST.get("apply"):
+            try:
+                payload = [
+                    {
+                        "po_item_id": item.pk,
+                        "accepted_quantity": int(request.POST.get(f"accepted_{item.pk}") or 0),
+                        "rejected_quantity": int(request.POST.get(f"rejected_{item.pk}") or 0),
+                    }
+                    for item in items
+                ]
+                grn = receive_goods_against_po(
+                    po=po,
+                    items_payload=payload,
+                    actor=request.user,
+                    supplier_invoice_number=(request.POST.get("supplier_invoice") or "").strip(),
+                )
+            except ValueError:
+                error = "Quantities must be whole numbers."
+            except ValidationError as exc:
+                error = "; ".join(exc.messages)
+            else:
+                po.refresh_from_db()
+                messages.success(
+                    request,
+                    f"{po.purchase_order_number}: receipt {grn.receipt_number} saved, stock "
+                    f"raised. The order is now {po.get_status_display().lower()}.",
+                )
+                return None
+        variants = get_variants_by_ids([item.variant_id for item in items])
+        rows = [
+            {
+                "item": item,
+                "sku": variants.get(item.variant_id, {}).get("sku", f"variant {item.variant_id}"),
+                "name": variants.get(item.variant_id, {}).get("product_name", ""),
+                "open": max(item.ordered_quantity - item.received_quantity, 0),
+                "accepted": request.POST.get(f"accepted_{item.pk}", ""),
+                "rejected": request.POST.get(f"rejected_{item.pk}", ""),
+            }
+            for item in items
+        ]
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta,
+            "po": po,
+            "rows": rows,
+            "error": error,
+            "supplier_invoice": request.POST.get("supplier_invoice", ""),
+            "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            "title": f"Receive goods for {po.purchase_order_number}",
+        }
+        return TemplateResponse(request, "admin/inventory/receive_goods.html", context)
 
 
 class GoodsReceiptItemInline(TabularInline):
