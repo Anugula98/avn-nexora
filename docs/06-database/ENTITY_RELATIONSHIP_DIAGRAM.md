@@ -611,7 +611,6 @@ erDiagram
     returns_WarrantyClaim {
         bigint id PK
         ref registration_id FK
-        positivebiginteger support_ticket_id
         decimal shipping_charge_inr
     }
     returns_WarrantyRegistration {
@@ -1417,7 +1416,6 @@ Money and legal records reference their parents with real foreign keys (`PROTECT
 | `orders.OrderStatusHistory.actor_id` | accounts.User | Soft integer link | Audit/actor trail: the e-mail snapshot is kept, the account may be deleted. Daily orphan check (`check-soft-link-orphans`). |
 | `promotions.CouponRedemption.user_id` | accounts.User | Soft integer link | Audit/actor trail: the e-mail snapshot is kept, the account may be deleted. Daily orphan check (`check-soft-link-orphans`). |
 | `quotations.QuoteStatusHistory.actor_id` | accounts.User | Soft integer link | Audit/actor trail: the e-mail snapshot is kept, the account may be deleted. Daily orphan check (`check-soft-link-orphans`). |
-| `returns.WarrantyClaim.support_ticket_id` | support.SupportTicket | Soft integer link | DEFECT (F1): bigint column but SupportTicket.id is a UUID, and no code writes it. The working link is SupportTicket.warranty_claim_id. Drop or convert on approval. Daily orphan check (`check-soft-link-orphans`). |
 | `returns.WarrantyRegistration.user_id` | accounts.User | Soft integer link | Audit/actor trail: the e-mail snapshot is kept, the account may be deleted. Daily orphan check (`check-soft-link-orphans`). |
 | `shipping.Shipment.warehouse_id` | inventory.Warehouse | Soft integer link | Default of 1 predates multi-warehouse; fix before converting. Daily orphan check (`check-soft-link-orphans`). |
 | `support.SupportTicket.order_id` | orders.Order | Soft integer link | Tickets may cite any order id. Daily orphan check (`check-soft-link-orphans`). |
