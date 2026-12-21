@@ -11,6 +11,10 @@ if not SECRET_KEY:
 # Production security settings
 SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "True").lower() in ("true", "1")
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Container health checks and Prometheus call the API directly over plain http, past any proxy; a
+# redirect to https would fail them. No page or secret is served here, and nginx answers 404 to
+# /metrics from outside (it also needs METRICS_TOKEN). Django strips the leading "/".
+SECURE_REDIRECT_EXEMPT = [r"^healthz$", r"^readyz$", r"^metrics$"]
 SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True

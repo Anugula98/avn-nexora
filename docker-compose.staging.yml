@@ -1,7 +1,7 @@
 # Staging overlay (PROD-096): docker compose -f docker-compose.yml -f docker-compose.staging.yml up
 # Every Django service runs with production settings, which refuse to start without their values:
 # copy .env.example to .env.staging (git-ignored) and fill in at least DJANGO_SECRET_KEY,
-# DJANGO_ALLOWED_HOSTS, DATABASE_URL, REDIS_URL, the mail server, the courier login, storage
+# DJANGO_ALLOWED_HOSTS (with localhost, for the health check), DATABASE_URL, REDIS_URL, the mail server, the courier login, storage
 # (CLOUDINARY_URL, or ALLOW_LOCAL_FILE_STORAGE=true to use the shared volume) and the virus scanner
 # (CLAMAV_ENABLED=True, CLAMAV_HOST=clamav). Values in .env.staging win over .env.
 x-production: &production
@@ -20,6 +20,28 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.production
       CLIENT_IP_HEADER: X-Real-IP
+    healthcheck:
+      # Production settings redirect plain http to https, so the check says it came over https, as
+      # a proxy does. Without this the API never turns healthy and the shop never starts.
+      # "localhost" must be in DJANGO_ALLOWED_HOSTS.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen(u.Request('http://localhost:8000/healthz', headers={'X-Forwarded-Proto': 'https'}), timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # The API scans uploads too (CLAMAV_HOST=clamav), and ClamAV downloads new signatures every day:
+  # both need the default network. The analysis worker stays on the closed one only.
+  clamav:
+    networks:
+      - default
+      - analysis_internal
+    volumes:
+      - clamav_db:/var/lib/clamav
 
   celery_worker:
     <<: *production
@@ -57,3 +79,6 @@ services:
       - "3001:3000"
     depends_on:
       - prometheus
+
+volumes:
+  clamav_db:

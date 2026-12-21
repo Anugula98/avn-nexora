@@ -59,3 +59,6 @@ secrets/
 
 # Policy pages with the owner's real name, address and phone (this repository is public)
 data/private/
+
+# VPS deploy log (scripts/vps/deploy.sh)
+deploy-history.log
