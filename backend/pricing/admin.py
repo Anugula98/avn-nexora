@@ -8,6 +8,7 @@ from django.http import HttpRequest
 from unfold.admin import ModelAdmin, TabularInline
 
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
+from common.admin_ops import UnconnectedScreenMixin
 from pricing.master_csv import import_pricing_csv_text
 from pricing.master_services import update_price_list_item_with_history
 from pricing.models import (
@@ -103,7 +104,7 @@ class CustomerPriceGroupAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(PriceList)
-class PriceListAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+class PriceListAdmin(UnconnectedScreenMixin, ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     list_display = (
         "code",
         "name",
@@ -175,7 +176,7 @@ class QuantityPriceTierInline(TabularInline):
 
 
 @admin.register(PriceListItem)
-class PriceListItemAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+class PriceListItemAdmin(UnconnectedScreenMixin, ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     inlines = [QuantityPriceTierInline]
     list_display = (
         "price_list",
@@ -243,7 +244,7 @@ class PriceListItemAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(QuantityPriceTier)
-class QuantityPriceTierAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+class QuantityPriceTierAdmin(UnconnectedScreenMixin, ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     list_display = (
         "price_list_item",
         "minimum_quantity",

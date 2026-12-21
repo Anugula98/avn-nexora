@@ -7,7 +7,7 @@ import { LiveNote } from "@/components/account/LiveNote";
 import { Picture } from "@/components/account/Picture";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { icons } from "@/components/ui/icons";
@@ -42,6 +42,7 @@ export default function PersonalisedProductsPage() {
   const [optionValues, setOptionValues] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [typesFailed, setTypesFailed] = useState(false);
+  const [notOffered, setNotOffered] = useState(false);
   const [busy, setBusy] = useState(false);
   const [assetsBusy, setAssetsBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -54,7 +55,12 @@ export default function PersonalisedProductsPage() {
         setTypes(res);
         if (res.length > 0) setSelectedCode(res[0].code);
       })
-      .catch(() => { if (active) setTypesFailed(true); });
+      .catch((err) => {
+        if (!active) return;
+        // 404: new personalised requests are switched off until they have a price (PROD-099).
+        if (err instanceof ApiError && err.status === 404) setNotOffered(true);
+        else setTypesFailed(true);
+      });
     return () => { active = false; };
   }, []);
 
@@ -166,7 +172,15 @@ export default function PersonalisedProductsPage() {
       {error && <Alert>{error}</Alert>}
       {message && <Alert tone="success">{message}</Alert>}
 
-      {typesFailed ? (
+      {notOffered ? (
+        <EmptyState
+          icon={icons.personalised}
+          title="Personalised products are not offered yet"
+          text="Send us your idea as a custom print request and we will quote a price."
+        >
+          <Link href="/custom-print" className={buttonVariants()}>Ask for a quote</Link>
+        </EmptyState>
+      ) : typesFailed ? (
         <ErrorState title="The products could not be loaded" onRetry={() => window.location.reload()} />
       ) : (
         <form onSubmit={handleSubmit}>

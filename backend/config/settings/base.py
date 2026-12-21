@@ -316,6 +316,20 @@ LABEL_JOB_SIGNING_KEY = os.environ.get("LABEL_JOB_SIGNING_KEY", "").strip()
 LABEL_TASK_TTL_SECONDS = int(os.environ.get("LABEL_TASK_TTL_SECONDS", "600"))
 # Days a finished print order keeps its ZPL script (up to 4 MB); hash, state and audit stay.
 LABEL_SCRIPT_RETENTION_DAYS = int(os.environ.get("LABEL_SCRIPT_RETENTION_DAYS", "30"))
+# Price lists, tiers, tax mappings: off the admin menu while checkout ignores them (PROD-093).
+SHOW_UNCONNECTED_PRICE_SCREENS = os.environ.get("SHOW_UNCONNECTED_PRICE_SCREENS", "").lower() in (
+    "true",
+    "1",
+)
+# New personalised-product requests (PROD-099): off until they have a price and a payment.
+PERSONALISED_PRODUCTS_ENABLED = os.environ.get("PERSONALISED_PRODUCTS_ENABLED", "").lower() in (
+    "true",
+    "1",
+)
+# Units above which a stock adjustment needs a second person to approve it (PROD-104).
+STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT = int(
+    os.environ.get("STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT", "10")
+)
 # Days before the nightly clean-up deletes them (PROD-095). Owner's yes 2026-12-21 to 30/30/90 until
 # the data-protection review (PROD-007) decides; change here or in the environment.
 RETENTION_GUEST_CART_DAYS = int(os.environ.get("RETENTION_GUEST_CART_DAYS", "30"))
@@ -629,11 +643,13 @@ UNFOLD = {
                         "title": "Product Tax Mappings",
                         "icon": "receipt",
                         "link": reverse_lazy("admin:tax_producttaxmapping_changelist"),
+                        "permission": "common.admin_ops.show_unconnected_price_screens",
                     },
                     {
                         "title": "Variant Tax Mappings",
                         "icon": "local_offer",
                         "link": reverse_lazy("admin:tax_varianttaxmapping_changelist"),
+                        "permission": "common.admin_ops.show_unconnected_price_screens",
                     },
                 ],
             },
@@ -656,16 +672,19 @@ UNFOLD = {
                         "title": "Price Lists",
                         "icon": "price_change",
                         "link": reverse_lazy("admin:pricing_pricelist_changelist"),
+                        "permission": "common.admin_ops.show_unconnected_price_screens",
                     },
                     {
                         "title": "Price List Items",
                         "icon": "sell",
                         "link": reverse_lazy("admin:pricing_pricelistitem_changelist"),
+                        "permission": "common.admin_ops.show_unconnected_price_screens",
                     },
                     {
                         "title": "Quantity Price Tiers",
                         "icon": "stacked_line_chart",
                         "link": reverse_lazy("admin:pricing_quantitypricetier_changelist"),
+                        "permission": "common.admin_ops.show_unconnected_price_screens",
                     },
                     {
                         "title": "Cost Prices",

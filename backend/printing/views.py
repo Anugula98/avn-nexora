@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import os
 
+from django.conf import settings
 from django.db import transaction
 from django.http import FileResponse, HttpResponse
 from django.http.response import HttpResponseBase
@@ -10,6 +11,7 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
+from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -407,11 +409,21 @@ class AdminPrintOptionView(APIView):
         return Response(serializer_cls(obj).data, status=status.HTTP_201_CREATED)
 
 
+def _personalised_offered() -> None:
+    """New personalised requests wait for a price and payment (PROD-099, owner 2026-12-21).
+
+    Requests already made go on as before; staff finish them.
+    """
+    if not settings.PERSONALISED_PRODUCTS_ENABLED:
+        raise NotFound("Personalised products are not offered yet. Ask for a quote instead.")
+
+
 class PersonalisedProductTypeListView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(responses=PersonalisedProductTypeSerializer(many=True))
     def get(self, request: Request) -> Response:
+        _personalised_offered()
         types = PersonalisedProductType.objects.filter(is_active=True).order_by(
             "sort_order", "name"
         )
@@ -437,6 +449,7 @@ class PersonalisedOrderListCreateView(APIView):
         responses={201: PersonalisedOrderSerializer},
     )
     def post(self, request: Request) -> Response:
+        _personalised_offered()
         serializer = CreatePersonalisedOrderSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:

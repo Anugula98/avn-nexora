@@ -22,7 +22,7 @@ from orders.services import (
     get_order_snapshot_for_invoice,
     transition,
 )
-from payments.services import credit_refund, issue_refund
+from payments.services import amount_left_to_refund, credit_refund, issue_refund
 from printing.services import check_customer_file
 from printing.storage import save_private_object
 from printing.validators import ModelFileValidationError, validate_image_asset
@@ -298,9 +298,12 @@ def inspect_and_decide_return(
     transition(
         req.order_id, Order.STATUS_RETURNED, actor=actor, reason=f"Return #{req.pk} inspected"
     )
-    transition(
-        req.order_id, Order.STATUS_REFUNDED, actor=actor, reason=f"Refunded INR {target_amount}"
-    )
+    # A part refund leaves the order *returned*; its payment shows *partially refunded* (PROD-029,
+    # owner 2026-12-21). Only when nothing paid is left does the order become *refunded*.
+    if amount_left_to_refund(req.order_id) <= 0:
+        transition(
+            req.order_id, Order.STATUS_REFUNDED, actor=actor, reason=f"Refunded INR {target_amount}"
+        )
     record_audit_event(
         action="update",
         model_name="returns.ReturnRequest",

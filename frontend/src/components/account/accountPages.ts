@@ -8,6 +8,6 @@ export const accountPages = [
   { label: "Invoices", text: "Download your bills", href: "/account/invoices", icon: icons.invoices },
   { label: "Returns", text: "Status and refunds", href: "/account/returns", icon: icons.returns },
   { label: "Uploaded models", text: "Your 3D files", href: "/account/models", icon: icons.model },
-  { label: "Personalised designs", text: "Previews and changes", href: "/personalised", icon: icons.personalised },
+  // "Personalised designs" (/personalised) returns with the page (PROD-099).
   { label: "Support", text: "Ask us for help", href: "/support", icon: icons.support },
 ];
