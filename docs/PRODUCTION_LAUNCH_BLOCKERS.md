@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 109 |
-| Open | 48 |
+| Open | 45 |
 | Open P0 | 8 |
 | Open P1 | 27 |
-| Open P2 | 7 |
-| Open P3 | 6 |
-| Open, confirmed blockers | 33 |
+| Open P2 | 6 |
+| Open P3 | 4 |
+| Open, confirmed blockers | 32 |
 | Open, potential blockers that need a check | 9 |
-| Open, non-blocking improvements | 6 |
-| Resolved | 61 |
+| Open, non-blocking improvements | 4 |
+| Resolved | 64 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -136,7 +136,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 
 | ID | Finding | Classification | Status | Responsible |
 | --- | --- | --- | --- | --- |
-| [PROD-012](#prod-012) | Docker Compose cannot check 3D files | Confirmed blocker | Open | Engineering lead |
 | [PROD-017](#prod-017) | Support by email is not connected | Confirmed blocker | Blocked | Support lead |
 | [PROD-033](#prod-033) | GST on delivery charges | Confirmed blocker | Open | Accountant |
 | [PROD-035](#prod-035) | Which document for a refund without an invoice? | Confirmed blocker | Open | Accountant |
@@ -150,8 +149,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | --- | --- | --- | --- | --- |
 | [PROD-018](#prod-018) | SMS is not built | Non-blocking improvement | Open | Product owner |
 | [PROD-020](#prod-020) | Two open choices for page speed | Non-blocking improvement | Open | Engineering lead |
-| [PROD-086](#prod-086) | Compose runs migrations at each start | Non-blocking improvement | Open | Engineering |
-| [PROD-096](#prod-096) | Compose for staging does not fit the code | Non-blocking improvement | Open | Engineering |
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
 | [PROD-103](#prod-103) | No content security policy | Non-blocking improvement | Open | Engineering |
 
@@ -159,6 +156,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 
 | ID | Finding | Priority | Note |
 | --- | --- | --- | --- |
+| [PROD-012](#prod-012) | Docker Compose cannot check 3D files | P2 | Fixed 2026-12-21 |
 | [PROD-015](#prod-015) | One-time codes could be used twice | P2 | Fixed 2026-12-14 |
 | [PROD-016](#prod-016) | Where do staff work? | P2 | What is still missing is [PROD-081](#prod-081) |
 | [PROD-019](#prod-019) | A test database was in git | P3 | Done 2026-12-11 |
@@ -196,6 +194,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-083](#prod-083) | Exclusions of a coupon do nothing | P2 | Fixed 2026-12-20 |
 | [PROD-084](#prod-084) | Missed ticket deadlines are not noticed | P2 | Fixed 2026-12-21 |
 | [PROD-085](#prod-085) | Some statuses can be edited by hand | P2 | Fixed 2026-12-21 |
+| [PROD-086](#prod-086) | Compose runs migrations at each start | P3 | Fixed 2026-12-21 |
 | [PROD-087](#prod-087) | Guest token compared in a simple way | P3 | Fixed 2026-12-21 |
 | [PROD-088](#prod-088) | Webhook secret has a fallback | P3 | Fixed 2026-12-21 |
 | [PROD-089](#prod-089) | Unknown product address answers 200 | P2 | Checked 2026-12-21 |
@@ -204,6 +203,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-092](#prod-092) | Delivery price ignores the weight | P2 | Fixed 2026-12-20. The price steps and the unused table: [PROD-112](#prod-112) |
 | [PROD-093](#prod-093) | Price lists, tiers and tax mappings do not reach the checkout | P2 | Fixed 2026-12-21 |
 | [PROD-094](#prod-094) | Shipping opens after the first checked print | P2 | Fixed 2026-12-20 |
+| [PROD-096](#prod-096) | Compose for staging does not fit the code | P3 | Fixed 2026-12-21 |
 | [PROD-097](#prod-097) | Some emails can be lost | P2 | Fixed 2026-12-21 |
 | [PROD-098](#prod-098) | Files and lists that are out of date | P3 | Fixed 2026-12-21 |
 | [PROD-099](#prod-099) | Personalised products have no price or payment | P2 | Fixed 2026-12-21 |
@@ -483,7 +483,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Docker Compose cannot check 3D files |
 | Priority | P2 |
 | Category | Infrastructure |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The analysis worker has no access to uploaded files, neither on disk nor at Cloudinary. The API has no volume for uploads. |
 | Business impact | None on Render; custom print fails for anyone who runs Compose |
 | Technical impact | No shared volume; isolated network |
@@ -496,8 +496,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Upload a file in Compose |
 | Acceptance criteria | Check ends with *ok*, and files survive a new container |
 | Responsible role | Engineering lead |
-| Status | Open |
-| Resolution notes | 2026-12-21: fixed in the files, not run. Uploads live in named volumes (`private_files`, `media_files`) shared by the API and the worker, so they survive a new container; the analysis worker mounts `private_files` read-only and stays on its closed network. The image creates the folders so the volume belongs to the app user. To close: upload a 3D file in compose and see the check end with *ok*, then recreate the API container and download it again |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: checked in Docker Compose on the working PC. A 20 mm test cube uploaded through the API was checked by the analysis worker from the shared volume (*ok*, 8,000 mm³); after the API container was recreated the same file downloaded whole (684 bytes). The analysis worker cannot reach the internet (network unreachable) or the API, and cannot write to the uploads (read-only file system). |
 
 ### PROD-013
 
@@ -2047,7 +2047,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Compose runs migrations at each start |
 | Priority | P3 |
 | Category | Deployment |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | Several copies of the API would start them together. |
 | Business impact | None with one copy |
 | Technical impact | Race between copies |
@@ -2060,8 +2060,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Start two copies |
 | Acceptance criteria | Migrations run once |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | 2026-12-21: fixed in the files, not run (no Docker on the working PC). A one-shot `migrate` service runs before the API and workers start, which wait for it; the image still migrates when started without a command, because the live Render API (made by hand, no Docker Command) relies on it; `render.yaml` runs migrations as a pre-deploy step. To close: `docker compose up` shows `migrate` exiting 0 once, and two API copies start without migrating |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: checked in Docker Compose on the working PC. `migrate` ran once and exited 0; the API, both workers and the scheduler started after it without migrating, and a second API copy started healthy without migrating either. |
 
 ### PROD-087
 
@@ -2277,7 +2277,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Compose for staging does not fit the code |
 | Priority | P3 |
 | Category | Deployment |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | The scheduler gets production settings without the values they need, and nginx stops files above 10 MB. |
 | Business impact | None; Render is used |
 | Technical impact | Start would fail |
@@ -2290,8 +2290,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Start the stack |
 | Acceptance criteria | All services are healthy |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | 2026-12-21: fixed in the files, not run. The staging overlay gives every Django service (migrate, API, both workers, scheduler, analysis) production settings and a git-ignored `.env.staging` with the values production needs (listed at the top of the file); nginx accepts uploads up to 110 MB, Django checks the real limit. To close: `docker compose -f docker-compose.yml -f docker-compose.staging.yml up` with all services healthy |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: checked on the working PC with a throwaway, git-ignored `.env.staging` (deleted afterwards). Every service ran with `config.settings.production`; the API turned healthy, the worker reported *ready*, the scheduler started without errors, the shop answered through nginx, and nginx passed an 11 MB upload on to Django instead of refusing it. Production's start-up check correctly refused to start while Delhivery was in test mode. |
 
 ### PROD-097
 
