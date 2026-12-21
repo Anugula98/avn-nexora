@@ -85,6 +85,7 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
     def refund_return_action(
         self, request: HttpRequest, queryset: QuerySet[ReturnRequest]
     ) -> HttpResponse | None:
+        from payments.services import paid_by_bank
         from returns.services import inspect_and_decide_return
 
         selected = request.POST.getlist(ACTION_CHECKBOX_NAME)
@@ -119,12 +120,19 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
                     restock_approved=request.POST.get("restock_approved") == "on",
                     notes=(request.POST.get("notes") or "").strip(),
                     actor=request.user,
+                    bank_reference=(request.POST.get("bank_reference") or "").strip(),
                 )
             except ValidationError as exc:
                 messages.error(request, f"Return #{req.pk}: {'; '.join(exc.messages)}")
                 return None
             if req.status == ReturnRequest.STATUS_REJECTED:
                 messages.success(request, f"Return #{req.pk}: rejected.")
+            elif paid_by_bank(req.order_id):
+                messages.success(
+                    request,
+                    f"Return #{req.pk}: bank refund of INR {req.refund_amount_inr} recorded, "
+                    "credit note issued.",
+                )
             else:
                 messages.success(
                     request,
@@ -137,6 +145,7 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
             **self.admin_site.each_context(request),
             "opts": self.model._meta,
             "req": req,
+            "paid_by_bank": paid_by_bank(req.order_id),
             "action_checkbox_name": ACTION_CHECKBOX_NAME,
             "title": f"Inspect return #{req.pk} ({req.order.order_number})",
         }

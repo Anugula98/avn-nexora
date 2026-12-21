@@ -484,8 +484,12 @@ def issue_refund(
     reason: str = "",
     provider: PaymentProvider | None = None,
     return_request_id: int | None = None,
+    bank_reference: str = "",
 ) -> Refund:
     """Idempotently issue a full or partial refund; never exceed captured payment amount.
+
+    A payment received by bank transfer is paid back by bank too: finance sends the money, then
+    records it here with the bank reference (UTR). Nothing goes to a payment provider then.
 
     The idempotency key is checked again after the payment row is locked: two concurrent
     calls with the same key would otherwise both reach the provider before either insert
@@ -517,14 +521,32 @@ def issue_refund(
             if existing is not None:
                 return existing
 
-            if payment.provider == Payment.PROVIDER_BANK:
-                raise ValidationError(
-                    "This order was paid by bank transfer: return the money by bank transfer."
-                )
+            by_bank = payment.provider == Payment.PROVIDER_BANK
+            reference = bank_reference.strip()
+            if by_bank and not reference:
+                raise ValidationError(BANK_REFUND_NEEDS_REFERENCE)
+            if reference and not by_bank:
+                raise ValidationError("A bank reference is only for orders paid by bank transfer.")
 
             already_refunded = _refunded_total(payment)
             if already_refunded + amount_inr > payment.amount_inr:
                 raise ValidationError("Total refunded amount cannot exceed paid amount.")
+
+            if by_bank:
+                refund_id = f"bank-{payment.pk}-{reference}"[:128]
+                if Refund.objects.filter(provider_refund_id=refund_id).exists():
+                    raise ValidationError(f"Bank reference {reference} is recorded already.")
+                return _save_refund(
+                    payment=payment,
+                    order_id=order_id,
+                    provider_refund_id=refund_id,
+                    status=Refund.STATUS_PROCESSED,  # the money has left the bank account
+                    idempotency_key=idempotency_key,
+                    return_request_id=return_request_id,
+                    amount_inr=amount_inr,
+                    reason=reason,
+                    already_refunded=already_refunded,
+                )
 
             prov = provider or get_payment_provider()
             try:
@@ -551,45 +573,21 @@ def issue_refund(
                     "not be refunded twice."
                 ) from exc
 
-            refund = Refund.objects.create(
+            return _save_refund(
                 payment=payment,
+                order_id=order_id,
                 provider_refund_id=prov_refund.provider_refund_id,
-                idempotency_key=idempotency_key,
-                return_request_id=return_request_id,
-                amount_inr=amount_inr,
-                reason=reason[:255],
                 status=(
                     prov_refund.status
                     if prov_refund.status in dict(Refund.STATUS_CHOICES)
                     else Refund.STATUS_PENDING
                 ),
+                idempotency_key=idempotency_key,
+                return_request_id=return_request_id,
+                amount_inr=amount_inr,
+                reason=reason,
+                already_refunded=already_refunded,
             )
-            new_total_refunded = already_refunded + amount_inr
-            payment.status = (
-                Payment.STATUS_REFUNDED
-                if new_total_refunded == payment.amount_inr
-                else Payment.STATUS_PARTIALLY_REFUNDED
-            )
-            payment.save(update_fields=["status", "updated_at"])
-            emit(
-                EventType.REFUND_ISSUED,
-                refund,
-                {
-                    "order_id": order_id,
-                    "payment_id": payment.pk,
-                    "amount_inr": refund.amount_inr,
-                    "status": refund.status,  # the provider may still report a failure later
-                },
-            )
-            from notifications.events import notify_order
-            from notifications.models import EmailTemplate
-
-            notify_order(
-                EmailTemplate.EVENT_REFUND_ISSUED,
-                payment.order,
-                refund_amount_inr=refund.amount_inr,
-            )
-            return refund
 
     if connection.vendor == "sqlite":
         with _get_pay_lock(f"refund:{order_id}"):
@@ -597,7 +595,74 @@ def issue_refund(
     return _do_refund()
 
 
+def _save_refund(
+    *,
+    payment: Payment,
+    order_id: int,
+    provider_refund_id: str,
+    status: str,
+    idempotency_key: str,
+    return_request_id: int | None,
+    amount_inr: Decimal,
+    reason: str,
+    already_refunded: Decimal,
+) -> Refund:
+    """Record a refund and its effects. Runs inside issue_refund's transaction, payment locked."""
+    refund = Refund.objects.create(
+        payment=payment,
+        provider_refund_id=provider_refund_id,
+        idempotency_key=idempotency_key,
+        return_request_id=return_request_id,
+        amount_inr=amount_inr,
+        reason=reason[:255],
+        status=status,
+    )
+    new_total_refunded = already_refunded + amount_inr
+    payment.status = (
+        Payment.STATUS_REFUNDED
+        if new_total_refunded == payment.amount_inr
+        else Payment.STATUS_PARTIALLY_REFUNDED
+    )
+    payment.save(update_fields=["status", "updated_at"])
+    emit(
+        EventType.REFUND_ISSUED,
+        refund,
+        {
+            "order_id": order_id,
+            "payment_id": payment.pk,
+            "amount_inr": refund.amount_inr,
+            "status": refund.status,  # the provider may still report a failure later
+        },
+    )
+    from notifications.events import notify_order
+    from notifications.models import EmailTemplate
+
+    notify_order(
+        EmailTemplate.EVENT_REFUND_ISSUED,
+        payment.order,
+        refund_amount_inr=refund.amount_inr,
+    )
+    return refund
+
+
+BANK_REFUND_NEEDS_REFERENCE = (
+    "This order was paid by bank transfer: pay the money back by bank transfer, then record it "
+    "with the bank reference (UTR)."
+)
 REFUNDABLE_STATUSES = (Payment.STATUS_CAPTURED, Payment.STATUS_PARTIALLY_REFUNDED)
+
+
+def paid_by_bank(order_id: int) -> bool:
+    """True when the order's money came by bank transfer (so it goes back the same way)."""
+    return Payment.objects.filter(order_id=order_id, provider=Payment.PROVIDER_BANK).exists()
+
+
+def amount_left_to_refund(order_id: int) -> Decimal:
+    """What is still paid and not yet given back on the order."""
+    payment = Payment.objects.filter(order_id=order_id, status__in=REFUNDABLE_STATUSES).first()
+    if payment is None:
+        return Decimal("0.00")
+    return payment.amount_inr - _refunded_total(payment)
 
 
 def paid_order_ids() -> QuerySet[Any, Any]:
@@ -645,8 +710,13 @@ def _credit_cancelled_order(order: Order, refund: Refund) -> None:
 
 
 @transaction.atomic
-def refund_cancelled_order(*, order_id: int, actor: Any = None) -> Refund | None:
-    """Refund whatever is still captured on a cancelled order. None if nothing is left."""
+def refund_cancelled_order(
+    *, order_id: int, actor: Any = None, bank_reference: str = ""
+) -> Refund | None:
+    """Refund whatever is still captured on a cancelled order. None if nothing is left.
+
+    For a bank-paid order, finance pays back first and gives the bank reference here.
+    """
     order = Order.objects.get(pk=order_id)
     if order.status != Order.STATUS_CANCELLED:
         raise ValidationError("only cancelled orders can be refunded here; use Returns otherwise.")
@@ -665,6 +735,7 @@ def refund_cancelled_order(*, order_id: int, actor: Any = None) -> Refund | None
         amount_inr=payment.amount_inr - _refunded_total(payment),
         idempotency_key=f"cancel:{payment.pk}:{failed}",
         reason="Order cancelled",
+        bank_reference=bank_reference,
     )
     _credit_cancelled_order(order, refund)
     payment.mismatches.filter(
@@ -675,7 +746,11 @@ def refund_cancelled_order(*, order_id: int, actor: Any = None) -> Refund | None
         model_name="payments.Refund",
         object_id=str(refund.pk),
         actor=actor,
-        new_values={"amount_inr": str(refund.amount_inr), "reason": refund.reason},
+        new_values={
+            "amount_inr": str(refund.amount_inr),
+            "reason": refund.reason,
+            "reference": refund.provider_refund_id,
+        },
     )
     return refund
 

@@ -58,7 +58,7 @@ Record the inspection of a return, and refund or reject it.
 | --- | --- | --- | --- | --- |
 | `return_id` | path | integer | Yes | — |
 
-**Request body**: the schema does not describe it. The code reads `decision`, `refund_amount_inr`, `restock_approved`, `notes`.
+**Request body**: the schema does not describe it. The code reads `decision`, `refund_amount_inr`, `restock_approved`, `notes`, `bank_reference`.
 
 Example request:
 
@@ -67,7 +67,8 @@ Example request:
   "decision": "…",
   "refund_amount_inr": "…",
   "restock_approved": "…",
-  "notes": "…"
+  "notes": "…",
+  "bank_reference": "…"
 }
 ```
 

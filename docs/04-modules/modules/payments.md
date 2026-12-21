@@ -24,6 +24,7 @@ Every provider event is stored once and then processed in the background. Captur
 - An order is paid only after the provider confirms the amount ([BR-R14](../../01-business/BUSINESS_RULES.md)).
 - An unpaid order is cancelled after 30 minutes; a prepaid company order after 7 days; one on credit never ([BR-R15](../../01-business/BUSINESS_RULES.md)).
 - Finance records the bank payment of a company order: action *Record bank payment of a company order* on *Orders*.
+- Bank payments are paid back by bank. Finance then records the refund with its bank reference (UTR): *Record bank refund of a cancelled company order* on *Orders*, or the bank reference on a return. The credit note follows and the *refund due* difference closes.
 - A payment that arrives after cancellation is refunded ([BR-R16](../../01-business/BUSINESS_RULES.md)).
 - Refunds never exceed what was paid ([BR-R17](../../01-business/BUSINESS_RULES.md)).
 
@@ -86,6 +87,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `reconcile_payments` | `payments/services.py` | Compare captured local payments against provider records and flag mismatches. |
 | `apply_refund_status` | `payments/services.py` | Record the provider's final refund status. False if the refund is not known (yet). |
 | `issue_refund` | `payments/services.py` | Idempotently issue a full or partial refund; never exceed captured payment amount. |
+| `paid_by_bank` | `payments/services.py` | True when the order's money came by bank transfer (so it goes back the same way). |
+| `amount_left_to_refund` | `payments/services.py` | What is still paid and not yet given back on the order. |
 | `paid_order_ids` | `payments/services.py` | Ids of orders with a payment, as a subquery for lists. |
 | `credit_refund` | `payments/services.py` | Credit note for a refund. Never raises: without one, finance gets an open mismatch. |
 | `refund_cancelled_order` | `payments/services.py` | Refund whatever is still captured on a cancelled order. None if nothing is left. |

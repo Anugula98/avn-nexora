@@ -73,6 +73,10 @@ class BankPaymentForm(forms.Form):
     )
 
 
+class BankRefundForm(forms.Form):
+    reference = forms.CharField(label="Bank reference (UTR) of the money paid back", max_length=100)
+
+
 class ChannelFilter(admin.SimpleListFilter):
     """Unlike the built-in filter, this one also shows while there is only one channel."""
 
@@ -107,6 +111,7 @@ class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         "mark_delivered_action",
         "record_bank_payment_action",
         "refund_cancelled_action",
+        "record_bank_refund_action",
     ]
 
     @admin.action(
@@ -223,6 +228,60 @@ class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
                     f"{order.order_number}: refund of INR {refund.amount_inr} sent to the "
                     "payment provider.",
                 )
+
+
+    @admin.action(
+        description="Record bank refund of a cancelled company order",
+        permissions=["manage_finance"],
+    )
+    def record_bank_refund_action(
+        self, request: HttpRequest, queryset: QuerySet[Order]
+    ) -> HttpResponse | None:
+        """Company orders paid by bank are paid back by bank; this records it with a credit note."""
+        from payments.services import amount_left_to_refund, paid_by_bank, refund_cancelled_order
+
+        selected = request.POST.getlist(ACTION_CHECKBOX_NAME)
+        order = self.get_queryset(request).filter(pk__in=selected).first()
+        if len(selected) != 1 or order is None:
+            messages.error(request, "Select a single order to record a refund for.")
+            return None
+        if not paid_by_bank(order.pk):
+            messages.error(
+                request,
+                f"{order.order_number}: not paid by bank transfer. Use "
+                "*Refund cancelled order in full*.",
+            )
+            return None
+        form = BankRefundForm(request.POST if request.POST.get("apply") else None)
+        if form.is_valid():
+            try:
+                refund = refund_cancelled_order(
+                    order_id=order.pk,
+                    actor=request.user,
+                    bank_reference=form.cleaned_data["reference"],
+                )
+            except ValidationError as exc:
+                messages.error(request, f"{order.order_number}: {_error_text(exc)}")
+                return None
+            if refund is None:
+                messages.warning(request, f"{order.order_number}: nothing left to refund.")
+            else:
+                messages.success(
+                    request,
+                    f"{order.order_number}: bank refund of INR {refund.amount_inr} recorded, "
+                    "credit note issued.",
+                )
+            return None
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta,
+            "order": order,
+            "amount": amount_left_to_refund(order.pk),
+            "form": form,
+            "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            "title": f"Record the bank refund of {order.order_number}",
+        }
+        return TemplateResponse(request, "admin/orders/record_bank_refund.html", context)
 
 
 @admin.register(OrderLine)

@@ -6,6 +6,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-21 (eighth part)
+
+- **Bank refunds (PROD-114):** company orders paid by bank are refunded in the system. Finance pays back by bank, then records the bank reference on the cancelled order (*Record bank refund of a cancelled company order*) or on the return. The credit note is issued and the *refund due* difference closed. No migrations, no new settings.
+
 ### 2026-12-21 (seventh part)
 
 - **Bulk invoices:** besides the ZIP, *Download the PDFs as one PDF* joins the selected invoices into one file to print in one go. New dependency: `pypdf` (pinned in `requirements.lock`). No migrations, no new settings.

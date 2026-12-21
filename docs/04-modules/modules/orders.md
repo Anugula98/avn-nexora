@@ -101,7 +101,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Screen | Own actions |
 | --- | --- |
 | sales channels | — |
-| orders | Create shipment (marks the order shipped); Mark delivered; Record bank payment of a company order; Refund cancelled order in full (retry) |
+| orders | Create shipment (marks the order shipped); Mark delivered; Record bank payment of a company order; Refund cancelled order in full (retry); Record bank refund of a cancelled company order |
 | order lines | — |
 | order addresss | — |
 | order status historys | — |

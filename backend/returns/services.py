@@ -239,8 +239,12 @@ def inspect_and_decide_return(
     restock_approved: bool = False,
     notes: str = "",
     actor: Any = None,
+    bank_reference: str = "",
 ) -> ReturnRequest:
-    """Record inspection, optionally restock, issue refund + credit note, and update order."""
+    """Record inspection, optionally restock, issue refund + credit note, and update order.
+
+    An order paid by bank transfer is paid back by bank first; ``bank_reference`` records it.
+    """
     req = ReturnRequest.objects.select_for_update().get(pk=return_id)
     if req.status not in (ReturnRequest.STATUS_APPROVED, ReturnRequest.STATUS_RECEIVED):
         raise ValidationError("Return must be approved or received before inspection.")
@@ -268,6 +272,7 @@ def inspect_and_decide_return(
         idempotency_key=f"return:{req.pk}:{decision}",
         reason=notes or f"Return #{req.pk} {decision}",
         return_request_id=req.pk,
+        bank_reference=bank_reference,
     )
 
     credit_refund(refund, reason=notes or f"Return #{req.pk} {decision}")

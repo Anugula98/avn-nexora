@@ -15,16 +15,19 @@ from b2b.services import convert_purchase_order_to_order
 from common.testing import give_stock, make_order, make_variant
 from integrations.shipping import FakeShippingProvider
 from inventory.models import InventoryMovement
-from invoices.models import Invoice
+from invoices.models import CreditNote, Invoice
 from orders.models import Order
 from orders.services import cancel_order, transition
-from payments.models import Payment, ReconciliationMismatch
+from payments.models import Payment, ReconciliationMismatch, Refund
 from payments.services import (
     expire_unpaid_orders,
     issue_refund,
     reconcile_payments,
     record_bank_payment,
+    refund_cancelled_order,
 )
+from returns.models import ReturnRequest
+from returns.services import inspect_and_decide_return
 from shipping.services import create_shipment_for_order
 
 pytestmark = pytest.mark.django_db
@@ -230,3 +233,107 @@ def test_order_staff_cannot_record_a_payment(po, boss):
         email="packer@demo.invalid", password="x-Pass-1", is_staff=True
     )
     assert "record_bank_payment_action" not in site._registry[Order].get_actions(request)
+
+
+def _cancelled_and_paid(po, boss, capture):
+    order = _order(po, boss)
+    with capture(execute=True):  # the invoice is issued once the payment is saved
+        payment = _pay(order, boss)
+    with capture(execute=True):
+        cancel_order(order.pk, actor=boss)
+    return order, payment
+
+
+def test_finance_records_the_bank_refund_of_a_cancelled_order(
+    po, boss, django_capture_on_commit_callbacks
+):
+    order, payment = _cancelled_and_paid(po, boss, django_capture_on_commit_callbacks)
+    with pytest.raises(ValidationError, match="by bank transfer"):
+        refund_cancelled_order(order_id=order.pk, actor=boss)
+
+    refund = refund_cancelled_order(order_id=order.pk, actor=boss, bank_reference=" UTR-BACK-1 ")
+
+    assert (refund.amount_inr, refund.status) == (Decimal("500.00"), Refund.STATUS_PROCESSED)
+    assert refund.provider_refund_id == f"bank-{payment.pk}-UTR-BACK-1"
+    payment.refresh_from_db()
+    assert payment.status == Payment.STATUS_REFUNDED
+    assert CreditNote.objects.get(order_id=order.pk).amount_inr == Decimal("500.00")
+    assert not ReconciliationMismatch.objects.filter(resolved=False).exists()
+    assert refund_cancelled_order(order_id=order.pk, bank_reference="UTR-BACK-2") is None
+
+
+def test_a_bank_reference_counts_once_and_only_for_bank_payments(po, boss):
+    order = _order(po, boss)
+    _pay(order, boss)
+    issue_refund(
+        order_id=order.pk, amount_inr=Decimal("100.00"), idempotency_key="a", bank_reference="U-7"
+    )
+    with pytest.raises(ValidationError, match="recorded already"):
+        issue_refund(
+            order_id=order.pk, amount_inr=Decimal("5"), idempotency_key="b", bank_reference="U-7"
+        )
+    with pytest.raises(ValidationError, match="cannot exceed"):
+        issue_refund(
+            order_id=order.pk, amount_inr=Decimal("401"), idempotency_key="c", bank_reference="U-8"
+        )
+    assert Refund.objects.count() == 1
+
+    card = make_order()
+    Payment.objects.create(
+        order_id=card.pk,
+        provider="razorpay",
+        provider_order_id="order_x",
+        provider_payment_id="pay_x",
+        amount_inr=card.total_inr,
+        status=Payment.STATUS_CAPTURED,
+    )
+    with pytest.raises(ValidationError, match="only for orders paid by bank"):
+        issue_refund(
+            order_id=card.pk, amount_inr=Decimal("1.00"), idempotency_key="d", bank_reference="U-9"
+        )
+
+
+def test_return_of_a_bank_paid_order_is_refunded_with_its_reference(
+    po, boss, django_capture_on_commit_callbacks
+):
+    order = _order(po, boss)
+    with django_capture_on_commit_callbacks(execute=True):
+        _pay(order, boss)
+    Order.objects.filter(pk=order.pk).update(status=Order.STATUS_RETURN_REQUESTED)
+    req = ReturnRequest.objects.create(
+        order_id=order.pk,
+        customer_email=order.customer_email,
+        reason="defective",
+        items_json=[{"variant_id": None, "quantity": 1}],
+        status=ReturnRequest.STATUS_RECEIVED,
+    )
+    decide = {
+        "return_id": req.pk,
+        "decision": "partial_refund",
+        "refund_amount_inr": Decimal("200.00"),
+        "actor": boss,
+    }
+    with pytest.raises(ValidationError, match="by bank transfer"):
+        inspect_and_decide_return(**decide)
+    assert not Refund.objects.exists()
+
+    req = inspect_and_decide_return(**decide, bank_reference="UTR-RET-1")
+
+    refund = Refund.objects.get()
+    assert (refund.return_request_id, refund.status) == (req.pk, Refund.STATUS_PROCESSED)
+    assert CreditNote.objects.get(order_id=order.pk).amount_inr == Decimal("200.00")
+    order.refresh_from_db()
+    assert order.status == Order.STATUS_REFUNDED
+
+
+def test_finance_records_the_bank_refund_in_admin(po, boss, django_capture_on_commit_callbacks):
+    order, _ = _cancelled_and_paid(po, boss, django_capture_on_commit_callbacks)
+    client = Client()
+    client.force_login(boss)
+    url = reverse("admin:orders_order_changelist")
+    body = {"action": "record_bank_refund_action", "_selected_action": [str(order.pk)]}
+    page = client.post(url, body)
+    assert b"UTR" in page.content and b"500.00" in page.content
+    assert not Refund.objects.exists()
+    client.post(url, body | {"apply": "1", "reference": "UTR-BACK-9"})
+    assert Refund.objects.get().provider_refund_id.endswith("UTR-BACK-9")

@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 109 |
-| Open | 59 |
+| Open | 58 |
 | Open P0 | 8 |
 | Open P1 | 27 |
 | Open P2 | 12 |
-| Open P3 | 12 |
+| Open P3 | 11 |
 | Open, confirmed blockers | 38 |
 | Open, potential blockers that need a check | 9 |
-| Open, non-blocking improvements | 12 |
-| Resolved | 50 |
+| Open, non-blocking improvements | 11 |
+| Resolved | 51 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -164,7 +164,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-103](#prod-103) | No content security policy | Non-blocking improvement | Open | Engineering |
 | [PROD-104](#prod-104) | One person can create and approve a stock change | Non-blocking improvement | Open | Owner |
 | [PROD-110](#prod-110) | Warranty claim cannot point to a ticket | Non-blocking improvement | Open | Engineering |
-| [PROD-114](#prod-114) | Bank payments are refunded outside the system | Non-blocking improvement | Open | Finance, engineering |
 
 ## Resolved findings
 
@@ -219,6 +218,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-109](#prod-109) | Old restore script is dangerous | P3 | Fixed 2026-12-21 |
 | [PROD-111](#prod-111) | Planned pages do not appear by themselves | P3 | Fixed 2026-12-21 |
 | [PROD-113](#prod-113) | Company orders are cancelled after 30 minutes | P2 | Fixed 2026-12-21 |
+| [PROD-114](#prod-114) | Bank payments are refunded outside the system | P3 | Fixed 2026-12-21 |
 | [PROD-115](#prod-115) | Company invoice may leave out the GSTIN | P2 | Fixed 2026-12-21 |
 
 ## Details
@@ -2691,7 +2691,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Bank payments are refunded outside the system |
 | Priority | P3 |
 | Category | Payments |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | When a company order paid by bank transfer is cancelled or returned, the system cannot send the money back. It records the difference *refund due* for finance. |
 | Business impact | Finance pays back by hand and no credit note is issued by itself |
 | Technical impact | `issue_refund` refuses payments with the provider `bank_transfer` |
@@ -2704,8 +2704,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Cancel and return a bank-paid order |
 | Acceptance criteria | Refund and credit note recorded, difference closed |
 | Responsible role | Finance, engineering |
-| Status | Open |
-| Resolution notes | Until then: pay back by bank, issue the credit note by hand, mark the difference solved |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: finance pays back by bank, then records it with the bank reference (UTR): *Orders* → *Record bank refund of a cancelled company order*, or for a return, the bank reference field of *Inspect and refund / reject* (also `bank_reference` in the staff API). The refund is saved as processed, the credit note is issued and the *refund due* difference is closed; nothing is sent to Razorpay. A reference counts once, and only for bank payments. Without one, the refund is still refused. Tested in `b2b/tests/test_company_order_payment.py`. |
 
 ### PROD-115
 

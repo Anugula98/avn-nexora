@@ -250,6 +250,7 @@ class AdminReturnInspectView(APIView):
                 restock_approved=bool(request.data.get("restock_approved", False)),
                 notes=str(request.data.get("notes", "")),
                 actor=request.user,
+                bank_reference=str(request.data.get("bank_reference", "")),
             )
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
