@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 109 |
-| Open | 64 |
+| Open | 61 |
 | Open P0 | 8 |
 | Open P1 | 27 |
-| Open P2 | 14 |
-| Open P3 | 15 |
-| Open, confirmed blockers | 39 |
+| Open P2 | 13 |
+| Open P3 | 13 |
+| Open, confirmed blockers | 38 |
 | Open, potential blockers that need a check | 10 |
-| Open, non-blocking improvements | 15 |
-| Resolved | 45 |
+| Open, non-blocking improvements | 13 |
+| Resolved | 48 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -131,9 +131,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-073](#prod-073) | Policy pages are missing | Confirmed blocker | Open | Owner, lawyer |
 | [PROD-074](#prod-074) | Cloudinary address in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-112](#prod-112) | Delivery prices stop rising at 2 kg | Confirmed blocker | Open | Owner |
-| [PROD-080](#prod-080) | Most roles cannot open their Django admin screens | Resolved blocker | Resolved | Engineering |
-| [PROD-081](#prod-081) | No screens for some staff and customer tasks | Resolved blocker | Resolved | Owner, engineering |
-| [PROD-091](#prod-091) | Customers cannot delete or download their data | Resolved blocker | Resolved | Engineering |
 
 ### P2: Solve soon after launch, or before the feature is used
 
@@ -147,7 +144,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-050](#prod-050) | No screen to receive supplier goods | Confirmed blocker | Open | Owner |
 | [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
 | [PROD-071](#prod-071) | Sample data in the shop | Potential blocker requiring verification | Open | Owner |
-| [PROD-090](#prod-090) | No lock file for Python | Confirmed blocker | Open | Engineering |
 | [PROD-093](#prod-093) | Price lists, tiers and tax mappings do not reach the checkout | Confirmed blocker | Open | Owner, engineering |
 | [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
 | [PROD-099](#prod-099) | Personalised products have no price or payment | Confirmed blocker | Open | Owner, engineering |
@@ -167,10 +163,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-096](#prod-096) | Compose for staging does not fit the code | Non-blocking improvement | Open | Engineering |
 | [PROD-098](#prod-098) | Files and lists that are out of date | Non-blocking improvement | Open | Engineering |
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
-| [PROD-102](#prod-102) | Cookies allow other sites in production | Non-blocking improvement | Open | Engineering |
 | [PROD-103](#prod-103) | No content security policy | Non-blocking improvement | Open | Engineering |
 | [PROD-104](#prod-104) | One person can create and approve a stock change | Non-blocking improvement | Open | Owner |
-| [PROD-105](#prod-105) | Sender of a support email is not checked | Non-blocking improvement | Open | Engineering |
 | [PROD-110](#prod-110) | Warranty claim cannot point to a ticket | Non-blocking improvement | Open | Engineering |
 | [PROD-114](#prod-114) | Bank payments are refunded outside the system | Non-blocking improvement | Open | Finance, engineering |
 
@@ -204,6 +198,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-077](#prod-077) | Allowed returns were refused | P2 | Fixed 2026-12-16 |
 | [PROD-078](#prod-078) | Who pays shipping for a warranty claim | P3 | Built 2026-12-16 |
 | [PROD-079](#prod-079) | Policy pages could be imported only once | P2 | Fixed 2026-12-16. Content: [PROD-073](#prod-073) |
+| [PROD-080](#prod-080) | Most roles cannot open their Django admin screens | P1 | Fixed 2026-12-18; narrowed 2026-12-20 |
+| [PROD-081](#prod-081) | No screens for some staff and customer tasks | P1 | Fixed 2026-12-18 |
 | [PROD-082](#prod-082) | Total of a converted company order lacks GST | P2 | Fixed 2026-12-21 |
 | [PROD-083](#prod-083) | Exclusions of a coupon do nothing | P2 | Fixed 2026-12-20 |
 | [PROD-084](#prod-084) | Missed ticket deadlines are not noticed | P2 | Fixed 2026-12-21 |
@@ -211,10 +207,14 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-087](#prod-087) | Guest token compared in a simple way | P3 | Fixed 2026-12-21 |
 | [PROD-088](#prod-088) | Webhook secret has a fallback | P3 | Fixed 2026-12-21 |
 | [PROD-089](#prod-089) | Unknown product address answers 200 | P2 | Checked 2026-12-21 |
+| [PROD-090](#prod-090) | No lock file for Python | P2 | Fixed 2026-12-21 |
+| [PROD-091](#prod-091) | Customers cannot delete or download their data | P1 | Fixed 2026-12-18 |
 | [PROD-092](#prod-092) | Delivery price ignores the weight | P2 | Fixed 2026-12-20. The price steps and the unused table: [PROD-112](#prod-112) |
 | [PROD-094](#prod-094) | Shipping opens after the first checked print | P2 | Fixed 2026-12-20 |
 | [PROD-097](#prod-097) | Some emails can be lost | P2 | Fixed 2026-12-21 |
 | [PROD-100](#prod-100) | Return period counts from the wrong day | P2 | Fixed 2026-12-20 |
+| [PROD-102](#prod-102) | Cookies allow other sites in production | P3 | Fixed 2026-12-21 |
+| [PROD-105](#prod-105) | Sender of a support email is not checked | P3 | Fixed 2026-12-21 |
 | [PROD-106](#prod-106) | Any staff member may merge product tags | P3 | Fixed 2026-12-21 |
 | [PROD-108](#prod-108) | Two flags are not in the list | P3 | Fixed 2026-12-21 |
 | [PROD-109](#prod-109) | Old restore script is dangerous | P3 | Fixed 2026-12-21 |
@@ -2139,7 +2139,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | No lock file for Python |
 | Priority | P2 |
 | Category | Build |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Each build takes the newest allowed versions. |
 | Business impact | A release can fail without a change of ours |
 | Technical impact | Versions may differ from the tested ones |
@@ -2152,8 +2152,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Build twice |
 | Acceptance criteria | Both images have the same versions |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | 2026-12-21: `backend/requirements.lock` added, used by both images and CI; CI fails when the installed versions differ (`backend/scripts/lock_dependencies.py`). Open until CI has built the images with it: Docker did not run on the development PC |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: `backend/requirements.lock` added, used by both images and CI; CI fails when the installed versions differ (`backend/scripts/lock_dependencies.py`). Proved on main (`736172a`): CI job *docker-build* built both images with the lock file, and every backend job passed the version check. |
 
 ### PROD-091
 
@@ -2337,7 +2337,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Coverage counts all modules |
 | Responsible role | Engineering |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-21: packaging and coverage lists completed (`tax`, `media_master`, label and support apps). Left: `frontend/test-results/.last-run.json` is still tracked in git |
 
 ### PROD-099
 
@@ -2415,7 +2415,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Cookies allow other sites in production |
 | Priority | P3 |
 | Category | Security |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | `SameSite` is `None` by default, from the time when shop and API had different addresses. |
 | Business impact | Small |
 | Technical impact | Only the CSRF token protects |
@@ -2428,8 +2428,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Sign-in and upload |
 | Acceptance criteria | Everything works with `Lax` |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: the default in production is now `Lax` for both cookies; `None` can still be set through the environment. The shop passes `/api/v1` through its own address, so the browser only talks to one site; the local stack and the browser tests already ran this way with `Lax`. Tested in `common/tests/test_production_cookies.py`. Sign-in on the live shop after the next deploy is still to be checked by a person. |
 
 ### PROD-103
 
@@ -2484,7 +2484,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Sender of a support email is not checked |
 | Priority | P3 |
 | Category | Security |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | A mail with a ticket number is added as the customer's, whoever sent it. |
 | Business impact | False messages in a ticket |
 | Technical impact | Only the provider's secret is checked |
@@ -2497,8 +2497,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Mail from another address |
 | Acceptance criteria | Staff see a warning |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: a mail from another address than the ticket's is kept as an internal note for staff, marked with its sender, and is never shown as the customer's. Tested in `support/tests/test_inbound_sender.py`. |
 
 ### PROD-106
 

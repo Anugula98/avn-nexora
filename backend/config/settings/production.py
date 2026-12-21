@@ -16,8 +16,10 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
-SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "None")
-CSRF_COOKIE_SAMESITE = os.environ.get("CSRF_COOKIE_SAMESITE", "None")
+# The shop passes /api/v1 through its own address, so the browser only ever talks to the shop:
+# cookies need not go to other sites (PROD-102). "None" stays possible through the environment.
+SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "Lax")
+CSRF_COOKIE_SAMESITE = os.environ.get("CSRF_COOKIE_SAMESITE", "Lax")
 REQUIRE_RAZORPAY = True
 API_DOCS_ENABLED = os.environ.get("API_DOCS_ENABLED", "").lower() in ("true", "1")
 REQUIRE_SHIPPING_WEBHOOK_TOKEN = True

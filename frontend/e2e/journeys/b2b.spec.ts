@@ -61,7 +61,10 @@ test("B2B: register → RFQ → quote → PO → approval → order → invoice"
   });
   expect(Number(po.total_inr)).toBe(25000);
   await api(approver, "POST", `/b2b/organisations/${org.id}/purchase-orders/${po.id}/approve/`, { approve: true });
-  const converted = await api(approver, "POST", `/b2b/organisations/${org.id}/purchase-orders/${po.id}/convert/`, {});
+  // The courier needs a phone number (PROD-082); converting also takes the stock (PROD-048).
+  const converted = await api(approver, "POST", `/b2b/organisations/${org.id}/purchase-orders/${po.id}/convert/`, {
+    shipping_address: { phone: "9876543210" },
+  });
   const invoice = await api(buyer, "POST", `/b2b/organisations/${org.id}/orders/${converted.order_id}/invoice/`, {});
   expect(JSON.stringify(invoice)).toMatch(/INV|invoice/i);
 

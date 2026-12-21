@@ -25,6 +25,7 @@ Tickets and service requests with their own status rules. Attachments are checke
 - Response and solution deadlines are 1 and 8 hours for urgent, 4 and 24 for high, 12 and 48 for medium, 24 and 72 for low ([BR-R30](../../01-business/BUSINESS_RULES.md)).
 - A job checks the deadlines every 15 minutes, marks late tickets and emails the support agents once per missed deadline; without an agent, the admins.
 - Attachments have at most 10 MB.
+- An inbound email from another address than the ticket's customer becomes an internal note for staff, never the customer's message.
 
 ## Screens
 
@@ -49,7 +50,6 @@ Tickets, deadlines, inbound email, service steps, articles and reports.
 ## Known limitations
 
 - Support by email is not connected ([PROD-017](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-017)).
-- The sender of an inbound email is not compared with the ticket's customer.
 
 ## Reference
 
@@ -142,6 +142,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [notifications](notifications.md), [printing](printing.md)
 - **Used by:** [accounts](accounts.md), [cms](cms.md), [common](common.md)
-- **Tests** in `backend/support/tests/`: `test_admin_workflows.py`, `test_deadlines.py`, `test_inbound_secret_setting.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
+- **Tests** in `backend/support/tests/`: `test_admin_workflows.py`, `test_deadlines.py`, `test_inbound_secret_setting.py`, `test_inbound_sender.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
 
 <!-- generated:end -->

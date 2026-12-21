@@ -311,7 +311,11 @@ def ingest_inbound_email(
     body: str,
     email_message_id: str = "",
 ) -> TicketMessage:
-    """Thread an inbound customer email reply onto the matching SupportTicket."""
+    """Thread an inbound customer email reply onto the matching SupportTicket.
+
+    Anybody can write a ticket number into a mail. A mail from another address than the ticket's
+    is kept as an internal note for staff, so it is never shown as the customer's words (PROD-105).
+    """
     match = TICKET_NUMBER_RE.search(subject or "") or TICKET_NUMBER_RE.search(body or "")
     if not match:
         raise ValidationError("No ticket number (SUP-YYYYMMDD-XXXXXXXX) found in email.")
@@ -326,12 +330,17 @@ def ingest_inbound_email(
         if existing_msg is not None:
             return existing_msg
 
+    sender_email = from_email.strip().lower()
+    from_customer = sender_email == ticket.customer_email.strip().lower()
     msg = TicketMessage.objects.create(
         ticket=ticket,
-        sender=ticket.customer,
-        sender_email=from_email.strip().lower(),
-        direction=TicketMessage.DIR_INBOUND,
-        body=body.strip(),
+        sender=ticket.customer if from_customer else None,
+        sender_email=sender_email,
+        direction=TicketMessage.DIR_INBOUND if from_customer else TicketMessage.DIR_INTERNAL,
+        body=body.strip()
+        if from_customer
+        else f"Mail from {sender_email}, not the customer's address. Check before answering.\n\n"
+        f"{body.strip()}",
         email_message_id=email_message_id or f"<{uuid.uuid4()}@inbound.local>",
     )
     if ticket.status in (SupportTicket.STATUS_WAITING_CUSTOMER, SupportTicket.STATUS_RESOLVED):

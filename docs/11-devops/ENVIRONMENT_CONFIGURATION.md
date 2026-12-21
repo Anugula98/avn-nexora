@@ -21,7 +21,7 @@ Never commit a value that is secret, and never put one into a `NEXT_PUBLIC_` var
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Host names of the API |
 | `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS` | local addresses | Address of the shop |
 | `SECURE_SSL_REDIRECT` | True in production | Redirect to HTTPS |
-| `SESSION_COOKIE_SAMESITE`, `CSRF_COOKIE_SAMESITE` | `None` in production | Cookie rule for other sites |
+| `SESSION_COOKIE_SAMESITE`, `CSRF_COOKIE_SAMESITE` | `Lax` | Cookie rule for other sites. `None` only if the shop calls the API on another site, which it should not |
 | `API_DOCS_ENABLED` | off in production | Show `/api/docs/` and `/api/schema/` |
 | `PUBLIC_API_ORIGIN` | Render's address | Where browsers send 3D files |
 | `WAGTAILADMIN_BASE_URL` | `http://localhost:8000` | Links in Wagtail mails |

@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-21 (second part)
+
+- **Sign-in:** cookies in production are `Lax` by default, no longer sent to other sites. Check sign-in on the live shop after the deploy; `SESSION_COOKIE_SAMESITE=None` and `CSRF_COOKIE_SAMESITE=None` bring back the old rule.
+- **Support:** a mail with a ticket number from another address than the customer's becomes an internal note for staff.
+- No migrations.
+
 ### 2026-12-21
 
 - **Account:** customers can download their data and delete their account on `/account`.
