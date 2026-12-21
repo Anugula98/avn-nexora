@@ -1,7 +1,7 @@
 /**
- * Content security policy of the shop (PROD-103). Sent as Content-Security-Policy-Report-Only:
- * browsers report what it would block, and block nothing yet. Once the browser tests and the live
- * shop show no reports, send the same text as Content-Security-Policy.
+ * Content security policy of the shop (PROD-103), enforced since 2026-12-22. It ran in report-only
+ * mode first: the browser tests and a Razorpay test payment on the live shop showed no reports.
+ * The browser tests still fail on any violation.
  *
  * `apiUrl` is INTERNAL_API_URL: 3D files are uploaded straight to the API's own address.
  */

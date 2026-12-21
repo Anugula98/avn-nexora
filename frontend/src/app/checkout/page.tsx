@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -84,6 +85,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const router = useRouter();
   const [saveAddress, setSaveAddress] = useState(true);
   const edited = useRef(false);
   const emailEdited = useRef(false);
@@ -185,6 +187,9 @@ export default function CheckoutPage() {
 
   if (confirmed) {
     const { order, payment } = confirmed;
+    const orderPage = `/orders/${encodeURIComponent(order.order_number)}`;
+    // A signed-in customer goes on to the order's own page; a guest keeps this page and its code.
+    const openOrder = () => { if (signedIn) window.setTimeout(() => router.push(orderPage), 1500); };
     return (
       <div className="mx-auto max-w-xl space-y-6 py-4 md:py-8">
         <Steps current={2} />
@@ -202,7 +207,7 @@ export default function CheckoutPage() {
             <span>Total</span>
             <strong className="font-display text-2xl tabular-nums">{formatPrice(order.total_inr)}</strong>
           </p>
-          <PaymentCheckout payment={payment} />
+          <PaymentCheckout payment={payment} onPaid={openOrder} />
           {order.lookup_token && (
             <div className="rounded-md bg-muted p-4 text-sm">
               <p className="font-semibold">Guest tracking code</p>
@@ -211,7 +216,11 @@ export default function CheckoutPage() {
             </div>
           )}
           <div className="flex flex-wrap gap-3">
-            <Link href={`/tracking?order=${encodeURIComponent(order.order_number)}`} className={buttonVariants({ variant: "outline" })}>Track this order</Link>
+            {signedIn ? (
+              <Link href={orderPage} className={buttonVariants({ variant: "outline" })}>View your order</Link>
+            ) : (
+              <Link href={`/tracking?order=${encodeURIComponent(order.order_number)}`} className={buttonVariants({ variant: "outline" })}>Track this order</Link>
+            )}
             <Link href="/shop" className={buttonVariants({ variant: "ghost" })}>Continue shopping</Link>
           </div>
         </Card>

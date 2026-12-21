@@ -105,6 +105,18 @@ describe("live order status", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("asks a signed-in customer for the order number only", async () => {
+    mockApi([
+      { path: "/cart/badges/", body: { authenticated: true, cart_count: 0, wishlist_count: 0 } },
+      { path: "/orders/AVN-1/tracking/", method: "POST", body: { order_number: "AVN-1", order_status: "paid", shipment: null } },
+    ]);
+    render(<TrackingForm initialOrder="AVN-1" />);
+    await pass(0);
+    expect(screen.queryByLabelText("Email for guest orders")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Guest tracking code")).not.toBeInTheDocument();
+    expect(screen.getByText("Paid")).toBeInTheDocument();
+  });
+
   it("refreshes a guest's tracking result with the same details", async () => {
     const path = "/orders/AVN-1/tracking/";
     const answer = (order_status: string) => [{ path, method: "POST", body: { order_number: "AVN-1", order_status, shipment: null } }];

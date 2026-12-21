@@ -47,6 +47,7 @@ Only read while the `label_management` flag is on ([labelprint](../04-modules/mo
 | --- | --- | --- |
 | `LABEL_JOB_SIGNING_KEY` | — | **Secret.** 32 random bytes in base64, made by `python manage.py make_label_signing_key`. Signs every thermal print order; without a valid key every order is refused (`avn.W007`). Changing it means every print agent must be given the new public key |
 | `LABEL_TASK_TTL_SECONDS` | 600 | Seconds a print order may wait for the agent before it expires |
+| `DELIVERY_PRICE_PER_EXTRA_KG` | 40 | Delivery price in rupees for every started kilogram above 3 kg (PROD-112) |
 | `STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT` | 10 | Units above which a stock adjustment needs a second person to approve it (PROD-104) |
 | `SHOW_UNCONNECTED_PRICE_SCREENS` | false | Show price lists, tiers and tax mappings in the admin menu; the checkout does not use them (PROD-093) |
 | `PERSONALISED_PRODUCTS_ENABLED` | false | Take new personalised-product requests; off until they have a price and payment (PROD-099). Also add the shop's menu links back |

@@ -19,6 +19,7 @@ from integrations.shipping import (
     COURIERS,
     ShippingProvider,
     ShippingProviderError,
+    delivery_price_for_weight,
     get_shipping_provider,
 )
 from manufacturing.services import assert_order_ready_to_ship
@@ -432,7 +433,8 @@ def estimate_delivery_for_pin(
         carrier = rates[0].carrier if rates else ""
         reason = svc.reason
     except (TimeoutError, OSError):
-        shipping_inr = Decimal("149.00")
+        # Courier unreachable: charge our own price for the weight, never less.
+        shipping_inr = max(Decimal("149.00"), delivery_price_for_weight(weight_grams))
         transit_days = 5
         carrier = "Standard"
         reason = "Estimated standard delivery"

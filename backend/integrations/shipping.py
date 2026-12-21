@@ -42,6 +42,21 @@ class ShippingRateQuote:
     estimated_days: int
 
 
+def delivery_price_for_weight(weight_grams: int) -> Decimal:
+    """What the customer pays for delivery (PROD-112, owner 2026-12-21).
+
+    70 up to 500 g, 99 up to 2 kg, 149 up to 3 kg, then DELIVERY_PRICE_PER_EXTRA_KG
+    (40) for every started kilogram above 3 kg.
+    """
+    if weight_grams <= 500:
+        return Decimal("70.00")
+    if weight_grams <= 2000:
+        return Decimal("99.00")
+    extra_kg = max(0, math.ceil((weight_grams - 3000) / 1000))
+    per_kg = Decimal(str(settings.DELIVERY_PRICE_PER_EXTRA_KG)).quantize(Decimal("0.01"))
+    return Decimal("149.00") + per_kg * extra_kg
+
+
 class ShippingProvider(ABC):
     """Abstract interface for shipping & logistics providers."""
 
@@ -612,17 +627,14 @@ class DelhiveryShippingProvider(ShippingProvider):
         return ServiceabilityResult(serviceable=True, reason="Serviceable", estimated_days=days)
 
     def get_rates(self, pin_code: str, weight_grams: int) -> list[ShippingRateQuote]:
-        """Our own flat prices, not Delhivery's."""
+        """Our own prices by weight, not Delhivery's."""
         svc = self.check_serviceability(pin_code)
         if not svc.serviceable:
             return []
-        base_rate = Decimal("70.00") if weight_grams <= 500 else Decimal("99.00")
-        if weight_grams > 2000:
-            base_rate = Decimal("149.00")
         return [
             ShippingRateQuote(
                 carrier="Delhivery Standard",
-                rate_inr=base_rate,
+                rate_inr=delivery_price_for_weight(weight_grams),
                 estimated_days=svc.estimated_days,
             )
         ]

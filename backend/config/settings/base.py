@@ -321,6 +321,8 @@ SHOW_UNCONNECTED_PRICE_SCREENS = os.environ.get("SHOW_UNCONNECTED_PRICE_SCREENS"
     "true",
     "1",
 )
+# Delivery price for every started kilogram above 3 kg (PROD-112, owner 2026-12-21).
+DELIVERY_PRICE_PER_EXTRA_KG = os.environ.get("DELIVERY_PRICE_PER_EXTRA_KG", "40")
 # New personalised-product requests (PROD-099): off until they have a price and a payment.
 PERSONALISED_PRODUCTS_ENABLED = os.environ.get("PERSONALISED_PRODUCTS_ENABLED", "").lower() in (
     "true",

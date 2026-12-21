@@ -10,6 +10,7 @@ import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { formatDate, formatDateTime } from "@/lib/date";
 import { usePolling } from "@/hooks/usePolling";
+import { useSignedIn } from "@/hooks/useSignedIn";
 import { apiRequest } from "@/services/api";
 import type { TrackingResult } from "@/services/responses";
 
@@ -30,6 +31,8 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
   const [lookup, setLookup] = useState<Lookup | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Signed in: the order number is enough. Guests also give the email and the code from checkout.
+  const signedIn = useSignedIn();
 
   useEffect(() => {
     const trimmed = initialOrder.trim();
@@ -61,8 +64,8 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
     const form = new FormData(event.currentTarget);
     const next: Lookup = {
       number: String(form.get("order")).trim(),
-      email: String(form.get("email")).trim(),
-      token: String(form.get("token")).trim(),
+      email: String(form.get("email") ?? "").trim(),
+      token: String(form.get("token") ?? "").trim(),
     };
     setBusy(true);
     setResult(null);
@@ -85,8 +88,12 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
           <Field label="Order number" className="sm:col-span-2">
             <Input name="order" required defaultValue={initialOrder} maxLength={50} />
           </Field>
-          <Field label="Email for guest orders"><Input name="email" type="email" autoComplete="email" /></Field>
-          <Field label="Guest tracking code"><Input name="token" type="password" autoComplete="off" /></Field>
+          {signedIn !== true && (
+            <>
+              <Field label="Email for guest orders"><Input name="email" type="email" autoComplete="email" /></Field>
+              <Field label="Guest tracking code"><Input name="token" type="password" autoComplete="off" /></Field>
+            </>
+          )}
           <Button type="submit" size="lg" className="justify-self-start sm:col-span-2" loading={busy}>{busy ? "Looking up order…" : "Track order"}</Button>
         </form>
       </Card>

@@ -5,6 +5,9 @@ import CheckoutPage from "@/app/checkout/page";
 import type { Schema } from "@/services/contract/agreement";
 import { mockApi } from "@/test/mockApi";
 
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/checkout" }));
+
 function session(overrides: Partial<Schema["CheckoutSession"]> = {}): Schema["CheckoutSession"] {
   return {
     session_token: "tok-1",
@@ -45,7 +48,47 @@ function summary() {
   return screen.getByText("Order Summary").closest("div[class]")!.parentElement as HTMLElement;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); push.mockReset(); });
+
+describe("after payment", () => {
+  const paid = (authenticated: boolean) => [
+    { path: "/cart/badges/", body: { authenticated, cart_count: 1, wishlist_count: 0 } },
+    { method: "POST", path: "/checkout/sessions/", status: 201, body: session() },
+    {
+      method: "POST", path: "/checkout/sessions/tok-1/confirm/",
+      body: {
+        order: { order_number: "AVN-1001", total_inr: "1112.00", status: "pending", lookup_token: authenticated ? "" : "lk-9" },
+        payment: { provider_order_id: "order_fake_1", amount_paise: 111200, currency: "INR", checkout_key: "fake_e2e" },
+      },
+    },
+    { method: "POST", path: "/payments/e2e/simulate/", body: { provider_order_id: "order_fake_1", provider_payment_id: "pay_1", signature: "s" } },
+    { method: "POST", path: "/payments/verify/", body: { status: "captured" } },
+  ];
+
+  async function payNow() {
+    fillAndCalculate();
+    fireEvent.click(await screen.findByRole("button", { name: /Confirm Order/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Simulate successful payment" }));
+    expect(await screen.findByText("Payment confirmed.")).toBeInTheDocument();
+  }
+
+  it("takes a signed-in customer to the order's page", async () => {
+    mockApi(paid(true));
+    render(<CheckoutPage />);
+    await payNow();
+    expect(screen.getByRole("link", { name: "View your order" })).toHaveAttribute("href", "/orders/AVN-1001");
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/orders/AVN-1001"), { timeout: 3000 });
+  });
+
+  it("keeps a guest on the page with the tracking code", async () => {
+    mockApi(paid(false));
+    render(<CheckoutPage />);
+    await payNow();
+    expect(screen.getByText("lk-9")).toBeInTheDocument();
+    await new Promise((done) => setTimeout(done, 1700));
+    expect(push).not.toHaveBeenCalled();
+  });
+});
 
 describe("checkout totals and GST split", () => {
   it("shows CGST and SGST for an intra-state delivery and the backend total", async () => {

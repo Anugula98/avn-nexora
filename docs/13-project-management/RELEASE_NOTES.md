@@ -6,6 +6,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-22
+
+- **Delivery price by weight (PROD-112):** above 3 kg every started kilogram adds ₹40 (`DELIVERY_PRICE_PER_EXTRA_KG`); an 11 kg parcel costs ₹469 instead of ₹149.
+- **Content security policy enforced (PROD-103):** the shop now blocks scripts, frames and connections outside its list, after a live Razorpay test payment showed no reports.
+- **After payment:** a signed-in customer goes straight to the order's page; a guest stays on the confirmation with the tracking code. The tracking page asks only guests for the email and tracking code.
+- No migrations.
+
 ### 2026-12-21 (twelfth part)
 
 - Owner decisions recorded: Django 6.1.4 for launch (PROD-045); delivery to all of India (PROD-057); staff add company members, no invitations (PROD-053); the image-scan exception for Debian packages without a fix is approved, reviewed monthly (PROD-107). No code changes.

@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 109 |
-| Open | 45 |
+| Open | 43 |
 | Open P0 | 8 |
-| Open P1 | 27 |
+| Open P1 | 26 |
 | Open P2 | 6 |
-| Open P3 | 4 |
-| Open, confirmed blockers | 32 |
+| Open P3 | 3 |
+| Open, confirmed blockers | 31 |
 | Open, potential blockers that need a check | 9 |
-| Open, non-blocking improvements | 4 |
-| Resolved | 64 |
+| Open, non-blocking improvements | 3 |
+| Resolved | 66 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -130,7 +130,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
 | [PROD-073](#prod-073) | Policy pages are missing | Confirmed blocker | Open | Owner, lawyer |
 | [PROD-074](#prod-074) | Cloudinary address in production | Potential blocker requiring verification | Open | Owner |
-| [PROD-112](#prod-112) | Delivery prices stop rising at 2 kg | Confirmed blocker | Open | Owner |
 
 ### P2: Solve soon after launch, or before the feature is used
 
@@ -150,7 +149,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-018](#prod-018) | SMS is not built | Non-blocking improvement | Open | Product owner |
 | [PROD-020](#prod-020) | Two open choices for page speed | Non-blocking improvement | Open | Engineering lead |
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
-| [PROD-103](#prod-103) | No content security policy | Non-blocking improvement | Open | Engineering |
 
 ## Resolved findings
 
@@ -209,6 +207,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-099](#prod-099) | Personalised products have no price or payment | P2 | Fixed 2026-12-21 |
 | [PROD-100](#prod-100) | Return period counts from the wrong day | P2 | Fixed 2026-12-20 |
 | [PROD-102](#prod-102) | Cookies allow other sites in production | P3 | Fixed 2026-12-21 |
+| [PROD-103](#prod-103) | No content security policy | P3 | Fixed 2026-12-22 |
 | [PROD-104](#prod-104) | One person can create and approve a stock change | P3 | Fixed 2026-12-21 |
 | [PROD-105](#prod-105) | Sender of a support email is not checked | P3 | Fixed 2026-12-21 |
 | [PROD-106](#prod-106) | Any staff member may merge product tags | P3 | Fixed 2026-12-21 |
@@ -217,6 +216,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-109](#prod-109) | Old restore script is dangerous | P3 | Fixed 2026-12-21 |
 | [PROD-110](#prod-110) | Warranty claim cannot point to a ticket | P3 | Fixed 2026-12-21 |
 | [PROD-111](#prod-111) | Planned pages do not appear by themselves | P3 | Fixed 2026-12-21 |
+| [PROD-112](#prod-112) | Delivery prices stop rising at 2 kg | P1 | Fixed 2026-12-22 |
 | [PROD-113](#prod-113) | Company orders are cancelled after 30 minutes | P2 | Fixed 2026-12-21 |
 | [PROD-114](#prod-114) | Bank payments are refunded outside the system | P3 | Fixed 2026-12-21 |
 | [PROD-115](#prod-115) | Company invoice may leave out the GSTIN | P2 | Fixed 2026-12-21 |
@@ -2438,7 +2438,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | No content security policy |
 | Priority | P3 |
 | Category | Security |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | Browsers get no list of allowed scripts. |
 | Business impact | Injected script would run |
 | Technical impact | Other security headers are set |
@@ -2451,8 +2451,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Purchase with the policy on |
 | Acceptance criteria | No blocked script |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | 2026-12-21: first step: the shop sends the policy as `Content-Security-Policy-Report-Only` (`frontend/src/lib/csp.ts`): browsers report, nothing is blocked. The purchase and custom print browser tests fail on any report, including the upload straight to the API. A local production build showed no reports on the home page, custom print and a missing page. CI on main (run #185) passed with these checks in all browsers. Left: a Razorpay test payment on the live shop with the console open, then send it as `Content-Security-Policy` |
+| Status | Resolved |
+| Resolution notes | 2026-12-22: enforced. A Razorpay test payment on the live shop (order `AVN-20261221-A378C60A`, paid) produced no reports from shop page to payment, after the browser tests in all browsers had shown none. The shop now sends `Content-Security-Policy` (`frontend/src/lib/csp.ts`); the browser tests still fail on any violation. |
 
 ### PROD-104
 
@@ -2645,7 +2645,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Delivery prices stop rising at 2 kg |
 | Priority | P1 |
 | Category | Shipping |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The price steps are fixed in the code. With Delhivery: 70.00 up to 500 g, 99.00 up to 2 kg, 149.00 for everything above. A parcel of 11 kg costs the customer the same as one of 3 kg. The table *Shipping rates* in Django admin still has no effect. |
 | Business impact | Loss on heavy parcels, such as packs of 10 spools |
 | Technical impact | Prices can only be changed by a developer |
@@ -2658,8 +2658,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Carts of 0.5, 2, 5 and 11 kg |
 | Acceptance criteria | The price covers what the courier charges |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | Split from [PROD-092](#prod-092) on 2026-12-20. Until then, fill in the product weights |
+| Status | Resolved |
+| Resolution notes | 2026-12-22, owner: a price per extra kilogram. 70 up to 500 g, 99 up to 2 kg, 149 up to 3 kg, then `DELIVERY_PRICE_PER_EXTRA_KG` (40) for every started kilogram above 3 kg: 11 kg costs 469. When the courier cannot be reached, checkout charges the same price, never less than 149. The *Shipping rates* table in Django admin still has no effect. Tested in `integrations/tests/test_delivery_price_by_weight.py`. Product weights must be filled in, or every parcel counts as 1 kg. |
 
 ### PROD-113
 

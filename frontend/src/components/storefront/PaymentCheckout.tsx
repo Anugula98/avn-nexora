@@ -60,7 +60,8 @@ function loadRazorpay(): Promise<Razorpay> {
   return checkoutScript;
 }
 
-export function PaymentCheckout({ payment }: { payment: CheckoutPayment }) {
+/** `onPaid` runs once the backend has confirmed the payment. */
+export function PaymentCheckout({ payment, onPaid }: { payment: CheckoutPayment; onPaid?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [paid, setPaid] = useState(payment.status === "captured");
   const [proof, setProof] = useState<PaymentProof | null>(null);
@@ -82,6 +83,7 @@ export function PaymentCheckout({ payment }: { payment: CheckoutPayment }) {
       });
       if (confirmed.status !== "captured") throw new Error("Payment is processing.");
       setPaid(true);
+      onPaid?.();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Payment confirmation is pending.");
     } finally {

@@ -8,6 +8,9 @@ import { STATES } from "@/components/address/states";
 import type { Address } from "@/services/auth";
 import { mockApi } from "@/test/mockApi";
 
+// The checkout page opens the order's page after payment.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/checkout" }));
+
 const home: Address = {
   id: 1, label: "Home", recipient_name: "DEMO Buyer", phone: "9000000000", line1: "1 DEMO Road", line2: "Flat 2",
   city: "Pune", state: "Maharashtra", pin_code: "411001", is_default: true, created_at: "", updated_at: "",

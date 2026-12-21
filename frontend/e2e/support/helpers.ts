@@ -9,7 +9,7 @@ export const DEMO_PASSWORD = demo.password;
 export const COURIER_TOKEN = "e2e-courier-token"; // matches config.settings.e2e
 
 /**
- * Collects what the content security policy would block (PROD-103). Call before the first page
+ * Collects what the content security policy blocks (PROD-103). Call before the first page
  * load; every page of the tab reports to the test as soon as the browser notices.
  */
 export async function watchSecurityPolicy(page: Page): Promise<string[]> {
