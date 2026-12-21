@@ -13,6 +13,7 @@ from common.metrics import prometheus_metrics_view
 from common.views import healthz, readyz, root_index
 from editorial.api import api_router as wagtail_api_router
 from editorial.storefront import published_blog, published_editorial, published_storefront
+from labels.scan import scan_view
 from orders.oms import oms_detail_view, oms_list_view
 
 urlpatterns = [
@@ -22,6 +23,7 @@ urlpatterns = [
     path("readyz", readyz, name="readyz"),
     path("metrics", prometheus_metrics_view, name="prometheus-metrics"),
     path("admin/two-step/", two_step_view, name="staff-two-step"),
+    path("admin/scan/", scan_view, name="admin-scan"),
     path("admin/", admin.site.urls),
     path("oms", RedirectView.as_view(url="/oms/", permanent=False)),
     path("oms/", oms_list_view, name="oms-list"),

@@ -38,6 +38,8 @@ Products, variants, brands and categories are imported on their Django admin pag
 
 ## Starting content
 
+Import the files of `backend/data/import/` in Django admin (*Import CSV* on each screen; order and screens in its `README.md`): printing options, label templates and an example godown. Importing a file again updates the same rows. The commands below do the same from a shell.
+
 | Command | Use |
 | --- | --- |
 | `seed_storefront` | A first home page in Wagtail, as a draft. `--publish` only for reviewed content |

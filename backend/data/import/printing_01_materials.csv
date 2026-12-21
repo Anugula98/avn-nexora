@@ -1,0 +1,4 @@
+code,name,description,supports_allowed,is_active,sort_order
+pla,PLA,Standard rigid prototyping filament.,true,true,1
+petg,PETG,"Durable, moisture-resistant functional parts.",true,true,2
+standard-resin,Standard Resin,High-detail SLA/MSLA photopolymer.,true,true,3

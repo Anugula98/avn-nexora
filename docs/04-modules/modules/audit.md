@@ -70,7 +70,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [common](common.md)
-- **Used by:** [accounting](accounting.md), [accounts](accounts.md), [b2b](b2b.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [inventory](inventory.md), [labelprint](labelprint.md), [labels](labels.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [promotions](promotions.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md), [support](support.md), [tax](tax.md)
+- **Used by:** [accounting](accounting.md), [accounts](accounts.md), [b2b](b2b.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [inventory](inventory.md), [invoices](invoices.md), [labelprint](labelprint.md), [labels](labels.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [promotions](promotions.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md), [support](support.md), [tax](tax.md)
 - **Tests** in `backend/audit/tests/`: `test_audit.py`
 
 <!-- generated:end -->

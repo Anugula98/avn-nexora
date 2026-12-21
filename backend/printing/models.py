@@ -149,7 +149,7 @@ class PrintMaterial(models.Model):
         ordering = ["sort_order", "name"]
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.code} - {self.name}"
 
 
 class PrintColor(models.Model):
@@ -232,7 +232,7 @@ class PrintDeliveryOption(models.Model):
         ordering = ["sort_order", "name"]
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.code} - {self.name}"
 
 
 class ModelConfiguration(models.Model):
@@ -288,7 +288,7 @@ class PersonalisedProductType(models.Model):
         ordering = ["sort_order", "name"]
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.code} - {self.name}"
 
 
 class PersonalisedOrder(models.Model):

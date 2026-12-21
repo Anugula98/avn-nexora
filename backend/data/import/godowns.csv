@@ -1,0 +1,2 @@
+code,name,warehouse_type,address,city,state,pin_code,country_code,contact_name,contact_number,email,is_default,is_active
+AVN-WH-002,Second godown,,[street address],Bengaluru,Karnataka,560001,IN,[contact name],[phone],,false,true

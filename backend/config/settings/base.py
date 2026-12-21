@@ -470,6 +470,12 @@ UNFOLD = {
                 "collapsible": True,
                 "items": [
                     {
+                        "title": "Scan barcode",
+                        "icon": "barcode_scanner",
+                        "link": reverse_lazy("admin-scan"),
+                        "permission": "labels.admin_nav.can_scan",
+                    },
+                    {
                         "title": "Products",
                         "icon": "inventory_2",
                         "link": reverse_lazy("admin:catalog_product_changelist"),

@@ -1,0 +1,3 @@
+name,description,materials,is_active,sort_order
+As Printed,Support removal only.,pla|petg|standard-resin,true,1
+Sanded & Primed,Smoothed surface ready for painting.,pla|standard-resin,true,2

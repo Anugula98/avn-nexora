@@ -16,7 +16,9 @@ A layout is validated JSON (`labels/schema.py`): text, barcode, QR, line and rec
 - Template versions: draft, publish, archive
 - Label Studio canvas designer and print screens in the shop's staff pages
 - PDF on a roll or an A4 sheet grid; ZPL at 203, 300 and 600 dpi
-- Seven starter templates (`manage.py seed_label_templates`)
+- Seven starter templates and five more, imported from `backend/data/import/label_templates.csv` on the *Label templates* screen (*Import CSV*); `manage.py seed_label_templates` still makes the seven
+- Templates to and from CSV (`labels/imports.py`): each row is checked like the Label Studio; a changed layout becomes a new version
+- *Scan barcode* in Django admin (`/admin/scan/`): a USB scanner, the camera (Chrome, Edge) or a typed SKU shows the product, its prices and its stock per godown
 
 ## Rules
 
@@ -73,12 +75,18 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Function | File | What it does |
 | --- | --- | --- |
 | `can_use_shop_label_screens` | `labels/admin_nav.py` | — |
+| `can_scan` | `labels/admin_nav.py` | — |
 | `ean13_check_digit` | `labels/barcodes.py` | — |
 | `is_valid_ean13` | `labels/barcodes.py` | — |
 | `is_valid_code128` | `labels/barcodes.py` | — |
 | `instore_ean13` | `labels/barcodes.py` | — |
+| `import_template_row` | `labels/imports.py` | Create or update one template from a CSV row. Returns created, updated or unchanged. |
+| `export_template_row` | `labels/imports.py` | — |
 | `fill` | `labels/renderer.py` | Replace ``{{name}}`` with the value; a missing value becomes empty. Nothing is evaluated. |
 | `render_labels` | `labels/renderer.py` | Render every copy of every item. ``items`` is (data, copies) in print order. |
+| `may_scan` | `labels/scan.py` | — |
+| `find` | `labels/scan.py` | The variant a scanned code names: by barcode first, then by SKU. |
+| `scan_view` | `labels/scan.py` | — |
 | `variables_in` | `labels/schema.py` | — |
 | `validate_layout` | `labels/schema.py` | Return the layout if it is valid, else raise ``LayoutError`` listing every problem. |
 | `empty_layout` | `labels/schema.py` | — |
@@ -139,8 +147,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md)
-- **Used by:** [labelprint](labelprint.md)
-- **Tests** in `backend/labels/tests/`: `test_admin_nav.py`, `test_labels.py`, `test_zpl.py`
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md), [inventory](inventory.md)
+- **Used by:** [common](common.md), [labelprint](labelprint.md)
+- **Tests** in `backend/labels/tests/`: `test_admin_nav.py`, `test_labels.py`, `test_scan.py`, `test_zpl.py`
 
 <!-- generated:end -->

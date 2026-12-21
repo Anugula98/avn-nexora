@@ -6,6 +6,54 @@ from typing import Any
 from django.apps import apps
 from django.db.models import Sum
 from django.http import HttpRequest
+from django.utils import timezone
+
+from accounts.rbac import has_permission
+
+
+def _may(request: HttpRequest, *perms: str) -> bool:
+    user = request.user
+    return bool(user.is_superuser or any(has_permission(user, p) for p in perms))
+
+
+def seller_panels(request: HttpRequest) -> dict[str, Any]:
+    """The seller portal on the admin home: each card only for the roles that use it."""
+    panels: dict[str, Any] = {"avn_quick_links": []}
+    links = panels["avn_quick_links"]
+    if _may(request, "accounts.manage_finance"):
+        from checkout.sellers import seller_overview
+
+        panels["avn_seller"] = seller_overview()
+        now = timezone.localtime()
+        invoice_model = apps.get_model("invoices", "Invoice")
+        panels["avn_invoices_this_month"] = invoice_model.objects.filter(
+            issued_at__year=now.year, issued_at__month=now.month
+        ).count()
+        panels["avn_invoices_link"] = (
+            f"/admin/invoices/invoice/?issued_at__year={now.year}&issued_at__month={now.month}"
+        )
+        links.append({"title": "Invoices: download many", "href": panels["avn_invoices_link"]})
+    if _may(request, "accounts.manage_inventory", "accounts.manage_product"):
+        from inventory.services import get_stock_per_warehouse_summary
+
+        panels["avn_godowns"] = get_stock_per_warehouse_summary()
+        links.append({"title": "Godowns", "href": "/admin/inventory/warehouse/"})
+    if _may(request, "accounts.manage_order"):
+        order_model = apps.get_model("orders", "Order")
+        to_ship = order_model.objects.filter(status__in=("paid", "processing"))
+        panels["avn_to_ship"] = to_ship.count()
+        links.append({"title": "Orders to ship (OMS)", "href": "/oms/"})
+    from labels.scan import may_scan
+
+    if may_scan(request.user):
+        links.append({"title": "Scan barcode", "href": "/admin/scan/"})
+    from labels.admin_nav import can_view_templates
+
+    if can_view_templates(request):
+        links.append({"title": "Label templates", "href": "/admin/labels/labeltemplate/"})
+    if request.user.is_superuser:
+        links.append({"title": "User activity", "href": "/admin/audit/auditlog/"})
+    return panels
 
 
 def dashboard_callback(request: HttpRequest, context: dict[str, Any]) -> dict[str, Any]:
@@ -57,6 +105,7 @@ def dashboard_callback(request: HttpRequest, context: dict[str, Any]) -> dict[st
                 },
             ],
             "avn_recent_audit_logs": recent_logs,
+            **seller_panels(request),
         }
     )
     return context

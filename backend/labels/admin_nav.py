@@ -19,6 +19,12 @@ def can_use_shop_label_screens(request: HttpRequest) -> bool:
     return is_enabled("label_management") and has_permission(request.user, "print_labels")
 
 
+def can_scan(request: HttpRequest) -> bool:
+    from labels.scan import may_scan
+
+    return may_scan(request.user)
+
+
 def _can_view(perm: str) -> Callable[[HttpRequest], bool]:
     def check(request: HttpRequest) -> bool:
         return bool(request.user.has_perm(perm))

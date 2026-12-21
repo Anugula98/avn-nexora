@@ -40,6 +40,27 @@ def get_default_seller() -> Seller:
         return Seller.objects.get(is_default=True)
 
 
+def seller_overview() -> dict[str, Any]:
+    """For the seller dashboard: who sells, the GST choice and which details are still missing.
+
+    Bank details and the PAN are not returned, only whether they are filled in.
+    """
+    from checkout.checks import _placeholders  # the same list as the start-up warning
+
+    seller = get_default_seller()
+    return {
+        "pk": seller.pk,
+        "legal_name": seller.legal_name,
+        "trade_name": seller.trade_name,
+        "registered": bool(seller.gstin),
+        "gstin": seller.gstin,
+        "has_pan": bool(seller.pan),
+        "has_bank_details": bool(seller.bank_details.strip()),
+        "state": seller.state_name,
+        "missing": _placeholders(),
+    }
+
+
 def charges_gst() -> bool:
     """Whether the shop adds GST: a seller without a GSTIN is not registered and may not (L-75).
 

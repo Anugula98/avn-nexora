@@ -17,6 +17,9 @@ Shared building blocks without business rules of their own: feature flags with a
 - Start-up checks `avn.E001` to `avn.W006`
 - Failed job records
 - Daily check for IDs that point to nothing
+- Search boxes for every link to another record in Django admin (`common/admin_search.py`); the search also answers whoever may edit the link
+- CSV import in admin: a link may name the record by code, SKU, slug or name; a row with a known code updates it; many-to-many lists are codes joined by `|`
+- The admin home is the seller portal: seller and bank status (finance), stock per godown (stock and product staff), orders to ship (order staff), quick links
 
 ## Rules
 
@@ -65,6 +68,11 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- | --- |
 | `clean_state` | `common/addresses.py` | The official state name for a name or GST code. GST depends on it, so a typo is an error. |
 | `clean_delivery_address` | `common/addresses.py` | Trim every value and check the PIN code and state. |
+| `natural_key` | `common/admin_mixins.py` | The first unique field of ``model`` among ``keys``, or ``""``. |
+| `resolve_link` | `common/admin_mixins.py` | The primary key of the record a CSV cell names: by its code, SKU, slug or name. |
+| `default_search_fields` | `common/admin_search.py` | Name, code and similar text fields of ``model``; the record number when it has none. |
+| `may_edit_link` | `common/admin_search.py` | Whether ``request.user`` may fill in links on ``model``: on its screen or in an inline. |
+| `use_search_boxes` | `common/admin_search.py` | — |
 | `check_malware_scanning` | `common/checks.py` | Uploads must be scanned where REQUIRE_MALWARE_SCAN is set (production settings). |
 | `check_cloudinary` | `common/checks.py` | Half-set or unreadable credentials stop uploads; none means files on this disk. |
 | `check_email` | `common/checks.py` | A new customer can sign in only after opening the link in the first email. |
@@ -81,6 +89,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `resized_image_url` | `common/cloudinary_storage.py` | A resized copy of a Cloudinary image address, or "" when Cloudinary does not host it. |
 | `count` | `common/counters.py` | — |
 | `read_all` | `common/counters.py` | Every count, in one call: during a Redis outage each call costs a timeout. |
+| `seller_panels` | `common/dashboard.py` | The seller portal on the admin home: each card only for the roles that use it. |
 | `dashboard_callback` | `common/dashboard.py` | Populate live operational KPIs and recent AuditLog activity for the Unfold admin home. |
 | `non_negative` | `common/db_constraints.py` | value >= 0 for each field. |
 | `positive` | `common/db_constraints.py` | value > 0 for each field. |
@@ -156,8 +165,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [events](events.md), [integrations](integrations.md), [inventory](inventory.md), [labelprint](labelprint.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [support](support.md), [tax](tax.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [events](events.md), [integrations](integrations.md), [inventory](inventory.md), [labelprint](labelprint.md), [labels](labels.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [support](support.md), [tax](tax.md)
 - **Used by:** [accounting](accounting.md), [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [integrations](integrations.md), [inventory](inventory.md), [invoices](invoices.md), [labelprint](labelprint.md), [labels](labels.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [promotions](promotions.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md), [support](support.md), [tax](tax.md)
-- **Tests** in `backend/common/tests/`: `test_access_by_role.py`, `test_admin_mixins.py`, `test_admin_permissions.py`, `test_api_docs_setting.py`, `test_beat_schedule.py`, `test_client_ip.py`, `test_common.py`, `test_database_settings.py`, `test_f1_schema_integrity.py`, `test_f1_scope_flags.py`, `test_flag_list.py`, `test_hosting_settings.py`, `test_lock_pattern_guard.py`, `test_locked_statuses.py`, `test_mail_settings.py`, `test_media_service.py`, `test_observability_phase6d.py`, `test_openapi_schema_portable.py`, `test_outages.py`, `test_performance_reliability_phase6c.py`, `test_permission_matrix.py`, `test_private_files.py`, `test_production_cookies.py`, `test_repair_command.py`, `test_response_contract.py`, `test_state_list.py`, `test_transaction_guard.py`, `test_webhook_secret_check.py`
+- **Tests** in `backend/common/tests/`: `test_access_by_role.py`, `test_admin_mixins.py`, `test_admin_permissions.py`, `test_admin_search.py`, `test_api_docs_setting.py`, `test_beat_schedule.py`, `test_client_ip.py`, `test_common.py`, `test_database_settings.py`, `test_f1_schema_integrity.py`, `test_f1_scope_flags.py`, `test_flag_list.py`, `test_hosting_settings.py`, `test_lock_pattern_guard.py`, `test_locked_statuses.py`, `test_mail_settings.py`, `test_media_service.py`, `test_observability_phase6d.py`, `test_openapi_schema_portable.py`, `test_outages.py`, `test_performance_reliability_phase6c.py`, `test_permission_matrix.py`, `test_private_files.py`, `test_production_cookies.py`, `test_repair_command.py`, `test_response_contract.py`, `test_seller_dashboard.py`, `test_starter_imports.py`, `test_state_list.py`, `test_transaction_guard.py`, `test_webhook_secret_check.py`
 
 <!-- generated:end -->

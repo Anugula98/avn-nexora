@@ -28,6 +28,7 @@ from printing.models import (
 
 @admin.register(PrinterProfile)
 class PrinterProfileAdmin(CSVAdminMixin, ModelAdmin):
+    csv_match_field = "name"  # importing the starter file again updates the row
     list_display = (
         "name",
         "build_volume_x_mm",
@@ -66,6 +67,7 @@ class PrintMaterialAdmin(CSVAdminMixin, ModelAdmin):
 
 @admin.register(PrintColor)
 class PrintColorAdmin(CSVAdminMixin, ModelAdmin):
+    csv_match_field = "name"  # importing the starter file again updates the row
     list_display = ("name", "hex_code", "is_active", "sort_order")
     list_filter = ("is_active",)
     search_fields = ("name", "hex_code")
@@ -73,18 +75,21 @@ class PrintColorAdmin(CSVAdminMixin, ModelAdmin):
 
 @admin.register(PrintLayerHeight)
 class PrintLayerHeightAdmin(CSVAdminMixin, ModelAdmin):
+    csv_match_field = "label"  # importing the starter file again updates the row
     list_display = ("label", "height_mm", "is_active", "sort_order")
     list_filter = ("is_active",)
 
 
 @admin.register(PrintInfillOption)
 class PrintInfillOptionAdmin(CSVAdminMixin, ModelAdmin):
+    csv_match_field = "label"  # importing the starter file again updates the row
     list_display = ("label", "percentage", "is_active", "sort_order")
     list_filter = ("is_active",)
 
 
 @admin.register(PrintFinishOption)
 class PrintFinishOptionAdmin(CSVAdminMixin, ModelAdmin):
+    csv_match_field = "name"  # importing the starter file again updates the row
     list_display = ("name", "is_active", "sort_order")
     list_filter = ("is_active",)
 

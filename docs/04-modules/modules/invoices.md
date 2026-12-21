@@ -17,6 +17,7 @@ Numbers come from a locked counter per seller and financial year, in the same tr
 - Signed download links
 - GST summary
 - Register as CSV
+- Many at once: select invoices (the dates above the list pick a month), action *Download the PDFs as one ZIP*; the stored PDFs, unchanged, up to 500 per ZIP. Print them all from the unzipped folder. Each download is in the audit log
 
 ## Rules
 
@@ -99,13 +100,13 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Screen | Own actions |
 | --- | --- |
 | invoice counters | — |
-| invoices | — |
+| invoices | Download the PDFs as one ZIP (to keep or print) |
 | credit notes | — |
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [events](events.md), [notifications](notifications.md), [orders](orders.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [events](events.md), [notifications](notifications.md), [orders](orders.md)
 - **Used by:** [accounting](accounting.md), [accounts](accounts.md), [b2b](b2b.md), [payments](payments.md), [tax](tax.md)
-- **Tests** in `backend/invoices/tests/`: `test_invoices.py`
+- **Tests** in `backend/invoices/tests/`: `test_bulk_download.py`, `test_invoices.py`
 
 <!-- generated:end -->

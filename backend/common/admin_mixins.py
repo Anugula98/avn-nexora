@@ -25,6 +25,38 @@ from audit.services import record_audit_event
 
 _SKIP_FIELD_NAMES = {"password", "mfa_secret", "mfa_last_used_step", "search_vector"}
 
+#: Fields that name a record for people, in order of preference (only unique ones count).
+NATURAL_KEYS = ("code", "sku", "slug", "email", "name", "label", "title")
+#: Of those, the ones that may find a row to update without the screen asking for it.
+MATCH_KEYS = ("code", "sku", "slug")
+MANY_SEPARATOR = "|"
+
+
+def natural_key(model: type[models.Model], keys: tuple[str, ...] = NATURAL_KEYS) -> str:
+    """The first unique field of ``model`` among ``keys``, or ``""``."""
+    unique = {f.name for f in model._meta.fields if f.unique and not f.primary_key}
+    return next((key for key in keys if key in unique), "")
+
+
+def resolve_link(field: models.Field[Any, Any], raw: str) -> Any:
+    """The primary key of the record a CSV cell names: by its code, SKU, slug or name.
+
+    A plain number is taken as the record number when the linked table has no such field.
+    """
+    related = field.related_model
+    key = natural_key(related)  # type: ignore[arg-type]
+    if not key:
+        if raw.isdigit():
+            return int(raw)
+        raise ValueError(f"{field.name}: give the record number")
+    found = related._default_manager.filter(**{key: raw}).values_list("pk", flat=True).first()  # type: ignore[union-attr]
+    if found is None and raw.isdigit():  # files written before codes were allowed
+        return int(raw)
+    if found is None:
+        name = related._meta.verbose_name  # type: ignore[union-attr]
+        raise ValueError(f"{field.name}: no {name} with {key} '{raw}'")
+    return found
+
 
 def _is_exportable_field(field: models.Field[Any, Any]) -> bool:
     if field.name in _SKIP_FIELD_NAMES:
@@ -263,7 +295,8 @@ class CSVAdminMixin:
         if self.csv_columns:
             return self.csv_columns
         opts = self.model._meta  # type: ignore[attr-defined]
-        return [f.attname for f in opts.fields if _is_exportable_field(f)]
+        columns = [f.attname for f in opts.fields if _is_exportable_field(f)]
+        return columns + [f.name for f in opts.many_to_many]
 
     def get_csv_sample_row(self) -> list[str]:
         if self.csv_sample_row:
@@ -277,7 +310,13 @@ class CSVAdminMixin:
 
     def get_csv_row(self, obj: Any) -> list[str]:
         row: list[str] = []
+        many = {f.name: f for f in obj._meta.many_to_many}
         for col in self.get_csv_columns():
+            if col in many:
+                key = natural_key(many[col].related_model) or "pk"
+                values = getattr(obj, col).values_list(key, flat=True)
+                row.append(MANY_SEPARATOR.join(str(v) for v in values))
+                continue
             val = getattr(obj, col, "")
             if val is None:
                 row.append("")
@@ -294,7 +333,15 @@ class CSVAdminMixin:
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         opts = self.model._meta  # type: ignore[attr-defined]
         field_map = {f.attname: f for f in opts.fields if _is_exportable_field(f)}
+        # A link named without "_id" holds the linked record's code, SKU, slug or name.
+        by_code = {
+            f.name: f
+            for f in opts.fields
+            if _is_exportable_field(f) and f.is_relation and f.name != f.attname
+        }
         field_map.update({f.name: f for f in opts.fields if _is_exportable_field(f)})
+        many = {f.name: f for f in opts.many_to_many}
+        match = self.csv_match_field or natural_key(self.model, MATCH_KEYS)  # type: ignore[attr-defined]
         reader = csv.DictReader(io.StringIO(csv_text))
         imported = 0
         errors: list[str] = []
@@ -302,23 +349,35 @@ class CSVAdminMixin:
             try:
                 pk_raw = (raw_row.get("id") or "").strip()
                 defaults: dict[str, Any] = {}
+                links: dict[str, list[Any]] = {}
                 for col, raw_val in raw_row.items():
-                    if not col or col == "id" or col not in field_map:
+                    if not col or col == "id":
+                        continue
+                    value = (raw_val or "").strip()
+                    if col in many:
+                        parts = [p.strip() for p in value.split(MANY_SEPARATOR) if p.strip()]
+                        links[col] = [resolve_link(many[col], p) for p in parts]
+                        continue
+                    if col not in field_map:
                         continue
                     field = field_map[col]
-                    defaults[field.attname] = _coerce_field_value(field, raw_val or "")
+                    if col in by_code and value:
+                        defaults[field.attname] = resolve_link(field, value)
+                    else:
+                        defaults[field.attname] = _coerce_field_value(field, value)
                 with transaction.atomic():  # a bad row must not break the ones after it
                     if pk_raw:
-                        self.model.objects.update_or_create(  # type: ignore[attr-defined]
+                        obj, _ = self.model.objects.update_or_create(  # type: ignore[attr-defined]
                             pk=opts.pk.to_python(pk_raw), defaults=defaults
                         )
-                    elif self.csv_match_field and defaults.get(self.csv_match_field):
-                        self.model.objects.update_or_create(  # type: ignore[attr-defined]
-                            **{self.csv_match_field: defaults[self.csv_match_field]},
-                            defaults=defaults,
+                    elif match and defaults.get(match):
+                        obj, _ = self.model.objects.update_or_create(  # type: ignore[attr-defined]
+                            **{match: defaults[match]}, defaults=defaults
                         )
                     else:
-                        self.model.objects.create(**defaults)  # type: ignore[attr-defined]
+                        obj = self.model.objects.create(**defaults)  # type: ignore[attr-defined]
+                    for name, pks in links.items():
+                        getattr(obj, name).set(pks)
                 imported += 1
             except Exception as exc:
                 errors.append(f"Row {idx}: {exc}")

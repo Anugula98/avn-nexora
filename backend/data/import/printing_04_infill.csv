@@ -1,0 +1,4 @@
+label,percentage,materials,is_active,sort_order
+20% (Standard),20,pla|petg,true,1
+50% (Strong),50,pla|petg,true,2
+100% (Solid),100,pla|petg|standard-resin,true,3

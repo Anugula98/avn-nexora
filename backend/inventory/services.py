@@ -26,7 +26,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.db import connection, transaction
-from django.db.models import F, IntegerField, QuerySet, Sum, Value
+from django.db.models import Count, F, IntegerField, QuerySet, Sum, Value
 from django.db.models.functions import Greatest
 from django.utils import timezone
 
@@ -359,6 +359,48 @@ def list_active_warehouses() -> list[tuple[int, str, str]]:
     """Return (id, code, name) tuples for active warehouses."""
     return [
         (w.pk, w.code, w.name) for w in Warehouse.objects.filter(is_active=True).order_by("code")
+    ]
+
+
+def get_stock_by_warehouse(variant_id: int) -> list[dict[str, Any]]:
+    """Read only: one row per godown that holds the variant, for staff screens (scanner)."""
+    totals: dict[int, dict[str, Any]] = {}
+    levels = InventoryLevel.objects.filter(variant_id=variant_id).select_related("warehouse")
+    for level in levels.order_by("warehouse__code"):
+        row = totals.setdefault(
+            level.warehouse_id,
+            {
+                "code": level.warehouse.code,
+                "name": level.warehouse.name,
+                "on_hand": 0,
+                "reserved": 0,
+                "available": 0,
+                "damaged": 0,
+            },
+        )
+        row["on_hand"] += level.quantity_on_hand
+        row["reserved"] += level.quantity_reserved + level.quantity_allocated
+        row["available"] += level.available_to_sell
+        row["damaged"] += level.quantity_damaged
+    return list(totals.values())
+
+
+def get_stock_per_warehouse_summary() -> list[dict[str, Any]]:
+    """Read only: units on hand and variants held per active godown, for the seller dashboard."""
+    rows = (
+        InventoryLevel.objects.filter(warehouse__is_active=True)
+        .values("warehouse__code", "warehouse__name")
+        .annotate(on_hand=Sum("quantity_on_hand"), variants=Count("variant_id", distinct=True))
+        .order_by("warehouse__code")
+    )
+    return [
+        {
+            "code": r["warehouse__code"],
+            "name": r["warehouse__name"],
+            "on_hand": r["on_hand"] or 0,
+            "variants": r["variants"],
+        }
+        for r in rows
     ]
 
 

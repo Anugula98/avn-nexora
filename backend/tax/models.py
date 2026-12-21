@@ -46,7 +46,7 @@ class TaxCategory(models.Model):
         verbose_name_plural = "Tax categories"
 
     def __str__(self) -> str:
-        return f"{self.name} ({self.tax_treatment})"
+        return f"{self.code} - {self.name} ({self.tax_treatment})"
 
 
 class TaxRate(models.Model):
@@ -148,7 +148,7 @@ class TaxRate(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
-        return f"{self.name} ({self.gst_rate}%)"
+        return f"{self.code} - {self.name} ({self.gst_rate}%)"
 
 
 class HSNCode(models.Model):
@@ -436,4 +436,4 @@ class TaxRule(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
-        return f"{self.code} ({self.tax_treatment})"
+        return f"{self.code} - {self.name} ({self.tax_treatment})"

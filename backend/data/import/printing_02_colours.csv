@@ -1,0 +1,5 @@
+name,hex_code,materials,is_active,sort_order
+Graphite Black,#111827,pla|petg|standard-resin,true,1
+Neutral White,#F8FAFC,pla|petg,true,2
+Electric Cyan,#06B6D4,pla,true,3
+Translucent Grey,#94A3B8,standard-resin,true,4

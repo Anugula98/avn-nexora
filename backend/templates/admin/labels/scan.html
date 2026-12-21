@@ -1,0 +1,89 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ title }} | {{ site_title|default:"Django site admin" }}{% endblock %}
+
+{% block branding %}{% include "unfold/helpers/site_branding.html" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl space-y-6">
+  <form method="get" id="scan-form" class="flex flex-wrap items-end gap-3">
+    <label class="flex flex-1 flex-col gap-1 text-sm font-medium" for="scan-code">
+      Scan or type a barcode or SKU, then press Enter
+      <input id="scan-code" name="code" value="{{ code }}" autofocus autocomplete="off"
+             class="rounded-md border border-base-300 px-3 py-2 text-lg dark:border-base-700 dark:bg-base-900">
+    </label>
+    <button type="submit" class="rounded-md bg-primary-600 px-4 py-2 font-semibold text-white">Find</button>
+    <button type="button" id="scan-camera" hidden
+            class="rounded-md border border-base-300 px-4 py-2 font-semibold dark:border-base-700">Use camera</button>
+  </form>
+  <video id="scan-video" hidden playsinline muted class="max-h-72 w-full rounded-md bg-black"></video>
+
+  {% if searched and not result %}
+  <p class="rounded-md border border-red-300 bg-red-50 p-4 text-red-800 dark:bg-red-950 dark:text-red-200">
+    Nothing found for <strong>{{ code }}</strong>: no barcode or SKU like it.
+  </p>
+  {% endif %}
+
+  {% if result %}
+  <div class="rounded-lg border border-base-200 bg-white p-5 dark:border-base-800 dark:bg-base-900">
+    <p class="text-xs uppercase tracking-wider text-base-500">{{ result.brand_name }}</p>
+    <h2 class="text-xl font-bold">{{ result.product_name }}</h2>
+    <p class="text-base-600">{{ result.variant_name }}</p>
+    <dl class="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+      <div><dt class="text-base-500">SKU</dt><dd class="font-mono font-semibold">{{ result.sku }}</dd></div>
+      <div><dt class="text-base-500">Barcode</dt><dd class="font-mono">{{ result.barcode|default:"—" }}{% if result.barcode and not result.barcode_active %} (retired){% endif %}</dd></div>
+      <div><dt class="text-base-500">MRP</dt><dd class="font-semibold">{% if result.mrp_inr %}₹{{ result.mrp_inr }}{% else %}—{% endif %}</dd></div>
+      <div><dt class="text-base-500">Selling price</dt><dd class="font-semibold">₹{{ result.selling_price_inr }}</dd></div>
+      <div><dt class="text-base-500">Available to sell</dt><dd class="text-lg font-bold">{{ result.available }}</dd></div>
+      <div><dt class="text-base-500">On hand</dt><dd class="text-lg font-bold">{{ result.on_hand }}</dd></div>
+      <div><dt class="text-base-500">HSN</dt><dd>{{ result.hsn_code|default:"—" }}</dd></div>
+      <div><dt class="text-base-500">Status</dt><dd>{% if result.is_active %}On sale{% else %}Not on sale{% endif %}</dd></div>
+    </dl>
+    <table class="mt-5 w-full text-left text-sm">
+      <thead><tr class="border-b border-base-200 text-base-500 dark:border-base-800">
+        <th class="py-2 pr-4">Godown</th><th class="py-2 pr-4 text-right">On hand</th>
+        <th class="py-2 pr-4 text-right">Reserved</th><th class="py-2 pr-4 text-right">Available</th>
+        <th class="py-2 text-right">Damaged</th></tr></thead>
+      <tbody>
+      {% for row in result.godowns %}
+        <tr class="border-b border-base-100 last:border-b-0 dark:border-base-800/60">
+          <td class="py-2 pr-4"><span class="font-mono">{{ row.code }}</span> - {{ row.name }}</td>
+          <td class="py-2 pr-4 text-right">{{ row.on_hand }}</td>
+          <td class="py-2 pr-4 text-right">{{ row.reserved }}</td>
+          <td class="py-2 pr-4 text-right font-semibold">{{ row.available }}</td>
+          <td class="py-2 text-right">{{ row.damaged }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="py-2 text-base-500">No stock in any godown.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-primary-600">
+      <a href="/admin/catalog/productvariant/{{ result.id }}/change/">Open the variant</a>
+      <a href="/admin/inventory/inventorylevel/?variant_id={{ result.id }}">Stock rows</a>
+    </p>
+  </div>
+  {% endif %}
+</div>
+<script>
+(function () {
+  var input = document.getElementById("scan-code");
+  input.select();
+  if (!("BarcodeDetector" in window) || !navigator.mediaDevices) return;
+  var button = document.getElementById("scan-camera");
+  var video = document.getElementById("scan-video");
+  button.hidden = false;
+  button.addEventListener("click", async function () {
+    var detector = new window.BarcodeDetector();
+    var stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
+    video.srcObject = stream; video.hidden = false; await video.play();
+    var timer = setInterval(async function () {
+      var codes = await detector.detect(video);
+      if (!codes.length) return;
+      clearInterval(timer); stream.getTracks().forEach(function (t) { t.stop(); });
+      input.value = codes[0].rawValue; document.getElementById("scan-form").submit();
+    }, 300);
+  });
+})();
+</script>
+{% endblock %}

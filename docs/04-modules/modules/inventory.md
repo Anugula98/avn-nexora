@@ -23,6 +23,7 @@ Stock per warehouse, holds, ledger, transfers, suppliers and purchase orders.
 - Suppliers and supplier orders
 - Low stock email
 - Daily comparison with the ledger
+- Stock per godown for the scanner and the admin home (read only)
 
 ## Rules
 
@@ -114,6 +115,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `get_reorder_point` | `inventory/services.py` | — |
 | `adjust_stock` | `inventory/services.py` | Adjust on-hand stock on the warehouse-level row, write the ledger and audit log. |
 | `list_active_warehouses` | `inventory/services.py` | Return (id, code, name) tuples for active warehouses. |
+| `get_stock_by_warehouse` | `inventory/services.py` | Read only: one row per godown that holds the variant, for staff screens (scanner). |
+| `get_stock_per_warehouse_summary` | `inventory/services.py` | Read only: units on hand and variants held per active godown, for the seller dashboard. |
 | `adjust_stock_by_warehouse_id` | `inventory/services.py` | Adjust stock using warehouse_id without requiring cross-app Warehouse model import. |
 | `consume_spool_from_inventory` | `inventory/services.py` | Deduct 1 spool unit from inventory and return the InventoryMovement ID. |
 | `commit_reservation` | `inventory/services.py` | Convert an active reservation into a committed sale; returns the warehouse ID. |
@@ -203,7 +206,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md), [events](events.md)
-- **Used by:** [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [manufacturing](manufacturing.md), [orders](orders.md), [returns](returns.md)
+- **Used by:** [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [labels](labels.md), [manufacturing](manufacturing.md), [orders](orders.md), [returns](returns.md)
 - **Tests** in `backend/inventory/tests/`: `test_inventory.py`, `test_stock_paths.py`, `test_stock_reconciliation.py`, `test_stock_recount.py`, `test_stock_single_source.py`, `test_unsellable_bins.py`, `test_wms_procurement.py`
 
 <!-- generated:end -->

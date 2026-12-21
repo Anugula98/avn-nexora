@@ -72,6 +72,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- | --- |
 | `check_seller_details` | `checkout/checks.py` | — |
 | `get_default_seller` | `checkout/sellers.py` | The seller for new orders; created with placeholder details on first use. |
+| `seller_overview` | `checkout/sellers.py` | For the seller dashboard: who sells, the GST choice and which details are still missing. |
 | `charges_gst` | `checkout/sellers.py` | Whether the shop adds GST: a seller without a GSTIN is not registered and may not (L-75). |
 | `sales_gst_rate` | `checkout/sellers.py` | The GST rate to charge and show for a stored rate. ``gst`` saves the lookup in a list. |
 | `seller_snapshot` | `checkout/sellers.py` | What an invoice keeps, so that later edits of the seller never change it. |
@@ -99,7 +100,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
-- **Used by:** [b2b](b2b.md), [catalog](catalog.md), [invoices](invoices.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [tax](tax.md)
+- **Used by:** [b2b](b2b.md), [catalog](catalog.md), [common](common.md), [invoices](invoices.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [tax](tax.md)
 - **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_seller.py`, `test_seller_registration.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
 
 <!-- generated:end -->

@@ -224,7 +224,7 @@ class CustomerPriceGroup(models.Model):
         ordering = ["priority", "code"]
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.code} - {self.name}"
 
 
 class PriceList(models.Model):
@@ -265,7 +265,7 @@ class PriceList(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
-        return f"{self.name} ({self.currency.code})"
+        return f"{self.code} - {self.name} ({self.currency.code})"
 
 
 class PriceListItem(models.Model):
@@ -572,7 +572,7 @@ class PricingRule(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
-        return f"{self.code} (prio {self.priority})"
+        return f"{self.code} - {self.name} (prio {self.priority})"
 
 
 class CurrencyExchangeRate(models.Model):

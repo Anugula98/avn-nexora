@@ -81,7 +81,7 @@ class Supplier(models.Model):
         ordering = ["name"]
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.code} - {self.name}"
 
 
 class _FrozenQuerySet(models.QuerySet[Any]):
@@ -228,7 +228,7 @@ class WarehouseLocation(models.Model):
         ordering = ["warehouse__code", "code"]
 
     def __str__(self) -> str:
-        return f"{self.warehouse.code}:{self.code} ({self.name})"
+        return f"{self.warehouse.code}:{self.code} - {self.name}"
 
 
 class StockPolicy(models.Model):
@@ -265,7 +265,7 @@ class StockPolicy(models.Model):
         verbose_name_plural = "Stock policies"
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.code} - {self.name}"
 
 
 class InventoryLevel(models.Model):

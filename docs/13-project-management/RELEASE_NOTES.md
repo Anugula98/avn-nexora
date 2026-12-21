@@ -6,6 +6,19 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-21 (sixth part)
+
+- **Admin search:** every field that links to another record is a search box (253 of them). People who may edit a link can search it even without access to the linked screen. Lists and search results show *CODE - Name*.
+- **Starter data as CSV:** `backend/data/import/` holds label templates (the 7 starters and 5 more), printing options and an example godown, to import in admin instead of running seed commands. Imports in admin now accept codes for links and `|` lists for many-to-many, and a row with a known code updates it instead of failing.
+- **Bulk invoices:** select invoices, then *Download the PDFs as one ZIP*; print them from the folder. Logged in the audit log.
+- **Scan barcode:** a new admin page shows a product's prices and stock per godown from a scanner, the camera or a SKU.
+- **Seller portal:** the admin home shows the seller and bank status, stock per godown and orders to ship, each to the roles that use them.
+- No migrations, no new settings.
+
+### 2026-12-21 (fifth part)
+
+- **Repository:** browser test results (`frontend/test-results/`) are no longer kept in git.
+
 ### 2026-12-21 (fourth part)
 
 - **Seller form:** finance chooses *Registered for GST* (GSTIN required) or *Not registered* (PAN required, the GSTIN is cleared and no GST is charged). A GSTIN with a typo in its last character is refused, an empty PAN is filled in from the GSTIN, and switching shows a warning that only new orders change. Before deploying: if the live seller has neither a GSTIN nor a PAN, the next edit asks for one. No migrations.

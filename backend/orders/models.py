@@ -43,7 +43,7 @@ class SalesChannel(models.Model):
         ordering = ["code"]
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.code} - {self.name}"
 
 
 class Order(models.Model):

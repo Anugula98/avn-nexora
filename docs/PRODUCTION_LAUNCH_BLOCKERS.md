@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 109 |
-| Open | 60 |
+| Open | 59 |
 | Open P0 | 8 |
 | Open P1 | 27 |
 | Open P2 | 12 |
-| Open P3 | 13 |
+| Open P3 | 12 |
 | Open, confirmed blockers | 38 |
 | Open, potential blockers that need a check | 9 |
-| Open, non-blocking improvements | 13 |
-| Resolved | 49 |
+| Open, non-blocking improvements | 12 |
+| Resolved | 50 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -160,7 +160,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-057](#prod-057) | Choose where to deliver | Non-blocking improvement | Open | Owner |
 | [PROD-086](#prod-086) | Compose runs migrations at each start | Non-blocking improvement | Open | Engineering |
 | [PROD-096](#prod-096) | Compose for staging does not fit the code | Non-blocking improvement | Open | Engineering |
-| [PROD-098](#prod-098) | Files and lists that are out of date | Non-blocking improvement | Open | Engineering |
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
 | [PROD-103](#prod-103) | No content security policy | Non-blocking improvement | Open | Engineering |
 | [PROD-104](#prod-104) | One person can create and approve a stock change | Non-blocking improvement | Open | Owner |
@@ -211,6 +210,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-092](#prod-092) | Delivery price ignores the weight | P2 | Fixed 2026-12-20. The price steps and the unused table: [PROD-112](#prod-112) |
 | [PROD-094](#prod-094) | Shipping opens after the first checked print | P2 | Fixed 2026-12-20 |
 | [PROD-097](#prod-097) | Some emails can be lost | P2 | Fixed 2026-12-21 |
+| [PROD-098](#prod-098) | Files and lists that are out of date | P3 | Fixed 2026-12-21 |
 | [PROD-100](#prod-100) | Return period counts from the wrong day | P2 | Fixed 2026-12-20 |
 | [PROD-102](#prod-102) | Cookies allow other sites in production | P3 | Fixed 2026-12-21 |
 | [PROD-105](#prod-105) | Sender of a support email is not checked | P3 | Fixed 2026-12-21 |
@@ -2323,7 +2323,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Files and lists that are out of date |
 | Priority | P3 |
 | Category | Repository |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | Results of browser tests are tracked in git; packaging and coverage lists miss some modules. |
 | Business impact | None |
 | Technical impact | Coverage does not count tax, support, cms, media_master |
@@ -2336,8 +2336,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | CI |
 | Acceptance criteria | Coverage counts all modules |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | 2026-12-21: packaging and coverage lists completed (`tax`, `media_master`, label and support apps). Left: `frontend/test-results/.last-run.json` is still tracked in git |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: packaging and coverage lists completed (`tax`, `media_master`, label and support apps). 2026-12-21: `frontend/test-results/` is no longer tracked and is in `.gitignore` (approved by the owner) |
 
 ### PROD-099
 

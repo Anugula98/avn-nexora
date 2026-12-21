@@ -126,7 +126,7 @@ class LabelTemplate(models.Model):
         constraints = [*positive("lbltpl", "width_mm", "height_mm")]
 
     def __str__(self) -> str:
-        return f"{self.name} ({self.width_mm} x {self.height_mm} mm)"
+        return f"{self.code} - {self.name} ({self.width_mm} x {self.height_mm} mm)"
 
 
 class LabelTemplateVersion(models.Model):

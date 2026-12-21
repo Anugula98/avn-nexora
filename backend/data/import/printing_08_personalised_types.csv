@@ -1,0 +1,8 @@
+code,name,description,option_schema,is_active,sort_order
+statues,Statues,Custom 3D printed statues.,"[{""key"": ""height_mm"", ""label"": ""Height (mm)"", ""required"": true}]",true,1
+busts,Busts,Portrait busts from reference photos.,"[{""key"": ""height_mm"", ""label"": ""Height (mm)"", ""required"": true}]",true,2
+keychains,Keychains,Custom logo and name keychains.,"[{""key"": ""engraving_text"", ""label"": ""Text"", ""required"": false}]",true,3
+nameplates,Nameplates,Desk and door nameplates.,"[{""key"": ""name_text"", ""label"": ""Nameplate Text"", ""required"": true}]",true,4
+corporate_gifts,Corporate Gifts,Branded corporate giveaways.,"[{""key"": ""company_name"", ""label"": ""Company Name"", ""required"": true}]",true,5
+miniatures,Miniatures,Tabletop and collectible miniatures.,"[{""key"": ""scale"", ""label"": ""Scale (e.g. 28mm)"", ""required"": true}]",true,6
+home_decor,Home Decor,"Custom lamps, planters, and decor.","[{""key"": ""finish_note"", ""label"": ""Style Note"", ""required"": false}]",true,7

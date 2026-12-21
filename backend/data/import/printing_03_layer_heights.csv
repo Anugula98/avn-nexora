@@ -1,0 +1,5 @@
+label,height_mm,materials,is_active,sort_order
+0.05 mm (Ultra Fine),0.050,standard-resin,true,1
+0.12 mm (Fine),0.120,pla|petg,true,2
+0.20 mm (Standard),0.200,pla|petg,true,3
+0.28 mm (Draft),0.280,pla|petg,true,4

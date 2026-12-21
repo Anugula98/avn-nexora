@@ -301,7 +301,7 @@ class AttributeGroup(models.Model):
         ordering = ["position", "name"]
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.code} - {self.name}"
 
 
 class AttributeDefinition(models.Model):
@@ -369,7 +369,8 @@ class AttributeDefinition(models.Model):
         unique_together = [("product_type", "code")]
 
     def __str__(self) -> str:
-        return f"{self.product_type}:{self.name}" if self.product_type else self.name
+        label = f"{self.code} - {self.name}"
+        return f"{self.product_type}: {label}" if self.product_type else label
 
 
 class AttributeOption(models.Model):
@@ -485,7 +486,7 @@ class CompatibilityType(models.Model):
         ordering = ["name"]
 
     def __str__(self) -> str:
-        return self.name
+        return f"{self.code} - {self.name}"
 
 
 class VerificationStatusChoices(models.TextChoices):
@@ -655,7 +656,8 @@ class CompatibilityRule(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f"{self.code} ({self.source_product_type} -> {self.target_product_type})"
+        types = f"{self.source_product_type} -> {self.target_product_type}"
+        return f"{self.code} - {self.name} ({types})"
 
 
 class BundleItem(models.Model):

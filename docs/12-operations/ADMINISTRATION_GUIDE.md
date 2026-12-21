@@ -16,8 +16,8 @@ After five wrong attempts, wait a minute. Lost phone: a superuser removes your t
 
 | Section | Screens |
 | --- | --- |
-| Overview | Dashboard, link to Wagtail |
-| Catalog & Inventory | Products, categories, 3D models, brands, variants, warehouses, old stock levels |
+| Overview | Dashboard (the seller portal: seller and bank status, stock per godown, orders to ship, quick links), link to Wagtail |
+| Catalog & Inventory | Scan barcode, products, categories, 3D models, brands, variants, warehouses, old stock levels |
 | Product Attributes, Product Compatibility | Specifications; what works together |
 | GST, HSN & Tax | Tax groups, rates, codes, rules, mappings |
 | Pricing Master | Price lists, tiers, costs, history, rules, exchange rates |
@@ -64,6 +64,9 @@ The refund leaves at once and cannot be undone. A partial refund also closes the
 | Correct stock | *Stock Adjustments* → *Add* → save → action *Approve selected stock adjustments* |
 | Move stock | *Stock Transfers* → *Add* → *Dispatch* → *Receive* |
 | Opening stock | Import a count file. A second, different count is reported, not applied |
+| Find a product by barcode | *Scan barcode*: scan, type the code or SKU, or *Use camera*. Shows prices and stock per godown |
+| Starter data | Import the files of `backend/data/import/` on their screens, in the order of its `README.md` |
+| Fields that link to another record | Type part of the name or code in the search box; lists show *CODE - Name* |
 | Coupon | *Coupons* → *Add*. Excluded categories and brands get no discount; write their slugs. A main category covers its subcategories |
 
 ## Custom printing
