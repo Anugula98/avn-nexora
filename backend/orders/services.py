@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import secrets
 from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -70,6 +71,11 @@ def transition(
     order = Order.objects.select_for_update().get(pk=order_id)
     from_status = order.status
     allowed = ALLOWED_TRANSITIONS.get(from_status, set())
+    if from_status == Order.STATUS_PENDING_PAYMENT and to_status == Order.STATUS_PROCESSING:
+        from b2b.services import is_credit_order
+
+        if is_credit_order(order.pk):  # the one case of going on without payment
+            allowed = {*allowed, to_status}
     if to_status not in allowed:
         raise ValidationError(f"Illegal status transition from '{from_status}' to '{to_status}'.")
 
@@ -417,7 +423,8 @@ def get_order_for_lookup(
         if order.user_id == user.pk:
             return order
 
-    if token and token == order.lookup_token:
+    # Bytes: compare_digest refuses text that is not ASCII.
+    if token and secrets.compare_digest(token.encode(), order.lookup_token.encode()):
         return order
 
     if email and email.strip().lower() == order.customer_email.lower():

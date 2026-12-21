@@ -151,6 +151,27 @@ def check_payment_keys(app_configs: Any, **kwargs: Any) -> list[Error | Warning]
 
 
 @register("security")
+def check_webhook_secret(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
+    """Without it every payment message from Razorpay is refused."""
+    key_id = os.environ.get("RAZORPAY_KEY_ID", "").strip()
+    if (
+        not getattr(settings, "REQUIRE_RAZORPAY", False)
+        or not key_id
+        or os.environ.get("RAZORPAY_WEBHOOK_SECRET", "").strip()
+    ):
+        return []
+    live = not key_id.startswith("rzp_test_")
+    return [
+        (Error if live else Warning)(
+            "RAZORPAY_WEBHOOK_SECRET is not set: payment messages from Razorpay are refused.",
+            hint="Enter the secret of the webhook in the Razorpay dashboard. It is not the key "
+            "secret.",
+            id="avn.E005" if live else "avn.W008",
+        )
+    ]
+
+
+@register("security")
 def check_courier(app_configs: Any, **kwargs: Any) -> list[Error | Warning]:
     """Production ships with a real courier, or not at all (launch gate L-56).
 

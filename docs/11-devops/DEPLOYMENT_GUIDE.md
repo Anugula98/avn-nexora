@@ -107,5 +107,5 @@ Every call has a 30-second limit, so a hanging service cannot block a worker.
 | D-F4-12 | The compose `backend` has no volume for `media/` or `private_storage/`. Uploads are lost whenever the container is recreated, unless Cloudinary is configured. | Medium | Open. [PROD-012](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-012) |
 | D-F4-13 | Production gunicorn runs 3 single-threaded workers with a 300 s timeout, so three slow requests block the site. Carried over from F3. | Medium | `render.production.yaml` uses 3 processes with 4 threads each and 60 s (2026-12-15). Load test open. [PROD-013](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-013) |
 | D-F4-14 | `migrate` runs on every backend container start, so several replicas would race. | Low | Solved on Render: migrations run once, before each deploy. Open for compose |
-| D-F4-15 | The backend image kept `build-essential` (a compiler) and installs from version ranges, with no lock file. | Low | Compiler removed in A5. Open: a lock file |
+| D-F4-15 | The backend image kept `build-essential` (a compiler) and installs from version ranges, with no lock file. | Low | Compiler removed in A5. Lock file added 2026-12-21: `backend/requirements.lock` |
 | D-F4-16 | Staging Prometheus ran the image's default config: it scraped nothing and loaded no alerts. | Medium | Fixed (config file added; checked with `promtool` only) |

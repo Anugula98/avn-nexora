@@ -33,6 +33,17 @@ def make_variant(price: str = "100.00", **extra: Any) -> Any:
     )
 
 
+def give_stock(variant_id: int, quantity: int = 100) -> Any:
+    """Put stock of a variant into a warehouse of its own."""
+    tag = uuid.uuid4().hex[:8]
+    warehouse = apps.get_model("inventory", "Warehouse").objects.create(
+        name=f"TW-{tag}", code=f"TW-{tag}"
+    )
+    return apps.get_model("inventory", "InventoryLevel").objects.create(
+        variant_id=variant_id, warehouse=warehouse, quantity_on_hand=quantity
+    )
+
+
 def make_order(subtotal: str = "1000.00", tax: str = "0.00", **extra: Any) -> Any:
     Order = apps.get_model("orders", "Order")
 

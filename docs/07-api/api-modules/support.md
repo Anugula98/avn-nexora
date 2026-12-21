@@ -268,7 +268,7 @@ Mark tickets that have passed their response or solution deadline.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `support.views.AdminSLACheckView` |
 | Services | `support.services.flag_sla_breaches` |
-| Related tables | `support.SupportTicket` |
+| Related tables | `accounts.User`, `notifications.NotificationLog`, `support.SupportTicket` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Request body**: none described by the schema or read by name.
@@ -1047,7 +1047,7 @@ Reply to a support ticket, or add an internal note as staff.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `support.views.TicketReplyView` |
 | Services | `support.services.reply_to_ticket` |
-| Related tables | `audit.AuditLog`, `support.SupportTicket`, `support.TicketMessage` |
+| Related tables | `audit.AuditLog`, `notifications.NotificationLog`, `support.SupportTicket`, `support.TicketMessage` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Parameters**

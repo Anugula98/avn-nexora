@@ -37,6 +37,7 @@ from b2b.models import (
     RFQMessage,
 )
 from catalog.models import Brand, Category, Product, ProductVariant
+from common.testing import give_stock
 from common.tests.test_permission_matrix import (
     CASES,
     PUBLIC,
@@ -551,6 +552,8 @@ def test_a_company_cannot_order_at_its_own_prices(owner):
     client = _client(owner.user)
     org_id = owner.ids[("uuid", "org_id")]
     catalogue = {"variant_id": owner.variant.pk, "description": "Motor", "quantity": 2}
+    address = {"shipping_address": {"phone": "9999999999"}}
+    give_stock(owner.variant.pk)
     before = Order.objects.count()
 
     for number, line in (
@@ -558,13 +561,13 @@ def test_a_company_cannot_order_at_its_own_prices(owner):
         ("PO-2", {"description": "Anything", "quantity": 1, "unit_price_inr": "1.00"}),
     ):
         po = _purchase_order(client, org_id, number, line)
-        res = client.post(f"{po}convert/", {}, format="json")
+        res = client.post(f"{po}convert/", address, format="json")
         assert res.status_code == 400, res.content
         assert Order.objects.count() == before
 
     # The company's agreed price (777) is fine, and staff may accept any price.
     po = _purchase_order(client, org_id, "PO-3", {**catalogue, "unit_price_inr": "777.00"})
-    assert client.post(f"{po}convert/", {}, format="json").status_code == 200
+    assert client.post(f"{po}convert/", address, format="json").status_code == 200
     po = _purchase_order(client, org_id, "PO-4", {**catalogue, "unit_price_inr": "500.00"})
     staff = _client(_user("orders@example.com", "Order Manager"))
-    assert staff.post(f"{po}convert/", {}, format="json").status_code == 200
+    assert staff.post(f"{po}convert/", address, format="json").status_code == 200

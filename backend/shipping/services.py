@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from audit.services import record_audit_event
+from b2b.services import is_credit_order
 from events.models import EventType
 from events.services import emit
 from integrations.shipping import (
@@ -121,6 +122,8 @@ def create_shipment_for_order(
 ) -> Shipment:
     """Create or retry a shipment for a paid/processing order without duplicating.
 
+    A company order on credit is shipped before it is paid.
+
     Without a weight, the catalogue's weights are used, else 1 kg. A courier that gives no tracking
     number raises, and the order is not marked shipped. ``last_error`` on a created shipment is
     something staff still have to do, such as booking the pickup.
@@ -131,7 +134,8 @@ def create_shipment_for_order(
             .select_for_update()
             .get(pk=order_id)
         )
-        if order.status not in (
+        on_credit = order.status == Order.STATUS_PENDING_PAYMENT and is_credit_order(order.pk)
+        if not on_credit and order.status not in (
             Order.STATUS_PAID,
             Order.STATUS_PROCESSING,
             Order.STATUS_SHIPPED,
@@ -208,7 +212,7 @@ def create_shipment_for_order(
         shipment.save()
 
         order = Order.objects.select_for_update().get(pk=order_id)
-        if order.status == Order.STATUS_PAID:
+        if order.status in (Order.STATUS_PAID, Order.STATUS_PENDING_PAYMENT):
             order = transition(
                 order.pk, Order.STATUS_PROCESSING, actor=actor, reason="Shipment preparing"
             )

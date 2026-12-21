@@ -12,11 +12,11 @@ RUN apt-get update && apt-get upgrade -y && \
     apt-get install -y --no-install-recommends fonts-dejavu-core && \
     rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml .
+COPY pyproject.toml requirements.lock ./
 # pip, setuptools: not used at run time. pip bundles part of setuptools 70.3.0, which the image scan
 # reports as CVE-2025-47273.
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir . && \
+    pip install --no-cache-dir -c requirements.lock . && \
     pip uninstall -y setuptools wheel pip
 
 COPY . .

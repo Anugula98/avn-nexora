@@ -44,7 +44,7 @@ The largest set: permission matrix over every route, access by role, outages, da
 
 ## Known limitations
 
-- The flags `sms_notifications` and `show_low_stock_count` are read by the code but are not in the standard list, so staff must add them by hand to use them.
+- SMS cannot be sent yet, so the flag `sms_notifications` has no useful effect ([PROD-018](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-018)).
 
 ## Reference
 
@@ -70,6 +70,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `check_email` | `common/checks.py` | A new customer can sign in only after opening the link in the first email. |
 | `check_client_ip` | `common/checks.py` | Behind a proxy, visitors are told apart only with these settings (launch gate L-61). |
 | `check_payment_keys` | `common/checks.py` | With test keys a published test card "pays": the order becomes Paid without any money. |
+| `check_webhook_secret` | `common/checks.py` | Without it every payment message from Razorpay is refused. |
 | `check_courier` | `common/checks.py` | Production ships with a real courier, or not at all (launch gate L-56). |
 | `is_cloudinary_configured` | `common/cloudinary_storage.py` | Return True if Cloudinary credentials are configured in Django settings. |
 | `cloudinary_url_is_usable` | `common/cloudinary_storage.py` | True for cloudinary://&lt;key>:&lt;secret>@&lt;cloud name>, without quotes, brackets or spaces. |
@@ -117,6 +118,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `record_dead_letter_task` | `common/tasks.py` | — |
 | `check_soft_link_orphans_task` | `common/tasks.py` | Daily integrity sweep over cross-app integer references (see common.integrity). |
 | `make_variant` | `common/testing.py` | — |
+| `give_stock` | `common/testing.py` | Put stock of a variant into a warehouse of its own. |
 | `make_order` | `common/testing.py` | — |
 | `png_file` | `common/testing.py` | An upload that is a real picture; the upload checks refuse anything else. |
 | `set_transaction_mode` | `common/testing_modes.py` | Switch ATOMIC_REQUESTS for one test. Threads share this dict, so they follow it too. |
@@ -156,6 +158,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [events](events.md), [integrations](integrations.md), [inventory](inventory.md), [labelprint](labelprint.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [support](support.md), [tax](tax.md)
 - **Used by:** [accounting](accounting.md), [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [integrations](integrations.md), [inventory](inventory.md), [invoices](invoices.md), [labelprint](labelprint.md), [labels](labels.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [promotions](promotions.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md), [support](support.md), [tax](tax.md)
-- **Tests** in `backend/common/tests/`: `test_access_by_role.py`, `test_admin_mixins.py`, `test_admin_permissions.py`, `test_api_docs_setting.py`, `test_beat_schedule.py`, `test_client_ip.py`, `test_common.py`, `test_database_settings.py`, `test_f1_schema_integrity.py`, `test_f1_scope_flags.py`, `test_hosting_settings.py`, `test_lock_pattern_guard.py`, `test_mail_settings.py`, `test_media_service.py`, `test_observability_phase6d.py`, `test_openapi_schema_portable.py`, `test_outages.py`, `test_performance_reliability_phase6c.py`, `test_permission_matrix.py`, `test_private_files.py`, `test_repair_command.py`, `test_response_contract.py`, `test_state_list.py`, `test_transaction_guard.py`
+- **Tests** in `backend/common/tests/`: `test_access_by_role.py`, `test_admin_mixins.py`, `test_admin_permissions.py`, `test_api_docs_setting.py`, `test_beat_schedule.py`, `test_client_ip.py`, `test_common.py`, `test_database_settings.py`, `test_f1_schema_integrity.py`, `test_f1_scope_flags.py`, `test_flag_list.py`, `test_hosting_settings.py`, `test_lock_pattern_guard.py`, `test_locked_statuses.py`, `test_mail_settings.py`, `test_media_service.py`, `test_observability_phase6d.py`, `test_openapi_schema_portable.py`, `test_outages.py`, `test_performance_reliability_phase6c.py`, `test_permission_matrix.py`, `test_private_files.py`, `test_repair_command.py`, `test_response_contract.py`, `test_state_list.py`, `test_transaction_guard.py`, `test_webhook_secret_check.py`
 
 <!-- generated:end -->

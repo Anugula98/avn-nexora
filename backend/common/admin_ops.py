@@ -4,7 +4,7 @@
 (``accounts.manage_order`` and so on), and gates admin actions on them via
 ``@admin.action(permissions=["manage_order"])``.
 
-`LockedRecordsMixin` is for records that only the order, payment and returns services may write:
+`LockedRecordsMixin` is for records that only the services may write:
 no adding, deleting, CSV import, or editing fields by hand (except `editable_fields`), so a status
 or amount can never change without the stock, shipment, refund and audit work that goes with it.
 """
@@ -88,9 +88,28 @@ class LockedRecordsMixin:
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return 0, [
-            "Import is turned off here: these records are written only by the order, payment "
-            "and returns processes."
+            "Import is turned off here: these records are written only by the actions, which "
+            "follow the rules."
         ]
+
+
+class LockedFieldsMixin:
+    """For records staff may edit, except fields that only a service may change.
+
+    No CSV import either: it would write those fields past the service.
+    """
+
+    locked_fields: tuple[str, ...] = ()
+
+    def get_readonly_fields(self, request: HttpRequest, obj: Any = None) -> list[str]:
+        shown = list(super().get_readonly_fields(request, obj))  # type: ignore[misc]
+        return [*shown, *(f for f in self.locked_fields if f not in shown)]
+
+    def has_import_csv_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return False
+
+    def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
+        return 0, ["Import is turned off here: use the actions, which follow the rules."]
 
 
 class ReadOnlyInlineMixin:

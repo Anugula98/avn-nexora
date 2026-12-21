@@ -1,6 +1,6 @@
 # Support and service
 
-`support` · Partially implemented: agents have no reply screen, and the deadline check is not scheduled
+`support` · Implemented; inbound email is not connected
 
 ## Business purpose
 
@@ -23,11 +23,12 @@ Tickets and service requests with their own status rules. Attachments are checke
 ## Rules
 
 - Response and solution deadlines are 1 and 8 hours for urgent, 4 and 24 for high, 12 and 48 for medium, 24 and 72 for low ([BR-R30](../../01-business/BUSINESS_RULES.md)).
+- A job checks the deadlines every 15 minutes, marks late tickets and emails the support agents once per missed deadline; without an agent, the admins.
 - Attachments have at most 10 MB.
 
 ## Screens
 
-Shop: `/support`. Django admin: tickets, messages, templates, rules, service requests and help articles as plain records.
+Shop: `/support`. Django admin: tickets, messages, templates, rules, service requests and help articles. A ticket's status changes only through the actions (reply, in progress, resolved, closed); category, priority and assignee can be edited.
 
 ## Permissions
 
@@ -47,8 +48,7 @@ Tickets, deadlines, inbound email, service steps, articles and reports.
 
 ## Known limitations
 
-- The job that marks missed deadlines is not scheduled ([PROD-084](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-084)).
-- Agents have no reply screen ([PROD-081](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081)).
+- Support by email is not connected ([PROD-017](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-017)).
 - The sender of an inbound email is not compared with the ticket's customer.
 
 ## Reference
@@ -82,13 +82,20 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `add_ticket_attachment` | `support/services.py` | — |
 | `reply_to_ticket` | `support/services.py` | — |
 | `ingest_inbound_email` | `support/services.py` | Thread an inbound customer email reply onto the matching SupportTicket. |
-| `flag_sla_breaches` | `support/services.py` | Flag tickets whose first-response or resolution SLA deadlines have passed. |
+| `set_ticket_status` | `support/services.py` | Staff change a ticket's status without writing to the customer. |
+| `flag_sla_breaches` | `support/services.py` | Flag tickets whose first-response or resolution deadline has passed, and tell support. |
 | `create_service_request` | `support/services.py` | — |
 | `assert_service_request_access` | `support/services.py` | — |
 | `transition_service_request` | `support/services.py` | — |
 | `search_help_articles` | `support/services.py` | — |
 | `get_support_cockpit_report` | `support/services.py` | — |
 | `check_support_sla_breaches` | `support/tasks.py` | — |
+
+### Scheduled jobs
+
+| Job | Task | Schedule |
+| --- | --- | --- |
+| `check-support-deadlines` | `support.tasks.check_support_sla_breaches` | every 900 s |
 
 ### API operations
 
@@ -122,7 +129,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Screen | Own actions |
 | --- | --- |
-| support tickets | Reply to selected ticket; Mark selected tickets resolved |
+| support tickets | Reply to selected ticket; Mark selected tickets in progress; Mark selected tickets resolved; Close selected tickets |
 | ticket messages | — |
 | ticket attachments | — |
 | canned replys | — |
@@ -133,8 +140,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [printing](printing.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [notifications](notifications.md), [printing](printing.md)
 - **Used by:** [accounts](accounts.md), [cms](cms.md), [common](common.md)
-- **Tests** in `backend/support/tests/`: `test_admin_workflows.py`, `test_inbound_secret_setting.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
+- **Tests** in `backend/support/tests/`: `test_admin_workflows.py`, `test_deadlines.py`, `test_inbound_secret_setting.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
 
 <!-- generated:end -->

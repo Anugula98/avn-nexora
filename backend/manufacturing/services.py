@@ -5,10 +5,8 @@ from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone
@@ -29,6 +27,7 @@ from manufacturing.models import (
     QualityInspection,
     Spool,
 )
+from notifications.events import queue_email
 from orders.models import Order
 from orders.services import transition as transition_order
 from pricing.services import get_actual_cost_rates
@@ -182,21 +181,14 @@ def send_due_maintenance_reminders() -> int:
     sent_count = 0
     for printer in due_printers:
         if recipients:
-            try:
-                send_mail(
-                    subject=f"Maintenance Due: {printer.name}",
-                    message=(
-                        f"Scheduled maintenance is due for printer '{printer.name}' "
-                        f"(model: {printer.model_name}, due: {printer.next_maintenance_due_at})."
-                    ),
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=recipients,
-                    fail_silently=True,
-                )
-            except Exception:
-                logger.warning(
-                    "Failed sending maintenance reminder for %s", printer.name, exc_info=True
-                )
+            queue_email(
+                recipients=recipients,
+                subject=f"Maintenance Due: {printer.name}",
+                body=(
+                    f"Scheduled maintenance is due for printer '{printer.name}' "
+                    f"(model: {printer.model_name}, due: {printer.next_maintenance_due_at})."
+                ),
+            )
         printer.last_reminder_sent_at = now
         printer.save(update_fields=["last_reminder_sent_at", "updated_at"])
         sent_count += 1
@@ -468,22 +460,15 @@ def _deduct_spool_weight(*, spool: Spool, grams_used: Decimal, job_number: str) 
     if new_weight <= locked.low_weight_threshold_g:
         recipients = _mfg_alert_recipients()
         if recipients:
-            try:
-                send_mail(
-                    subject=f"Low Spool Weight Alert: {locked.spool_code}",
-                    message=(
-                        f"Spool '{locked.spool_code}' ({locked.material_code} {locked.color_name}) "
-                        f"dropped to {new_weight}g after job {job_number} "
-                        f"(threshold: {locked.low_weight_threshold_g}g)."
-                    ),
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=recipients,
-                    fail_silently=True,
-                )
-            except Exception:
-                logger.warning(
-                    "Failed sending low spool alert for %s", locked.spool_code, exc_info=True
-                )
+            queue_email(
+                recipients=recipients,
+                subject=f"Low Spool Weight Alert: {locked.spool_code}",
+                body=(
+                    f"Spool '{locked.spool_code}' ({locked.material_code} {locked.color_name}) "
+                    f"dropped to {new_weight}g after job {job_number} "
+                    f"(threshold: {locked.low_weight_threshold_g}g)."
+                ),
+            )
         return True
     return False
 
@@ -931,21 +916,14 @@ def _notify_customer_job_milestone(job: PrintJob, label: str) -> None:
     summary = get_quote_financial_summary(job.order_id)
     if not summary or not summary.get("customer_email"):
         return
-    try:
-        send_mail(
-            subject=f"Production Update for {summary['quote_number']}: {label}",
-            message=(
-                f"Your custom print job {job.job_number} is now: {label}.\n"
-                f"Order reference: #{job.order_id}"
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[summary["customer_email"]],
-            fail_silently=True,
-        )
-    except Exception:
-        logger.warning(
-            "Failed sending customer milestone email for %s", job.job_number, exc_info=True
-        )
+    queue_email(
+        recipients=[summary["customer_email"]],
+        subject=f"Production Update for {summary['quote_number']}: {label}",
+        body=(
+            f"Your custom print job {job.job_number} is now: {label}.\n"
+            f"Order reference: #{job.order_id}"
+        ),
+    )
 
 
 def assert_order_ready_to_ship(*, order_id: int) -> None:

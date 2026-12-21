@@ -1,10 +1,14 @@
 from typing import Any
 
+from django import forms
 from django.contrib import admin, messages
+from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import QuerySet
-from django.http import HttpRequest
+from django.db.models import Q, QuerySet
+from django.http import HttpRequest, HttpResponse
+from django.template.response import TemplateResponse
+from django.utils import timezone
 from unfold.admin import ModelAdmin, TabularInline
 
 from common.admin_mixins import CSVAdminMixin
@@ -44,6 +48,31 @@ class RefundDueFilter(admin.SimpleListFilter):
         return queryset.filter(status=Order.STATUS_CANCELLED, pk__in=unpaid_back)
 
 
+class CompanyPaymentFilter(admin.SimpleListFilter):
+    title = "company payment"
+    parameter_name = "company_payment"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        return [("credit", "On credit, not paid yet"), ("prepaid", "Prepaid, not paid yet")]
+
+    def queryset(self, request: HttpRequest, queryset: QuerySet[Order]) -> QuerySet[Order]:
+        if self.value() not in ("credit", "prepaid"):
+            return queryset
+        from b2b.services import company_order_ids
+        from payments.services import paid_order_ids
+
+        return queryset.filter(
+            pk__in=company_order_ids(on_credit=self.value() == "credit")
+        ).exclude(Q(status=Order.STATUS_CANCELLED) | Q(pk__in=paid_order_ids()))
+
+
+class BankPaymentForm(forms.Form):
+    reference = forms.CharField(label="Bank reference (UTR)", max_length=128)
+    received_on = forms.DateField(
+        label="Received on", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+    )
+
+
 class ChannelFilter(admin.SimpleListFilter):
     """Unlike the built-in filter, this one also shows while there is only one channel."""
 
@@ -69,13 +98,14 @@ class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
 
     view_permissions = ("accounts.manage_order", "accounts.manage_finance")
     list_display = ("order_number", "customer_email", "channel", "status", "total_inr")
-    list_filter = ("status", ChannelFilter, RefundDueFilter)
+    list_filter = ("status", ChannelFilter, CompanyPaymentFilter, RefundDueFilter)
     search_fields = ("order_number", "customer_email", "lookup_token")
     inlines = [OrderLineInline, OrderStatusHistoryInline]
     actions = [
         *CSVAdminMixin.actions,
         "create_shipment_action",
         "mark_delivered_action",
+        "record_bank_payment_action",
         "refund_cancelled_action",
     ]
 
@@ -132,6 +162,45 @@ class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
                 messages.error(request, f"{order.order_number}: {_error_text(exc)}")
                 continue
             messages.success(request, f"{order.order_number}: marked delivered.")
+
+    @admin.action(
+        description="Record bank payment of a company order", permissions=["manage_finance"]
+    )
+    def record_bank_payment_action(
+        self, request: HttpRequest, queryset: QuerySet[Order]
+    ) -> HttpResponse | None:
+        from payments.services import record_bank_payment
+
+        selected = request.POST.getlist(ACTION_CHECKBOX_NAME)
+        order = self.get_queryset(request).filter(pk__in=selected).first()
+        if len(selected) != 1 or order is None:
+            messages.error(request, "Select a single order to record a payment for.")
+            return None
+        form = BankPaymentForm(
+            request.POST if request.POST.get("apply") else None,
+            initial={"received_on": timezone.localdate()},
+        )
+        if form.is_valid():
+            try:
+                payment = record_bank_payment(
+                    order_id=order.pk, actor=request.user, **form.cleaned_data
+                )
+            except ValidationError as exc:
+                messages.error(request, f"{order.order_number}: {_error_text(exc)}")
+                return None
+            messages.success(
+                request, f"{order.order_number}: payment of INR {payment.amount_inr} recorded."
+            )
+            return None
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta,
+            "order": order,
+            "form": form,
+            "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            "title": f"Record the payment of {order.order_number}",
+        }
+        return TemplateResponse(request, "admin/orders/record_bank_payment.html", context)
 
     @admin.action(
         description="Refund cancelled order in full (retry)", permissions=["manage_finance"]

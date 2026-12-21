@@ -72,7 +72,7 @@ in that session on PostgreSQL 17.4.
   - `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`: test-mode first, then live.
   - `RAZORPAY_WEBHOOK_SECRET`.
   - The webhook URL `https://<site>/api/v1/payments/webhook/` registered in the Razorpay dashboard.
-- **Note:** if `RAZORPAY_WEBHOOK_SECRET` is empty, webhook verification falls back to the key secret. Razorpay signs with the webhook secret, so a missing secret shows up as rejected webhooks, not accepted forgeries. Set it.
+- **Note:** without `RAZORPAY_WEBHOOK_SECRET` every webhook is refused. The start-up check names it: an error with live keys (`avn.E005`), a warning with test keys (`avn.W008`). It is not the key secret.
 
 ### Choosing the courier
 

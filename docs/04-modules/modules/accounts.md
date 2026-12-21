@@ -18,6 +18,7 @@ A custom user model with the email address as login name, Django sessions, role 
 - Two-step login
 - Profile
 - Saved addresses
+- Download of personal data, and deletion of the account, on `/account`
 - 12 roles
 - Staff accounts
 
@@ -50,7 +51,7 @@ Sign-up, sign-in, email confirmation, code reuse, two-step for staff, forged log
 
 ## Known limitations
 
-- There is no self-service way to delete an account or to download personal data ([PROD-091](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-091)).
+- Deleting an account keeps quotes, support messages and uploaded 3D files; staff accounts are closed by an admin.
 - Role groups hold our named permissions and the Django admin permissions of `ROLE_ADMIN_ACCESS` in `rbac.py`, without delete; every `migrate` sets them back to the code ([PROD-080](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080)).
 
 ## Reference

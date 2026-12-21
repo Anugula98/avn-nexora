@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 import uuid
 from datetime import date, datetime, timedelta
@@ -10,13 +11,14 @@ from typing import Any
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from accounts.rbac import has_permission
+from accounts.rbac import ROLE_ADMIN, ROLE_SUPPORT_AGENT, has_permission
+from accounts.services import get_role_emails
 from audit.services import record_audit_event
+from notifications.events import queue_email
 from printing.services import check_customer_file
 from printing.storage import read_object_bytes, save_private_object
 from printing.validators import ModelFileValidationError
@@ -29,6 +31,8 @@ from support.models import (
     TicketAttachment,
     TicketMessage,
 )
+
+logger = logging.getLogger(__name__)
 
 # (first_response_hours, resolution_hours)
 SLA_HOURS_BY_PRIORITY: dict[str, tuple[int, int]] = {
@@ -267,12 +271,10 @@ def reply_to_ticket(
         elif ticket.status == SupportTicket.STATUS_OPEN:
             ticket.status = SupportTicket.STATUS_WAITING_CUSTOMER
 
-        send_mail(
+        queue_email(
+            recipients=[ticket.customer_email],
             subject=f"[{ticket.ticket_number}] {ticket.subject}",
-            message=text,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[ticket.customer_email],
-            fail_silently=False,
+            body=text,
         )
     elif direction == TicketMessage.DIR_INBOUND:
         if ticket.status in (
@@ -340,29 +342,83 @@ def ingest_inbound_email(
 
 
 @transaction.atomic
+def set_ticket_status(*, ticket: SupportTicket, actor: Any, status: str) -> SupportTicket:
+    """Staff change a ticket's status without writing to the customer."""
+    if not has_permission(actor, "accounts.manage_support"):
+        raise PermissionError("Only support agents can change a ticket's status.")
+    if status not in dict(SupportTicket.STATUS_CHOICES):
+        raise ValidationError("Invalid ticket status.")
+    locked = SupportTicket.objects.select_for_update().get(pk=ticket.pk)
+    old_status = locked.status
+    if old_status == status:
+        return locked
+    locked.status = status
+    if status in (SupportTicket.STATUS_RESOLVED, SupportTicket.STATUS_CLOSED):
+        if locked.resolved_at is None:
+            locked.resolved_at = timezone.now()
+        if locked.resolved_at > locked.resolution_due_at:
+            locked.sla_resolution_breached = True
+    locked.save()
+    record_audit_event(
+        action="ticket_status",
+        model_name="support.SupportTicket",
+        object_id=str(locked.id),
+        actor=actor,
+        old_values={"status": old_status},
+        new_values={"status": status},
+    )
+    return locked
+
+
+@transaction.atomic
 def flag_sla_breaches() -> dict[str, int]:
-    """Flag tickets whose first-response or resolution SLA deadlines have passed."""
+    """Flag tickets whose first-response or resolution deadline has passed, and tell support.
+
+    Each ticket is reported once per deadline. Without a support agent, the admins are told.
+    """
     now = timezone.now()
-    active_statuses = [
-        SupportTicket.STATUS_OPEN,
-        SupportTicket.STATUS_IN_PROGRESS,
-        SupportTicket.STATUS_WAITING_CUSTOMER,
-    ]
-    fr_count = SupportTicket.objects.filter(
-        status__in=active_statuses,
-        first_responded_at__isnull=True,
-        first_response_due_at__lt=now,
-        sla_first_response_breached=False,
-    ).update(sla_first_response_breached=True)
+    active = SupportTicket.objects.select_for_update().filter(
+        status__in=[
+            SupportTicket.STATUS_OPEN,
+            SupportTicket.STATUS_IN_PROGRESS,
+            SupportTicket.STATUS_WAITING_CUSTOMER,
+        ]
+    )
+    no_answer = list(
+        active.filter(
+            first_responded_at__isnull=True,
+            first_response_due_at__lt=now,
+            sla_first_response_breached=False,
+        ).order_by("first_response_due_at")
+    )
+    not_solved = list(
+        active.filter(
+            resolved_at__isnull=True,
+            resolution_due_at__lt=now,
+            sla_resolution_breached=False,
+        ).order_by("resolution_due_at")
+    )
+    SupportTicket.objects.filter(pk__in=[t.pk for t in no_answer]).update(
+        sla_first_response_breached=True
+    )
+    SupportTicket.objects.filter(pk__in=[t.pk for t in not_solved]).update(
+        sla_resolution_breached=True
+    )
 
-    res_count = SupportTicket.objects.filter(
-        status__in=active_statuses,
-        resolved_at__isnull=True,
-        resolution_due_at__lt=now,
-        sla_resolution_breached=False,
-    ).update(sla_resolution_breached=True)
-
-    return {"first_response_breached": fr_count, "resolution_breached": res_count}
+    lines = [f"- {t.ticket_number} ({t.priority}): no first answer yet" for t in no_answer]
+    lines += [f"- {t.ticket_number} ({t.priority}): not solved in time" for t in not_solved]
+    if lines:
+        recipients = get_role_emails(ROLE_SUPPORT_AGENT) or get_role_emails(ROLE_ADMIN)
+        if not recipients:
+            logger.error("support_deadline_missed and no support agent or admin to tell")
+        queue_email(
+            recipients=recipients,
+            subject="AVN Nexora: support tickets past their deadline",
+            body="These tickets passed their deadline:\n\n"
+            + "\n".join(lines)
+            + "\n\nOpen them in Django admin, Support tickets.",
+        )
+    return {"first_response_breached": len(no_answer), "resolution_breached": len(not_solved)}
 
 
 SERVICE_ALLOWED_TRANSITIONS: dict[str, set[str]] = {

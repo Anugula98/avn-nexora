@@ -26,7 +26,7 @@ from b2b.models import (
     RequestForQuote,
     RFQLineItem,
 )
-from common.testing import make_variant
+from common.testing import give_stock, make_variant
 from printing.models import PersonalisedOrder, PersonalisedProductType
 from returns.models import WarrantyClaim, WarrantyRegistration
 from support.models import SupportTicket
@@ -130,7 +130,9 @@ def test_b2b_org_rfq_po_and_warranty_claim_admin_workflows():
     o_client = _staff_client(ROLE_ORDER_MANAGER, "b2b_o@example.com")
     s_client = _staff_client(ROLE_SUPPORT_AGENT, "warr_s@example.com")
 
-    buyer = User.objects.create_user(email="b2b_buyer@example.com", password="StrongPassword123!")
+    buyer = User.objects.create_user(
+        email="b2b_buyer@example.com", password="StrongPassword123!", phone="9999999999"
+    )
     org = Organisation.objects.create(
         legal_name="Acme Robotics",
         gstin="",
@@ -183,7 +185,7 @@ def test_b2b_org_rfq_po_and_warranty_claim_admin_workflows():
     )
     PurchaseOrderLineItem.objects.create(
         purchase_order=po,
-        variant_id=variant.pk,
+        variant_id=give_stock(variant.pk).variant_id,
         description="PLA+ Spool",
         quantity=10,
         unit_price_inr=Decimal("450.00"),

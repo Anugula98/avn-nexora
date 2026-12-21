@@ -18,11 +18,11 @@ Rules the software enforces today. "Setting" means staff can change the value in
 | BR-R12 | If the courier does not answer, shipping costs INR 149 and shows 5 days | Code | `checkout/services.py` |
 | BR-R13 | An order can only move along the allowed steps | Code | `orders/services.py` |
 | BR-R14 | An order is paid only after Razorpay confirms the payment and the amount | Code | `payments/services.py` |
-| BR-R15 | An order that is not paid within 30 minutes is cancelled and its stock released | Code | `payments/tasks.py` |
+| BR-R15 | An order that is not paid within 30 minutes is cancelled and its stock released. A prepaid company order waits 7 days; one on credit is never cancelled this way | Code | `payments/services.py` |
 | BR-R16 | A payment that arrives for a cancelled order is refunded | Code | `payments/services.py` |
 | BR-R17 | Refunds of one payment can never add up to more than was paid, and credit notes never to more than the invoice | Database | triggers `refund_total_lte_paid`, `creditnote_total_lte_invoice` |
 | BR-R18 | An issued invoice or credit note never changes. Numbers have no gaps within a seller and financial year, which starts on 1 April | Code and database | `invoices/services.py` |
-| BR-R19 | Only a paid order can be shipped, and a custom print only after a quality check. With several print jobs, all must pass; cancelled and reprinted ones do not count | Code | `shipping/services.py`, `manufacturing/services.py` |
+| BR-R19 | Only a paid order can be shipped, or a company order on credit, and a custom print only after a quality check. With several print jobs, all must pass; cancelled and reprinted ones do not count | Code | `shipping/services.py`, `manufacturing/services.py` |
 | BR-R20 | Compatibility between products is shown as confirmed only after staff verify it | Setting: verify action | `catalog/compatibility_services.py` |
 | BR-R21 | A return can be requested only for a delivered order, within 7 days, for the product types staff allow | Setting: *Return and Warranty Settings* | `returns/services.py` |
 | BR-R22 | A 3D file may have at most 10 MB | Setting: *Printing storage settings* | `printing/services.py` |
@@ -34,10 +34,11 @@ Rules the software enforces today. "Setting" means staff can change the value in
 | BR-R28 | Staff verify a company before it gets company prices. Only staff add its members | Code | `b2b/services.py` |
 | BR-R29 | A purchase order up to the member's spending limit is approved at once; a larger one needs an approver of the company | Setting: member limit | `b2b/services.py` |
 | BR-R30 | Support promises first answer and solution within 1 and 8 hours (urgent), 4 and 24 (high), 12 and 48 (medium), 24 and 72 (low) | Code | `support/services.py` |
+| BR-R31 | Converting a purchase order takes stock like the checkout, and is refused when a catalogue product is short. Lines without a product take none | Code | `b2b/services.py` |
 
 ## Decisions still needed
 
 - GST on the shipping charge ([PROD-033](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-033))
 - Length of the invoice number ([PROD-047](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-047))
-- Stock and payment terms for company orders ([PROD-048](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-048), [PROD-054](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-054))
+- When a company order on credit gets its invoice ([PROD-054](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-054))
 - Order status after a partial refund ([PROD-029](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-029))

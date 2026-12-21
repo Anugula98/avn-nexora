@@ -25,6 +25,8 @@ REQUIRED = {
     "printing.tasks.cleanup_abandoned_model_files": 3600,
     "inventory.tasks.reconcile_stock_task": 24 * 3600,
     "events.tasks.publish_events_task": 60,
+    "support.tasks.check_support_sla_breaches": 15 * 60,
+    "editorial.tasks.publish_scheduled_pages_task": 5 * 60,
 }
 
 

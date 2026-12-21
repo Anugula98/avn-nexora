@@ -151,7 +151,7 @@ Mark a print job as printed and record material and time.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `manufacturing.views.PrintJobCompleteView` |
 | Services | `manufacturing.services.complete_print_job` |
-| Related tables | `audit.AuditLog`, `events.DomainEvent`, `manufacturing.PrintJob`, `manufacturing.PrintJobEvent`, `manufacturing.Printer`, `manufacturing.Spool` |
+| Related tables | `audit.AuditLog`, `events.DomainEvent`, `manufacturing.PrintJob`, `manufacturing.PrintJobEvent`, `manufacturing.Printer`, `manufacturing.Spool`, `notifications.NotificationLog` |
 | Called by | `frontend/src/services/manufacturing.ts` |
 
 **Parameters**
@@ -201,7 +201,7 @@ Mark a print job as failed, with reason, waste and photo.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `manufacturing.views.PrintJobFailView` |
 | Services | `manufacturing.services.fail_print_job` |
-| Related tables | `audit.AuditLog`, `manufacturing.PrintJob`, `manufacturing.PrintJobEvent`, `manufacturing.Printer`, `manufacturing.Spool` |
+| Related tables | `audit.AuditLog`, `manufacturing.PrintJob`, `manufacturing.PrintJobEvent`, `manufacturing.Printer`, `manufacturing.Spool`, `notifications.NotificationLog` |
 | Called by | `frontend/src/services/manufacturing.ts` |
 
 **Parameters**
@@ -249,7 +249,7 @@ Record the quality check. A failed check creates a reprint.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `manufacturing.views.PrintJobInspectView` |
 | Services | `manufacturing.services.inspect_print_job` |
-| Related tables | `audit.AuditLog`, `manufacturing.JobCostRecord`, `manufacturing.PrintJob`, `manufacturing.PrintJobEvent`, `manufacturing.QualityInspection`, `orders.Order`, `quotations.QuoteRequest` |
+| Related tables | `audit.AuditLog`, `manufacturing.JobCostRecord`, `manufacturing.PrintJob`, `manufacturing.PrintJobEvent`, `manufacturing.QualityInspection`, `notifications.NotificationLog`, `orders.Order`, `quotations.QuoteRequest` |
 | Called by | `frontend/src/services/manufacturing.ts` |
 
 **Parameters**
@@ -297,7 +297,7 @@ Record the packing check.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `manufacturing.views.PrintJobPackView` |
 | Services | `manufacturing.services.pack_print_job` |
-| Related tables | `audit.AuditLog`, `events.DomainEvent`, `manufacturing.PackingChecklist`, `manufacturing.PrintJob`, `manufacturing.PrintJobEvent`, `orders.Order`, `orders.OrderStatusHistory`, `quotations.QuoteRequest` |
+| Related tables | `audit.AuditLog`, `events.DomainEvent`, `manufacturing.PackingChecklist`, `manufacturing.PrintJob`, `manufacturing.PrintJobEvent`, `notifications.NotificationLog`, `orders.Order`, `orders.OrderStatusHistory`, `quotations.QuoteRequest` |
 | Called by | `frontend/src/services/manufacturing.ts` |
 
 **Parameters**

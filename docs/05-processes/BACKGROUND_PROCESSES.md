@@ -10,9 +10,11 @@ Defined in `CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. `common/
 | --- | --- | --- | --- |
 | `publish-domain-events` | 1 min | `events.tasks.publish_events_task` | Gives new events to the handlers |
 | `release-expired-stock-reservations` | 5 min | `inventory.tasks.release_expired_reservations_task` | Frees expired cart holds; then emails about low stock |
-| `expire-unpaid-orders` | 5 min | `payments.tasks.expire_unpaid_orders_task` | Cancels orders unpaid for 30 minutes |
+| `expire-unpaid-orders` | 5 min | `payments.tasks.expire_unpaid_orders_task` | Cancels orders unpaid for 30 minutes, prepaid company orders after 7 days; never company orders on credit |
 | `catch-up-payments` | 5 min | `payments.tasks.catch_up_payments_task` | Processes saved payment messages and issues missing invoices, up to 7 days back |
-| `send-unsent-emails` | 5 min | `notifications.tasks.send_unsent_emails_task` | Sends order emails that are still waiting, for two days |
+| `send-unsent-emails` | 5 min | `notifications.tasks.send_unsent_emails_task` | Sends saved emails that are still waiting, for two days |
+| `publish-scheduled-pages` | 5 min | `editorial.tasks.publish_scheduled_pages_task` | Publishes and ends Wagtail pages whose date has come |
+| `check-support-deadlines` | 15 min | `support.tasks.check_support_sla_breaches` | Marks tickets past their deadline and emails support |
 | `poll-shipment-tracking` | 15 min | `shipping.tasks.poll_shipment_tracking_task` | Reads the status of open parcels from their courier |
 | `cleanup-abandoned-model-files` | 1 h | `printing.tasks.cleanup_abandoned_model_files` | Deletes unfinished uploads and files past their period |
 | `expire-stale-quotes` | 1 h | `quotations.tasks.expire_stale_quotes_task` | Ends quotes after their expiry date |
@@ -21,7 +23,7 @@ Defined in `CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. `common/
 | `check-printer-maintenance-reminders` | 1 day | `manufacturing.tasks.check_printer_maintenance_reminders_task` | Reminds staff of printer maintenance |
 | `check-soft-link-orphans` | 1 day | `common.tasks.check_soft_link_orphans_task` | Finds numbers that point to a deleted record |
 
-**Not scheduled:** `support.tasks.check_support_sla_breaches` marks tickets that missed their deadline. It exists, but runs only when staff call the API ([PROD-084](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-084)). Wagtail's command `publish_scheduled_pages` is also not scheduled, so pages with a future publish date do not appear by themselves.
+`support.tasks.check_support_sla_breaches` can also be started through the API.
 
 ## Jobs started by an action
 
@@ -29,7 +31,7 @@ Defined in `CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. `common/
 | --- | --- | --- | --- |
 | `payments.tasks.process_payment_event_task` | Payment message from Razorpay | `celery` | Tries again; the 5-minute job also finds it |
 | `invoices.tasks.issue_invoice_for_order_task` | Order paid | `celery` | The 5-minute job issues it |
-| `notifications.tasks.send_queued_email_task` | Order change | `celery` | The 5-minute job sends it |
+| `notifications.tasks.send_queued_email_task` | Order, quote, print job or ticket change | `celery` | The 5-minute job sends it |
 | `printing.tasks.analyze_model_file` | Upload finished | `analysis` | 5 tries when the storage fails; stopped after 60 seconds |
 | `accounting.tasks.build_export_task` | Finance requests an export | `celery` | 3 tries, then marked as failed |
 | `catalog.tasks.generate_responsive_media` | Picture saved on the server's own disk | `celery` | Original picture is used |

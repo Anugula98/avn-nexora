@@ -30,7 +30,9 @@ def tmp_private_storage(tmp_path, settings):
 
 
 @pytest.mark.django_db
-def test_manual_operator_flow_spool_deduction_and_low_weight_alert(tmp_private_storage):
+def test_manual_operator_flow_spool_deduction_and_low_weight_alert(
+    tmp_private_storage, django_capture_on_commit_callbacks
+):
     ensure_rbac_groups()
     assert is_enabled("bambu_lab_connector") is False
 
@@ -78,14 +80,15 @@ def test_manual_operator_flow_spool_deduction_and_low_weight_alert(tmp_private_s
     assert client.post(f"/api/v1/manufacturing/jobs/{job.id}/start/").status_code == 200
 
     mail.outbox.clear()
-    comp_res = client.post(
-        f"/api/v1/manufacturing/jobs/{job.id}/complete/",
-        {
-            "actual_grams": "60.0000",
-            "actual_time_hours": "1.7500",
-        },
-        format="json",
-    )
+    with django_capture_on_commit_callbacks(execute=True):
+        comp_res = client.post(
+            f"/api/v1/manufacturing/jobs/{job.id}/complete/",
+            {
+                "actual_grams": "60.0000",
+                "actual_time_hours": "1.7500",
+            },
+            format="json",
+        )
     assert comp_res.status_code == 200
     assert comp_res.json()["status"] == PrintJob.STATUS_COMPLETED
     assert comp_res.json()["low_spool_alert"] is True

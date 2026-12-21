@@ -52,6 +52,10 @@ DEFAULT_TEMPLATES: dict[str, tuple[str, str]] = {
 }
 
 
+#: ``event_key`` of an email whose text its sender wrote (events.queue_email): no template.
+DIRECT_EMAIL = "direct"
+
+
 def get_or_create_template(event_key: str) -> EmailTemplate:
     tpl = EmailTemplate.objects.filter(event_key=event_key).first()
     if tpl is not None:
@@ -133,7 +137,7 @@ def dispatch_notification(
 
 
 def send_queued_email(log_id: int) -> str:
-    """Send a saved order email once; returns its new status. Failures are saved, not raised."""
+    """Send a saved email once; returns its new status. Failures are saved, not raised."""
     with transaction.atomic():
         log = (
             NotificationLog.objects.select_for_update(skip_locked=True)
@@ -146,15 +150,17 @@ def send_queued_email(log_id: int) -> str:
         )
         if log is None:  # sent already, or being sent right now
             return ""
-        tpl = get_or_create_template(log.event_key)
+        direct = log.event_key == DIRECT_EMAIL
+        tpl = None if direct else get_or_create_template(log.event_key)
         context = {key: str(value) for key, value in (log.context or {}).items()}
         log.attempts += 1
         log.last_attempt_at = timezone.now()
         log.error_message = ""
         try:
-            log.subject = tpl.subject_template.format_map(context)[:200]
-            log.body = tpl.body_template.format_map(context)
-            if tpl.is_active:
+            if tpl is not None:
+                log.subject = tpl.subject_template.format_map(context)[:200]
+                log.body = tpl.body_template.format_map(context)
+            if tpl is None or tpl.is_active:
                 send_mail(
                     subject=log.subject,
                     message=log.body,
@@ -166,7 +172,7 @@ def send_queued_email(log_id: int) -> str:
             else:
                 log.status = NotificationLog.STATUS_SKIPPED
         except Exception as exc:  # noqa: BLE001 - saved and tried again later
-            logger.warning("Order email %s could not be sent", log.pk, exc_info=True)
+            logger.warning("Email %s could not be sent", log.pk, exc_info=True)
             log.status = NotificationLog.STATUS_FAILED
             log.error_message = str(exc)[:255]
         log.save()
@@ -174,7 +180,7 @@ def send_queued_email(log_id: int) -> str:
 
 
 def unsent_email_ids(limit: int = 200) -> list[int]:
-    """Order emails that should have been sent by now."""
+    """Saved emails that should have been sent by now."""
     now = timezone.now()
     due = []
     rows = NotificationLog.objects.filter(

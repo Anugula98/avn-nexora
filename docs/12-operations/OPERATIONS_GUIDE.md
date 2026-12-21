@@ -7,6 +7,7 @@ Running the shop day by day. It applies from the first live day; staging has no 
 | Look at | Where | Good | Otherwise |
 | --- | --- | --- | --- |
 | Paid orders that are not shipped | Django admin, *Orders* | None older than your promise | Ship, or write to the customer |
+| Company orders not paid | *Orders*, filter *company payment* | None past the agreed days | Write to the company |
 | Orders with *refund due* | *Orders*, filter | None | *Refund cancelled order in full (retry)* |
 | Payment differences | *Reconciliation mismatches* | None open | [Solve them](TROUBLESHOOTING.md#money) |
 | Returns that wait | *Returns* | None older than 2 days | Approve or inspect |

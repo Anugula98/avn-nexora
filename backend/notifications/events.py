@@ -1,18 +1,21 @@
-"""Customer emails for order events.
+"""Emails that are saved with the change they report.
 
-Called from the services that change orders. Each email is saved in NotificationLog together with
-the order change (a rolled-back change emails nobody) and queued once that commits. A failure to
-queue or send never breaks the order change: send_unsent_emails_task tries again later.
+Called from the services that make the change. Each email is saved in NotificationLog together with
+the change (a rolled-back change emails nobody) and queued once that commits. A failure to
+queue or send never breaks the change: send_unsent_emails_task tries again later.
 """
 
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable
+from functools import partial
 from typing import Any
 
 from django.db import transaction
 
 from notifications.models import EmailTemplate, NotificationLog
+from notifications.services import DIRECT_EMAIL
 
 logger = logging.getLogger(__name__)
 
@@ -59,10 +62,26 @@ def notify_order_status(order: Any, to_status: str) -> None:
     notify_order(event_key, order, **extra)
 
 
+def queue_email(*, recipients: Iterable[str], subject: str, body: str) -> None:
+    """Queue an email with its own text, one per recipient, once the transaction commits."""
+    for recipient in recipients:
+        if not recipient.strip():
+            continue
+        log = NotificationLog.objects.create(
+            event_key=DIRECT_EMAIL,
+            recipient=recipient.strip(),
+            subject=" ".join(subject.split())[:200],
+            body=body,
+            status=NotificationLog.STATUS_QUEUED,
+            context={},  # not null: marks an email that is sent, and tried again, by the worker
+        )
+        transaction.on_commit(partial(_enqueue, log.pk))
+
+
 def _enqueue(log_id: int) -> None:
     from notifications.tasks import send_queued_email_task
 
     try:
         send_queued_email_task.delay(log_id)
     except Exception:  # noqa: BLE001 - email must never break the order flow
-        logger.exception("Could not queue order email %s; it is sent later", log_id)
+        logger.exception("Could not queue email %s; it is sent later", log_id)

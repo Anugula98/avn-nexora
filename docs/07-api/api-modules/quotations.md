@@ -455,7 +455,7 @@ Set the final price of a print quote and send it.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `quotations.views.AdminQuoteSendView` |
 | Services | `quotations.services.send_manual_quote` |
-| Related tables | `audit.AuditLog`, `checkout.Seller`, `events.DomainEvent`, `quotations.QuotationSettings`, `quotations.QuoteRequest`, `quotations.QuoteStatusHistory` |
+| Related tables | `audit.AuditLog`, `checkout.Seller`, `events.DomainEvent`, `notifications.NotificationLog`, `quotations.QuotationSettings`, `quotations.QuoteRequest`, `quotations.QuoteStatusHistory` |
 | Called by | `frontend/src/services/quotations.ts` |
 
 **Parameters**

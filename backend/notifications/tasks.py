@@ -34,5 +34,5 @@ def send_queued_email_task(log_id: int) -> str:
 
 @shared_task
 def send_unsent_emails_task() -> int:
-    """Send order emails whose job was lost with Redis, or which the mail server refused."""
+    """Send saved emails whose job was lost with Redis, or which the mail server refused."""
     return sum(send_queued_email(pk) == "sent" for pk in unsent_email_ids())

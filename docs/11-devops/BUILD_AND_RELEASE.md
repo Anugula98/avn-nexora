@@ -35,6 +35,7 @@ Run in `backend`, and commit the result. CI or the documentation check fails on 
 | Routes | `python scripts/generate_api_docs.py` |
 | Models | `python scripts/generate_erd.py` |
 | Models, routes, modules | `python scripts/generate_reference_docs.py`, after the one above |
+| `pyproject.toml`, or to take newer versions | `scripts/lock_dependencies.py --write` in the image's Python; the command is at the top of that file. Images and CI install the versions in `requirements.lock` |
 | Any document | `python scripts/validate_docs.py` |
 
 ## Release to production

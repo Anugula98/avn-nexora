@@ -22,7 +22,8 @@ Every provider event is stored once and then processed in the background. Captur
 ## Rules
 
 - An order is paid only after the provider confirms the amount ([BR-R14](../../01-business/BUSINESS_RULES.md)).
-- An unpaid order is cancelled after 30 minutes ([BR-R15](../../01-business/BUSINESS_RULES.md)).
+- An unpaid order is cancelled after 30 minutes; a prepaid company order after 7 days; one on credit never ([BR-R15](../../01-business/BUSINESS_RULES.md)).
+- Finance records the bank payment of a company order: action *Record bank payment of a company order* on *Orders*.
 - A payment that arrives after cancellation is refunded ([BR-R16](../../01-business/BUSINESS_RULES.md)).
 - Refunds never exceed what was paid ([BR-R17](../../01-business/BUSINESS_RULES.md)).
 
@@ -49,7 +50,7 @@ Capture, repeated and lost webhooks, refund retries, refund status, races and ac
 ## Known limitations
 
 - Never used with live keys ([PROD-001](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-001), [PROD-002](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-002)).
-- If the webhook secret is empty, the key secret is tried ([PROD-088](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-088)).
+- A bank payment is not refunded through the system ([PROD-114](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-114)).
 
 ## Reference
 
@@ -73,6 +74,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `checkout_payment_payload` | `payments/services.py` | — |
 | `initiate_payment` | `payments/services.py` | Create or reuse a server-side Payment order for a pending_payment Order. |
 | `mark_payment_captured` | `payments/services.py` | Idempotently mark payment captured and transition order to paid exactly once. |
+| `record_bank_payment` | `payments/services.py` | Finance saw the full amount of a company order in the bank account. |
 | `verify_and_capture_payment` | `payments/services.py` | — |
 | `record_webhook_event` | `payments/services.py` | Store webhook event idempotently. Returns (event, created). |
 | `get_unprocessed_event` | `payments/services.py` | A stored event whose processing never finished, e.g. the broker was down. |
@@ -84,6 +86,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `reconcile_payments` | `payments/services.py` | Compare captured local payments against provider records and flag mismatches. |
 | `apply_refund_status` | `payments/services.py` | Record the provider's final refund status. False if the refund is not known (yet). |
 | `issue_refund` | `payments/services.py` | Idempotently issue a full or partial refund; never exceed captured payment amount. |
+| `paid_order_ids` | `payments/services.py` | Ids of orders with a payment, as a subquery for lists. |
 | `credit_refund` | `payments/services.py` | Credit note for a refund. Never raises: without one, finance gets an open mismatch. |
 | `refund_cancelled_order` | `payments/services.py` | Refund whatever is still captured on a cancelled order. None if nothing is left. |
 | `auto_refund_cancelled_order` | `payments/services.py` | Refund right after a cancellation. Never raises: a failure is flagged for finance. |
@@ -120,7 +123,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [events](events.md), [integrations](integrations.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [promotions](promotions.md), [quotations](quotations.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [common](common.md), [events](events.md), [integrations](integrations.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [promotions](promotions.md), [quotations](quotations.md)
 - **Used by:** [accounting](accounting.md), [checkout](checkout.md), [common](common.md), [orders](orders.md), [quotations](quotations.md), [returns](returns.md)
 - **Tests** in `backend/payments/tests/`: `test_cancel_refund.py`, `test_e2e_checkout.py`, `test_initiate_access.py`, `test_payments.py`, `test_refund_idempotency.py`, `test_refund_status.py`, `test_webhook_idempotency.py`
 

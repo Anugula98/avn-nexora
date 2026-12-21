@@ -26,7 +26,7 @@ A quote has its own allowed status steps and history. Accepting it and paying it
 
 ## Screens
 
-Shop: `/quotes`, `/quotes/[id]`. A staff page exists at `/admin/quotations`. Django admin: *Quote requests*, *Quotation settings*.
+Shop: `/quotes`, `/quotes/[id]`. A staff page exists at `/admin/quotations`. Django admin: *Quote requests* with *Start review*, *Send a price* and *Reject* (no typing over a status or price), *Quotation settings*.
 
 ## Permissions
 
@@ -46,7 +46,7 @@ The whole path from request to paid order, access and expiry.
 
 ## Known limitations
 
-- Quote emails are sent directly and are not repeated if the mail server is down, unlike order emails.
+- The staff page in the shop and the action in Django admin do the same; there is no bulk pricing.
 
 ## Reference
 
@@ -108,11 +108,11 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Screen | Own actions |
 | --- | --- |
 | quotation settingss | — |
-| quote requests | — |
+| quote requests | Start review of selected quotes; Send a price for selected quote; Reject selected quotes |
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [events](events.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [shipping](shipping.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [events](events.md), [integrations](integrations.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [shipping](shipping.md)
 - **Used by:** [accounts](accounts.md), [manufacturing](manufacturing.md), [payments](payments.md)
 - **Tests** in `backend/quotations/tests/`: `test_quotations_workflow.py`
 

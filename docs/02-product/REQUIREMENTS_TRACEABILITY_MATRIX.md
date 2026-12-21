@@ -183,7 +183,6 @@ A range such as "API-002 to 005" links to its first operation.
 **Requirements without working code**
 
 - FR-059 (SMS): [PROD-018](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-018)
-- FR-060 (delete account, download data): [PROD-091](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-091)
 
 **Partially implemented requirements**
 
@@ -194,8 +193,7 @@ A range such as "API-002 to 005" links to its first operation.
 | FR-024 | Invoice number too long | [PROD-047](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-047) |
 | FR-032 | A shop page for registration and claims | [PROD-081](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081) |
 | FR-038 | Price, payment and preview screen | [PROD-099](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-099), [PROD-081](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081) |
-| FR-044, FR-045 | Screens; stock | [PROD-081](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081), [PROD-048](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-048) |
-| FR-047 | Reply screen; scheduled deadline check | [PROD-081](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081), [PROD-084](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-084) |
+| FR-044, FR-045 | Screens | [PROD-081](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081) |
 | FR-056 | Receiving goods | [PROD-050](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-050) |
 | FR-061 | A consumer for the events | None: not needed for launch |
 

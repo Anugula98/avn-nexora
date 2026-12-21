@@ -17,7 +17,7 @@ Book a shipment with the courier and mark the order shipped.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `shipping.views.AdminShipmentCreateView` |
 | Services | `shipping.services.create_shipment_for_order` |
-| Related tables | `audit.AuditLog`, `events.DomainEvent`, `manufacturing.PrintJob`, `orders.Order`, `orders.OrderLine`, `orders.OrderStatusHistory`, `shipping.Shipment`, `shipping.ShipmentItem` |
+| Related tables | `audit.AuditLog`, `b2b.PurchaseOrder`, `events.DomainEvent`, `manufacturing.PrintJob`, `orders.Order`, `orders.OrderLine`, `orders.OrderStatusHistory`, `shipping.Shipment`, `shipping.ShipmentItem` |
 | Called by | `frontend/src/app/admin/orders/page.tsx` |
 
 **Request body**: the schema does not describe it. The code reads `order_id`, `warehouse_id`, `weight_grams`, `dimensions_cm`, `courier`.

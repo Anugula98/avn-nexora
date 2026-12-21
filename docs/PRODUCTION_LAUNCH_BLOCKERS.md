@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-20). Production does not exist yet, and 8 P0 and 27 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-21). Production does not exist yet, and 8 P0 and 27 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -8,16 +8,16 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 
 | | Number |
 | --- | --- |
-| Findings in total | 106 |
-| Open | 74 |
+| Findings in total | 109 |
+| Open | 64 |
 | Open P0 | 8 |
 | Open P1 | 27 |
-| Open P2 | 19 |
-| Open P3 | 20 |
-| Open, confirmed blockers | 45 |
+| Open P2 | 14 |
+| Open P3 | 15 |
+| Open, confirmed blockers | 39 |
 | Open, potential blockers that need a check | 10 |
-| Open, non-blocking improvements | 19 |
-| Resolved | 32 |
+| Open, non-blocking improvements | 15 |
+| Resolved | 45 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -144,20 +144,15 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-029](#prod-029) | Part refund closes the order as refunded | Confirmed blocker | Open | Owner, finance |
 | [PROD-033](#prod-033) | GST on delivery charges | Confirmed blocker | Open | Accountant |
 | [PROD-035](#prod-035) | Which document for a refund without an invoice? | Confirmed blocker | Open | Accountant |
-| [PROD-048](#prod-048) | Company orders take no stock | Confirmed blocker | Open | Owner, engineering |
 | [PROD-050](#prod-050) | No screen to receive supplier goods | Confirmed blocker | Open | Owner |
 | [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
 | [PROD-071](#prod-071) | Sample data in the shop | Potential blocker requiring verification | Open | Owner |
-| [PROD-082](#prod-082) | Total of a converted company order lacks GST | Confirmed blocker | Open | Engineering |
-| [PROD-084](#prod-084) | Missed ticket deadlines are not noticed | Confirmed blocker | Open | Engineering |
-| [PROD-085](#prod-085) | Some statuses can be edited by hand | Confirmed blocker | Open | Engineering |
-| [PROD-089](#prod-089) | Unknown product address answers 200 | Confirmed blocker | Open | Engineering |
 | [PROD-090](#prod-090) | No lock file for Python | Confirmed blocker | Open | Engineering |
 | [PROD-093](#prod-093) | Price lists, tiers and tax mappings do not reach the checkout | Confirmed blocker | Open | Owner, engineering |
 | [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
-| [PROD-097](#prod-097) | Some emails can be lost | Confirmed blocker | Open | Engineering |
 | [PROD-099](#prod-099) | Personalised products have no price or payment | Confirmed blocker | Open | Owner, engineering |
 | [PROD-107](#prod-107) | 47 findings in the base images need a yes | Confirmed blocker | Open | Owner |
+| [PROD-115](#prod-115) | Company invoice may leave out the GSTIN | Potential blocker requiring verification | Open | Accountant, engineering |
 
 ### P3: Improvement
 
@@ -169,8 +164,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-053](#prod-053) | Company admins cannot add members | Non-blocking improvement | Open | Owner |
 | [PROD-057](#prod-057) | Choose where to deliver | Non-blocking improvement | Open | Owner |
 | [PROD-086](#prod-086) | Compose runs migrations at each start | Non-blocking improvement | Open | Engineering |
-| [PROD-087](#prod-087) | Guest token compared in a simple way | Non-blocking improvement | Open | Engineering |
-| [PROD-088](#prod-088) | Webhook secret has a fallback | Non-blocking improvement | Open | Engineering |
 | [PROD-096](#prod-096) | Compose for staging does not fit the code | Non-blocking improvement | Open | Engineering |
 | [PROD-098](#prod-098) | Files and lists that are out of date | Non-blocking improvement | Open | Engineering |
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
@@ -178,11 +171,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-103](#prod-103) | No content security policy | Non-blocking improvement | Open | Engineering |
 | [PROD-104](#prod-104) | One person can create and approve a stock change | Non-blocking improvement | Open | Owner |
 | [PROD-105](#prod-105) | Sender of a support email is not checked | Non-blocking improvement | Open | Engineering |
-| [PROD-106](#prod-106) | Any staff member may merge product tags | Potential blocker requiring verification | Open | Engineering |
-| [PROD-108](#prod-108) | Two flags are not in the list | Non-blocking improvement | Open | Engineering |
-| [PROD-109](#prod-109) | Old restore script is dangerous | Non-blocking improvement | Open | Engineering |
 | [PROD-110](#prod-110) | Warranty claim cannot point to a ticket | Non-blocking improvement | Open | Engineering |
-| [PROD-111](#prod-111) | Planned pages do not appear by themselves | Non-blocking improvement | Open | Engineering |
+| [PROD-114](#prod-114) | Bank payments are refunded outside the system | Non-blocking improvement | Open | Finance, engineering |
 
 ## Resolved findings
 
@@ -203,6 +193,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-043](#prod-043) | A payment message could be lost | P0 | Fixed 2026-12-13 |
 | [PROD-044](#prod-044) | Gaps in invoice numbers | P1 | Fixed 2026-12-13 |
 | [PROD-046](#prod-046) | Financial year used world time | P2 | Fixed 2026-12-13 |
+| [PROD-048](#prod-048) | Company orders take no stock | P2 | Fixed 2026-12-21 |
 | [PROD-049](#prod-049) | Stock in a blocked bin was sold | P2 | Fixed 2026-12-16 |
 | [PROD-052](#prod-052) | Order emails were lost with Redis | P1 | Fixed 2026-12-16. Other mails: [PROD-097](#prod-097) |
 | [PROD-055](#prod-055) | Admin login skipped two-step login | P0 | Fixed 2026-12-14 |
@@ -213,10 +204,22 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-077](#prod-077) | Allowed returns were refused | P2 | Fixed 2026-12-16 |
 | [PROD-078](#prod-078) | Who pays shipping for a warranty claim | P3 | Built 2026-12-16 |
 | [PROD-079](#prod-079) | Policy pages could be imported only once | P2 | Fixed 2026-12-16. Content: [PROD-073](#prod-073) |
+| [PROD-082](#prod-082) | Total of a converted company order lacks GST | P2 | Fixed 2026-12-21 |
 | [PROD-083](#prod-083) | Exclusions of a coupon do nothing | P2 | Fixed 2026-12-20 |
+| [PROD-084](#prod-084) | Missed ticket deadlines are not noticed | P2 | Fixed 2026-12-21 |
+| [PROD-085](#prod-085) | Some statuses can be edited by hand | P2 | Fixed 2026-12-21 |
+| [PROD-087](#prod-087) | Guest token compared in a simple way | P3 | Fixed 2026-12-21 |
+| [PROD-088](#prod-088) | Webhook secret has a fallback | P3 | Fixed 2026-12-21 |
+| [PROD-089](#prod-089) | Unknown product address answers 200 | P2 | Checked 2026-12-21 |
 | [PROD-092](#prod-092) | Delivery price ignores the weight | P2 | Fixed 2026-12-20. The price steps and the unused table: [PROD-112](#prod-112) |
 | [PROD-094](#prod-094) | Shipping opens after the first checked print | P2 | Fixed 2026-12-20 |
+| [PROD-097](#prod-097) | Some emails can be lost | P2 | Fixed 2026-12-21 |
 | [PROD-100](#prod-100) | Return period counts from the wrong day | P2 | Fixed 2026-12-20 |
+| [PROD-106](#prod-106) | Any staff member may merge product tags | P3 | Fixed 2026-12-21 |
+| [PROD-108](#prod-108) | Two flags are not in the list | P3 | Fixed 2026-12-21 |
+| [PROD-109](#prod-109) | Old restore script is dangerous | P3 | Fixed 2026-12-21 |
+| [PROD-111](#prod-111) | Planned pages do not appear by themselves | P3 | Fixed 2026-12-21 |
+| [PROD-113](#prod-113) | Company orders are cancelled after 30 minutes | P2 | Fixed 2026-12-21 |
 
 ## Details
 
@@ -1308,7 +1311,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Company orders take no stock |
 | Priority | P2 |
 | Category | B2B |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Converting a purchase order does not reduce stock. |
 | Business impact | The same goods are sold twice |
 | Technical impact | No stock movement |
@@ -1321,8 +1324,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Convert with too little stock |
 | Acceptance criteria | Stock and ledger match the order |
 | Responsible role | Owner, engineering |
-| Status | Open |
-| Resolution notes | Not needed while companies do not buy this way |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: converting takes stock like the checkout, in a fixed order of products; with too little of one product nothing is converted. Lines without a product take none. Cancelling returns the stock. Tested in `b2b/tests/test_company_order_payment.py`. |
 
 ### PROD-049
 
@@ -1460,7 +1463,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | The rule is agreed and built |
 | Responsible role | Accountant |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-21: also decide when a company order on credit gets its invoice. Today it gets one when the payment is recorded, or when the company asks for it. Goods may leave before that |
 
 ### PROD-055
 
@@ -1952,7 +1955,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Total of a converted company order lacks GST |
 | Priority | P2 |
 | Category | Tax |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | With a GSTIN set, the order has no GST, but its invoice adds it. The order also gets the phone number 0000000000. |
 | Business impact | The company pays less than the invoice says |
 | Technical impact | Two ways of calculating |
@@ -1965,8 +1968,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Convert a purchase order with a GSTIN |
 | Acceptance criteria | Order, payment and invoice agree |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | No effect while there is no GSTIN. Becomes P1 at registration |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: the conversion uses the tax calculation of the checkout; order and invoice have the same total, with and without a GSTIN. Without a phone number it is refused. Tested in `b2b/tests/test_convert_gst.py`. |
 
 ### PROD-083
 
@@ -1998,7 +2001,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Missed ticket deadlines are not noticed |
 | Priority | P2 |
 | Category | Support |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The check exists but is not in the schedule. |
 | Business impact | Customers wait too long |
 | Technical impact | Counted only when staff start it |
@@ -2011,8 +2014,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Ticket past its deadline |
 | Acceptance criteria | It is marked and a person is told |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: a job every 15 minutes marks late tickets and emails the support agents, or the admins when there is no agent, once per missed deadline. Tested in `support/tests/test_deadlines.py`. Needs the worker ([PROD-030](#prod-030)). |
 
 ### PROD-085
 
@@ -2021,7 +2024,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Some statuses can be edited by hand |
 | Priority | P2 |
 | Category | Data integrity |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Quotes, shipments, companies and tickets are open forms in Django admin and can be imported from CSV. |
 | Business impact | Records without history, email or stock change |
 | Technical impact | The rules in the services are skipped |
@@ -2034,8 +2037,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Try to edit a status |
 | Acceptance criteria | Only allowed steps are possible |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: quotes, parcels, company requests, purchase orders and tickets are locked in Django admin, also for superusers and CSV import; the status of a company too. New actions: start review, send a price, reject (quotes); in progress, close (tickets); suspend (companies). Tested in `common/tests/test_locked_statuses.py`. |
 
 ### PROD-086
 
@@ -2067,7 +2070,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Guest token compared in a simple way |
 | Priority | P3 |
 | Category | Security |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | The comparison takes slightly different times. |
 | Business impact | Very small |
 | Technical impact | 192 random bits make an attack impractical |
@@ -2080,8 +2083,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Existing tests |
 | Acceptance criteria | Constant time |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: `secrets.compare_digest`. Tested in `orders/tests/test_guest_token.py`. |
 
 ### PROD-088
 
@@ -2090,7 +2093,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Webhook secret has a fallback |
 | Priority | P3 |
 | Category | Security |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | If it is empty, the key secret is used. |
 | Business impact | Messages are refused, not accepted |
 | Technical impact | Hides a missing setting |
@@ -2103,8 +2106,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Start without the secret |
 | Acceptance criteria | The check names it |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: no fallback: without the secret every message is refused. The start-up check names it: an error with live keys, a warning with test keys. Tested in `common/tests/test_webhook_secret_check.py` and `integrations/tests/test_razorpay_contract.py`. |
 
 ### PROD-089
 
@@ -2113,7 +2116,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Unknown product address answers 200 |
 | Priority | P2 |
 | Category | Frontend |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The page says "not found", but the status is 200. |
 | Business impact | Search engines list dead pages |
 | Technical impact | Wrong status |
@@ -2126,8 +2129,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Request an unknown product |
 | Acceptance criteria | Status 404 |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | Not tried again on 2026-12-17 |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: no change needed now: on staging (commit `92ed7cf`) two made-up product addresses answered 404. |
 
 ### PROD-090
 
@@ -2150,7 +2153,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Both images have the same versions |
 | Responsible role | Engineering |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-21: `backend/requirements.lock` added, used by both images and CI; CI fails when the installed versions differ (`backend/scripts/lock_dependencies.py`). Open until CI has built the images with it: Docker did not run on the development PC |
 
 ### PROD-091
 
@@ -2173,7 +2176,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Both requests are done within the promised time |
 | Responsible role | Engineering |
 | Status | Resolved |
-| Resolution notes | 2026-12-18: Implemented `export_user_data()` (`GET /api/v1/auth/me/export/`) and `request_account_deletion()` (`POST /api/v1/auth/me/delete/`) in `backend/accounts/services.py`, `views.py`, and `urls.py`, erasing profile/addresses/wishlist while preserving orders, invoices, and audit logs. Verified in `accounts/tests/test_privacy_export_delete.py` (1 passed). |
+| Resolution notes | 2026-12-18: Implemented `export_user_data()` (`GET /api/v1/auth/me/export/`) and `request_account_deletion()` (`POST /api/v1/auth/me/delete/`) in `backend/accounts/services.py`, `views.py`, and `urls.py`, erasing profile/addresses/wishlist while preserving orders, invoices, and audit logs. Verified in `accounts/tests/test_privacy_export_delete.py` (1 passed). 2026-12-21: both are on the shop page `/account`, tested in `frontend/src/__tests__/privacy_card.test.tsx`. Quotes, support messages and 3D files are not erased by this step ([PROD-095](#prod-095)). |
 
 ### PROD-092
 
@@ -2297,7 +2300,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Some emails can be lost |
 | Priority | P2 |
 | Category | Email |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Quote, workshop and low stock emails are sent once. A failure is not repeated. |
 | Business impact | A customer misses a quote, which expires |
 | Technical impact | Not in the saved queue of order emails |
@@ -2310,8 +2313,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Stop the mail server, send a quote |
 | Acceptance criteria | The email arrives later |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: quote, workshop and support emails use the saved queue of order emails. The low-stock and stock-difference emails do not: their jobs send them again while the problem lasts. Tested with a mail server that is down, in `notifications/tests/test_direct_emails.py`. |
 
 ### PROD-098
 
@@ -2504,7 +2507,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Any staff member may merge product tags |
 | Priority | P3 |
 | Category | Authorization |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | The page of the tag library checks only for staff. |
 | Business impact | Mixed-up tags |
 | Technical impact | — |
@@ -2517,8 +2520,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Limited staff account |
 | Acceptance criteria | Refused |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: confirmed: a staff account with only the right to view tags could merge them. The merge now needs the rights to add and change tags. Tested in `common/tests/test_locked_statuses.py`. |
 
 ### PROD-107
 
@@ -2550,7 +2553,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Two flags are not in the list |
 | Priority | P3 |
 | Category | Configuration |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | `sms_notifications` and `show_low_stock_count` are read but never created. |
 | Business impact | Staff do not know them |
 | Technical impact | A missing flag counts as off |
@@ -2563,8 +2566,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Open *Feature flags* |
 | Acceptance criteria | Both are there |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: both are listed and created, switched off, and also `bambu_lab_connector`, which was listed but never created (migration `common.0007`). Tested in `common/tests/test_flag_list.py`, which compares the list with the code. |
 
 ### PROD-109
 
@@ -2573,7 +2576,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Old restore script is dangerous |
 | Priority | P3 |
 | Category | Backup |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | It writes into the existing database and then fails or doubles rows. |
 | Business impact | Damage in an emergency |
 | Technical impact | — |
@@ -2586,8 +2589,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | — |
 | Acceptance criteria | Only one way to restore |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | Use `scripts/ops/restore_drill.py` |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: the script checks first and refuses a database that has tables, or one it cannot check. Tested with a stand-in for `docker`, not with a real backup. |
 
 ### PROD-110
 
@@ -2619,7 +2622,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Planned pages do not appear by themselves |
 | Priority | P3 |
 | Category | Content |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | Wagtail's job for future dates is not scheduled. |
 | Business impact | Late announcements |
 | Technical impact | `publish_scheduled_pages` is not in the schedule |
@@ -2632,8 +2635,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Page with a future date |
 | Acceptance criteria | It appears on time |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: a job every 5 minutes runs Wagtail's `publish_scheduled`. Tested in `editorial/tests/test_scheduled_pages.py`. Needs the worker ([PROD-030](#prod-030)). |
 
 ### PROD-112
 
@@ -2657,6 +2660,75 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Responsible role | Owner |
 | Status | Open |
 | Resolution notes | Split from [PROD-092](#prod-092) on 2026-12-20. Until then, fill in the product weights |
+
+### PROD-113
+
+| | |
+| --- | --- |
+| Title | Company orders are cancelled after 30 minutes |
+| Priority | P2 |
+| Category | B2B |
+| Classification | Resolved blocker |
+| Description | An order made from a purchase order waits for payment like a shop order. The job for unpaid orders cancels it after 30 minutes, also when the company has credit terms of 30 days. The purchase order stays *converted* and cannot be converted again. |
+| Business impact | Companies cannot buy on credit, and hardly by bank transfer |
+| Technical impact | `expire_unpaid_orders` looks only at status and age |
+| Evidence | Proved 2026-12-21: a purchase order with `net_30`, converted, 31 minutes old: order *cancelled*, purchase order *converted_to_order* |
+| Affected module | payments, orders, b2b |
+| Affected file paths | `backend/payments/services.py`, `backend/b2b/services.py` |
+| Root cause | The job was written for the shop checkout |
+| Recommended resolution | Do not expire orders from purchase orders; the owner decides when goods on credit may be shipped and who marks them as paid |
+| Dependencies | [PROD-048](#prod-048), [PROD-054](#prod-054) |
+| Required testing | Convert with and without credit terms; run the job after 31 minutes |
+| Acceptance criteria | The order stays, and can be shipped by the agreed rule |
+| Responsible role | Owner, engineering |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: owner decision: a prepaid company order waits 7 days; one on credit is never cancelled for being unpaid and may be shipped first. Finance records the bank payment in Django admin (role finance), and the invoice then carries the company GSTIN. Tested in `b2b/tests/test_company_order_payment.py`. Open questions: [PROD-054](#prod-054) for when a credit order gets its invoice, [PROD-114](#prod-114), [PROD-115](#prod-115). |
+
+### PROD-114
+
+| | |
+| --- | --- |
+| Title | Bank payments are refunded outside the system |
+| Priority | P3 |
+| Category | Payments |
+| Classification | Non-blocking improvement |
+| Description | When a company order paid by bank transfer is cancelled or returned, the system cannot send the money back. It records the difference *refund due* for finance. |
+| Business impact | Finance pays back by hand and no credit note is issued by itself |
+| Technical impact | `issue_refund` refuses payments with the provider `bank_transfer` |
+| Evidence | `b2b/tests/test_company_order_payment.py::test_refund_of_a_bank_payment_is_left_to_finance` |
+| Affected module | payments |
+| Affected file paths | `backend/payments/services.py` |
+| Root cause | Bank payments were added on 2026-12-21 for company orders; refunds were left out |
+| Recommended resolution | An action for finance that records a bank refund with its reference and issues the credit note |
+| Dependencies | [PROD-035](#prod-035) |
+| Required testing | Cancel and return a bank-paid order |
+| Acceptance criteria | Refund and credit note recorded, difference closed |
+| Responsible role | Finance, engineering |
+| Status | Open |
+| Resolution notes | Until then: pay back by bank, issue the credit note by hand, mark the difference solved |
+
+### PROD-115
+
+| | |
+| --- | --- |
+| Title | Company invoice may leave out the GSTIN |
+| Priority | P2 |
+| Category | Invoices |
+| Classification | Potential blocker requiring verification |
+| Description | A company order paid online gets its invoice from the payment job, and a missing one is issued from the customer's invoice list; both issue it without the buyer's GSTIN. Only the company invoice request and the bank payment pass the GSTIN. Since an invoice never changes, the company cannot claim input tax on it. |
+| Business impact | Companies need their GSTIN on the invoice |
+| Technical impact | `issue_invoice_for_order_task(order.pk)` without GSTIN |
+| Evidence | Seen in the code on 2026-12-21, not tested: `payments/services.py` `mark_payment_captured`, `invoices/services.py` `ensure_invoices_for_user` |
+| Affected module | payments, invoices, b2b |
+| Affected file paths | `backend/payments/services.py`, `backend/invoices/services.py` |
+| Root cause | The invoice job was written for the shop |
+| Recommended resolution | Pass the company GSTIN wherever a company order's invoice is issued; check with the accountant |
+| Dependencies | [PROD-054](#prod-054) |
+| Required testing | Pay a company order online; open the invoice list first |
+| Acceptance criteria | Every company invoice has the GSTIN |
+| Responsible role | Accountant, engineering |
+| Status | Open |
+| Resolution notes | Changes invoice code: needs a yes. Not urgent while the seller has no GSTIN and companies pay by bank |
 
 ## Keeping this file up to date
 

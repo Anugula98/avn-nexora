@@ -45,7 +45,6 @@ Razorpay's payment window, Cloudinary pictures and the Django API.
 
 ## Known limitations
 
-- An unknown product address answers 200 instead of 404 ([PROD-089](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-089)).
 - There are no pages for company quotes and purchase orders, warranty or support agents ([PROD-081](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081)).
 - Updates come from asking again every 10 to 30 seconds. Pushing them needs an asynchronous server first.
 

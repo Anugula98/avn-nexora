@@ -27,7 +27,7 @@ How data is saved and brought back. For large losses see [disaster recovery](DIS
   - Writes a JSON report.
 - **`scripts/backup.ps1` and `scripts/restore.ps1` (older):**
   - They dump plain SQL through `docker compose exec`.
-  - `restore.ps1` pipes it into the *existing* database, which fails or duplicates rows unless that database is empty.
+  - `restore.ps1` refuses a database that already has tables. The check was tested with a stand-in for `docker`, not with a real backup.
   - Prefer the drill script's method for real restores. The `.ps1` scripts were **not run** in F4.
 - **Targets (set 2026-12-14, the project owner confirms them under [PROD-008](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-008)):**
 

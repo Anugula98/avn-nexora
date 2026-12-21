@@ -279,7 +279,7 @@ Free the stock of orders nobody pays.
 | --- | --- |
 | Starts when | A job every 5 minutes. |
 | Actors | System |
-| Before it starts | Order in *pending_payment* for more than 30 minutes. |
+| Before it starts | Order in *pending_payment* for more than 30 minutes; a prepaid company order for more than 7 days. Company orders on credit are left alone. |
 | Input | None |
 | Result | Order *cancelled* |
 | Afterwards | The stock can be sold again. |
@@ -620,7 +620,7 @@ Agree on a price for printing and take the order.
 **When something goes wrong**
 
 - PIN code outside the areas: refused.
-- The email fails: it is not sent again; the quote is still visible at `/quotes`.
+- The email fails: it is sent again for two days; the quote is also visible at `/quotes`.
 
 ```mermaid
 flowchart TD
@@ -762,7 +762,7 @@ Agree prices and buy with internal approval.
 | Before it starts | Verified company. |
 | Input | Products or descriptions, quantities, prices |
 | Result | Shop order, invoice on request |
-| Afterwards | The order takes **no stock** today. |
+| Afterwards | The order has taken the stock. On credit it can be shipped at once; finance records the bank payment. |
 | Permissions | Company members by role; `accounts.manage_order` |
 | Rules | [BR-R28](../01-business/BUSINESS_RULES.md), [BR-R29](../01-business/BUSINESS_RULES.md) |
 | API | [b2b](../07-api/api-modules/b2b.md) |
@@ -775,7 +775,8 @@ Agree prices and buy with internal approval.
 3. The member accepts or rejects.
 4. The member raises a purchase order.
 5. Within their spending limit it is approved at once, otherwise by an approver.
-6. It is converted into a shop order.
+6. It is converted into a shop order, which takes the stock.
+7. Prepaid: the company pays within 7 days. On credit: staff ship it, and finance records the payment when it arrives.
 
 **Other paths**
 
@@ -784,6 +785,8 @@ Agree prices and buy with internal approval.
 **When something goes wrong**
 
 - Request expired: cannot be accepted.
+- No phone number, or too little stock: the purchase order is not converted.
+- Prepaid and not paid within 7 days: the order is cancelled and the stock returns.
 
 ```mermaid
 flowchart TD
@@ -814,7 +817,7 @@ Answer a customer's question in the promised time.
 | Before it starts | Signed in to open a ticket. |
 | Input | Subject, category, priority, text, files |
 | Result | Answered ticket |
-| Afterwards | Missed deadlines are marked only when staff start the check. |
+| Afterwards | Missed deadlines are marked every 15 minutes and emailed to support. |
 | Permissions | Owner; `accounts.manage_support`; a shared secret for inbound email |
 | Rules | [BR-R30](../01-business/BUSINESS_RULES.md) |
 | API | [support](../07-api/api-modules/support.md) |

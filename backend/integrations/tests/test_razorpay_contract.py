@@ -44,6 +44,13 @@ def test_webhook_signature_uses_the_webhook_secret_over_the_raw_body():
     assert not provider().verify_webhook(body + b" ", sign(WEBHOOK_SECRET, body))
 
 
+def test_without_a_webhook_secret_every_message_is_refused():
+    body = b'{"event":"payment.captured"}'
+    unset = RazorpayPaymentProvider(KEY_ID, KEY_SECRET)
+    assert not unset.verify_webhook(body, sign(KEY_SECRET, body))
+    assert not unset.verify_webhook(body, sign("", body))
+
+
 class FakeResponse:
     def __init__(self, payload: dict) -> None:
         self.payload = payload
