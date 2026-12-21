@@ -126,7 +126,7 @@ def test_concurrent_first_use_creates_one_default_seller() -> None:
 
 def test_editing_the_seller_never_changes_an_issued_invoice() -> None:
     seller = get_default_seller()
-    seller.legal_name, seller.gstin, seller.address = "Old Name", "29AAAAA0000A1Z5", "Old Street"
+    seller.legal_name, seller.gstin, seller.address = "Old Name", "29AAAAA0000A1ZY", "Old Street"
     seller.save()
     invoice = issue_invoice_for_order(order_id=_invoiceable_order().pk)
     with open(invoice.pdf_path, "rb") as fh:
@@ -140,7 +140,7 @@ def test_editing_the_seller_never_changes_an_issued_invoice() -> None:
     snapshot = again.seller_snapshot
     assert (snapshot["legal_name"], snapshot["gstin"], snapshot["address"]) == (
         "Old Name",
-        "29AAAAA0000A1Z5",
+        "29AAAAA0000A1ZY",
         "Old Street",
     )
     with open(again.pdf_path, "rb") as fh:
@@ -217,6 +217,7 @@ def test_invoice_tax_follows_the_code_of_the_orders_seller() -> None:
 
 
 def test_editing_through_the_api_is_audited_without_bank_details() -> None:
+    Seller.objects.filter(pk=get_default_seller().pk).update(pan="AABCA0000A")
     res = _finance().patch(
         API, {"legal_name": "Real Ltd", "bank_details": "A/C 1234567890"}, format="json"
     )
@@ -232,6 +233,7 @@ def test_editing_through_the_api_is_audited_without_bank_details() -> None:
 def test_finance_edits_in_admin_are_audited_and_the_default_flag_is_locked(client) -> None:
     ensure_rbac_groups()
     seller = get_default_seller()
+    Seller.objects.filter(pk=seller.pk).update(pan="AABCA0000A")
     user = User.objects.create_user(
         email="seller-adm@avnnexora.in", password="x-Fin-Pass-2026", is_staff=True
     )
@@ -241,7 +243,12 @@ def test_finance_edits_in_admin_are_audited_and_the_default_flag_is_locked(clien
     page = client.get(url)
     assert page.status_code == 200
     data = {k: v or "" for k, v in page.context["adminform"].form.initial.items()}
-    data.update(legal_name="Admin Ltd", bank_details="A/C 999888777", is_default="")
+    data.update(
+        legal_name="Admin Ltd",
+        bank_details="A/C 999888777",
+        is_default="",
+        tax_registration="pan",
+    )
     assert client.post(url, data).status_code == 302
     seller.refresh_from_db()
     assert (seller.legal_name, seller.is_default) == ("Admin Ltd", True)
@@ -256,11 +263,16 @@ def test_finance_edits_in_admin_are_audited_and_the_default_flag_is_locked(clien
     [
         {"state_code": "32"},  # Kerala's code, but the name says Karnataka
         {"pan": "NOTAPAN"},
-        {"gstin": "32AABCA0000A1Z5"},  # registered in another state
-        {"gstin": "29AABCA0000A1Z5", "pan": "ZZZZZ9999Z"},  # GSTIN contains another PAN
+        {"gstin": "32AABCA0000A1Z6"},  # registered in another state
+        {"gstin": "29AABCA0000A1ZT", "pan": "ZZZZZ9999Z"},  # GSTIN contains another PAN
+        {"gstin": "29AABCA0000A1Z5"},  # typo: the last character does not match
+        {"gstin": "29AABCA0000"},  # too short
+        {"gstin": "", "pan": ""},  # neither: a seller needs at least a PAN
     ],
 )
 def test_contradicting_tax_details_are_refused(data) -> None:
+    # A seller with valid details, so each case fails for its own reason only.
+    Seller.objects.filter(pk=get_default_seller().pk).update(pan="AABCA0000A")
     assert _finance().patch(API, data, format="json").status_code == 400
 
 

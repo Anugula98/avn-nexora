@@ -10,7 +10,7 @@ Rules the software enforces today. "Setting" means staff can change the value in
 | BR-R04 | GST is split into CGST and SGST inside the seller's state, and is IGST outside it | Code | `checkout/tax.py` |
 | BR-R05 | Catalogue prices exclude GST. The shop shows this and adds GST at checkout (owner, 2026-12-16) | Code | `checkout/services.py` |
 | BR-R06 | Money is calculated in decimals and rounded half up to the paisa | Code | `checkout/tax.py`, `pricing/calculator.py` |
-| BR-R07 | While the seller has no GSTIN, no GST is charged or shown, and the document is called *INVOICE* | Setting: *Sellers*, GSTIN | `checkout/services.py`, `invoices/services.py` |
+| BR-R07 | While the seller has no GSTIN, no GST is charged or shown, and the document is called *INVOICE*. The seller needs a GSTIN or a PAN; a GSTIN must pass its check digit (owner, 2026-12-21) | Setting: *Sellers*, GST registration | `checkout/services.py`, `invoices/services.py` |
 | BR-R08 | A coupon counts as used when the order is placed. Cancelling before payment gives it back | Code | `promotions/services.py` |
 | BR-R09 | Reserved and allocated stock can never be more than the stock on hand | Database | `inventory/models.py` |
 | BR-R10 | Putting an item in the cart holds it for 15 minutes | Code | `inventory/services.py` |

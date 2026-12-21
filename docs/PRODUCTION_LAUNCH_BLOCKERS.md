@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 109 |
-| Open | 61 |
+| Open | 60 |
 | Open P0 | 8 |
 | Open P1 | 27 |
-| Open P2 | 13 |
+| Open P2 | 12 |
 | Open P3 | 13 |
 | Open, confirmed blockers | 38 |
-| Open, potential blockers that need a check | 10 |
+| Open, potential blockers that need a check | 9 |
 | Open, non-blocking improvements | 13 |
-| Resolved | 48 |
+| Resolved | 49 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -148,7 +148,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
 | [PROD-099](#prod-099) | Personalised products have no price or payment | Confirmed blocker | Open | Owner, engineering |
 | [PROD-107](#prod-107) | 47 findings in the base images need a yes | Confirmed blocker | Open | Owner |
-| [PROD-115](#prod-115) | Company invoice may leave out the GSTIN | Potential blocker requiring verification | Open | Accountant, engineering |
 
 ### P3: Improvement
 
@@ -220,6 +219,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-109](#prod-109) | Old restore script is dangerous | P3 | Fixed 2026-12-21 |
 | [PROD-111](#prod-111) | Planned pages do not appear by themselves | P3 | Fixed 2026-12-21 |
 | [PROD-113](#prod-113) | Company orders are cancelled after 30 minutes | P2 | Fixed 2026-12-21 |
+| [PROD-115](#prod-115) | Company invoice may leave out the GSTIN | P2 | Fixed 2026-12-21 |
 
 ## Details
 
@@ -2452,7 +2452,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | No blocked script |
 | Responsible role | Engineering |
 | Status | Open |
-| Resolution notes | 2026-12-21: first step: the shop sends the policy as `Content-Security-Policy-Report-Only` (`frontend/src/lib/csp.ts`): browsers report, nothing is blocked. The purchase and custom print browser tests fail on any report, including the upload straight to the API. A local production build showed no reports on the home page, custom print and a missing page. Left: watch the live shop, then send it as `Content-Security-Policy` |
+| Resolution notes | 2026-12-21: first step: the shop sends the policy as `Content-Security-Policy-Report-Only` (`frontend/src/lib/csp.ts`): browsers report, nothing is blocked. The purchase and custom print browser tests fail on any report, including the upload straight to the API. A local production build showed no reports on the home page, custom print and a missing page. CI on main (run #185) passed with these checks in all browsers. Left: a Razorpay test payment on the live shop with the console open, then send it as `Content-Security-Policy` |
 
 ### PROD-104
 
@@ -2714,7 +2714,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Company invoice may leave out the GSTIN |
 | Priority | P2 |
 | Category | Invoices |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | A company order paid online gets its invoice from the payment job, and a missing one is issued from the customer's invoice list; both issue it without the buyer's GSTIN. Only the company invoice request and the bank payment pass the GSTIN. Since an invoice never changes, the company cannot claim input tax on it. |
 | Business impact | Companies need their GSTIN on the invoice |
 | Technical impact | `issue_invoice_for_order_task(order.pk)` without GSTIN |
@@ -2727,8 +2727,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Pay a company order online; open the invoice list first |
 | Acceptance criteria | Every company invoice has the GSTIN |
 | Responsible role | Accountant, engineering |
-| Status | Open |
-| Resolution notes | Changes invoice code: needs a yes. Not urgent while the seller has no GSTIN and companies pay by bank |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: confirmed: online payment, the catch-up job and the invoice list issued company invoices without the GSTIN (the new tests failed without the fix). Now the invoice looks up the company of the order when no GSTIN is given. Tested in `b2b/tests/test_company_invoice_gstin.py`. Approved by the owner; the accountant has not checked it yet. Invoices issued before cannot change |
 
 ## Keeping this file up to date
 

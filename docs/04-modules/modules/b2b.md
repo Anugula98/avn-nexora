@@ -28,6 +28,7 @@ A company has members with roles and spending limits. Requests for quote, purcha
 - Converting a purchase order adds GST as the checkout does, and needs a phone number: in the delivery address, or in the account of the person who made it.
 - Converting takes stock like the checkout; with too little of a product it is refused ([BR-R31](../../01-business/BUSINESS_RULES.md)).
 - A prepaid order waits 7 days for payment. An order on credit is never cancelled for being unpaid, may be shipped before payment, and finance records the bank payment in Django admin.
+- Every invoice of a company order carries the company's GSTIN, whichever way it is issued.
 - Only staff add members.
 
 ## Screens
@@ -54,7 +55,6 @@ Company access, prices, requests, approval limits and conversion.
 
 - Requests for quote and purchase orders have no screens ([PROD-081](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081)).
 - A bank payment cannot be refunded through the system ([PROD-114](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-114)).
-- An invoice issued after an online payment, or from the customer's invoice list, may leave out the company's GSTIN ([PROD-115](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-115)).
 - A prepaid order can get its invoice before payment ([PROD-054](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-054)).
 
 ## Reference
@@ -165,7 +165,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [inventory](inventory.md), [invoices](invoices.md), [orders](orders.md)
-- **Used by:** [cart](cart.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [shipping](shipping.md)
-- **Tests** in `backend/b2b/tests/`: `test_b2b_accounts_pricing.py`, `test_b2b_rfq_po.py`, `test_company_order_payment.py`, `test_convert_gst.py`
+- **Used by:** [cart](cart.md), [invoices](invoices.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [shipping](shipping.md)
+- **Tests** in `backend/b2b/tests/`: `test_b2b_accounts_pricing.py`, `test_b2b_rfq_po.py`, `test_company_invoice_gstin.py`, `test_company_order_payment.py`, `test_convert_gst.py`
 
 <!-- generated:end -->

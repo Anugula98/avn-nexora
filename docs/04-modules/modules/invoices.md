@@ -104,7 +104,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [checkout](checkout.md), [common](common.md), [events](events.md), [notifications](notifications.md), [orders](orders.md)
+- **Uses:** [accounts](accounts.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [events](events.md), [notifications](notifications.md), [orders](orders.md)
 - **Used by:** [accounting](accounting.md), [accounts](accounts.md), [b2b](b2b.md), [payments](payments.md), [tax](tax.md)
 - **Tests** in `backend/invoices/tests/`: `test_invoices.py`
 

@@ -51,3 +51,5 @@ The shop's server cuts bodies above 11 MB, and the check needs about 1.4 GB of m
 ## ADR-012: GST follows the seller's GSTIN
 
 The business is not registered for GST yet. With an empty GSTIN the shop charges no GST and writes *INVOICE*; with a GSTIN it adds GST on top and writes *TAX INVOICE*. No release is needed to switch.
+
+Finance switches with a choice on the seller form in Django admin: *Registered for GST* needs the GSTIN; *Not registered* needs the PAN and clears the GSTIN, so a forgotten GSTIN cannot keep GST on. A seller always has one of the two (owner, 2026-12-21).

@@ -156,6 +156,9 @@ def issue_invoice_for_order(
 
     One transaction: if the invoice is not saved, its number is given back (no gaps). The order
     lock makes a second caller wait and then return the first caller's invoice.
+
+    Without ``buyer_gstin``, an order made from a company purchase order gets the company's GSTIN,
+    whichever path issues it: payment, catch-up job, invoice list or bank payment (PROD-115).
     """
     from orders.models import Order
 
@@ -167,6 +170,10 @@ def issue_invoice_for_order(
     if existing is not None:
         return existing
 
+    if not buyer_gstin:
+        from b2b.services import get_company_gstin_for_order
+
+        buyer_gstin = get_company_gstin_for_order(order_id)
     order_data = get_order_snapshot_for_invoice(order_id)
     seller = seller_snapshot(order.seller)
     buyer_state = str(order_data["address"].get("state", seller["state_name"]))

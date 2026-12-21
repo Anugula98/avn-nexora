@@ -34,7 +34,7 @@ Read the last lines of the log.
 | Paid order without invoice | Worker stopped | Start the worker; the invoice follows within minutes |
 | Difference *refund due* or *refund failed* | Razorpay refused the refund, often too little balance | Add balance, then *Refund cancelled order in full (retry)* |
 | Difference *credit note missing* | Refund of an order without an invoice | Ask the accountant; tell engineering |
-| GST is charged but should not be | The seller has a GSTIN, maybe the sample one | Empty it under *Sellers* |
+| GST is charged but should not be | The seller has a GSTIN, maybe the sample one | Choose *Not registered* under *Sellers* and enter the PAN |
 
 ## Parcels
 

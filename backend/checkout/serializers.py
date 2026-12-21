@@ -65,4 +65,5 @@ class SellerSettingsSerializer(serializers.ModelSerializer):
             seller.clean()
         except DjangoValidationError as exc:
             raise serializers.ValidationError(exc.message_dict) from exc
-        return attrs
+        # clean() tidies both numbers and fills the PAN in from the GSTIN.
+        return {**attrs, "gstin": seller.gstin, "pan": seller.pan}

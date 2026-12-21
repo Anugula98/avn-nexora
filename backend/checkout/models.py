@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import secrets
 from decimal import Decimal
 from typing import Any
@@ -11,6 +12,22 @@ from django.db.models import F, Q
 
 from common.db_constraints import non_negative
 from tax.states import GST_STATES, state_key
+
+GSTIN_PATTERN = re.compile(r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$")
+_GSTIN_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+
+def gstin_check_digit_ok(gstin: str) -> bool:
+    """Whether the last character of a well-formed GSTIN matches the other fourteen.
+
+    The same check as ``tax.services`` uses for buyers' GSTINs; it catches most typing mistakes.
+    """
+    factor, total = 2, 0
+    for char in reversed(gstin[:-1]):
+        product = _GSTIN_CHARS.index(char) * factor
+        total += product // 36 + product % 36
+        factor = 1 if factor == 2 else 2
+    return gstin[-1] == _GSTIN_CHARS[(36 - total % 36) % 36]
 
 
 def generate_session_token() -> str:
@@ -75,16 +92,32 @@ class Seller(models.Model):
         return f"{self.legal_name} ({self.state_name})"
 
     def clean(self) -> None:
-        """Refuse tax details that contradict each other."""
+        """Refuse tax details that are missing or contradict each other.
+
+        The seller needs a GSTIN (registered: GST is charged) or at least a PAN (not registered).
+        A GSTIN holds the PAN in characters 3 to 12, so an empty PAN is filled in from it.
+        """
         errors = {}
+        self.gstin = (self.gstin or "").strip().upper()
+        self.pan = (self.pan or "").strip().upper()
+        if self.gstin and not GSTIN_PATTERN.match(self.gstin):
+            errors["gstin"] = "Enter a 15-character GSTIN such as 29ABCDE1234F1Z5."
+        elif self.gstin and not gstin_check_digit_ok(self.gstin):
+            errors["gstin"] = "The last character does not match: check the GSTIN for a typo."
+        elif self.gstin and not self.pan:
+            self.pan = self.gstin[2:12]
+        if not self.gstin and not self.pan:
+            errors["pan"] = "Enter the PAN, or the GSTIN if registered for GST."
         expected = GST_STATES.get(self.state_code)
         if expected is None:
             errors["state_code"] = "Unknown GST state code."
         elif state_key(self.state_name) != state_key(self.state_code):
             errors["state_code"] = f"State code {self.state_code} is {expected}."
-        if self.gstin and not self.gstin.startswith(self.state_code):
+        if not self.gstin or "gstin" in errors:
+            pass
+        elif not self.gstin.startswith(self.state_code):
             errors["gstin"] = "The GSTIN belongs to another state than the state code."
-        elif self.gstin and self.pan and self.gstin[2:12] != self.pan:
+        elif self.gstin[2:12] != self.pan:
             errors["pan"] = "The PAN does not match the one inside the GSTIN."
         if errors:
             raise ValidationError(errors)

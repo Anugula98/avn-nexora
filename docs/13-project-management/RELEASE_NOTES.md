@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-21 (fourth part)
+
+- **Seller form:** finance chooses *Registered for GST* (GSTIN required) or *Not registered* (PAN required, the GSTIN is cleared and no GST is charged). A GSTIN with a typo in its last character is refused, an empty PAN is filled in from the GSTIN, and switching shows a warning that only new orders change. Before deploying: if the live seller has neither a GSTIN nor a PAN, the next edit asks for one. No migrations.
+- **Invoices:** every invoice of a company order has the company's GSTIN, also after an online payment or from the invoice list. Invoices issued before stay as they are. No migrations, no new settings.
+
 ### 2026-12-21 (third part)
 
 - **Security:** the shop sends a content security policy in report-only mode: browsers report scripts, pictures or connections it would block, and block nothing. Watch the browser console on the live shop; any report is a gap in the list. No migrations, no new settings.
