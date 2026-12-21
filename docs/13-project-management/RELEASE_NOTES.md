@@ -6,6 +6,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-21 (seventh part)
+
+- **Bulk invoices:** besides the ZIP, *Download the PDFs as one PDF* joins the selected invoices into one file to print in one go. New dependency: `pypdf` (pinned in `requirements.lock`). No migrations, no new settings.
+
 ### 2026-12-21 (sixth part)
 
 - **Admin search:** every field that links to another record is a search box (253 of them). People who may edit a link can search it even without access to the linked screen. Lists and search results show *CODE - Name*.

@@ -1,4 +1,4 @@
-"""Finance downloads many invoices at once, as the stored PDFs in one ZIP."""
+"""Finance downloads many invoices at once: the stored PDFs in one ZIP, or joined in one PDF."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from decimal import Decimal
 import pytest
 from django.contrib.auth.models import Group
 from django.urls import reverse
+from pypdf import PdfReader
 
 from accounts.models import User
 from accounts.rbac import ROLE_FINANCE, ensure_rbac_groups
@@ -54,10 +55,10 @@ def _finance(client) -> User:
     return user
 
 
-def _download(client, invoices):
+def _download(client, invoices, action="download_pdfs"):
     return client.post(
         reverse("admin:invoices_invoice_changelist"),
-        {"action": "download_pdfs", "_selected_action": [i.pk for i in invoices]},
+        {"action": action, "_selected_action": [i.pk for i in invoices]},
     )
 
 
@@ -85,3 +86,27 @@ def test_too_many_at_once_is_refused(client, monkeypatch) -> None:
     response = _download(client, invoices)
     assert response.status_code == 302
     assert not AuditLog.objects.filter(action="invoices_downloaded").exists()
+
+
+def test_finance_downloads_one_pdf_to_print_in_one_go(client) -> None:
+    invoices = [_invoice(), _invoice()]
+    _finance(client)
+    response = _download(client, invoices, "download_one_pdf")
+    assert response.status_code == 200, response.content[:300]
+    assert response["Content-Type"] == "application/pdf"
+    combined = PdfReader(io.BytesIO(response.content))
+    expected = []
+    for invoice in sorted(invoices, key=lambda i: i.invoice_number):
+        stored = PdfReader(io.BytesIO(read_invoice_pdf(invoice)))
+        expected += [page.extract_text() for page in stored.pages]
+    assert [p.extract_text() for p in combined.pages] == expected
+    assert expected[0].count(sorted(i.invoice_number for i in invoices)[0]) >= 1
+    entry = AuditLog.objects.get(action="invoices_downloaded")
+    assert entry.new_values["as"] == "pdf" and entry.new_values["count"] == 2
+
+
+def test_one_pdf_also_refuses_too_many(client, monkeypatch) -> None:
+    monkeypatch.setattr(invoices_admin, "MAX_PDFS_PER_ZIP", 1)
+    invoices = [_invoice(), _invoice()]
+    _finance(client)
+    assert _download(client, invoices, "download_one_pdf").status_code == 302

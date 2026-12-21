@@ -17,7 +17,7 @@ Numbers come from a locked counter per seller and financial year, in the same tr
 - Signed download links
 - GST summary
 - Register as CSV
-- Many at once: select invoices (the dates above the list pick a month), action *Download the PDFs as one ZIP*; the stored PDFs, unchanged, up to 500 per ZIP. Print them all from the unzipped folder. Each download is in the audit log
+- Many at once: select invoices (the dates above the list pick a month), action *Download the PDFs as one ZIP* (one file each) or *Download the PDFs as one PDF* (joined page after page, to print in one go, with `pypdf`); the stored PDFs, never redrawn, up to 500 at a time. Each download is in the audit log
 
 ## Rules
 
@@ -100,7 +100,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Screen | Own actions |
 | --- | --- |
 | invoice counters | — |
-| invoices | Download the PDFs as one ZIP (to keep or print) |
+| invoices | Download the PDFs as one ZIP (to keep or print); Download the PDFs as one PDF (to print in one go) |
 | credit notes | — |
 
 ### Dependencies and tests
