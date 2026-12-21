@@ -1,12 +1,9 @@
 from __future__ import annotations
 
-import logging
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
-from django.conf import settings
-from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 
@@ -16,6 +13,7 @@ from checkout.sellers import charges_gst
 from events.models import EventType
 from events.services import emit
 from integrations.payment import PaymentProvider, get_checkout_provider
+from notifications.events import queue_email
 from orders.services import create_order_from_quote, get_order_by_id
 from payments.services import checkout_payment_payload, initiate_payment
 from pricing.services import (
@@ -30,8 +28,6 @@ from printing.services import (
 )
 from quotations.models import QuotationSettings, QuoteRequest, QuoteStatusHistory
 from shipping.areas import delivery_area_problem
-
-logger = logging.getLogger(__name__)
 
 PAISA = Decimal("0.01")
 HUNDRED = Decimal("100")
@@ -138,19 +134,6 @@ def transition_quote(
             actor=actor,
         )
     return locked
-
-
-def _send_quote_email(*, quote: QuoteRequest, subject: str, body: str) -> None:
-    try:
-        send_mail(
-            subject=subject,
-            message=body,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[quote.customer_email],
-            fail_silently=True,
-        )
-    except Exception:
-        logger.warning("Failed sending quote email for %s", quote.quote_number, exc_info=True)
 
 
 @transaction.atomic
@@ -266,8 +249,8 @@ def send_manual_quote(
         actor=actor,
         reason=f"Quoted INR {total}",
     )
-    _send_quote_email(
-        quote=updated,
+    queue_email(
+        recipients=[updated.customer_email],
         subject=f"Your AVN Nexora Quote {updated.quote_number} is Ready",
         body=(
             f"Your custom print quote {updated.quote_number} is ready for review.\n"

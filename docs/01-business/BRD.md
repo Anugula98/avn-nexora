@@ -51,7 +51,7 @@ See the [stakeholder analysis](STAKEHOLDER_ANALYSIS.md). What each staff role ma
 | BR-001 | Customers can find, compare and buy products online, with or without an account | Met |
 | BR-002 | Prices and taxes are right for a seller in India, registered for GST or not | Met in code; no accountant has reviewed it |
 | BR-003 | Money is taken and returned exactly once, and every difference is noticed | Met with stand-ins and Razorpay test mode; no live payment |
-| BR-004 | The shop never sells stock it does not have | Partly: company purchase orders take no stock |
+| BR-004 | The shop never sells stock it does not have | Met |
 | BR-005 | Parcels are sent across India and customers can follow them | Met with stand-ins; no live parcel |
 | BR-006 | Every paid order has a correct invoice, and every refund a credit note | Partly: the number is longer than GST allows |
 | BR-007 | Customers can have their own 3D files printed at an agreed price | Met; the virus scanner was never run for real |
@@ -59,7 +59,7 @@ See the [stakeholder analysis](STAKEHOLDER_ANALYSIS.md). What each staff role ma
 | BR-009 | The workshop knows what to print, on which printer, and checks quality | Met |
 | BR-010 | Companies can buy with agreed prices, quotes and purchase orders | Partly: most steps have no screens |
 | BR-011 | Customers can return goods, get a refund and use a warranty | Met |
-| BR-012 | Customers get help and services within a promised time | Partly: agents have no reply screen, and missed deadlines are not checked automatically |
+| BR-012 | Customers get help and services within a promised time | Yes, through the shop and Django admin; support by email is not connected |
 | BR-013 | Staff can change website content without a developer | Met |
 | BR-014 | Each staff member can do their own work and nothing else, and it is recorded | Partly: most role accounts cannot open their admin screens |
 | BR-015 | Customer data and files are protected and kept no longer than needed | Partly: no legal review and no self-service deletion |

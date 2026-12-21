@@ -13,7 +13,9 @@ from accounts.rbac import ROLE_CUSTOMER, ROLE_ORDER_MANAGER, ensure_rbac_groups
 from audit.models import AuditLog
 from b2b.models import PurchaseOrder, RequestForQuote
 from catalog.models import Brand, Category, Product, ProductVariant
+from common.testing import give_stock
 from events.models import DomainEvent
+from inventory.models import InventoryMovement
 from orders.models import Order
 
 User = get_user_model()
@@ -109,6 +111,7 @@ def test_rfq_to_po_approval_and_order_conversion_flow():
         title="24V",
         price_inr=Decimal("1500.00"),
     )
+    give_stock(variant.pk)
 
     # 1. Unverified org cannot submit RFQ
     unverified_rfq = ctx["c_buyer_a"].post(
@@ -274,7 +277,7 @@ def test_rfq_to_po_approval_and_order_conversion_flow():
     # 11. Convert approved PO to Order
     conv_res = ctx["c_approver_a"].post(
         f"/api/v1/b2b/organisations/{org_id}/purchase-orders/{po_id}/convert/",
-        {},
+        {"shipping_address": {"phone": "9999999999"}},
         format="json",
     )
     assert conv_res.status_code == 200
@@ -286,7 +289,13 @@ def test_rfq_to_po_approval_and_order_conversion_flow():
     assert PurchaseOrder.objects.get(pk=po_id).status == PurchaseOrder.STATUS_CONVERTED
     assert AuditLog.objects.filter(action="convert_po_to_order").exists()
     events = DomainEvent.objects.order_by("id").values_list("event_type", "aggregate_id")
-    assert list(events) == [("quote.accepted", rfq_id), ("order.placed", str(order_id))]
+    sale = InventoryMovement.objects.get(reference_id=order.order_number, movement_type="sale")
+    assert sale.quantity == -20  # converting takes the stock (PROD-048)
+    assert list(events) == [
+        ("quote.accepted", rfq_id),
+        ("stock.moved", str(sale.pk)),
+        ("order.placed", str(order_id)),
+    ]
 
 
 @pytest.mark.django_db
@@ -409,7 +418,7 @@ def test_rfq_thread_attachments_spending_limits_b2b_invoice_and_enquiries():
     # (by staff: the price was typed by the buyer, S-A5-02)
     conv = ctx["c_staff"].post(
         f"/api/v1/b2b/organisations/{org_id}/purchase-orders/{small_po.json()['id']}/convert/",
-        {},
+        {"shipping_address": {"phone": "9999999999"}},
         format="json",
     )
     assert conv.status_code == 200

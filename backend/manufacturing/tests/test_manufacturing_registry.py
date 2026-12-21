@@ -101,7 +101,7 @@ def test_h2d_seeded_without_assumed_specs_and_rbac_enforced():
 
 
 @pytest.mark.django_db
-def test_spool_links_to_inventory_and_maintenance_reminders():
+def test_spool_links_to_inventory_and_maintenance_reminders(django_capture_on_commit_callbacks):
     ensure_rbac_groups()
     op = User.objects.create_user(email="op2@example.com", password="StrongPassword123!")
     op.groups.add(Group.objects.get(name=ROLE_MANUFACTURING_OPERATOR))
@@ -164,7 +164,8 @@ def test_spool_links_to_inventory_and_maintenance_reminders():
         is_active=True,
     )
     mail.outbox.clear()
-    assert check_printer_maintenance_reminders_task() == 1
+    with django_capture_on_commit_callbacks(execute=True):
+        assert check_printer_maintenance_reminders_task() == 1
     assert len(mail.outbox) == 1
     assert "Bambu Lab H2D" in mail.outbox[0].subject
 

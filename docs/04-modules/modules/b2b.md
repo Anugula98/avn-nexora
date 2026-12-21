@@ -25,11 +25,14 @@ A company has members with roles and spending limits. Requests for quote, purcha
 - Staff verify a company before it can use company prices ([BR-R28](../../01-business/BUSINESS_RULES.md)).
 - A purchase order within the member's spending limit is approved at once ([BR-R29](../../01-business/BUSINESS_RULES.md)).
 - Prices typed by a buyer are accepted only if they are not below the agreed or catalogue price.
+- Converting a purchase order adds GST as the checkout does, and needs a phone number: in the delivery address, or in the account of the person who made it.
+- Converting takes stock like the checkout; with too little of a product it is refused ([BR-R31](../../01-business/BUSINESS_RULES.md)).
+- A prepaid order waits 7 days for payment. An order on credit is never cancelled for being unpaid, may be shipped before payment, and finance records the bank payment in Django admin.
 - Only staff add members.
 
 ## Screens
 
-Shop: `/b2b` (registration and enquiry). Django admin: companies, members, prices, requests and purchase orders as plain records.
+Shop: `/b2b` (registration and enquiry). Django admin: companies, members and prices. Requests and purchase orders are view-only there, with actions. The status of a company changes only through *Approve*, *Reject* and *Suspend*.
 
 ## Permissions
 
@@ -50,8 +53,8 @@ Company access, prices, requests, approval limits and conversion.
 ## Known limitations
 
 - Requests for quote and purchase orders have no screens ([PROD-081](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081)).
-- Conversion takes no stock ([PROD-048](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-048)).
-- The order total leaves out GST once the seller charges GST ([PROD-082](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-082)).
+- A bank payment cannot be refunded through the system ([PROD-114](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-114)).
+- An invoice issued after an online payment, or from the customer's invoice list, may leave out the company's GSTIN ([PROD-115](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-115)).
 - A prepaid order can get its invoice before payment ([PROD-054](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-054)).
 
 ## Reference
@@ -101,6 +104,10 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `list_organisation_purchase_orders` | `b2b/services.py` | — |
 | `approve_purchase_order` | `b2b/services.py` | — |
 | `convert_purchase_order_to_order` | `b2b/services.py` | — |
+| `get_company_order_terms` | `b2b/services.py` | Payment terms of the orders that were made from a purchase order; others are left out. |
+| `is_credit_order` | `b2b/services.py` | A company order that may be shipped before it is paid. |
+| `company_order_ids` | `b2b/services.py` | Ids of company orders, as a subquery for lists. |
+| `get_company_gstin_for_order` | `b2b/services.py` | — |
 | `issue_b2b_invoice` | `b2b/services.py` | — |
 | `get_organisation_statement` | `b2b/services.py` | — |
 | `export_organisation_statement_csv` | `b2b/services.py` | — |
@@ -143,7 +150,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Screen | Own actions |
 | --- | --- |
-| organisations | Approve selected organisations; Reject selected organisations |
+| organisations | Approve selected organisations; Reject selected organisations; Suspend selected organisations |
 | organisation memberships | — |
 | bulk price tiers | — |
 | organisation price list items | — |
@@ -157,8 +164,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [invoices](invoices.md), [orders](orders.md)
-- **Used by:** [cart](cart.md), [orders](orders.md), [pricing](pricing.md)
-- **Tests** in `backend/b2b/tests/`: `test_b2b_accounts_pricing.py`, `test_b2b_rfq_po.py`
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [inventory](inventory.md), [invoices](invoices.md), [orders](orders.md)
+- **Used by:** [cart](cart.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [shipping](shipping.md)
+- **Tests** in `backend/b2b/tests/`: `test_b2b_accounts_pricing.py`, `test_b2b_rfq_po.py`, `test_company_order_payment.py`, `test_convert_gst.py`
 
 <!-- generated:end -->

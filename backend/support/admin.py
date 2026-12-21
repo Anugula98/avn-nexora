@@ -8,7 +8,7 @@ from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 
 from common.admin_mixins import CSVAdminMixin
-from common.admin_ops import ReadOnlyInlineMixin, StaffRBACMixin
+from common.admin_ops import LockedRecordsMixin, ReadOnlyInlineMixin, StaffRBACMixin
 from common.private_files import private_file_link
 from support.models import (
     CannedReply,
@@ -30,8 +30,9 @@ class TicketMessageInline(ReadOnlyInlineMixin, TabularInline):
 
 
 @admin.register(SupportTicket)
-class SupportTicketAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
+class SupportTicketAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     view_permissions = ("accounts.manage_support",)
+    editable_fields = ("category", "priority", "assigned_to")
     list_display = (
         "ticket_number",
         "customer_email",
@@ -45,7 +46,13 @@ class SupportTicketAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     list_filter = ("category", "priority", "status", "sla_first_response_breached")
     search_fields = ("ticket_number", "customer_email", "subject", "serial_number")
     inlines = [TicketMessageInline]
-    actions = [*CSVAdminMixin.actions, "reply_ticket_action", "resolve_tickets_action"]
+    actions = [
+        *CSVAdminMixin.actions,
+        "reply_ticket_action",
+        "start_tickets_action",
+        "resolve_tickets_action",
+        "close_tickets_action",
+    ]
 
     @admin.action(description="Reply to selected ticket", permissions=["manage_support"])
     def reply_ticket_action(
@@ -96,21 +103,38 @@ class SupportTicketAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         }
         return TemplateResponse(request, "admin/support/reply_ticket.html", context)
 
+    def _set_status(
+        self, request: HttpRequest, queryset: QuerySet[SupportTicket], status: str
+    ) -> None:
+        from support.services import set_ticket_status
+
+        tickets = list(queryset.exclude(status=status))
+        for ticket in tickets:
+            set_ticket_status(ticket=ticket, actor=request.user, status=status)
+        label = dict(SupportTicket.STATUS_CHOICES)[status].lower()
+        messages.success(request, f"Marked {len(tickets)} ticket(s) as {label}.")
+
+    @admin.action(description="Mark selected tickets in progress", permissions=["manage_support"])
+    def start_tickets_action(
+        self, request: HttpRequest, queryset: QuerySet[SupportTicket]
+    ) -> None:
+        self._set_status(request, queryset, SupportTicket.STATUS_IN_PROGRESS)
+
     @admin.action(description="Mark selected tickets resolved", permissions=["manage_support"])
     def resolve_tickets_action(
         self, request: HttpRequest, queryset: QuerySet[SupportTicket]
     ) -> None:
-        from django.utils import timezone
+        self._set_status(request, queryset, SupportTicket.STATUS_RESOLVED)
 
-        updated = queryset.exclude(status=SupportTicket.STATUS_RESOLVED).update(
-            status=SupportTicket.STATUS_RESOLVED,
-            resolved_at=timezone.now(),
-        )
-        messages.success(request, f"Marked {updated} ticket(s) as resolved.")
+    @admin.action(description="Close selected tickets", permissions=["manage_support"])
+    def close_tickets_action(
+        self, request: HttpRequest, queryset: QuerySet[SupportTicket]
+    ) -> None:
+        self._set_status(request, queryset, SupportTicket.STATUS_CLOSED)
 
 
 @admin.register(TicketMessage)
-class TicketMessageAdmin(CSVAdminMixin, ModelAdmin):
+class TicketMessageAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
     list_display = ("ticket", "direction", "sender_email", "created_at")
     list_filter = ("direction",)
 

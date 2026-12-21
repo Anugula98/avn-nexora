@@ -20,7 +20,7 @@ flowchart LR
 
 | Job | Checks |
 | --- | --- |
-| backend | ruff, mypy; migrations match the models; an empty database migrates; API schema is current; `check --deploy` with production settings; ERD and documents are current; pytest with at least 80% coverage on PostgreSQL 16 and Redis 7; money tests in the second transaction mode; `pip-audit` |
+| backend | Installed packages match `requirements.lock`; ruff, mypy; migrations match the models; an empty database migrates; API schema is current; `check --deploy` with production settings; ERD and documents are current; pytest with at least 80% coverage on PostgreSQL 16 and Redis 7; money tests in the second transaction mode; `pip-audit` |
 | backend-sqlite | pytest on SQLite, a fast second opinion |
 | frontend | Generated types are current; ESLint; TypeScript; Vitest with a coverage floor; production build; `npm audit` |
 | e2e | Chromium in three parts, each journey three times; tablet and phone; Firefox; WebKit; Lighthouse |

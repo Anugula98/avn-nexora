@@ -9,7 +9,7 @@ from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Count, Sum
+from django.db.models import Count, QuerySet, Sum
 from django.utils import timezone
 
 from accounts.rbac import has_permission
@@ -28,9 +28,11 @@ from b2b.models import (
     RFQMessage,
 )
 from catalog.services import get_variants_by_ids
-from checkout.sellers import charges_gst
+from checkout.sellers import charges_gst, get_default_seller
+from checkout.tax import TaxLineInput, calculate_gst_for_lines
 from events.models import EventType
 from events.services import emit
+from inventory.services import commit_reservation
 from invoices.services import get_invoices_for_order_ids, issue_invoice_for_order
 from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory
 from orders.services import emit_order_placed, list_orders_for_user_ids
@@ -720,23 +722,52 @@ def convert_purchase_order_to_order(
     variant_ids = [int(line.variant_id) for line in po_lines if line.variant_id]
     variants_map = get_variants_by_ids(variant_ids) if variant_ids else {}
 
+    addr = shipping_address or {}
+    org = po.organisation
+    phone = str(addr.get("phone") or getattr(po.created_by, "phone", "") or "").strip()
+    if not phone:
+        raise ValidationError(
+            "The courier needs a phone number: add one to the delivery address, or to the account "
+            "of the person who made this Purchase Order."
+        )
+    state = addr.get("state", org.state)
+    gst_rates = {
+        line.pk: Decimal(str(variants_map[int(line.variant_id)]["gst_rate"]))
+        if line.variant_id and int(line.variant_id) in variants_map
+        else free_text_rate
+        for line in po_lines
+    }
+    # The same calculation as the checkout and the invoice, so that all three agree.
+    tax = calculate_gst_for_lines(
+        lines=[
+            TaxLineInput(
+                variant_id=int(line.variant_id or 0),
+                line_total_inr=line.line_total_inr,
+                discount_inr=Decimal("0.00"),
+                gst_rate=gst_rates[line.pk],
+            )
+            for line in po_lines
+        ],
+        seller_state=get_default_seller().state_code,
+        buyer_state=state,
+    )
+
     order = Order.objects.create(
         user_id=po.created_by_id,
         customer_email=getattr(po.created_by, "email", "") or "b2b@avn-nexora.local",
         subtotal_inr=po.total_inr,
-        total_inr=po.total_inr,
+        tax_inr=tax.total_tax_inr,
+        total_inr=po.total_inr + tax.total_tax_inr,
     )
 
-    addr = shipping_address or {}
-    org = po.organisation
     OrderAddress.objects.create(
         order=order,
         recipient_name=addr.get("recipient_name", org.legal_name),
-        phone=addr.get("phone", "0000000000"),
+        phone=phone,
         line1=addr.get("line1", org.address_line1),
         line2=addr.get("line2", org.address_line2),
         city=addr.get("city", org.city),
-        state=addr.get("state", org.state),
+        state=state,
         pin_code=addr.get("pin_code", org.pin_code),
     )
 
@@ -751,10 +782,25 @@ def convert_purchase_order_to_order(
             variant_title=(variant["title"] if variant else "Custom / B2B")[:150],
             quantity=line.quantity,
             unit_price_inr=line.unit_price_inr,
-            gst_rate=Decimal(str(variant["gst_rate"])) if variant else free_text_rate,
+            gst_rate=gst_rates[line.pk],
             hsn_code=variant["hsn_code"] if variant else "9988",
             line_total_inr=line.line_total_inr,
         )
+
+    # Stock is taken as at the checkout, in one order of variants so that two conversions cannot
+    # block each other. Free-text lines have none. Cancelling the order puts it back.
+    for line in sorted((ln for ln in po_lines if ln.variant_id), key=lambda ln: ln.variant_id or 0):
+        try:
+            commit_reservation(
+                owner_key=f"po:{po.pk}",
+                variant_id=int(line.variant_id or 0),
+                quantity=line.quantity,
+                reference_id=order.order_number,
+            )
+        except ValidationError as exc:
+            raise ValidationError(
+                f"Not enough stock for {line.quantity} x {line.description}."
+            ) from exc
 
     OrderStatusHistory.objects.create(
         order=order,
@@ -782,6 +828,33 @@ def convert_purchase_order_to_order(
     )
     emit_order_placed(order, actor=actor)
     return po, order
+
+
+def get_company_order_terms(order_ids: list[int]) -> dict[int, str]:
+    """Payment terms of the orders that were made from a purchase order; others are left out."""
+    rows = PurchaseOrder.objects.filter(order_id__in=order_ids)
+    return {int(pk): terms for pk, terms in rows.values_list("order_id", "payment_terms")}
+
+
+def is_credit_order(order_id: int) -> bool:
+    """A company order that may be shipped before it is paid."""
+    terms = get_company_order_terms([order_id]).get(order_id)
+    return terms is not None and terms != PurchaseOrder.TERMS_PREPAID
+
+
+def company_order_ids(*, on_credit: bool) -> QuerySet[Any, Any]:
+    """Ids of company orders, as a subquery for lists."""
+    orders = PurchaseOrder.objects.filter(order_id__isnull=False)
+    prepaid = {"payment_terms": PurchaseOrder.TERMS_PREPAID}
+    orders = orders.exclude(**prepaid) if on_credit else orders.filter(**prepaid)
+    return orders.values("order_id")
+
+
+def get_company_gstin_for_order(order_id: int) -> str:
+    gstin = PurchaseOrder.objects.filter(order_id=order_id).values_list(
+        "organisation__gstin", flat=True
+    )
+    return gstin.first() or ""
 
 
 def issue_b2b_invoice(*, organisation_id: str, order_id: int, user: Any) -> dict[str, Any]:

@@ -20,14 +20,14 @@ A shipment belongs to one order. Booking saves the shipment first and calls the 
 
 ## Rules
 
-- An order ships only when paid ([BR-R19](../../01-business/BUSINESS_RULES.md)).
+- An order ships only when paid, or as a company order on credit ([BR-R19](../../01-business/BUSINESS_RULES.md)).
 - A custom print ships only after its quality check.
 - Delivered stays delivered.
 - A parcel stays with the courier that booked it, whatever the flags say now.
 
 ## Screens
 
-Shop: `/tracking`, and the order page. Django admin: *Shipments*, *Delivery areas*, and the action *Create shipment* on orders.
+Shop: `/tracking`, and the order page. Django admin: *Shipments* (view-only), *Delivery areas*, and the action *Create shipment* on orders.
 
 ## Permissions
 
@@ -112,7 +112,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [events](events.md), [integrations](integrations.md), [manufacturing](manufacturing.md), [orders](orders.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [common](common.md), [events](events.md), [integrations](integrations.md), [manufacturing](manufacturing.md), [orders](orders.md)
 - **Used by:** [checkout](checkout.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [quotations](quotations.md), [returns](returns.md)
 - **Tests** in `backend/shipping/tests/`: `test_delhivery.py`, `test_delivery_areas.py`, `test_shipping.py`, `test_shiprocket.py`
 

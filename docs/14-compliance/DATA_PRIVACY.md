@@ -19,9 +19,9 @@ The shop uses cookies only for sign-in, cart and security. No advertising or ana
 
 | Request | Today |
 | --- | --- |
-| See my data | Most of it is visible in the account. A full copy: engineering by hand |
+| See my data | *Download my data* on `/account` gives a file with the profile, addresses, orders, invoices, tickets, 3D files (names) and quotes |
 | Correct it | Profile and addresses in the account |
-| Delete my account | No function ([PROD-091](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-091)). Staff can switch the account off. Invoices and orders must stay for the law |
+| Delete my account | *Delete my account* on `/account`, with the password. Orders and invoices stay for the law. Quotes, support messages and 3D files are not erased by this step: delete them by hand if asked |
 | Delete my file | By itself after about 30 days |
 
 Check who asks before you answer. Write down the request and the date.

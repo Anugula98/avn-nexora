@@ -47,7 +47,6 @@ Status rules, simultaneous cancellation, guest access, admin actions and email p
 ## Known limitations
 
 - A partial refund of a return also ends the order as *refunded* ([PROD-029](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-029)).
-- The guest token is compared without a constant-time check ([PROD-087](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-087)).
 
 ## Reference
 
@@ -102,7 +101,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Screen | Own actions |
 | --- | --- |
 | sales channels | — |
-| orders | Create shipment (marks the order shipped); Mark delivered; Refund cancelled order in full (retry) |
+| orders | Create shipment (marks the order shipped); Mark delivered; Record bank payment of a company order; Refund cancelled order in full (retry) |
 | order lines | — |
 | order addresss | — |
 | order status historys | — |
@@ -111,6 +110,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [inventory](inventory.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [payments](payments.md), [shipping](shipping.md)
 - **Used by:** [accounts](accounts.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md)
-- **Tests** in `backend/orders/tests/`: `test_admin_order_edit.py`, `test_order_pictures.py`, `test_orders.py`, `test_sales_channel.py`, `test_staff_admin.py`, `test_staff_email_privacy.py`
+- **Tests** in `backend/orders/tests/`: `test_admin_order_edit.py`, `test_guest_token.py`, `test_order_pictures.py`, `test_orders.py`, `test_sales_channel.py`, `test_staff_admin.py`, `test_staff_email_privacy.py`
 
 <!-- generated:end -->

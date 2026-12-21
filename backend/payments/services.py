@@ -5,14 +5,14 @@ import json
 import logging
 import threading
 import urllib.error
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connection, transaction
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from audit.services import record_audit_event
@@ -36,6 +36,9 @@ _sqlite_db_lock = threading.Lock()
 
 # Lost jobs are only looked for among recent payments; older ones show in /metrics for a person.
 CATCH_UP_WINDOW = timedelta(days=7)
+
+# Companies pay by bank transfer, which takes longer than the checkout.
+COMPANY_PAYMENT_WINDOW = timedelta(days=7)
 
 
 def _checkout_key(provider: PaymentProvider) -> str:
@@ -153,6 +156,62 @@ def mark_payment_captured(
         with _get_pay_lock(provider_order_id):
             return _do_capture()
     return _do_capture()
+
+
+@transaction.atomic
+def record_bank_payment(
+    *, order_id: int, reference: str, received_on: date, actor: Any = None
+) -> Payment:
+    """Finance saw the full amount of a company order in the bank account.
+
+    An order that still waits becomes paid. One that was shipped on credit keeps its status.
+    """
+    from b2b.services import get_company_gstin_for_order, get_company_order_terms
+    from invoices.tasks import issue_invoice_for_order_task
+
+    reference = reference.strip()
+    if not reference:
+        raise ValidationError("The bank reference is required.")
+    order = Order.objects.select_for_update().get(pk=order_id)
+    if order.pk not in get_company_order_terms([order.pk]):
+        raise ValidationError("Only company orders can be paid by bank transfer.")
+    if order.status in (Order.STATUS_CANCELLED, Order.STATUS_RETURNED, Order.STATUS_REFUNDED):
+        raise ValidationError(f"The order is {order.get_status_display().lower()}.")
+    if paid_order_ids().filter(order_id=order.pk).exists():
+        raise ValidationError("The order is paid already.")
+    today = timezone.localdate()
+    if not timezone.localdate(order.created_at) <= received_on <= today:
+        raise ValidationError("The payment date must be between the order date and today.")
+
+    payment = Payment.objects.create(
+        order_id=order.pk,
+        provider=Payment.PROVIDER_BANK,
+        provider_order_id=f"bank-{order.order_number}",
+        amount_inr=order.total_inr,
+        status=Payment.STATUS_CAPTURED,
+        # provider_payment_id stays empty: the daily comparison would ask Razorpay for it.
+        raw_response_ref=reference[:128],
+        captured_at=timezone.now()
+        if received_on == today
+        else timezone.make_aware(datetime.combine(received_on, time(12))),
+    )
+    record_audit_event(
+        action="create",
+        model_name="payments.Payment",
+        object_id=str(payment.pk),
+        actor=actor,
+        new_values={
+            "order_number": order.order_number,
+            "amount_inr": str(payment.amount_inr),
+            "reference": payment.raw_response_ref,
+        },
+    )
+    if order.status == Order.STATUS_PENDING_PAYMENT:
+        transition(
+            order.pk, Order.STATUS_PAID, actor=actor, reason=f"Bank transfer ({reference})"
+        )
+    enqueue(issue_invoice_for_order_task, order.pk, get_company_gstin_for_order(order.pk))
+    return payment
 
 
 def verify_and_capture_payment(
@@ -291,10 +350,23 @@ def issue_missing_invoices(*, older_than: timedelta) -> int:
 
 
 def expire_unpaid_orders(*, expiry_minutes: int = 30) -> int:
-    """Cancel expired pending_payment orders and release stock & coupon redemptions."""
+    """Cancel expired pending_payment orders and release stock & coupon redemptions.
+
+    A prepaid company order waits for COMPANY_PAYMENT_WINDOW; one on credit is never cancelled here.
+    """
+    from b2b.services import company_order_ids
+
     cutoff = timezone.now() - timedelta(minutes=expiry_minutes)
     stale_orders = list(
-        Order.objects.filter(status=Order.STATUS_PENDING_PAYMENT, created_at__lte=cutoff)
+        Order.objects.filter(
+            ~Q(pk__in=company_order_ids(on_credit=True)),
+            ~Q(
+                pk__in=company_order_ids(on_credit=False),
+                created_at__gt=timezone.now() - COMPANY_PAYMENT_WINDOW,
+            ),
+            status=Order.STATUS_PENDING_PAYMENT,
+            created_at__lte=cutoff,
+        )
     )
     count = 0
     for stale in stale_orders:
@@ -445,6 +517,11 @@ def issue_refund(
             if existing is not None:
                 return existing
 
+            if payment.provider == Payment.PROVIDER_BANK:
+                raise ValidationError(
+                    "This order was paid by bank transfer: return the money by bank transfer."
+                )
+
             already_refunded = _refunded_total(payment)
             if already_refunded + amount_inr > payment.amount_inr:
                 raise ValidationError("Total refunded amount cannot exceed paid amount.")
@@ -521,6 +598,12 @@ def issue_refund(
 
 
 REFUNDABLE_STATUSES = (Payment.STATUS_CAPTURED, Payment.STATUS_PARTIALLY_REFUNDED)
+
+
+def paid_order_ids() -> QuerySet[Any, Any]:
+    """Ids of orders with a payment, as a subquery for lists."""
+    paid = (*REFUNDABLE_STATUSES, Payment.STATUS_REFUNDED)
+    return Payment.objects.filter(status__in=paid).values("order_id")
 
 
 def credit_refund(refund: Refund, *, reason: str) -> None:

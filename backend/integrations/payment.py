@@ -180,8 +180,9 @@ class RazorpayPaymentProvider(PaymentProvider):
         return hmac.compare_digest(expected, signature)
 
     def verify_webhook(self, raw_body: bytes, signature: str) -> bool:
-        secret = self.webhook_secret or self.key_secret
-        expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+        if not self.webhook_secret:  # an empty key would accept a message that anyone can sign
+            return False
+        expected = hmac.new(self.webhook_secret.encode(), raw_body, hashlib.sha256).hexdigest()
         return hmac.compare_digest(expected, signature)
 
     def refund(

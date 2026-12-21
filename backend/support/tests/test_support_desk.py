@@ -24,7 +24,9 @@ User = get_user_model()
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     SUPPORT_INBOUND_WEBHOOK_SECRET="test-support-secret",
 )
-def test_support_ticket_email_thread_sla_attachments_and_isolation():
+def test_support_ticket_email_thread_sla_attachments_and_isolation(
+    django_capture_on_commit_callbacks,
+):
     ensure_rbac_groups()
 
     cust_a = User.objects.create_user(email="custa@example.com", password="StrongPassword123!")
@@ -124,14 +126,15 @@ def test_support_ticket_email_thread_sla_attachments_and_isolation():
     )
     assert len(mail.outbox) == 0
 
-    out_res = c_agent.post(
-        f"/api/v1/support/tickets/{ticket_id}/reply/",
-        {
-            "body": "We are dispatching a replacement thermistor.",
-            "direction": "outbound",
-        },
-        format="json",
-    )
+    with django_capture_on_commit_callbacks(execute=True):
+        out_res = c_agent.post(
+            f"/api/v1/support/tickets/{ticket_id}/reply/",
+            {
+                "body": "We are dispatching a replacement thermistor.",
+                "direction": "outbound",
+            },
+            format="json",
+        )
     assert out_res.status_code == 201
     assert len(mail.outbox) == 1
     assert ticket_number in mail.outbox[0].subject

@@ -396,7 +396,7 @@ Anonymise and deactivate the signed-in customer's account.
 | View | `accounts.views.MyAccountDeleteView` |
 | Services | `accounts.services.request_account_deletion` |
 | Related tables | `accounts.Address`, `accounts.User`, `audit.AuditLog` |
-| Called by | No shop page found; staff tool, provider or API only |
+| Called by | `frontend/src/services/auth.ts` |
 
 **Request body**: the schema does not describe it. The code reads `password`, `reason`.
 
@@ -430,7 +430,7 @@ Export the signed-in customer's personal data as JSON.
 | View | `accounts.views.MyDataExportView` |
 | Services | `accounts.services.export_user_data` |
 | Related tables | `accounts.Address`, `accounts.User`, `audit.AuditLog` |
-| Called by | No shop page found; staff tool, provider or API only |
+| Called by | `frontend/src/services/auth.ts` |
 
 **Responses**
 

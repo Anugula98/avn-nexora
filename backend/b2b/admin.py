@@ -22,11 +22,17 @@ from b2b.models import (
     RFQMessage,
 )
 from common.admin_mixins import CSVAdminMixin
-from common.admin_ops import ReadOnlyInlineMixin, StaffRBACMixin
+from common.admin_ops import (
+    LockedFieldsMixin,
+    LockedRecordsMixin,
+    ReadOnlyInlineMixin,
+    StaffRBACMixin,
+)
 
 
 @admin.register(Organisation)
-class OrganisationAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
+class OrganisationAdmin(LockedFieldsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
+    locked_fields = ("status", "verified_by", "verified_at")
     view_permissions = ("accounts.manage_quotation", "accounts.manage_finance")
     list_display = ("legal_name", "gstin", "state", "status", "created_at")
     list_filter = ("status", "state")
@@ -35,6 +41,7 @@ class OrganisationAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         *CSVAdminMixin.actions,
         "approve_organisations_action",
         "reject_organisations_action",
+        "suspend_organisations_action",
     ]
 
     @admin.action(description="Approve selected organisations", permissions=["manage_quotation"])
@@ -77,6 +84,21 @@ class OrganisationAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         if updated:
             messages.success(request, f"Rejected {updated} organisation(s).")
 
+    @admin.action(description="Suspend selected organisations", permissions=["manage_quotation"])
+    def suspend_organisations_action(
+        self, request: HttpRequest, queryset: QuerySet[Organisation]
+    ) -> None:
+        from b2b.services import verify_organisation
+
+        organisations = list(queryset)
+        for org in organisations:
+            verify_organisation(
+                organisation=org,
+                status=Organisation.STATUS_SUSPENDED,
+                staff_user=request.user,
+            )
+        messages.success(request, f"Suspended {len(organisations)} organisation(s).")
+
 
 @admin.register(OrganisationMembership)
 class OrganisationMembershipAdmin(CSVAdminMixin, ModelAdmin):
@@ -108,7 +130,7 @@ class RFQLineItemInline(ReadOnlyInlineMixin, TabularInline):
 
 
 @admin.register(RequestForQuote)
-class RequestForQuoteAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
+class RequestForQuoteAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     view_permissions = ("accounts.manage_quotation",)
     list_display = (
         "rfq_number",
@@ -180,12 +202,12 @@ class RequestForQuoteAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(RFQLineItem)
-class RFQLineItemAdmin(CSVAdminMixin, ModelAdmin):
+class RFQLineItemAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
     list_display = ("rfq", "variant_id", "description", "quantity", "quoted_unit_price_inr")
 
 
 @admin.register(PurchaseOrder)
-class PurchaseOrderAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
+class PurchaseOrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     view_permissions = ("accounts.manage_quotation", "accounts.manage_order")
     list_display = ("po_number", "organisation", "status", "payment_terms", "total_inr", "order_id")
     list_filter = ("status", "payment_terms")
@@ -213,7 +235,7 @@ class PurchaseOrderAdmin(StaffRBACMixin, CSVAdminMixin, ModelAdmin):
 
 
 @admin.register(PurchaseOrderLineItem)
-class PurchaseOrderLineItemAdmin(CSVAdminMixin, ModelAdmin):
+class PurchaseOrderLineItemAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
     list_display = ("purchase_order", "variant_id", "description", "quantity", "line_total_inr")
 
 

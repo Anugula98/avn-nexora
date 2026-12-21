@@ -64,7 +64,6 @@ Every path that changes stock, simultaneous buyers, the ledger comparison, count
 ## Known limitations
 
 - No screen receives goods against a supplier order ([PROD-050](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-050)).
-- Company purchase orders do not take stock ([PROD-048](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-048)).
 
 ## Reference
 
@@ -204,7 +203,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md), [events](events.md)
-- **Used by:** [cart](cart.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [manufacturing](manufacturing.md), [orders](orders.md), [returns](returns.md)
+- **Used by:** [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [manufacturing](manufacturing.md), [orders](orders.md), [returns](returns.md)
 - **Tests** in `backend/inventory/tests/`: `test_inventory.py`, `test_stock_paths.py`, `test_stock_reconciliation.py`, `test_stock_recount.py`, `test_stock_single_source.py`, `test_unsellable_bins.py`, `test_wms_procurement.py`
 
 <!-- generated:end -->

@@ -52,7 +52,6 @@ Job steps, compatibility, spools, quality, cost and cancelled orders.
 ## Known limitations
 
 - There is no network connection to printers; the flag `bambu_lab_connector` only exists.
-- Production emails to customers are sent directly and are not repeated.
 
 ## Reference
 
@@ -149,7 +148,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [events](events.md), [inventory](inventory.md), [orders](orders.md), [pricing](pricing.md), [printing](printing.md), [quotations](quotations.md), [shipping](shipping.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [events](events.md), [inventory](inventory.md), [notifications](notifications.md), [orders](orders.md), [pricing](pricing.md), [printing](printing.md), [quotations](quotations.md), [shipping](shipping.md)
 - **Used by:** [common](common.md), [orders](orders.md), [payments](payments.md), [shipping](shipping.md)
 - **Tests** in `backend/manufacturing/tests/`: `test_manufacturing_jobs.py`, `test_manufacturing_registry.py`, `test_operator_console_list.py`, `test_operator_workflow.py`, `test_order_cancelled.py`, `test_qc_costing_dashboard.py`, `test_ship_gate.py`
 

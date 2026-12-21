@@ -27,7 +27,6 @@ PAGES = [
     "export_all_xlsx_action",
 ]
 READ_ONLY_ACTIONS = {"export_selected_csv", "export_selected_xlsx"}
-THIRD_PARTY_ACTIONS = {"render_tag_form"}  # django-taggit: merge product tags
 
 
 def _client(*perms: str) -> tuple[Client, User]:
@@ -93,7 +92,7 @@ def test_bulk_actions_that_change_data_declare_a_permission() -> None:
         f"{model._meta.label}.{name}"
         for model, model_admin in admin.site._registry.items()
         for func, name, _ in model_admin._get_base_actions()  # type: ignore[attr-defined]
-        if name not in READ_ONLY_ACTIONS | THIRD_PARTY_ACTIONS
+        if name not in READ_ONLY_ACTIONS
         and not getattr(func, "allowed_permissions", None)
     ]
     assert unguarded == []

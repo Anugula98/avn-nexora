@@ -10,6 +10,7 @@ from django import forms
 from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
@@ -17,6 +18,8 @@ from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.text import slugify
+from taggit.admin import TagAdmin
+from taggit.models import Tag
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action
 
@@ -1592,3 +1595,23 @@ class CompatibilityRuleAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
 class BundleItemAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("bundle_product", "variant", "quantity")
     search_fields = ("bundle_product__name", "variant__sku")
+
+
+# taggit's own page merges tags for every staff account: it only checks the sign-in (PROD-106).
+admin.site.unregister(Tag)
+
+
+@admin.register(Tag)
+class ProtectedTagAdmin(TagAdmin):
+    def has_merge_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        """A merge moves products to another tag, and may create it."""
+        return self.has_add_permission(request) and self.has_change_permission(request)
+
+    @admin.action(description="Merge selected tags", permissions=["merge"])
+    def render_tag_form(self, request: HttpRequest, queryset: QuerySet[Tag]) -> Any:
+        return super().render_tag_form(request, queryset)
+
+    def merge_tags_view(self, request: HttpRequest) -> Any:
+        if not self.has_merge_permission(request):
+            raise PermissionDenied
+        return super().merge_tags_view(request)

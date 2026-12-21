@@ -24,8 +24,8 @@
 | US-020 | As finance, I hand the accountant the figures of a month | Must | FR-026 | Implemented |
 | US-021 | As an inventory manager, I hear when stock is low | Should | FR-055 | Implemented |
 | US-022 | As an inventory manager, I receive goods against a supplier order | Should | FR-056 | Not possible on a screen |
-| US-023 | As a support agent, I answer a ticket and see its deadline | Must | FR-047 | API only |
+| US-023 | As a support agent, I answer a ticket and see its deadline | Must | FR-047 | Django admin and API |
 | US-024 | As an editor, I change the home page and see a preview first | Should | FR-050 | Implemented |
 | US-025 | As a role account, I open the admin screens of my job | Must | FR-005 | Not possible for most roles |
 | US-026 | As the owner, I see who changed a price | Should | FR-006 | Implemented |
-| US-027 | As a customer, I delete my account and data myself | Should | FR-060 | Not implemented |
+| US-027 | As a customer, I delete my account and data myself | Should | FR-060 | Implemented |

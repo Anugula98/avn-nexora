@@ -63,7 +63,6 @@ Listing, search, filters, import rules, specifications, compatibility and 3D lin
 
 ## Known limitations
 
-- An unknown product address answers 200 with a "not found" page instead of 404 ([PROD-089](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-089)).
 
 ## Reference
 

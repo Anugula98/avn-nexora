@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AccountShell } from "@/components/account/AccountShell";
 import { accountPages } from "@/components/account/accountPages";
+import { PrivacyCard } from "@/components/account/PrivacyCard";
 import { AddressBook } from "@/components/address/AddressBook";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +35,7 @@ export default function AccountPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [signedOut, setSignedOut] = useState(false);
+  const [deleted, setDeleted] = useState(false);
 
   const [mfaSecret, setMfaSecret] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
@@ -116,6 +118,15 @@ export default function AccountPage() {
         <Skeleton className="h-12 w-64" />
         <SkeletonRows />
       </Loading>
+    );
+  }
+
+  if (deleted) {
+    return (
+      <div className="mx-auto max-w-xl py-4 md:py-10">
+        <h1 className="mb-4 text-3xl font-bold tracking-tight">Account deleted</h1>
+        <Alert tone="success">Your account is deleted and you are signed out.</Alert>
+      </div>
     );
   }
 
@@ -215,6 +226,8 @@ export default function AccountPage() {
       </div>
 
       <AddressBook />
+
+      <PrivacyCard canDelete={staffRoles.length === 0} onDeleted={() => setDeleted(true)} />
     </AccountShell>
   );
 }

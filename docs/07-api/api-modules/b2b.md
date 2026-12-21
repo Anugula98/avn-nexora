@@ -866,7 +866,7 @@ Turn an approved purchase order into an order.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `b2b.views.OrganisationPOConvertView` |
 | Services | `b2b.services.convert_purchase_order_to_order` |
-| Related tables | `audit.AuditLog`, `b2b.BulkPriceTier`, `b2b.Organisation`, `b2b.OrganisationMembership`, `b2b.OrganisationPriceListItem`, `b2b.PurchaseOrder`, `catalog.ProductVariant`, `checkout.Seller`, `events.DomainEvent`, `orders.Order`, `orders.OrderAddress`, `orders.OrderLine`, `orders.OrderStatusHistory` |
+| Related tables | `audit.AuditLog`, `b2b.BulkPriceTier`, `b2b.Organisation`, `b2b.OrganisationMembership`, `b2b.OrganisationPriceListItem`, `b2b.PurchaseOrder`, `catalog.ProductVariant`, `checkout.Seller`, `events.DomainEvent`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `orders.Order`, `orders.OrderAddress`, `orders.OrderLine`, `orders.OrderStatusHistory` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Parameters**

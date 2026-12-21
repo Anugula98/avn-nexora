@@ -14,11 +14,12 @@ class PaymentAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin
         "provider",
         "provider_order_id",
         "provider_payment_id",
+        "raw_response_ref",
         "amount_inr",
         "currency",
     )
     list_filter = ("provider", "currency")
-    search_fields = ("provider_order_id", "provider_payment_id")
+    search_fields = ("provider_order_id", "provider_payment_id", "raw_response_ref")
 
 
 @admin.register(PaymentEvent)

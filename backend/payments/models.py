@@ -20,6 +20,9 @@ class Payment(models.Model):
         (STATUS_REFUNDED, "Refunded"),
     ]
 
+    # Recorded by finance, not by a payment gateway.
+    PROVIDER_BANK = "bank_transfer"
+
     order = models.ForeignKey("orders.Order", on_delete=models.PROTECT, related_name="+")
     provider = models.CharField(max_length=32, default="fake")
     provider_order_id = models.CharField(max_length=128, unique=True, db_index=True)

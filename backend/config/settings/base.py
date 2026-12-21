@@ -280,6 +280,15 @@ CELERY_BEAT_SCHEDULE = {
         "task": "shipping.tasks.poll_shipment_tracking_task",
         "schedule": 900.0,
     },
+    "check-support-deadlines": {
+        "task": "support.tasks.check_support_sla_breaches",
+        "schedule": 900.0,
+    },
+    # Wagtail pages with a future go-live or expiry date.
+    "publish-scheduled-pages": {
+        "task": "editorial.tasks.publish_scheduled_pages_task",
+        "schedule": 300.0,
+    },
     "expire-stale-quotes": {
         "task": "quotations.tasks.expire_stale_quotes_task",
         "schedule": 3600.0,

@@ -48,9 +48,9 @@ What the software does, in one sentence each. The detail is in the linked module
 | FR-042 | A company can register and is verified by staff | [b2b](../04-modules/modules/b2b.md) | [PROC-017](../05-processes/PROCESS_CATALOG.md) | Implemented |
 | FR-043 | A company gets its agreed prices and quantity prices | [b2b](../04-modules/modules/b2b.md), [pricing](../04-modules/modules/pricing.md) | [PROC-017](../05-processes/PROCESS_CATALOG.md) | Implemented |
 | FR-044 | A company can ask for a quote, discuss it and accept it | [b2b](../04-modules/modules/b2b.md) | [PROC-018](../05-processes/PROCESS_CATALOG.md) | Partially implemented: API only |
-| FR-045 | A company can raise purchase orders with spending limits and approval | [b2b](../04-modules/modules/b2b.md) | [PROC-018](../05-processes/PROCESS_CATALOG.md) | Partially implemented: API only; takes no stock |
+| FR-045 | A company can raise purchase orders with spending limits and approval | [b2b](../04-modules/modules/b2b.md) | [PROC-018](../05-processes/PROCESS_CATALOG.md) | Partially implemented: API only |
 | FR-046 | Customers can open a support ticket with files and follow it | [support](../04-modules/modules/support.md) | [PROC-019](../05-processes/PROCESS_CATALOG.md) | Implemented |
-| FR-047 | Agents can answer, assign and keep deadlines | [support](../04-modules/modules/support.md) | [PROC-019](../05-processes/PROCESS_CATALOG.md) | Partially implemented: API only; the deadline check is not scheduled |
+| FR-047 | Agents can answer, assign and keep deadlines | [support](../04-modules/modules/support.md) | [PROC-019](../05-processes/PROCESS_CATALOG.md) | Implemented |
 | FR-048 | Customers can request repair, maintenance or installation | [support](../04-modules/modules/support.md) | [PROC-020](../05-processes/PROCESS_CATALOG.md) | Implemented |
 | FR-049 | Visitors can search help articles | [support](../04-modules/modules/support.md) | [PROC-019](../05-processes/PROCESS_CATALOG.md) | Implemented |
 | FR-050 | Staff can change the home page, pages, menus, banners and blog | [editorial](../04-modules/modules/editorial.md), [cms](../04-modules/modules/cms.md) | [PROC-025](../05-processes/PROCESS_CATALOG.md) | Implemented |
@@ -63,7 +63,7 @@ What the software does, in one sentence each. The detail is in the linked module
 | FR-057 | Staff can switch features on and off without a release | [common](../04-modules/modules/common.md) | [PROC-025](../05-processes/PROCESS_CATALOG.md) | Implemented |
 | FR-058 | Health, readiness and metrics can be read by monitoring | [common](../04-modules/modules/common.md) | [PROC-023](../05-processes/PROCESS_CATALOG.md) | Implemented |
 | FR-059 | Customers are told by SMS | [notifications](../04-modules/modules/notifications.md), [integrations](../04-modules/modules/integrations.md) | — | Not implemented: decision needed |
-| FR-060 | A customer can delete the account or download their data without staff | [accounts](../04-modules/modules/accounts.md) | — | Not implemented |
+| FR-060 | A customer can delete the account or download their data without staff | [accounts](../04-modules/modules/accounts.md) | — | Implemented |
 | FR-061 | Business events are kept for other systems | [events](../04-modules/modules/events.md) | [PROC-005](../05-processes/PROCESS_CATALOG.md) | Partially implemented: the only handler writes a log line |
 
 **61 requirements:** 47 implemented, 12 partially implemented, 2 not implemented.

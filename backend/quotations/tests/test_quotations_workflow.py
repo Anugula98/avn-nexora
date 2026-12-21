@@ -158,16 +158,17 @@ def test_full_quotation_to_paid_job_and_invoice(
     qm_client.force_authenticate(user=qm)
     assert qm_client.post(f"/api/v1/quotations/admin/{quote_id}/review/").status_code == 200
     mail.outbox.clear()
-    send_res = qm_client.post(
-        f"/api/v1/quotations/admin/{quote_id}/quote/",
-        {
-            "final_subtotal_inr": "1000.00",
-            "shipping_inr": "80.00",
-            "gst_rate_percent": "18.00",
-            "staff_notes": "Verified wall thickness.",
-        },
-        format="json",
-    )
+    with django_capture_on_commit_callbacks(execute=True):
+        send_res = qm_client.post(
+            f"/api/v1/quotations/admin/{quote_id}/quote/",
+            {
+                "final_subtotal_inr": "1000.00",
+                "shipping_inr": "80.00",
+                "gst_rate_percent": "18.00",
+                "staff_notes": "Verified wall thickness.",
+            },
+            format="json",
+        )
     assert send_res.status_code == 200
     assert send_res.json()["status"] == QuoteRequest.STATUS_QUOTED
     assert send_res.json()["final_total_inr"] == "1260.00"

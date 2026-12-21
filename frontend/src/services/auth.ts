@@ -149,3 +149,13 @@ export async function disableMfa(code: string): Promise<{ user: UserProfile }> {
     body: JSON.stringify({ code }),
   });
 }
+
+/** Everything we hold about the signed-in customer. */
+export async function exportMyData(): Promise<Record<string, unknown>> {
+  return apiRequest("/auth/me/export/", { method: "GET" });
+}
+
+/** Erases the account and signs out. Orders and invoices stay. */
+export async function deleteMyAccount(password: string): Promise<{ status: string }> {
+  return apiRequest("/auth/me/delete/", { method: "POST", body: JSON.stringify({ password }) });
+}

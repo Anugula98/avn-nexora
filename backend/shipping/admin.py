@@ -2,23 +2,24 @@ from django.contrib import admin
 from unfold.admin import ModelAdmin
 
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
+from common.admin_ops import LockedRecordsMixin
 from shipping.models import DeliveryArea, Shipment, ShipmentItem, ShippingRate, TrackingEvent
 
 
 @admin.register(Shipment)
-class ShipmentAdmin(CSVAdminMixin, ModelAdmin):
+class ShipmentAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
     list_display = ("order_id", "awb_number", "courier", "warehouse_id", "weight_grams")
     list_filter = ("courier",)
     search_fields = ("awb_number",)
 
 
 @admin.register(ShipmentItem)
-class ShipmentItemAdmin(CSVAdminMixin, ModelAdmin):
+class ShipmentItemAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
     list_display = ("shipment", "order_line_id", "quantity")
 
 
 @admin.register(TrackingEvent)
-class TrackingEventAdmin(CSVAdminMixin, ModelAdmin):
+class TrackingEventAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
     list_display = ("shipment", "event_key", "courier_status", "mapped_order_status", "location")
     list_filter = ("mapped_order_status",)
     search_fields = ("event_key", "courier_status", "location")

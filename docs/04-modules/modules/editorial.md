@@ -17,7 +17,7 @@ Wagtail pages with a preview and revisions. The shop reads them through a small 
 ## Rules
 
 - Links may only use safe addresses.
-- Only published pages are public.
+- Only published pages are public. A job checks every 5 minutes for pages whose publish or expiry date has come.
 
 ## Screens
 
@@ -75,6 +75,13 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `published_storefront` | `editorial/storefront.py` | — |
 | `published_editorial` | `editorial/storefront.py` | — |
 | `published_blog` | `editorial/storefront.py` | — |
+| `publish_scheduled_pages_task` | `editorial/tasks.py` | Publish and expire Wagtail pages whose date has come. |
+
+### Scheduled jobs
+
+| Job | Task | Schedule |
+| --- | --- | --- |
+| `publish-scheduled-pages` | `editorial.tasks.publish_scheduled_pages_task` | every 300 s |
 
 ### API operations
 
@@ -102,6 +109,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [catalog](catalog.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
 - **Used by:** no other module
-- **Tests** in `backend/editorial/tests/`: `test_home_3d.py`, `test_storefront.py`, `test_wagtail_cms.py`
+- **Tests** in `backend/editorial/tests/`: `test_home_3d.py`, `test_scheduled_pages.py`, `test_storefront.py`, `test_wagtail_cms.py`
 
 <!-- generated:end -->

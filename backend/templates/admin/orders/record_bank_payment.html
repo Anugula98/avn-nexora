@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="max-width: 720px; margin: 1.5rem 0;">
+  <h2>Record the payment of {{ order.order_number }}</h2>
+  <p><strong>Customer:</strong> {{ order.customer_email }} &bull; <strong>Status:</strong> {{ order.get_status_display }} &bull; <strong>Total:</strong> INR {{ order.total_inr }}</p>
+  <p>Only when the full amount is in the bank account. This cannot be undone here.</p>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="record_bank_payment_action">
+    <input type="hidden" name="{{ action_checkbox_name }}" value="{{ order.pk }}">
+    <input type="hidden" name="apply" value="1">
+    {% for field in form %}
+    <div style="margin-bottom: 1rem;">
+      <label for="{{ field.id_for_label }}" style="display: block; font-weight: 600; margin-bottom: 0.25rem;">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<p role="alert" style="color: #b91c1c;">{{ error }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="button default">Record payment</button>
+    <a href="." class="button" style="margin-left: 0.5rem;">Cancel</a>
+  </form>
+</div>
+{% endblock %}

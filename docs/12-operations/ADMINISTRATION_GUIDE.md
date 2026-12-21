@@ -41,6 +41,8 @@ Screens for money and history are read only. Use their actions instead.
 
 **Mark as delivered** is only needed when the courier does not report it.
 
+**Company orders.** Converting a purchase order takes the stock. A company on credit gets its goods first: ship as above. When the money is in the bank: *Orders* → filter *company payment* → tick the order → *Record bank payment of a company order* → bank reference and date. Needs the finance role. The order becomes paid and the invoice is issued with the company's GSTIN. To pay a company back, transfer the money by bank and mark the *refund due* difference solved.
+
 **Refund again.** *Orders* → filter *refund due* → *Refund cancelled order in full (retry)*.
 
 ## Returns

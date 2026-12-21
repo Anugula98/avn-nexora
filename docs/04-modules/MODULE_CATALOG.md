@@ -33,7 +33,7 @@ explained in the [documentation standards](../DOCUMENTATION_STANDARDS.md).
 | MOD-021 | [Print quotes](modules/quotations.md) | Turns a checked 3D file into a price, an order and a payment | Implemented |
 | MOD-022 | [Manufacturing](modules/manufacturing.md) | Printers, spools, print jobs, quality checks and packing | Implemented with manual entry; there is no connection to printers |
 | MOD-023 | [Business customers](modules/b2b.md) | Companies, agreed prices, requests for quote and purchase orders | Partially implemented: most steps exist only in the API |
-| MOD-024 | [Support and service](modules/support.md) | Tickets, service requests and help articles | Partially implemented: agents have no reply screen, and the deadline check is not scheduled |
+| MOD-024 | [Support and service](modules/support.md) | Tickets, service requests and help articles | Implemented; inbound email is not connected |
 | MOD-025 | [Notifications](modules/notifications.md) | Sends order emails and keeps track of them | Implemented for email; no SMS |
 | MOD-026 | [Content (Django admin)](modules/cms.md) | Banners, menus, legal pages, blog posts and redirects | Implemented |
 | MOD-027 | [Content (Wagtail)](modules/editorial.md) | The home page, header, footer and editorial pages | Implemented |

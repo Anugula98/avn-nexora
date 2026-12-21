@@ -6,6 +6,21 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-21
+
+- **Account:** customers can download their data and delete their account on `/account`.
+- **Quotes:** staff start a review, send a price or reject a quote in Django admin.
+- **Emails:** quote, workshop and support emails are saved and sent again for two days if the mail server fails.
+- **Support:** tickets past their deadline are marked every 15 minutes, and support gets an email.
+- **Django admin:** statuses of quotes, parcels, companies, requests, purchase orders and tickets can no longer be typed or imported; use the actions. Merging product tags needs the right to change tags.
+- **Content:** pages with a future date appear by themselves.
+- **Backup:** `restore.ps1` refuses a database that is not empty.
+- **Company orders:** the order includes GST like its invoice, needs a phone number and takes stock. A prepaid one waits 7 days for payment; one on credit is never cancelled, can be shipped first, and finance records the bank payment in Django admin.
+- **Payments:** webhooks are refused without `RAZORPAY_WEBHOOK_SECRET`; with live keys the start-up check is an error.
+- **Flags:** three flags that were hidden are in Django admin, switched off.
+- **Build:** images and CI install the fixed versions in `backend/requirements.lock`.
+- Migration: `common.0007`, adds the three flags. No new settings. The background worker must run for emails, deadlines and planned pages.
+
 ### 2026-12-20
 
 - **Delivery price:** follows the weight of the cart, also in the PIN code check on the product page. Products need a weight for this.

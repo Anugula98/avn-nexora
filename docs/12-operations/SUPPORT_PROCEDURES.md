@@ -18,7 +18,7 @@ How customers are helped, and what to do when something breaks.
 5. Use an internal note for anything the customer must not read.
 6. Mark it as solved. If the customer answers, it opens again.
 
-There is no screen for agents yet. Answers go through the API `POST /api/v1/admin/support/…` or by email outside the system ([PROD-081](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081)). Nothing warns you about a missed deadline ([PROD-084](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-084)).
+In Django admin, *Support tickets*, tick the ticket and choose *Reply*, *Mark in progress*, *Mark resolved* or *Close*. The support agents get an email when a ticket passes its deadline, once per deadline; the background worker must run for this.
 
 ## Common cases
 
