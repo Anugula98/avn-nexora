@@ -74,6 +74,6 @@ Everything is in [`docs/`](docs/README.md).
 | Tests | [Testing strategy](docs/10-testing/TESTING_STRATEGY.md) |
 | Outside services and their settings | [Integrations](docs/03-architecture/INTEGRATION_ARCHITECTURE.md), [settings](docs/11-devops/ENVIRONMENT_CONFIGURATION.md) |
 | Deployment, backups, rollback | [Deployment guide](docs/11-devops/DEPLOYMENT_GUIDE.md), [backup and recovery](docs/11-devops/BACKUP_AND_RECOVERY.md) |
-| Going live | [Production on Render](docs/11-devops/PRODUCTION_RENDER.md) |
+| Going live | [Production on Render](docs/11-devops/PRODUCTION_RENDER.md), or [on one VPS](docs/11-devops/PRODUCTION_VPS.md) (cheaper) |
 | Working in the shop every day | [Administration guide](docs/12-operations/ADMINISTRATION_GUIDE.md) |
 | What stops the launch | [Production launch blockers](docs/PRODUCTION_LAUNCH_BLOCKERS.md) |

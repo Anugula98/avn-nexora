@@ -6,6 +6,8 @@ Written 2026-12-15. The file that creates production is [`render.production.yaml
 
 Never paste a key or password into a chat, a ticket or a file in this repository.
 
+A cheaper alternative, with security updates and backups in your own hands: [production on one VPS](PRODUCTION_VPS.md).
+
 ## What gets created
 
 | Render service | Plan | Why |

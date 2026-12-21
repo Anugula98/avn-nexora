@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 109 |
-| Open | 52 |
+| Open | 48 |
 | Open P0 | 8 |
 | Open P1 | 27 |
-| Open P2 | 8 |
-| Open P3 | 9 |
-| Open, confirmed blockers | 34 |
+| Open P2 | 7 |
+| Open P3 | 6 |
+| Open, confirmed blockers | 33 |
 | Open, potential blockers that need a check | 9 |
-| Open, non-blocking improvements | 9 |
-| Resolved | 57 |
+| Open, non-blocking improvements | 6 |
+| Resolved | 61 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -143,7 +143,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
 | [PROD-071](#prod-071) | Sample data in the shop | Potential blocker requiring verification | Open | Owner |
 | [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
-| [PROD-107](#prod-107) | 47 findings in the base images need a yes | Confirmed blocker | Open | Owner |
 
 ### P3: Improvement
 
@@ -151,9 +150,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | --- | --- | --- | --- | --- |
 | [PROD-018](#prod-018) | SMS is not built | Non-blocking improvement | Open | Product owner |
 | [PROD-020](#prod-020) | Two open choices for page speed | Non-blocking improvement | Open | Engineering lead |
-| [PROD-045](#prod-045) | Django version needs a yes | Non-blocking improvement | Open | Owner |
-| [PROD-053](#prod-053) | Company admins cannot add members | Non-blocking improvement | Open | Owner |
-| [PROD-057](#prod-057) | Choose where to deliver | Non-blocking improvement | Open | Owner |
 | [PROD-086](#prod-086) | Compose runs migrations at each start | Non-blocking improvement | Open | Engineering |
 | [PROD-096](#prod-096) | Compose for staging does not fit the code | Non-blocking improvement | Open | Engineering |
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
@@ -178,13 +174,16 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-042](#prod-042) | Any staff member could become a superuser | P0 | Fixed 2026-12-13. Merging tags is [PROD-106](#prod-106) |
 | [PROD-043](#prod-043) | A payment message could be lost | P0 | Fixed 2026-12-13 |
 | [PROD-044](#prod-044) | Gaps in invoice numbers | P1 | Fixed 2026-12-13 |
+| [PROD-045](#prod-045) | Django version needs a yes | P3 | Decided 2026-12-21 |
 | [PROD-046](#prod-046) | Financial year used world time | P2 | Fixed 2026-12-13 |
 | [PROD-048](#prod-048) | Company orders take no stock | P2 | Fixed 2026-12-21 |
 | [PROD-049](#prod-049) | Stock in a blocked bin was sold | P2 | Fixed 2026-12-16 |
 | [PROD-050](#prod-050) | No screen to receive supplier goods | P2 | Fixed 2026-12-21 |
 | [PROD-052](#prod-052) | Order emails were lost with Redis | P1 | Fixed 2026-12-16. Other mails: [PROD-097](#prod-097) |
+| [PROD-053](#prod-053) | Company admins cannot add members | P3 | Decided 2026-12-21 |
 | [PROD-055](#prod-055) | Admin login skipped two-step login | P0 | Fixed 2026-12-14 |
 | [PROD-056](#prod-056) | Courier requests were incomplete | P1 | Fixed 2026-12-15. The real proof is [PROD-003](#prod-003) |
+| [PROD-057](#prod-057) | Choose where to deliver | P3 | Decided 2026-12-21 |
 | [PROD-058](#prod-058) | No second confirmation email | P2 | Fixed 2026-12-15 |
 | [PROD-059](#prod-059) | Production could start without email | P1 | Fixed 2026-12-15 |
 | [PROD-076](#prod-076) | Customer 3D files were never deleted | P1 | Fixed 2026-12-16. Needs the worker. Other files: [PROD-095](#prod-095) |
@@ -213,6 +212,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-104](#prod-104) | One person can create and approve a stock change | P3 | Fixed 2026-12-21 |
 | [PROD-105](#prod-105) | Sender of a support email is not checked | P3 | Fixed 2026-12-21 |
 | [PROD-106](#prod-106) | Any staff member may merge product tags | P3 | Fixed 2026-12-21 |
+| [PROD-107](#prod-107) | 47 findings in the base images need a yes | P2 | Decided 2026-12-21 |
 | [PROD-108](#prod-108) | Two flags are not in the list | P3 | Fixed 2026-12-21 |
 | [PROD-109](#prod-109) | Old restore script is dangerous | P3 | Fixed 2026-12-21 |
 | [PROD-110](#prod-110) | Warranty claim cannot point to a ticket | P3 | Fixed 2026-12-21 |
@@ -1242,7 +1242,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Django version needs a yes |
 | Priority | P3 |
 | Category | Infrastructure |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | 6.1.4 is installed. An old commit text says 5.2. |
 | Business impact | Shorter support time than a long-term version |
 | Technical impact | — |
@@ -1255,8 +1255,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Full test run |
 | Acceptance criteria | Confirmation is written down |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner: Django 6.1.4 is confirmed for launch; tests and CI run on it. The old commit text naming 5.2 is out of date. |
 
 ### PROD-046
 
@@ -1426,7 +1426,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Company admins cannot add members |
 | Priority | P3 |
 | Category | B2B |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | Only staff can, for security. |
 | Business impact | More work for staff |
 | Technical impact | — |
@@ -1439,8 +1439,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | — |
 | Acceptance criteria | A decision is written down |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner: no invitations for launch. A company asks by email and staff add the person in Django admin, as the security fix S-A5-01 requires. Invitations would be a new feature with its own security review. |
 
 ### PROD-054
 
@@ -1518,7 +1518,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Choose where to deliver |
 | Priority | P3 |
 | Category | Shipping |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | Delivery can be limited to PIN codes. No list exists. |
 | Business impact | Orders from places you do not want |
 | Technical impact | An empty list means everywhere |
@@ -1531,8 +1531,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Checkout with a PIN code outside |
 | Acceptance criteria | The decision is written down |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | Built 2026-12-16 |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner: deliver to all of India, wherever the courier serves. No delivery area is entered, which means no limit of ours (`shipping/areas.py`). Areas can still be added in Django admin later. |
 
 ### PROD-058
 
@@ -2530,7 +2530,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | 47 findings in the base images need a yes |
 | Priority | P2 |
 | Category | Security |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | High findings in Debian packages without a fix. The app does not use them. |
 | Business impact | Low |
 | Technical impact | Nothing to install |
@@ -2543,8 +2543,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | CI scan |
 | Acceptance criteria | Approval with name and date |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner: exception approved for the HIGH findings in Debian packages that have no fix; the app does not use those packages. Review monthly, next by 2027-01-21. CI still fails as soon as any finding has a fix ([written exception](09-security/SECURITY_FINDINGS.md#written-exceptions)). |
 
 ### PROD-108
 

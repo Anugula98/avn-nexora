@@ -6,6 +6,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-21 (twelfth part)
+
+- Owner decisions recorded: Django 6.1.4 for launch (PROD-045); delivery to all of India (PROD-057); staff add company members, no invitations (PROD-053); the image-scan exception for Debian packages without a fix is approved, reviewed monthly (PROD-107). No code changes.
+
 ### 2026-12-21 (eleventh part)
 
 - **Part refunds (PROD-029):** a part refund leaves the order *returned*; only a full refund marks it *refunded*.

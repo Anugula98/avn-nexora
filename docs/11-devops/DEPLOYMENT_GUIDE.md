@@ -4,7 +4,7 @@ How the system is put on a server, and how a release is undone. Building and rel
 
 | You want to | Read |
 | --- | --- |
-| Create production | [Production on Render](PRODUCTION_RENDER.md) |
+| Create production | [Production on Render](PRODUCTION_RENDER.md), or the cheaper [production on one VPS](PRODUCTION_VPS.md) |
 | Work on staging | [Staging on Render](STAGING_RENDER.md) |
 | Run everything on one computer | [Development setup](DEVELOPMENT_SETUP.md) |
 | Look up a setting | [Environment configuration](ENVIRONMENT_CONFIGURATION.md) |

@@ -1,0 +1,104 @@
+# Production on one VPS (docs/11-devops/PRODUCTION_VPS.md). Overlay on docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d --build
+#
+# The server's .env holds the PRODUCTION values (never commit it; .env is git-ignored). Compose also
+# reads it for the shop's build arguments (NEXT_PUBLIC_*), so one file serves both.
+# Needs Docker Compose 2.24 or later (for !reset).
+
+x-production: &production
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  postgres:
+    <<: *production
+    ports: !reset [] # nobody outside Docker reaches the database; use `docker compose exec`
+
+  redis:
+    <<: *production
+    # A queue must never drop jobs, and must survive a restart (as on Render: noeviction + journal).
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - redis_data:/data
+
+  migrate:
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+
+  backend:
+    <<: *production
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      CLIENT_IP_HEADER: X-Real-IP # nginx overwrites it with the visitor's address
+    command: >-
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000
+      --workers 3 --threads 4 --timeout 60
+    healthcheck:
+      # Production redirects plain http to https; the check says it came over https, as nginx does.
+      # "localhost" must be in DJANGO_ALLOWED_HOSTS.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen(u.Request('http://localhost:8000/healthz', headers={'X-Forwarded-Proto': 'https'}), timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  celery_worker:
+    <<: *production
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+    command: >-
+      celery -A config worker -Q celery --concurrency 2
+      --max-memory-per-child 524288 --loglevel info
+    stop_grace_period: 120s
+
+  # Exactly one: a second beat would run every scheduled job twice.
+  celery_beat:
+    <<: *production
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+    command: celery -A config beat -s /tmp/celerybeat-schedule --loglevel info
+
+  # Checks customer 3D files. It stays on the closed network and reads the uploads read-only.
+  analysis_worker:
+    <<: *production
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      CLAMAV_ENABLED: "True"
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+    stop_grace_period: 120s # longer than the 90 s limit of one check
+
+  clamav:
+    <<: *production
+    # The default network lets ClamAV download new virus signatures every day; without it the
+    # signatures stay as old as the image. The analysis worker still has no way out.
+    networks:
+      - default
+      - analysis_internal
+    volumes:
+      - clamav_db:/var/lib/clamav
+
+  frontend:
+    <<: *production
+
+  nginx:
+    <<: *production
+    ports:
+      - "443:443"
+    volumes:
+      # Replaces the plain-http default.conf (same target path).
+      - ./infrastructure/nginx/vps.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+
+volumes:
+  redis_data:
+  clamav_db:
