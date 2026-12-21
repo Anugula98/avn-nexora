@@ -9,6 +9,7 @@ What changed, newest first. Nothing has been released to production yet; the ent
 ### 2026-12-21 (twelfth part)
 
 - Owner decisions recorded: Django 6.1.4 for launch (PROD-045); delivery to all of India (PROD-057); staff add company members, no invitations (PROD-053); the image-scan exception for Debian packages without a fix is approved, reviewed monthly (PROD-107). No code changes.
+- Docker Compose checked on a PC: migrations run once (PROD-086), the 3D-file check reads uploads from the shared volume and they survive a new API container (PROD-012), the staging overlay starts with production settings (PROD-096).
 
 ### 2026-12-21 (eleventh part)
 
