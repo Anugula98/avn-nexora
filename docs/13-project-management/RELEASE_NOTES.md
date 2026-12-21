@@ -6,6 +6,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-21 (third part)
+
+- **Security:** the shop sends a content security policy in report-only mode: browsers report scripts, pictures or connections it would block, and block nothing. Watch the browser console on the live shop; any report is a gap in the list. No migrations, no new settings.
+
 ### 2026-12-21 (second part)
 
 - **Sign-in:** cookies in production are `Lax` by default, no longer sent to other sites. Check sign-in on the live shop after the deploy; `SESSION_COOKIE_SAMESITE=None` and `CSRF_COOKIE_SAMESITE=None` bring back the old rule.

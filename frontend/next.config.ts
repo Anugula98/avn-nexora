@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { contentSecurityPolicy } from "./src/lib/csp";
 
 const backend = process.env.INTERNAL_API_URL?.replace(/\/$/, "");
 const nextConfig: NextConfig = {
@@ -17,6 +18,8 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // Report only for now (PROD-103): the browser tests fail on any report.
+          { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy(backend) },
         ],
       },
     ];

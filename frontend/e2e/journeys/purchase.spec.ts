@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { courierUpdate, demoBuyer, paymentWebhook, rolePage } from "../support/helpers";
+import { courierUpdate, demoBuyer, paymentWebhook, rolePage, watchSecurityPolicy } from "../support/helpers";
 import { guestCheckout, payWithTestCheckout, trackAsGuest } from "../support/shop";
 
 test("guest browse → cart → checkout → pay → shipped → delivered", async ({ page, browser, request }) => {
+  const policyReports = await watchSecurityPolicy(page);
   const buyer = demoBuyer("purchase");
   const order = await guestCheckout(page, buyer);
   const paid = await payWithTestCheckout(page);
@@ -42,4 +43,5 @@ test("guest browse → cart → checkout → pay → shipped → delivered", asy
   await trackAsGuest(page, buyer, order);
   await expect(page.getByText(shipment.awb_number)).toBeVisible();
   await expect(page.getByText(/^delivered$/i).first()).toBeVisible();
+  expect(policyReports, "the content security policy would block nothing").toEqual([]);
 });

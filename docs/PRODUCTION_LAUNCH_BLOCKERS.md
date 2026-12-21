@@ -2452,7 +2452,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | No blocked script |
 | Responsible role | Engineering |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-21: first step: the shop sends the policy as `Content-Security-Policy-Report-Only` (`frontend/src/lib/csp.ts`): browsers report, nothing is blocked. The purchase and custom print browser tests fail on any report, including the upload straight to the API. A local production build showed no reports on the home page, custom print and a missing page. Left: watch the live shop, then send it as `Content-Security-Policy` |
 
 ### PROD-104
 

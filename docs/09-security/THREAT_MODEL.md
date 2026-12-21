@@ -50,7 +50,7 @@ flowchart LR
 | Harmful 3D file | Size, type, scan, time and memory limits | The check runs in the normal worker on Render, not in an isolated one |
 | Flood with requests | Limits on sign-in routes, 3D file size | No general limit on other routes on Render; nginx limits exist only in compose |
 | Forge the visitor address | Only trusted headers | Not yet checked on Render ([PROD-061](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-061)) |
-| Script in content (XSS) | React escapes, rich text as plain text, link checks | No content security policy is sent ([PROD-103](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-103)) |
+| Script in content (XSS) | React escapes, rich text as plain text, link checks | A content security policy is sent in report-only mode; it does not block yet ([PROD-103](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-103)) |
 | Request from another site (CSRF) | Token on every change | Cookies are `SameSite=None` in production ([PROD-102](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-102)) |
 | Stolen staff session | Secure cookies | No list of open sessions |
 | Dishonest staff member | Named permissions, audit log | No second person for refunds or stock |

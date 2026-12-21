@@ -1,12 +1,13 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { courierUpdate, rolePage as staffPage, useRole } from "../support/helpers";
+import { courierUpdate, rolePage as staffPage, useRole, watchSecurityPolicy } from "../support/helpers";
 import { payWithTestCheckout } from "../support/shop";
 
 const CUBE = path.join(__dirname, "..", "fixtures", "demo-cube.stl");
 
 test("upload → preview → configure → quote → accept → pay → job → QC → ship", async ({ page, browser, request }) => {
   test.setTimeout(120_000);
+  const policyReports = await watchSecurityPolicy(page);
   await useRole(page, "customer");
 
   // Upload and preview.
@@ -108,6 +109,7 @@ test("upload → preview → configure → quote → accept → pay → job → 
   await courierUpdate(request, awb, "Delivered");
   await page.goto("/orders");
   await expect(page.getByRole("group", { name: /^Order / }).filter({ hasText: "delivered" }).first()).toBeVisible();
+  expect(policyReports, "the content security policy would block nothing").toEqual([]);
 });
 
 test("a file that is not a 3D model is rejected with a clear message", async ({ page }) => {
@@ -124,6 +126,7 @@ test("a file that is not a 3D model is rejected with a clear message", async ({ 
 // memory, and must not go through the shop's server, which holds what it passes on in memory.
 test("a 10 MB model arrives, sent straight to the API", async ({ page }) => {
   test.setTimeout(120_000);
+  const policyReports = await watchSecurityPolicy(page);
   await useRole(page, "customer2");
   // STEP: staff check these by hand, so this file does not keep the worker from the other journeys.
   const model = Buffer.alloc(10 * 1024 * 1024, " ");
@@ -140,4 +143,5 @@ test("a 10 MB model arrives, sent straight to the API", async ({ page }) => {
   const completed = await checked;
   expect(completed.status()).toBe(200);
   expect((await completed.json()).size_bytes).toBe(model.length);
+  expect(policyReports, "the content security policy would block nothing").toEqual([]);
 });
