@@ -16,6 +16,12 @@ from printing.models import PersonalisedOrder, PersonalisedProductType
 
 User = get_user_model()
 
+@pytest.fixture(autouse=True)
+def _personalised_offered(settings):
+    """The page is off by default (PROD-099); these tests use it."""
+    settings.PERSONALISED_PRODUCTS_ENABLED = True
+
+
 
 def _make_png_bytes() -> bytes:
     buf = io.BytesIO()
@@ -184,3 +190,15 @@ def test_personalised_order_approval_gate_visibility_and_uploads(tmp_private_sto
     assert prod_res.status_code == 200
     assert prod_res.json()["status"] == PersonalisedOrder.STATUS_IN_PRODUCTION
     assert len(prod_res.json()["revisions"]) == 6
+
+
+@pytest.mark.django_db
+def test_new_personalised_requests_wait_while_the_page_is_off(settings):
+    """PROD-099: without a price or payment, no new requests are taken."""
+    settings.PERSONALISED_PRODUCTS_ENABLED = False
+    client = APIClient()
+    assert client.get("/api/v1/printing/personalised/types/").status_code == 404
+    client.force_authenticate(get_user_model().objects.create_user(email="c@demo.invalid"))
+    created = client.post("/api/v1/printing/personalised/orders/", {}, format="json")
+    assert created.status_code == 404
+    assert client.get("/api/v1/printing/personalised/orders/").status_code == 200

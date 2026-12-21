@@ -121,3 +121,23 @@ class ReadOnlyInlineMixin:
 
     def has_delete_permission(self, request: HttpRequest, obj: Any = None) -> bool:
         return False
+
+
+def show_unconnected_price_screens(request: Any = None) -> bool:
+    """Price lists, tiers and tax mappings: the checkout does not read them yet (PROD-093)."""
+    from django.conf import settings
+
+    return bool(settings.SHOW_UNCONNECTED_PRICE_SCREENS)
+
+
+class UnconnectedScreenMixin:
+    """Keeps a screen off the menu and the admin home while the shop ignores its data.
+
+    Owner 2026-12-21 (PROD-093): staff must not set prices or rates that never apply. The rows
+    stay, and the screen opens by its address; SHOW_UNCONNECTED_PRICE_SCREENS shows it again.
+    """
+
+    def has_module_permission(self, request: HttpRequest) -> bool:
+        return show_unconnected_price_screens(request) and super().has_module_permission(  # type: ignore[misc]
+            request
+        )

@@ -128,7 +128,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `export_wms_csv_text` | `inventory/wms_csv.py` | — |
 | `record_opening_stock` | `inventory/wms_services.py` | Idempotently record opening stock and create an immutable InventoryMovement. |
 | `record_stock_recount` | `inventory/wms_services.py` | Make a warehouse's on-hand total for one variant equal a physical count. |
-| `approve_adjustment` | `inventory/wms_services.py` | — |
+| `approve_adjustment` | `inventory/wms_services.py` | Apply a pending stock change. |
 | `dispatch_transfer` | `inventory/wms_services.py` | — |
 | `receive_transfer` | `inventory/wms_services.py` | — |
 | `receive_goods_against_po` | `inventory/wms_services.py` | Create GoodsReceipt, enforce PO limits, increment stock, and write ledger movements. |
@@ -207,6 +207,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md), [events](events.md)
 - **Used by:** [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [labels](labels.md), [manufacturing](manufacturing.md), [orders](orders.md), [returns](returns.md)
-- **Tests** in `backend/inventory/tests/`: `test_inventory.py`, `test_receive_goods.py`, `test_stock_paths.py`, `test_stock_reconciliation.py`, `test_stock_recount.py`, `test_stock_single_source.py`, `test_unsellable_bins.py`, `test_wms_procurement.py`
+- **Tests** in `backend/inventory/tests/`: `test_adjustment_second_person.py`, `test_inventory.py`, `test_receive_goods.py`, `test_stock_paths.py`, `test_stock_reconciliation.py`, `test_stock_recount.py`, `test_stock_single_source.py`, `test_unsellable_bins.py`, `test_wms_procurement.py`
 
 <!-- generated:end -->

@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 109 |
-| Open | 56 |
+| Open | 52 |
 | Open P0 | 8 |
 | Open P1 | 27 |
-| Open P2 | 11 |
-| Open P3 | 10 |
-| Open, confirmed blockers | 37 |
+| Open P2 | 8 |
+| Open P3 | 9 |
+| Open, confirmed blockers | 34 |
 | Open, potential blockers that need a check | 9 |
-| Open, non-blocking improvements | 10 |
-| Resolved | 53 |
+| Open, non-blocking improvements | 9 |
+| Resolved | 57 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -138,14 +138,11 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | --- | --- | --- | --- | --- |
 | [PROD-012](#prod-012) | Docker Compose cannot check 3D files | Confirmed blocker | Open | Engineering lead |
 | [PROD-017](#prod-017) | Support by email is not connected | Confirmed blocker | Blocked | Support lead |
-| [PROD-029](#prod-029) | Part refund closes the order as refunded | Confirmed blocker | Open | Owner, finance |
 | [PROD-033](#prod-033) | GST on delivery charges | Confirmed blocker | Open | Accountant |
 | [PROD-035](#prod-035) | Which document for a refund without an invoice? | Confirmed blocker | Open | Accountant |
 | [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
 | [PROD-071](#prod-071) | Sample data in the shop | Potential blocker requiring verification | Open | Owner |
-| [PROD-093](#prod-093) | Price lists, tiers and tax mappings do not reach the checkout | Confirmed blocker | Open | Owner, engineering |
 | [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
-| [PROD-099](#prod-099) | Personalised products have no price or payment | Confirmed blocker | Open | Owner, engineering |
 | [PROD-107](#prod-107) | 47 findings in the base images need a yes | Confirmed blocker | Open | Owner |
 
 ### P3: Improvement
@@ -161,7 +158,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-096](#prod-096) | Compose for staging does not fit the code | Non-blocking improvement | Open | Engineering |
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
 | [PROD-103](#prod-103) | No content security policy | Non-blocking improvement | Open | Engineering |
-| [PROD-104](#prod-104) | One person can create and approve a stock change | Non-blocking improvement | Open | Owner |
 
 ## Resolved findings
 
@@ -172,6 +168,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-019](#prod-019) | A test database was in git | P3 | Done 2026-12-11 |
 | [PROD-021](#prod-021) | List of API routes was public | P3 | Fixed 2026-12-16 |
 | [PROD-028](#prod-028) | Order emails were never sent | P1 | Fixed 2026-12-11 |
+| [PROD-029](#prod-029) | Part refund closes the order as refunded | P2 | Fixed 2026-12-21 |
 | [PROD-034](#prod-034) | Staff could type order and payment statuses | P1 | Fixed 2026-12-12. Other records: [PROD-085](#prod-085) |
 | [PROD-036](#prod-036) | A repeated refund could pay twice | P0 | Fixed 2026-12-13 |
 | [PROD-038](#prod-038) | Cancelling did not refund | P0 | Fixed 2026-12-13 |
@@ -206,11 +203,14 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-090](#prod-090) | No lock file for Python | P2 | Fixed 2026-12-21 |
 | [PROD-091](#prod-091) | Customers cannot delete or download their data | P1 | Fixed 2026-12-18 |
 | [PROD-092](#prod-092) | Delivery price ignores the weight | P2 | Fixed 2026-12-20. The price steps and the unused table: [PROD-112](#prod-112) |
+| [PROD-093](#prod-093) | Price lists, tiers and tax mappings do not reach the checkout | P2 | Fixed 2026-12-21 |
 | [PROD-094](#prod-094) | Shipping opens after the first checked print | P2 | Fixed 2026-12-20 |
 | [PROD-097](#prod-097) | Some emails can be lost | P2 | Fixed 2026-12-21 |
 | [PROD-098](#prod-098) | Files and lists that are out of date | P3 | Fixed 2026-12-21 |
+| [PROD-099](#prod-099) | Personalised products have no price or payment | P2 | Fixed 2026-12-21 |
 | [PROD-100](#prod-100) | Return period counts from the wrong day | P2 | Fixed 2026-12-20 |
 | [PROD-102](#prod-102) | Cookies allow other sites in production | P3 | Fixed 2026-12-21 |
+| [PROD-104](#prod-104) | One person can create and approve a stock change | P3 | Fixed 2026-12-21 |
 | [PROD-105](#prod-105) | Sender of a support email is not checked | P3 | Fixed 2026-12-21 |
 | [PROD-106](#prod-106) | Any staff member may merge product tags | P3 | Fixed 2026-12-21 |
 | [PROD-108](#prod-108) | Two flags are not in the list | P3 | Fixed 2026-12-21 |
@@ -874,7 +874,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Part refund closes the order as refunded |
 | Priority | P2 |
 | Category | Payments |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The order becomes *refunded* after a part refund too. |
 | Business impact | Reports count such orders as fully refunded |
 | Technical impact | No status for a part refund |
@@ -887,8 +887,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Part refund |
 | Acceptance criteria | Decision is written down; both events arrive |
 | Responsible role | Owner, finance |
-| Status | Open |
-| Resolution notes | Status tracking of refunds was fixed 2026-12-11 |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner: a part refund leaves the order *returned*; its payment shows *partially refunded*. Only when nothing paid is left does the order become *refunded*. Tested in `b2b/tests/test_company_order_payment.py` and `orders/tests/test_staff_admin.py`. The live Razorpay webhook must also send `refund.processed` and `refund.failed`: part of [PROD-037](#prod-037). |
 
 ### PROD-030
 
@@ -2208,7 +2208,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Price lists, tiers and tax mappings do not reach the checkout |
 | Priority | P2 |
 | Category | Pricing |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The checkout uses the price and rate of the variant, and agreed company prices. |
 | Business impact | Staff change a price list and nothing happens |
 | Technical impact | Two price sources |
@@ -2221,8 +2221,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Change a tier price |
 | Acceptance criteria | Product page and checkout agree |
 | Responsible role | Owner, engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner: hide them. Price lists, price list items, quantity tiers and product and variant tax mappings are off the Django admin menu and home page, so nobody sets prices or rates the shop never uses. Their rows stay and the screens open by address; `SHOW_UNCONNECTED_PRICE_SCREENS=true` shows them again. Connecting them to the checkout is later work. Tested in `common/tests/test_unconnected_price_screens.py`. |
 
 ### PROD-094
 
@@ -2346,7 +2346,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Personalised products have no price or payment |
 | Priority | P2 |
 | Category | Product |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The process ends with a print job, without an order. |
 | Business impact | Money is collected outside; no invoice |
 | Technical impact | No link to an order |
@@ -2359,8 +2359,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Personalised product from design to invoice |
 | Acceptance criteria | It has an order, payment and invoice |
 | Responsible role | Owner, engineering |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner: hide the page until it has a price and payment. The shop no longer links to it; the page says it is not offered yet and points to a custom print quote; the API refuses new requests (404) unless `PERSONALISED_PRODUCTS_ENABLED=true`. Requests already made go on. A priced flow with order, payment and invoice is later work. Tested in `printing/tests/test_personalised_products.py`. |
 
 ### PROD-100
 
@@ -2461,7 +2461,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | One person can create and approve a stock change |
 | Priority | P3 |
 | Category | Authorization |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | The approver is recorded but may be the creator. |
 | Business impact | Theft is easier to hide |
 | Technical impact | No comparison of both people |
@@ -2474,8 +2474,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Approve an own adjustment |
 | Acceptance criteria | Behaviour matches the decision |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner: above a limit. A stock adjustment of more than `STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT` units (10) must be approved by someone other than the person who asked for it, superusers included; one without a known asker always needs a second person. Changes written by a stock count are exempt. Tested in `inventory/tests/test_adjustment_second_person.py`. |
 
 ### PROD-105
 

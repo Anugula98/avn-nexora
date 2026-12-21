@@ -323,7 +323,7 @@ def test_return_of_a_bank_paid_order_is_refunded_with_its_reference(
     assert (refund.return_request_id, refund.status) == (req.pk, Refund.STATUS_PROCESSED)
     assert CreditNote.objects.get(order_id=order.pk).amount_inr == Decimal("200.00")
     order.refresh_from_db()
-    assert order.status == Order.STATUS_REFUNDED
+    assert order.status == Order.STATUS_RETURNED  # 200 of 500 back: not refunded (PROD-029)
 
 
 def test_finance_records_the_bank_refund_in_admin(po, boss, django_capture_on_commit_callbacks):
@@ -337,3 +337,24 @@ def test_finance_records_the_bank_refund_in_admin(po, boss, django_capture_on_co
     assert not Refund.objects.exists()
     client.post(url, body | {"apply": "1", "reference": "UTR-BACK-9"})
     assert Refund.objects.get().provider_refund_id.endswith("UTR-BACK-9")
+
+
+def test_a_full_refund_of_a_return_marks_the_order_refunded(
+    po, boss, django_capture_on_commit_callbacks
+):
+    order = _order(po, boss)
+    with django_capture_on_commit_callbacks(execute=True):
+        _pay(order, boss)
+    Order.objects.filter(pk=order.pk).update(status=Order.STATUS_RETURN_REQUESTED)
+    req = ReturnRequest.objects.create(
+        order_id=order.pk,
+        customer_email=order.customer_email,
+        reason="defective",
+        items_json=[{"variant_id": None, "quantity": 1}],
+        status=ReturnRequest.STATUS_RECEIVED,
+    )
+    inspect_and_decide_return(
+        return_id=req.pk, decision="full_refund", actor=boss, bank_reference="UTR-FULL"
+    )
+    order.refresh_from_db()
+    assert order.status == Order.STATUS_REFUNDED

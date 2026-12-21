@@ -17,7 +17,7 @@ import { useTheme } from "./ThemeProvider";
 const standardNavigation: StorefrontLink[] = [
   { label: "Shop", href: "/shop" },
   { label: "Custom 3D Printing", href: "/custom-print" },
-  { label: "Personalised Products", href: "/personalised" },
+  // "Personalised Products" (/personalised) returns once it has a price and payment (PROD-099).
   { label: "Corporate Orders", href: "/b2b" },
   { label: "Compare", href: "/compare" },
   { label: "My Quotes", href: "/quotes" },

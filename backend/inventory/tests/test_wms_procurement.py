@@ -142,7 +142,11 @@ def test_adjustment_approval_workflow() -> None:
         reason="cycle_count",
         requested_by=mgr,
     )
-    approved = wms_services.approve_adjustment(adj, actor=mgr)
+    # 12 units is above the self-approval limit (10): a second person approves (PROD-104).
+    checker = User.objects.create_user(
+        email="adjchecker@avnnexora.in", password="StrongPassword!2026", is_email_verified=True
+    )
+    approved = wms_services.approve_adjustment(adj, actor=checker)
     assert approved.status == InventoryAdjustment.STATUS_APPROVED
     level = InventoryLevel.objects.get(variant_id=variant.pk, warehouse=wh, warehouse_location=None)
     assert level.quantity_on_hand == 12

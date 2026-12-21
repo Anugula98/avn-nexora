@@ -197,7 +197,8 @@ def test_approve_and_partial_refund_from_return_admin() -> None:
     refund = Refund.objects.get()
     assert refund.amount_inr == Decimal("100.00")
     assert req.status == ReturnRequest.STATUS_REFUNDED
-    assert order.status == Order.STATUS_REFUNDED
+    # A part refund leaves the order returned (PROD-029); its payment is partially refunded.
+    assert order.status == Order.STATUS_RETURNED
 
 
 def test_refund_action_takes_one_return_at_a_time() -> None:

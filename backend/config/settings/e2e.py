@@ -86,3 +86,6 @@ SHOP_PROXY_SECRET = ""
 SECURE_SSL_REDIRECT = False
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
+
+# The personalised journey (e2e/journeys/personalised.spec.ts) uses the page (PROD-099).
+PERSONALISED_PRODUCTS_ENABLED = True

@@ -53,6 +53,12 @@ pytestmark = pytest.mark.django_db
 User = get_user_model()
 PUBLIC_ADDRESS = re.compile(r"res\.cloudinary\.com|/(image|raw|video|auto)/upload/")
 
+@pytest.fixture(autouse=True)
+def _personalised_offered(settings):
+    """The page is off by default (PROD-099); these tests use it."""
+    settings.PERSONALISED_PRODUCTS_ENABLED = True
+
+
 
 def _png(size: int = 32) -> bytes:
     buf = io.BytesIO()

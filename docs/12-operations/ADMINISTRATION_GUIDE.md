@@ -61,7 +61,7 @@ The refund leaves at once and cannot be undone. A partial refund also closes the
 | Many products | *Products* → *Import*. Order and columns: [import guide](CATALOGUE_IMPORT_GUIDE.md) |
 | Pictures | On the product page, or *Picture Library*. JPEG, PNG, WebP or AVIF up to 10 MB |
 | Change a price | On the variant. Price lists and tiers do not change the checkout today |
-| Correct stock | *Stock Adjustments* → *Add* → save → action *Approve selected stock adjustments* |
+| Correct stock | *Stock Adjustments* → *Add* → save → action *Approve selected stock adjustments*. More than 10 units: someone else approves it |
 | Move stock | *Stock Transfers* → *Add* → *Dispatch* → *Receive* |
 | Opening stock | Import a count file. A second, different count is reported, not applied |
 | Supplier delivery | *Supplier orders*: set the order to *Approved*, then tick it → *Receive goods* → accepted and rejected units per product. Accepted units go into stock; the order closes when everything has come |

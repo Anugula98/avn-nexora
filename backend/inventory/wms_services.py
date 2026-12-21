@@ -3,6 +3,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F
@@ -137,14 +138,22 @@ def record_stock_recount(
             reason=reason,
             requested_by=actor if getattr(actor, "is_authenticated", False) else None,
         )
-        approve_adjustment(adjustment, actor=actor)
+        # A counted stock level is the count itself: no second person to wait for.
+        approve_adjustment(adjustment, actor=actor, from_count=True)
     InventoryLevel.objects.filter(variant_id=variant_id, warehouse=warehouse).update(
         last_stock_count_at=timezone.now()
     )
 
 
 @transaction.atomic
-def approve_adjustment(adjustment: InventoryAdjustment, *, actor: Any) -> InventoryAdjustment:
+def approve_adjustment(
+    adjustment: InventoryAdjustment, *, actor: Any, from_count: bool = False
+) -> InventoryAdjustment:
+    """Apply a pending stock change.
+
+    Above ``STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT`` units, whoever asked for it may not approve it
+    (PROD-104, owner 2026-12-21). Changes written by a stock count are exempt.
+    """
     adjustment = InventoryAdjustment.objects.select_for_update().get(pk=adjustment.pk)
     if adjustment.status != InventoryAdjustment.STATUS_PENDING:
         raise ValidationError("Adjustment is already processed.")
@@ -161,6 +170,14 @@ def approve_adjustment(adjustment: InventoryAdjustment, *, actor: Any) -> Invent
         raise ValidationError(
             "Adjustment would drop on-hand stock below quantity reserved by carts or orders."
         )
+    limit = settings.STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT
+    asker = adjustment.requested_by_id
+    if not from_count and abs(adjustment.quantity) > limit:
+        if asker is None or asker == getattr(actor, "pk", None):
+            raise ValidationError(
+                f"A change of more than {limit} units needs a second person: someone other than "
+                "the one who asked for it must approve it."
+            )
     level.quantity_on_hand = new_qty
     level.save(update_fields=["quantity_on_hand", "updated_at"])
 

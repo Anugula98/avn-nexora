@@ -9,6 +9,7 @@ from django.http import HttpRequest
 from unfold.admin import ModelAdmin
 
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
+from common.admin_ops import UnconnectedScreenMixin
 from tax.models import (
     HSNCode,
     ProductTaxMapping,
@@ -247,7 +248,9 @@ class SACCodeAdmin(TaxVerifyMixin, ActiveToggleMixin, CSVAdminMixin, ModelAdmin)
 
 
 @admin.register(ProductTaxMapping)
-class ProductTaxMappingAdmin(TaxVerifyMixin, ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+class ProductTaxMappingAdmin(
+    UnconnectedScreenMixin, TaxVerifyMixin, ActiveToggleMixin, CSVAdminMixin, ModelAdmin
+):
     list_display = (
         "product",
         "hsn_code",
@@ -304,7 +307,9 @@ class ProductTaxMappingAdmin(TaxVerifyMixin, ActiveToggleMixin, CSVAdminMixin, M
 
 
 @admin.register(VariantTaxMapping)
-class VariantTaxMappingAdmin(TaxVerifyMixin, ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
+class VariantTaxMappingAdmin(
+    UnconnectedScreenMixin, TaxVerifyMixin, ActiveToggleMixin, CSVAdminMixin, ModelAdmin
+):
     list_display = (
         "variant",
         "hsn_code",

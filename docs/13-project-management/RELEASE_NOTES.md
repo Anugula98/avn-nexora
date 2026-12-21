@@ -6,6 +6,14 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-21 (eleventh part)
+
+- **Part refunds (PROD-029):** a part refund leaves the order *returned*; only a full refund marks it *refunded*.
+- **Second person for large stock changes (PROD-104):** an adjustment of more than 10 units (`STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT`) needs someone other than its asker to approve it. Stock counts are exempt.
+- **Price lists hidden (PROD-093):** price lists, tiers and tax mappings are off the admin menu while the checkout ignores them (`SHOW_UNCONNECTED_PRICE_SCREENS` shows them).
+- **Personalised products paused (PROD-099):** no menu links; the page points to a custom print quote; new requests need `PERSONALISED_PRODUCTS_ENABLED`. Existing requests go on.
+- No migrations.
+
 ### 2026-12-21 (tenth part)
 
 - **Warranty claims and tickets (PROD-110):** the claim screen lists the support tickets about the claim as links. Migration `returns/0009` drops the unused number column `support_ticket_id`; it stops if any claim holds a value there.
