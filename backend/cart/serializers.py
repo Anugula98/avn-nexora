@@ -25,6 +25,8 @@ class CartSummarySerializer(serializers.Serializer):
     items = CartItemSerializer(many=True)  # type: ignore[assignment]
     subtotal_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
     warnings = serializers.ListField(child=serializers.CharField())
+    # Delhivery's price for the cart's weight; null when the courier prices only at checkout.
+    delivery_from_inr = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)
 
 
 class CartBadgesSerializer(serializers.Serializer):

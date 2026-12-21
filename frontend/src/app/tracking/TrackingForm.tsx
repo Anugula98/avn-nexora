@@ -38,7 +38,11 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
     const trimmed = initialOrder.trim();
     if (!trimmed) return;
     const controller = new AbortController();
-    const initial: Lookup = { number: trimmed, email: "", token: "" };
+    // The link in a guest's order email carries the tracking code after "#", which browsers never
+    // send to a server. Read it once, then take it out of the address bar.
+    const code = new URLSearchParams(window.location.hash.slice(1)).get("code") ?? "";
+    if (code) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    const initial: Lookup = { number: trimmed, email: "", token: code };
     fetchTracking(initial, controller.signal)
       .then((res) => {
         if (controller.signal.aborted) return;

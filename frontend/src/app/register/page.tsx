@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { AuthCard, textLink } from "@/components/account/AuthCard";
 import { ResendVerification } from "@/components/storefront/ResendVerification";
@@ -9,10 +9,23 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ApiError } from "@/services/api";
-import { registerUser } from "@/services/auth";
+import { registerUser, SIGNUP_EMAIL_KEY } from "@/services/auth";
+
+const noChanges = () => () => undefined;
+
+function readSignupEmail(): string {
+  try {
+    return sessionStorage.getItem(SIGNUP_EMAIL_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
 
 export default function RegisterPage() {
-  const [email, setEmail] = useState("");
+  // Coming from a guest order's confirmation: start with the email used there, until typed over.
+  const savedEmail = useSyncExternalStore(noChanges, readSignupEmail, () => "");
+  const [typedEmail, setEmail] = useState<string | null>(null);
+  const email = typedEmail ?? savedEmail;
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -30,6 +43,7 @@ export default function RegisterPage() {
       const res = await registerUser({ email, password, full_name: fullName, phone });
       setSuccess(res.detail);
       setRegistered(email);
+      try { sessionStorage.removeItem(SIGNUP_EMAIL_KEY); } catch { /* storage blocked */ }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Registration failed.");
     } finally {

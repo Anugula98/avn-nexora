@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from cart.models import Cart, CartItem, WishlistItem
 from catalog.services import get_variant_info, get_variant_pictures, get_variants_by_ids
+from integrations.shipping import delivery_estimate
 from inventory.services import get_stock_status_map, release_reservation, reserve_stock
 
 MAX_ITEM_QUANTITY = 10
@@ -47,6 +48,8 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
     serialized_items: list[dict[str, Any]] = []
     warnings: list[str] = []
     subtotal = Decimal("0.00")
+    weight = 0
+    weight_missing = False
 
     for item in items:
         v_info = variants_map.get(item.variant_id)
@@ -74,6 +77,10 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
         s_info = stock_map.get(item.variant_id, {"status": "out_of_stock", "available": 0})
         line_total = current_price * item.quantity
         subtotal += line_total
+        if v_info.get("weight_grams"):
+            weight += int(v_info["weight_grams"]) * item.quantity
+        else:
+            weight_missing = True
 
         serialized_items.append(
             {
@@ -95,7 +102,14 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
         "items": serialized_items,
         "subtotal_inr": str(subtotal),
         "warnings": warnings,
+        # The same weight rule as checkout: an item without a weight makes it at least 1 kg.
+        "delivery_from_inr": _delivery_from(weight, weight_missing) if serialized_items else None,
     }
+
+
+def _delivery_from(weight: int, weight_missing: bool) -> str | None:
+    price = delivery_estimate(max(weight, 1000) if weight_missing else weight)
+    return None if price is None else str(price)
 
 
 @transaction.atomic

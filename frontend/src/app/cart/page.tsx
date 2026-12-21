@@ -12,7 +12,7 @@ import { EmptyState, ErrorState } from "@/components/ui/states";
 import { formatPrice, hasGst } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
-import { addToCart, getCart, removeFromCart, saveCartItemForLater, type CartSummary } from "@/services/catalog";
+import { addToCart, cartDeliveryNote, getCart, removeFromCart, saveCartItemForLater, type CartSummary } from "@/services/catalog";
 
 const MAX_QUANTITY = 10; // the server's limit for one product
 
@@ -157,7 +157,7 @@ export default function CartPage() {
               <strong className={cn("font-display text-2xl tabular-nums", counting && "opacity-50")}>{formatPrice(cart.subtotal_inr)}</strong>
             </p>
             <p className="text-sm text-muted-foreground">
-              {cart.items.some((item) => hasGst(item.gst_rate)) ? "GST and shipping are" : "Shipping is"} added at checkout.
+              {cartDeliveryNote(cart, cart.items.some((item) => hasGst(item.gst_rate)))}
             </p>
             <Link href="/checkout" className={buttonVariants({ size: "lg", className: "w-full" })}>Proceed to Checkout</Link>
             <Link href="/shop" className={buttonVariants({ variant: "outline", className: "w-full" })}>Continue shopping</Link>

@@ -9,7 +9,7 @@ import { icons } from "@/components/ui/icons";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/useHydrated";
 import { formatPrice, hasGst } from "@/lib/price";
-import { getCart, type CartSummary } from "@/services/catalog";
+import { cartDeliveryNote, getCart, type CartSummary } from "@/services/catalog";
 
 export function MiniCart({ count }: { count: number | undefined }) {
   const panel = useRef<HTMLDialogElement>(null);
@@ -70,7 +70,7 @@ export function MiniCart({ count }: { count: number | undefined }) {
               <strong className="font-display text-xl tabular-nums">{formatPrice(cart.subtotal_inr)}</strong>
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {cart.items.some((item) => hasGst(item.gst_rate)) ? "GST and shipping are" : "Shipping is"} added at checkout.
+              {cartDeliveryNote(cart, cart.items.some((item) => hasGst(item.gst_rate)))}
             </p>
           </div>
         )}

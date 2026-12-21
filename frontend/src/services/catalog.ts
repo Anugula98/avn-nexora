@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/price";
 import { apiRequest, apiUrl } from "./api";
 
 export interface Brand {
@@ -95,6 +96,8 @@ export interface Product {
   lead_time_days?: number;
   min_order_quantity?: number;
   weight_grams?: number | null;
+  /** Delivery for one item at its weight; null when the courier prices only at checkout. */
+  delivery_from_inr?: string | null;
   dimensions_cm?: string;
   is_featured?: boolean;
   meta_title?: string;
@@ -154,6 +157,18 @@ export interface CartSummary {
   items: CartItem[];
   subtotal_inr: string;
   warnings: string[];
+  /** Delivery for the cart's weight with our courier; null when it is priced only at checkout. */
+  delivery_from_inr?: string | null;
+}
+
+/** "Delivery ₹229, confirmed at checkout" for a cart, or the plain checkout note without a price. */
+export function cartDeliveryNote(cart: CartSummary, gst: boolean): string {
+  const extras = gst ? "GST is" : "";
+  if (cart.delivery_from_inr) {
+    const price = formatPrice(cart.delivery_from_inr);
+    return `Delivery about ${price} for this weight, confirmed at checkout.${extras ? ` ${extras} added at checkout.` : ""}`;
+  }
+  return `${gst ? "GST and shipping are" : "Shipping is"} added at checkout.`;
 }
 
 export interface CartBadges {

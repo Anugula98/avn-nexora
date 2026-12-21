@@ -828,6 +828,17 @@ def courier_problem(name: str) -> str:
     return ""
 
 
+def delivery_estimate(weight_grams: int | None) -> Decimal | None:
+    """Delivery price to show before checkout, or None when it cannot be known yet.
+
+    Only our own Delhivery prices are known in advance; another courier prices at checkout.
+    A missing weight counts as 1 kg, as at checkout.
+    """
+    if chosen_courier() != "delhivery":
+        return None
+    return delivery_price_for_weight(weight_grams or 1000)
+
+
 def _delhivery_test_mode() -> bool:
     return _env("DELHIVERY_TEST_MODE").lower() in ("true", "1")
 

@@ -106,7 +106,11 @@ class VerifyEmailView(APIView):
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(
-            {"detail": "Email verified successfully.", "user": UserSerializer(user).data},
+            {
+                "detail": "Email verified successfully.",
+                "user": UserSerializer(user).data,
+                "guest_orders_added": getattr(user, "guest_orders_added", 0),
+            },
             status=status.HTTP_200_OK,
         )
 

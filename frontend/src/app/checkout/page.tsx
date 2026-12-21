@@ -19,7 +19,7 @@ import { SavedAddressSelect } from "@/components/address/SavedAddressSelect";
 import { stateAfterPinChange } from "@/components/address/pinState";
 import { StateSelect } from "@/components/address/StateSelect";
 import { type DeliveryAddress, deliveryAddress, findSaved, useSavedAddresses } from "@/components/address/useSavedAddresses";
-import { getMe } from "@/services/auth";
+import { getMe, SIGNUP_EMAIL_KEY } from "@/services/auth";
 import type { ConfirmedCheckout } from "@/services/responses";
 import { CART_CHANGED, getCartBadges } from "@/services/catalog";
 
@@ -213,6 +213,21 @@ export default function CheckoutPage() {
               <p className="font-semibold">Guest tracking code</p>
               <code className="mt-1 block select-all break-all text-base">{order.lookup_token}</code>
               <p className="mt-2 text-muted-foreground">Keep this code. You need it, with your email address, to track this order.</p>
+            </div>
+          )}
+          {!signedIn && (
+            <div className="rounded-md border border-border p-4 text-sm">
+              <p className="font-semibold">Create an account</p>
+              <p className="mt-1 text-muted-foreground">
+                Use {email || "the same email"} and confirm it: this order then appears under your orders, without the code.
+              </p>
+              <Link
+                href="/register"
+                onClick={() => { try { sessionStorage.setItem(SIGNUP_EMAIL_KEY, email); } catch { /* private mode */ } }}
+                className={cn(buttonVariants({ variant: "outline" }), "mt-3")}
+              >
+                Create an account
+              </Link>
             </div>
           )}
           <div className="flex flex-wrap gap-3">

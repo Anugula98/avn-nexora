@@ -5200,6 +5200,8 @@ export interface components {
             /** Format: decimal */
             subtotal_inr: string;
             warnings: string[];
+            /** Format: decimal */
+            delivery_from_inr: string | null;
         };
         Category: {
             readonly id: number;
@@ -7378,6 +7380,8 @@ export interface components {
             readonly attributes: components["schemas"]["AttributeValue"][];
             readonly grouped_specifications: components["schemas"]["SpecificationGroupSchema"][];
             readonly compatible_with: components["schemas"]["Compatibility"][];
+            /** Format: decimal */
+            readonly delivery_from_inr: string | null;
         };
         ProductList: {
             readonly id: number;

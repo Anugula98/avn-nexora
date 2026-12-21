@@ -6,6 +6,14 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-22 (order experience)
+
+- **Guest orders join a new account:** the guest confirmation offers *Create an account* with the checkout email filled in. When that email is verified, earlier guest orders with the same address move to the customer's orders (audit-logged). Never before verification: anyone can type someone else's address.
+- **Order emails link to the order:** the paid, shipped and delivered emails end with a link. Account orders open their page; guest links open the tracking page with the code after `#`, which browsers never send to a server, and the page removes it from the address bar. Migration `notifications/0004` adds the link to saved email texts still unchanged from the old default.
+- **Order again:** a paid order's page puts its catalogue items back in the cart; custom prints are named as not added.
+- **Delivery price before checkout:** the product page shows *Delivery from ₹…* for the product's weight, and the cart the price for its whole weight, with Delhivery as the courier. Another courier still prices at checkout.
+- The order page already had the progress bar (paid to delivered), the courier's tracking number and the invoice download.
+
 ### 2026-12-22
 
 - **Delivery price by weight (PROD-112):** above 3 kg every started kilogram adds ₹40 (`DELIVERY_PRICE_PER_EXTRA_KG`); an 11 kg parcel costs ₹469 instead of ₹149.

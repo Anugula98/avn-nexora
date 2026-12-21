@@ -29,7 +29,10 @@ function VerifyEmailForm() {
     setLoading(true);
     try {
       const res = await verifyEmail(token);
-      setSuccess(res.detail);
+      const added = res.guest_orders_added ?? 0;
+      setSuccess(added > 0
+        ? `${res.detail} ${added === 1 ? "Your earlier order is" : `Your ${added} earlier orders are`} now under your orders.`
+        : res.detail);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Verification failed.");
     } finally {

@@ -64,6 +64,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Function | File | What it does |
 | --- | --- | --- |
+| `order_link` | `notifications/events.py` | Where the email's link opens the order. |
 | `notify_order` | `notifications/events.py` | Queue `event_key` for the order's customer once the current transaction commits. |
 | `notify_order_status` | `notifications/events.py` | — |
 | `queue_email` | `notifications/events.py` | Queue an email with its own text, one per recipient, once the transaction commits. |
@@ -100,6 +101,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [integrations](integrations.md), [shipping](shipping.md)
 - **Used by:** [invoices](invoices.md), [manufacturing](manufacturing.md), [orders](orders.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [support](support.md)
-- **Tests** in `backend/notifications/tests/`: `test_direct_emails.py`, `test_email_outbox.py`, `test_notifications_and_2h.py`, `test_order_emails.py`
+- **Tests** in `backend/notifications/tests/`: `test_direct_emails.py`, `test_email_outbox.py`, `test_notifications_and_2h.py`, `test_order_email_link.py`, `test_order_emails.py`
 
 <!-- generated:end -->

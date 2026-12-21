@@ -27,15 +27,16 @@ DEFAULT_TEMPLATES: dict[str, tuple[str, str]] = {
     ),
     EmailTemplate.EVENT_ORDER_PAID: (
         "Payment Confirmed for Order {order_number}",
-        "Payment received for order {order_number} (INR {total_inr}).",
+        "Payment received for order {order_number} (INR {total_inr}).\n\n"
+        "See your order: {order_link}",
     ),
     EmailTemplate.EVENT_ORDER_SHIPPED: (
         "Order {order_number} Shipped",
-        "Your order {order_number} has been shipped. AWB: {awb_number}.",
+        "Your order {order_number} has been shipped. AWB: {awb_number}.\n\nTrack it: {order_link}",
     ),
     EmailTemplate.EVENT_ORDER_DELIVERED: (
         "Order {order_number} Delivered",
-        "Your order {order_number} has been delivered.",
+        "Your order {order_number} has been delivered.\n\nSee your order: {order_link}",
     ),
     EmailTemplate.EVENT_RETURN_APPROVED: (
         "Return Approved for Order {order_number}",
@@ -82,6 +83,7 @@ def dispatch_notification(
     """Render admin-editable template, send email (and optional SMS), and log."""
     tpl = get_or_create_template(event_key)
     safe_ctx = {k: str(v) for k, v in context.items()}
+    safe_ctx.setdefault("order_link", f"{settings.FRONTEND_URL}/tracking")
     subject = tpl.subject_template.format_map({**{k: "" for k in safe_ctx}, **safe_ctx})
     body = tpl.body_template.format_map({**{k: "" for k in safe_ctx}, **safe_ctx})
 
@@ -153,6 +155,8 @@ def send_queued_email(log_id: int) -> str:
         direct = log.event_key == DIRECT_EMAIL
         tpl = None if direct else get_or_create_template(log.event_key)
         context = {key: str(value) for key, value in (log.context or {}).items()}
+        # Emails saved before the link existed still have a place to point to.
+        context.setdefault("order_link", f"{settings.FRONTEND_URL}/tracking")
         log.attempts += 1
         log.last_attempt_at = timezone.now()
         log.error_message = ""

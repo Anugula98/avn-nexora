@@ -32,6 +32,7 @@ from catalog.models import (
 # Describe the dicts returned by SerializerMethodFields so the OpenAPI schema (and the typed
 # frontend client generated from it) knows their shape. Never used to (de)serialize data.
 from checkout.sellers import charges_gst, sales_gst_rate
+from integrations.shipping import delivery_estimate
 from media_master.models import MediaLink
 
 
@@ -472,6 +473,7 @@ class ProductListSerializer(serializers.ModelSerializer):
 class ProductDetailSerializer(ProductListSerializer):
     attributes = AttributeValueSerializer(many=True, read_only=True)
     grouped_specifications = serializers.SerializerMethodField()
+    delivery_from_inr = serializers.SerializerMethodField()
     compatible_with = CompatibilitySerializer(many=True, read_only=True)
 
     class Meta(ProductListSerializer.Meta):
@@ -491,7 +493,16 @@ class ProductDetailSerializer(ProductListSerializer):
             "attributes",
             "grouped_specifications",
             "compatible_with",
+            "delivery_from_inr",
         ]
+
+    @extend_schema_field(
+        serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)
+    )
+    def get_delivery_from_inr(self, obj: Any) -> str | None:
+        """Delivery for one item at its weight; null when the courier prices only at checkout."""
+        price = delivery_estimate(obj.weight_grams)
+        return None if price is None else str(price)
 
     @extend_schema_field(SpecificationGroupSchemaSerializer(many=True))
     def get_grouped_specifications(self, obj: Product) -> list[dict[str, Any]]:

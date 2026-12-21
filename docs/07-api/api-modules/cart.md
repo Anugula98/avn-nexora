@@ -18,7 +18,7 @@ Read the cart with current prices and stock.
 | View | `cart.views.CartView` |
 | Services | `cart.services.get_cart_summary`, `cart.services.get_or_create_cart` |
 | Related tables | `cart.Cart`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.ReorderRule` |
-| Called by | `frontend/src/app/wishlist/page.tsx`, `frontend/src/components/catalog/ProductCard.tsx`, `frontend/src/components/catalog/ProductInteractive.tsx`, `frontend/src/components/compatibility/FrequentlyBoughtTogether.tsx`, `frontend/src/components/layout/MiniCart.tsx`, `frontend/src/services/catalog.ts` |
+| Called by | `frontend/src/app/wishlist/page.tsx`, `frontend/src/components/catalog/ProductCard.tsx`, `frontend/src/components/catalog/ProductInteractive.tsx`, `frontend/src/components/compatibility/FrequentlyBoughtTogether.tsx`, `frontend/src/components/layout/MiniCart.tsx`, `frontend/src/components/orders/OrderDetails.tsx`, `frontend/src/services/catalog.ts` |
 
 **Responses**
 
@@ -48,7 +48,8 @@ Example 200 response (`CartSummary`):
   "subtotal_inr": "499.00",
   "warnings": [
     "text"
-  ]
+  ],
+  "delivery_from_inr": "499.00"
 }
 ```
 
@@ -134,7 +135,8 @@ Example 200 response (`CartSummary`):
   "subtotal_inr": "499.00",
   "warnings": [
     "text"
-  ]
+  ],
+  "delivery_from_inr": "499.00"
 }
 ```
 
@@ -185,7 +187,8 @@ Example 200 response (`CartSummary`):
   "subtotal_inr": "499.00",
   "warnings": [
     "text"
-  ]
+  ],
+  "delivery_from_inr": "499.00"
 }
 ```
 
@@ -240,6 +243,7 @@ Example 200 response (`CartSummary`):
   "subtotal_inr": "499.00",
   "warnings": [
     "text"
-  ]
+  ],
+  "delivery_from_inr": "499.00"
 }
 ```

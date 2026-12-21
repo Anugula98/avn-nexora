@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge, statusLabel } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -18,6 +19,7 @@ import { formatDate, formatDateTime } from "@/lib/date";
 import { formatPrice } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError, apiRequest, resolvePublicBackendUrl } from "@/services/api";
+import { addToCart } from "@/services/catalog";
 import type { CustomerInvoice, CustomerOrder, TrackingResult } from "@/services/responses";
 import { ItemPicture } from "./ItemPicture";
 
@@ -120,6 +122,9 @@ export function OrderDetails({ number }: { number: string }) {
   const [cancelling, setCancelling] = useState(false);
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
   const [invoiceError, setInvoiceError] = useState("");
+  const [reordering, setReordering] = useState(false);
+  const [reorderError, setReorderError] = useState("");
+  const router = useRouter();
   const question = useRef<HTMLDialogElement>(null);
   const notShippedModal = useRef<HTMLDialogElement>(null);
 
@@ -164,6 +169,33 @@ export function OrderDetails({ number }: { number: string }) {
       setCancelling(false);
       question.current?.close();
     }
+  }
+
+  /** Puts the order's catalogue items back in the cart; custom prints need a new quote. */
+  async function orderAgain() {
+    if (!order) return;
+    setReordering(true);
+    setReorderError("");
+    const missed: string[] = [];
+    for (const line of order.lines) {
+      if (line.variant_id === null) { missed.push(line.name); continue; }
+      try {
+        await addToCart(line.variant_id, line.quantity);
+      } catch {
+        missed.push(line.name);
+      }
+    }
+    setReordering(false);
+    const added = order.lines.length - missed.length;
+    if (added === 0) {
+      setReorderError("None of these items can be ordered again right now.");
+      return;
+    }
+    if (missed.length) {
+      setReorderError(`Not added: ${missed.join(", ")} (no longer available, or a custom print). The rest is in your cart.`);
+      return;
+    }
+    router.push("/cart");
   }
 
   async function downloadInvoice() {
@@ -593,6 +625,20 @@ export function OrderDetails({ number }: { number: string }) {
               >
                 Track on {courierName} <icons.external size={16} aria-hidden="true" />
               </Button>
+            )}
+            {!["pending_payment", "cancelled"].includes(order.status) && order.lines.some((line) => line.variant_id !== null) && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  loading={reordering}
+                  className="w-full border-slate-700 bg-[#151E2B] text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800"
+                  onClick={() => void orderAgain()}
+                >
+                  <icons.cart size={16} aria-hidden="true" /> {reordering ? "Adding to cart…" : "Order again"}
+                </Button>
+                {reorderError && <Alert>{reorderError}</Alert>}
+              </>
             )}
             <Link
               href="/support"

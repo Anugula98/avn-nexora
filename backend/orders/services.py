@@ -60,6 +60,33 @@ EVENT_FOR_STATUS = {
 
 
 @transaction.atomic
+def attach_guest_orders(*, user: Any) -> int:
+    """Give a customer the guest orders placed with their email address; returns how many.
+
+    Only for an address the customer has proved they own (a verified email): anybody can type
+    somebody else's address at sign-up.
+    """
+    if not getattr(user, "is_email_verified", False) or not user.email:
+        return 0
+    orders = Order.objects.select_for_update().filter(
+        user__isnull=True, customer_email__iexact=user.email.strip()
+    )
+    numbers = sorted(orders.values_list("order_number", flat=True))
+    if not numbers:
+        return 0
+    Order.objects.filter(order_number__in=numbers, user__isnull=True).update(user=user)
+    record_audit_event(
+        action="update",
+        model_name="orders.Order",
+        object_id=",".join(numbers)[:100],
+        actor=user,
+        old_values={"user": None},
+        new_values={"user": user.pk, "orders": numbers, "reason": "guest orders, email verified"},
+    )
+    return len(numbers)
+
+
+@transaction.atomic
 def transition(
     order_id: int,
     to_status: str,

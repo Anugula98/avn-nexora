@@ -59,13 +59,14 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `server_courier` | `integrations/shipping.py` | DELIVERY_PROVIDER overrides the admin flags. Development sets it to "fake". |
 | `chosen_courier` | `integrations/shipping.py` | The courier for new shipments; empty when no flag is on. |
 | `courier_problem` | `integrations/shipping.py` | Why this courier cannot be used, for the start-up check and for staff. |
+| `delivery_estimate` | `integrations/shipping.py` | Delivery price to show before checkout, or None when it cannot be known yet. |
 | `get_shipping_provider` | `integrations/shipping.py` | The chosen courier, or the named one (for a parcel it already has). |
 | `get_sms_provider` | `integrations/sms.py` | — |
 
 ### Dependencies and tests
 
 - **Uses:** [common](common.md)
-- **Used by:** [checkout](checkout.md), [common](common.md), [notifications](notifications.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md)
+- **Used by:** [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [notifications](notifications.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md)
 - **Tests** in `backend/integrations/tests/`: `test_delivery_price_by_weight.py`, `test_provider_selection.py`, `test_razorpay_contract.py`, `test_razorpay_sandbox.py`
 
 <!-- generated:end -->

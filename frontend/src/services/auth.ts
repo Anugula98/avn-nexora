@@ -39,7 +39,10 @@ export async function registerUser(payload: {
   });
 }
 
-export async function verifyEmail(token: string): Promise<{ detail: string; user: UserProfile }> {
+/** Email a guest used at checkout, kept in this tab for the sign-up form. Never put in a URL. */
+export const SIGNUP_EMAIL_KEY = "avn.signupEmail";
+
+export async function verifyEmail(token: string): Promise<{ detail: string; user: UserProfile; guest_orders_added?: number }> {
   return apiRequest("/auth/verify-email/", {
     method: "POST",
     body: JSON.stringify({ token }),

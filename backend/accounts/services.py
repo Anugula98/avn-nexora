@@ -171,9 +171,13 @@ def verify_email_token(
         raise ValidationError("User not found for verification token.")
 
     if not user.is_email_verified:
+        from orders.services import attach_guest_orders
+
         old_values = _user_snapshot(user)
         user.is_email_verified = True
         user.save(update_fields=["is_email_verified"])
+        # Guest orders with this address join the account now that the customer owns it.
+        setattr(user, "guest_orders_added", attach_guest_orders(user=user))  # noqa: B010
         record_audit_event(
             action="update",
             model_name="accounts.User",

@@ -8,10 +8,12 @@ queue or send never breaks the change: send_unsent_emails_task tries again later
 from __future__ import annotations
 
 import logging
+import urllib.parse
 from collections.abc import Iterable
 from functools import partial
 from typing import Any
 
+from django.conf import settings
 from django.db import transaction
 
 from notifications.models import EmailTemplate, NotificationLog
@@ -28,6 +30,20 @@ STATUS_EVENTS = {
 }
 
 
+def order_link(order: Any) -> str:
+    """Where the email's link opens the order.
+
+    An account's order: its page under the customer's orders. A guest order: the tracking page,
+    with the tracking code after "#": browsers never send that part to a server, so it stays out
+    of server and proxy logs.
+    """
+    number = urllib.parse.quote(str(order.order_number))
+    if getattr(order, "user_id", None):
+        return f"{settings.FRONTEND_URL}/orders/{number}"
+    token = urllib.parse.quote(str(getattr(order, "lookup_token", "") or ""))
+    return f"{settings.FRONTEND_URL}/tracking?order={number}#code={token}"
+
+
 def notify_order(event_key: str, order: Any, **extra: Any) -> None:
     """Queue `event_key` for the order's customer once the current transaction commits."""
     recipient = str(getattr(order, "customer_email", "") or "").strip()
@@ -36,6 +52,7 @@ def notify_order(event_key: str, order: Any, **extra: Any) -> None:
     context = {
         "order_number": str(order.order_number),
         "total_inr": str(order.total_inr),
+        "order_link": order_link(order),
         **{key: str(value) for key, value in extra.items()},
     }
     log = NotificationLog.objects.create(

@@ -10439,11 +10439,17 @@ components:
           type: array
           items:
             type: string
+        delivery_from_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
       required:
       - cart_id
       - items
       - subtotal_inr
       - warnings
+      - delivery_from_inr
     Category:
       type: object
       properties:
@@ -16193,6 +16199,12 @@ components:
           items:
             $ref: '#/components/schemas/Compatibility'
           readOnly: true
+        delivery_from_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
       required:
       - id
       - name
@@ -16228,6 +16240,7 @@ components:
       - attributes
       - grouped_specifications
       - compatible_with
+      - delivery_from_inr
     ProductList:
       type: object
       properties:

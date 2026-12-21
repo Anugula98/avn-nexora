@@ -85,6 +85,12 @@ describe("after payment", () => {
     render(<CheckoutPage />);
     await payNow();
     expect(screen.getByText("lk-9")).toBeInTheDocument();
+    const signUp = screen.getByRole("link", { name: "Create an account" });
+    expect(signUp).toHaveAttribute("href", "/register");
+    signUp.addEventListener("click", (event) => event.preventDefault()); // jsdom cannot navigate
+    fireEvent.click(signUp);
+    expect(sessionStorage.getItem("avn.signupEmail")).toBe("buyer@demo.avnnexora.invalid");
+    sessionStorage.clear();
     await new Promise((done) => setTimeout(done, 1700));
     expect(push).not.toHaveBeenCalled();
   });

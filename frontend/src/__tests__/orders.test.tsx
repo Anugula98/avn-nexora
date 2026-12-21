@@ -6,6 +6,9 @@ import { orderSteps } from "@/lib/accountRecords";
 import type { CustomerOrder, CustomerOrderLine } from "@/services/responses";
 import { mockApi } from "@/test/mockApi";
 
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/orders" }));
+
 const line = (id: number, changes: Partial<CustomerOrderLine> = {}): CustomerOrderLine => ({
   id, variant_id: id, name: `DEMO spool ${id}`, variant_title: "Black", quantity: 1, line_total_inr: "599.00",
   product_slug: `spool-${id}`, product_type: "filament", image_url: "", ...changes,
@@ -20,7 +23,7 @@ const order = (changes: Partial<CustomerOrder> = {}): CustomerOrder => ({
 });
 const tracking = (shipment: object | null = null) => ({ path: "/orders/AVN-1/tracking/", body: { order_number: "AVN-1", order_status: "paid", shipment } });
 
-afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); push.mockReset(); });
 
 describe("list of orders", () => {
   it("shows each order with its first item, and filters by status", async () => {
@@ -60,6 +63,37 @@ describe("order steps", () => {
 });
 
 describe("one order", () => {
+  it("puts the items back in the cart with Order again", async () => {
+    const calls = mockApi([
+      { path: "/orders/AVN-1/", body: order() }, tracking(),
+      { method: "POST", path: "/cart/items/", body: { cart_id: 1, items: [], subtotal_inr: "0.00", warnings: [] } },
+    ]);
+    render(<OrderDetails number="AVN-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: /Order again/ }));
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/cart"));
+    expect(calls.filter((call) => call.path === "/cart/items/").map((call) => call.body)).toEqual([
+      { variant_id: 1, quantity: 1 }, { variant_id: 2, quantity: 2 },
+    ]);
+  });
+
+  it("says which items could not go back in the cart", async () => {
+    mockApi([
+      { path: "/orders/AVN-1/", body: order({ lines: [line(1), line(2, { variant_id: null, name: "Custom print" })] }) }, tracking(),
+      { method: "POST", path: "/cart/items/", body: { cart_id: 1, items: [], subtotal_inr: "0.00", warnings: [] } },
+    ]);
+    render(<OrderDetails number="AVN-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: /Order again/ }));
+    expect(await screen.findByText(/Not added: Custom print/)).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("offers no Order again before payment", async () => {
+    mockApi([{ path: "/orders/AVN-1/", body: order({ status: "pending_payment" }) }, tracking()]);
+    render(<OrderDetails number="AVN-1" />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Order AVN-1" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Order again/ })).not.toBeInTheDocument();
+  });
+
   it("shows the items, the address and how the total is made up", async () => {
     mockApi([{ path: "/orders/AVN-1/", body: order({ lines: [line(1), line(2, { quantity: 2, product_slug: "", variant_id: null })] }) }, tracking()]);
     render(<OrderDetails number="AVN-1" />);

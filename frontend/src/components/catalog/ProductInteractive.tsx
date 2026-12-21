@@ -132,6 +132,9 @@ export function ProductInteractive({ product, preview = false }: { product: Prod
         {selected && (
           <div className="space-y-3">
             <Price amount={selected.price_inr} gstRate={selected.gst_rate} mrp={selected.mrp_inr} size="large" />
+            {product.delivery_from_inr && (
+              <p className="text-sm text-muted-foreground">Delivery from <span className="font-semibold text-foreground">{formatPrice(product.delivery_from_inr)}</span></p>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               <span aria-live="polite"><Badge tone={inStock ? "success" : "neutral"}>{inStock ? "In stock" : "Out of stock"}</Badge></span>
               {selected.low_stock_count !== null && <Badge tone="warning">Only {selected.low_stock_count} left in stock</Badge>}

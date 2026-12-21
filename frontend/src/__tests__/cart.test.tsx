@@ -34,6 +34,12 @@ describe("cart page", () => {
     expect(container).not.toHaveTextContent(/GST/);
   });
 
+  it("shows the delivery price for the cart's weight", async () => {
+    mockApi([{ path: "/cart/", body: { ...cart({ gst_rate: "0.00" }), delivery_from_inr: "229.00" } }]);
+    render(<CartPage />);
+    expect(await screen.findByText("Delivery about ₹229 for this weight, confirmed at checkout.")).toBeInTheDocument();
+  });
+
   it("changes the quantity and takes the new total from the server", async () => {
     const calls = mockApi([
       { path: "/cart/", body: cart() },

@@ -7,6 +7,9 @@ import { TrackingForm } from "@/app/tracking/TrackingForm";
 import type { CustomerInvoice, CustomerOrder, TrackingResult } from "@/services/responses";
 import { mockApi } from "@/test/mockApi";
 
+// The order page opens the cart after "Order again".
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/orders" }));
+
 const seller = {
   legal_name: "DEMO Legal Pvt Ltd", trade_name: "DEMO Shop", gstin: "29ABCDE1234F1Z5",
   state_name: "Karnataka", address: "1 DEMO Road, Bengaluru",
