@@ -145,11 +145,84 @@ takes effect.
 
 ## 4. Make the server safe
 
-Follow [VPS step 4](11-devops/PRODUCTION_VPS.md#4-make-the-server-safe) with these changes:
+Done on `avn-nexora-prod` on 2026-12-22. Two accounts, both signing in with the same key:
 
-- Oracle signs you in as `ubuntu` with your key, not as `root`; run the `adduser avn` part with `sudo`.
-- **Leave out the `ufw` line** (step 3 above did the firewall).
-- Keep the rest: no password sign-in, no root over SSH, automatic security updates, `fail2ban`, swap.
+| Account | Used for | Admin rights (`sudo`) |
+| --- | --- | --- |
+| `ubuntu` | Oracle's own account: updates, firewall, certificates, anything with `sudo` | Yes, no password |
+| `avn` | Owns and runs the shop: `/opt/avn`, Docker, deploys, backups | **No**, and no password |
+
+A mistake or a leak in the shop's account then cannot change the system. Where the VPS guide runs a
+`sudo` command as `avn`, run it as `ubuntu` instead.
+
+Sign in as `ubuntu` and run these in order.
+
+**1. The shop's account**, with the same key as `ubuntu`:
+
+```sh
+sudo adduser --disabled-password --gecos "AVN Nexora shop" avn
+sudo install -d -o avn -g avn -m 700 /home/avn/.ssh
+sudo install -o avn -g avn -m 600 /home/ubuntu/.ssh/authorized_keys /home/avn/.ssh/authorized_keys
+```
+
+From your PC, `ssh -i <key file> avn@<public IP>` must work **before** you go on.
+
+**2. SSH: keys only, no root, at most 3 tries per connection.** sshd uses the first value it reads,
+and it reads `sshd_config.d` in name order, so `00-` wins over Oracle's own `60-` file:
+
+```sh
+printf '%s\n' 'PermitRootLogin no' 'PasswordAuthentication no' 'KbdInteractiveAuthentication no' \
+  'PubkeyAuthentication yes' 'MaxAuthTries 3' 'X11Forwarding no' \
+  | sudo tee /etc/ssh/sshd_config.d/00-avn-hardening.conf
+sudo sshd -t && sudo systemctl reload ssh
+```
+
+`sshd -t` checks the file first; if it reports an error, nothing is reloaded. Keep your SSH window
+open and test a new sign-in from another window before closing it.
+
+**3. Updates, automatic security updates and fail2ban.** Right after the server's first start,
+Ubuntu's own update run holds the package lock for a while; `Lock::Timeout` makes `apt-get` wait for
+it instead of failing:
+
+```sh
+export DEBIAN_FRONTEND=noninteractive
+APT="sudo -E apt-get -y -o DPkg::Lock::Timeout=900 -o Dpkg::Options::=--force-confold"
+$APT update && $APT upgrade && $APT install fail2ban unattended-upgrades
+printf '%s\n' 'APT::Periodic::Update-Package-Lists "1";' 'APT::Periodic::Unattended-Upgrade "1";' \
+  | sudo tee /etc/apt/apt.conf.d/20auto-upgrades
+printf '%s\n' '[DEFAULT]' 'bantime = 1h' 'findtime = 10m' 'maxretry = 5' '' '[sshd]' 'enabled = true' \
+  | sudo tee /etc/fail2ban/jail.local
+sudo systemctl enable --now fail2ban && sudo systemctl restart fail2ban
+```
+
+fail2ban then blocks an address for an hour after 5 wrong SSH sign-ins within 10 minutes. A few
+kernel packages may be *kept back*: Ubuntu releases them gradually, and the automatic updates
+install them later.
+
+**4. 4 GB swap**, used only when memory is really short:
+
+```sh
+sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-avn-swap.conf && sudo sysctl -p /etc/sysctl.d/99-avn-swap.conf
+```
+
+**5. Restart** if the updates ask for it: `[ -f /var/run/reboot-required ] && sudo reboot`. Sign in
+again after a minute.
+
+**Do not turn on `ufw`.** Oracle's image has it installed but inactive. Step 3's `iptables` rules are
+the server's firewall, and `ufw` would conflict with them.
+
+**Check**, from your PC: signing in as `ubuntu` and as `avn` works, while `root@<IP>` and any
+password sign-in answer *Permission denied (publickey)*. On the server, after the restart:
+
+```sh
+sudo sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|maxauthtries) '   # no, no, 3
+sudo iptables -L INPUT -n --line-numbers   # 80 and 443 above REJECT
+swapon --show                              # /swapfile 4G
+sudo fail2ban-client status sshd
+sudo ufw status                            # inactive
+```
 
 ## 5. Domain
 
@@ -163,11 +236,35 @@ an `A` record for `@` and one for `www`, both to the server's public IP. Wait un
 [VPS step 6](11-devops/PRODUCTION_VPS.md#6-write-the-production-settings) unchanged. The repository
 address for `git clone` is `https://github.com/Anugula98/avn-nexora.git`.
 
+Run the `sudo` commands of those steps as `ubuntu` (installing Docker, `sudo usermod -aG docker avn`,
+`sudo install -d -o avn -g avn /opt/avn`) and everything else as `avn` (`git clone`, `.env`, deploys).
+
 **Virus scanner on ARM.** The server's processor is ARM. The `clamav/clamav:1.4` image has no ARM build;
 `clamav/clamav-debian:1.4`, ClamAV's own image, does (checked with `docker manifest inspect` on
 2026-12-22), so `docker-compose.vps.yml` uses it. It works on Intel/AMD servers too. Every other
-image in the stack has an ARM build. The shop's own images are built on the server; that first build
-is also the first ARM build, so watch it for errors.
+image in the stack has an ARM build. The shop's own images are built on the server.
+
+**Done on `avn-nexora-prod` on 2026-12-22:**
+
+- Docker 29.10 and Compose 5.8 from Docker's own apt repository (`download.docker.com`, signed with
+  its key) instead of the `get.docker.com` script; `avn` is in the `docker` group.
+- `/opt/avn` holds the code (`git clone` as `avn`) and the `dc` alias for the production stack.
+- `/opt/avn/.env` (mode 600, owner `avn`) was written from `.env.example` with the values of VPS step 6.
+  Its secrets (Django key, database password, Razorpay webhook secret, Shiprocket and support
+  webhook tokens, metrics token) were generated on the server with Python's `secrets` and never
+  shown or copied anywhere. The six address settings hold `CHANGE-ME-DOMAIN` until the domain exists:
+  `sed -i 's/CHANGE-ME-DOMAIN/shop.example.in/g' /opt/avn/.env`. Still empty: mail login, contact
+  details, Razorpay live keys, Delhivery key and pickup name, Sentry.
+- **The first ARM build worked:** `dc build` built backend, worker, scheduler, migrate (766 MB each,
+  one image), the 3D checker (729 MB) and the shop (357 MB) with no error. The shop image contains
+  the address, so `deploy.sh` rebuilds it after the domain is set.
+
+**Mail from this server.** Oracle blocks outgoing port 25; ports 587 and 465 are open. Checked on
+2026-12-22: `smtp.hostinger.com:587` answers and STARTTLS gives TLS 1.3. For Hostinger mail:
+`EMAIL_HOST=smtp.hostinger.com`, `EMAIL_PORT=587`, `EMAIL_USE_TLS=True`, the mailbox address and its
+password as `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD`, and that address in `DEFAULT_FROM_EMAIL`.
+Hostinger limits how many mails one mailbox sends a day, by plan; check the figure in hPanel against
+the expected orders. Add Hostinger's SPF, DKIM and DMARC records so the mails do not land in spam.
 
 ## 7. HTTPS
 
@@ -226,5 +323,6 @@ into the findings in the [launch blockers](PRODUCTION_LAUNCH_BLOCKERS.md).
   of 1 a month with an email alert at 100 % of actual spend, and the Default Security List the
   ingress rules for TCP 80 and 443. The server's own firewall allows 80 and 443 too (saved in
   `/etc/iptables/rules.v4`): from outside, both ports now answer "connection refused" (nothing listens
-  yet) instead of timing out. Still to do: steps 4 to 10. The ARM build of the shop's own images is
-  untested.
+  yet) instead of timing out. Step 4 (accounts, SSH, updates, fail2ban, swap) was done the same day and survives a restart.
+  Step 6 the same day: Docker, the code, `.env` without the domain and outside accounts, and a
+  successful first ARM build. Still to do: step 5 (no domain yet), the rest of `.env`, steps 7 to 10.
