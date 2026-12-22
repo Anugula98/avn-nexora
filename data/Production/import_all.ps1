@@ -64,9 +64,9 @@ $files = Get-ChildItem $here -Exclude "drafts" | Where-Object { $_.Name -ne "imp
 scp -i $Key -r -q @($files.FullName) "${target}:$tmp/"
 if ($LASTEXITCODE -ne 0) { throw "Copying the files to the server failed." }
 
-$remote = "cd $AppDir && $dc cp $tmp/. backend:$tmp && " +
+$remote = "chmod -R a+rwX $tmp && cd $AppDir && $dc cp $tmp/. backend:$tmp && " +
           "$dc exec -T -e AVN_IMPORT_DIR=$tmp -e AVN_IMPORT_DRY=$dryFlag -e AVN_IMPORT_FORCE=$forceFlag " +
           "-e AVN_BACKEND_DIR=/app backend python $tmp/import_all.py; " +
-          "status=`$?; $dc exec -T backend rm -rf $tmp; rm -rf $tmp; exit `$status"
+          "status=`$?; $dc exec -T -u root backend rm -rf $tmp; rm -rf $tmp; exit `$status"
 ssh -i $Key $target $remote
 exit $LASTEXITCODE
