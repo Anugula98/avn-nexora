@@ -114,7 +114,9 @@ jobs:
         run: pytest -rs payments orders checkout inventory returns invoices shipping promotions common/tests/test_transaction_guard.py
       - name: Security audit (pip-audit)
         working-directory: backend
-        run: pip-audit --skip-editable
+        # GHSA-rr9w-vmjp-9cg9 (Pillow <= 13.0.0, ImageMath divide/modulo crash): no fixed version yet,
+        # and our code never uses ImageMath. Remove the ignore when Pillow ships the fix: PROD-116.
+        run: pip-audit --skip-editable --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   # Fast second opinion. PostgreSQL above is the reference; this skips concurrency tests.
   backend-sqlite:

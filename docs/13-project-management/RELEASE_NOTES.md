@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-22 (dependency audit)
+
+- **Shop test tools:** jsdom 26.0.0 → 29.1.1, which brings parse5 8.1.1 (GHSA-wp8c-jm64-5g84, high: a crafted page can crash the HTML parser). jsdom only runs the shop's unit tests; the shop itself never used it. One test used `object-position: top-left`, which is not valid CSS; it now uses `left top`.
+- **Backend audit:** CI ignores Pillow advisory GHSA-rr9w-vmjp-9cg9 until Pillow ships a fix; the shop never uses the affected ImageMath. [PROD-116](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-116).
+
 ### 2026-12-22 (order experience)
 
 - **Guest orders join a new account:** the guest confirmation offers *Create an account* with the checkout email filled in. When that email is verified, earlier guest orders with the same address move to the customer's orders (audit-logged). Never before verification: anyone can type someone else's address.
