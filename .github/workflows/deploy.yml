@@ -1,0 +1,91 @@
+# The "Deploy" button: GitHub > Actions > Deploy > Run workflow.
+# Setup and use: docs/11-devops/ORACLE_SERVER_RUNBOOK.md, section 12.
+#
+# 1. check:  turns the ref into one commit, makes sure it is on main and CI passed on it.
+# 2. deploy: waits for your approval (environment "production"), then SSHes to the server with
+#            the deploy key, which can only run scripts/vps/deploy-gate.sh -> deploy.sh.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "What to deploy: main, a tag or a commit hash"
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    name: Check the commit (on main, CI green)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - name: Resolve the ref and check CI
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$REF" =~ ^(main|[0-9a-fA-F]{7,40}|[A-Za-z0-9][A-Za-z0-9._-]{0,99})$ ]]; then
+            echo "::error::'$REF' is not main, a tag or a commit hash"
+            exit 1
+          fi
+          sha="$(gh api "repos/$REPO/commits/$REF" --jq .sha)" || {
+            echo "::error::'$REF' was not found on GitHub"
+            exit 1
+          }
+          status="$(gh api "repos/$REPO/compare/$sha...main" --jq .status)"
+          if [ "$status" != ahead ] && [ "$status" != identical ]; then
+            echo "::error::$sha is not on main; merge it first"
+            exit 1
+          fi
+          green="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&status=success&per_page=1" --jq .total_count)"
+          if [ "$green" -lt 1 ]; then
+            echo "::error::CI has not passed on $sha (still running, failed, or never ran). Wait for a green CI run, then try again."
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Deploying \`$REF\` = \`$sha\`; CI is green." >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to the server
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Run deploy.sh on the server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          SHA: ${{ needs.check.outputs.sha }}
+        run: |
+          set -euo pipefail
+          for name in DEPLOY_HOST DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            [ -n "${!name}" ] || { echo "::error::Secret $name is missing in the production environment"; exit 1; }
+          done
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad commit '$SHA'"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=10 \
+            "avn@$DEPLOY_HOST" "deploy $SHA"
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

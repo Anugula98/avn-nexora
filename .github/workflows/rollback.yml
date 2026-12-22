@@ -1,0 +1,53 @@
+# The "Rollback" button: GitHub > Actions > Rollback > Run workflow.
+# Setup and use: docs/11-devops/ORACLE_SERVER_RUNBOOK.md, section 12.
+#
+# Puts back a commit that was live before (the server checks deploy-history.log). Empty box =
+# undo the last deploy. Code only: the database stays as it is (runbook section 7).
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit to go back to (from deploy-history.log). Empty = undo the last deploy"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    name: Roll back on the server
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Run deploy.sh with the earlier commit
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          for name in DEPLOY_HOST DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            [ -n "${!name}" ] || { echo "::error::Secret $name is missing in the production environment"; exit 1; }
+          done
+          COMMIT="$(printf '%s' "$COMMIT" | tr -d '[:space:]' | tr 'A-F' 'a-f')"
+          [[ "$COMMIT" =~ ^([0-9a-f]{7,40})?$ ]] || { echo "::error::'$COMMIT' is not a commit hash"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=10 \
+            "avn@$DEPLOY_HOST" "rollback $COMMIT"
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
