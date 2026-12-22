@@ -1,230 +1,189 @@
-# Production Deployment Guide: Oracle Cloud Always Free Tier
+# Production on Oracle Cloud's free server, click by click
 
-This guide covers deploying the full **AVN Nexora** stack (`postgres`, `redis`, `backend`, `celery_worker`, `celery_beat`, `clamav`, `analysis_worker`, `frontend`, `nginx`) from `docker-compose.yml` onto **Oracle Cloud Infrastructure (OCI) Always Free Tier**, along with low-cost domain and business email setup. Replace `example.com` with your own domain everywhere.
+**Launch status: NO-GO** until every check in step 10 passes. See the [launch blockers](PRODUCTION_LAUNCH_BLOCKERS.md).
 
-> **Status (2026-12-20): a plan, not used yet.** The live services run on Render: see
-> [Staging on Render](11-devops/STAGING_RENDER.md). Nothing here has been tried on an Oracle server.
-> The start-up checks were run locally with the settings in step 5: without `CLAMAV_ENABLED` and a
-> courier login, Django refuses to start (`avn.E001`, `avn.E003`); with them, the checks pass.
+Written 2026-12-22. The whole shop (API and admin, worker, scheduler, 3D file checker, virus
+scanner, database, Redis, shop and nginx) runs on **one Oracle Cloud Always Free server**: ₹0 a
+month for the server. It uses the repository's VPS setup (`docker-compose.vps.yml`, checked in Docker
+Compose on a PC on 2026-12-21). This page adds what is particular to Oracle; the settings, HTTPS,
+backups and deploy steps are in [Production on one VPS](11-devops/PRODUCTION_VPS.md), linked
+step by step below.
 
-**Solve these before using this guide for real customers:**
+**Why not Render's free plan:** it has no free background worker, its free web services have
+512 MB (the virus scanner needs 2 to 4 GB) and sleep after 15 minutes, and its free database is
+deleted after 30 days ([Render: Deploy for free](https://render.com/docs/free)). Production's
+start-up checks refuse to run without the scanner (`avn.E001`).
 
-- `infrastructure/nginx/production.conf` has no rules for `/admin/`, `/cms-admin/`, `/static/`, `/media/`
-  and `/documents/` (`default.conf` has them). Without them, Django admin cannot be opened on the domain.
-- 3D file checks do not work in Docker Compose yet:
-  [PROD-012](PRODUCTION_LAUNCH_BLOCKERS.md#prod-012).
-- `docker-compose.yml` has no volume for uploaded files and invoices, so a rebuilt container loses the ones
-  kept on its own disk. Add a volume for `/app/private_storage` to `backend` and `celery_worker`, and back it up.
+What you take on: **server updates, backups and watching the server are yours.** Never paste a key or
+password into a chat, a ticket or a file in git.
 
----
+## Every address you need
 
-## 1. Choosing the Right OCI Always Free Compute Shape
+| What | Address |
+| --- | --- |
+| Oracle sign-up | <https://signup.cloud.oracle.com/> |
+| Oracle console | <https://cloud.oracle.com/> |
+| Create the server | <https://cloud.oracle.com/compute/instances/create> |
+| Your servers | <https://cloud.oracle.com/compute/instances> |
+| Networks (to open ports 80 and 443) | <https://cloud.oracle.com/networking/vcns> |
+| Backup storage (Object Storage, 20 GB free) | <https://cloud.oracle.com/object-storage/buckets> |
+| Always Free limits | <https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm> |
+| The code | <https://github.com/Anugula98/avn-nexora> |
+| Razorpay dashboard | <https://dashboard.razorpay.com/> (API keys: *Account & Settings > API Keys*; webhooks: *Account & Settings > Webhooks*) |
+| Delhivery | <https://one.delhivery.com/> (API key, pickup location, wallet) |
+| Mail, for example Brevo (300 mails a day free) | <https://app.brevo.com/> (*SMTP & API > SMTP*) |
+| Error alerts: Sentry | <https://sentry.io/signup/> |
+| Is the shop up? UptimeRobot (free) | <https://uptimerobot.com/> |
+| HTTPS certificate (free, used by `certbot` on the server) | <https://letsencrypt.org/> |
 
-Because the stack runs ClamAV (`clamav`), 3D analysis (`analysis_worker`), Django + Celery, PostgreSQL, Redis, and Next.js, **do not** use `VM.Standard.E2.1.Micro` (1 GB RAM).
+After the deploy, on your own domain (`shop.example.in` below):
 
-Use **Ampere A1 Compute (`VM.Standard.A1.Flex`, ARM64)**:
-- **Always Free Allowance:** Up to **4 OCPUs**, **24 GB RAM**, and **200 GB** total block/boot volume storage across your tenancy.
-- **Architecture:** `aarch64` (ARM64). All base Docker images in `docker-compose.yml` (`postgres:16-alpine`, `redis:7-alpine`, `nginx:1.27-alpine`, `clamav/clamav:1.4`, Python, Node) support ARM64 natively when built on the VM.
+| Page | Address |
+| --- | --- |
+| Shop | `https://shop.example.in/` |
+| Django admin: orders, stock, sellers, staff | `https://shop.example.in/admin/` |
+| Content pages (policies) | `https://shop.example.in/cms-admin/` |
+| Health check (for UptimeRobot) | `https://shop.example.in/readyz` |
+| Razorpay webhook (enter it at Razorpay) | `https://shop.example.in/api/v1/payments/webhook/` |
 
----
+## What to download
 
-## 2. Step-by-Step OCI Setup
+| Where | What | Needed for |
+| --- | --- | --- |
+| Your PC | Nothing for SSH: Windows has `ssh` and `ssh-keygen` built in (PowerShell) | Signing in to the server |
+| Your phone | An authenticator app, for example Google Authenticator or Microsoft Authenticator | Django admin asks for a six-digit code at every staff sign-in |
+| The server | Docker, `certbot`, `rclone`, `netfilter-persistent`: installed by the commands below, nothing to download by hand | Running the shop, HTTPS, backups |
+| Shop PC with the label printer, **later** | The AVN print agent, built from `print-agent/` with Go 1.22+ (<https://go.dev/dl/>), and the printer maker's Windows driver | Only once label printing (`label_management`) is switched on; see `print-agent/README.md` |
 
-### Step 1: Create the VM Instance
-1. Sign up for an [Oracle Cloud Free Tier](https://www.oracle.com/cloud/free/) account (choose a home region close to your users, e.g., **Mumbai** or **Hyderabad**).
-   > **Capacity tip:** Always Free A1 capacity can occasionally report *"Out of host capacity"* in high-demand regions. If this happens, try another Availability Domain, retry at off-peak hours, or upgrade to Pay-As-You-Go while staying strictly within the Always Free limits (≤ 4 OCPUs, ≤ 24 GB RAM, ≤ 200 GB storage).
-2. Navigate to **Compute → Instances → Create Instance**:
-   - **Image:** Ubuntu 24.04 Minimal (`aarch64`) or Ubuntu 22.04 (`aarch64`)
-   - **Shape:** `VM.Standard.A1.Flex` → **4 OCPUs, 24 GB RAM** (or 2 OCPUs / 12 GB RAM if you want to reserve resources for a second VM)
-   - **Networking:** Select/create a VCN with **Assign a public IPv4 address** enabled
-   - **Boot Volume:** Set custom size to **100–200 GB**
-   - **SSH Keys:** Generate and download the private key (`oci-prod.key`)
-3. *(Recommended)* **Reserve a Static Public IP:**
-   - Go to **Networking → IP Management → Reserved Public IPs**, reserve an IP, and attach it to your instance's primary VNIC so the IP never changes on reboot.
+## 1. Oracle account
 
-### Step 2: Open Ports 80 & 443 (Cloud + OS Firewalls)
-Oracle Cloud blocks HTTP/HTTPS in **two** separate layers—both must be opened:
+1. Open <https://signup.cloud.oracle.com/>. Oracle asks for a card to confirm who you are; Always
+   Free resources are not charged.
+2. **Home region:** choose **India South (Hyderabad)** or **India West (Mumbai)**. You cannot change it
+   later, and Always Free servers exist only in the home region.
+3. Recommended once the account works: *Billing > Upgrade and Manage Payment*, **Pay As You Go**.
+   You still pay nothing while you stay inside the Always Free limits, and Oracle then does not
+   reclaim an idle free server (see [Known limits](#known-limits)). Set a budget alert of ₹1 at
+   *Billing > Budgets* so any charge is noticed at once.
 
-1. **OCI VCN Security List:**
-   - Go to **Networking → Virtual Cloud Networks → `<your-vcn>` → Security Lists → Default Security List → Add Ingress Rules**:
-     - Source CIDR: `0.0.0.0/0` | IP Protocol: `TCP` | Destination Port Range: `80`
-     - Source CIDR: `0.0.0.0/0` | IP Protocol: `TCP` | Destination Port Range: `443`
-2. **Ubuntu OS Firewall (`iptables`):**
-   SSH into your VM and run:
-   ```bash
-   ssh -i oci-prod.key ubuntu@<YOUR_PUBLIC_IP>
+## 2. Create the server
 
-   sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-   sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
-   sudo netfilter-persistent save
-   ```
+At <https://cloud.oracle.com/compute/instances/create>:
 
-### Step 3: Install Docker & Docker Compose
-```bash
-sudo apt-get update && sudo apt-get upgrade -y
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker $USER
-newgrp docker
-docker compose version
+| Field | Choose |
+| --- | --- |
+| Name | `avn-prod` |
+| Image | **Canonical Ubuntu 24.04** (*Change image*) |
+| Shape | *Change shape* > **Ampere** > `VM.Standard.A1.Flex`, **4 OCPUs, 24 GB memory** (the whole free allowance) |
+| Networking | *Create new virtual cloud network* with a new public subnet. The public IPv4 switch may be locked while the network is new: add the address after creating (below) |
+| SSH keys | *Upload public key*: on your PC run `ssh-keygen -t ed25519` in PowerShell, then upload `C:\Users\<you>\.ssh\id_ed25519.pub` |
+| Boot volume | *Specify a custom size*: **150 GB** (free up to 200 GB in total) |
+
+*Create*. When it says **Running**, open the server > *Networking* > the VNIC > *IP administration*
+> the private address > *Edit* > **Ephemeral public IP** (free) if it has no public address yet. Copy
+the **Public IP address**.
+
+If Oracle answers *Out of capacity for shape VM.Standard.A1.Flex in availability domain AD-1*, the
+region has no free ARM room at that moment. Hyderabad and Mumbai have only one availability domain,
+and a smaller size (2 OCPUs, 12 GB) was refused as well on 2026-12-22. What helps: Pay As You Go
+(step 1), then try again; or try late at night. 2 OCPUs and 12 GB are enough to start (the VPS guide
+needs 8 GB); grow the shape later with *Edit* on the server page.
+
+## 3. Open the web ports
+
+Oracle has two firewalls, and both must allow ports 80 and 443.
+
+**Oracle's network.** <https://cloud.oracle.com/networking/vcns> > your network > *Security Lists* >
+*Default Security List* > *Add Ingress Rules*, twice:
+
+| Source CIDR | IP protocol | Destination port |
+| --- | --- | --- |
+| `0.0.0.0/0` | TCP | `80` |
+| `0.0.0.0/0` | TCP | `443` |
+
+**The server's own firewall.** Sign in from PowerShell: `ssh ubuntu@<public IP>`. Oracle's Ubuntu image
+blocks every port except SSH with its own `iptables` rules. **Do not use `ufw` here** as the VPS guide
+does; on this image it conflicts with those rules. Instead:
+
+```sh
+sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
+sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
+sudo netfilter-persistent save
 ```
 
-### Step 4: Configure DNS Records
-In your domain registrar's DNS panel, add:
-- `A` record: `@` → `<YOUR_PUBLIC_IP>`
-- `A` record: `www` → `<YOUR_PUBLIC_IP>`
+## 4. Make the server safe
 
-### Step 5: Clone the Repository & Configure `.env`
-```bash
-git clone <YOUR_REPO_URL> avn-nexora
-cd avn-nexora
-cp .env.example .env
-```
+Follow [VPS step 4](11-devops/PRODUCTION_VPS.md#4-make-the-server-safe) with these changes:
 
-Update `.env` for production (see `backend/config/settings/production.py` for enforced checks):
+- Oracle signs you in as `ubuntu` with your key, not as `root`; run the `adduser avn` part with `sudo`.
+- **Leave out the `ufw` line** (step 3 above did the firewall).
+- Keep the rest: no password sign-in, no root over SSH, automatic security updates, `fail2ban`, swap.
 
-```env
-# Django Core
-DJANGO_SETTINGS_MODULE=config.settings.production
-DJANGO_DEBUG=False
-DJANGO_SECRET_KEY=<generate-50-char-random-secret>
-DJANGO_ALLOWED_HOSTS=example.com,www.example.com,backend,nginx
-CSRF_TRUSTED_ORIGINS=https://example.com,https://www.example.com
-CORS_ALLOWED_ORIGINS=https://example.com,https://www.example.com
-CLIENT_IP_HEADER=X-Real-IP
+## 5. Domain
 
-# Database
-POSTGRES_DB=avn_nexora
-POSTGRES_USER=avn_nexora
-POSTGRES_PASSWORD=<strong-random-password>
-DATABASE_URL=postgres://avn_nexora:<strong-random-password>@postgres:5432/avn_nexora
+At your domain's DNS, as in [VPS step 3](11-devops/PRODUCTION_VPS.md#3-point-the-domain-at-the-server):
+an `A` record for `@` and one for `www`, both to the server's public IP. Wait until
+`nslookup shop.example.in` on your PC shows that address.
 
-# Frontend & Site URLs
-NEXT_PUBLIC_SITE_URL=https://example.com
-NEXT_PUBLIC_API_URL=https://example.com/api/v1
-INTERNAL_API_URL=http://backend:8000/api/v1
+## 6. Docker, the code and the settings
 
-# Virus scanner: required, or Django refuses to start (avn.E001)
-CLAMAV_ENABLED=True
-CLAMAV_HOST=clamav
-CLAMAV_PORT=3310
+[VPS step 5](11-devops/PRODUCTION_VPS.md#5-install-docker-and-get-the-code) and
+[VPS step 6](11-devops/PRODUCTION_VPS.md#6-write-the-production-settings) unchanged. The repository
+address for `git clone` is `https://github.com/Anugula98/avn-nexora.git`.
 
-# Storage (use Cloudinary OR set ALLOW_LOCAL_FILE_STORAGE=True with backed-up volumes)
-CLOUDINARY_URL=
-ALLOW_LOCAL_FILE_STORAGE=False
+**Virus scanner on ARM.** The server's processor is ARM. The `clamav/clamav:1.4` image has no ARM build;
+`clamav/clamav-debian:1.4`, ClamAV's own image, does (checked with `docker manifest inspect` on
+2026-12-22), so `docker-compose.vps.yml` uses it. It works on Intel/AMD servers too. Every other
+image in the stack has an ARM build. The shop's own images are built on the server; that first build
+is also the first ARM build, so watch it for errors.
 
-# Email (OCI blocks outbound port 25; always use port 587 or 465)
-EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-EMAIL_HOST=smtp-relay.brevo.com
-EMAIL_PORT=587
-EMAIL_USE_TLS=True
-EMAIL_HOST_USER=<your-smtp-user>
-EMAIL_HOST_PASSWORD=<your-smtp-password>
-DEFAULT_FROM_EMAIL=noreply@example.com
+## 7. HTTPS
 
-# Payments (Razorpay Live Keys)
-RAZORPAY_KEY_ID=
-RAZORPAY_KEY_SECRET=
-RAZORPAY_WEBHOOK_SECRET=
+[VPS step 7](11-devops/PRODUCTION_VPS.md#7-https-certificate) unchanged (Let's Encrypt, free).
 
-# Shipping (leave DELIVERY_PROVIDER empty in production; configure via Django Admin flags)
-# One courier login is required, or Django refuses to start (avn.E003)
-DELIVERY_PROVIDER=
-DELHIVERY_API_KEY=
-DELHIVERY_PICKUP_LOCATION=
-SHIPROCKET_WEBHOOK_TOKEN=<long-random-value>
-```
+## 8. Backups off the server
 
-`NEXT_PUBLIC_SITE_URL` is the shop's address without `/api/v1`. Links in emails use it, so the backend and the
-worker need it as well as the shop.
+Oracle's Object Storage has **20 GB free**: enough for daily database backups and the uploaded files.
 
-Generate `DJANGO_SECRET_KEY` on the server with:
-```bash
-python3 -c "import secrets; print(secrets.token_urlsafe(50))"
-```
+1. <https://cloud.oracle.com/object-storage/buckets> > *Create Bucket* > name `avn-backups`,
+   **Private**.
+2. Your user menu (top right) > *My profile* > *Customer secret keys* > *Generate secret key*. Copy the
+   secret at once: Oracle shows it only once. Note the *Access key* too.
+3. On the server: `sudo apt -y install rclone`, then `rclone config`: new remote `offsite`, type **S3**,
+   provider **Other**, the access key and secret, endpoint
+   `https://<namespace>.compat.objectstorage.<region>.oraclecloud.com` (the namespace is on the
+   bucket's page; the region is for example `ap-hyderabad-1`).
+4. Follow [VPS step 8](11-devops/PRODUCTION_VPS.md#8-backups) with `RCLONE_REMOTE=offsite:avn-backups`.
 
-### Step 6: Obtain Free SSL Certificate (Let's Encrypt)
-Your repository includes `infrastructure/nginx/production.conf`, which expects SSL certificates at `/etc/nginx/certs/fullchain.pem` and `/etc/nginx/certs/privkey.pem`.
+A backup kept only on the same server is lost with the server. Restore one to a test database once
+before launch ([PROD-008](PRODUCTION_LAUNCH_BLOCKERS.md#prod-008)).
 
-1. Install Certbot and issue certificates before starting Nginx:
-   ```bash
-   sudo apt-get install -y certbot
-   sudo certbot certonly --standalone -d example.com -d www.example.com
-   ```
-2. Create a `docker-compose.prod.yml` override file so `nginx` exposes port `443` and uses `production.conf` + your Let's Encrypt certs. It also gives the shop's build its own address, which `docker-compose.yml` does not pass on, and lets the backend reach the virus scanner:
-   ```yaml
-   services:
-     backend:
-       networks:
-         - default
-         - analysis_internal
-     frontend:
-       build:
-         args:
-           NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
-     nginx:
-       ports:
-         - "80:80"
-         - "443:443"
-       volumes:
-         - ./infrastructure/nginx/production.conf:/etc/nginx/conf.d/default.conf:ro
-         - /etc/letsencrypt/live/example.com/fullchain.pem:/etc/nginx/certs/fullchain.pem:ro
-         - /etc/letsencrypt/live/example.com/privkey.pem:/etc/nginx/certs/privkey.pem:ro
-   ```
-   > **Note:** If users upload large 3D files (`.stl`, `.obj`, `.3mf`), add `client_max_body_size 50M;` inside `server { ... }` in `infrastructure/nginx/production.conf`.
+## 9. First deploy and the outside services
 
-### Step 7: Build, Migrate & Launch
-```bash
-docker compose -f docker-compose.yml -f docker-compose.prod.yml build
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-```
+[VPS step 9](11-devops/PRODUCTION_VPS.md#9-first-deploy) (`bash scripts/vps/deploy.sh`), then:
 
-Verify container health and run Django's deployment checks:
-```bash
-docker compose ps
-docker compose exec backend python manage.py check --deploy
-docker compose exec backend python manage.py createsuperuser
-```
+- **Razorpay (live mode) > Webhooks:** `https://shop.example.in/api/v1/payments/webhook/`, the
+  `RAZORPAY_WEBHOOK_SECRET` from your `.env`, events `payment.captured`, `payment.failed`,
+  `refund.processed`, `refund.failed`.
+- **Mail DNS:** the SPF, DKIM and DMARC records your mail provider shows; without them mails land in spam.
+- **Django admin:** `dc exec backend python manage.py createsuperuser`, sign in at `/admin/`, set up
+  two-step sign-in, then fill in *Checkout > Sellers* (legal name, PAN, address, bank; **GSTIN empty**
+  until registered), and turn on `courier_delhivery` in *Feature flags*.
+- **UptimeRobot:** an HTTP check of `https://shop.example.in/readyz` every 5 minutes, with alerts to
+  your phone. **Sentry:** alerts to a person.
 
-### Step 8: Automate SSL Renewal & Database Backups
-1. **SSL Auto-Renewal (`sudo crontab -e`):**
-   ```cron
-   0 3 1 */2 * certbot renew --pre-hook "docker compose -f /home/ubuntu/avn-nexora/docker-compose.yml stop nginx" --post-hook "docker compose -f /home/ubuntu/avn-nexora/docker-compose.yml -f /home/ubuntu/avn-nexora/docker-compose.prod.yml start nginx"
-   ```
-2. **Daily PostgreSQL Backup (`crontab -e`):**
-   ```cron
-   0 2 * * * docker compose -f /home/ubuntu/avn-nexora/docker-compose.yml exec -T postgres pg_dump -U avn_nexora avn_nexora | gzip > /home/ubuntu/backups/db_$(date +\%F).sql.gz
-   ```
-   *(OCI Always Free also includes **20 GB of Object Storage** for off-server backup copies.)*
+## 10. Prove it works before customers arrive
 
----
+[VPS step 10](11-devops/PRODUCTION_VPS.md#10-prove-it-works-before-customers-arrive): email, visitor
+addresses, virus scanner, 3D files, one real payment, parcel, return and refund. Write the evidence
+into the findings in the [launch blockers](PRODUCTION_LAUNCH_BLOCKERS.md).
 
-## 3. Low-Cost Domain & Business Email Recommendations
+## Known limits
 
-### Domain Registrars (Transparent, Low Renewal Cost)
-Avoid registrars with cheap first-year promos that spike on renewal:
-- **Cloudflare Registrar** *(best for `.com`, `.org`, `.net`)*: At-cost wholesale pricing (~\$10–\$11/yr for `.com`), free WHOIS privacy, and integrated DNS/DDoS protection. *(Does not currently support `.in`.)*
-- **Porkbun** *(best for `.in`, `.co.in`, `.io`, `.com`)*: Low transparent pricing (~\$6–\$8/yr for `.in`, ~\$11/yr for `.com`) with free WHOIS privacy.
-- **Namecheap / Spaceship**: Good alternative for `.in` domains (~₹500–₹700/yr).
-
-### Business Email (`you@example.com`)
-Separate **team inbox email** (`support@`, `hello@`) from **automated transactional email** (`noreply@` sent by Django):
-
-#### A. Team Business Inbox
-1. **Zoho Mail** *(Best value, especially in India)*:
-   - **Forever Free Plan:** Up to **5 users**, 5 GB/user, webmail + custom domain (**\$0/month**). *(No IMAP/SMTP client access on the free tier.)*
-   - **Mail Lite:** ~**₹59 / \$1 per user/month** (adds IMAP/POP/SMTP access).
-2. **Cloudflare Email Routing + Gmail** *(Free)*:
-   - Forward `support@example.com` → your Gmail for free if using Cloudflare DNS.
-3. **Namecheap Private Email / Titan / Hostinger**:
-   - ~\$1–\$1.50/user/month with standard IMAP/SMTP.
-
-#### B. Transactional Email for Django (`EMAIL_HOST`)
-Use a dedicated transactional SMTP provider on **port 587** (since OCI blocks port 25):
-- **Brevo (formerly Sendinblue):** **300 emails/day free** forever.
-- **Resend:** **3,000 emails/month free** (100/day).
-- **Zoho ZeptoMail:** Pay-as-you-go (~\$2.50 per 10,000 emails, no monthly fee).
-
-### Recommended Low-Cost Stack
-- **Domain:** Porkbun (`.in`) or Cloudflare Registrar (`.com`)
-- **Team Inbox:** Zoho Mail Free (or Mail Lite at ₹59/mo)
-- **Django App SMTP:** Brevo or Resend free tier on port `587`
+- **Oracle may reclaim an idle free server.** For accounts on the free plan only, Oracle can take back
+  a server that stays nearly idle for 7 days ([Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)).
+  The virus scanner keeps memory use up, but Pay As You Go (step 1) removes the risk.
+- **One server.** If it fails, the shop is down until it is restored from the off-site backup. Rehearse
+  that once ([PROD-009](PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)).
+- **Not run on a real Oracle server yet.** The first try (2026-12-22, free trial account, Hyderabad)
+  stopped at *Out of capacity*. The ARM build of the shop's own images is untested.

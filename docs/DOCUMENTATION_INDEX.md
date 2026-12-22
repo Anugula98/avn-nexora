@@ -150,7 +150,7 @@ Each of the 29 areas has a page in `07-api/api-modules/`, linked from the [API c
 | [DISASTER_RECOVERY.md](11-devops/DISASTER_RECOVERY.md) | What to do when something large is lost. |
 | [ENVIRONMENT_CONFIGURATION.md](11-devops/ENVIRONMENT_CONFIGURATION.md) | Every setting the code reads from the environment. |
 | [MONITORING_AND_LOGGING.md](11-devops/MONITORING_AND_LOGGING.md) | How to see that the system works, and what each alert means. |
-| [PRODUCTION_ORACLE_CLOUD.md](PRODUCTION_ORACLE_CLOUD.md) | Plan for running the whole stack on one Oracle Cloud server. Not used yet. |
+| [PRODUCTION_ORACLE_CLOUD.md](PRODUCTION_ORACLE_CLOUD.md) | Production on Oracle Cloud's free server, click by click, with every address and download. Not run on a real server yet. |
 | [PRODUCTION_RENDER.md](11-devops/PRODUCTION_RENDER.md) | Launch status |
 | [PRODUCTION_VPS.md](11-devops/PRODUCTION_VPS.md) | Running the whole shop on one rented Linux server with Docker Compose. Not run on a real server yet. |
 | [STAGING_RENDER.md](11-devops/STAGING_RENDER.md) | Production has its own page and file |

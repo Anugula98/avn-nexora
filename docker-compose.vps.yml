@@ -79,6 +79,9 @@ services:
 
   clamav:
     <<: *production
+    # ClamAV's Debian image: the same scanner, built for Intel/AMD and ARM (Oracle's free A1 server).
+    # clamav/clamav:1.4 in docker-compose.yml has no ARM build.
+    image: clamav/clamav-debian:1.4
     # The default network lets ClamAV download new virus signatures every day; without it the
     # signatures stay as old as the image. The analysis worker still has no way out.
     networks:
