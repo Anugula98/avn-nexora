@@ -63,8 +63,10 @@ After the deploy, on your own domain (`shop.example.in` below):
    later, and Always Free servers exist only in the home region.
 3. Recommended once the account works: *Billing > Upgrade and Manage Payment*, **Pay As You Go**.
    You still pay nothing while you stay inside the Always Free limits, and Oracle then does not
-   reclaim an idle free server (see [Known limits](#known-limits)). Set a budget alert of ₹1 at
-   *Billing > Budgets* so any charge is noticed at once.
+   reclaim an idle free server (see [Known limits](#known-limits)). Then *Billing > Budgets* >
+   *Create Budget*: the root compartment, monthly, amount 1. **A budget alone sends nothing:** open it >
+   *Budget Alert Rules* > *Create Budget Alert Rule*: *Actual Spend*, *Percentage of Budget*, `100`,
+   your email. Any charge is then noticed at once.
 
 ## 2. Create the server with the `avn-nexora-prod` stack
 
@@ -93,7 +95,8 @@ lost, do not apply: the stack's Terraform files must first get a new public key.
 If the job fails with *Out of host capacity* for `VM.Standard.A1.Flex`, Hyderabad has no free ARM room
 at that moment (it has only one availability domain). The network may already be created; that is
 fine. Press *Apply* again later, for example late at night, until it succeeds. Pay As You Go (step 1)
-usually gets room sooner and still costs nothing inside the free limits.
+usually gets room sooner and still costs nothing inside the free limits: on 2026-12-22 the Apply
+right after the upgrade succeeded, where the one before it had failed.
 
 **Add the public address.** <https://cloud.oracle.com/compute/instances> > `avn-nexora-prod` >
 *Networking* > the VNIC > *IP administration* > the private address > *Edit* > **Ephemeral public IP**
@@ -128,10 +131,17 @@ blocks every port except SSH with its own `iptables` rules. **Do not use `ufw` h
 does; on this image it conflicts with those rules. Instead:
 
 ```sh
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
+# The new rules must come before the REJECT rule, whose number differs between images
+# (5 on Canonical-Ubuntu-22.04-aarch64-2026.11.05-0), so look it up.
+n=$(sudo iptables -L INPUT -n --line-numbers | awk '$2=="REJECT" {print $1; exit}')
+sudo iptables -I INPUT "$n" -m state --state NEW -p tcp --dport 443 -j ACCEPT
+sudo iptables -I INPUT "$n" -m state --state NEW -p tcp --dport 80 -j ACCEPT
 sudo netfilter-persistent save
+sudo iptables -L INPUT -n --line-numbers
 ```
+
+The last command must show `dpt:80` and `dpt:443` **above** the `REJECT` line. A rule below it never
+takes effect.
 
 ## 4. Make the server safe
 
@@ -210,5 +220,11 @@ into the findings in the [launch blockers](PRODUCTION_LAUNCH_BLOCKERS.md).
 - **Not run on a real Oracle server yet.** The first try by hand (2026-12-22, free trial account,
   Hyderabad) stopped at *Out of capacity*. The `avn-nexora-prod` stack's Plan succeeded on 2026-12-22.
   Its first Apply (2026-12-22, 09:55 UTC) created the network, subnet, internet gateway and route
-  table, then stopped at *500-InternalError, Out of host capacity* for the server. The next Apply only
-  has the server left to create. The ARM build of the shop's own images is untested.
+  table, then stopped at *500-InternalError, Out of host capacity* for the server. After the upgrade
+  to Pay As You Go, the second Apply (2026-12-22, 11:35 UTC) created the server in 34 seconds: running,
+  2 OCPUs, 12 GB, Ubuntu 22.04. The same day it got an ephemeral public IP and the account a budget
+  of 1 a month with an email alert at 100 % of actual spend, and the Default Security List the
+  ingress rules for TCP 80 and 443. The server's own firewall allows 80 and 443 too (saved in
+  `/etc/iptables/rules.v4`): from outside, both ports now answer "connection refused" (nothing listens
+  yet) instead of timing out. Still to do: steps 4 to 10. The ARM build of the shop's own images is
+  untested.
