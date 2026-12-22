@@ -13,7 +13,8 @@ Files that belong to this guide:
 | File | What it does |
 | --- | --- |
 | `docker-compose.vps.yml` | Production overlay on `docker-compose.yml`: production settings, restarts, HTTPS, log rotation, Redis that keeps its queue, ClamAV that updates its signatures |
-| `infrastructure/nginx/vps.conf` | nginx with HTTPS; same routes as `default.conf` |
+| `infrastructure/nginx/vps.conf` | nginx with HTTPS; same routes as `default.conf`. Any other address (the bare IP, `www.`) is redirected to the host of `NEXT_PUBLIC_SITE_URL` |
+| `infrastructure/nginx/nginx-shop-host.envsh` | Works out that host for `vps.conf` when nginx starts |
 | `scripts/vps/deploy.sh` | Back up, build, switch over, check `/readyz` |
 | `scripts/vps/backup.sh` | Database and uploaded files, kept on the server and copied off it |
 
@@ -104,7 +105,7 @@ exit   # sign in again so the docker group applies
 ```
 
 ```sh
-docker compose version            # 2.24 or later
+docker compose version            # 2.24.4 or later
 sudo install -d -o avn -g avn /opt/avn
 git clone <repository URL> /opt/avn
 cd /opt/avn

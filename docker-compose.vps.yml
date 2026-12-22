@@ -4,7 +4,7 @@
 #
 # The server's .env holds the PRODUCTION values (never commit it; .env is git-ignored). Compose also
 # reads it for the shop's build arguments (NEXT_PUBLIC_*), so one file serves both.
-# Needs Docker Compose 2.24 or later (for !reset).
+# Needs Docker Compose 2.24.4 or later (for !reset and !override).
 
 x-production: &production
   restart: unless-stopped
@@ -97,9 +97,13 @@ services:
     <<: *production
     ports:
       - "443:443"
-    volumes:
-      # Replaces the plain-http default.conf (same target path).
-      - ./infrastructure/nginx/vps.conf:/etc/nginx/conf.d/default.conf:ro
+    environment:
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+    # Replaces the plain-http default.conf. vps.conf is a template: the image's start script writes
+    # it to conf.d/default.conf with the shop's host name filled in (see the top of vps.conf).
+    volumes: !override
+      - ./infrastructure/nginx/vps.conf:/etc/nginx/templates/default.conf.template:ro
+      - ./infrastructure/nginx/nginx-shop-host.envsh:/docker-entrypoint.d/15-shop-host.envsh:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
 
 volumes:
