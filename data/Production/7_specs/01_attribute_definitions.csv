@@ -1,0 +1,21 @@
+code,name,group_code,product_type,description,data_type,unit,default_value,validation_rules,is_filterable,is_searchable,is_comparable,is_variant_attribute,is_visible,is_active,position
+diameter,Filament diameter,material-properties,filament,,text,,,{},false,false,true,false,true,true,10
+net_weight,Net weight,packaging,filament,,text,,,{},false,false,true,false,true,true,20
+nozzle_temperature,Nozzle temperature,temperature-specifications,filament,,text,,,{},false,false,true,false,true,true,30
+bed_temperature,Bed temperature,temperature-specifications,filament,,text,,,{},false,false,true,false,true,true,40
+heat_resistance,Heat resistance,temperature-specifications,filament,,text,,,{},false,false,true,false,true,true,50
+max_print_speed,Max print speed,printing-performance,filament,,text,,,{},false,false,true,false,true,true,60
+cooling_fan,Part cooling fan,printing-performance,filament,,text,,,{},false,false,true,false,true,true,70
+print_surface,Print surface,printing-performance,filament,,text,,,{},false,false,true,false,true,true,80
+printing_difficulty,Printing difficulty,printing-performance,filament,,text,,,{},false,false,true,false,true,true,90
+detail_resolution,Detail resolution,printing-performance,filament,,text,,,{},false,false,true,false,true,true,100
+nozzle_type,Nozzle,compatibility,filament,,text,,,{},false,false,true,false,true,true,110
+enclosure,Enclosure,compatibility,filament,,text,,,{},false,false,true,false,true,true,120
+bambu_ams,Bambu Lab AMS,compatibility,filament,,text,,,{},false,false,true,false,true,true,130
+toughness,Toughness,material-properties,filament,,text,,,{},false,false,true,false,true,true,140
+flexibility,Flexibility,material-properties,filament,,text,,,{},false,false,true,false,true,true,150
+warping,Warping,material-properties,filament,,text,,,{},false,false,true,false,true,true,160
+odour,Odour while printing,material-properties,filament,,text,,,{},false,false,true,false,true,true,170
+abrasive,Abrasive,material-properties,filament,,text,,,{},false,false,true,false,true,true,180
+dry_before_use,Dry before use,material-properties,filament,,text,,,{},false,false,true,false,true,true,190
+post_processing,Post-processing,material-properties,filament,,text,,,{},false,false,true,false,true,true,200

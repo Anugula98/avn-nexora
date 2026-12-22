@@ -15,6 +15,10 @@
   powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP> -DryRun
   powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP>
 
+.EXAMPLE
+  # Only the filament specifications and highlights (7_specs), into a shop that has products:
+  powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP> -SpecsOnly -DryRun
+
 .NOTES
   Always checks everything first; saves only if the check has 0 errors, and then all-or-nothing.
   Stops if the shop already has products, unless -Force. The drafts folder is never imported.
@@ -23,6 +27,7 @@
 param(
     [switch]$DryRun,
     [switch]$Force,
+    [switch]$SpecsOnly,
     [string]$Server = "",
     [string]$User = "avn",
     [string]$Key = "$HOME\.ssh\avn_oracle.key",
@@ -34,11 +39,13 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repo = Resolve-Path (Join-Path $here "..\..")
 $dryFlag = if ($DryRun) { "1" } else { "0" }
 $forceFlag = if ($Force) { "1" } else { "0" }
+$onlyFlag = if ($SpecsOnly) { "specs" } else { "" }
 
 if ($Server -eq "") {
     Write-Host "Importing on this PC (database from .env.local / .env)" -ForegroundColor Cyan
     $env:AVN_IMPORT_DRY = $dryFlag
     $env:AVN_IMPORT_FORCE = $forceFlag
+    $env:AVN_IMPORT_ONLY = $onlyFlag
     $env:AVN_IMPORT_DIR = $here
     Push-Location $repo
     try {
@@ -46,7 +53,7 @@ if ($Server -eq "") {
         $code = $LASTEXITCODE
     } finally {
         Pop-Location
-        Remove-Item Env:AVN_IMPORT_DRY, Env:AVN_IMPORT_FORCE, Env:AVN_IMPORT_DIR -ErrorAction SilentlyContinue
+        Remove-Item Env:AVN_IMPORT_DRY, Env:AVN_IMPORT_FORCE, Env:AVN_IMPORT_ONLY, Env:AVN_IMPORT_DIR -ErrorAction SilentlyContinue
     }
     exit $code
 }
@@ -65,7 +72,7 @@ scp -i $Key -r -q @($files.FullName) "${target}:$tmp/"
 if ($LASTEXITCODE -ne 0) { throw "Copying the files to the server failed." }
 
 $remote = "chmod -R a+rwX $tmp && cd $AppDir && $dc cp $tmp/. backend:$tmp && " +
-          "$dc exec -T -e AVN_IMPORT_DIR=$tmp -e AVN_IMPORT_DRY=$dryFlag -e AVN_IMPORT_FORCE=$forceFlag " +
+          "$dc exec -T -e AVN_IMPORT_DIR=$tmp -e AVN_IMPORT_DRY=$dryFlag -e AVN_IMPORT_FORCE=$forceFlag -e AVN_IMPORT_ONLY=$onlyFlag " +
           "-e AVN_BACKEND_DIR=/app backend python $tmp/import_all.py; " +
           "status=`$?; $dc exec -T -u root backend rm -rf $tmp; rm -rf $tmp; exit `$status"
 ssh -i $Key $target $remote

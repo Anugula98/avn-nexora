@@ -3,6 +3,7 @@
 Run through import_all.ps1 (on this PC or on the server), or directly:
     python data/Production/import_all.py            (real import)
     AVN_IMPORT_DRY=1 python data/Production/import_all.py   (check only)
+    AVN_IMPORT_ONLY=specs python data/Production/import_all.py   (only 7_specs, into a live shop)
 
 Safety:
 - Everything first runs as a check inside a transaction that is rolled back.
@@ -11,13 +12,19 @@ Safety:
 - It stops if the shop already has products (a second run would overwrite changes made
   in admin). Set AVN_IMPORT_FORCE=1 only if you mean to load the files again.
 - The drafts/ folder is never imported.
+- Specs only (AVN_IMPORT_ONLY=specs) works on a shop that already has products. It fills only
+  what is still empty: a specification or highlight already set in admin is kept, unless
+  AVN_IMPORT_FORCE=1.
 
 Environment variables: AVN_IMPORT_DIR (folder with the files, default: this file's folder),
-AVN_IMPORT_DRY=1 (check only), AVN_IMPORT_FORCE=1, AVN_BACKEND_DIR (folder with manage.py).
+AVN_IMPORT_DRY=1 (check only), AVN_IMPORT_FORCE=1, AVN_IMPORT_ONLY=specs,
+AVN_BACKEND_DIR (folder with manage.py).
 """
 
 from __future__ import annotations
 
+import csv
+import io
 import logging
 import os
 import sys
@@ -27,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("AVN_IMPORT_DIR") or HERE)
 DRY = os.environ.get("AVN_IMPORT_DRY") == "1"
 FORCE = os.environ.get("AVN_IMPORT_FORCE") == "1"
+SPECS_ONLY = os.environ.get("AVN_IMPORT_ONLY") == "specs"
 
 for candidate in (os.environ.get("AVN_BACKEND_DIR"), HERE.parents[1] / "backend", Path.cwd()):
     if candidate and (Path(candidate) / "manage.py").exists():
@@ -46,8 +54,9 @@ from django.contrib.auth import get_user_model  # noqa: E402
 from django.db import connection, transaction  # noqa: E402
 from django.test import RequestFactory  # noqa: E402
 
+from catalog.attribute_csv import import_attribute_csv_text  # noqa: E402
 from catalog.compatibility_csv import import_compatibility_csv_text  # noqa: E402
-from catalog.models import Brand, Category, Product, ProductVariant  # noqa: E402
+from catalog.models import AttributeValue, Brand, Category, Product, ProductVariant  # noqa: E402
 from cms.models import AboutSettings, Page  # noqa: E402
 from inventory.models import Warehouse  # noqa: E402
 from inventory.wms_csv import import_wms_csv_text  # noqa: E402
@@ -76,6 +85,72 @@ def inventory_step(dataset):
     return run
 
 
+def attribute_step(dataset):
+    def run(text, request):
+        return import_attribute_csv_text(dataset, text)
+
+    return run
+
+
+def rows_of(text):
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def product_values_step(text, request):
+    """Specification values; one already set (in admin) is kept unless FORCE."""
+    rows = rows_of(text)
+    if not FORCE:
+        have = set(
+            AttributeValue.objects.values_list("product__slug", "definition__code")
+        )
+        rows = [r for r in rows if (r["product_slug"], r["attribute_code"]) not in have]
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=["product_slug", "attribute_code", "value"])
+    writer.writeheader()
+    writer.writerows(rows)
+    return import_attribute_csv_text("product_values", out.getvalue())
+
+
+def product_details_step(text, request):
+    """Highlights (separated by |), shipping weight and size; only fills empty fields unless FORCE."""
+    count, errors = 0, []
+    for line, row in enumerate(rows_of(text), start=2):
+        product = Product.objects.filter(slug=row["product_slug"].strip()).first()
+        if product is None:
+            errors.append(f"Row {line}: unknown product_slug '{row['product_slug']}'")
+            continue
+        changed = []
+        highlights = [h.strip() for h in (row.get("highlights") or "").split("|") if h.strip()]
+        if highlights and (FORCE or not product.highlights):
+            product.highlights = highlights
+            changed.append("highlights")
+        weight = (row.get("weight_grams") or "").strip()
+        if weight:
+            if not weight.isdigit():
+                errors.append(f"Row {line}: weight_grams must be whole grams, got '{weight}'")
+                continue
+            if FORCE or not product.weight_grams:
+                product.weight_grams = int(weight)
+                changed.append("weight_grams")
+        size = (row.get("dimensions_cm") or "").strip()
+        if size and (FORCE or not product.dimensions_cm):
+            product.dimensions_cm = size
+            changed.append("dimensions_cm")
+        if changed:
+            product.save(update_fields=[*changed, "updated_at"])
+            count += 1
+    return count, errors
+
+
+# Filament specifications, highlights and shipping weights (7_specs). Also run on their own
+# with AVN_IMPORT_ONLY=specs, after the shop has its products.
+SPEC_STEPS = [
+    ("7_specs/01_attribute_definitions.csv", "specification fields", attribute_step("definitions")),
+    ("7_specs/02_attribute_mappings.csv", "specification fields for filament", attribute_step("mappings")),
+    ("7_specs/03_product_attribute_values.csv", "specification values (empty ones only)", product_values_step),
+    ("7_specs/04_product_details.csv", "highlights and weights (empty ones only)", product_details_step),
+]
+
 # (file, label, how to import). Order matters: each step needs the ones before it.
 STEPS = [
     ("1_catalogue/01_brands.csv", "brands", admin_step(Brand)),
@@ -103,6 +178,7 @@ STEPS = [
     ("4_inventory/06_reorder_rules.csv", "reorder rules", inventory_step("reorder_rules")),
     ("5_compatibility/01_compatibility_types.csv", "compatibility types", service_step(import_compatibility_csv_text, "types")),
     ("5_compatibility/02_compatibility_rules.csv", "compatibility rules", service_step(import_compatibility_csv_text, "rules")),
+    *SPEC_STEPS,
 ]
 # Site pages: only when they do not exist yet, so a run never wipes text typed in admin.
 SITE = [
@@ -118,6 +194,8 @@ class Failed(Exception):
 def run_all(request) -> int:
     """Run every step; return the number of errors."""
     total = 0
+    if SPECS_ONLY:
+        return run_steps(SPEC_STEPS, request)
     # Step 0: the new database starts with godown AVN-WH-001; the launch code is W-0001.
     if not Warehouse.objects.filter(code="W-0001").exists():
         renamed = Warehouse.objects.filter(code="AVN-WH-001").update(code="W-0001")
@@ -128,6 +206,11 @@ def run_all(request) -> int:
             print(f"  SKIP {label}: already in the shop (edit it in admin)")
         else:
             steps.append((rel, label, func))
+    return total + run_steps(steps, request)
+
+
+def run_steps(steps, request) -> int:
+    total = 0
     for rel, label, func in steps:
         path = DATA / rel
         if not path.exists():
@@ -146,7 +229,11 @@ def main() -> None:
     db = connection.settings_dict
     print(f"Database: {db.get('NAME')} on {db.get('HOST') or 'localhost'}")
     print(f"Files:    {DATA}")
-    if ProductVariant.objects.exists() and not FORCE:
+    if SPECS_ONLY:
+        print("Only the specifications (7_specs).")
+        if not Product.objects.exists():
+            sys.exit("STOPPED: the shop has no products yet. Run the full import first.")
+    elif ProductVariant.objects.exists() and not FORCE:
         sys.exit(
             f"STOPPED: the shop already has {ProductVariant.objects.count()} SKUs. A second import "
             "would overwrite changes made in admin. Set AVN_IMPORT_FORCE=1 (-Force) to load again."
@@ -179,6 +266,9 @@ def main() -> None:
                 raise Failed
     except Failed:
         sys.exit(f"\nSTOPPED: {errors} errors. Nothing was saved.")
+    if SPECS_ONLY:
+        print(f"\nDONE. Specification values in the shop: {AttributeValue.objects.count()}.")
+        return
     print(
         f"\nDONE. Products {Product.objects.count()}, SKUs {ProductVariant.objects.count()}, "
         f"brands {Brand.objects.count()}, categories {Category.objects.count()}, "

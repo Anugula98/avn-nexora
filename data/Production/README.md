@@ -52,6 +52,7 @@ editor or in Google Sheets with the columns set to *plain text*. The admin also 
 | `4_inventory/` | Godown `W-0001`, 13 storage areas, stock policies, supplier sheet, opening stock count sheet, reorder rules | Yes (stock after counting) |
 | `5_compatibility/` | Compatibility types and 1 rule | Yes |
 | `6_site/` | About page settings, 5 policy pages (drafts with `[placeholders]`) | Yes |
+| `7_specs/` | 20 filament specification fields, 315 values for the 16 products, highlights, a column for shipping weight | Yes (also on its own with `-SpecsOnly`) |
 | `drafts/` | The 72 unfinished products with their brands, categories, tax and compatibility rows | **Not at launch** |
 | `reference/` | Code lists: brands, categories, products, old → new SKU map, colours, materials, godowns, suppliers | No, for looking up |
 
@@ -73,7 +74,7 @@ powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server 
 On this PC (the database in `.env.local` / `.env`): leave out `-Server <server IP>`.
 
 What it does:
-- It renames the godown `AVN-WH-001` to `W-0001` (step 0), then imports steps 1–6.
+- It renames the godown `AVN-WH-001` to `W-0001` (step 0), then imports steps 1–7.
 - It checks everything first. It saves only when the check has 0 errors, and then saves all or
   nothing.
 - It stops if the shop already has products, so a second run can't overwrite changes made in
@@ -149,6 +150,30 @@ python backend/manage.py import_compatibility_csv --type rules --file data/Produ
 
 Then, in admin, fill in the real phone number, address and the `[placeholders]` in the policy
 pages, and publish them. GSTIN stays empty until you are GST registered.
+
+### Step 7: specifications, highlights and shipping weight
+
+Into a shop that already has its products (the full import above includes this step):
+```powershell
+powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP> -SpecsOnly -DryRun
+powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP> -SpecsOnly
+```
+It fills only what is still empty, so a value changed in admin stays; `-Force` overwrites.
+Run it again after adding weights to `04_product_details.csv`: it fills them in.
+
+| File | What it holds |
+|---|---|
+| `01_attribute_definitions.csv` | The 20 fields (diameter, temperatures, speed, nozzle, AMS…) for product type `filament`, in the groups the shop already has |
+| `02_attribute_mappings.csv` | Shows those fields on every filament |
+| `03_product_attribute_values.csv` | The values per product |
+| `04_product_details.csv` | Highlights (separated by `\|`), `weight_grams` and `dimensions_cm`, both blank |
+
+Where the values come from: AlmightyFila's product pages (their "Recommended printing settings"
+and "Material Details", read 2026-12-23), whose 16 filaments match ours. The values are their
+figures in our own wording; the highlights are our own text. Check them against your supplier's
+spec sheet. **Shipping weight is blank**: weigh one packed 1 kg spool (box included) and fill
+`weight_grams` for all 16 (×5 and ×10 for the packs).
+
 
 ---
 
