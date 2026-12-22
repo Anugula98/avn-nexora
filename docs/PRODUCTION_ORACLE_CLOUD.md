@@ -270,6 +270,10 @@ the expected orders. Add Hostinger's SPF, DKIM and DMARC records so the mails do
 
 [VPS step 7](11-devops/PRODUCTION_VPS.md#7-https-certificate) unchanged (Let's Encrypt, free).
 
+Before the domain exists, `<IP with dashes>.sslip.io` (a free name that always points to that IP)
+gets a certificate the same way, for a rehearsal with test keys. The switch to the real domain is in
+[Running the Oracle server, step 8](11-devops/ORACLE_SERVER_RUNBOOK.md#8-launch-day-from-the-rehearsal-address-to-the-real-domain).
+
 ## 8. Backups off the server
 
 Oracle's Object Storage has **20 GB free**: enough for daily database backups and the uploaded files.
@@ -314,7 +318,7 @@ into the findings in the [launch blockers](PRODUCTION_LAUNCH_BLOCKERS.md).
   The virus scanner keeps memory use up, but Pay As You Go (step 1) removes the risk.
 - **One server.** If it fails, the shop is down until it is restored from the off-site backup. Rehearse
   that once ([PROD-009](PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)).
-- **Not run on a real Oracle server yet.** The first try by hand (2026-12-22, free trial account,
+- **Rehearsal running, not launched.** The first try by hand (2026-12-22, free trial account,
   Hyderabad) stopped at *Out of capacity*. The `avn-nexora-prod` stack's Plan succeeded on 2026-12-22.
   Its first Apply (2026-12-22, 09:55 UTC) created the network, subnet, internet gateway and route
   table, then stopped at *500-InternalError, Out of host capacity* for the server. After the upgrade
@@ -325,4 +329,9 @@ into the findings in the [launch blockers](PRODUCTION_LAUNCH_BLOCKERS.md).
   `/etc/iptables/rules.v4`): from outside, both ports now answer "connection refused" (nothing listens
   yet) instead of timing out. Step 4 (accounts, SSH, updates, fail2ban, swap) was done the same day and survives a restart.
   Step 6 the same day: Docker, the code, `.env` without the domain and outside accounts, and a
-  successful first ARM build. Still to do: step 5 (no domain yet), the rest of `.env`, steps 7 to 10.
+  successful first ARM build. Later that day a rehearsal at the free `<IP with dashes>.sslip.io`
+  address, with test keys and a test mailbox: Let's Encrypt certificate (renewal dry run passed),
+  first deploy of `e68b954` with every service up and `/readyz` 200, nightly local backups. Using
+  the server from now on, and the switch to the real domain:
+  [Running the Oracle server](11-devops/ORACLE_SERVER_RUNBOOK.md). Still to do: the domain (step 5),
+  live keys, off-server backups, the step 10 checks.
