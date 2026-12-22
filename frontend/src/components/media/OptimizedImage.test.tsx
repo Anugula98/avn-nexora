@@ -287,17 +287,18 @@ describe("OptimizedImage Component", () => {
     });
 
     it("applies object-fit and object-position", () => {
+      // A valid CSS value: like browsers, jsdom drops invalid ones such as "top-left".
       render(
         <OptimizedImage
           src={validCloudinaryUrl}
           alt="Test image"
           objectFit="contain"
-          objectPosition="top-left"
+          objectPosition="left top"
         />
       );
       const img = screen.getByAltText("Test image") as HTMLImageElement;
       expect(img.style.objectFit).toBe("contain");
-      expect(img.style.objectPosition).toBe("top-left");
+      expect(img.style.objectPosition).toBe("left top");
     });
 
     it("merges custom styles with defaults", () => {

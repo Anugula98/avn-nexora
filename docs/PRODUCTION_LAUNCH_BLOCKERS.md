@@ -8,15 +8,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 
 | | Number |
 | --- | --- |
-| Findings in total | 109 |
-| Open | 43 |
+| Findings in total | 110 |
+| Open | 44 |
 | Open P0 | 8 |
 | Open P1 | 26 |
 | Open P2 | 6 |
-| Open P3 | 3 |
+| Open P3 | 4 |
 | Open, confirmed blockers | 31 |
 | Open, potential blockers that need a check | 9 |
-| Open, non-blocking improvements | 3 |
+| Open, non-blocking improvements | 4 |
 | Resolved | 66 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
@@ -149,6 +149,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-018](#prod-018) | SMS is not built | Non-blocking improvement | Open | Product owner |
 | [PROD-020](#prod-020) | Two open choices for page speed | Non-blocking improvement | Open | Engineering lead |
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
+| [PROD-116](#prod-116) | CI ignores a Pillow advisory that has no fix yet | Non-blocking improvement | Open | Engineering |
 
 ## Resolved findings
 
@@ -2729,6 +2730,29 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Responsible role | Accountant, engineering |
 | Status | Resolved |
 | Resolution notes | 2026-12-21: confirmed: online payment, the catch-up job and the invoice list issued company invoices without the GSTIN (the new tests failed without the fix). Now the invoice looks up the company of the order when no GSTIN is given. Tested in `b2b/tests/test_company_invoice_gstin.py`. Approved by the owner; the accountant has not checked it yet. Invoices issued before cannot change |
+
+### PROD-116
+
+| | |
+| --- | --- |
+| Title | CI ignores a Pillow advisory that has no fix yet |
+| Priority | P3 |
+| Category | Security |
+| Classification | Non-blocking improvement |
+| Description | GHSA-rr9w-vmjp-9cg9 (medium, published 2026-12-22): in Pillow 13.0.0 and older, ImageMath's integer divide and modulo crash the process on `INT32_MIN / -1`, reachable with a crafted TIFF. Pillow has no fixed version yet. The backend audit in CI ignores this one ID so that it keeps catching every other advisory. |
+| Business impact | None today: the shop never runs ImageMath |
+| Technical impact | `pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9` in `.github/workflows/ci.yml` |
+| Evidence | Main's CI failed on 2026-12-22 at `0060b41` (`Security audit (pip-audit)`); `pip-audit -r requirements.lock` lists only this advisory; no `ImageMath` in `backend/` |
+| Affected module | CI, all apps that read images |
+| Affected file paths | `.github/workflows/ci.yml`, `backend/requirements.lock`, `backend/pyproject.toml` |
+| Root cause | The advisory came out before the fix |
+| Recommended resolution | When Pillow releases the fix: raise `pillow` in `requirements.lock` (and the lower bound in `pyproject.toml`), remove the `--ignore-vuln`, run both test suites |
+| Dependencies | — |
+| Required testing | CI's `Security audit (pip-audit)` passes without the ignore |
+| Acceptance criteria | No ignored advisory in CI |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | 2026-12-22: ignore approved by the owner. Never ignore another ID this way without the owner's OK and an entry here |
 
 ## Keeping this file up to date
 
