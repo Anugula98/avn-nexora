@@ -2,8 +2,8 @@
 
 Written 2026-12-22 for the production server `avn-nexora-prod` on Oracle Cloud. How it was built is in
 [Production on Oracle Cloud](../PRODUCTION_ORACLE_CLOUD.md); this page is for **using** it: signing
-in, changing a setting, deploying, rolling back, backups, the switch from the rehearsal address to the
-real domain, and what to do when something breaks.
+in, changing a setting, deploying and rolling back (also from a GitHub button), backups, the switch
+from the rehearsal address to the real domain, and what to do when something breaks.
 
 **Launch status: NO-GO** until every check in [step 10 of the VPS guide](PRODUCTION_VPS.md#10-prove-it-works-before-customers-arrive)
 passes. See the [launch blockers](../PRODUCTION_LAUNCH_BLOCKERS.md).
@@ -113,6 +113,8 @@ The secrets marked *generated* were made on the server and must stay as they are
 
 ## 6. Deploy a new version
 
+Once section 12 is set up, the **Deploy** button in GitHub does all of this without SSH.
+
 1. Merge to `main` on GitHub and wait until CI is green.
 2. Sign in as `avn` and run:
 
@@ -128,6 +130,8 @@ The secrets marked *generated* were made on the server and must stay as they are
 A specific commit or tag: `bash scripts/vps/deploy.sh <commit>`.
 
 ## 7. Roll back
+
+With section 12 set up: the **Rollback** button in GitHub.
 
 The deploy prints `deploy: <previous> -> <new>`; the same lines are in `/opt/avn/deploy-history.log`.
 
@@ -250,6 +254,145 @@ Restore drill (every 3 months, into a separate test database): [VPS step 10](PRO
 | Every week | `df -h /`, `tail /var/backups/avn/backup.log`, the bucket has new files |
 | Every month | as `ubuntu`: `sudo apt update && sudo apt upgrade -y`, then `sudo reboot` at a quiet hour; afterwards `dc ps` |
 | Every 3 months | The restore drill |
+
+## 12. Deploy and roll back from GitHub (no SSH)
+
+Two buttons in GitHub > *Actions*: **Deploy** ([`deploy.yml`](../../.github/workflows/deploy.yml))
+and **Rollback** ([`rollback.yml`](../../.github/workflows/rollback.yml)). They run the same
+`deploy.sh` as sections 6 and 7, and the whole deploy output shows in the run's log. A run that
+fails on the server fails in GitHub too.
+
+How it is kept safe:
+
+- A **separate key** made only for GitHub, not your own `avn_oracle.key`. On the server this key
+  can do nothing but run [`scripts/vps/deploy-gate.sh`](../../scripts/vps/deploy-gate.sh): no
+  shell, no file copy, no tunnels. The gate accepts only `deploy <main, a tag or a commit on main>`
+  and `rollback <a commit that was live before>`.
+- **Deploy** checks first that the commit is on `main` and that CI passed on it.
+- Both wait for **your approval click** (the GitHub environment `production`), and only one runs
+  at a time.
+- The server's identity is pinned (`DEPLOY_KNOWN_HOSTS`), so GitHub will not talk to an impostor.
+- If GitHub loses the connection halfway, the deploy still finishes on the server; its log is in
+  `~/deploy-logs/` (as `avn`).
+
+### One-time setup
+
+Do these once, in this order. PC steps are Windows PowerShell; replace `<server IP>` each time.
+
+1. **Put the gate on the server.** Merge the change that added `scripts/vps/deploy-gate.sh` to
+   `main`, wait for green CI, then deploy it once the old way (section 6). Check, signed in as
+   `avn`: `ls /opt/avn/scripts/vps/deploy-gate.sh` shows the file.
+
+2. **Make the GitHub key** (PC). When it asks for a passphrase, press Enter twice (GitHub cannot
+   type one):
+
+   ```powershell
+   ssh-keygen -t ed25519 -C "github-actions-deploy" -f $HOME\.ssh\avn_github_deploy
+   ```
+
+   This makes `avn_github_deploy` (private, goes to GitHub) and `avn_github_deploy.pub` (public,
+   goes to the server).
+
+3. **Add it to the server, locked to the gate** (PC). This makes a backup of the key list
+   (`authorized_keys.bak`) and adds one line with the lock in front of the key:
+
+   ```powershell
+   $pub = (Get-Content $HOME\.ssh\avn_github_deploy.pub -Raw).Trim()
+   ```
+
+   ```powershell
+   $line = 'command="bash /opt/avn/scripts/vps/deploy-gate.sh",no-port-forwarding,no-agent-forwarding,no-pty,no-X11-forwarding,no-user-rc ' + $pub
+   ```
+
+   ```powershell
+   $remote = 'cp ~/.ssh/authorized_keys ~/.ssh/authorized_keys.bak && sed -i -e ''$a\'' ~/.ssh/authorized_keys && tr -d ''\r'' >> ~/.ssh/authorized_keys'
+   ```
+
+   ```powershell
+   $line | ssh -i $HOME\.ssh\avn_oracle.key avn@<server IP> $remote
+   ```
+
+4. **Check the lock** (PC). Your own sign-in must still work (section 2):
+
+   ```powershell
+   ssh -i $HOME\.ssh\avn_oracle.key avn@<server IP> "tail -n 1 ~/.ssh/authorized_keys"
+   ```
+
+   shows the line starting `command="bash /opt/avn/scripts/vps/deploy-gate.sh"`. And the new key
+   must refuse anything else (this deploys nothing):
+
+   ```powershell
+   ssh -i $HOME\.ssh\avn_github_deploy avn@<server IP> hello
+   ```
+
+   must answer `deploy-gate: refused: unknown command 'hello'`. If it opens a shell or runs
+   something, stop: the lock is not in place. Delete the line (step 8 of this list) and redo step 3.
+
+5. **Copy the server's identity** (PC). This asks the server over your already-trusted sign-in, so
+   the answer is genuine:
+
+   ```powershell
+   $hostkey = ssh -i $HOME\.ssh\avn_oracle.key avn@<server IP> "cat /etc/ssh/ssh_host_ed25519_key.pub"
+   ```
+
+   ```powershell
+   "<server IP> $(($hostkey -split ' ')[0..1] -join ' ')" | Set-Clipboard
+   ```
+
+   The clipboard now holds one line like `203.0.113.7 ssh-ed25519 AAAA...`. Keep it for step 6.
+
+6. **GitHub: the environment and the 3 secrets** (browser, on the repository):
+   1. *Settings* > *Environments* > *New environment* > name `production` > *Configure
+      environment*.
+   2. Tick *Required reviewers*, add yourself, *Save protection rules*. (Leave *Prevent
+      self-review* unticked, or you cannot approve your own runs.)
+   3. *Deployment branches and tags* > *Selected branches and tags* > *Add deployment branch or tag
+      rule* > `main`.
+   4. Under *Environment secrets* > *Add environment secret*, three times (add them **here**, not
+      under the repository's *Secrets and variables*, so only approved runs can read them):
+
+      | Name | Value |
+      | --- | --- |
+      | `DEPLOY_HOST` | the server IP, nothing else |
+      | `DEPLOY_KNOWN_HOSTS` | paste the line from step 5 |
+      | `DEPLOY_SSH_KEY` | the private key: run `Get-Content $HOME\.ssh\avn_github_deploy -Raw \| Set-Clipboard` and paste, including the `-----BEGIN` and `-----END` lines |
+
+7. **Keep the private key safe** (PC). Save `avn_github_deploy` in your password manager, then
+   delete the file from the PC (GitHub has its copy; the `.pub` file can stay):
+
+   ```powershell
+   Remove-Item $HOME\.ssh\avn_github_deploy
+   ```
+
+8. **To take the key away later** (lost, leaked, or no longer wanted): signed in as `avn`, run
+   `sed -i '/github-actions-deploy/d' ~/.ssh/authorized_keys`, then delete the 3 secrets in
+   GitHub. Make a new key with steps 2–7.
+
+### Deploy with the button
+
+1. Merge to `main` and wait until CI is green.
+2. GitHub > *Actions* > **Deploy** > *Run workflow*. Leave *Use workflow from* on `main` and the box
+   on `main` (or type a tag or a commit hash) > *Run workflow*.
+3. The first job checks the commit and CI. Then the run waits: open it > *Review deployments* >
+   tick `production` > *Approve and deploy*.
+4. Watch the log. It ends with `deploy: <commit> is live` and `deploy.sh exited with 0`, and the
+   run turns green. Then check the shop as in section 6, step 3.
+
+If it says *CI has not passed*, wait for CI to finish (or fix it) and run again. A red run after
+the switch-over shows the same advice as section 10; you can roll back with the next button.
+
+### Roll back with the button
+
+GitHub > *Actions* > **Rollback** > *Run workflow*:
+
+- **Empty box** = undo the last deploy (go back to the commit that was live before it).
+- Or a commit from the *recent deploys* list the rollback prints, or from `deploy-history.log`
+  (section 7). Only commits that were live before are accepted.
+
+Approve it as above. As in section 7, this puts back the code, not the database.
+
+Deploys from the server by hand (sections 6 and 7) still work, and a manual deploy and a button
+deploy should not run at the same time.
 
 ## Done on the server so far
 
