@@ -12,7 +12,7 @@ from django.contrib import admin, messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import QuerySet
+from django.db.models import F, Min, QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
@@ -477,7 +477,11 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     class Media:
         css = {"all": ("catalog/admin_ui.css",)}
         js = ("catalog/admin_ui.js",)
+    # The product code (000001) is the part of the SKUs before the dash (000001-01); it takes the
+    # place of the PK column (show_record_pk) and the list is sorted by it.
+    show_record_pk = False
     list_display = (
+        "product_code",
         "image_preview",
         "name",
         "sku_codes",
@@ -617,8 +621,13 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     )
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Product]:
-        products = super().get_queryset(request)
+        products = super().get_queryset(request).annotate(first_sku=Min("variants__sku"))
         return products.prefetch_related("variants", "media_links__media_asset")
+
+    def get_ordering(self, request: HttpRequest) -> list[Any]:
+        # An F() is resolved only when the query runs, after get_queryset added first_sku.
+        # Products without SKUs (new drafts) come last.
+        return [F("first_sku").asc(nulls_last=True), "pk"]
 
     @action(description="Export All CSV", url_path="export-all-csv", permissions=["view"])
     def export_all_csv_action(self, request: HttpRequest) -> HttpResponse:
@@ -772,6 +781,12 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             self._clone_product(src)
             cloned += 1
         messages.success(request, f"Duplicated {cloned} product(s) (saved as inactive drafts).")
+
+    @admin.display(description="Code", ordering="first_sku")
+    def product_code(self, obj: Product) -> str:
+        """000001 for SKUs 000001-01, 000001-02; "—" without SKUs or when they disagree."""
+        codes = {v.sku.rsplit("-", 1)[0] for v in obj.variants.all()}
+        return codes.pop() if len(codes) == 1 else "—"
 
     @admin.display(description="SKU(s)")
     def sku_codes(self, obj: Product) -> str:
