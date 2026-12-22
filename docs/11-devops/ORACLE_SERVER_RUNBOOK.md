@@ -99,7 +99,7 @@ The secrets marked *generated* were made on the server and must stay as they are
 | Variable | Rehearsal (now) | At launch | Who fills it in |
 | --- | --- | --- | --- |
 | `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`, `METRICS_TOKEN`, `SHIPROCKET_WEBHOOK_TOKEN`, `SUPPORT_INBOUND_WEBHOOK_SECRET` | generated | unchanged | nobody |
-| `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `PUBLIC_API_ORIGIN`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL` | the sslip.io address | the domain ([step 8](#8-launch-day-from-the-rehearsal-address-to-the-real-domain)) | one `sed` command |
+| `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `PUBLIC_API_ORIGIN`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `INTERNAL_API_URL` | the sslip.io address | the domain ([step 8](#8-launch-day-from-the-rehearsal-address-to-the-real-domain)) | one `sed` command |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS` | `smtp.gmail.com`, `587`, `True` | `smtp.hostinger.com`, `587`, `True` | step 8 |
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | the Gmail address and its app password | the Hostinger mailbox (for example `orders@` the domain) and its password | you |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | `rzp_test_...` keys | `rzp_live_...` keys (Razorpay dashboard in Live mode > *API Keys*) | you |

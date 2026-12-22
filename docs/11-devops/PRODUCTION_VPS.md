@@ -148,7 +148,7 @@ Write `shop.example.in` as your own domain everywhere.
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | your mail provider's; port `587`, TLS `True` |
 | `NEXT_PUBLIC_SITE_URL` | `https://shop.example.in` (links in emails use it) |
 | `NEXT_PUBLIC_API_URL` | `https://shop.example.in/api/v1` |
-| `INTERNAL_API_URL` | `http://backend:8000/api/v1` (as in the example) |
+| `INTERNAL_API_URL` | the public API address, the same as `NEXT_PUBLIC_API_URL` (`https://shop.example.in/api/v1`). Not `http://backend:8000/api/v1` as in the example: production Django refuses the host `backend` and redirects plain http to https, so the shop's pages show "The shop is not available right now" |
 | `NEXT_PUBLIC_GSTIN` | **empty** until you are GST registered |
 | `NEXT_PUBLIC_CONTACT_*`, `NEXT_PUBLIC_SOCIAL_*` | your shop's details |
 | `CLOUDINARY_URL` and `CLOUDINARY_*` | **empty**, see below |
