@@ -1,8 +1,7 @@
 ﻿slug,name,parent_slug,position,image_url,description,is_active,category_code
 filaments,Filaments,,3,,Materials for FDM printing,true,C-0011
-pla-filaments,PLA & PLA+ Filaments,filaments,1,,Easy-to-print PLA and PLA+ filaments,true,C-0012
-petg-filaments,PETG Filaments,filaments,2,,Durable chemical-resistant PETG filaments,true,C-0013
-engineering-filaments,Engineering Filaments,filaments,3,,"ABS, ASA, nylon and carbon-fibre filaments",true,C-0014
-flexible-tpu-filaments,Flexible & TPU Filaments,filaments,4,,Rubber-like TPU filaments for parts that bend,true,C-0015
-speciality-filaments,Speciality Filaments,filaments,5,,"Matte, silk, marble, wood and glow-in-the-dark PLA filaments",true,C-0016
-filament-combo-packs,Filament Combo Packs,filaments,8,,Multi-spool filament packs,true,C-0019
+pla-filaments,Functional PLA,filaments,1,,"PLA+ and matte PLA for everyday prints, prototypes and functional parts",true,C-0012
+petg-filaments,PETG,filaments,4,,"High-speed and translucent PETG: tough, with good layer bonding",true,C-0013
+engineering-filaments,Engineering Grade,filaments,5,,"ABS, TPU 95A and carbon-fibre PLA and PETG for strong functional parts",true,C-0014
+speciality-filaments,Speciality PLA,filaments,3,,"Marble, silk, glow-in-the-dark and wood PLA for decor and gifts",true,C-0016
+filament-combo-packs,Filament Value Packs,filaments,2,,5 and 10 spool packs of PLA+ and matte PLA at a lower price per spool,true,C-0019

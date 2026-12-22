@@ -10,14 +10,14 @@ C-0008,Handheld 3D Scanners,handheld-3d-scanners,C-0007,draft
 C-0009,Desktop 3D Scanners,desktop-3d-scanners,C-0007,draft
 C-0010,Industrial 3D Scanners,industrial-3d-scanners,C-0007,draft
 C-0011,Filaments,filaments,,live
-C-0012,PLA & PLA+ Filaments,pla-filaments,C-0011,live
-C-0013,PETG Filaments,petg-filaments,C-0011,live
-C-0014,Engineering Filaments,engineering-filaments,C-0011,live
-C-0015,Flexible & TPU Filaments,flexible-tpu-filaments,C-0011,live
-C-0016,Speciality Filaments,speciality-filaments,C-0011,live
+C-0012,Functional PLA,pla-filaments,C-0011,live
+C-0013,PETG,petg-filaments,C-0011,live
+C-0014,Engineering Grade,engineering-filaments,C-0011,live
+C-0015,Flexible & TPU Filaments,flexible-tpu-filaments,C-0011,none
+C-0016,Speciality PLA,speciality-filaments,C-0011,live
 C-0017,Support Filaments,support-filaments,C-0011,draft
 C-0018,High-Speed Filaments,high-speed-filaments,C-0011,draft
-C-0019,Filament Combo Packs,filament-combo-packs,C-0011,live
+C-0019,Filament Value Packs,filament-combo-packs,C-0011,live
 C-0020,Filament Refills,filament-refills,C-0011,draft
 C-0021,Resins,resins,,draft
 C-0022,Standard Resins,standard-resins,C-0021,draft

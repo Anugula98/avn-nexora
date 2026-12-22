@@ -1,6 +1,6 @@
 ﻿product_code,product_name,product_slug,product_type,brand_code,category_code,status
 000001,AVN Nexora PLA+ Filament,avn-nexora-pla-filament,filament,B-0001,C-0012,live
-000002,AVN Nexora PLA Matte Filament,avn-nexora-pla-matte-filament,filament,B-0001,C-0016,live
+000002,AVN Nexora PLA Matte Filament,avn-nexora-pla-matte-filament,filament,B-0001,C-0012,live
 000003,AVN Nexora PETG High Speed Filament,avn-nexora-petg-high-speed-filament,filament,B-0001,C-0013,live
 000004,AVN Nexora PETG Translucent Filament,avn-nexora-petg-translucent-filament,filament,B-0001,C-0013,live
 000005,AVN Nexora ABS Filament,avn-nexora-abs-filament,filament,B-0001,C-0014,live
@@ -8,7 +8,7 @@
 000007,AVN Nexora PLA Glow Filament,avn-nexora-pla-glow-filament,filament,B-0001,C-0016,live
 000008,AVN Nexora PLA Silk+ Filament,avn-nexora-pla-silk-filament,filament,B-0001,C-0016,live
 000009,AVN Nexora PLA Marble Filament,avn-nexora-pla-marble-filament,filament,B-0001,C-0016,live
-000010,AVN Nexora TPU 95A Filament,avn-nexora-tpu-95a-filament,filament,B-0001,C-0015,live
+000010,AVN Nexora TPU 95A Filament,avn-nexora-tpu-95a-filament,filament,B-0001,C-0014,live
 000011,AVN Nexora PLA Carbon Fiber Filament,avn-nexora-pla-carbon-fiber-filament,filament,B-0001,C-0014,live
 000012,AVN Nexora PETG Carbon Fiber Filament,avn-nexora-petg-carbon-fiber-filament,filament,B-0001,C-0014,live
 000013,AVN Nexora PLA+ 5 Spool Pack,avn-nexora-pla-5-spool-pack,filament,B-0001,C-0019,live

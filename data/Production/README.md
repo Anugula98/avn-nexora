@@ -18,7 +18,7 @@ Built 2026-12-22. Import tried on a fresh local database (all migrations, then e
 | Product | 6 digits, from `000001` | `000001` = AVN Nexora PLA+ Filament | Yes, as the start of every SKU |
 | SKU (variant) | product code + `-` + 2-digit variant number | `000001-01` = PLA+ Jet Black 1 kg | Yes (`sku`, unique) |
 | Brand | `B-` + 4 digits | `B-0001` = AVN Nexora | No: `brand_code` column, for reference |
-| Category | `C-` + 4 digits, in menu order | `C-0011` = Filaments, `C-0012` = PLA & PLA+ | No: `category_code` column, for reference |
+| Category | `C-` + 4 digits, in menu order | `C-0011` = Filaments, `C-0012` = Functional PLA | No: `category_code` column, for reference |
 | Godown (warehouse) | `W-` + 4 digits | `W-0001` = AVN Nexora Main Godown | Yes (`code`) |
 | Supplier | `S-` + 4 digits | `S-0001` = your first supplier | Yes (`code`) |
 | Colour | `CL-` + 4 digits | `CL-0001` = Jet Black | No: reference list |
@@ -46,7 +46,7 @@ editor or in Google Sheets with the columns set to *plain text*. The admin also 
 
 | Folder | What it holds | Import? |
 |---|---|---|
-| `1_catalogue/` | 1 brand, 7 categories, 16 products / 93 SKUs | Yes |
+| `1_catalogue/` | 1 brand, 6 categories (Filaments and its 5 menu groups), 16 products / 93 SKUs | Yes |
 | `2_tax/` | Tax categories, GST rates, HSN, SAC, states, rule, product and SKU tax mappings | Yes |
 | `3_pricing/` | INR, customer groups, price lists, 93 prices, 2 quantity tiers, 1 rule | Yes |
 | `4_inventory/` | Godown `W-0001`, 13 storage areas, stock policies, supplier sheet, opening stock count sheet, reorder rules | Yes (stock after counting) |
@@ -160,9 +160,23 @@ pages, and publish them. GSTIN stays empty until you are GST registered.
   `drafts/`. All 618 SKU compatibility rows and all 156 product compatibility rows involve a
   draft, so they are in `drafts/` too.
 - **Only brands and categories in use.** The importer ignores the `is_active` column, so every row
-  imports as *on*. To stop 24 empty brands and 67 empty categories showing in the shop, only
-  AVN Nexora and the 7 filament categories are in the launch files. The full lists with codes are in
+  imports as *on*. To stop 24 empty brands and 68 empty categories showing in the shop, only
+  AVN Nexora and the 6 filament categories are in the launch files. The full lists with codes are in
   `reference/`. The old row *Resin (old, merged into Resins)* is gone.
+- **Filament menu in 5 groups**, in this order under *Filaments*:
+
+  | Group (code) | Products |
+  |---|---|
+  | Functional PLA (`C-0012`) | PLA+, PLA Matte |
+  | Filament Value Packs (`C-0019`) | PLA+ 5 and 10 spool packs, PLA Matte 5 and 10 spool packs |
+  | Speciality PLA (`C-0016`) | PLA Marble, PLA Silk+, PLA Glow, PLA Wood |
+  | PETG (`C-0013`) | PETG High Speed, PETG Translucent |
+  | Engineering Grade (`C-0014`) | ABS, TPU 95A, PLA Carbon Fiber, PETG Carbon Fiber |
+
+  PLA Matte moved from Speciality to Functional PLA, and TPU moved into Engineering Grade.
+  The old *Flexible & TPU Filaments* category (`C-0015`) is no longer used; it stays in
+  `reference/` only. The shop menu shows *Filaments* with these 5 groups; the products show on
+  each group's page.
 - **Demo data removed:** the demo phone number and the sample GSTIN in the About settings are now
   blank. Godown address, contact name and phone are blank (type them in admin).
 - **Test data left out:** the stock count with 100 of every SKU, `test_stock_100.csv`,
