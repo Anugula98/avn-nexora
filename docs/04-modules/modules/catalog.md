@@ -232,6 +232,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [integrations](integrations.md), [inventory](inventory.md), [media_master](media_master.md)
 - **Used by:** [b2b](b2b.md), [cart](cart.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [inventory](inventory.md), [labels](labels.md), [media_master](media_master.md), [orders](orders.md), [pricing](pricing.md), [returns](returns.md), [tax](tax.md)
-- **Tests** in `backend/catalog/tests/`: `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`
+- **Tests** in `backend/catalog/tests/`: `test_admin_product_code.py`, `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`
 
 <!-- generated:end -->

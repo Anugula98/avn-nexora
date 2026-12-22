@@ -12,7 +12,7 @@ from django.contrib import admin, messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import F, Min, QuerySet
+from django.db.models import OuterRef, QuerySet, Subquery
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
@@ -620,14 +620,20 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         ),
     )
 
+    @staticmethod
+    def _first_sku() -> Subquery:
+        variants = ProductVariant.objects.filter(product=OuterRef("pk"))
+        return Subquery(variants.order_by("sku").values("sku")[:1])
+
     def get_queryset(self, request: HttpRequest) -> QuerySet[Product]:
-        products = super().get_queryset(request).annotate(first_sku=Min("variants__sku"))
+        products = super().get_queryset(request).annotate(first_sku=self._first_sku())
         return products.prefetch_related("variants", "media_links__media_asset")
 
     def get_ordering(self, request: HttpRequest) -> list[Any]:
-        # An F() is resolved only when the query runs, after get_queryset added first_sku.
+        # The subquery itself, not "first_sku": Django also sorts the product pick lists on other
+        # admin screens with this ordering, on a query that get_queryset never annotated.
         # Products without SKUs (new drafts) come last.
-        return [F("first_sku").asc(nulls_last=True), "pk"]
+        return [self._first_sku().asc(nulls_last=True), "pk"]
 
     @action(description="Export All CSV", url_path="export-all-csv", permissions=["view"])
     def export_all_csv_action(self, request: HttpRequest) -> HttpResponse:
