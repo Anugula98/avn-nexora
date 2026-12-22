@@ -1717,7 +1717,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | No sample value is left |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-22: the import page in Django admin leaves out a row exactly equal to the template's example (stock recount `AVN-PLAP-001` = 12, finish *Matte*, sample tax and exchange-rate rows) and says so; tested in `common/tests/test_import_skips_template_example.py` (4 of 5 tests fail without the fix). Sample rows already imported are not removed: the owner still looks through every product, discount and finish |
 
 ### PROD-072
 

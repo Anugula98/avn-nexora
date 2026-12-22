@@ -308,6 +308,35 @@ class CSVAdminMixin:
             for col in self.get_csv_columns()
         ]
 
+    def _drop_template_example(
+        self, header: list[str], rows: list[list[str]]
+    ) -> tuple[list[list[str]], list[int], list[int]]:
+        """Leave out rows that are exactly the template's example row (PROD-071).
+
+        The downloaded template starts with an example; imported unchanged it would write sample
+        data, for example a stock count of 12 for a real SKU. Returns the rows to import, their row
+        numbers in the file (the header is row 1) and the numbers of the rows left out.
+        """
+        sample = dict(zip(self.get_csv_columns(), self.get_csv_sample_row(), strict=False))
+        if not any(v.strip() for v in sample.values()):
+            return rows, list(range(2, len(rows) + 2)), []
+        names = [h.strip() for h in header]
+        kept: list[list[str]] = []
+        numbers: list[int] = []
+        skipped: list[int] = []
+        for number, row in enumerate(rows, start=2):
+            cells = {name: (row[i] if i < len(row) else "").strip() for i, name in enumerate(names)}
+            if (
+                set(cells) >= set(sample)
+                and all(cells[col] == value.strip() for col, value in sample.items())
+                and not any(cells[col] for col in set(cells) - set(sample))
+            ):
+                skipped.append(number)
+                continue
+            kept.append(row)
+            numbers.append(number)
+        return kept, numbers, skipped
+
     def get_csv_row(self, obj: Any) -> list[str]:
         row: list[str] = []
         many = {f.name: f for f in obj._meta.many_to_many}
@@ -471,9 +500,16 @@ class CSVAdminMixin:
                     parsed = [r for r in csv.reader(io.StringIO(csv_text)) if any(r)]
                     if not parsed:
                         raise ValueError("The file is empty.")
+                    rows, numbers, skipped = self._drop_template_example(parsed[0], parsed[1:])
+                    for number in skipped:
+                        messages.warning(
+                            request,
+                            f"Row {number} is the template's example row; it was not imported.",
+                        )
                     state = {
                         "header": parsed[0],
-                        "rows": parsed[1:],
+                        "rows": rows,
+                        "numbers": numbers,
                         "pos": 0,
                         "imported": 0,
                         "errors": [],
@@ -492,7 +528,13 @@ class CSVAdminMixin:
                     writer.writerows(state["rows"][start:end])
                     imported, errors = self.import_csv_text(buf.getvalue(), request)
                     state["imported"] += imported
+                    numbers = state.get("numbers") or []
+
                     def _offset_row(match: re.Match[str], offset: int = start) -> str:
+                        # Row 2 of the batch is row numbers[offset] of the uploaded file.
+                        at = int(match.group(1)) - 2 + offset
+                        if 0 <= at < len(numbers):
+                            return f"Row {numbers[at]}"
                         return f"Row {int(match.group(1)) + offset}"
 
                     state["errors"] += [

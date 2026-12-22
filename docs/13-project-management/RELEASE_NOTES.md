@@ -6,6 +6,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-22 (import templates)
+
+- **Template example rows are never imported:** every *CSV Template* and *Excel Template* in Django admin starts with an example row. An import now leaves out a row exactly like it and says *Row 2 is the template's example row; it was not imported.* Before, an unchanged stock recount template set `AVN-PLAP-001` to 12, and the attribute template added the finish *Matte* ([PROD-071](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-071)). Error messages keep the row numbers of the uploaded file.
+
 ### 2026-12-22 (dependency audit)
 
 - **Shop test tools:** jsdom 26.0.0 → 29.1.1, which brings parse5 8.1.1 (GHSA-wp8c-jm64-5g84, high: a crafted page can crash the HTML parser). jsdom only runs the shop's unit tests; the shop itself never used it. One test used `object-position: top-left`, which is not valid CSS; it now uses `left top`.

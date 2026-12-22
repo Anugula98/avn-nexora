@@ -23,7 +23,7 @@ password into a chat, a ticket or a file in git.
 | --- | --- |
 | Oracle sign-up | <https://signup.cloud.oracle.com/> |
 | Oracle console | <https://cloud.oracle.com/> |
-| Create the server | <https://cloud.oracle.com/compute/instances/create> |
+| The server's stack (`avn-nexora-prod`) | <https://cloud.oracle.com/resourcemanager/stacks> |
 | Your servers | <https://cloud.oracle.com/compute/instances> |
 | Networks (to open ports 80 and 443) | <https://cloud.oracle.com/networking/vcns> |
 | Backup storage (Object Storage, 20 GB free) | <https://cloud.oracle.com/object-storage/buckets> |
@@ -66,34 +66,56 @@ After the deploy, on your own domain (`shop.example.in` below):
    reclaim an idle free server (see [Known limits](#known-limits)). Set a budget alert of ₹1 at
    *Billing > Budgets* so any charge is noticed at once.
 
-## 2. Create the server
+## 2. Create the server with the `avn-nexora-prod` stack
 
-At <https://cloud.oracle.com/compute/instances/create>:
+The server is already written down as a Resource Manager stack, `avn-nexora-prod`. It was saved from
+the *Create instance* page on 2026-12-19. A *Plan* job on 2026-12-22 succeeded and lists what
+*Apply* creates (5 resources, nothing changed or deleted):
 
-| Field | Choose |
+| What | Value in the stack |
 | --- | --- |
-| Name | `avn-prod` |
-| Image | **Canonical Ubuntu 24.04** (*Change image*) |
-| Shape | *Change shape* > **Ampere** > `VM.Standard.A1.Flex`, **4 OCPUs, 24 GB memory** (the whole free allowance) |
-| Networking | *Create new virtual cloud network* with a new public subnet. The public IPv4 switch may be locked while the network is new: add the address after creating (below) |
-| SSH keys | *Upload public key*: on your PC run `ssh-keygen -t ed25519` in PowerShell, then upload `C:\Users\<you>\.ssh\id_ed25519.pub` |
-| Boot volume | *Specify a custom size*: **150 GB** (free up to 200 GB in total) |
+| Server | `avn-nexora-prod`, `VM.Standard.A1.Flex` (Ampere ARM), **2 OCPUs, 12 GB memory**, availability domain AD-1 |
+| Image | Canonical Ubuntu **22.04** for ARM (`Canonical-Ubuntu-22.04-aarch64-2026.11.05-0`). The commands in this guide and the VPS guide work on it unchanged |
+| Boot disk | 100 GB |
+| Network | `vcn-20261219-1301` (10.0.0.0/16), subnet `subnet-20261219-1301` (10.0.0.0/24), an internet gateway and a route to the internet |
+| Public IP | **None.** The stack says `assign_public_ip = false`, so you add one after Apply (below) |
+| SSH key | The RSA key `ssh-key-2026-12-19` that Oracle made on 2026-12-19. Only the private key file you downloaded then can sign in (usually `ssh-key-2026-12-19.key` in *Downloads*) |
 
-*Create*. When it says **Running**, open the server > *Networking* > the VNIC > *IP administration*
-> the private address > *Edit* > **Ephemeral public IP** (free) if it has no public address yet. Copy
-the **Public IP address**.
+2 OCPUs and 12 GB are enough: the VPS guide needs 8 GB. The free allowance goes up to 4 OCPUs and
+24 GB; grow later with *Edit* on the server page (the server restarts).
 
-If Oracle answers *Out of capacity for shape VM.Standard.A1.Flex in availability domain AD-1*, the
-region has no free ARM room at that moment. Hyderabad and Mumbai have only one availability domain,
-and a smaller size (2 OCPUs, 12 GB) was refused as well on 2026-12-22. What helps: Pay As You Go
-(step 1), then try again; or try late at night. 2 OCPUs and 12 GB are enough to start (the VPS guide
-needs 8 GB); grow the shape later with *Edit* on the server page.
+**Before Apply, find the private key file.** Without it nobody can sign in to the server. If it is
+lost, do not apply: the stack's Terraform files must first get a new public key.
+
+**Apply.** <https://cloud.oracle.com/resourcemanager/stacks> > `avn-nexora-prod` > *Actions* >
+**Apply** > *Apply*. The job takes 2 to 5 minutes; its *Logs* end with `Apply complete! Resources: 5 added`.
+
+If the job fails with *Out of host capacity* for `VM.Standard.A1.Flex`, Hyderabad has no free ARM room
+at that moment (it has only one availability domain). The network may already be created; that is
+fine. Press *Apply* again later, for example late at night, until it succeeds. Pay As You Go (step 1)
+usually gets room sooner and still costs nothing inside the free limits.
+
+**Add the public address.** <https://cloud.oracle.com/compute/instances> > `avn-nexora-prod` >
+*Networking* > the VNIC > *IP administration* > the private address > *Edit* > **Ephemeral public IP**
+(free). Copy the **Public IP address**.
+
+**Sign in once to check** (PowerShell on your PC; the key file must be readable by you alone):
+
+```powershell
+icacls "$env:USERPROFILE\Downloads\ssh-key-2026-12-19.key" /inheritance:r /grant:r "$($env:USERNAME):R"
+ssh -i "$env:USERPROFILE\Downloads\ssh-key-2026-12-19.key" ubuntu@<public IP>
+```
+
+**After the server exists, never press *Destroy* on this stack**: it deletes the server, the shop and
+its database. Do not press *Apply* again either: the server now has a public address the stack does
+not know about, and Terraform may try to rebuild the server to undo it. Change the server on its own
+page instead.
 
 ## 3. Open the web ports
 
 Oracle has two firewalls, and both must allow ports 80 and 443.
 
-**Oracle's network.** <https://cloud.oracle.com/networking/vcns> > your network > *Security Lists* >
+**Oracle's network.** <https://cloud.oracle.com/networking/vcns> > `vcn-20261219-1301` > *Security Lists* >
 *Default Security List* > *Add Ingress Rules*, twice:
 
 | Source CIDR | IP protocol | Destination port |
@@ -185,5 +207,8 @@ into the findings in the [launch blockers](PRODUCTION_LAUNCH_BLOCKERS.md).
   The virus scanner keeps memory use up, but Pay As You Go (step 1) removes the risk.
 - **One server.** If it fails, the shop is down until it is restored from the off-site backup. Rehearse
   that once ([PROD-009](PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)).
-- **Not run on a real Oracle server yet.** The first try (2026-12-22, free trial account, Hyderabad)
-  stopped at *Out of capacity*. The ARM build of the shop's own images is untested.
+- **Not run on a real Oracle server yet.** The first try by hand (2026-12-22, free trial account,
+  Hyderabad) stopped at *Out of capacity*. The `avn-nexora-prod` stack's Plan succeeded on 2026-12-22.
+  Its first Apply (2026-12-22, 09:55 UTC) created the network, subnet, internet gateway and route
+  table, then stopped at *500-InternalError, Out of host capacity* for the server. The next Apply only
+  has the server left to create. The ARM build of the shop's own images is untested.

@@ -7,6 +7,10 @@ Load brands, products, specifications, tax, prices, stock and pictures from file
 > **Real data and templates:** the shop's own data is in `data/avn_nexora_*`. The files in `data/templates/` show the columns; those for prices, discounts, stock, suppliers and tax mappings are empty on purpose, so importing one cannot change the live shop.
 >
 > **Blank cells** in brand, category, product and SKU files keep the stored value. A new product needs its own `hsn_code`.
+>
+> **The example row** of a *CSV Template* or *Excel Template* download is never imported: a row exactly
+> like it is left out, and the result page says *Row 2 is the template's example row; it was not
+> imported.* Change any cell and the row imports. Write your own rows under it or in its place.
 
 ---
 
