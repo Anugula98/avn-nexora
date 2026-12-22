@@ -406,5 +406,11 @@ On 2026-12-22, all checked on the server:
   started. Mail login to the rehearsal mailbox succeeded (no mail sent).
 - Let's Encrypt certificate issued, renewal hooks stop and start nginx, `certbot renew --dry-run`
   succeeded and the shop was back afterwards.
-- Nightly backup scheduled; the first backup ran. Not yet: off-server copy, restore drill, test
-  order, emails received, reboot test, rollback test, admin account, the real domain.
+- Nightly backup scheduled; the first backup ran.
+- GitHub buttons (section 12) set up: deploy key added with the forced command, the key refuses
+  anything but the gate (`hello` refused), environment `production` with the 3 secrets, private
+  key removed from the PC. Manual deploy of `fb0f851` (the gate script), then **Deploy** run 1 on
+  `fb0f851` and **Rollback** run 1 (empty box, back to `fb0f851`, the same commit) both green.
+
+Not yet: off-server copy, restore drill, test order, emails received, reboot test, a rollback to an
+older commit (the button run above went back to the same commit), admin account, the real domain.
