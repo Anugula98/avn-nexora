@@ -57,7 +57,34 @@ editor or in Google Sheets with the columns set to *plain text*. The admin also 
 
 ---
 
-## Import order
+## One command (recommended)
+
+`import_all.ps1` runs every step below in order. Run it from the repository folder in PowerShell.
+First create the admin user (`manage.py createsuperuser`).
+
+On the Oracle server, check only (nothing is saved):
+```powershell
+powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP> -DryRun
+```
+On the Oracle server, real import:
+```powershell
+powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP>
+```
+On this PC (the database in `.env.local` / `.env`): leave out `-Server <server IP>`.
+
+What it does:
+- It renames the godown `AVN-WH-001` to `W-0001` (step 0), then imports steps 1–6.
+- It checks everything first. It saves only when the check has 0 errors, and then saves all or
+  nothing.
+- It stops if the shop already has products, so a second run can't overwrite changes made in
+  admin. Add `-Force` only if you mean to load the files again.
+- It skips the About settings and policy pages if they already exist, so your edits stay.
+- It never imports `drafts/`.
+- Options: `-User` (default `avn`), `-Key` (default `$HOME\.ssh\avn_oracle.key`), `-AppDir`
+  (default `/opt/avn`). On the server it copies the files to `/tmp/avn-import`, runs inside the
+  `backend` container, then deletes the copy.
+
+## Import order (step by step, by hand)
 
 Do it in this order: every step needs the ones before it.
 `manage.py` commands run from the repository root on the server. Run each one with `--dry-run`
