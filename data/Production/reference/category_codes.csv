@@ -1,0 +1,75 @@
+﻿category_code,name,slug,parent_code,used_by
+C-0001,3D Printers,3d-printers,,draft
+C-0002,FDM 3D Printers,fdm-3d-printers,C-0001,draft
+C-0003,SLA & Resin 3D Printers,sla-resin-printers,C-0001,draft
+C-0004,Multi-Colour 3D Printers,multi-colour-3d-printers,C-0001,draft
+C-0005,Large Format 3D Printers,large-format-3d-printers,C-0001,draft
+C-0006,Industrial 3D Printers,industrial-3d-printers,C-0001,draft
+C-0007,3D Scanners,3d-scanners,,draft
+C-0008,Handheld 3D Scanners,handheld-3d-scanners,C-0007,draft
+C-0009,Desktop 3D Scanners,desktop-3d-scanners,C-0007,draft
+C-0010,Industrial 3D Scanners,industrial-3d-scanners,C-0007,draft
+C-0011,Filaments,filaments,,live
+C-0012,PLA & PLA+ Filaments,pla-filaments,C-0011,live
+C-0013,PETG Filaments,petg-filaments,C-0011,live
+C-0014,Engineering Filaments,engineering-filaments,C-0011,live
+C-0015,Flexible & TPU Filaments,flexible-tpu-filaments,C-0011,live
+C-0016,Speciality Filaments,speciality-filaments,C-0011,live
+C-0017,Support Filaments,support-filaments,C-0011,draft
+C-0018,High-Speed Filaments,high-speed-filaments,C-0011,draft
+C-0019,Filament Combo Packs,filament-combo-packs,C-0011,live
+C-0020,Filament Refills,filament-refills,C-0011,draft
+C-0021,Resins,resins,,draft
+C-0022,Standard Resins,standard-resins,C-0021,draft
+C-0023,Engineering Resins,engineering-resins,C-0021,draft
+C-0024,Water Washable Resins,water-washable-resins,C-0021,draft
+C-0025,ABS-Like Resins,abs-like-resins,C-0021,draft
+C-0026,Flexible Resins,flexible-resins,C-0021,draft
+C-0027,Castable Resins,castable-resins,C-0021,draft
+C-0028,Accessories,accessories,,draft
+C-0029,Filament Dryers,filament-dryers,C-0028,draft
+C-0030,Filament Storage,filament-storage,C-0028,draft
+C-0031,Multi-Material Systems,multi-material-systems,C-0028,draft
+C-0032,Post-Processing Tools,post-processing-tools,C-0028,draft
+C-0033,Adhesives & Bed Cleaners,adhesives-bed-cleaners,C-0028,draft
+C-0034,Wash & Cure Stations,wash-cure-stations,C-0028,draft
+C-0035,3D Printing Tools,3d-printing-tools,C-0028,draft
+C-0036,Safety Equipment,safety-equipment,C-0028,draft
+C-0037,Spare Parts,spare-parts,,draft
+C-0038,Nozzles & Hotends,nozzles-hotends,C-0037,draft
+C-0039,Build Plates,build-plates,C-0037,draft
+C-0040,Extruders & Gears,extruders-gears,C-0037,draft
+C-0041,Heating Elements & Thermistors,heating-elements-thermistors,C-0037,draft
+C-0042,Fans & Cooling Systems,fans-cooling-systems,C-0037,draft
+C-0043,Belts & Motion Components,belts-motion-components,C-0037,draft
+C-0044,Motherboards & Electronics,motherboards-electronics,C-0037,draft
+C-0045,Sensors & Cameras,sensors-cameras,C-0037,draft
+C-0046,PTFE Tubes & Connectors,ptfe-tubes-connectors,C-0037,draft
+C-0047,Resin Tanks & Release Films,resin-tanks-release-films,C-0037,draft
+C-0048,3D Printing Services,3d-printing-services,,draft
+C-0049,FDM Printing Service,fdm-printing-service,C-0048,draft
+C-0050,SLA Resin Printing Service,sla-resin-printing-service,C-0048,draft
+C-0051,Custom & Personalised Prints,custom-personalised-prints,C-0048,draft
+C-0052,Batch & Corporate Manufacturing,batch-corporate-manufacturing,C-0048,draft
+C-0053,3D Designing & Modelling,3d-designing-modelling,C-0048,draft
+C-0054,3D Scanning & Reverse Engineering,3d-scanning-reverse-engineering,C-0048,draft
+C-0055,Rapid Prototyping,rapid-prototyping,C-0048,draft
+C-0056,Painting & Finishing,painting-finishing,C-0048,draft
+C-0057,3D Printed Products,3d-printed-products,,draft
+C-0058,God Idols & Statues,god-idols-statues,C-0057,draft
+C-0059,Personalised Gifts,personalised-gifts,C-0057,draft
+C-0060,Keychains,keychains,C-0057,draft
+C-0061,Home Decor,home-decor,C-0057,draft
+C-0062,Nameplates & Signage,nameplates-signage,C-0057,draft
+C-0063,Miniatures & Figurines,miniatures-figurines,C-0057,draft
+C-0064,Educational Models,educational-models,C-0057,draft
+C-0065,Functional Parts,functional-parts,C-0057,draft
+C-0066,Corporate Gifts,corporate-gifts,C-0057,draft
+C-0067,Lithophane & Photo Gifts,lithophane-photo-gifts,C-0057,draft
+C-0068,Toys & Articulated Models,toys-articulated-models,C-0057,draft
+C-0069,DIY & Electronics,diy-electronics,,draft
+C-0070,DIY 3D Printer Kits,diy-3d-printer-kits,C-0069,draft
+C-0071,Motors & Drivers,motors-drivers,C-0069,draft
+C-0072,Controllers & Development Boards,controllers-development-boards,C-0069,draft
+C-0073,Power Supplies,power-supplies,C-0069,draft
+C-0074,Mechanical Components,mechanical-components,C-0069,draft

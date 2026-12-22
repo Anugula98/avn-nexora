@@ -1,0 +1,68 @@
+﻿slug,name,parent_slug,position,image_url,description,is_active,category_code
+3d-printers,3D Printers,,1,,FDM and resin hardware,true,C-0001
+fdm-3d-printers,FDM 3D Printers,3d-printers,1,,Fused Deposition Modeling 3D printers,true,C-0002
+sla-resin-printers,SLA & Resin 3D Printers,3d-printers,2,,High-detail resin 3D printers,true,C-0003
+multi-colour-3d-printers,Multi-Colour 3D Printers,3d-printers,3,,FDM printers that change filament by themselves for multi-colour prints,true,C-0004
+large-format-3d-printers,Large Format 3D Printers,3d-printers,4,,FDM printers with a large build volume for big single-piece parts,true,C-0005
+industrial-3d-printers,Industrial 3D Printers,3d-printers,5,,Printers for workshops and production lines,true,C-0006
+3d-scanners,3D Scanners,,2,,Handheld and metrology-grade 3D scanners,true,C-0007
+handheld-3d-scanners,Handheld 3D Scanners,3d-scanners,1,,Portable scanners for capturing objects by hand,true,C-0008
+desktop-3d-scanners,Desktop 3D Scanners,3d-scanners,2,,Table-top scanners for small and detailed objects,true,C-0009
+industrial-3d-scanners,Industrial 3D Scanners,3d-scanners,3,,Scanners for inspection and reverse engineering,true,C-0010
+support-filaments,Support Filaments,filaments,6,,Filaments for removable print supports,true,C-0017
+high-speed-filaments,High-Speed Filaments,filaments,7,,Filaments made for fast printers,true,C-0018
+filament-refills,Filament Refills,filaments,9,,Filament without a spool for reusable spools,true,C-0020
+resins,Resins,,4,,"Photopolymer resins for SLA, DLP and MSLA printers",true,C-0021
+standard-resins,Standard Resins,resins,1,,General-purpose 405nm photopolymer resins,true,C-0022
+engineering-resins,Engineering Resins,resins,2,,Tough high-temp and castable resins,true,C-0023
+water-washable-resins,Water Washable Resins,resins,3,,Resins that rinse clean with water,true,C-0024
+abs-like-resins,ABS-Like Resins,resins,4,,Tougher resins for functional parts,true,C-0025
+flexible-resins,Flexible Resins,resins,5,,Resins for soft and bendable parts,true,C-0026
+castable-resins,Castable Resins,resins,6,,Resins for jewellery and investment casting,true,C-0027
+accessories,Accessories,,5,,Tools and build accessories,true,C-0028
+filament-dryers,Filament Dryers,accessories,1,,Dryers that remove moisture from filament,true,C-0029
+filament-storage,Filament Storage,accessories,2,,Boxes and bags that keep filament dry,true,C-0030
+multi-material-systems,Multi-Material Systems,accessories,3,,Units that feed several filaments to one printer,true,C-0031
+post-processing-tools,Post-Processing Tools,accessories,4,,"Tools for removing supports, sanding and finishing prints",true,C-0032
+adhesives-bed-cleaners,Adhesives & Bed Cleaners,accessories,5,,Bed adhesives and cleaners for a reliable first layer,true,C-0033
+wash-cure-stations,Wash & Cure Stations,accessories,6,,Washing and UV curing stations for resin prints,true,C-0034
+3d-printing-tools,3D Printing Tools,accessories,7,,Hand tools for setting up and maintaining a printer,true,C-0035
+safety-equipment,Safety Equipment,accessories,8,,"Gloves, masks and eye protection for printing work",true,C-0036
+spare-parts,Spare Parts,,6,,Replacement components,true,C-0037
+nozzles-hotends,Nozzles & Hotends,spare-parts,1,,Hardened steel brass nozzles and hotends,true,C-0038
+build-plates,Build Plates,spare-parts,2,,PEI and textured magnetic build plates,true,C-0039
+extruders-gears,Extruders & Gears,spare-parts,3,,Extruders and drive gears,true,C-0040
+heating-elements-thermistors,Heating Elements & Thermistors,spare-parts,4,,Heater cartridges and temperature sensors,true,C-0041
+fans-cooling-systems,Fans & Cooling Systems,spare-parts,5,,Part-cooling and hotend fans,true,C-0042
+belts-motion-components,Belts & Motion Components,spare-parts,6,,"Belts, pulleys, rails and bearings",true,C-0043
+motherboards-electronics,Motherboards & Electronics,spare-parts,7,,Printer control boards and electronics,true,C-0044
+sensors-cameras,Sensors & Cameras,spare-parts,8,,"Filament, levelling and monitoring sensors and cameras",true,C-0045
+ptfe-tubes-connectors,PTFE Tubes & Connectors,spare-parts,9,,PTFE tubes and push-fit connectors,true,C-0046
+resin-tanks-release-films,Resin Tanks & Release Films,spare-parts,10,,Resin vats and release films,true,C-0047
+3d-printing-services,3D Printing Services,,7,,On-demand custom 3D printing and manufacturing,true,C-0048
+fdm-printing-service,FDM Printing Service,3d-printing-services,1,,Functional prototypes and end-use FDM parts,true,C-0049
+sla-resin-printing-service,SLA Resin Printing Service,3d-printing-services,2,,High-detail smooth-surface resin parts,true,C-0050
+custom-personalised-prints,Custom & Personalised Prints,3d-printing-services,3,,"Custom statues, busts, gifts and nameplates",true,C-0051
+batch-corporate-manufacturing,Batch & Corporate Manufacturing,3d-printing-services,4,,Low-volume production runs and B2B orders,true,C-0052
+3d-designing-modelling,3D Designing & Modelling,3d-printing-services,5,,"3D models made from your sketch, drawing or idea",true,C-0053
+3d-scanning-reverse-engineering,3D Scanning & Reverse Engineering,3d-printing-services,6,,Scanning of real parts into 3D models,true,C-0054
+rapid-prototyping,Rapid Prototyping,3d-printing-services,7,,Quick prototypes for testing a design,true,C-0055
+painting-finishing,Painting & Finishing,3d-printing-services,8,,"Sanding, priming and painting of printed parts",true,C-0056
+3d-printed-products,3D Printed Products,,8,,Ready-to-buy and personalised 3D printed items,true,C-0057
+god-idols-statues,God Idols & Statues,3d-printed-products,1,,3D printed idols and statues,true,C-0058
+personalised-gifts,Personalised Gifts,3d-printed-products,2,,"Gifts printed with a name, date or photo",true,C-0059
+keychains,Keychains,3d-printed-products,3,,Printed and personalised keychains,true,C-0060
+home-decor,Home Decor,3d-printed-products,4,,Printed decor for the home,true,C-0061
+nameplates-signage,Nameplates & Signage,3d-printed-products,5,,Nameplates and signs for homes and offices,true,C-0062
+miniatures-figurines,Miniatures & Figurines,3d-printed-products,6,,Detailed miniatures and figurines,true,C-0063
+educational-models,Educational Models,3d-printed-products,7,,Models for schools and training,true,C-0064
+functional-parts,Functional Parts,3d-printed-products,8,,"Printed brackets, mounts and replacement parts",true,C-0065
+corporate-gifts,Corporate Gifts,3d-printed-products,9,,Branded gifts for companies and events,true,C-0066
+lithophane-photo-gifts,Lithophane & Photo Gifts,3d-printed-products,10,,Photos that appear when lit from behind,true,C-0067
+toys-articulated-models,Toys & Articulated Models,3d-printed-products,11,,Printed toys and moving models,true,C-0068
+diy-electronics,DIY & Electronics,,9,,Components for DIY printer builds and electronics,true,C-0069
+diy-3d-printer-kits,DIY 3D Printer Kits,diy-electronics,1,,Printer kits to build yourself,true,C-0070
+motors-drivers,Motors & Drivers,diy-electronics,2,,Stepper motors and motor drivers,true,C-0071
+controllers-development-boards,Controllers & Development Boards,diy-electronics,3,,Controller and development boards,true,C-0072
+power-supplies,Power Supplies,diy-electronics,4,,Power supplies for printers and electronics,true,C-0073
+mechanical-components,Mechanical Components,diy-electronics,5,,"Frames, fasteners and mechanical parts",true,C-0074

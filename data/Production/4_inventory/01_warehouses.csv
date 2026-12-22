@@ -1,0 +1,2 @@
+﻿code,name,warehouse_type,address,city,state,postal_code,country_code,contact_name,contact_number,email,is_default,is_active
+W-0001,AVN Nexora Main Godown,warehouse,,Bengaluru,Karnataka,,IN,,,,true,true

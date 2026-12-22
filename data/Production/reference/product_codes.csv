@@ -1,0 +1,89 @@
+﻿product_code,product_name,product_slug,product_type,brand_code,category_code,status
+000001,AVN Nexora PLA+ Filament,avn-nexora-pla-filament,filament,B-0001,C-0012,live
+000002,AVN Nexora PLA Matte Filament,avn-nexora-pla-matte-filament,filament,B-0001,C-0016,live
+000003,AVN Nexora PETG High Speed Filament,avn-nexora-petg-high-speed-filament,filament,B-0001,C-0013,live
+000004,AVN Nexora PETG Translucent Filament,avn-nexora-petg-translucent-filament,filament,B-0001,C-0013,live
+000005,AVN Nexora ABS Filament,avn-nexora-abs-filament,filament,B-0001,C-0014,live
+000006,AVN Nexora PLA Wood Filament,avn-nexora-pla-wood-filament,filament,B-0001,C-0016,live
+000007,AVN Nexora PLA Glow Filament,avn-nexora-pla-glow-filament,filament,B-0001,C-0016,live
+000008,AVN Nexora PLA Silk+ Filament,avn-nexora-pla-silk-filament,filament,B-0001,C-0016,live
+000009,AVN Nexora PLA Marble Filament,avn-nexora-pla-marble-filament,filament,B-0001,C-0016,live
+000010,AVN Nexora TPU 95A Filament,avn-nexora-tpu-95a-filament,filament,B-0001,C-0015,live
+000011,AVN Nexora PLA Carbon Fiber Filament,avn-nexora-pla-carbon-fiber-filament,filament,B-0001,C-0014,live
+000012,AVN Nexora PETG Carbon Fiber Filament,avn-nexora-petg-carbon-fiber-filament,filament,B-0001,C-0014,live
+000013,AVN Nexora PLA+ 5 Spool Pack,avn-nexora-pla-5-spool-pack,filament,B-0001,C-0019,live
+000014,AVN Nexora PLA+ 10 Spool Pack,avn-nexora-pla-10-spool-pack,filament,B-0001,C-0019,live
+000015,AVN Nexora PLA Matte 5 Spool Pack,avn-nexora-pla-matte-5-spool-pack,filament,B-0001,C-0019,live
+000016,AVN Nexora PLA Matte 10 Spool Pack,avn-nexora-pla-matte-10-spool-pack,filament,B-0001,C-0019,live
+000017,AVN Nexora ASA Filament,avn-nexora-asa-filament,filament,B-0001,C-0014,draft
+000018,AVN Nexora Nylon Filament,avn-nexora-nylon-filament,filament,B-0001,C-0014,draft
+000019,AVN Nexora PC Filament,avn-nexora-pc-filament,filament,B-0001,C-0014,draft
+000020,AVN Nexora PA-CF Filament,avn-nexora-pa-cf-filament,filament,B-0001,C-0014,draft
+000021,AVN Nexora PVA Support Filament,avn-nexora-pva-support-filament,filament,B-0001,C-0017,draft
+000022,AVN Nexora HIPS Support Filament,avn-nexora-hips-support-filament,filament,B-0001,C-0017,draft
+000023,AVN Nexora Rapid PLA Filament,avn-nexora-rapid-pla-filament,filament,B-0001,C-0018,draft
+000024,AVN Nexora PLA+ Refill,avn-nexora-pla-refill,filament,B-0001,C-0020,draft
+000025,AVN Nexora Standard Resin,avn-nexora-standard-resin,resin,B-0001,C-0022,draft
+000026,AVN Nexora Tough Resin,avn-nexora-tough-resin,resin,B-0001,C-0023,draft
+000027,AVN Nexora Water Washable Resin,avn-nexora-water-washable-resin,resin,B-0001,C-0024,draft
+000028,AVN Nexora ABS-Like Resin,avn-nexora-abs-like-resin,resin,B-0001,C-0025,draft
+000029,AVN Nexora Flexible Resin,avn-nexora-flexible-resin,resin,B-0001,C-0026,draft
+000030,AVN Nexora Castable Resin,avn-nexora-castable-resin,resin,B-0001,C-0027,draft
+000031,Bambu Lab A1,bambu-lab-a1,printer,B-0002,C-0002,draft
+000032,Bambu Lab H2D,bambu-lab-h2d,printer,B-0002,C-0004,draft
+000033,Bambu Lab P1S Combo,bambu-lab-p1s-combo,printer,B-0002,C-0004,draft
+000034,Creality K2 Plus,creality-k2-plus,printer,B-0003,C-0005,draft
+000035,Raise3D Pro3 Plus,raise3d-pro3-plus,printer,B-0010,C-0006,draft
+000036,ELEGOO Saturn 4 Ultra,elegoo-saturn-4-ultra,printer,B-0005,C-0003,draft
+000037,Anycubic Photon Mono M7,anycubic-photon-mono-m7,printer,B-0004,C-0003,draft
+000038,Revopoint POP 3,revopoint-pop-3,scanner,B-0014,C-0008,draft
+000039,Revopoint MINI 2,revopoint-mini-2,scanner,B-0014,C-0009,draft
+000040,SHINING 3D FreeScan Combo,shining-3d-freescan-combo,scanner,B-0015,C-0010,draft
+000041,SUNLU S4 Filament Dryer,sunlu-s4-filament-dryer,accessory,B-0019,C-0029,draft
+000042,Bambu Lab AMS 2 Pro,bambu-lab-ams-2-pro,accessory,B-0002,C-0031,draft
+000043,Anycubic Wash & Cure 3,anycubic-wash-cure-3,accessory,B-0004,C-0034,draft
+000044,E3D Revo Nozzle,e3d-revo-nozzle,spare_part,B-0021,C-0038,draft
+000045,Bondtech LGX Extruder,bondtech-lgx-extruder,spare_part,B-0025,C-0040,draft
+000046,BIGTREETECH SKR Mini E3 V3.0,bigtreetech-skr-mini-e3-v3-0,spare_part,B-0024,C-0044,draft
+000047,Prusa Research Original Prusa MK4S Kit,prusa-research-original-prusa-mk4s-kit,printer,B-0006,C-0070,draft
+000048,BIGTREETECH Octopus V1.1,bigtreetech-octopus-v1-1,spare_part,B-0024,C-0072,draft
+000049,AVN Nexora Vacuum Filament Storage Bags,avn-nexora-vacuum-filament-storage-bags,accessory,B-0001,C-0030,draft
+000050,AVN Nexora Deburring Tool Kit,avn-nexora-deburring-tool-kit,accessory,B-0001,C-0032,draft
+000051,AVN Nexora Print Bed Adhesive,avn-nexora-print-bed-adhesive,accessory,B-0001,C-0033,draft
+000052,AVN Nexora Printer Tool Kit,avn-nexora-printer-tool-kit,accessory,B-0001,C-0035,draft
+000053,AVN Nexora Safety Goggles,avn-nexora-safety-goggles,accessory,B-0001,C-0036,draft
+000054,AVN Nexora Textured PEI Build Plate,avn-nexora-textured-pei-build-plate,spare_part,B-0001,C-0039,draft
+000055,AVN Nexora Heater Cartridge,avn-nexora-heater-cartridge,spare_part,B-0001,C-0041,draft
+000056,AVN Nexora Cooling Fan,avn-nexora-cooling-fan,spare_part,B-0001,C-0042,draft
+000057,AVN Nexora GT2 Belt,avn-nexora-gt2-belt,spare_part,B-0001,C-0043,draft
+000058,AVN Nexora Filament Runout Sensor,avn-nexora-filament-runout-sensor,spare_part,B-0001,C-0045,draft
+000059,AVN Nexora PTFE Tube,avn-nexora-ptfe-tube,spare_part,B-0001,C-0046,draft
+000060,AVN Nexora Release Film,avn-nexora-release-film,spare_part,B-0001,C-0047,draft
+000061,AVN Nexora Stepper Motor,avn-nexora-stepper-motor,spare_part,B-0001,C-0071,draft
+000062,AVN Nexora 24V Power Supply,avn-nexora-24v-power-supply,spare_part,B-0001,C-0073,draft
+000063,AVN Nexora Linear Rail,avn-nexora-linear-rail,spare_part,B-0001,C-0074,draft
+000064,AVN Nexora Venkateswara Statue,avn-nexora-venkateswara-statue,printed_product,B-0001,C-0058,draft
+000065,AVN Nexora Krishna Statue,avn-nexora-krishna-statue,printed_product,B-0001,C-0058,draft
+000066,AVN Nexora Ganesha Statue,avn-nexora-ganesha-statue,printed_product,B-0001,C-0058,draft
+000067,AVN Nexora Custom Portrait Bust,avn-nexora-custom-portrait-bust,printed_product,B-0001,C-0059,draft
+000068,AVN Nexora Personalised Photo Figurine,avn-nexora-personalised-photo-figurine,printed_product,B-0001,C-0059,draft
+000069,AVN Nexora Custom Name Keychain,avn-nexora-custom-name-keychain,printed_product,B-0001,C-0060,draft
+000070,AVN Nexora Corporate Logo Keychain,avn-nexora-corporate-logo-keychain,printed_product,B-0001,C-0060,draft
+000071,AVN Nexora Spiral Vase,avn-nexora-spiral-vase,printed_product,B-0001,C-0061,draft
+000072,AVN Nexora Decorative Planter,avn-nexora-decorative-planter,printed_product,B-0001,C-0061,draft
+000073,AVN Nexora Desk Nameplate,avn-nexora-desk-nameplate,printed_product,B-0001,C-0062,draft
+000074,AVN Nexora Door Nameplate,avn-nexora-door-nameplate,printed_product,B-0001,C-0062,draft
+000075,AVN Nexora Custom Miniature,avn-nexora-custom-miniature,printed_product,B-0001,C-0063,draft
+000076,AVN Nexora Geometry Model Set,avn-nexora-geometry-model-set,printed_product,B-0001,C-0064,draft
+000077,AVN Nexora Custom Bracket,avn-nexora-custom-bracket,printed_product,B-0001,C-0065,draft
+000078,AVN Nexora Custom Trophy,avn-nexora-custom-trophy,printed_product,B-0001,C-0066,draft
+000079,AVN Nexora Photo Lithophane,avn-nexora-photo-lithophane,printed_product,B-0001,C-0067,draft
+000080,AVN Nexora Articulated Dragon,avn-nexora-articulated-dragon,printed_product,B-0001,C-0068,draft
+000081,AVN Nexora FDM Printing,avn-nexora-fdm-printing,service,B-0001,C-0049,draft
+000082,AVN Nexora Resin Printing,avn-nexora-resin-printing,service,B-0001,C-0050,draft
+000083,AVN Nexora Custom Print,avn-nexora-custom-print,service,B-0001,C-0051,draft
+000084,AVN Nexora Batch Manufacturing,avn-nexora-batch-manufacturing,service,B-0001,C-0052,draft
+000085,AVN Nexora 3D Modelling,avn-nexora-3d-modelling,service,B-0001,C-0053,draft
+000086,AVN Nexora Reverse Engineering,avn-nexora-reverse-engineering,service,B-0001,C-0054,draft
+000087,AVN Nexora Rapid Prototyping,avn-nexora-rapid-prototyping,service,B-0001,C-0055,draft
+000088,AVN Nexora Painting and Finishing,avn-nexora-painting-and-finishing,service,B-0001,C-0056,draft

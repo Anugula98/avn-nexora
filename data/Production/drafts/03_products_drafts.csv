@@ -1,0 +1,73 @@
+﻿product_code,product_slug,product_name,product_type,brand,category,sku,variant_title,price_inr,mrp_inr,gst_rate,hsn_code,colour,material,image_url,warranty_months,is_featured,short_description,description,meta_title,meta_description,colour_hex,brand_code,category_code,is_active
+000017,avn-nexora-asa-filament,AVN Nexora ASA Filament,filament,AVN Nexora,engineering-filaments,000017-01,1 kg,,,,,,ASA,,0,false,,,,,,B-0001,C-0014,false
+000018,avn-nexora-nylon-filament,AVN Nexora Nylon Filament,filament,AVN Nexora,engineering-filaments,000018-01,1 kg,,,,,,PA,,0,false,,,,,,B-0001,C-0014,false
+000019,avn-nexora-pc-filament,AVN Nexora PC Filament,filament,AVN Nexora,engineering-filaments,000019-01,1 kg,,,,,,PC,,0,false,,,,,,B-0001,C-0014,false
+000020,avn-nexora-pa-cf-filament,AVN Nexora PA-CF Filament,filament,AVN Nexora,engineering-filaments,000020-01,1 kg,,,,,,PA-CF,,0,false,,,,,,B-0001,C-0014,false
+000021,avn-nexora-pva-support-filament,AVN Nexora PVA Support Filament,filament,AVN Nexora,support-filaments,000021-01,1 kg,,,,,,PVA,,0,false,,,,,,B-0001,C-0017,false
+000022,avn-nexora-hips-support-filament,AVN Nexora HIPS Support Filament,filament,AVN Nexora,support-filaments,000022-01,1 kg,,,,,,HIPS,,0,false,,,,,,B-0001,C-0017,false
+000023,avn-nexora-rapid-pla-filament,AVN Nexora Rapid PLA Filament,filament,AVN Nexora,high-speed-filaments,000023-01,1 kg,,,,,,PLA,,0,false,,,,,,B-0001,C-0018,false
+000024,avn-nexora-pla-refill,AVN Nexora PLA+ Refill,filament,AVN Nexora,filament-refills,000024-01,1 kg,,,,,,PLA+,,0,false,,,,,,B-0001,C-0020,false
+000025,avn-nexora-standard-resin,AVN Nexora Standard Resin,resin,AVN Nexora,standard-resins,000025-01,1 kg,,,,,,Photopolymer,,,false,,,,,,B-0001,C-0022,false
+000026,avn-nexora-tough-resin,AVN Nexora Tough Resin,resin,AVN Nexora,engineering-resins,000026-01,1 kg,,,,,,Photopolymer,,,false,,,,,,B-0001,C-0023,false
+000027,avn-nexora-water-washable-resin,AVN Nexora Water Washable Resin,resin,AVN Nexora,water-washable-resins,000027-01,1 kg,,,,,,Photopolymer,,,false,,,,,,B-0001,C-0024,false
+000028,avn-nexora-abs-like-resin,AVN Nexora ABS-Like Resin,resin,AVN Nexora,abs-like-resins,000028-01,1 kg,,,,,,Photopolymer,,,false,,,,,,B-0001,C-0025,false
+000029,avn-nexora-flexible-resin,AVN Nexora Flexible Resin,resin,AVN Nexora,flexible-resins,000029-01,1 kg,,,,,,Photopolymer,,,false,,,,,,B-0001,C-0026,false
+000030,avn-nexora-castable-resin,AVN Nexora Castable Resin,resin,AVN Nexora,castable-resins,000030-01,1 kg,,,,,,Photopolymer,,,false,,,,,,B-0001,C-0027,false
+000031,bambu-lab-a1,Bambu Lab A1,printer,Bambu Lab,fdm-3d-printers,000031-01,Standard,,,,,,,,,false,,,,,,B-0002,C-0002,false
+000032,bambu-lab-h2d,Bambu Lab H2D,printer,Bambu Lab,multi-colour-3d-printers,000032-01,Standard,,,,,,,,,false,,,,,,B-0002,C-0004,false
+000033,bambu-lab-p1s-combo,Bambu Lab P1S Combo,printer,Bambu Lab,multi-colour-3d-printers,000033-01,Standard,,,,,,,,,false,,,,,,B-0002,C-0004,false
+000034,creality-k2-plus,Creality K2 Plus,printer,Creality,large-format-3d-printers,000034-01,Standard,,,,,,,,,false,,,,,,B-0003,C-0005,false
+000035,raise3d-pro3-plus,Raise3D Pro3 Plus,printer,Raise3D,industrial-3d-printers,000035-01,Standard,,,,,,,,,false,,,,,,B-0010,C-0006,false
+000036,elegoo-saturn-4-ultra,ELEGOO Saturn 4 Ultra,printer,ELEGOO,sla-resin-printers,000036-01,Standard,,,,,,,,,false,,,,,,B-0005,C-0003,false
+000037,anycubic-photon-mono-m7,Anycubic Photon Mono M7,printer,Anycubic,sla-resin-printers,000037-01,Standard,,,,,,,,,false,,,,,,B-0004,C-0003,false
+000038,revopoint-pop-3,Revopoint POP 3,scanner,Revopoint,handheld-3d-scanners,000038-01,Standard,,,,,,,,,false,,,,,,B-0014,C-0008,false
+000039,revopoint-mini-2,Revopoint MINI 2,scanner,Revopoint,desktop-3d-scanners,000039-01,Standard,,,,,,,,,false,,,,,,B-0014,C-0009,false
+000040,shining-3d-freescan-combo,SHINING 3D FreeScan Combo,scanner,SHINING 3D,industrial-3d-scanners,000040-01,Standard,,,,,,,,,false,,,,,,B-0015,C-0010,false
+000041,sunlu-s4-filament-dryer,SUNLU S4 Filament Dryer,accessory,SUNLU,filament-dryers,000041-01,Standard,,,,,,,,,false,,,,,,B-0019,C-0029,false
+000042,bambu-lab-ams-2-pro,Bambu Lab AMS 2 Pro,accessory,Bambu Lab,multi-material-systems,000042-01,Standard,,,,,,,,,false,,,,,,B-0002,C-0031,false
+000043,anycubic-wash-cure-3,Anycubic Wash & Cure 3,accessory,Anycubic,wash-cure-stations,000043-01,Standard,,,,,,,,,false,,,,,,B-0004,C-0034,false
+000044,e3d-revo-nozzle,E3D Revo Nozzle,spare_part,E3D,nozzles-hotends,000044-01,Standard,,,,,,,,,false,,,,,,B-0021,C-0038,false
+000045,bondtech-lgx-extruder,Bondtech LGX Extruder,spare_part,Bondtech,extruders-gears,000045-01,Standard,,,,,,,,,false,,,,,,B-0025,C-0040,false
+000046,bigtreetech-skr-mini-e3-v3-0,BIGTREETECH SKR Mini E3 V3.0,spare_part,BIGTREETECH,motherboards-electronics,000046-01,Standard,,,,,,,,,false,,,,,,B-0024,C-0044,false
+000047,prusa-research-original-prusa-mk4s-kit,Prusa Research Original Prusa MK4S Kit,printer,Prusa Research,diy-3d-printer-kits,000047-01,Standard,,,,,,,,,false,,,,,,B-0006,C-0070,false
+000048,bigtreetech-octopus-v1-1,BIGTREETECH Octopus V1.1,spare_part,BIGTREETECH,controllers-development-boards,000048-01,Standard,,,,,,,,,false,,,,,,B-0024,C-0072,false
+000049,avn-nexora-vacuum-filament-storage-bags,AVN Nexora Vacuum Filament Storage Bags,accessory,AVN Nexora,filament-storage,000049-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0030,false
+000050,avn-nexora-deburring-tool-kit,AVN Nexora Deburring Tool Kit,accessory,AVN Nexora,post-processing-tools,000050-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0032,false
+000051,avn-nexora-print-bed-adhesive,AVN Nexora Print Bed Adhesive,accessory,AVN Nexora,adhesives-bed-cleaners,000051-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0033,false
+000052,avn-nexora-printer-tool-kit,AVN Nexora Printer Tool Kit,accessory,AVN Nexora,3d-printing-tools,000052-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0035,false
+000053,avn-nexora-safety-goggles,AVN Nexora Safety Goggles,accessory,AVN Nexora,safety-equipment,000053-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0036,false
+000054,avn-nexora-textured-pei-build-plate,AVN Nexora Textured PEI Build Plate,spare_part,AVN Nexora,build-plates,000054-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0039,false
+000055,avn-nexora-heater-cartridge,AVN Nexora Heater Cartridge,spare_part,AVN Nexora,heating-elements-thermistors,000055-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0041,false
+000056,avn-nexora-cooling-fan,AVN Nexora Cooling Fan,spare_part,AVN Nexora,fans-cooling-systems,000056-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0042,false
+000057,avn-nexora-gt2-belt,AVN Nexora GT2 Belt,spare_part,AVN Nexora,belts-motion-components,000057-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0043,false
+000058,avn-nexora-filament-runout-sensor,AVN Nexora Filament Runout Sensor,spare_part,AVN Nexora,sensors-cameras,000058-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0045,false
+000059,avn-nexora-ptfe-tube,AVN Nexora PTFE Tube,spare_part,AVN Nexora,ptfe-tubes-connectors,000059-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0046,false
+000060,avn-nexora-release-film,AVN Nexora Release Film,spare_part,AVN Nexora,resin-tanks-release-films,000060-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0047,false
+000061,avn-nexora-stepper-motor,AVN Nexora Stepper Motor,spare_part,AVN Nexora,motors-drivers,000061-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0071,false
+000062,avn-nexora-24v-power-supply,AVN Nexora 24V Power Supply,spare_part,AVN Nexora,power-supplies,000062-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0073,false
+000063,avn-nexora-linear-rail,AVN Nexora Linear Rail,spare_part,AVN Nexora,mechanical-components,000063-01,Standard,,,,,,,,,false,,,,,,B-0001,C-0074,false
+000064,avn-nexora-venkateswara-statue,AVN Nexora Venkateswara Statue,printed_product,AVN Nexora,god-idols-statues,000064-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0058,false
+000065,avn-nexora-krishna-statue,AVN Nexora Krishna Statue,printed_product,AVN Nexora,god-idols-statues,000065-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0058,false
+000066,avn-nexora-ganesha-statue,AVN Nexora Ganesha Statue,printed_product,AVN Nexora,god-idols-statues,000066-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0058,false
+000067,avn-nexora-custom-portrait-bust,AVN Nexora Custom Portrait Bust,printed_product,AVN Nexora,personalised-gifts,000067-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0059,false
+000068,avn-nexora-personalised-photo-figurine,AVN Nexora Personalised Photo Figurine,printed_product,AVN Nexora,personalised-gifts,000068-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0059,false
+000069,avn-nexora-custom-name-keychain,AVN Nexora Custom Name Keychain,printed_product,AVN Nexora,keychains,000069-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0060,false
+000070,avn-nexora-corporate-logo-keychain,AVN Nexora Corporate Logo Keychain,printed_product,AVN Nexora,keychains,000070-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0060,false
+000071,avn-nexora-spiral-vase,AVN Nexora Spiral Vase,printed_product,AVN Nexora,home-decor,000071-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0061,false
+000072,avn-nexora-decorative-planter,AVN Nexora Decorative Planter,printed_product,AVN Nexora,home-decor,000072-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0061,false
+000073,avn-nexora-desk-nameplate,AVN Nexora Desk Nameplate,printed_product,AVN Nexora,nameplates-signage,000073-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0062,false
+000074,avn-nexora-door-nameplate,AVN Nexora Door Nameplate,printed_product,AVN Nexora,nameplates-signage,000074-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0062,false
+000075,avn-nexora-custom-miniature,AVN Nexora Custom Miniature,printed_product,AVN Nexora,miniatures-figurines,000075-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0063,false
+000076,avn-nexora-geometry-model-set,AVN Nexora Geometry Model Set,printed_product,AVN Nexora,educational-models,000076-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0064,false
+000077,avn-nexora-custom-bracket,AVN Nexora Custom Bracket,printed_product,AVN Nexora,functional-parts,000077-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0065,false
+000078,avn-nexora-custom-trophy,AVN Nexora Custom Trophy,printed_product,AVN Nexora,corporate-gifts,000078-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0066,false
+000079,avn-nexora-photo-lithophane,AVN Nexora Photo Lithophane,printed_product,AVN Nexora,lithophane-photo-gifts,000079-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0067,false
+000080,avn-nexora-articulated-dragon,AVN Nexora Articulated Dragon,printed_product,AVN Nexora,toys-articulated-models,000080-01,Custom size,,,,,,PLA,,,false,,,,,,B-0001,C-0068,false
+000081,avn-nexora-fdm-printing,AVN Nexora FDM Printing,service,AVN Nexora,fdm-printing-service,000081-01,Quote required,,,,,,,,,false,,,,,,B-0001,C-0049,false
+000082,avn-nexora-resin-printing,AVN Nexora Resin Printing,service,AVN Nexora,sla-resin-printing-service,000082-01,Quote required,,,,,,,,,false,,,,,,B-0001,C-0050,false
+000083,avn-nexora-custom-print,AVN Nexora Custom Print,service,AVN Nexora,custom-personalised-prints,000083-01,Quote required,,,,,,,,,false,,,,,,B-0001,C-0051,false
+000084,avn-nexora-batch-manufacturing,AVN Nexora Batch Manufacturing,service,AVN Nexora,batch-corporate-manufacturing,000084-01,Quote required,,,,,,,,,false,,,,,,B-0001,C-0052,false
+000085,avn-nexora-3d-modelling,AVN Nexora 3D Modelling,service,AVN Nexora,3d-designing-modelling,000085-01,Quote required,,,,,,,,,false,,,,,,B-0001,C-0053,false
+000086,avn-nexora-reverse-engineering,AVN Nexora Reverse Engineering,service,AVN Nexora,3d-scanning-reverse-engineering,000086-01,Quote required,,,,,,,,,false,,,,,,B-0001,C-0054,false
+000087,avn-nexora-rapid-prototyping,AVN Nexora Rapid Prototyping,service,AVN Nexora,rapid-prototyping,000087-01,Quote required,,,,,,,,,false,,,,,,B-0001,C-0055,false
+000088,avn-nexora-painting-and-finishing,AVN Nexora Painting and Finishing,service,AVN Nexora,painting-finishing,000088-01,Quote required,,,,,,,,,false,,,,,,B-0001,C-0056,false

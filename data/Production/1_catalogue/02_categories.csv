@@ -1,0 +1,8 @@
+﻿slug,name,parent_slug,position,image_url,description,is_active,category_code
+filaments,Filaments,,3,,Materials for FDM printing,true,C-0011
+pla-filaments,PLA & PLA+ Filaments,filaments,1,,Easy-to-print PLA and PLA+ filaments,true,C-0012
+petg-filaments,PETG Filaments,filaments,2,,Durable chemical-resistant PETG filaments,true,C-0013
+engineering-filaments,Engineering Filaments,filaments,3,,"ABS, ASA, nylon and carbon-fibre filaments",true,C-0014
+flexible-tpu-filaments,Flexible & TPU Filaments,filaments,4,,Rubber-like TPU filaments for parts that bend,true,C-0015
+speciality-filaments,Speciality Filaments,filaments,5,,"Matte, silk, marble, wood and glow-in-the-dark PLA filaments",true,C-0016
+filament-combo-packs,Filament Combo Packs,filaments,8,,Multi-spool filament packs,true,C-0019

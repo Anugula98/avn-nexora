@@ -1,0 +1,13 @@
+﻿slug,name,logo_url,description,is_active,brand_code
+bambu-lab,Bambu Lab,,FDM printers and accessories,true,B-0002
+creality,Creality,,FDM and resin printers and scanners,true,B-0003
+anycubic,Anycubic,,FDM and resin printers,true,B-0004
+elegoo,ELEGOO,,FDM and resin printers,true,B-0005
+prusa-research,Prusa Research,,FDM printers and accessories,true,B-0006
+raise3d,Raise3D,,Professional 3D printers,true,B-0010
+revopoint,Revopoint,,3D scanners,true,B-0014
+shining-3d,SHINING 3D,,3D scanners,true,B-0015
+sunlu,SUNLU,,Filaments and dryers,true,B-0019
+e3d,E3D,,Hotends and nozzles,true,B-0021
+bigtreetech,BIGTREETECH,,Printer electronics,true,B-0024
+bondtech,Bondtech,,Extruders and components,true,B-0025

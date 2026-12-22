@@ -4,6 +4,10 @@ Load brands, products, specifications, tax, prices, stock and pictures from file
 
 > **Note:** No CSV files are imported automatically. Follow the exact sequence below so foreign-key dependencies (brands, categories, products, variants, attribute groups, definitions, options, and mappings) resolve cleanly without errors.
 
+> **Launch data:** for the new production database, import the coded copies in `data/Production/`
+> (product codes `000001`, SKUs `000001-01`, brands `B-0001`, categories `C-0001`, godown `W-0001`).
+> Its `README.md` has the order and the commands.
+>
 > **Real data and templates:** the shop's own data is in `data/avn_nexora_*`. The files in `data/templates/` show the columns; those for prices, discounts, stock, suppliers and tax mappings are empty on purpose, so importing one cannot change the live shop.
 >
 > **Blank cells** in brand, category, product and SKU files keep the stored value. A new product needs its own `hsn_code`.

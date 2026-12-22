@@ -1,0 +1,47 @@
+﻿colour_code,colour,colour_hex,check_against
+CL-0001,Jet Black,#101010,Black
+CL-0002,Pure White,#FFFFFF,White
+CL-0003,Transparent,,
+CL-0004,Ivory,#F4EFD9,
+CL-0005,Red,#D32F2F,
+CL-0006,Amber Yellow,#FFB300,
+CL-0007,Orange,#F57C00,
+CL-0008,Dark Gray,#4A4D50,
+CL-0009,Skin,#E8B998,
+CL-0010,Forest Green,#22633A,Green
+CL-0011,Silver Gray,#A7ABAF,Silver
+CL-0012,Chocolate Brown,#5A3622,
+CL-0013,Flamingo Pink,#F58CA5,Pink
+CL-0014,Gold,#C9A13B,
+CL-0015,Royal Blue,#1F4FC4,Blue
+CL-0016,Slate Gray,#6B7783,
+CL-0017,Cyan,#00A9CE,
+CL-0018,Sky Blue,#6EC1E4,
+CL-0019,Military Khaki,#8A8158,
+CL-0020,Army Green,#4B5632,
+CL-0021,Fluorescent Green,#4DFF3D,
+CL-0022,Beige Brown,#B79A77,Beige
+CL-0023,Purple,#6F3FA0,
+CL-0024,Lemon Yellow,#FFF04A,Yellow
+CL-0025,Copper,#B1693B,
+CL-0026,Magenta,#C8177E,
+CL-0027,Light Gray,#CDD0D2,
+CL-0028,Lithophane,,
+CL-0029,Pearl White,#F2F0EA,White
+CL-0030,Fluorescent Pink,#FF3E9E,
+CL-0031,Black,#1A1A1A,Jet Black
+CL-0032,White,#F7F7F5,"Pure White, Pearl White, Marble White"
+CL-0033,Beige,#DCC9A9,Beige Brown
+CL-0034,Pastel Pink,#F4C6CF,
+CL-0035,Teal Blue,#1E7F8C,
+CL-0036,Mint Green,#A5DDBF,
+CL-0037,Yellow,#FDD835,Lemon Yellow
+CL-0038,Navy Blue,#1B2A4E,
+CL-0039,Blue,#1E63C8,Royal Blue
+CL-0040,Green,#2E9B4B,Forest Green
+CL-0041,Pink,#F06FA0,Flamingo Pink
+CL-0042,Wood,#B58A5A,
+CL-0043,Aqua Blue,#5FD4DC,
+CL-0044,Silver,#B9BDC1,Silver Gray
+CL-0045,Bronze,#8C6239,
+CL-0046,Marble White,#E9E8E4,White
