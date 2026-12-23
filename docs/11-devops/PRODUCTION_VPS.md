@@ -13,7 +13,8 @@ Files that belong to this guide:
 | File | What it does |
 | --- | --- |
 | `docker-compose.vps.yml` | Production overlay on `docker-compose.yml`: production settings, restarts, HTTPS, log rotation, Redis that keeps its queue, ClamAV that updates its signatures |
-| `infrastructure/nginx/vps.conf` | nginx with HTTPS; same routes as `default.conf` |
+| `infrastructure/nginx/vps.conf` | nginx with HTTPS; same routes as `default.conf`. Any other address (the bare IP, `www.`) is redirected to the host of `NEXT_PUBLIC_SITE_URL` |
+| `infrastructure/nginx/nginx-shop-host.envsh` | Works out that host for `vps.conf` when nginx starts |
 | `scripts/vps/deploy.sh` | Back up, build, switch over, check `/readyz` |
 | `scripts/vps/backup.sh` | Database and uploaded files, kept on the server and copied off it |
 
@@ -104,7 +105,7 @@ exit   # sign in again so the docker group applies
 ```
 
 ```sh
-docker compose version            # 2.24 or later
+docker compose version            # 2.24.4 or later
 sudo install -d -o avn -g avn /opt/avn
 git clone <repository URL> /opt/avn
 cd /opt/avn
@@ -147,7 +148,7 @@ Write `shop.example.in` as your own domain everywhere.
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | your mail provider's; port `587`, TLS `True` |
 | `NEXT_PUBLIC_SITE_URL` | `https://shop.example.in` (links in emails use it) |
 | `NEXT_PUBLIC_API_URL` | `https://shop.example.in/api/v1` |
-| `INTERNAL_API_URL` | `http://backend:8000/api/v1` (as in the example) |
+| `INTERNAL_API_URL` | the public API address, the same as `NEXT_PUBLIC_API_URL` (`https://shop.example.in/api/v1`). Not `http://backend:8000/api/v1` as in the example: production Django refuses the host `backend` and redirects plain http to https, so the shop's pages show "The shop is not available right now" |
 | `NEXT_PUBLIC_GSTIN` | **empty** until you are GST registered |
 | `NEXT_PUBLIC_CONTACT_*`, `NEXT_PUBLIC_SOCIAL_*` | your shop's details |
 | `CLOUDINARY_URL` and `CLOUDINARY_*` | **empty**, see below |

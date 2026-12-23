@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("catalog", "0017_fill_3d_models"),
+        ("catalog", "0018_show_on_home_help_text"),
     ]
 
     operations = [

@@ -192,7 +192,8 @@ class CSVAdminMixin:
 
     def get_list_display(self, request: HttpRequest) -> list[str]:
         cols = list(super().get_list_display(request))  # type: ignore[misc]
-        if not any(col in cols for col in ("id", "pk", "record_pk")):
+        show_pk = getattr(self, "show_record_pk", True)
+        if show_pk and not any(col in cols for col in ("id", "pk", "record_pk")):
             cols.insert(0, "record_pk")
         field_names = {f.name for f in self.model._meta.fields}  # type: ignore[attr-defined]
         for ts_field in ("created_at", "updated_at"):

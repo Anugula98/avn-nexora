@@ -1,0 +1,316 @@
+product_slug,attribute_code,value
+avn-nexora-pla-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-pla-filament,net_weight,1 kg
+avn-nexora-pla-filament,nozzle_temperature,200–220 °C
+avn-nexora-pla-filament,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-filament,heat_resistance,60 °C
+avn-nexora-pla-filament,max_print_speed,Up to 300 mm/s
+avn-nexora-pla-filament,cooling_fan,100%
+avn-nexora-pla-filament,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-filament,printing_difficulty,Easy
+avn-nexora-pla-filament,detail_resolution,Under 0.2 mm
+avn-nexora-pla-filament,nozzle_type,Standard brass nozzle is fine
+avn-nexora-pla-filament,enclosure,Not needed
+avn-nexora-pla-filament,bambu_ams,Works with all AMS units
+avn-nexora-pla-filament,toughness,Average
+avn-nexora-pla-filament,flexibility,None
+avn-nexora-pla-filament,warping,None
+avn-nexora-pla-filament,odour,None
+avn-nexora-pla-filament,abrasive,No
+avn-nexora-pla-filament,dry_before_use,Not needed
+avn-nexora-pla-filament,post_processing,Hard to sand
+avn-nexora-pla-matte-filament,diameter,1.75 mm ± 0.02 mm
+avn-nexora-pla-matte-filament,net_weight,1 kg
+avn-nexora-pla-matte-filament,nozzle_temperature,200–220 °C
+avn-nexora-pla-matte-filament,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-matte-filament,heat_resistance,60 °C
+avn-nexora-pla-matte-filament,max_print_speed,Up to 250 mm/s
+avn-nexora-pla-matte-filament,cooling_fan,100%
+avn-nexora-pla-matte-filament,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-matte-filament,printing_difficulty,Easy
+avn-nexora-pla-matte-filament,detail_resolution,Under 0.2 mm
+avn-nexora-pla-matte-filament,nozzle_type,Standard brass nozzle is fine
+avn-nexora-pla-matte-filament,enclosure,Not needed
+avn-nexora-pla-matte-filament,bambu_ams,Works with all AMS units
+avn-nexora-pla-matte-filament,toughness,Average
+avn-nexora-pla-matte-filament,flexibility,None
+avn-nexora-pla-matte-filament,warping,None
+avn-nexora-pla-matte-filament,odour,None
+avn-nexora-pla-matte-filament,abrasive,No
+avn-nexora-pla-matte-filament,dry_before_use,Not needed
+avn-nexora-pla-matte-filament,post_processing,Hard to sand
+avn-nexora-petg-high-speed-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-petg-high-speed-filament,net_weight,1 kg
+avn-nexora-petg-high-speed-filament,nozzle_temperature,240–260 °C
+avn-nexora-petg-high-speed-filament,bed_temperature,80–90 °C (heated bed recommended)
+avn-nexora-petg-high-speed-filament,heat_resistance,70 °C
+avn-nexora-petg-high-speed-filament,max_print_speed,Up to 250 mm/s
+avn-nexora-petg-high-speed-filament,cooling_fan,20–50%
+avn-nexora-petg-high-speed-filament,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-petg-high-speed-filament,printing_difficulty,Easy to medium
+avn-nexora-petg-high-speed-filament,nozzle_type,Standard brass nozzle is fine
+avn-nexora-petg-high-speed-filament,enclosure,Not needed
+avn-nexora-petg-high-speed-filament,bambu_ams,Works with all AMS units
+avn-nexora-petg-high-speed-filament,toughness,High
+avn-nexora-petg-high-speed-filament,flexibility,Low
+avn-nexora-petg-high-speed-filament,warping,Low
+avn-nexora-petg-high-speed-filament,odour,None
+avn-nexora-petg-high-speed-filament,abrasive,No
+avn-nexora-petg-high-speed-filament,dry_before_use,"Yes, for the best quality"
+avn-nexora-petg-high-speed-filament,post_processing,Sands easily
+avn-nexora-petg-translucent-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-petg-translucent-filament,net_weight,1 kg
+avn-nexora-petg-translucent-filament,nozzle_temperature,240–260 °C
+avn-nexora-petg-translucent-filament,bed_temperature,80–90 °C (heated bed recommended)
+avn-nexora-petg-translucent-filament,heat_resistance,70 °C
+avn-nexora-petg-translucent-filament,max_print_speed,Up to 250 mm/s
+avn-nexora-petg-translucent-filament,cooling_fan,20–50%
+avn-nexora-petg-translucent-filament,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-petg-translucent-filament,printing_difficulty,Easy to medium
+avn-nexora-petg-translucent-filament,nozzle_type,Standard brass nozzle is fine
+avn-nexora-petg-translucent-filament,enclosure,Not needed
+avn-nexora-petg-translucent-filament,bambu_ams,Works with all AMS units
+avn-nexora-petg-translucent-filament,toughness,High
+avn-nexora-petg-translucent-filament,flexibility,Low
+avn-nexora-petg-translucent-filament,warping,Low
+avn-nexora-petg-translucent-filament,odour,None
+avn-nexora-petg-translucent-filament,abrasive,No
+avn-nexora-petg-translucent-filament,dry_before_use,"Yes, for the best quality"
+avn-nexora-petg-translucent-filament,post_processing,Sands easily
+avn-nexora-abs-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-abs-filament,net_weight,1 kg
+avn-nexora-abs-filament,nozzle_temperature,240–260 °C
+avn-nexora-abs-filament,bed_temperature,90–100 °C (heated bed recommended)
+avn-nexora-abs-filament,heat_resistance,95 °C
+avn-nexora-abs-filament,max_print_speed,Up to 250 mm/s
+avn-nexora-abs-filament,cooling_fan,0–20%
+avn-nexora-abs-filament,print_surface,PEI or glass
+avn-nexora-abs-filament,printing_difficulty,Medium
+avn-nexora-abs-filament,nozzle_type,Standard brass nozzle is fine
+avn-nexora-abs-filament,enclosure,Required (use a skirt too)
+avn-nexora-abs-filament,bambu_ams,"AMS 2 Pro, AMS HT and AMS; not AMS lite"
+avn-nexora-abs-filament,toughness,High
+avn-nexora-abs-filament,flexibility,Medium
+avn-nexora-abs-filament,warping,Low
+avn-nexora-abs-filament,odour,Strong
+avn-nexora-abs-filament,abrasive,No
+avn-nexora-abs-filament,dry_before_use,Not needed
+avn-nexora-abs-filament,post_processing,Sands easily
+avn-nexora-pla-wood-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-pla-wood-filament,net_weight,1 kg
+avn-nexora-pla-wood-filament,nozzle_temperature,200–220 °C
+avn-nexora-pla-wood-filament,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-wood-filament,heat_resistance,60 °C
+avn-nexora-pla-wood-filament,max_print_speed,Up to 100 mm/s
+avn-nexora-pla-wood-filament,cooling_fan,100%
+avn-nexora-pla-wood-filament,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-wood-filament,printing_difficulty,Easy
+avn-nexora-pla-wood-filament,detail_resolution,Under 0.2 mm
+avn-nexora-pla-wood-filament,nozzle_type,Standard nozzle; not 0.2 mm
+avn-nexora-pla-wood-filament,enclosure,Not needed
+avn-nexora-pla-wood-filament,bambu_ams,Works with all AMS units
+avn-nexora-pla-wood-filament,toughness,Average
+avn-nexora-pla-wood-filament,flexibility,None
+avn-nexora-pla-wood-filament,warping,None
+avn-nexora-pla-wood-filament,odour,None
+avn-nexora-pla-wood-filament,abrasive,No
+avn-nexora-pla-wood-filament,dry_before_use,"Yes, for the best quality"
+avn-nexora-pla-wood-filament,post_processing,Hard to sand
+avn-nexora-pla-glow-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-pla-glow-filament,net_weight,1 kg
+avn-nexora-pla-glow-filament,nozzle_temperature,200–230 °C
+avn-nexora-pla-glow-filament,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-glow-filament,heat_resistance,60 °C
+avn-nexora-pla-glow-filament,max_print_speed,Up to 200 mm/s
+avn-nexora-pla-glow-filament,cooling_fan,100%
+avn-nexora-pla-glow-filament,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-glow-filament,printing_difficulty,Easy
+avn-nexora-pla-glow-filament,nozzle_type,Hardened steel nozzle required (not stainless steel)
+avn-nexora-pla-glow-filament,enclosure,Not needed
+avn-nexora-pla-glow-filament,toughness,Average
+avn-nexora-pla-glow-filament,flexibility,None
+avn-nexora-pla-glow-filament,warping,None
+avn-nexora-pla-glow-filament,odour,None
+avn-nexora-pla-glow-filament,abrasive,Yes
+avn-nexora-pla-glow-filament,dry_before_use,Not needed
+avn-nexora-pla-glow-filament,post_processing,Hard to sand
+avn-nexora-pla-silk-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-pla-silk-filament,net_weight,1 kg
+avn-nexora-pla-silk-filament,nozzle_temperature,200–220 °C
+avn-nexora-pla-silk-filament,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-silk-filament,heat_resistance,60 °C
+avn-nexora-pla-silk-filament,max_print_speed,Up to 100 mm/s (outer walls 50 mm/s for the most shine)
+avn-nexora-pla-silk-filament,cooling_fan,100%
+avn-nexora-pla-silk-filament,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-silk-filament,printing_difficulty,Easy
+avn-nexora-pla-silk-filament,detail_resolution,Under 0.2 mm
+avn-nexora-pla-silk-filament,nozzle_type,Standard brass nozzle is fine
+avn-nexora-pla-silk-filament,enclosure,Not needed
+avn-nexora-pla-silk-filament,bambu_ams,Works with all AMS units
+avn-nexora-pla-silk-filament,toughness,Average
+avn-nexora-pla-silk-filament,flexibility,None
+avn-nexora-pla-silk-filament,warping,None
+avn-nexora-pla-silk-filament,odour,None
+avn-nexora-pla-silk-filament,abrasive,No
+avn-nexora-pla-silk-filament,dry_before_use,"Yes, for the best quality"
+avn-nexora-pla-silk-filament,post_processing,Hard to sand
+avn-nexora-pla-marble-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-pla-marble-filament,net_weight,1 kg
+avn-nexora-pla-marble-filament,nozzle_temperature,200–230 °C
+avn-nexora-pla-marble-filament,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-marble-filament,heat_resistance,60 °C
+avn-nexora-pla-marble-filament,max_print_speed,Up to 250 mm/s
+avn-nexora-pla-marble-filament,cooling_fan,100%
+avn-nexora-pla-marble-filament,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-marble-filament,printing_difficulty,Easy
+avn-nexora-pla-marble-filament,detail_resolution,Under 0.2 mm
+avn-nexora-pla-marble-filament,nozzle_type,Best with a 0.6 or 0.8 mm nozzle
+avn-nexora-pla-marble-filament,enclosure,Not needed
+avn-nexora-pla-marble-filament,bambu_ams,Works with all AMS units
+avn-nexora-pla-marble-filament,toughness,Average
+avn-nexora-pla-marble-filament,flexibility,None
+avn-nexora-pla-marble-filament,warping,None
+avn-nexora-pla-marble-filament,odour,None
+avn-nexora-pla-marble-filament,abrasive,No
+avn-nexora-pla-marble-filament,dry_before_use,Not needed
+avn-nexora-pla-marble-filament,post_processing,Hard to sand
+avn-nexora-tpu-95a-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-tpu-95a-filament,net_weight,1 kg
+avn-nexora-tpu-95a-filament,nozzle_temperature,210–240 °C
+avn-nexora-tpu-95a-filament,bed_temperature,35–55 °C (heated bed optional)
+avn-nexora-tpu-95a-filament,heat_resistance,60 °C
+avn-nexora-tpu-95a-filament,max_print_speed,Up to 50 mm/s
+avn-nexora-tpu-95a-filament,cooling_fan,100%
+avn-nexora-tpu-95a-filament,print_surface,"Textured PEI, glass, painter's tape or glue stick"
+avn-nexora-tpu-95a-filament,printing_difficulty,Medium
+avn-nexora-tpu-95a-filament,detail_resolution,Under 0.3 mm
+avn-nexora-tpu-95a-filament,nozzle_type,Standard brass nozzle is fine
+avn-nexora-tpu-95a-filament,enclosure,Not needed
+avn-nexora-tpu-95a-filament,bambu_ams,Not recommended; feed from a spool holder
+avn-nexora-tpu-95a-filament,toughness,Very high
+avn-nexora-tpu-95a-filament,flexibility,Very high
+avn-nexora-tpu-95a-filament,warping,None
+avn-nexora-tpu-95a-filament,odour,None
+avn-nexora-tpu-95a-filament,abrasive,No
+avn-nexora-tpu-95a-filament,dry_before_use,Yes; store sealed with desiccant
+avn-nexora-tpu-95a-filament,post_processing,Hard to sand
+avn-nexora-pla-carbon-fiber-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-pla-carbon-fiber-filament,net_weight,1 kg
+avn-nexora-pla-carbon-fiber-filament,nozzle_temperature,210–240 °C
+avn-nexora-pla-carbon-fiber-filament,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-carbon-fiber-filament,heat_resistance,60 °C
+avn-nexora-pla-carbon-fiber-filament,max_print_speed,Up to 150 mm/s
+avn-nexora-pla-carbon-fiber-filament,cooling_fan,100%
+avn-nexora-pla-carbon-fiber-filament,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-carbon-fiber-filament,printing_difficulty,Easy
+avn-nexora-pla-carbon-fiber-filament,detail_resolution,Under 0.3 mm
+avn-nexora-pla-carbon-fiber-filament,nozzle_type,"Hardened steel nozzle required (not 0.2 mm, not stainless steel)"
+avn-nexora-pla-carbon-fiber-filament,enclosure,Not needed
+avn-nexora-pla-carbon-fiber-filament,bambu_ams,Works with all AMS units
+avn-nexora-pla-carbon-fiber-filament,toughness,Low
+avn-nexora-pla-carbon-fiber-filament,flexibility,None
+avn-nexora-pla-carbon-fiber-filament,warping,None
+avn-nexora-pla-carbon-fiber-filament,odour,None
+avn-nexora-pla-carbon-fiber-filament,abrasive,Yes
+avn-nexora-pla-carbon-fiber-filament,dry_before_use,Yes; store sealed with desiccant
+avn-nexora-pla-carbon-fiber-filament,post_processing,Not needed
+avn-nexora-petg-carbon-fiber-filament,diameter,1.75 mm ± 0.03 mm
+avn-nexora-petg-carbon-fiber-filament,net_weight,1 kg
+avn-nexora-petg-carbon-fiber-filament,nozzle_temperature,230–260 °C
+avn-nexora-petg-carbon-fiber-filament,bed_temperature,60–80 °C (heated bed optional)
+avn-nexora-petg-carbon-fiber-filament,heat_resistance,75 °C
+avn-nexora-petg-carbon-fiber-filament,max_print_speed,Up to 150 mm/s
+avn-nexora-petg-carbon-fiber-filament,cooling_fan,100%
+avn-nexora-petg-carbon-fiber-filament,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-petg-carbon-fiber-filament,printing_difficulty,Easy
+avn-nexora-petg-carbon-fiber-filament,detail_resolution,Under 0.2 mm
+avn-nexora-petg-carbon-fiber-filament,nozzle_type,"Hardened steel nozzle required (not 0.2 mm, not stainless steel)"
+avn-nexora-petg-carbon-fiber-filament,enclosure,Not needed
+avn-nexora-petg-carbon-fiber-filament,bambu_ams,Not AMS lite
+avn-nexora-petg-carbon-fiber-filament,toughness,High
+avn-nexora-petg-carbon-fiber-filament,flexibility,None
+avn-nexora-petg-carbon-fiber-filament,warping,None
+avn-nexora-petg-carbon-fiber-filament,odour,None
+avn-nexora-petg-carbon-fiber-filament,abrasive,Yes
+avn-nexora-petg-carbon-fiber-filament,dry_before_use,Yes; store sealed with desiccant
+avn-nexora-petg-carbon-fiber-filament,post_processing,Hard to sand
+avn-nexora-pla-5-spool-pack,diameter,1.75 mm ± 0.03 mm
+avn-nexora-pla-5-spool-pack,net_weight,5 kg (5 × 1 kg spools)
+avn-nexora-pla-5-spool-pack,nozzle_temperature,200–220 °C
+avn-nexora-pla-5-spool-pack,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-5-spool-pack,heat_resistance,60 °C
+avn-nexora-pla-5-spool-pack,max_print_speed,Up to 300 mm/s
+avn-nexora-pla-5-spool-pack,cooling_fan,100%
+avn-nexora-pla-5-spool-pack,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-5-spool-pack,printing_difficulty,Easy
+avn-nexora-pla-5-spool-pack,detail_resolution,Under 0.2 mm
+avn-nexora-pla-5-spool-pack,nozzle_type,Standard brass nozzle is fine
+avn-nexora-pla-5-spool-pack,enclosure,Not needed
+avn-nexora-pla-5-spool-pack,bambu_ams,Works with all AMS units
+avn-nexora-pla-5-spool-pack,toughness,Average
+avn-nexora-pla-5-spool-pack,flexibility,None
+avn-nexora-pla-5-spool-pack,warping,None
+avn-nexora-pla-5-spool-pack,odour,None
+avn-nexora-pla-5-spool-pack,abrasive,No
+avn-nexora-pla-5-spool-pack,dry_before_use,Not needed
+avn-nexora-pla-5-spool-pack,post_processing,Hard to sand
+avn-nexora-pla-10-spool-pack,diameter,1.75 mm ± 0.03 mm
+avn-nexora-pla-10-spool-pack,net_weight,10 kg (10 × 1 kg spools)
+avn-nexora-pla-10-spool-pack,nozzle_temperature,200–220 °C
+avn-nexora-pla-10-spool-pack,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-10-spool-pack,heat_resistance,60 °C
+avn-nexora-pla-10-spool-pack,max_print_speed,Up to 300 mm/s
+avn-nexora-pla-10-spool-pack,cooling_fan,100%
+avn-nexora-pla-10-spool-pack,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-10-spool-pack,printing_difficulty,Easy
+avn-nexora-pla-10-spool-pack,detail_resolution,Under 0.2 mm
+avn-nexora-pla-10-spool-pack,nozzle_type,Standard brass nozzle is fine
+avn-nexora-pla-10-spool-pack,enclosure,Not needed
+avn-nexora-pla-10-spool-pack,bambu_ams,Works with all AMS units
+avn-nexora-pla-10-spool-pack,toughness,Average
+avn-nexora-pla-10-spool-pack,flexibility,None
+avn-nexora-pla-10-spool-pack,warping,None
+avn-nexora-pla-10-spool-pack,odour,None
+avn-nexora-pla-10-spool-pack,abrasive,No
+avn-nexora-pla-10-spool-pack,dry_before_use,Not needed
+avn-nexora-pla-10-spool-pack,post_processing,Hard to sand
+avn-nexora-pla-matte-5-spool-pack,diameter,1.75 mm ± 0.02 mm
+avn-nexora-pla-matte-5-spool-pack,net_weight,5 kg (5 × 1 kg spools)
+avn-nexora-pla-matte-5-spool-pack,nozzle_temperature,200–220 °C
+avn-nexora-pla-matte-5-spool-pack,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-matte-5-spool-pack,heat_resistance,60 °C
+avn-nexora-pla-matte-5-spool-pack,max_print_speed,Up to 250 mm/s
+avn-nexora-pla-matte-5-spool-pack,cooling_fan,100%
+avn-nexora-pla-matte-5-spool-pack,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-matte-5-spool-pack,printing_difficulty,Easy
+avn-nexora-pla-matte-5-spool-pack,detail_resolution,Under 0.2 mm
+avn-nexora-pla-matte-5-spool-pack,nozzle_type,Standard brass nozzle is fine
+avn-nexora-pla-matte-5-spool-pack,enclosure,Not needed
+avn-nexora-pla-matte-5-spool-pack,bambu_ams,Works with all AMS units
+avn-nexora-pla-matte-5-spool-pack,toughness,Average
+avn-nexora-pla-matte-5-spool-pack,flexibility,None
+avn-nexora-pla-matte-5-spool-pack,warping,None
+avn-nexora-pla-matte-5-spool-pack,odour,None
+avn-nexora-pla-matte-5-spool-pack,abrasive,No
+avn-nexora-pla-matte-5-spool-pack,dry_before_use,Not needed
+avn-nexora-pla-matte-5-spool-pack,post_processing,Hard to sand
+avn-nexora-pla-matte-10-spool-pack,diameter,1.75 mm ± 0.02 mm
+avn-nexora-pla-matte-10-spool-pack,net_weight,10 kg (10 × 1 kg spools)
+avn-nexora-pla-matte-10-spool-pack,nozzle_temperature,200–220 °C
+avn-nexora-pla-matte-10-spool-pack,bed_temperature,40–60 °C (heated bed optional)
+avn-nexora-pla-matte-10-spool-pack,heat_resistance,60 °C
+avn-nexora-pla-matte-10-spool-pack,max_print_speed,Up to 250 mm/s
+avn-nexora-pla-matte-10-spool-pack,cooling_fan,100%
+avn-nexora-pla-matte-10-spool-pack,print_surface,"PEI, glass, painter's tape or glue stick"
+avn-nexora-pla-matte-10-spool-pack,printing_difficulty,Easy
+avn-nexora-pla-matte-10-spool-pack,detail_resolution,Under 0.2 mm
+avn-nexora-pla-matte-10-spool-pack,nozzle_type,Standard brass nozzle is fine
+avn-nexora-pla-matte-10-spool-pack,enclosure,Not needed
+avn-nexora-pla-matte-10-spool-pack,bambu_ams,Works with all AMS units
+avn-nexora-pla-matte-10-spool-pack,toughness,Average
+avn-nexora-pla-matte-10-spool-pack,flexibility,None
+avn-nexora-pla-matte-10-spool-pack,warping,None
+avn-nexora-pla-matte-10-spool-pack,odour,None
+avn-nexora-pla-matte-10-spool-pack,abrasive,No
+avn-nexora-pla-matte-10-spool-pack,dry_before_use,Not needed
+avn-nexora-pla-matte-10-spool-pack,post_processing,Hard to sand

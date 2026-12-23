@@ -1,4 +1,6 @@
 from django.core.exceptions import ValidationError
+from django.db.models import F
+from django.db.models.lookups import IsNull
 from django.http import JsonResponse
 from django.utils.html import strip_tags
 from django.views.decorators.http import require_safe
@@ -175,7 +177,6 @@ def storefront_payload(home, request):
 
     active_categories = list(
         Category.objects.filter(is_active=True, parent__isnull=True)
-        .select_related("model_3d")
         .prefetch_related("children")
         .order_by("position", "name")[:12]
     )
@@ -200,14 +201,24 @@ def storefront_payload(home, request):
         }
         for cat in active_categories
     ]
+    # Main categories first, then subcategories. A subcategory goes with its main category.
+    home_categories = (
+        Category.objects.filter(is_active=True, show_on_home=True)
+        .exclude(parent__is_active=False)
+        .select_related("model_3d")
+        .order_by(IsNull(F("parent"), True).desc(), "position", "name")[:12]
+    )
     home_category_links = [
         {
-            **link,
+            "label": cat.name,
+            "href": f"/categories/{cat.slug}",
+            "description": cat.description or "",
+            "image_url": tile_image(cat.image_url),
+            "children": [],
             "model": cat.model_3d.built_in if cat.model_3d else "",
             "glb": cat.model_3d.file_url if cat.model_3d else "",
         }
-        for cat, link in zip(active_categories, dynamic_category_links, strict=True)
-        if cat.show_on_home
+        for cat in home_categories
     ]
     if dynamic_category_links:
         for section in sections:
