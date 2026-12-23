@@ -1484,6 +1484,14 @@ makes for a foreign key or an indexed column.
 | --- | --- |
 | (automatic) | `is_active` |
 
+## banners
+
+### banners.Banner
+
+| Index | Columns |
+| --- | --- |
+| `banner_lookup` | `placement`, `is_active`, `order` |
+
 ## media_master
 
 ### media_master.MediaAsset

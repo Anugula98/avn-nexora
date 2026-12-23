@@ -163,11 +163,12 @@ h1, h2, h3 { font-family: var(--font-display); }
 .store-announcement {
   padding: 0.15rem var(--store-gutter);
   color: var(--on-graphite);
-  background: var(--graphite);
+  background: linear-gradient(95deg, #0b2c55, #2b1f6b);
   text-align: center;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
+.store-announcement p { padding-block: 0.65rem; }
 .store-announcement a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
 .store-announcement svg { flex: none; color: var(--cyan-glow); }
 /* Above the row of links: the search suggestions and the count lie over it. */

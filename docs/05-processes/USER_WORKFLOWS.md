@@ -33,6 +33,7 @@ Staff work in Django admin at `/admin/`. Each role opens its own screens ([scree
 | Import products from a CSV text | Shop page `/admin/products` → *Import CSV* | Product Manager |
 | Create a coupon | Shop page `/admin/marketing` → *Create Coupon* | Marketing |
 | Publish pages | Django admin *CMS Pages & Slugs*; Wagtail at `/cms-admin/` | Content Editor; Wagtail for members of its own groups |
+| Manage home page banners | *Banners* in Wagtail at `/cms-admin/` | Content Editor, Marketing |
 | Answer tickets | API only | Support Agent, through the API |
 
 ## Screens a customer moves through

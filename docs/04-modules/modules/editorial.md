@@ -72,6 +72,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `populated_categories` | `editorial/storefront.py` | — |
 | `serialize_links` | `editorial/storefront.py` | — |
 | `editorial_sections` | `editorial/storefront.py` | — |
+| `filament_types` | `editorial/storefront.py` | The filaments on sale, for the moving strip on the home page. Spool packs repeat them. |
+| `dot_colour` | `editorial/storefront.py` | One of the product's colours: a bright one if it has any, and unlike the dots before it. |
 | `storefront_payload` | `editorial/storefront.py` | — |
 | `published_storefront` | `editorial/storefront.py` | — |
 | `published_editorial` | `editorial/storefront.py` | — |
@@ -109,7 +111,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [catalog](catalog.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
-- **Used by:** no other module
+- **Used by:** [banners](banners.md)
 - **Tests** in `backend/editorial/tests/`: `test_home_3d.py`, `test_scheduled_pages.py`, `test_storefront.py`, `test_wagtail_cms.py`
 
 <!-- generated:end -->

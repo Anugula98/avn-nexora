@@ -157,6 +157,7 @@ editorial.EditorialHomePage | The home page, header and footer in Wagtail | S Wa
 editorial.EditorialPage | Content pages in Wagtail | S Wagtail keeps revisions
 editorial.EditorialBlogIndexPage | The blog overview in Wagtail | S Wagtail keeps revisions
 editorial.EditorialBlogPostPage | Blog posts in Wagtail | S Wagtail keeps revisions
+banners.Banner | Home page banners, edited in Wagtail | S Switched off or ended by date
 media_master.MediaAsset | The picture and file library | S Safe delete refuses while something uses it
 media_master.MediaLink | Where a library picture is used: products, brands, categories and site slots | S
 labels.BarcodeCounter | The next in-store barcode number per prefix | T Locked while a number is taken; an edit would repeat barcodes

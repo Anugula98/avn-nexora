@@ -10,6 +10,8 @@ export interface StorefrontLink {
   /** Menu category links only: the still picture, and the strip of 11 angles that turns it. */
   menu_image?: string;
   menu_turntable?: string;
+  /** Home page category links only: the category's own picture, uncropped. */
+  picture?: string;
   /** Home page category links only: the built-in 3D model, and a .glb file that replaces it. */
   model?: string;
   glb?: string;
@@ -57,6 +59,8 @@ export interface Storefront {
   /** 3D banner settings. Empty values fall back to the hero section. */
   hero3d?: { title: string; text: string; part: "vase" | "gear" | "lamp"; colours: StorefrontColour[] };
   sections: StorefrontSection[];
+  /** Filaments on sale, for the moving strip. `hex` is "" where no variant has a colour value. */
+  filaments?: { label: string; href: string; hex: string }[];
   announcement: StorefrontLink[];
   navigation: StorefrontLink[];
   footer: StorefrontLink[];

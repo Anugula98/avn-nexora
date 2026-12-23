@@ -40,6 +40,7 @@ urlpatterns = [
         name="published-post",
     ),
     path("api/v2/cms/", wagtail_api_router.urls),
+    path("api/banners/", include("banners.urls")),
     path("api/schema/", ApiSchemaView.as_view(), name="api-schema"),
     path("api/docs/", ApiDocsView.as_view(url_name="api-schema"), name="api-docs"),
     path("api/v1/", include("accounts.urls")),

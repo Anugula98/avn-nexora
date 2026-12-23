@@ -28,4 +28,5 @@ support | Support and service | Tickets, service requests and help articles | Im
 notifications | Notifications | Sends order emails and keeps track of them | Implemented for email; no SMS
 cms | Content (Django admin) | Banners, menus, legal pages, blog posts and redirects | Implemented
 editorial | Content (Wagtail) | The home page, header, footer and editorial pages | Implemented
+banners | Home page banners (Wagtail) | Large banners, small banners and the message bar, with dates, order and Cloudinary pictures | Implemented
 storefront | Shop website (Next.js) | Everything customers see, and a few staff pages | Implemented

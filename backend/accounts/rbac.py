@@ -75,6 +75,7 @@ _ALL_STAFF_APPS: tuple[str, ...] = (
     "accounting",
     "audit",
     "b2b",
+    "banners",
     "catalog",
     "checkout",
     "cms",
@@ -128,8 +129,8 @@ ROLE_ADMIN_ACCESS: dict[str, dict[str, str]] = {
         "tax": VIEW,
     },
     ROLE_SUPPORT_AGENT: {"support": EDIT, "returns": VIEW},
-    ROLE_MARKETING: {"promotions": EDIT},
-    ROLE_CONTENT_EDITOR: {"cms": EDIT, "editorial": EDIT},
+    ROLE_MARKETING: {"promotions": EDIT, "banners": EDIT},
+    ROLE_CONTENT_EDITOR: {"cms": EDIT, "editorial": EDIT, "banners": EDIT},
     ROLE_CUSTOMER: {},
 }
 
@@ -214,6 +215,13 @@ def _admin_permissions(role_name: str) -> list[Permission]:
             and f"{app}.{model}" not in view_only
         ):
             found.append(perm)
+    if "banners" in access:
+        # Banners are edited in Wagtail. This only opens its admin: pages need Wagtail's own groups.
+        found.extend(
+            Permission.objects.filter(
+                content_type__app_label="wagtailadmin", codename="access_admin"
+            )
+        )
     return found
 
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getStorefront, getStorefrontForCachedPage, shareMetadata } from "@/services/storefront";
+import { getBanners } from "@/services/banners";
 import { siteJsonLd } from "@/lib/site";
 import { buttonVariants } from "@/components/ui/button";
 import { Home3D } from "@/components/home3d/Home3D";
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const home = await getStorefrontForCachedPage();
+  const [home, banners] = await Promise.all([getStorefrontForCachedPage(), getBanners()]);
   if (!home) {
     return (
       <div className="store-empty">
@@ -40,7 +41,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <Home3D home={home} />
+      <Home3D home={home} banners={banners} />
     </>
   );
 }

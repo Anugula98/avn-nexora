@@ -39,7 +39,7 @@ DOMAINS: dict[str, tuple[str, ...]] = {
         "common",
         "notifications",
     ),
-    "Catalogue, content and media": ("catalog", "cms", "editorial", "media_master"),
+    "Catalogue, content and media": ("catalog", "cms", "editorial", "banners", "media_master"),
     "Pricing, tax and promotions": ("pricing", "tax", "promotions"),
     "Storefront commerce": (
         "cart",

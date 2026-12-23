@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CART_CHANGED, getCartBadges } from "@/services/catalog";
 import type { StorefrontLink } from "@/services/storefront";
+import { AnnouncementBar } from "@/components/banners/AnnouncementBar";
 import { Brand } from "./Brand";
 import { StoreSearch } from "./StoreSearch";
 import { MiniCart } from "./MiniCart";
@@ -66,11 +67,7 @@ export function Header({
 
   return (
     <header className="store-header">
-      {announcement && (
-        <div className="store-announcement">
-          <Link href={announcement.href}>{announcement.label}<icons.next size={16} aria-hidden="true" /></Link>
-        </div>
-      )}
+      {announcement && <AnnouncementBar item={announcement} />}
       <Streaks />
       <div className="store-masthead store-width">
         <Brand mark />
