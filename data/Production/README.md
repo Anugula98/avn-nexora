@@ -159,20 +159,21 @@ powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server 
 powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP> -SpecsOnly
 ```
 It fills only what is still empty, so a value changed in admin stays; `-Force` overwrites.
-Run it again after adding weights to `04_product_details.csv`: it fills them in.
 
 | File | What it holds |
 |---|---|
 | `01_attribute_definitions.csv` | The 20 fields (diameter, temperatures, speed, nozzle, AMS…) for product type `filament`, in the groups the shop already has |
 | `02_attribute_mappings.csv` | Shows those fields on every filament |
 | `03_product_attribute_values.csv` | The values per product |
-| `04_product_details.csv` | Highlights (separated by `\|`), `weight_grams` and `dimensions_cm`, both blank |
+| `04_product_details.csv` | Highlights (separated by `\|`), `weight_grams` (the net weight in grams), and `dimensions_cm`, blank |
 
 Where the values come from: AlmightyFila's product pages (their "Recommended printing settings"
 and "Material Details", read 2026-12-23), whose 16 filaments match ours. The values are their
 figures in our own wording; the highlights are our own text. Check them against your supplier's
-spec sheet. **Shipping weight is blank**: weigh one packed 1 kg spool (box included) and fill
-`weight_grams` for all 16 (×5 and ×10 for the packs).
+spec sheet. **Shipping weight is the product's own net weight** (owner, 2026-12-23): 1,000 g for a spool,
+5,000 g and 10,000 g for the packs. It leaves out the empty spool and the box, which the courier
+does weigh. To count them, change `weight_grams` here and run step 7 with `-Force`, or edit the
+product in admin.
 
 
 ---
