@@ -72,7 +72,7 @@ The shop's category tree.
 | `meta_title` | varchar(160) | No | `''` | — |
 | `meta_description` | varchar(320) | No | `''` | — |
 | `is_active` | boolean | No | `True` | — |
-| `show_on_home` | boolean | No | `True` | Main categories only. The menu shows the category either way. |
+| `show_on_home` | boolean | No | `True` | Gives the category its own card on the home page. The menu shows it either way. |
 | `model_3d_id` | bigint | Yes | — | → [`catalog.Model3D`](catalog.md#db-047--catalogmodel3d), on delete SET_NULL; index; Shown on the home page card. Leave empty to show the category image. |
 
 ## DB-045 · catalog.Product

@@ -74,6 +74,34 @@ def test_category_settings_choose_the_home_cards_and_their_3d_models(client):
 
 
 @pytest.mark.django_db
+def test_subcategories_get_home_cards_after_the_main_categories(client):
+    Category.objects.all().delete()
+    spools = Model3D.objects.get(built_in="spools")
+    main = Category.objects.create(name="Filaments", slug="filaments", position=3)
+    off = Category.objects.create(name="Off", slug="off", position=4, is_active=False)
+    for name, position, extra in (
+        ("PETG", 2, {}),
+        ("PLA", 1, {"model_3d": spools}),
+        ("Not on home", 3, {"show_on_home": False}),
+        ("Inactive", 4, {"is_active": False}),
+        ("Inside an inactive one", 5, {"parent": off}),
+    ):
+        slug = name.lower().replace(" ", "-")
+        Category.objects.create(
+            **{"name": name, "slug": slug, "position": position, "parent": main, **extra}
+        )
+    site, _home = publish_home(body=[CATEGORIES])
+    section = next(
+        item for item in storefront(client, site)["sections"] if item["kind"] == "categories"
+    )
+    assert [(link["label"], link["href"], link["model"]) for link in section["links"]] == [
+        ("Filaments", "/categories/filaments", ""),
+        ("PLA", "/categories/pla", "spools"),
+        ("PETG", "/categories/petg", ""),
+    ]
+
+
+@pytest.mark.django_db
 def test_existing_categories_receive_the_built_in_models():
     Category.objects.all().delete()
     Model3D.objects.all().delete()

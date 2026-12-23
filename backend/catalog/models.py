@@ -84,7 +84,7 @@ class Category(models.Model):
     show_on_home = models.BooleanField(
         "show on home page",
         default=True,
-        help_text="Main categories only. The menu shows the category either way.",
+        help_text="Gives the category its own card on the home page. The menu shows it either way.",
     )
     model_3d = models.ForeignKey(
         Model3D,

@@ -66,6 +66,8 @@ main:has(> .h3d) { max-width: none; padding: 0; }
 /* Categories */
 .h3d-categories { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin-top: 1.75rem; }
 .h3d-categories li:first-child { grid-area: span 2 / span 2; }
+/* Six cards leave one empty place at every width. */
+.h3d-categories li:last-child:nth-child(6) { grid-column: span 2; }
 .h3d-category { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--radius-card); background: var(--bg-surface); }
 .h3d-category-view { flex: 1 0 13rem; min-height: 0; }
 .h3d-category-view > .turntable { position: absolute; inset: 0; }
