@@ -37,4 +37,5 @@ explained in the [documentation standards](../DOCUMENTATION_STANDARDS.md).
 | MOD-025 | [Notifications](modules/notifications.md) | Sends order emails and keeps track of them | Implemented for email; no SMS |
 | MOD-026 | [Content (Django admin)](modules/cms.md) | Banners, menus, legal pages, blog posts and redirects | Implemented |
 | MOD-027 | [Content (Wagtail)](modules/editorial.md) | The home page, header, footer and editorial pages | Implemented |
+| MOD-031 | [Home page banners (Wagtail)](modules/banners.md) | Large banners, small banners and the message bar, with dates, order and Cloudinary pictures | Implemented |
 | MOD-028 | [Shop website (Next.js)](modules/storefront.md) | Everything customers see, and a few staff pages | Implemented |

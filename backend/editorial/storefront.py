@@ -1,3 +1,6 @@
+import math
+import re
+
 from django.core.exceptions import ValidationError
 from django.db.models import F
 from django.db.models.lookups import IsNull
@@ -156,6 +159,60 @@ def editorial_sections(page, categories=None, by_slug=None):
     return sections
 
 
+def filament_types():
+    """The filaments on sale, for the moving strip on the home page. Spool packs repeat them."""
+    products = (
+        Product.objects.filter(
+            product_type=Product.TYPE_FILAMENT,
+            is_active=True,
+            is_demo=False,
+            is_bundle=False,
+            category__is_active=True,
+        )
+        .exclude(name__iregex=r"\mpacks?\M")
+        .select_related("brand", "category")
+        .prefetch_related("variants")
+        .order_by("category__position", "category__name", "name")[:24]
+    )
+    rows, used = [], []
+    for product in products:
+        label = product.name.replace(product.brand.name, "")
+        label = " ".join(re.sub(r"\bfilament\b", "", label, flags=re.IGNORECASE).split())
+        colours = [
+            variant.colour_hex
+            for variant in product.variants.all()
+            if variant.is_active and re.fullmatch(r"#[0-9a-fA-F]{6}", variant.colour_hex or "")
+        ]
+        rows.append(
+            {
+                "label": label or product.name,
+                "href": f"/categories/{product.category.slug}",
+                "hex": dot_colour(colours, used),
+            }
+        )
+    return rows
+
+
+def dot_colour(colours, used):
+    """One of the product's colours: a bright one if it has any, and unlike the dots before it."""
+    if not colours:
+        return ""
+
+    def channels(value):
+        return [int(value[at : at + 2], 16) for at in (1, 3, 5)]
+
+    def brightness(value):
+        return max(channels(value)) - min(channels(value))
+
+    def newness(value):
+        return min((math.dist(channels(value), channels(other)) for other in used), default=0)
+
+    bright = [value for value in colours if brightness(value) > 90]
+    best = max(bright or colours, key=lambda value: (newness(value), brightness(value)))
+    used.append(best)
+    return best
+
+
 def storefront_payload(home, request):
     categories = populated_categories()
     selected = {
@@ -227,6 +284,8 @@ def storefront_payload(home, request):
             "href": f"/categories/{cat.slug}",
             "description": cat.description or "",
             "image_url": tile_image(cat.image_url),
+            "picture": resized_image_url(cat.image_url, "c_limit,w_1080") or cat.image_url,
+            **menu_pictures(cat),
             "children": [],
             "model": cat.model_3d.built_in if cat.model_3d else "",
             "glb": cat.model_3d.file_url if cat.model_3d else "",
@@ -314,6 +373,7 @@ def storefront_payload(home, request):
             "colours": StreamValues().to_representation(home.hero_colours),
         },
         "sections": sections,
+        "filaments": filament_types(),
         "announcement": serialize_links((item.value for item in home.announcement), categories),
         "navigation": navigation,
         "footer": serialize_links((item.value for item in home.footer), categories),

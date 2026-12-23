@@ -114,6 +114,7 @@ INSTALLED_APPS = [
     "support.apps.SupportConfig",
     "cms.apps.CmsConfig",
     "editorial.apps.EditorialConfig",
+    "banners",
     "media_master.apps.MediaMasterConfig",
 ]
 
@@ -944,7 +945,7 @@ UNFOLD = {
                     {
                         "title": "Banners",
                         "icon": "view_carousel",
-                        "link": reverse_lazy("admin:cms_banner_changelist"),
+                        "link": "/cms-admin/snippets/banners/banner/",
                     },
                     {
                         "title": "Navigation Items",

@@ -45,6 +45,8 @@ PUBLIC: dict[str, set[str]] = {
     "api/v2/cms/landing/<slug:slug>/": {"get"},
     "api/v2/cms/blog/": {"get"},
     "api/v2/cms/blog/<slug:slug>/": {"get"},
+    # Live homepage banners: text, links and public Cloudinary addresses.
+    "api/banners/": {"get"},
     # OpenAPI schema and Swagger UI (decision recorded in docs/SECURITY.md).
     "api/schema/": {"get"},
     "api/docs/": {"get"},

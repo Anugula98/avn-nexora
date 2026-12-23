@@ -146,6 +146,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `delete_alerts_for_email` | `catalog/stock_alerts.py` | — |
 | `send_stock_alerts_task` | `catalog/tasks.py` | Email the visitors who asked about a variant that is in stock again. |
 | `generate_responsive_media` | `catalog/tasks.py` | Generate 300px thumb and 800px medium variants for pictures stored on this server. |
+| `validate_menu_picture_url` | `catalog/validators.py` | Accept only a picture on an allowed media host: the storefront loads no others. |
 | `validate_model_3d_url` | `catalog/validators.py` | Accept only an https .glb file on an allowed media host (CLOUDINARY_ALLOWED_DOMAINS). |
 
 ### Scheduled jobs
@@ -248,6 +249,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [integrations](integrations.md), [inventory](inventory.md), [media_master](media_master.md), [notifications](notifications.md)
 - **Used by:** [accounts](accounts.md), [b2b](b2b.md), [cart](cart.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [inventory](inventory.md), [labels](labels.md), [media_master](media_master.md), [orders](orders.md), [pricing](pricing.md), [returns](returns.md), [tax](tax.md)
-- **Tests** in `backend/catalog/tests/`: `test_admin_product_code.py`, `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`, `test_product_page.py`
+- **Tests** in `backend/catalog/tests/`: `test_admin_product_code.py`, `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_category_menu_pictures.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`, `test_product_page.py`
 
 <!-- generated:end -->

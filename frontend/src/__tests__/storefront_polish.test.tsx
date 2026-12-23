@@ -14,6 +14,8 @@ import type { Storefront } from "@/services/storefront";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 afterEach(() => vi.unstubAllEnvs());
 
+const noBanners = { hero: [], promo: [], announcement: [] };
+
 const home: Storefront = {
   title: "AVN Nexora", subtitle: "", description: "", seoTitle: "", seoDescription: "",
   announcement: [], navigation: [], footer: [],
@@ -60,11 +62,11 @@ describe("home page", () => {
     const { unmount } = render(<StorefrontHome home={home} />);
     expect(screen.queryByText("Secure payments")).not.toBeInTheDocument();
     unmount();
-    const { rerender } = render(<Home3D home={home} />);
+    const { rerender } = render(<Home3D home={home} banners={noBanners} />);
     expect(screen.getByText("Secure payments")).toBeInTheDocument();
     expect(screen.queryByText("Free shipping")).not.toBeInTheDocument();
     vi.stubEnv("NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD", "4999");
-    rerender(<Home3D home={{ ...home }} />);
+    rerender(<Home3D home={{ ...home }} banners={noBanners} />);
     expect(screen.getByText(/On orders above ₹4,999/)).toBeInTheDocument();
   });
 

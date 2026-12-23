@@ -270,6 +270,7 @@ WishlistListCreateView | GET=List the wishlist ; POST=Add a variant to the wishl
 WishlistDeleteView | Remove a variant from the wishlist.
 published_blog | List published Wagtail blog posts.
 published_editorial | Read one published Wagtail page.
+banner_list | List the live home page banners by place: large, small and message bar.
 published_storefront | Read the published home page, header and footer.
 PublicDocumentsAPIViewSet | List or read public Wagtail documents.
 PublicImagesAPIViewSet | List or read public Wagtail images.
