@@ -99,6 +99,8 @@ services:
       - "443:443"
     environment:
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+      # The image's start script puts Docker's DNS address in NGINX_LOCAL_RESOLVERS for vps.conf.
+      NGINX_ENTRYPOINT_LOCAL_RESOLVERS: "1"
     # Replaces the plain-http default.conf. vps.conf is a template: the image's start script writes
     # it to conf.d/default.conf with the shop's host name filled in (see the top of vps.conf).
     volumes: !override

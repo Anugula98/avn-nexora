@@ -26,6 +26,8 @@ fi
 
 "${DC[@]}" build --pull
 "${DC[@]}" up -d --remove-orphans
+# nginx reads vps.conf only when it starts, and compose does not notice a change inside that file.
+"${DC[@]}" up -d --no-deps --force-recreate nginx
 
 echo "deploy: waiting for /readyz"
 for _ in $(seq 1 40); do
