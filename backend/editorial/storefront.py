@@ -169,7 +169,7 @@ def filament_types():
             is_bundle=False,
             category__is_active=True,
         )
-        .exclude(name__iregex=r"\mpacks?\M")
+        .exclude(name__iregex=r"(^|[^A-Za-z0-9])packs?([^A-Za-z0-9]|$)")
         .select_related("brand", "category")
         .prefetch_related("variants")
         .order_by("category__position", "category__name", "name")[:24]
