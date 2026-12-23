@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-21). Production does not exist yet, and 8 P0 and 27 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-22). Production runs only as a rehearsal (Oracle server, test keys, no domain), and 8 P0 and 25 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 110 |
-| Open | 44 |
+| Open | 43 |
 | Open P0 | 8 |
-| Open P1 | 26 |
+| Open P1 | 25 |
 | Open P2 | 6 |
 | Open P3 | 4 |
 | Open, confirmed blockers | 31 |
-| Open, potential blockers that need a check | 9 |
+| Open, potential blockers that need a check | 8 |
 | Open, non-blocking improvements | 4 |
-| Resolved | 66 |
+| Resolved | 67 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -25,9 +25,9 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 ### Why NO-GO
 
-1. Nothing of production has been created: no services, database, mail, scanner or storage.
+1. Production exists only as a rehearsal: the Oracle server runs every service with test keys, a test mailbox and no domain ([PROD-060](#prod-060)).
 2. No real payment, refund, email or parcel has gone through the system.
-3. There is no backup and no alert that reaches a person.
+3. Backups stay on the server itself (no copy elsewhere, no restore drill) and no alert reaches a person.
 4. Seller details are placeholders, stock is not counted, and the policy pages are drafts without a review.
 
 ### What has to happen first
@@ -70,12 +70,12 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
 | Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
-| Infrastructure | FAIL | Production does not exist ([PROD-060](#prod-060)) |
+| Infrastructure | FAIL | The Oracle server runs every service, but only as a rehearsal with test keys and no domain ([PROD-060](#prod-060)) |
 | Deployment | FAIL | The blueprint has never been built ([PROD-060](#prod-060)); rollback not tried on Render ([PROD-010](#prod-010)) |
 | Performance | NOT VERIFIED | No load test on a server ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Rules exist, nobody receives an alert ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
-| Backup and disaster recovery | FAIL | No backups ([PROD-008](#prod-008)) |
+| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, on the server only; no copy elsewhere and no restore drill ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people, stock not counted ([PROD-072](#prod-072)) |
@@ -125,7 +125,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-051](#prod-051) | File limit of the production Cloudinary account | Potential blocker requiring verification | Open | Owner |
 | [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-062](#prod-062) | Large 3D files in production | Potential blocker requiring verification | Open | Owner |
-| [PROD-063](#prod-063) | Memory for checking 3D files | Potential blocker requiring verification | Open | Owner |
 | [PROD-070](#prod-070) | Prices without GST in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
 | [PROD-073](#prod-073) | Policy pages are missing | Confirmed blocker | Open | Owner, lawyer |
@@ -183,6 +182,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-057](#prod-057) | Choose where to deliver | P3 | Decided 2026-12-21 |
 | [PROD-058](#prod-058) | No second confirmation email | P2 | Fixed 2026-12-15 |
 | [PROD-059](#prod-059) | Production could start without email | P1 | Fixed 2026-12-15 |
+| [PROD-063](#prod-063) | Memory for checking 3D files | P1 | Measured on the production server 2026-12-22: 69% of the limit with two checks at once |
 | [PROD-076](#prod-076) | Customer 3D files were never deleted | P1 | Fixed 2026-12-16. Needs the worker. Other files: [PROD-095](#prod-095) |
 | [PROD-077](#prod-077) | Allowed returns were refused | P2 | Fixed 2026-12-16 |
 | [PROD-078](#prod-078) | Who pays shipping for a warranty claim | P3 | Built 2026-12-16 |
@@ -1602,7 +1602,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | All services are live, `/readyz` answers 200 |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-22: production is on Oracle Cloud instead ([Oracle guide](PRODUCTION_ORACLE_CLOUD.md)). The server runs every service as a rehearsal at a free sslip.io address with Razorpay and Delhivery test keys and a test mailbox: certificate, first deploy, `/readyz` 200, nightly backups ([runbook](11-devops/ORACLE_SERVER_RUNBOOK.md)). Open until the domain, the live keys and the shop's mailbox are in |
 
 ### PROD-061
 
@@ -1615,7 +1615,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Description | Limits and audit log need Render to pass on the real address. |
 | Business impact | All customers share one limit, or limits can be avoided |
 | Technical impact | Two settings, easy to get wrong without a message |
-| Evidence | Passed on staging 2026-12-16; `common/tests/test_client_ip.py` |
+| Evidence | Staging 2026-12-16; production server 2026-12-22 (rehearsal address, one network); `common/tests/test_client_ip.py` |
 | Affected module | common |
 | Affected file paths | `backend/common/ratelimit.py`, `frontend/src/proxy.ts` |
 | Root cause | Depends on the host |
@@ -1625,7 +1625,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Both entries show the right address |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | Fixed in code 2026-12-15 |
+| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server: a failed login from a PC on home broadband is in the audit log with that PC's address, the same as nginx's access log; forged `X-Real-IP` and `X-Forwarded-For` headers were ignored (nginx overwrites them). Still to do: the same from mobile data |
 
 ### PROD-062
 
@@ -1638,7 +1638,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Description | Files above 2.5 MB failed before. The browser now sends them straight to the API. |
 | Business impact | Custom print fails |
 | Technical impact | Needs the right API address |
-| Evidence | Staging 2026-12-16: 1, 8.5 and 10 MB worked |
+| Evidence | Staging 2026-12-16: 1, 8.5 and 10 MB worked. Production server 2026-12-22, see the notes |
 | Affected module | printing |
 | Affected file paths | `backend/printing/services.py` |
 | Root cause | Limits of two servers |
@@ -1648,7 +1648,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A file just under 10 MB works, 11 MB is refused clearly |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | Fixed in code 2026-12-15 |
+| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server through its public HTTPS address (home broadband): a 10,399,984-byte STL (limit 10,485,760) uploaded in 2.9 s through nginx to the API and was scanned and analysed; an 11 MB file is refused at the start with *File exceeds maximum allowed size of 10 MB.*; a client that declares 9 MB and sends 11 MB is refused while sending (400, *Uploaded file exceeds maximum allowed size of 10 MB.*); a valid STL carrying the EICAR test string is quarantined (*File rejected by malware scan (EICAR-Test-File).*). Still to do: one upload from a phone on mobile data |
 
 ### PROD-063
 
@@ -1657,11 +1657,11 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Memory for checking 3D files |
 | Priority | P1 |
 | Category | Performance |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | A 62 MB model needed 1 GB. The limit is now 10 MB. |
 | Business impact | A large file could stop invoices and emails |
 | Technical impact | One worker does everything |
-| Evidence | Measured on a PC 2026-12-15; never on Render |
+| Evidence | Measured on the production server (Oracle A1, ARM) 2026-12-22; never on Render |
 | Affected module | printing |
 | Affected file paths | `backend/printing/analyzer.py` |
 | Root cause | Heavy library |
@@ -1670,8 +1670,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Step 7 |
 | Acceptance criteria | The worker stays under 80% of its memory |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-22 on the Oracle server, inside the `analysis_worker` container (limit 1 GiB, one check at a time): idle 223 MiB; a broken 8 MB STL (repair step runs) 479 MiB (47%), 2.7 s; two broken 9.5 MB STLs checked at the same time, harder than the real worker, 706 MiB (69%), 6 s each, both finished. Invoices and emails run in the separate `celery_worker` container, so a large model cannot stop them |
 
 ### PROD-070
 
