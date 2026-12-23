@@ -14,6 +14,8 @@ const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // Below this width the shop is one column (globals.css uses the same number).
+      screens: { wide: "901px" },
       colors: {
         background: token("--bg-primary"),
         foreground: token("--text-primary"),
@@ -23,6 +25,9 @@ const config: Config = {
         graphite: { DEFAULT: token("--graphite"), foreground: token("--on-graphite") },
         primary: { DEFAULT: token("--accent-primary"), foreground: token("--accent-foreground") },
         muted: { DEFAULT: token("--bg-muted"), foreground: token("--text-muted") },
+        field: token("--bg-field"),
+        selected: token("--bg-selected"),
+        violet: token("--violet"),
         success: { DEFAULT: token("--success"), foreground: token("--status-foreground") },
         warning: { DEFAULT: token("--warning"), foreground: token("--status-foreground") },
         danger: { DEFAULT: token("--danger"), foreground: token("--status-foreground") },
@@ -32,8 +37,9 @@ const config: Config = {
       fontFamily: { display: "var(--font-display)" },
       // No text below 14px, whatever class a page uses.
       fontSize: { xs: ["0.875rem", { lineHeight: "1.25rem" }] },
-      // Buttons and fields 8px, cards 12px, pictures 14px.
-      borderRadius: { DEFAULT: "var(--radius)", md: "var(--radius)", lg: "var(--radius-card)", xl: "var(--radius-image)" },
+      backgroundImage: { cart: "var(--cart-fill)", buy: "var(--buy-fill)", range: "var(--range-fill)" },
+      // Fields 10px, buttons 12px, panels and pictures 16px.
+      borderRadius: { button: "var(--radius-button)", DEFAULT: "var(--radius)", md: "var(--radius)", lg: "var(--radius-card)", xl: "var(--radius-image)" },
     },
   },
   plugins: [],

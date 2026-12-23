@@ -34,6 +34,7 @@ const tab = () => screen.queryByRole("button", { name: "View in 3D" });
 const shown = () => JSON.parse(screen.getByTestId("viewer").textContent ?? "{}");
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/"); // choosing a variant writes its SKU here
   vi.stubGlobal("WebGLRenderingContext", function WebGLRenderingContext() {});
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as RenderingContext);
 });

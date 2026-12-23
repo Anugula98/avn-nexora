@@ -6,7 +6,7 @@ test("guest checkout up to payment step", async ({ page }) => {
   await page.goto("/shop", { waitUntil: "domcontentloaded" });
   await page.getByRole("link", { name: /eSUN PLA\+/i }).first().click();
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Added");
+  await expect(page.getByRole("status").filter({ hasText: "Added" })).toBeVisible();
   await page.goto("/cart", { waitUntil: "domcontentloaded" });
   await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
 

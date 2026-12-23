@@ -150,7 +150,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [audit](audit.md), [cart](cart.md), [common](common.md), [invoices](invoices.md), [orders](orders.md), [printing](printing.md), [quotations](quotations.md), [support](support.md)
+- **Uses:** [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [invoices](invoices.md), [orders](orders.md), [printing](printing.md), [quotations](quotations.md), [support](support.md)
 - **Used by:** [accounting](accounting.md), [b2b](b2b.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [inventory](inventory.md), [invoices](invoices.md), [labelprint](labelprint.md), [labels](labels.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [promotions](promotions.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md), [support](support.md), [tax](tax.md)
 - **Tests** in `backend/accounts/tests/`: `test_accounts.py`, `test_admin_rbac.py`, `test_login_csrf.py`, `test_privacy_export_delete.py`, `test_resend_verification.py`, `test_saved_addresses.py`, `test_security_owasp_phase6b.py`, `test_totp_single_use.py`, `test_two_step_staff.py`
 

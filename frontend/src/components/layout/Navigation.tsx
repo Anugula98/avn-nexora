@@ -34,7 +34,7 @@ export function Navigation({ links, className, onNavigate }: {
         setGroup(null);
       }}
     >
-      <ul className="store-width store-nav-items">
+      <ul className="store-nav-items">
         {links.map((item, index) => {
           const id = `${base}-${index}`;
           return (

@@ -13,9 +13,9 @@ export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", produ
   await expect(productLink).toBeVisible({ timeout: 20_000 });
   await productLink.click();
   await expect(page.getByRole("heading", { level: 1, name: product })).toBeVisible();
-  // On a phone or tablet the buy bar shows a second button while this one is off screen.
+  // On a phone or tablet the bar at the bottom of the screen has a second button.
   await page.getByRole("button", { name: "Add to cart", exact: true }).first().click();
-  await expect(page.getByRole("status")).toContainText("Added");
+  await expect(page.getByRole("status").filter({ hasText: "Added" })).toBeVisible();
 
   await page.goto("/cart");
   await page.getByRole("link", { name: /Proceed to Checkout/i }).click();

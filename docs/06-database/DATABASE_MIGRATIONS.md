@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**153 migrations** in 28 modules.
+**155 migrations** in 28 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -35,7 +35,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | audit | 1 | `0001_initial` |
 | b2b | 6 | `0006_f1_db_constraints` |
 | cart | 2 | `0002_f1_db_constraints` |
-| catalog | 17 | `0017_fill_3d_models` |
+| catalog | 18 | `0018_product_page_fields` |
 | checkout | 10 | `0010_alter_seller_address_alter_seller_bank_details_and_more` |
 | cms | 2 | `0002_aboutsettings` |
 | common | 7 | `0007_notification_and_stock_flags` |
@@ -46,7 +46,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | labelprint | 1 | `0001_initial` |
 | labels | 2 | `0002_print_event_output` |
 | manufacturing | 9 | `0009_printjob_cancelled_status` |
-| media_master | 6 | `0006_remove_old_media_tables` |
+| media_master | 7 | `0007_mediaasset_is_illustration` |
 | notifications | 4 | `0004_order_emails_link_to_the_order` |
 | orders | 12 | `0012_order_estimated_days_order_expected_delivery_date` |
 | payments | 8 | `0008_p15_backfill_captured_at` |

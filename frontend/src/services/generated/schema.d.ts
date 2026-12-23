@@ -2244,6 +2244,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/stock-alerts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description "Notify me" on an out-of-stock product. */
+        post: operations["catalog_stock_alerts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/checkout/sessions/": {
         parameters: {
             query?: never;
@@ -4759,6 +4776,8 @@ export interface components {
             brand: number;
             category: number;
             short_description?: string;
+            /** @description Headline above the description, such as "Made for parts that bend". Optional. */
+            description_heading?: string;
             description?: string;
             /** @description Key features in HTML or plain text format. */
             key_features?: string;
@@ -5828,6 +5847,21 @@ export interface components {
             is_faq?: boolean;
             is_published?: boolean;
         };
+        /**
+         * @description * `check` - Tick
+         *     * `flex` - Waves (flexible)
+         *     * `shield` - Shield (tough, safe)
+         *     * `grip` - Hexagon (grip, structure)
+         *     * `flat` - Flat on the plate (no warping)
+         *     * `heat` - Thermometer (heat)
+         *     * `speed` - Gauge (speed)
+         *     * `size` - Ruler (size, accuracy)
+         *     * `finish` - Sparkles (surface, finish)
+         *     * `weight` - Weight
+         *     * `power` - Plug (power)
+         * @enum {string}
+         */
+        IconEnum: "check" | "flex" | "shield" | "grip" | "flat" | "heat" | "speed" | "size" | "finish" | "weight" | "power";
         InboundEmailRequest: {
             /** Format: email */
             from_email: string;
@@ -6081,6 +6115,12 @@ export interface components {
          * @enum {string}
          */
         JurisdictionTypeEnum: "state" | "ut_with_legislature" | "ut_without_legislature";
+        /**
+         * @description * `works` - Works (green tick)
+         *     * `warning` - Take care (amber warning)
+         * @enum {string}
+         */
+        KindEnum: "works" | "warning";
         /**
          * @description * `mrp` - MRP
          *     * `barcode` - Barcode
@@ -6666,6 +6706,8 @@ export interface components {
             brand?: number;
             category?: number;
             short_description?: string;
+            /** @description Headline above the description, such as "Made for parts that bend". Optional. */
+            description_heading?: string;
             description?: string;
             /** @description Key features in HTML or plain text format. */
             key_features?: string;
@@ -7357,6 +7399,8 @@ export interface components {
             bundle_discount_percent: string;
             readonly variants: components["schemas"]["ProductVariant"][];
             readonly media: components["schemas"]["ProductMedia"][];
+            /** @description Headline above the description, such as "Made for parts that bend". Optional. */
+            description_heading: string;
             description: string;
             /** @description Key features in HTML or plain text format. */
             key_features: string;
@@ -7380,8 +7424,20 @@ export interface components {
             readonly attributes: components["schemas"]["AttributeValue"][];
             readonly grouped_specifications: components["schemas"]["SpecificationGroupSchema"][];
             readonly compatible_with: components["schemas"]["Compatibility"][];
+            readonly key_facts: components["schemas"]["ProductKeyFact"][];
+            readonly printer_fit: components["schemas"]["ProductFitNote"][];
             /** Format: decimal */
             readonly delivery_from_inr: string | null;
+        };
+        ProductFitNote: {
+            kind: components["schemas"]["KindEnum"];
+            title: string;
+            note: string;
+        };
+        ProductKeyFact: {
+            icon: components["schemas"]["IconEnum"];
+            title: string;
+            note: string;
         };
         ProductList: {
             readonly id: number;
@@ -7419,6 +7475,8 @@ export interface components {
             alt_text: string;
             /** @description The product's main picture, not the main picture of one variant. */
             readonly is_primary: boolean;
+            readonly is_illustration: boolean;
+            readonly role: string;
         };
         ProductTaxMapping: {
             readonly id: number;
@@ -7896,6 +7954,13 @@ export interface components {
             is_comparable: boolean;
             is_variant_attribute: boolean;
             is_visible: boolean;
+            /**
+             * Format: double
+             * @description Lowest value of the scale, from the attribute's rules
+             */
+            scale_min: number | null;
+            /** Format: double */
+            scale_max: number | null;
             source: string;
         };
         /**
@@ -8153,6 +8218,11 @@ export interface components {
             spool_id?: string | null;
             /** Format: date-time */
             started_at?: string | null;
+        };
+        StockAlertRequest: {
+            variant_id: number;
+            /** Format: email */
+            email: string;
         };
         /**
          * @description Admin stock row. Backed by the authoritative InventoryLevel since F1; the response
@@ -13615,6 +13685,33 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    catalog_stock_alerts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockAlertRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockAlertRequest"];
+                "multipart/form-data": components["schemas"]["StockAlertRequest"];
+            };
+        };
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

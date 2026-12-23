@@ -8,6 +8,7 @@ from django.conf import settings
 from django.contrib.postgres.search import SearchVectorField
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 from catalog.validators import validate_model_3d_url
@@ -132,6 +133,13 @@ class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
     short_description = models.CharField(max_length=320, blank=True, default="")
     description = models.TextField(blank=True, default="")
+    description_heading = models.CharField(
+        max_length=90,
+        blank=True,
+        default="",
+        db_default="",  # the previous release can still add products after a rollback
+        help_text='Headline above the description, such as "Made for parts that bend". Optional.',
+    )
     key_features = models.TextField(
         blank=True,
         default="",
@@ -286,6 +294,79 @@ class ProductVariant(models.Model):
 
     def __str__(self) -> str:
         return f"{self.sku} ({self.title})"
+
+
+class ProductKeyFact(models.Model):
+    """One short fact with an icon, in the row under the product's pictures."""
+
+    class Icon(models.TextChoices):
+        CHECK = "check", "Tick"
+        FLEX = "flex", "Waves (flexible)"
+        SHIELD = "shield", "Shield (tough, safe)"
+        GRIP = "grip", "Hexagon (grip, structure)"
+        FLAT = "flat", "Flat on the plate (no warping)"
+        HEAT = "heat", "Thermometer (heat)"
+        SPEED = "speed", "Gauge (speed)"
+        SIZE = "size", "Ruler (size, accuracy)"
+        FINISH = "finish", "Sparkles (surface, finish)"
+        WEIGHT = "weight", "Weight"
+        POWER = "power", "Plug (power)"
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="key_facts")
+    icon = models.CharField(max_length=12, choices=Icon.choices, default=Icon.CHECK)
+    title = models.CharField(max_length=40)
+    note = models.CharField(max_length=80, blank=True, default="")
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class ProductFitNote(models.Model):
+    """One line of "Will it work on your printer?" on the product page."""
+
+    class Kind(models.TextChoices):
+        WORKS = "works", "Works (green tick)"
+        WARNING = "warning", "Take care (amber warning)"
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="printer_fit")
+    kind = models.CharField(max_length=8, choices=Kind.choices, default=Kind.WORKS)
+    title = models.CharField(max_length=80)
+    note = models.CharField(max_length=200, blank=True, default="")
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class StockAlert(models.Model):
+    """A visitor's request for one email when a variant is back in stock."""
+
+    variant = models.ForeignKey(
+        ProductVariant, on_delete=models.CASCADE, related_name="stock_alerts"
+    )
+    email = models.EmailField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    notified_at = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["variant", "email"],
+                condition=Q(notified_at__isnull=True),
+                name="uniq_open_stock_alert",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.email}: {self.variant.sku}"
 
 
 class AttributeGroup(models.Model):

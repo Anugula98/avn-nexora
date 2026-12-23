@@ -4,7 +4,9 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { StorefrontHome } from "@/components/storefront/StorefrontHome";
 
 import LoginPage from "@/app/login/page";
+import { ProductChoice } from "@/components/catalog/ProductChoice";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
+import { SpecTables } from "@/components/catalog/SpecTables";
 import { Header } from "@/components/layout/Header";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import type { Product } from "@/services/catalog";
@@ -115,14 +117,17 @@ describe("AVN Nexora Frontend Phase 0 & 1", () => {
       ],
     };
 
-    render(<ProductInteractive product={filamentProduct} />);
+    render(<ProductChoice product={filamentProduct}><ProductInteractive product={filamentProduct} /><SpecTables /></ProductChoice>);
     expect(screen.getByText("₹1,299")).toBeInTheDocument();
     expect(screen.getByText("FIL-BLK")).toBeInTheDocument();
-    expect(screen.getByText("In stock")).toBeInTheDocument();
+    expect(screen.getByText(/^In stock\./)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Buy now" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Electric Cyan/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Cyan, out of stock" }));
     expect(screen.getByText("₹1,399")).toBeInTheDocument();
     expect(screen.getByText("FIL-CYN")).toBeInTheDocument();
-    expect(screen.getByText("Out of stock")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Cyan is out of stock" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add to cart|Buy now|Check/ })).not.toBeInTheDocument();
+    expect(window.location.search).toBe("?sku=FIL-CYN");
   });
 });

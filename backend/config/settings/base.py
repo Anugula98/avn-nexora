@@ -281,6 +281,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "notifications.tasks.send_unsent_emails_task",
         "schedule": 300.0,
     },
+    # "Notify me" on the product page: one email when the variant is back in stock.
+    "send-stock-alerts": {
+        "task": "catalog.tasks.send_stock_alerts_task",
+        "schedule": 300.0,
+    },
     "reconcile-payments": {
         "task": "payments.tasks.reconcile_payments_task",
         "schedule": 86400.0,

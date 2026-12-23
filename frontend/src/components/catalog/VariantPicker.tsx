@@ -1,0 +1,71 @@
+"use client";
+
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import { useProductChoice } from "./ProductChoice";
+
+const FEW = 12;
+const choiceClass =
+  "flex min-h-[3.375rem] items-center rounded-button border-2 border-border bg-field text-[0.9375rem] font-semibold leading-tight hover:border-input aria-pressed:border-primary aria-pressed:bg-selected";
+
+function Dot({ hex, soldOut }: { hex: string | null; soldOut: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative grid size-[1.625rem] shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgba(150,175,205,.8)]"
+      // Without a colour value, such as "Transparent": a chequered circle.
+      style={{ background: hex ?? "repeating-conic-gradient(#d3dfe8 0 25%, #ffffff 0 50%) 0 0 / 12px 12px" }}
+    >
+      {soldOut && <span className="absolute h-0.5 w-8 -rotate-45 bg-foreground shadow-[0_0_0_1px_var(--bg-field)]" />}
+    </span>
+  );
+}
+
+/** One button for every colour. Variants that a colour does not tell apart show their title. */
+export function VariantPicker() {
+  const { card, variants, selected, select, name } = useProductChoice();
+  const [all, setAll] = useState(false);
+  if (!selected) return null;
+  const isColour = card.hasColours && new Set(variants.map((variant) => variant.colour)).size === variants.length;
+  if (!isColour && variants.length < 2) return null;
+
+  let shown = all || variants.length <= FEW + 1 ? variants : variants.slice(0, FEW);
+  if (!shown.includes(selected)) shown = [...shown.slice(0, -1), selected];
+  // "Transparent" needs more room than a quarter of a phone.
+  const isLong = card.variants.some((item) => /\S{10}/.test(item.name));
+  const label = isColour ? "Colour" : "Option";
+  return (
+    <div role="group" aria-label={label} className="min-w-0">
+      <p className="mb-2.5 text-[0.9375rem] text-muted-foreground">
+        {label}: <strong className="font-semibold text-foreground">{isColour ? name : selected.title}</strong>
+      </p>
+      <div className={isColour ? cn("grid gap-2.5 wide:grid-cols-[repeat(auto-fill,minmax(7.8rem,1fr))]", isLong ? "grid-cols-3" : "grid-cols-4") : "flex flex-wrap gap-2.5"}>
+        {shown.map((variant) => {
+          const look = card.variants.find((item) => item.id === variant.id);
+          const text = isColour && look ? look.name : variant.title;
+          const soldOut = variant.stock_status !== "in_stock";
+          return (
+            <button
+              key={variant.id} type="button" aria-pressed={variant.id === selected.id}
+              aria-label={soldOut ? `${text}, out of stock` : text} onClick={() => select(variant.id)}
+              className={cn(choiceClass, isColour
+                ? "min-w-0 flex-col justify-center gap-1.5 px-0.5 py-2 text-center wide:flex-row wide:gap-2"
+                : "gap-2.5 px-3.5 py-2 text-left")}
+            >
+              {(isColour || look?.hex) && <Dot hex={look?.hex ?? null} soldOut={soldOut} />}
+              <span className="min-w-0 max-w-full [overflow-wrap:anywhere]">
+                {text}
+                {soldOut && <span className="block text-[0.8125rem] font-normal text-muted-foreground">Out of stock</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {shown.length < variants.length && (
+        <button type="button" onClick={() => setAll(true)} className="mt-1 min-h-11 text-[0.9375rem] font-semibold text-primary hover:underline">
+          Show all {variants.length} {isColour ? "colours" : "options"}
+        </button>
+      )}
+    </div>
+  );
+}

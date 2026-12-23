@@ -14,6 +14,14 @@ logger = logging.getLogger(__name__)
 
 
 @shared_task
+def send_stock_alerts_task() -> int:
+    """Email the visitors who asked about a variant that is in stock again."""
+    from catalog.stock_alerts import send_due_alerts  # it imports modules that import this one
+
+    return send_due_alerts()
+
+
+@shared_task
 def generate_responsive_media(asset_id: int) -> dict[str, str]:
     """Generate 300px thumb and 800px medium variants for pictures stored on this server."""
     media = MediaAsset.objects.filter(pk=asset_id).first()

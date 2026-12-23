@@ -57,6 +57,7 @@ class MediaAssetAdmin(SavePicturesMixin, MediaCSVAdminMixin, ModelAdmin):
         ("upload_image", "preview_large"),
         "name",
         "alt_text",
+        "is_illustration",
         "secure_url",
         "used_in",
         ("width", "height", "original_filename"),

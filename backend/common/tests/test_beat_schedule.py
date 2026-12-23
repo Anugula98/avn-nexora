@@ -27,6 +27,7 @@ REQUIRED = {
     "events.tasks.publish_events_task": 60,
     "support.tasks.check_support_sla_breaches": 15 * 60,
     "editorial.tasks.publish_scheduled_pages_task": 5 * 60,
+    "catalog.tasks.send_stock_alerts_task": 15 * 60,
 }
 
 

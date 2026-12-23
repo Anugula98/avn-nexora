@@ -108,6 +108,8 @@ def test_gallery_shape_order_and_query_count(
         "medium_url",
         "alt_text",
         "is_primary",
+        "is_illustration",
+        "role",
     }
     assert "c_limit,w_800" in media[0]["medium_url"]
 

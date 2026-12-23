@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CART_CHANGED, getCartBadges } from "@/services/catalog";
 import type { StorefrontLink } from "@/services/storefront";
+import { Brand } from "./Brand";
 import { StoreSearch } from "./StoreSearch";
 import { MiniCart } from "./MiniCart";
 import { Navigation } from "./Navigation";
@@ -69,20 +70,18 @@ export function Header({
           <Link href={announcement.href}>{announcement.label}<icons.next size={16} aria-hidden="true" /></Link>
         </div>
       )}
+      <Streaks />
       <div className="store-masthead store-width">
-        <Link href="/" className="store-brand">
-          <span className="store-brand-mark"><icons.logo size={24} aria-hidden="true" /></span>
-          <span>AVN <strong>Nexora</strong></span>
-        </Link>
+        <Brand mark />
         <StoreSearch />
         <div className="store-actions">
-          <Link href="/account" aria-label="Account" className="store-icon"><icons.account size={20} aria-hidden="true" /></Link>
-          <Link href="/wishlist" aria-label={badges?.wishlist_count ? `Wishlist, ${badges.wishlist_count} items` : "Wishlist"} className="store-icon">
+          <Link href="/account" aria-label="Account" className="store-icon store-wide"><icons.account size={20} aria-hidden="true" /></Link>
+          <Link href="/wishlist" aria-label={badges?.wishlist_count ? `Wishlist, ${badges.wishlist_count} items` : "Wishlist"} className="store-icon store-wide">
             <icons.wishlist size={20} aria-hidden="true" />
             {!!badges?.wishlist_count && <span className="store-count" aria-hidden="true">{badges.wishlist_count}</span>}
           </Link>
           <MiniCart count={badges?.cart_count} />
-          <button type="button" className="store-icon store-theme" onClick={toggleTheme} aria-label={themeLabel}>
+          <button type="button" className="store-icon store-wide" onClick={toggleTheme} aria-label={themeLabel}>
             <ThemeIcon size={20} aria-hidden="true" />
           </button>
           <button
@@ -94,12 +93,24 @@ export function Header({
           </button>
         </div>
       </div>
-      <Navigation links={links} className="store-navigation" />
+      <div className="store-nav-row store-width">
+        <Navigation links={links} className="min-w-0" />
+        <p className="store-tagline">PRINT • INNOVATE • EXPLORE</p>
+      </div>
       <Drawer ref={menu} title="Menu" closeLabel="Close menu" onClose={() => setMobile(false)}>
         {mobile && (
           <>
-            <Navigation links={links} className="store-menu" onNavigate={closeMenu} />
+            <StoreSearch onNavigate={closeMenu} />
+            <Navigation links={links} className="store-menu mt-3" onNavigate={closeMenu} />
             <div className="mt-6 grid gap-3">
+              <div className="grid grid-cols-2 gap-3">
+                <Link href="/account" onClick={closeMenu} className={buttonVariants({ variant: "outline", size: "lg" })}>
+                  <icons.account size={20} aria-hidden="true" />Account
+                </Link>
+                <Link href="/wishlist" onClick={closeMenu} className={buttonVariants({ variant: "outline", size: "lg" })}>
+                  <icons.wishlist size={20} aria-hidden="true" />Wishlist{!!badges?.wishlist_count && ` (${badges.wishlist_count})`}
+                </Link>
+              </div>
               <Link href="/login" onClick={closeMenu} className={buttonVariants({ size: "lg" })}>Sign In</Link>
               <button type="button" onClick={toggleTheme} className={buttonVariants({ variant: "outline", size: "lg" })}>
                 <ThemeIcon size={20} aria-hidden="true" />{themeLabel}
@@ -109,5 +120,26 @@ export function Header({
         )}
       </Drawer>
     </header>
+  );
+}
+
+/** Thin light streaks behind the slogan. */
+function Streaks() {
+  return (
+    <div className="store-streaks" aria-hidden="true">
+      <svg viewBox="0 0 620 130" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="header-streaks" x1="0" x2="1">
+            <stop offset="0" stopColor="#7a2cff" stopOpacity="0" />
+            <stop offset=".5" stopColor="#2f7bff" /><stop offset="1" stopColor="#a03cff" />
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#header-streaks)">
+          <path d="M0 128C160 60 260 150 400 92S560 30 620 4" strokeWidth="2" opacity=".8" />
+          <path d="M20 130C180 78 280 150 420 104S570 50 620 26" strokeWidth="9" opacity=".2" />
+          <path d="M90 130C230 100 330 146 450 116S580 76 620 58" strokeWidth="1.5" opacity=".7" />
+        </g>
+      </svg>
+    </div>
   );
 }

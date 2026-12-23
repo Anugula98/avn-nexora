@@ -1,9 +1,9 @@
 import {
-  ArrowRight, Box, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
-  CircleHelp, Clock, Cog, Download, ExternalLink, Eye, FileText, FlaskConical, GitCompare, Headphones, Heart, ImageOff, Info, Layers3, LayoutGrid,
-  List, LoaderCircle, LockKeyhole, Mail, MapPin, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Phone, Play, Plus,
-  Printer, ReceiptIndianRupee, RotateCcw, Rotate3d, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Spool, Sun,
-  Trash2, TriangleAlert, Truck, Undo2, Upload, UserRound, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
+  ArrowDownToLine, ArrowRight, Box, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
+  CircleHelp, Clock, Cog, Download, ExternalLink, Eye, FileText, FlaskConical, Gauge, GitCompare, Headphones, Heart, Hexagon, ImageOff, Info, LayoutGrid,
+  List, LoaderCircle, LockKeyhole, Mail, MapPin, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Phone, Play, Plug, Plus,
+  Printer, ReceiptIndianRupee, RotateCcw, Rotate3d, Ruler, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Sparkles, Spool, Sun,
+  Thermometer, Trash2, TriangleAlert, Truck, Undo2, Upload, UserRound, Waves, Weight, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -51,7 +51,6 @@ export const icons = {
   pause: Pause,
 
   // Controls
-  logo: Layers3,
   menu: Menu,
   close: X,
   search: Search,
@@ -84,6 +83,21 @@ export const icons = {
   clock: Clock,
   unverified: CircleDashed,
 } satisfies Record<string, LucideIcon>;
+
+/** By the icon that staff choose for a key fact in Django admin (ProductKeyFact.Icon). */
+export const factIcons: Record<string, LucideIcon | undefined> = {
+  check: Check,
+  flex: Waves,
+  shield: ShieldCheck,
+  grip: Hexagon,
+  flat: ArrowDownToLine,
+  heat: Thermometer,
+  speed: Gauge,
+  size: Ruler,
+  finish: Sparkles,
+  weight: Weight,
+  power: Plug,
+};
 
 /** By the product type that the API gives. */
 export const productTypeIcons: Record<string, LucideIcon | undefined> = {

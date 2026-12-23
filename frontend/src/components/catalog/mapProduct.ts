@@ -41,7 +41,7 @@ export interface CardProduct {
   finish: "satin" | "matte" | "gloss";
   label: string;
   photo: CardPhoto | null;
-  /** Lifestyle photos and finished prints fill the frame; product shots show the whole item. */
+  /** Lifestyle photos, illustrations and finished prints fill the frame; product shots show the whole item. */
   fillFrame: boolean;
   hasColours: boolean;
   variants: CardVariant[];
@@ -73,6 +73,18 @@ export function photoOf(media?: Product["media"][number]): CardPhoto | null {
     srcSet: small && medium && small !== medium
       ? `${resolvePublicBackendUrl(small)} 300w, ${resolvePublicBackendUrl(medium)} 800w` : undefined,
   };
+}
+
+/**
+ * The pictures to show for a variant: its own, then the ones of the whole product. A picture of
+ * another colour is shown only for products without a 3D stand-in.
+ */
+export function picturesOf(product: Product, variantId?: number): Product["media"] {
+  const own = product.media.filter((item) => item.variant_id && item.variant_id === variantId);
+  const shared = product.media.filter((item) => !item.variant_id)
+    .sort((a, b) => Number(b.is_primary) - Number(a.is_primary));
+  const list = [...own, ...shared];
+  return list.length || MODELS[product.product_type] ? list : product.media;
 }
 
 function mapVariant(variant: ProductVariant, product: Product, repeated: Set<string>): CardVariant {
@@ -113,7 +125,7 @@ export function mapProduct(product: Product): CardProduct {
     finish: finishOf(`${product.name} ${product.variants[0]?.material ?? ""}`),
     label: labelOf(product),
     photo: photoOf(main) ?? (plainPhoto ? { src: resolvePublicBackendUrl(plainPhoto) } : null),
-    fillFrame: ["printed_product", "service"].includes(product.product_type)
+    fillFrame: ["printed_product", "service"].includes(product.product_type) || Boolean(main?.is_illustration)
       || /lifestyle/i.test(`${main?.image_url ?? plainPhoto} ${main?.alt_text ?? ""}`),
     hasColours: product.variants.some((variant) => variant.colour),
     variants: product.variants.map((variant) => mapVariant(variant, product, repeated)),

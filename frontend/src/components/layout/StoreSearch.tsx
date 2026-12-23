@@ -7,7 +7,7 @@ import { fetchStoreSearchSuggestions } from "@/services/catalog";
 
 type Suggestion = { name: string; href: string; kind: "Category" | "Product"; icon: LucideIcon };
 
-export function StoreSearch() {
+export function StoreSearch({ onNavigate }: { onNavigate?: () => void }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   /** Null until the shop has answered for the words in the box. */
@@ -85,7 +85,7 @@ export function StoreSearch() {
         <ul ref={list} aria-label="Search suggestions" className="store-search-results">
           {suggestions.map(({ icon: Icon, ...item }) => (
             <li key={item.href}>
-              <Link href={item.href} onClick={() => setOpen(false)}>
+              <Link href={item.href} onClick={() => { setOpen(false); onNavigate?.(); }}>
                 <Icon size={20} aria-hidden="true" />
                 <span className="min-w-0 flex-1 break-words font-medium">{item.name}</span>
                 <span className="text-muted-foreground">{item.kind}</span>

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { icons } from "@/components/ui/icons";
 import { siteDetails } from "@/lib/site";
 import type { StorefrontLink } from "@/services/storefront";
+import { Brand } from "./Brand";
 
 const standardFooter: StorefrontLink[] = [
   { label: "Shop", href: "/shop", children: [
@@ -37,14 +37,19 @@ export function Footer({ groups, published }: {
     <footer className="store-footer">
       <div className="store-width">
         <div className="store-footer-grid">
-          <div>
-            <Link href="/" className="store-brand">
-              <span className="store-brand-mark"><icons.logo size={24} aria-hidden="true" /></span>
-              <span>AVN <strong>Nexora</strong></span>
-            </Link>
-            <p className="mt-4 text-xs font-semibold tracking-widest text-muted-foreground">PRINT • INNOVATE • EXPLORE</p>
+          <div className="store-footer-about">
+            <Brand />
+            <p className="mb-3.5 text-muted-foreground">Print. Innovate. Explore.</p>
+            <p className="max-w-[18.75rem] text-[0.9375rem] text-muted-foreground">Pay by UPI, card, net banking or wallet through Razorpay.</p>
+            {(email || phone || city) && (
+              <address className="store-footer-row mt-3 text-[0.9375rem] text-muted-foreground">
+                {email && <a href={`mailto:${email}`}>{email}</a>}
+                {phone && <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a>}
+                {city && <span>{city}</span>}
+              </address>
+            )}
           </div>
-          <nav aria-label="Footer">
+          <nav aria-label="Footer" className="store-footer-columns">
             {links.map((group) => (
               <div key={group.href}>
                 <Link className="store-footer-title" href={group.href}>{group.label}</Link>
@@ -55,33 +60,28 @@ export function Footer({ groups, published }: {
                 </ul>
               </div>
             ))}
+            {!!social.length && (
+              <div>
+                <p className="store-footer-title">Follow us</p>
+                <ul aria-label="Social media">
+                  {social.map((item) => (
+                    <li key={item.label}><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a></li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </nav>
         </div>
         <div className="store-footer-bottom">
-          {(email || phone || city) && (
-            <address className="store-footer-row">
-              {email && <a href={`mailto:${email}`}>{email}</a>}
-              {phone && <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a>}
-              {city && <span>{city}</span>}
-            </address>
-          )}
+          <div className="store-footer-row">
+            <p>© {new Date().getFullYear()} AVN Nexora</p>
+            {gstin && <p>GSTIN: {gstin}</p>}
+          </div>
           {!!shown.length && (
             <ul className="store-footer-row" aria-label="Policies">
               {shown.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
             </ul>
           )}
-          {!!social.length && (
-            <ul className="store-footer-row" aria-label="Social media">
-              {social.map((item) => (
-                <li key={item.label}><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a></li>
-              ))}
-            </ul>
-          )}
-          <p>Pay by UPI, card, net banking or wallet through Razorpay.</p>
-          <div className="store-footer-row">
-            <p>© {new Date().getFullYear()} AVN Nexora</p>
-            {gstin && <p>GSTIN: {gstin}</p>}
-          </div>
         </div>
       </div>
     </footer>

@@ -787,6 +787,7 @@ def export_user_data(
     user_agent: str = "",
 ) -> dict[str, Any]:
     """Export personal and transactional data held for a customer account (PROD-091)."""
+    from catalog.stock_alerts import alerts_for_email
     from invoices.models import Invoice
     from orders.models import Order
     from printing.models import ModelFile
@@ -866,6 +867,9 @@ def export_user_data(
         for q in QuoteRequest.objects.filter(customer=user).order_by("-created_at")
     ]
 
+    # Anyone can type an address into "Notify me", so only a verified one is shown its requests.
+    stock_alerts = alerts_for_email(user.email) if user.is_email_verified else []
+
     record_audit_event(  # transaction-ok: the only write
         action="export_user_data",
         model_name="accounts.User",
@@ -893,6 +897,7 @@ def export_user_data(
         "support_tickets": tickets,
         "model_files": model_files,
         "quotes": quotes,
+        "stock_alerts": stock_alerts,
     }
 
 
@@ -920,9 +925,12 @@ def request_account_deletion(
 
     from django.apps import apps
 
+    from catalog.stock_alerts import delete_alerts_for_email
+
     WishlistItem = apps.get_model("cart", "WishlistItem")
 
     WishlistItem.objects.filter(user_id=user.pk).delete()
+    delete_alerts_for_email(original_email)
 
     anonymized_email = f"deleted-{user.pk}-{secrets.token_hex(4)}@deleted.avnnexora.invalid"
     user.email = anonymized_email

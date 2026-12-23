@@ -139,6 +139,12 @@ class MediaAsset(models.Model):
     checksum = models.CharField(max_length=128, blank=True, default="", db_index=True)
     original_filename = models.CharField(max_length=255, blank=True, default="")
     alt_text = models.CharField(max_length=255, blank=True, default="")
+    is_illustration = models.BooleanField(
+        "is an illustration",
+        default=False,
+        db_default=False,  # the previous release can still add pictures after a rollback
+        help_text="Tick for a drawing or 3D render. The product page then says it is not a photo.",
+    )
     title = models.CharField(max_length=255, blank=True, default="")
     description = models.TextField(blank=True, default="")
     copyright_owner = models.CharField(max_length=180, blank=True, default="")
@@ -375,6 +381,10 @@ class MediaLink(models.Model):
     @property
     def image_url(self) -> str:
         return self.media_asset.secure_url
+
+    @property
+    def is_illustration(self) -> bool:
+        return self.media_asset.is_illustration
 
     @property
     def thumb_url(self) -> str:

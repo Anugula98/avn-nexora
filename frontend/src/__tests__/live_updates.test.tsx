@@ -44,18 +44,18 @@ describe("live stock", () => {
 
     mockApi([api({ stock_status: "out_of_stock" })]);
     await pass(30_000);
-    expect(screen.getByText("Out of stock")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add to cart" })).toBeDisabled();
+    expect(screen.getByRole("heading", { name: "This product is out of stock" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add to cart" })).not.toBeInTheDocument();
   });
 
   it("keeps the last values while the API fails, and stops a withdrawn variant from being bought", async () => {
     mockApi([{ path: "/catalog/products/pla/", networkError: true }]);
     render(<ProductInteractive product={product} />);
     await pass(30_000);
-    expect(screen.getByText("In stock")).toBeInTheDocument();
+    expect(screen.getByText(/^In stock\./)).toBeInTheDocument();
     mockApi([{ path: "/catalog/products/pla/", body: { ...product, variants: [] } }]);
     await pass(30_000);
-    expect(screen.getByText("Out of stock")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "This product is out of stock" })).toBeInTheDocument();
   });
 
   it("pauses in a hidden tab, refreshes on return and stops after leaving the page", async () => {

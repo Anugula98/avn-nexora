@@ -89,6 +89,7 @@ test("an open product page follows stock changes", async ({ page }) => {
     await route.fulfill({ response, json: product });
   });
   await page.goto("/products/demo-pla-plus-filament");
-  await expect(page.getByText("Out of stock", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add to cart", exact: true })).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "Black is out of stock" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add to cart", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Notify me" })).toBeVisible();
 });

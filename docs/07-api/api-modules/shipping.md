@@ -55,7 +55,7 @@ Estimate delivery days and expected delivery date for a PIN code.
 | View | `shipping.views.DeliveryEstimateView` |
 | Services | `shipping.services.estimate_delivery_for_pin` |
 | Related tables | `shipping.DeliveryArea` |
-| Called by | `frontend/src/components/catalog/ProductInteractive.tsx` |
+| Called by | `frontend/src/components/catalog/DeliveryCheck.tsx` |
 
 **Parameters**
 

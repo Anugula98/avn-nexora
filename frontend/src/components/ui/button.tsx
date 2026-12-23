@@ -5,12 +5,18 @@ import { icons } from "./icons";
 
 /** Every size is at least 44px high. Keyboard focus is drawn by :focus-visible in globals.css. */
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-md text-center text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60",
+  "inline-flex items-center justify-center gap-2 rounded-button text-center text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:brightness-90",
         outline: "border border-input bg-surface text-foreground hover:bg-muted",
+        /** Adds to the cart. */
+        cart: "bg-cart text-[color:var(--cart-text)] font-bold hover:brightness-110",
+        /** Buys at once. */
+        buy: "bg-buy text-white font-bold hover:brightness-110",
+        /** A quieter choice in the accent colour. */
+        accent: "border border-primary bg-transparent text-primary hover:bg-muted",
         ghost: "text-foreground hover:bg-muted",
         destructive: "bg-danger text-danger-foreground hover:brightness-90",
       },

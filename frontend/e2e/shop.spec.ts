@@ -12,13 +12,13 @@ test("browse -> search -> open product -> pick variant -> add to cart", async ({
 
   // 3. Open product
   await page.getByRole("link", { name: /eSUN PLA\+/i }).first().click();
-  await expect(page.getByRole("heading", { name: /eSUN PLA\+/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /eSUN PLA\+/i })).toBeVisible();
 
   // 4. Pick a variant (colour swatch)
-  await page.getByRole("button", { name: /Electric Cyan/i }).click();
+  await page.getByRole("button", { name: "Cyan", exact: true }).click();
   await expect(page.getByText("DEMO-FIL-CYN")).toBeVisible();
 
   // 5. Add to cart
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Added DEMO-FIL-CYN to cart");
+  await expect(page.getByRole("status").filter({ hasText: "Added DEMO-FIL-CYN to cart" })).toBeVisible();
 });

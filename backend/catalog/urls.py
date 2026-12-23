@@ -6,6 +6,9 @@ urlpatterns = [
     path("catalog/brands/", views.BrandListView.as_view(), name="catalog-brands"),
     path("catalog/categories/", views.CategoryListView.as_view(), name="catalog-categories"),
     path("catalog/products/", views.ProductListView.as_view(), name="catalog-products"),
+    path(
+        "catalog/stock-alerts/", views.StockAlertCreateView.as_view(), name="catalog-stock-alerts"
+    ),
     path("catalog/facets/", views.ProductFacetsView.as_view(), name="catalog-facets"),
     path(
         "catalog/products/<slug:slug>/",

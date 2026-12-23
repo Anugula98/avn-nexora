@@ -86,7 +86,7 @@ A product page: text, pictures, type, warranty and weight.
 | Owner | `catalog`: other modules go through its services |
 | Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
 | Points to | [`catalog.Brand`](catalog.md#db-044--catalogbrand), [`catalog.Category`](catalog.md#db-048--catalogcategory) |
-| Used by | [`catalog.ProductVariant`](catalog.md#db-049--catalogproductvariant), [`catalog.AttributeValue`](catalog.md#db-050--catalogattributevalue), [`catalog.ProductCompatibility`](catalog.md#db-006--catalogproductcompatibility), [`catalog.BundleItem`](catalog.md#db-051--catalogbundleitem), [`tax.ProductTaxMapping`](tax.md#db-052--taxproducttaxmapping), [`media_master.MediaLink`](media_master.md#db-046--media_mastermedialink) |
+| Used by | [`catalog.ProductVariant`](catalog.md#db-049--catalogproductvariant), [`catalog.ProductKeyFact`](catalog.md#db-165--catalogproductkeyfact), [`catalog.ProductFitNote`](catalog.md#db-166--catalogproductfitnote), [`catalog.AttributeValue`](catalog.md#db-050--catalogattributevalue), [`catalog.ProductCompatibility`](catalog.md#db-006--catalogproductcompatibility), [`catalog.BundleItem`](catalog.md#db-051--catalogbundleitem), [`tax.ProductTaxMapping`](tax.md#db-052--taxproducttaxmapping), [`media_master.MediaLink`](media_master.md#db-046--media_mastermedialink) |
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -98,6 +98,7 @@ A product page: text, pictures, type, warranty and weight.
 | `category_id` | bigint | No | — | → [`catalog.Category`](catalog.md#db-048--catalogcategory), on delete PROTECT; index |
 | `short_description` | varchar(320) | No | `''` | — |
 | `description` | text | No | `''` | — |
+| `description_heading` | varchar(90) | No | `''` | Headline above the description, such as "Made for parts that bend". Optional. |
 | `key_features` | text | No | `''` | Key features in HTML or plain text format. |
 | `image_url` | varchar(500) | No | `''` | — |
 | `thumbnail_url` | varchar(500) | No | `''` | — |
@@ -137,7 +138,7 @@ A sellable SKU with price, MRP, HSN code and GST rate.
 | Owner | `catalog`: other modules go through its services |
 | Lifecycle | Setup data. Kept; switched off or archived instead of deleted. Orders protect a sold variant from deletion |
 | Points to | [`catalog.Product`](catalog.md#db-045--catalogproduct) |
-| Used by | [`catalog.VariantAttributeValue`](catalog.md#db-053--catalogvariantattributevalue), [`catalog.VariantCompatibility`](catalog.md#db-007--catalogvariantcompatibility), [`catalog.BundleItem`](catalog.md#db-051--catalogbundleitem), [`tax.VariantTaxMapping`](tax.md#db-054--taxvarianttaxmapping), [`pricing.PriceListItem`](pricing.md#db-055--pricingpricelistitem), [`pricing.CostPrice`](pricing.md#db-056--pricingcostprice), [`pricing.PriceHistory`](pricing.md#db-018--pricingpricehistory), [`media_master.MediaLink`](media_master.md#db-046--media_mastermedialink) |
+| Used by | [`catalog.StockAlert`](catalog.md#db-167--catalogstockalert), [`catalog.VariantAttributeValue`](catalog.md#db-053--catalogvariantattributevalue), [`catalog.VariantCompatibility`](catalog.md#db-007--catalogvariantcompatibility), [`catalog.BundleItem`](catalog.md#db-051--catalogbundleitem), [`tax.VariantTaxMapping`](tax.md#db-054--taxvarianttaxmapping), [`pricing.PriceListItem`](pricing.md#db-055--pricingpricelistitem), [`pricing.CostPrice`](pricing.md#db-056--pricingcostprice), [`pricing.PriceHistory`](pricing.md#db-018--pricingpricehistory), [`media_master.MediaLink`](media_master.md#db-046--media_mastermedialink) |
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -166,6 +167,75 @@ A sellable SKU with price, MRP, HSN code and GST rate.
 - `variant_gst_rate_0_100`: CHECK (AND: ('gst_rate__gte', Decimal('0')), ('gst_rate__lte', Decimal('100')))
 - `variant_sale_price_inr_lte_price_inr`: CHECK (AND: ('sale_price_inr__lte', F(price_inr)))
 - `variant_price_inr_lte_mrp_inr`: CHECK (AND: ('price_inr__lte', F(mrp_inr)))
+
+## DB-165 · catalog.ProductKeyFact
+
+The short facts with icons on a product page.
+
+| | |
+| --- | --- |
+| Table | `catalog_productkeyfact` |
+| Primary key | `id` |
+| Owner | `catalog`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
+| Points to | [`catalog.Product`](catalog.md#db-045--catalogproduct) |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `product_id` | bigint | No | — | → [`catalog.Product`](catalog.md#db-045--catalogproduct), on delete CASCADE; index |
+| `icon` | varchar(12) | No | `ProductKeyFact.Icon.CHECK` | one of `check`, `flex`, `shield`, `grip`, `flat`, `heat`, `speed`, `size`, `finish`, `weight`, `power` |
+| `title` | varchar(40) | No | — | — |
+| `note` | varchar(80) | No | `''` | — |
+| `position` | integer | No | `0` | — |
+
+## DB-166 · catalog.ProductFitNote
+
+The lines of "Will it work on your printer?" on a product page.
+
+| | |
+| --- | --- |
+| Table | `catalog_productfitnote` |
+| Primary key | `id` |
+| Owner | `catalog`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
+| Points to | [`catalog.Product`](catalog.md#db-045--catalogproduct) |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `product_id` | bigint | No | — | → [`catalog.Product`](catalog.md#db-045--catalogproduct), on delete CASCADE; index |
+| `kind` | varchar(8) | No | `ProductFitNote.Kind.WORKS` | one of `works`, `warning` |
+| `title` | varchar(80) | No | — | — |
+| `note` | varchar(200) | No | `''` | — |
+| `position` | integer | No | `0` | — |
+
+## DB-167 · catalog.StockAlert
+
+Visitors who asked for one email when a variant is back in stock.
+
+| | |
+| --- | --- |
+| Table | `catalog_stockalert` |
+| Primary key | `id` |
+| Owner | `catalog`: other modules go through its services |
+| Lifecycle | Temporary. Holds an email address; deleted with the account of that address |
+| Points to | [`catalog.ProductVariant`](catalog.md#db-049--catalogproductvariant) |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `variant_id` | bigint | No | — | → [`catalog.ProductVariant`](catalog.md#db-049--catalogproductvariant), on delete CASCADE; index |
+| `email` | varchar(254) | No | — | — |
+| `created_at` | timestamp with time zone | No | now | — |
+| `notified_at` | timestamp with time zone | Yes | — | index |
+
+**Constraints**
+
+- `uniq_open_stock_alert`: UNIQUE (variant, email) WHERE (AND: ('notified_at__isnull', True))
 
 ## DB-057 · catalog.AttributeGroup
 

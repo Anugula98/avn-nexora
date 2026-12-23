@@ -1,10 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { priceWithGst } from "@/lib/price";
+import { featuresOf, printSettings } from "@/lib/productDetails";
+import { goesWith, pickSuggestions } from "@/lib/suggestions";
+import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { BuyBar } from "@/components/catalog/BuyBar";
+import { PrintSettings } from "@/components/catalog/PrintSettings";
+import { ProductChoice } from "@/components/catalog/ProductChoice";
+import { ProductDescription } from "@/components/catalog/ProductDescription";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
-import { ProductCard } from "@/components/catalog/ProductCard";
+import { ProductRow } from "@/components/catalog/ProductRow";
+import { KeyFacts, KeyFeatures, PrinterFit, Reviews } from "@/components/catalog/ProductSections";
+import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
+import { SectionLinks } from "@/components/catalog/SectionLinks";
+import { SpecTables } from "@/components/catalog/SpecTables";
 import {
   CompatibleAccessories,
   CompatibleMaterials,
@@ -15,13 +26,12 @@ import { PrinterCompatibilitySelector } from "@/components/compatibility/Printer
 import { ProductCompatibilityTable } from "@/components/compatibility/ProductCompatibilityTable";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { buttonVariants } from "@/components/ui/button";
-import { icons } from "@/components/ui/icons";
-import { Table } from "@/components/ui/table";
 import {
   fetchProductBySlug,
   fetchProductCompatibilityBundle,
   fetchProducts,
   PRODUCT_PAGE_CACHE,
+  type Product,
 } from "@/services/catalog";
 
 // Built on the first visit and then reused, so most visitors get a cached page.
@@ -59,11 +69,8 @@ export default async function ProductDetailPage({
   const needsPrinterSelector = ["filament", "resin", "accessory", "spare_part"].includes(
     product.product_type
   );
-  const [related, compatibility, printers] = await Promise.all([
-    fetchProducts({ category: product.category_slug, product_type: product.product_type }, PRODUCT_PAGE_CACHE).then(
-      (result) => result.results.filter((item) => item.id !== product.id).slice(0, 4),
-      () => []
-    ),
+  const [{ related, more }, compatibility, printers] = await Promise.all([
+    suggestionsFor(product),
     fetchProductCompatibilityBundle(slug, PRODUCT_PAGE_CACHE).catch(() => null),
     needsPrinterSelector
       ? fetchProducts({ product_type: "printer" }, PRODUCT_PAGE_CACHE).then(
@@ -72,40 +79,43 @@ export default async function ProductDetailPage({
         )
       : Promise.resolve([]),
   ]);
-  const firstVar = product.variants[0];
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost";
+  const address = new URL(`/products/${product.slug}`, siteUrl).toString();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.short_description || product.description || product.name,
     brand: { "@type": "Brand", name: product.brand_name },
-    sku: firstVar?.sku,
+    sku: product.variants[0]?.sku,
     image: product.media.length
       ? product.media.map((item) => item.image_url)
       : product.image_url
         ? [product.image_url]
         : [],
-    offers: firstVar
-      ? {
-          "@type": "Offer",
-          priceCurrency: "INR",
-          price: priceWithGst(firstVar.price_inr, firstVar.gst_rate).toFixed(2),
-          availability:
-            firstVar.stock_status === "in_stock"
-              ? "https://schema.org/InStock"
-              : "https://schema.org/OutOfStock",
-        }
-      : undefined,
+    offers: product.variants.map((variant) => ({
+      "@type": "Offer",
+      sku: variant.sku,
+      name: variant.title,
+      url: `${address}?sku=${encodeURIComponent(variant.sku)}`,
+      priceCurrency: "INR",
+      price: priceWithGst(variant.price_inr, variant.gst_rate).toFixed(2),
+      availability: variant.stock_status === "in_stock" ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    })),
   };
 
-  const specifications = product.grouped_specifications?.length
-    ? product.grouped_specifications
-    : product.attributes?.length ? [{ code: "all", name: "", attributes: product.attributes }] : [];
-  const packed = [
-    product.weight_grams ? { code: "weight", name: "Shipping weight", value: `${product.weight_grams.toLocaleString("en-IN")} g`, unit: "" } : null,
-    product.dimensions_cm ? { code: "size", name: "Package size (cm)", value: product.dimensions_cm, unit: "" } : null,
-  ].filter((row) => row !== null);
-  const groups = packed.length ? [...specifications, { code: "packing", name: "Packing", attributes: packed }] : specifications;
+  const settings = printSettings(product);
+  const fit = product.printer_fit ?? [];
+  const hasDescription = Boolean(product.description?.trim());
+  const { features } = featuresOf(product);
+  const sections = [
+    features.length > 0 && { id: "key-features", label: "Key features" },
+    hasDescription && { id: "description", label: "Description" },
+    fit.length > 0 && { id: "printer-fit", label: "Printer fit" },
+    settings.length > 0 && { id: "print-settings", label: "Print settings" },
+    { id: "specifications", label: "Specifications" },
+    { id: "reviews", label: "Reviews" },
+  ].filter((item) => item !== false);
   const documents = [
     { label: "Technical datasheet", url: product.datasheet_url },
     { label: "User manual", url: product.user_manual_url },
@@ -113,54 +123,27 @@ export default async function ProductDetailPage({
   const youTube = product.video_url && /youtube\.com\/watch\?v=|youtu\.be\//.test(product.video_url);
 
   return (
-    <div className="space-y-10">
-      <div className="space-y-2">
-        <Breadcrumb items={[
+    <ProductChoice key={product.id} product={product}>
+      {/* The page starts and ends closer to the header and footer than other pages. */}
+      <div className="-mb-8 -mt-6 wide:mb-0">
+        <Breadcrumb parents items={[
           { label: "Home", href: "/" }, { label: "Shop", href: "/shop" },
-          { label: product.category_name, href: `/categories/${product.category_slug}` }, { label: product.name },
+          { label: product.category_name, href: `/categories/${product.category_slug}` },
         ]} />
         <ProductInteractive product={product} />
-      </div>
-
-      {(product.description || !!product.highlights?.length) && (
-        <Section title="Description">
-          <div className="grid gap-x-12 gap-y-6 lg:grid-cols-2">
-            {product.description && <p className="max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{product.description}</p>}
-            {!!product.highlights?.length && (
-              <ul className="grid content-start gap-3">
-                {product.highlights.map((text, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <icons.done size={20} className="mt-0.5 shrink-0 text-success" aria-hidden="true" /> <span>{text}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+        <KeyFacts facts={product.key_facts} />
+        <SectionLinks items={sections} />
+        {features.length > 0 && <KeyFeatures lines={features} />}
+        {(hasDescription || fit.length > 0) && (
+          <div className={cn("mt-5 grid gap-5", hasDescription && fit.length > 0 && "wide:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]")}>
+            {hasDescription && <ProductDescription />}
+            {fit.length > 0 && <PrinterFit lines={fit} />}
           </div>
-        </Section>
-      )}
+        )}
+        {settings.length > 0 && <PrintSettings name={product.name} settings={settings} />}
+        <SpecTables />
 
-      {!!groups.length && (
-        <Section title="Specifications">
-          <div className="grid items-start gap-6 lg:grid-cols-2">
-            {groups.map((group) => (
-              <div key={group.code} className="min-w-0 space-y-2">
-                {group.name && groups.length > 1 && <h3 className="text-lg font-bold">{group.name}</h3>}
-                <Table label={group.name || "Specifications"}>
-                  <tbody>
-                    {group.attributes.map((item) => (
-                      <tr key={item.code}>
-                        <th scope="row" className="w-2/5 align-top">{item.name}</th>
-                        <td className="break-words text-muted-foreground">{item.value} {item.unit}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
-
+        <div className="mt-10 space-y-10 empty:hidden">
       {(!!documents.length || product.video_url) && (
         <Section title={product.video_url ? "Documents and video" : "Documents"}>
           {!!documents.length && (
@@ -211,19 +194,34 @@ export default async function ProductDetailPage({
           </ul>
         </Section>
       )}
-      {!!related.length && (
-        <Section title="Related products">
-          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
-            {related.map((item) => <ProductCard key={item.id} product={item} compact />)}
-          </div>
-        </Section>
-      )}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
-    </div>
+        </div>
+
+        <Reviews />
+
+        <div className="pb-12 wide:pb-10">
+          <ProductRow id="related-title" title="Related products" products={related} viewAll={`/shop?product_type=${product.product_type}`} />
+          <ProductRow id="more-title" title="You may also like" products={more} viewAll="/shop" />
+          <RecentlyViewed slug={product.slug} />
+        </div>
+        <BuyBar />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+      </div>
+    </ProductChoice>
   );
+}
+
+async function suggestionsFor(product: Product) {
+  const find = (params: Parameters<typeof fetchProducts>[0]) =>
+    fetchProducts(params, PRODUCT_PAGE_CACHE).then((page) => page.results, () => []);
+  const [near, far, ...others] = await Promise.all([
+    find({ category: product.category_slug, product_type: product.product_type }),
+    find({ product_type: product.product_type }),
+    ...(goesWith[product.product_type] ?? []).map((kind) => find({ product_type: kind })),
+  ]);
+  return pickSuggestions(product, [...near, ...far], others);
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {

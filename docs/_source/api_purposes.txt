@@ -298,3 +298,4 @@ AgentPollView | A print agent takes its signed print orders.
 AgentResultView | A print agent reports whether an order printed.
 LabelVariableListView | List the names a label layout may use, with their labels and sample values.
 VariantSearchView | Find variants by SKU, name or id to pick for a label job or a barcode.
+StockAlertCreateView | "Notify me": save an email address that gets one email when a sold-out variant is back in stock.

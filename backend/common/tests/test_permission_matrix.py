@@ -67,6 +67,8 @@ PUBLIC: dict[str, set[str]] = {
     "api/v1/catalog/products/<slug:slug>/": {"get"},
     "api/v1/catalog/search/suggestions/": {"get"},
     "api/v1/catalog/compare/": {"get"},
+    # "Notify me" needs no account. Rate-limited, and the answer does not tell who asked before.
+    "api/v1/catalog/stock-alerts/": {"post"},
     "api/v1/catalog/attributes/schema/": {"get"},
     "api/v1/catalog/compatibility/types/": {"get"},
     "api/v1/catalog/compatibility/check/": {"get"},

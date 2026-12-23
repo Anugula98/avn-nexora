@@ -15,6 +15,9 @@ catalog.Model3D | 3D pictures that staff can give to a category | S
 catalog.Category | The shop's category tree | S
 catalog.Product | A product page: text, pictures, type, warranty and weight | S
 catalog.ProductVariant | A sellable SKU with price, MRP, HSN code and GST rate | S Orders protect a sold variant from deletion
+catalog.ProductKeyFact | The short facts with icons on a product page | S
+catalog.ProductFitNote | The lines of "Will it work on your printer?" on a product page | S
+catalog.StockAlert | Visitors who asked for one email when a variant is back in stock | X Holds an email address; deleted with the account of that address
 catalog.AttributeGroup | Headings that specification attributes are shown under | S
 catalog.AttributeDefinition | A specification field, such as nozzle size, with its type and rules | S
 catalog.AttributeOption | Allowed values of a choice attribute | S

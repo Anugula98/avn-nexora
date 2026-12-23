@@ -34,7 +34,7 @@ class PictureUploadForm(forms.ModelForm):
 class MediaAssetForm(PictureUploadForm):
     class Meta:
         model = MediaAsset
-        fields = ("name", "asset_code", "secure_url", "alt_text")
+        fields = ("name", "asset_code", "secure_url", "alt_text", "is_illustration")
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -139,7 +139,10 @@ class MediaLinkInline(TabularInline):
 
 
 class ProductMediaLinkInline(MediaLinkInline):
-    fields = ("preview", "upload_image", "media_asset", "variant", *MediaLinkInline.fields[3:])
+    fields = (
+        "preview", "upload_image", "media_asset", "variant", "media_role",
+        *MediaLinkInline.fields[3:],
+    )
 
     def get_formset(self, request: Any, obj: Any = None, **kwargs: Any) -> Any:
         formset = super().get_formset(request, obj, **kwargs)

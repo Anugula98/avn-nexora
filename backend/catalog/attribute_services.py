@@ -261,6 +261,19 @@ def _authoritative_value(
     return None
 
 
+def _scale(definition: AttributeDefinition) -> tuple[float | None, float | None]:
+    """The lowest and highest value the attribute's rules allow, for a bar on the product page."""
+    rules = definition.validation_rules if isinstance(definition.validation_rules, dict) else {}
+
+    def bound(name: str) -> float | None:
+        try:
+            return float(rules[name])
+        except (KeyError, TypeError, ValueError):
+            return None
+
+    return bound("min"), bound("max")
+
+
 def resolve_product_attributes(
     product: Product,
     variant: ProductVariant | None = None,
@@ -333,6 +346,7 @@ def resolve_product_attributes(
             continue
 
         group = defn.group
+        scale_min, scale_max = _scale(defn)
         resolved.append(
             {
                 "code": defn.code,
@@ -350,6 +364,8 @@ def resolve_product_attributes(
                 "is_comparable": defn.is_comparable,
                 "is_variant_attribute": defn.is_variant_attribute,
                 "is_visible": defn.is_visible,
+                "scale_min": scale_min,
+                "scale_max": scale_max,
                 "source": source,
             }
         )

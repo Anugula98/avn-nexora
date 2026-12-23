@@ -8,12 +8,11 @@ for (const [label, width, height] of [["phone", 390, 844], ["desktop", 1440, 900
     const buyer = demoBuyer(`journey-${label}`);
     await page.setViewportSize({ width, height });
 
-    // Search from the header, and open the menu on the way.
+    // Search from the header, or from the menu on a phone.
     await page.goto("/shop");
     if (label === "phone") {
       await page.getByRole("button", { name: "Toggle navigation" }).click();
-      await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
-      await page.getByRole("button", { name: "Close menu" }).click();
+      await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible(); // the search is in it
     }
     await page.getByRole("searchbox", { name: "Search products" }).fill("PLA+");
     await page.getByRole("button", { name: "Submit search" }).click();
@@ -27,7 +26,8 @@ for (const [label, width, height] of [["phone", 390, 844], ["desktop", 1440, 900
 
     // Product and colour.
     await page.getByRole("link", { name: /eSUN PLA\+/i }).first().click();
-    await page.getByRole("button", { name: /Electric Cyan/i }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /eSUN PLA\+/i })).toBeVisible(); // the search results have colour buttons too
+    await page.getByRole("button", { name: "Cyan", exact: true }).click();
     await expect(page.getByText("DEMO-FIL-CYN")).toBeVisible();
     await page.getByRole("button", { name: "Add to cart", exact: true }).first().click();
     await expect(page.getByRole("status").filter({ hasText: "Added" })).toBeVisible({ timeout: 20_000 });

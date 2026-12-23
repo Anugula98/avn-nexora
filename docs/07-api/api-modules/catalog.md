@@ -1603,6 +1603,7 @@ Create a product.
 | `brand` | integer | Yes | — |
 | `category` | integer | Yes | — |
 | `short_description` | string | No | at most 320 characters |
+| `description_heading` | string | No | at most 90 characters |
 | `description` | string | No | — |
 | `key_features` | string | No | — |
 | `image_url` | uri | No | at most 500 characters |
@@ -1635,14 +1636,14 @@ Example request:
   "brand": 1,
   "category": 1,
   "short_description": "text",
+  "description_heading": "text",
   "description": "text",
   "key_features": "text",
   "image_url": "https://shop.example.com/path",
   "thumbnail_url": "https://shop.example.com/path",
   "datasheet_url": "https://shop.example.com/path",
   "user_manual_url": "https://shop.example.com/path",
-  "video_url": "https://shop.example.com/path",
-  "model_3d_url": "https://shop.example.com/path"
+  "video_url": "https://shop.example.com/path"
 }
 ```
 
@@ -1751,6 +1752,7 @@ Change a product.
 | `brand` | integer | No | — |
 | `category` | integer | No | — |
 | `short_description` | string | No | at most 320 characters |
+| `description_heading` | string | No | at most 90 characters |
 | `description` | string | No | — |
 | `key_features` | string | No | — |
 | `image_url` | uri | No | at most 500 characters |
@@ -1783,14 +1785,14 @@ Example request:
   "brand": 1,
   "category": 1,
   "short_description": "text",
+  "description_heading": "text",
   "description": "text",
   "key_features": "text",
   "image_url": "https://shop.example.com/path",
   "thumbnail_url": "https://shop.example.com/path",
   "datasheet_url": "https://shop.example.com/path",
   "user_manual_url": "https://shop.example.com/path",
-  "video_url": "https://shop.example.com/path",
-  "model_3d_url": "https://shop.example.com/path"
+  "video_url": "https://shop.example.com/path"
 }
 ```
 
@@ -2026,7 +2028,9 @@ Example 201 response (`ProductMedia`):
   "thumb_url": "text",
   "medium_url": "text",
   "alt_text": "text",
-  "is_primary": true
+  "is_primary": true,
+  "is_illustration": true,
+  "role": "text"
 }
 ```
 
@@ -2836,3 +2840,42 @@ Suggest products while the customer types.
 | 200 | Success |
 
 The schema does not describe the 200 body; see the view.
+
+## API-393 · POST `/api/v1/catalog/stock-alerts/`
+
+"Notify me": save an email address that gets one email when a sold-out variant is back in stock.
+
+| | |
+| --- | --- |
+| Access | Public |
+| Authentication | None needed; with a session, also the `X-CSRFToken` header |
+| View | `catalog.views.StockAlertCreateView` |
+| Services | `catalog.stock_alerts.request_alert` |
+| Related tables | `catalog.ProductVariant`, `catalog.StockAlert` |
+| Called by | `frontend/src/services/catalog.ts` |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `variant_id` | integer | Yes | at least 1 |
+| `email` | email | Yes | at most 254 characters; at least 1 characters |
+
+Example request:
+
+```json
+{
+  "variant_id": 1,
+  "email": "customer@example.com"
+}
+```
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 201 | Created |
+| 400 | The input is invalid, or a business rule refuses the request |
+| 429 | Too many requests |
+
+The schema does not describe the 201 body; see the view.

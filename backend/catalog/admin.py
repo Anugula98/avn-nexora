@@ -44,8 +44,11 @@ from catalog.models import (
     Model3D,
     Product,
     ProductCompatibility,
+    ProductFitNote,
+    ProductKeyFact,
     ProductTypeAttribute,
     ProductVariant,
+    StockAlert,
     VariantAttributeValue,
     VariantCompatibility,
     VerificationStatusChoices,
@@ -173,7 +176,10 @@ class ProductAdminForm(forms.ModelForm):
         widget=forms.Textarea(
             attrs={"rows": 4, "placeholder": "CoreXY 500mm/s motion\nAuto bed leveling"}
         ),
-        help_text="Enter one highlight bullet per line (no JSON brackets needed).",
+        help_text=(
+            "One highlight per line. The first five are shown beside the price, "
+            "the others under Key features."
+        ),
     )
 
     class Meta:
@@ -182,6 +188,11 @@ class ProductAdminForm(forms.ModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        if "key_features" in self.fields:  # absent for staff who can only view
+            self.fields["key_features"].help_text = (
+                "Shown under Key features on the product page. One feature per line; "
+                '"Name: detail" shows the name in bold. Empty: the section is hidden.'
+            )
         if self.instance and self.instance.pk and isinstance(self.instance.highlights, list):
             self.fields["highlights_text"].initial = "\n".join(
                 str(item) for item in self.instance.highlights if str(item).strip()
@@ -265,6 +276,25 @@ class AttributeValueInline(TabularInline):
     model = AttributeValue
     extra = 1
     tab = True
+
+
+class ProductKeyFactInline(TabularInline):
+    model = ProductKeyFact
+    extra = 0
+    max_num = 4
+    tab = True
+    verbose_name = "key fact"
+    verbose_name_plural = "key facts"
+    fields = ("icon", "title", "note", "position")
+
+
+class ProductFitNoteInline(TabularInline):
+    model = ProductFitNote
+    extra = 0
+    tab = True
+    verbose_name = "printer fit line"
+    verbose_name_plural = "printer fit"
+    fields = ("kind", "title", "note", "position")
 
 
 def _filled_cells(row: dict[str, Any], *columns: str) -> dict[str, Any]:
@@ -500,7 +530,13 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     )
     search_fields = ("name", "slug", "short_description", "variants__sku")
     prepopulated_fields = {"slug": ("name",)}
-    inlines = [ProductVariantInline, ProductMediaLinkInline, AttributeValueInline]
+    inlines = [
+        ProductVariantInline,
+        ProductMediaLinkInline,
+        AttributeValueInline,
+        ProductKeyFactInline,
+        ProductFitNoteInline,
+    ]
     actions = [
         "export_selected_csv",
         "export_selected_xlsx",
@@ -568,6 +604,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                     ("name", "slug"),
                     ("product_type", "brand", "category"),
                     "short_description",
+                    "description_heading",
                     "description",
                     "key_features",
                     "highlights_text",
@@ -669,6 +706,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 brand=src.brand,
                 category=src.category,
                 short_description=src.short_description,
+                description_heading=src.description_heading,
                 description=src.description,
                 key_features=src.key_features,
                 image_url=src.image_url,
@@ -728,6 +766,16 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             for attr in src.attributes.all():
                 AttributeValue.objects.create(
                     product=copy, definition=attr.definition, value=attr.value
+                )
+            for fact in src.key_facts.all():
+                ProductKeyFact.objects.create(
+                    product=copy, icon=fact.icon, title=fact.title, note=fact.note,
+                    position=fact.position,
+                )
+            for line in src.printer_fit.all():
+                ProductFitNote.objects.create(
+                    product=copy, kind=line.kind, title=line.title, note=line.note,
+                    position=line.position,
                 )
             return copy
 
@@ -1615,3 +1663,20 @@ class ProtectedTagAdmin(TagAdmin):
         if not self.has_merge_permission(request):
             raise PermissionDenied
         return super().merge_tags_view(request)
+
+
+@admin.register(StockAlert)
+class StockAlertAdmin(ModelAdmin):
+    """Who asked to be told that a variant is back. Read only: the shop and the worker write it."""
+
+    list_display = ("email", "variant", "created_at", "notified_at")
+    list_filter = (("notified_at", admin.EmptyFieldListFilter), "created_at")
+    list_select_related = ("variant",)
+    search_fields = ("email", "variant__sku", "variant__product__name")
+    readonly_fields = ("variant", "email", "created_at", "notified_at")
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(self, request: HttpRequest, obj: object = None) -> bool:
+        return False

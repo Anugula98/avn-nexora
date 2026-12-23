@@ -46,6 +46,9 @@ export interface ProductMedia {
   medium_url: string;
   alt_text: string;
   is_primary: boolean;
+  /** A drawing or 3D render, not a photo. */
+  is_illustration?: boolean;
+  role?: string;
 }
 
 export interface ProductAttribute {
@@ -58,6 +61,9 @@ export interface ProductAttribute {
   group_name?: string;
   source?: string;
   is_variant_attribute?: boolean;
+  /** The ends of the bar that shows the value. */
+  scale_min?: number | null;
+  scale_max?: number | null;
 }
 
 export interface SpecificationGroup {
@@ -84,7 +90,10 @@ export interface Product {
   category_name: string;
   category_slug: string;
   short_description: string;
+  description_heading?: string;
   description?: string;
+  key_facts?: { icon: string; title: string; note: string }[];
+  printer_fit?: { kind: "works" | "warning"; title: string; note: string }[];
   image_url?: string;
   thumbnail_url?: string;
   datasheet_url?: string;
@@ -92,6 +101,8 @@ export interface Product {
   video_url?: string;
   model_3d_url?: string;
   highlights?: string[];
+  /** Plain text or simple HTML, as staff typed it. Show it with featureLines(). */
+  key_features?: string;
   warranty_months?: number;
   lead_time_days?: number;
   min_order_quantity?: number;
@@ -459,5 +470,13 @@ export async function adminAdjustStock(payload: {
   return apiRequest("/admin/inventory/stock/", {
     method: "POST",
     body: JSON.stringify(payload),
+  });
+}
+
+/** Asks for one email when a sold-out variant is back in stock. */
+export async function requestStockAlert(variantId: number, email: string): Promise<void> {
+  await apiRequest("/catalog/stock-alerts/", {
+    method: "POST",
+    body: JSON.stringify({ variant_id: variantId, email }),
   });
 }

@@ -22,6 +22,8 @@ from catalog.models import (
     CompatibilityType,
     Product,
     ProductCompatibility,
+    ProductFitNote,
+    ProductKeyFact,
     ProductTypeAttribute,
     ProductVariant,
     VariantAttributeValue,
@@ -52,6 +54,10 @@ class ResolvedAttributeSchemaSerializer(serializers.Serializer):
     is_comparable = serializers.BooleanField()
     is_variant_attribute = serializers.BooleanField()
     is_visible = serializers.BooleanField()
+    scale_min = serializers.FloatField(
+        allow_null=True, help_text="Lowest value of the scale, from the attribute's rules"
+    )
+    scale_max = serializers.FloatField(allow_null=True)
     # The payload key is "source", which shadows Field.source for mypy only: DRF's metaclass
     # moves declared fields off the class, so the serializer's own .source is unaffected.
     source = serializers.CharField()  # type: ignore[assignment]
@@ -156,6 +162,8 @@ class ProductMediaSerializer(serializers.ModelSerializer):
     thumb_url = serializers.CharField(read_only=True)
     medium_url = serializers.CharField(read_only=True)
     is_primary = serializers.SerializerMethodField()
+    is_illustration = serializers.BooleanField(read_only=True)
+    role = serializers.CharField(source="media_role", read_only=True)
 
     class Meta:
         model = MediaLink
@@ -167,11 +175,30 @@ class ProductMediaSerializer(serializers.ModelSerializer):
             "medium_url",
             "alt_text",
             "is_primary",
+            "is_illustration",
+            "role",
         ]
 
     def get_is_primary(self, obj: MediaLink) -> bool:
         """The product's main picture, not the main picture of one variant."""
         return obj.is_primary and obj.variant_id is None
+
+
+class ProductKeyFactSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductKeyFact
+        fields = ["icon", "title", "note"]
+
+
+class ProductFitNoteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductFitNote
+        fields = ["kind", "title", "note"]
+
+
+class StockAlertSerializer(serializers.Serializer):
+    variant_id = serializers.IntegerField(min_value=1)
+    email = serializers.EmailField(max_length=254)
 
 
 class AttributeGroupSerializer(serializers.ModelSerializer):
@@ -475,10 +502,13 @@ class ProductDetailSerializer(ProductListSerializer):
     grouped_specifications = serializers.SerializerMethodField()
     delivery_from_inr = serializers.SerializerMethodField()
     compatible_with = CompatibilitySerializer(many=True, read_only=True)
+    key_facts = ProductKeyFactSerializer(many=True, read_only=True)
+    printer_fit = ProductFitNoteSerializer(many=True, read_only=True)
 
     class Meta(ProductListSerializer.Meta):
         fields = [
             *ProductListSerializer.Meta.fields,
+            "description_heading",
             "description",
             "key_features",
             "datasheet_url",
@@ -493,6 +523,8 @@ class ProductDetailSerializer(ProductListSerializer):
             "attributes",
             "grouped_specifications",
             "compatible_with",
+            "key_facts",
+            "printer_fit",
             "delivery_from_inr",
         ]
 
@@ -525,6 +557,7 @@ class AdminProductWriteSerializer(serializers.ModelSerializer):
             "brand",
             "category",
             "short_description",
+            "description_heading",
             "description",
             "key_features",
             "image_url",

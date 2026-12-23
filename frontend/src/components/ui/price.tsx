@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 import { discountFromMrp, formatPrice, hasGst, priceWithGst } from "@/lib/price";
-import { Badge } from "./badge";
 
 /**
  * A catalogue price, which is before GST: the price, MRP, discount, and what it comes to with GST.
@@ -30,7 +29,7 @@ export function Price({ amount, gstRate, mrp, from = false, showDiscount = true,
         {discount > 0 && mrp && (
           <>
             <span>MRP <s>{formatPrice(mrp)}</s></span>{" "}
-            {showDiscount && <Badge tone="success">{discount}% off</Badge>}
+            {showDiscount && <span className="font-semibold text-success">{discount}% off</span>}
           </>
         )}
       </p>{" "}

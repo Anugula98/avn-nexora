@@ -4576,6 +4576,35 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/catalog/stock-alerts/:
+    post:
+      operationId: catalog_stock_alerts_create
+      description: '"Notify me" on an out-of-stock product.'
+      tags:
+      - catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAlertRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StockAlertRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StockAlertRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/checkout/sessions/:
     post:
       operationId: checkout_sessions_create
@@ -9229,6 +9258,11 @@ components:
         short_description:
           type: string
           maxLength: 320
+        description_heading:
+          type: string
+          description: Headline above the description, such as "Made for parts that
+            bend". Optional.
+          maxLength: 90
         description:
           type: string
         key_features:
@@ -12055,6 +12089,32 @@ components:
       - category
       - slug
       - title
+    IconEnum:
+      enum:
+      - check
+      - flex
+      - shield
+      - grip
+      - flat
+      - heat
+      - speed
+      - size
+      - finish
+      - weight
+      - power
+      type: string
+      description: |-
+        * `check` - Tick
+        * `flex` - Waves (flexible)
+        * `shield` - Shield (tough, safe)
+        * `grip` - Hexagon (grip, structure)
+        * `flat` - Flat on the plate (no warping)
+        * `heat` - Thermometer (heat)
+        * `speed` - Gauge (speed)
+        * `size` - Ruler (size, accuracy)
+        * `finish` - Sparkles (surface, finish)
+        * `weight` - Weight
+        * `power` - Plug (power)
     InboundEmailRequest:
       type: object
       properties:
@@ -12765,6 +12825,14 @@ components:
         * `state` - State (SGST)
         * `ut_with_legislature` - Union Territory with Legislature (SGST)
         * `ut_without_legislature` - Union Territory (UTGST)
+    KindEnum:
+      enum:
+      - works
+      - warning
+      type: string
+      description: |-
+        * `works` - Works (green tick)
+        * `warning` - Take care (amber warning)
     LabelCategoryEnum:
       enum:
       - mrp
@@ -14306,6 +14374,11 @@ components:
         short_description:
           type: string
           maxLength: 320
+        description_heading:
+          type: string
+          description: Headline above the description, such as "Made for parts that
+            bend". Optional.
+          maxLength: 90
         description:
           type: string
         key_features:
@@ -16145,6 +16218,11 @@ components:
           items:
             $ref: '#/components/schemas/ProductMedia'
           readOnly: true
+        description_heading:
+          type: string
+          description: Headline above the description, such as "Made for parts that
+            bend". Optional.
+          maxLength: 90
         description:
           type: string
         key_features:
@@ -16199,6 +16277,16 @@ components:
           items:
             $ref: '#/components/schemas/Compatibility'
           readOnly: true
+        key_facts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductKeyFact'
+          readOnly: true
+        printer_fit:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductFitNote'
+          readOnly: true
         delivery_from_inr:
           type: string
           format: decimal
@@ -16226,6 +16314,7 @@ components:
       - bundle_discount_percent
       - variants
       - media
+      - description_heading
       - description
       - key_features
       - datasheet_url
@@ -16240,7 +16329,39 @@ components:
       - attributes
       - grouped_specifications
       - compatible_with
+      - key_facts
+      - printer_fit
       - delivery_from_inr
+    ProductFitNote:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        title:
+          type: string
+          maxLength: 80
+        note:
+          type: string
+          maxLength: 200
+      required:
+      - kind
+      - title
+      - note
+    ProductKeyFact:
+      type: object
+      properties:
+        icon:
+          $ref: '#/components/schemas/IconEnum'
+        title:
+          type: string
+          maxLength: 40
+        note:
+          type: string
+          maxLength: 80
+      required:
+      - icon
+      - title
+      - note
     ProductList:
       type: object
       properties:
@@ -16360,6 +16481,12 @@ components:
           type: boolean
           description: The product's main picture, not the main picture of one variant.
           readOnly: true
+        is_illustration:
+          type: boolean
+          readOnly: true
+        role:
+          type: string
+          readOnly: true
       required:
       - id
       - variant_id
@@ -16368,6 +16495,8 @@ components:
       - medium_url
       - alt_text
       - is_primary
+      - is_illustration
+      - role
     ProductTaxMapping:
       type: object
       properties:
@@ -17696,6 +17825,15 @@ components:
           type: boolean
         is_visible:
           type: boolean
+        scale_min:
+          type: number
+          format: double
+          nullable: true
+          description: Lowest value of the scale, from the attribute's rules
+        scale_max:
+          type: number
+          format: double
+          nullable: true
         source:
           type: string
       required:
@@ -17714,6 +17852,8 @@ components:
       - is_comparable
       - is_variant_attribute
       - is_visible
+      - scale_min
+      - scale_max
       - source
     ResourceTypeEnum:
       enum:
@@ -18388,6 +18528,20 @@ components:
           type: string
           format: date-time
           nullable: true
+    StockAlertRequest:
+      type: object
+      properties:
+        variant_id:
+          type: integer
+          minimum: 1
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+      required:
+      - email
+      - variant_id
     StockLevel:
       type: object
       description: |-

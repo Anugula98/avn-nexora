@@ -19,7 +19,7 @@ from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
 from audit.services import record_audit_event
-from catalog import compatibility_services, services
+from catalog import compatibility_services, services, stock_alerts
 from catalog.models import (
     AttributeDefinition,
     AttributeGroup,
@@ -54,10 +54,11 @@ from catalog.serializers import (
     ProductMediaSerializer,
     ProductTypeAttributeSerializer,
     ProductVariantSerializer,
+    StockAlertSerializer,
     VariantAttributeValueSerializer,
     VariantCompatibilitySerializer,
 )
-from common.ratelimit import get_client_ip
+from common.ratelimit import get_client_ip, is_rate_limited
 from inventory.services import get_stock_status_map
 
 
@@ -115,6 +116,8 @@ class ProductDetailView(APIView):
                 "variants__attribute_values__attribute__group",
                 "media_links__media_asset",
                 "attributes__definition__group",
+                "key_facts",
+                "printer_fit",
                 Prefetch(
                     "compatible_with",
                     queryset=ProductCompatibility.objects.filter(
@@ -132,6 +135,33 @@ class ProductDetailView(APIView):
             context={"stock_map": stock_map, "include_variant_attributes": True},
         )
         return Response(serializer.data)
+
+
+class StockAlertCreateView(APIView):
+    """ "Notify me" on an out-of-stock product."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=StockAlertSerializer, responses={201: OpenApiTypes.OBJECT})
+    def post(self, request: Request) -> Response:
+        serializer = StockAlertSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"].strip().lower()
+        if is_rate_limited(
+            "stock_alert", get_client_ip(request), limit=10, window_seconds=600
+        ) or is_rate_limited("stock_alert_email", email, limit=20, window_seconds=86400):
+            return Response(
+                {"detail": "Too many requests. Please try again in a few minutes."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        try:
+            stock_alerts.request_alert(
+                variant_id=serializer.validated_data["variant_id"], email=email
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        # The same answer for a repeated request: it does not tell who asked before.
+        return Response({"status": "saved"}, status=status.HTTP_201_CREATED)
 
 
 class SearchSuggestionsView(APIView):

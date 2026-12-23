@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { icons } from "./icons";
 
 const buttonClass = "grid size-11 shrink-0 place-items-center rounded-md hover:bg-muted disabled:opacity-40";
@@ -9,7 +10,7 @@ const buttonClass = "grid size-11 shrink-0 place-items-center rounded-md hover:b
  * Minus, a number box, plus. A typed number is reported once, on Enter or when the customer
  * leaves the box, and is kept between `min` and `max`.
  */
-export function QuantityStepper({ label, value, onChange, min = 1, max, disabled = false }: {
+export function QuantityStepper({ label, value, onChange, min = 1, max, disabled = false, className }: {
   /** Says what is counted, such as "Quantity for PLA-BLK-1". */
   label: string;
   value: number;
@@ -17,6 +18,7 @@ export function QuantityStepper({ label, value, onChange, min = 1, max, disabled
   min?: number;
   max?: number;
   disabled?: boolean;
+  className?: string;
 }) {
   const [typed, setTyped] = useState<string | null>(null);
 
@@ -31,7 +33,7 @@ export function QuantityStepper({ label, value, onChange, min = 1, max, disabled
   }
 
   return (
-    <div role="group" aria-label={label} className="inline-flex w-fit items-center rounded-md border border-input bg-surface">
+    <div role="group" aria-label={label} className={cn("inline-flex w-fit items-center rounded-md border border-input bg-surface", className)}>
       <button
         type="button" className={buttonClass} aria-label="Decrease quantity"
         disabled={disabled || value <= min} onClick={() => change(value - 1)}

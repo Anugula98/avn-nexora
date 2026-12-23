@@ -79,6 +79,9 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | DB-048 | [`catalog.Category`](../../06-database/tables/catalog.md#db-048--catalogcategory) | The shop's category tree |
 | DB-045 | [`catalog.Product`](../../06-database/tables/catalog.md#db-045--catalogproduct) | A product page: text, pictures, type, warranty and weight |
 | DB-049 | [`catalog.ProductVariant`](../../06-database/tables/catalog.md#db-049--catalogproductvariant) | A sellable SKU with price, MRP, HSN code and GST rate |
+| DB-165 | [`catalog.ProductKeyFact`](../../06-database/tables/catalog.md#db-165--catalogproductkeyfact) | The short facts with icons on a product page |
+| DB-166 | [`catalog.ProductFitNote`](../../06-database/tables/catalog.md#db-166--catalogproductfitnote) | The lines of "Will it work on your printer?" on a product page |
+| DB-167 | [`catalog.StockAlert`](../../06-database/tables/catalog.md#db-167--catalogstockalert) | Visitors who asked for one email when a variant is back in stock |
 | DB-057 | [`catalog.AttributeGroup`](../../06-database/tables/catalog.md#db-057--catalogattributegroup) | Headings that specification attributes are shown under |
 | DB-058 | [`catalog.AttributeDefinition`](../../06-database/tables/catalog.md#db-058--catalogattributedefinition) | A specification field, such as nozzle size, with its type and rules |
 | DB-059 | [`catalog.AttributeOption`](../../06-database/tables/catalog.md#db-059--catalogattributeoption) | Allowed values of a choice attribute |
@@ -137,8 +140,19 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `set_variant_attribute` | `catalog/services.py` | — |
 | `get_cached_active_categories` | `catalog/services.py` | Return active categories from Redis/cache, populating on cache miss. |
 | `invalidate_catalog_cache` | `catalog/services.py` | — |
+| `request_alert` | `catalog/stock_alerts.py` | Save the request. A second one for the same variant and address changes nothing. |
+| `send_due_alerts` | `catalog/stock_alerts.py` | Queue the email of every open request whose variant is in stock; returns how many. |
+| `alerts_for_email` | `catalog/stock_alerts.py` | — |
+| `delete_alerts_for_email` | `catalog/stock_alerts.py` | — |
+| `send_stock_alerts_task` | `catalog/tasks.py` | Email the visitors who asked about a variant that is in stock again. |
 | `generate_responsive_media` | `catalog/tasks.py` | Generate 300px thumb and 800px medium variants for pictures stored on this server. |
 | `validate_model_3d_url` | `catalog/validators.py` | Accept only an https .glb file on an allowed media host (CLOUDINARY_ALLOWED_DOMAINS). |
+
+### Scheduled jobs
+
+| Job | Task | Schedule |
+| --- | --- | --- |
+| `send-stock-alerts` | `catalog.tasks.send_stock_alerts_task` | every 300 s |
 
 ### API operations
 
@@ -202,6 +216,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | [API-105](../../07-api/api-modules/catalog.md#api-105--get-apiv1catalogproductsslugslug) | GET `/api/v1/catalog/products/<slug:slug>/` | Public |
 | [API-106](../../07-api/api-modules/catalog.md#api-106--get-apiv1catalogproductsslugslugcompatible) | GET `/api/v1/catalog/products/<slug:slug>/compatible/` | Public |
 | [API-107](../../07-api/api-modules/catalog.md#api-107--get-apiv1catalogsearchsuggestions) | GET `/api/v1/catalog/search/suggestions/` | Public |
+| [API-393](../../07-api/api-modules/catalog.md#api-393--post-apiv1catalogstock-alerts) | POST `/api/v1/catalog/stock-alerts/` | Public |
 
 ### Django admin screens
 
@@ -212,6 +227,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | categories | Activate selected; Deactivate / Archive selected |
 | products | Activate selected; Deactivate / Archive selected; Duplicate selected products & variants |
 | product variants | Activate selected; Deactivate / Archive selected; Apply percentage discount from MRP / adjust prices; Quick adjust warehouse stock |
+| stock alerts | — |
 | attribute groups | — |
 | attribute definitions | — |
 | attribute options | — |
@@ -230,8 +246,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [integrations](integrations.md), [inventory](inventory.md), [media_master](media_master.md)
-- **Used by:** [b2b](b2b.md), [cart](cart.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [inventory](inventory.md), [labels](labels.md), [media_master](media_master.md), [orders](orders.md), [pricing](pricing.md), [returns](returns.md), [tax](tax.md)
-- **Tests** in `backend/catalog/tests/`: `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [integrations](integrations.md), [inventory](inventory.md), [media_master](media_master.md), [notifications](notifications.md)
+- **Used by:** [accounts](accounts.md), [b2b](b2b.md), [cart](cart.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [inventory](inventory.md), [labels](labels.md), [media_master](media_master.md), [orders](orders.md), [pricing](pricing.md), [returns](returns.md), [tax](tax.md)
+- **Tests** in `backend/catalog/tests/`: `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`, `test_product_page.py`
 
 <!-- generated:end -->

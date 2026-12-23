@@ -40,6 +40,7 @@ The picture and file library.
 | `checksum` | varchar(128) | No | `''` | index |
 | `original_filename` | varchar(255) | No | `''` | — |
 | `alt_text` | varchar(255) | No | `''` | — |
+| `is_illustration` | boolean | No | `False` | Tick for a drawing or 3D render. The product page then says it is not a photo. |
 | `title` | varchar(255) | No | `''` | — |
 | `description` | text | No | `''` | — |
 | `copyright_owner` | varchar(180) | No | `''` | — |
