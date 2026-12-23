@@ -74,6 +74,8 @@ The shop's category tree.
 | `is_active` | boolean | No | `True` | — |
 | `show_on_home` | boolean | No | `True` | Gives the category its own card on the home page. The menu shows it either way. |
 | `model_3d_id` | bigint | Yes | — | → [`catalog.Model3D`](catalog.md#db-047--catalogmodel3d), on delete SET_NULL; index; Shown on the home page card. Leave empty to show the category image. |
+| `menu_image_url` | varchar(500) | No | `''` | Still picture on the category's card in the menu, best 440 x 396 with a transparent background. Without it, the card shows text only. |
+| `menu_turntable_url` | varchar(500) | No | `''` | Optional. One wide picture (4840 x 396) of the same object from 11 angles, side by side, so that it turns to face the mouse. Without it, the menu picture stays still. |
 
 ## DB-045 · catalog.Product
 

@@ -11,7 +11,7 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
-from catalog.validators import validate_model_3d_url
+from catalog.validators import validate_menu_picture_url, validate_model_3d_url
 from common import db_constraints as dbc
 
 
@@ -95,6 +95,31 @@ class Category(models.Model):
         related_name="categories",
         verbose_name="3D model",
         help_text="Shown on the home page card. Leave empty to show the category image.",
+    )
+    # db_default: the previous release can still add categories after a rollback.
+    menu_image_url = models.URLField(
+        "menu picture URL",
+        max_length=500,
+        blank=True,
+        default="",
+        db_default="",
+        validators=[validate_menu_picture_url],
+        help_text=(
+            "Still picture on the category's card in the menu, best 440 x 396 with a transparent "
+            "background. Without it, the card shows text only."
+        ),
+    )
+    menu_turntable_url = models.URLField(
+        "menu turntable URL",
+        max_length=500,
+        blank=True,
+        default="",
+        db_default="",
+        validators=[validate_menu_picture_url],
+        help_text=(
+            "Optional. One wide picture (4840 x 396) of the same object from 11 angles, side by "
+            "side, so that it turns to face the mouse. Without it, the menu picture stays still."
+        ),
     )
 
     class Meta:

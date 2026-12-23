@@ -12,7 +12,8 @@ import type { StorefrontLink } from "@/services/storefront";
 import { Brand } from "./Brand";
 import { StoreSearch } from "./StoreSearch";
 import { MiniCart } from "./MiniCart";
-import { Navigation } from "./Navigation";
+import { MenuBar } from "./MenuBar";
+import { MobileMenu } from "./MobileMenu";
 import { useTheme } from "./ThemeProvider";
 
 const standardNavigation: StorefrontLink[] = [
@@ -94,14 +95,16 @@ export function Header({
         </div>
       </div>
       <div className="store-nav-row store-width">
-        <Navigation links={links} className="min-w-0" />
-        <p className="store-tagline">PRINT • INNOVATE • EXPLORE</p>
+        <div className="menu-bar">
+          <MenuBar links={links} />
+          <p className="store-tagline">PRINT • INNOVATE • EXPLORE</p>
+        </div>
       </div>
-      <Drawer ref={menu} title="Menu" closeLabel="Close menu" onClose={() => setMobile(false)}>
+      <Drawer ref={menu} title="Menu" className="menu-drawer" closeLabel="Close menu" onClose={() => setMobile(false)}>
         {mobile && (
           <>
             <StoreSearch onNavigate={closeMenu} />
-            <Navigation links={links} className="store-menu mt-3" onNavigate={closeMenu} />
+            <MobileMenu links={links} onNavigate={closeMenu} />
             <div className="mt-6 grid gap-3">
               <div className="grid grid-cols-2 gap-3">
                 <Link href="/account" onClick={closeMenu} className={buttonVariants({ variant: "outline", size: "lg" })}>

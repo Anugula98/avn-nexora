@@ -5,6 +5,13 @@ from django.core.exceptions import ValidationError
 from common.cloudinary_storage import get_allowed_cloudinary_domains
 
 
+def validate_menu_picture_url(value: str) -> None:
+    """Accept only a picture on an allowed media host: the storefront loads no others."""
+    parsed = urlparse(value)
+    if parsed.scheme != "https" or parsed.netloc.lower() not in get_allowed_cloudinary_domains():
+        raise ValidationError("Use an https:// link to a picture on Cloudinary.", code="host")
+
+
 def validate_model_3d_url(value: str) -> None:
     """Accept only an https .glb file on an allowed media host (CLOUDINARY_ALLOWED_DOMAINS).
 

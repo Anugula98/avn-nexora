@@ -140,13 +140,45 @@ class CategoryAdminForm(forms.ModelForm):
         label="Upload Image to Cloudinary",
         help_text="Optional: upload category image to Cloudinary to auto-fill Image URL.",
     )
+    upload_menu_image = forms.ImageField(
+        required=False,
+        label="Upload menu picture",
+        help_text="Optional: fills in the menu picture URL. Best 440 x 396, transparent.",
+    )
+    upload_menu_turntable = forms.ImageField(
+        required=False,
+        label="Upload menu turntable",
+        help_text="Optional: fills in the menu turntable URL. 4840 x 396: 11 angles side by side.",
+    )
 
     class Meta:
         model = Category
         fields = "__all__"
 
+    def clean_upload_menu_turntable(self) -> Any:
+        strip = self.cleaned_data.get("upload_menu_turntable")
+        # Each angle is 440 x 396. Another shape would show parts of two angles at once.
+        if strip and abs(strip.image.width / strip.image.height / (11 * 440 / 396) - 1) > 0.02:
+            raise forms.ValidationError(
+                "The turntable must be 11 angles side by side, 4840 x 396 pixels."
+            )
+        return strip
+
     def clean(self) -> dict[str, Any]:
         cleaned = super().clean() or {}
+        if (cleaned.get("menu_turntable_url") or cleaned.get("upload_menu_turntable")) and not (
+            cleaned.get("menu_image_url") or cleaned.get("upload_menu_image")
+        ):
+            # Phones, and visitors who turned motion off, see only the still picture.
+            self.add_error("menu_image_url", "Add the still menu picture too.")
+        if self.errors:
+            return cleaned  # nothing is uploaded for a form that is not saved
+        for upload, field in (
+            ("upload_menu_image", "menu_image_url"),
+            ("upload_menu_turntable", "menu_turntable_url"),
+        ):
+            if cleaned.get(upload):
+                cleaned[field] = _upload_to_cloudinary(cleaned[upload], folder="categories/menu")[0]
         image_file = cleaned.get("upload_image")
         if image_file:
             secure_url, _, _ = _upload_to_cloudinary(image_file, folder="categories")
@@ -389,7 +421,7 @@ class Model3DAdmin(ModelAdmin):
 class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     form = CategoryAdminForm
     inlines = [MediaLinkInline]
-    readonly_fields = ("image_preview_large",)
+    readonly_fields = ("image_preview_large", "menu_image_preview")
     actions = [
         "export_selected_csv",
         "export_selected_xlsx",
@@ -438,6 +470,10 @@ class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         ("show_on_home", "model_3d"),
         ("upload_image", "image_preview_large"),
         "image_url",
+        ("upload_menu_image", "menu_image_preview"),
+        "menu_image_url",
+        "upload_menu_turntable",
+        "menu_turntable_url",
         "description",
         ("meta_title", "meta_description"),
     )
@@ -497,6 +533,10 @@ class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     @admin.display(description="Current Image")
     def image_preview_large(self, obj: Category) -> str:
         return _render_thumbnail(obj.image_url, obj.name, size=96)
+
+    @admin.display(description="Current menu picture")
+    def menu_image_preview(self, obj: Category) -> str:
+        return _render_thumbnail(obj.menu_image_url, obj.name, size=96)
 
 
 @admin.register(Product)

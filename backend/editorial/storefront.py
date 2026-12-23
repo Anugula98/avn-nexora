@@ -46,6 +46,17 @@ def tile_image(url):
     return resized_image_url(url, "c_fill,w_480,h_480") or url
 
 
+def menu_pictures(category):
+    """The still and the 11-angle strip on the category's menu card, or "" where there is none."""
+    still, strip = category.menu_image_url, category.menu_turntable_url
+    if not still:
+        return {"menu_image": "", "menu_turntable": ""}
+    return {
+        "menu_image": resized_image_url(still, "c_limit,w_472") or still,
+        "menu_turntable": resized_image_url(strip, "c_limit,w_4840") or strip,
+    }
+
+
 def share_image():
     """The picture shown when a page is shared, or None when staff have not set one."""
     link = main_link(site_slot=MediaLink.SLOT_SHARE_IMAGE)
@@ -186,11 +197,13 @@ def storefront_payload(home, request):
             "href": f"/categories/{cat.slug}",
             "description": cat.description or "",
             "image_url": tile_image(cat.image_url),
+            **menu_pictures(cat),
             "children": [
                 {
                     "label": child.name,
                     "href": f"/categories/{child.slug}",
                     "description": child.description or "",
+                    **menu_pictures(child),
                     "children": [],
                 }
                 for child in sorted(

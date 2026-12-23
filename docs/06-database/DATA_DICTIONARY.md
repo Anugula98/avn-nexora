@@ -376,6 +376,8 @@ and allowed values, is on the page of its module:
 | `media_type` | varchar(16) | `media_links` |
 | `media_width_mm` | numeric(6, 2) | `labelprint_labelprinter` |
 | `medium_url` | varchar(700) | `media_assets` |
+| `menu_image_url` | varchar(500) | `catalog_category` |
+| `menu_turntable_url` | varchar(500) | `catalog_category` |
 | `message` | text | `b2b_enterpriseenquiry` |
 | `message_id` | bigint | `support_ticketattachment` |
 | `meta_description` | varchar(320) | `catalog_category`, `catalog_product` |

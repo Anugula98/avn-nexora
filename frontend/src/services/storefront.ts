@@ -7,6 +7,9 @@ export interface StorefrontLink {
   description?: string;
   /** Set on category links only. */
   image_url?: string;
+  /** Menu category links only: the still picture, and the strip of 11 angles that turns it. */
+  menu_image?: string;
+  menu_turntable?: string;
   /** Home page category links only: the built-in 3D model, and a .glb file that replaces it. */
   model?: string;
   glb?: string;
