@@ -67,6 +67,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `safe_url` | `editorial/storefront.py` | — |
 | `image_payload` | `editorial/storefront.py` | — |
 | `tile_image` | `editorial/storefront.py` | — |
+| `menu_pictures` | `editorial/storefront.py` | The still and the 11-angle strip on the category's menu card, or "" where there is none. |
 | `share_image` | `editorial/storefront.py` | The picture shown when a page is shared, or None when staff have not set one. |
 | `populated_categories` | `editorial/storefront.py` | — |
 | `serialize_links` | `editorial/storefront.py` | — |
