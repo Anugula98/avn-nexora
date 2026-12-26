@@ -414,5 +414,10 @@ On 2026-12-22, all checked on the server:
 
 Restore drill 2026-12-26: 16 s, all 223 tables equal to the live database.
 
-Not yet: off-server copy, test order, emails received, reboot test, a rollback to an
+Reboot test 2026-12-26 (kernel update): shop and API back after 78 s, every service by itself.
+
+Sentry 2026-12-26: `SENTRY_DSN` set, a test error arrived by email. The shop takes the DSN when it is
+built, so after changing it press **Deploy**; the API and workers need `up -d` only.
+
+Not yet: off-server copy, test order, emails received, a rollback to an
 older commit (the button run above went back to the same commit), admin account, the real domain.

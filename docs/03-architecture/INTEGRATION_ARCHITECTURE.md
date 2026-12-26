@@ -172,7 +172,7 @@ in that session on PostgreSQL 17.4.
 
 ### Monitoring
 
-- **Sentry:** set `SENTRY_DSN` (and optionally `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE`). Tested with a stand-in (A4); no real project yet.
+- **Sentry:** set `SENTRY_DSN` (and optionally `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE`). Live since 2026-12-26. The shop reports its errors too: its browser code loads Sentry only when something breaks.
 - **Prometheus `/metrics`:**
   - Requires `METRICS_TOKEN`. Prometheus must send `Authorization: Bearer <token>`. The endpoint answers 404 when no token is set; before F4 it was open to anyone.
   - Reports orders, failed payments, failed payment attempts (new), dead-letter tasks, print queue depth, SLA breaches, Celery broker reachability (new) and queue depth per Celery queue (new).

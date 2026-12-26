@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // Report only for now (PROD-103): the browser tests fail on any report.
-          { key: "Content-Security-Policy", value: contentSecurityPolicy(backend) },
+          { key: "Content-Security-Policy", value: contentSecurityPolicy(backend, process.env.NEXT_PUBLIC_SENTRY_DSN) },
         ],
       },
     ];

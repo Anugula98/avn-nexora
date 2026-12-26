@@ -32,7 +32,7 @@ Signed, valid for about 5 minutes, and only given to people who may see the file
 ## What stays out
 
 - **Logs:** no passwords, tokens or card data. Checked with `scripts/ops/secret_scan.py` on 2026-12-14.
-- **Sentry:** no bodies, cookies, headers, query strings or variables.
+- **Sentry:** no bodies, cookies, headers, query strings or variables. The shop also sends no clicks or page addresses, only the kind of page (`/orders`), and removes email addresses from messages.
 - **Events and metrics:** only IDs, amounts and statuses.
 
 ## Repository

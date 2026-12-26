@@ -4,14 +4,10 @@
  * The browser tests still fail on any violation.
  *
  * `apiUrl` is INTERNAL_API_URL: 3D files are uploaded straight to the API's own address.
+ * `sentryDsn` is NEXT_PUBLIC_SENTRY_DSN: error reports go to its address.
  */
-export function contentSecurityPolicy(apiUrl?: string): string {
-  let api = "";
-  try {
-    api = apiUrl ? new URL(apiUrl).origin : "";
-  } catch {
-    api = "";
-  }
+export function contentSecurityPolicy(apiUrl?: string, sentryDsn?: string): string {
+  const origin = (url?: string) => (url && URL.canParse(url) ? new URL(url).origin : "");
   const razorpay = "https://*.razorpay.com";
   const cloudinary = "https://res.cloudinary.com";
   const rules: Record<string, string[]> = {
@@ -22,7 +18,7 @@ export function contentSecurityPolicy(apiUrl?: string): string {
     "img-src": ["'self'", "data:", "blob:", cloudinary, razorpay],
     "font-src": ["'self'", "data:"],
     "media-src": ["'self'", cloudinary],
-    "connect-src": ["'self'", api, "https://api.cloudinary.com", cloudinary, razorpay],
+    "connect-src": ["'self'", origin(apiUrl), origin(sentryDsn), "https://api.cloudinary.com", cloudinary, razorpay],
     "frame-src": [razorpay],
     "worker-src": ["'self'", "blob:"],
     "object-src": ["'none'"],

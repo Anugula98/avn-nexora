@@ -68,7 +68,7 @@ Only read while the `label_management` flag is on ([labelprint](../04-modules/mo
 | `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | Mail. The password is **secret** |
 | `SUPPORT_INBOUND_WEBHOOK_SECRET` | **Secret.** Incoming support mail |
 | `CLAMAV_ENABLED`, `CLAMAV_HOST`, `CLAMAV_PORT`, `CLAMAV_TIMEOUT_SECONDS` | Virus scanner |
-| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE` | Error reports |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE` | Error reports. Docker Compose also builds `SENTRY_DSN` into the shop, as `NEXT_PUBLIC_SENTRY_DSN`; elsewhere set that one too |
 | `METRICS_TOKEN` | **Secret.** Opens `/metrics` |
 
 ## Limits for files

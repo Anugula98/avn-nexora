@@ -27,7 +27,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 1. Production exists only as a rehearsal: the Oracle server runs every service with test keys, a test mailbox and no domain ([PROD-060](#prod-060)).
 2. No real payment, refund, email or parcel has gone through the system.
-3. Backups stay on the server itself (no copy elsewhere) and no alert reaches a person: Sentry is not set up.
+3. Backups stay on the server itself (no copy elsewhere) and nobody is told when the whole server is down.
 4. Seller details are placeholders, stock is not counted, and the policy pages are drafts without a review.
 
 ### What has to happen first
@@ -66,14 +66,14 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Application functionality | PASS | Main journeys work in tests; staff workflows in Django admin ([PROD-081](#prod-081)) and role permissions ([PROD-080](#prod-080)) resolved on 2026-12-18 |
 | Security | FAIL | Tests for rights and access pass. Open: test key in the history ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
-| API reliability | NOT VERIFIED | Tests and local drills pass; nobody watches the server yet ([PROD-011](#prod-011)) |
+| API reliability | NOT VERIFIED | Tests and local drills pass; no outside check of the server yet ([PROD-011](#prod-011)) |
 | Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
 | Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | FAIL | The Oracle server runs every service, but only as a rehearsal with test keys and no domain ([PROD-060](#prod-060)) |
 | Deployment | FAIL | The blueprint has never been built ([PROD-060](#prod-060)); rollback not tried on Render ([PROD-010](#prod-010)) |
 | Performance | NOT VERIFIED | First load test on the server 2026-12-26: no errors, slower than the target ([PROD-013](#prod-013)) |
-| Monitoring | FAIL | Rules exist, nobody receives an alert ([PROD-011](#prod-011)) |
+| Monitoring | FAIL | Sentry mails errors since 2026-12-26; no outside check of the server ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
 | Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; no copy off the server ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
@@ -475,7 +475,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A person got both messages within 5 minutes |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | 2026-12-26: checked on the Oracle server, `SENTRY_DSN` is empty in every service. The API and workers only need the DSN; the shop (Next.js) has no Sentry code, so errors in the browser would not be reported |
+| Resolution notes | 2026-12-26: `SENTRY_DSN` is set on the Oracle server; a test error from the API reached Sentry and the owner's inbox, without customer data. The shop reports errors from the visitor's browser and from its own server since the same day (`frontend/src/lib/reportError.ts`). The 3D file checker has no way out to the internet, so its errors stay in the server's logs. Still open: an outside check of `/readyz` that mails a person when the server is down |
 
 ### PROD-012
 

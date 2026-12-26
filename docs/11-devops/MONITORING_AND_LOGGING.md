@@ -21,11 +21,12 @@ How to see that the system works, and what each alert means.
 - **Alert rules:** `infrastructure/observability/prometheus-alerts.yml`, each with the first thing to
   do. `prometheus-alerts.test.yml` proves which alert fires for which failure; CI runs both with
   `promtool`.
-- **No Alertmanager routing exists, so alerts reach nobody yet** (launch gate [PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
+- **No Alertmanager routing exists, so these alerts reach nobody yet** (launch gate [PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
 - **Sentry:** set `SENTRY_DSN` (and `SENTRY_ENVIRONMENT`, for example `staging`). Before A4 the package
   was not installed and the setting was ignored without a word. Request bodies, cookies, headers,
-  query strings, variables and job arguments are never sent (`config/sentry.py`). No real Sentry
-  project has received an event yet ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
+  query strings, variables and job arguments are never sent (`config/sentry.py`). Live
+  since 2026-12-26, with alerts by email. The shop reports too: the tag `part` says `browser` or
+  `shop server`, and `page` says where (`frontend/src/lib/reportError.ts`).
 
 | Failure | Alert |
 | --- | --- |
