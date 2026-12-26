@@ -29,21 +29,24 @@ const policies = [
   { label: "Terms", href: "/legal/terms" },
 ];
 
-export function Footer({ groups, published }: {
+export function Footer({ groups, published, contactEmail }: {
   groups?: StorefrontLink[];
   /** The policies that can be read now. Null when the shop could not ask: then no link shows. */
   published?: string[] | null;
+  /** From the About settings, when the build has no address of its own. */
+  contactEmail?: string;
 }) {
   const shown = policies.filter((item) => published?.includes(item.href.split("/").pop()!));
   const links = groups?.length ? groups : standardFooter;
-  const { email, phone, city, gstin, social } = siteDetails();
+  const { phone, city, gstin, social, ...site } = siteDetails();
+  const email = site.email || contactEmail;
   return (
     <footer className="store-footer">
       <div className="store-width">
         <div className="store-footer-grid">
           <div className="store-footer-about">
             <Brand />
-            <p className="mb-3.5 text-muted-foreground">Imagine. Print. Create</p>
+            <p className="mb-3.5 text-muted-foreground">Imagine. Print. Create.</p>
             <p className="max-w-[18.75rem] text-[0.9375rem] text-muted-foreground">Pay by UPI, card, net banking or wallet through Razorpay.</p>
             {(email || phone || city) && (
               <address className="store-footer-row mt-3 text-[0.9375rem] text-muted-foreground">

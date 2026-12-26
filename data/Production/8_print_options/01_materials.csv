@@ -1,0 +1,5 @@
+code,name,description,note,density_g_cm3,supports_allowed,is_active,sort_order
+pla,PLA+,"Models, prototypes and gifts.",Everyday,1.24,true,true,1
+petg,PETG,Tough working parts that may get damp.,Tough,1.27,true,true,2
+abs,ABS,Parts that must handle heat.,Heat,1.04,true,false,3
+tpu-95a,TPU 95A,"Bends: cases, seals and grips.",Flexible,1.21,true,false,4

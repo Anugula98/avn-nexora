@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MenuBar } from "@/components/layout/MenuBar";
 import { MobileMenu } from "@/components/layout/MobileMenu";
+import { tidyMenu } from "@/components/layout/menu";
 import type { StorefrontLink } from "@/services/storefront";
 
 const petg: StorefrontLink = {
@@ -170,4 +171,13 @@ describe("phone menu", () => {
     expect(button("Filaments")).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByRole("link", { name: "Order History" })).toBeVisible();
   });
+});
+
+it("makes Shop a plain link while its only category stands beside it", () => {
+  const [shop, filaments] = tidyMenu(links);
+  expect(shop.children).toEqual([]);
+  expect(filaments.children).toHaveLength(2);
+  const two = [{ ...links[0], children: [...links[0].children!, { label: "Printers", href: "/categories/printers" }] }, ...links.slice(1)];
+  expect(tidyMenu(two)[0].children).toHaveLength(2);
+  expect(tidyMenu(links.slice(0, 1))[0].children).toHaveLength(1); // the category is nowhere else in the bar
 });

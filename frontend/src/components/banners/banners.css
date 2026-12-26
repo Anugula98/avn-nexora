@@ -70,7 +70,11 @@ a.bn-promo:hover em { text-decoration: underline; }
   .bn-text .h3d-panel { position: static; translate: none; width: 100%; }
   .bn-name, .bn-arrow { display: none; }
   .bn-promos > li { flex-basis: 88%; }
-  .bn-promo .bn-shade { background: linear-gradient(0deg, #020b18e6, #020b18b3 45%, #020b1833); }
+  /* The picture first, then the words: they never lie on it. */
+  .bn-promo { flex-direction: column; align-items: stretch; min-height: 0; }
+  .bn-promo img { position: static; flex: none; height: 11.5rem; }
+  .bn-promo .bn-shade { display: none; }
+  .bn-promo-text { width: 100%; padding: 1.25rem; }
 }
 @media (max-width: 620px) {
   /* The slider gets a row of its own, beside the pause button. */

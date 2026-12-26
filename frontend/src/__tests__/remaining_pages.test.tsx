@@ -50,6 +50,21 @@ describe("compare page", () => {
     expect(window.location.search).toBe("?ids=2");
   });
 
+  it("can show only the rows that differ", async () => {
+    window.history.replaceState(null, "", "/compare?ids=1,2");
+    mockApi([
+      { path: "/catalog/products/", body: { count: 2, next: null, previous: null, results: [PLA, PETG] } },
+      { path: "/catalog/compare/", body: {
+        product_type: "filament", products: [PLA, PETG].map((item) => ({ ...item, brand: "AVN Nexora", gst_rate: "0.00" })),
+        attribute_rows: [{ code: "temp", name: "Nozzle", unit: "°C", values: ["210", "240"] }, { code: "fan", name: "Fan", unit: "%", values: ["100", "100"] }],
+      } },
+    ]);
+    render(<ComparePage />);
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Show only the differences (1 of 2)" }));
+    expect(screen.getByRole("rowheader", { name: "Nozzle (°C)" })).toBeInTheDocument();
+    expect(screen.queryByRole("rowheader", { name: "Fan (%)" })).not.toBeInTheDocument();
+  });
+
   it("starts again when the new product is of another kind", async () => {
     window.sessionStorage.setItem("avn-compare", "1,2");
     const calls = open("3");
@@ -106,6 +121,11 @@ describe("mobile menu", () => {
     await waitFor(() => expect(group).toHaveAttribute("aria-expanded", "false"));
     expect(menu).toHaveAttribute("open");
   });
+});
+
+it("shows the support address of the About settings", () => {
+  render(<Footer contactEmail="help@example.com" />);
+  expect(screen.getByRole("link", { name: "help@example.com" })).toHaveAttribute("href", "mailto:help@example.com");
 });
 
 it("links only to the policies that are published", () => {

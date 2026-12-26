@@ -53,6 +53,7 @@ editor or in Google Sheets with the columns set to *plain text*. The admin also 
 | `5_compatibility/` | Compatibility types and 1 rule | Yes |
 | `6_site/` | About page settings, 5 policy pages (drafts with `[placeholders]`) | Yes |
 | `7_specs/` | 20 filament specification fields, 315 values for the 16 products, highlights, a column for shipping weight | Yes (also on its own with `-SpecsOnly`) |
+| `8_print_options/` | The choices on the Custom 3D Printing page: materials, colours, layer heights, infill, finish, delivery, printer | Yes (also on its own with `-PrintOnly`) |
 | `drafts/` | The 72 unfinished products with their brands, categories, tax and compatibility rows | **Not at launch** |
 | `reference/` | Code lists: brands, categories, products, old → new SKU map, colours, materials, godowns, suppliers | No, for looking up |
 
@@ -175,6 +176,21 @@ spec sheet. **Shipping weight is the product's own net weight** (owner, 2026-12-
 does weigh. To count them, change `weight_grams` here and run step 7 with `-Force`, or edit the
 product in admin.
 
+
+### Step 8: choices for custom printing
+
+Until these are in the shop, customers cannot ask for the price of a print. Into a shop that already
+has its products (the full import above includes this step):
+```powershell
+powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP> -PrintOnly -DryRun
+powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP> -PrintOnly
+```
+It stops when the shop already has print materials, so changes made in admin stay.
+
+Check these starting values against what you really print and stock: PLA+ and PETG are switched on;
+ABS and TPU 95A are in the list but switched off (set `is_active` to `true`, or tick *Is active* in
+admin). The colours are black and white. The densities are usual values for each plastic and are used
+only for the estimated weight.
 
 ---
 

@@ -4,8 +4,9 @@ import type { ComponentProps } from "react";
 import { Turntable } from "@/components/three/Turntable";
 import { icons } from "@/components/ui/icons";
 import { NEUTRAL_COLOUR, type CardProduct, type CardVariant } from "./mapProduct";
+import { packSize, SpoolPicture } from "./SpoolPicture";
 
-/** Flat spool in the selected colour, for devices without 3D and while the 3D view loads. */
+/** Flat spool without a label, for other brands: our pictures say AVN Nexora. */
 function FlatSpool({ colour }: { colour: string }) {
   return (
     <svg className="w-3/5" viewBox="0 0 100 100" aria-hidden="true">
@@ -23,14 +24,15 @@ export function MaterialView({ card, variant, ...view }: {
   variant?: CardVariant;
 } & Pick<ComponentProps<typeof Turntable>, "drag" | "viewRef" | "zoom">) {
   const spool = card.model === "spool";
+  const pack = spool ? packSize(card.spools) : 1;
   const colour = variant?.hex ?? (spool ? NEUTRAL_COLOUR : undefined);
   return (
     <Turntable
-      model={card.model ?? undefined} plain={!card.ownBrand}
-      options={{ finish: card.finish, label: card.label }} colour={colour}
-      angle={spool ? -0.62 : 0} elevation={0.12} zoom={1.12}
+      model={pack > 1 ? "pack" : card.model ?? undefined} plain={!card.ownBrand}
+      options={{ finish: card.finish, label: card.label, spools: pack }} colour={colour}
+      angle={spool && pack === 1 ? -0.62 : 0} elevation={pack > 1 ? 0.32 : 0.12} zoom={1.12}
       label={`3D illustration of ${card.title}${variant && card.hasColours ? ` in ${variant.name}` : ""}`}
-      fallback={spool ? <FlatSpool colour={colour!} /> : <icons.noImage size={24} aria-hidden="true" />}
+      fallback={spool ? card.ownBrand ? <SpoolPicture colour={colour!} spools={card.spools} /> : <FlatSpool colour={colour!} /> : <icons.noImage size={24} aria-hidden="true" />}
       {...view}
     />
   );

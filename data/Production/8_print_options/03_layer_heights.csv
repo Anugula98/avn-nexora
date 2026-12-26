@@ -1,0 +1,4 @@
+label,height_mm,note,materials,is_active,sort_order
+0.12 mm,0.120,Smooth,pla|petg|abs|tpu-95a,true,1
+0.20 mm,0.200,Standard,pla|petg|abs|tpu-95a,true,2
+0.28 mm,0.280,Fast,pla|petg|abs|tpu-95a,true,3

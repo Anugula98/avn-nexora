@@ -19,6 +19,10 @@
   # Only the filament specifications and highlights (7_specs), into a shop that has products:
   powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP> -SpecsOnly -DryRun
 
+.EXAMPLE
+  # Only the choices on the Custom 3D Printing page (8_print_options):
+  powershell -ExecutionPolicy Bypass -File data\Production\import_all.ps1 -Server <server IP> -PrintOnly
+
 .NOTES
   Always checks everything first; saves only if the check has 0 errors, and then all-or-nothing.
   Stops if the shop already has products, unless -Force. The drafts folder is never imported.
@@ -28,6 +32,7 @@ param(
     [switch]$DryRun,
     [switch]$Force,
     [switch]$SpecsOnly,
+    [switch]$PrintOnly,
     [string]$Server = "",
     [string]$User = "avn",
     [string]$Key = "$HOME\.ssh\avn_oracle.key",
@@ -39,7 +44,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repo = Resolve-Path (Join-Path $here "..\..")
 $dryFlag = if ($DryRun) { "1" } else { "0" }
 $forceFlag = if ($Force) { "1" } else { "0" }
-$onlyFlag = if ($SpecsOnly) { "specs" } else { "" }
+$onlyFlag = if ($SpecsOnly) { "specs" } elseif ($PrintOnly) { "print" } else { "" }
 
 if ($Server -eq "") {
     Write-Host "Importing on this PC (database from .env.local / .env)" -ForegroundColor Cyan
