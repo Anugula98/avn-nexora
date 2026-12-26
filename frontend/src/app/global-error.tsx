@@ -4,11 +4,13 @@ import { useEffect } from "react";
 import "./globals.css";
 import { buttonVariants } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/states";
+import { reportError } from "@/lib/reportError";
 
 /** The last resort: the layout itself broke, so this page brings its own document, styles and theme. */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    reportError(error);
     if (window.localStorage.getItem("avn-theme") === "light") document.documentElement.classList.remove("dark");
   }, [error]);
   return (

@@ -13,6 +13,12 @@ describe("content security policy", () => {
     expect(rule(policy, "connect-src")).toContain("https://api.example.invalid");
   });
 
+  it("allows error reports to Sentry's address, without the key in it", () => {
+    const sentry = contentSecurityPolicy(undefined, "https://key@o1.ingest.example.invalid/2");
+    expect(rule(sentry, "connect-src")).toContain("https://o1.ingest.example.invalid");
+    expect(sentry).not.toContain("key@");
+  });
+
   it("allows Razorpay checkout and Cloudinary pictures", () => {
     expect(rule(policy, "script-src")).toContain("https://checkout.razorpay.com");
     expect(rule(policy, "frame-src")).toContain("https://*.razorpay.com");

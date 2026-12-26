@@ -14,6 +14,8 @@ ARG INTERNAL_API_URL=
 ENV INTERNAL_API_URL=$INTERNAL_API_URL
 ARG NEXT_PUBLIC_SITE_URL=
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
+# Where errors in the visitor's browser are reported. Empty = nowhere (src/lib/reportError.ts).
+ARG NEXT_PUBLIC_SENTRY_DSN=
 # Optional business details for the footer, trust strip and structured data (src/lib/site.ts).
 ARG NEXT_PUBLIC_CONTACT_EMAIL=
 ARG NEXT_PUBLIC_CONTACT_PHONE=
