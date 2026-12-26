@@ -14824,14 +14824,14 @@ components:
         invoice_prefix:
           type: string
           minLength: 1
-          description: 'Used from the next financial year: a year that has started
-            keeps its series.'
-          maxLength: 20
+          description: 'Up to 3 characters. Used from the next financial year: a year
+            that has started keeps its series.'
+          maxLength: 3
         credit_note_prefix:
           type: string
           minLength: 1
           description: As for the invoice prefix.
-          maxLength: 20
+          maxLength: 3
         invoice_footer:
           type: string
           maxLength: 255
@@ -18041,13 +18041,13 @@ components:
           type: string
         invoice_prefix:
           type: string
-          description: 'Used from the next financial year: a year that has started
-            keeps its series.'
-          maxLength: 20
+          description: 'Up to 3 characters. Used from the next financial year: a year
+            that has started keeps its series.'
+          maxLength: 3
         credit_note_prefix:
           type: string
           description: As for the invoice prefix.
-          maxLength: 20
+          maxLength: 3
         invoice_footer:
           type: string
           maxLength: 255

@@ -37,7 +37,7 @@ def test_100_concurrent_invoice_numbers_are_sequential_and_gap_free() -> None:
         numbers = list(pool.map(get_num, range(100)))
 
     assert len(set(numbers)) == 100
-    expected = {f"AVN-INV/2026-27/{i:06d}" for i in range(1, 101)}
+    expected = {f"INV/26-27/{i:06d}" for i in range(1, 101)}
     assert set(numbers) == expected
 
 

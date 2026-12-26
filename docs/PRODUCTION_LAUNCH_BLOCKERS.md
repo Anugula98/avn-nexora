@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-22). Production runs only as a rehearsal (Oracle server, test keys, no domain), and 8 P0 and 25 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-26). Production runs only as a rehearsal (Oracle server, test keys, no domain), and 6 P0 and 22 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 110 |
-| Open | 43 |
-| Open P0 | 8 |
-| Open P1 | 25 |
+| Open | 38 |
+| Open P0 | 6 |
+| Open P1 | 22 |
 | Open P2 | 6 |
 | Open P3 | 4 |
-| Open, confirmed blockers | 31 |
+| Open, confirmed blockers | 26 |
 | Open, potential blockers that need a check | 8 |
 | Open, non-blocking improvements | 4 |
-| Resolved | 67 |
+| Resolved | 72 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -27,7 +27,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 1. Production exists only as a rehearsal: the Oracle server runs every service with test keys, a test mailbox and no domain ([PROD-060](#prod-060)).
 2. No real payment, refund, email or parcel has gone through the system.
-3. Backups stay on the server itself (no copy elsewhere, no restore drill) and no alert reaches a person.
+3. Backups stay on the server itself (no copy elsewhere) and no alert reaches a person: Sentry is not set up.
 4. Seller details are placeholders, stock is not counted, and the policy pages are drafts without a review.
 
 ### What has to happen first
@@ -64,18 +64,18 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Area | Result | Evidence |
 | --- | --- | --- |
 | Application functionality | PASS | Main journeys work in tests; staff workflows in Django admin ([PROD-081](#prod-081)) and role permissions ([PROD-080](#prod-080)) resolved on 2026-12-18 |
-| Security | FAIL | Tests for rights and access pass. Open: scanner ([PROD-026](#prod-026)), test key in the history ([PROD-024](#prod-024)) |
+| Security | FAIL | Tests for rights and access pass. Open: test key in the history ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
-| API reliability | NOT VERIFIED | Tests and local drills pass; never watched on a paid server ([PROD-032](#prod-032)) |
+| API reliability | NOT VERIFIED | Tests and local drills pass; nobody watches the server yet ([PROD-011](#prod-011)) |
 | Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
 | Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | FAIL | The Oracle server runs every service, but only as a rehearsal with test keys and no domain ([PROD-060](#prod-060)) |
 | Deployment | FAIL | The blueprint has never been built ([PROD-060](#prod-060)); rollback not tried on Render ([PROD-010](#prod-010)) |
-| Performance | NOT VERIFIED | No load test on a server ([PROD-013](#prod-013)) |
+| Performance | NOT VERIFIED | First load test on the server 2026-12-26: no errors, slower than the target ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Rules exist, nobody receives an alert ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
-| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, on the server only; no copy elsewhere and no restore drill ([PROD-008](#prod-008)) |
+| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; no copy off the server ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people, stock not counted ([PROD-072](#prod-072)) |
@@ -93,8 +93,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | --- | --- | --- | --- | --- |
 | [PROD-001](#prod-001) | No real payment has been taken | Confirmed blocker | Blocked | Owner |
 | [PROD-004](#prod-004) | No production email | Confirmed blocker | Blocked | Infrastructure lead |
-| [PROD-005](#prod-005) | No production file storage | Confirmed blocker | Blocked | Infrastructure lead |
-| [PROD-026](#prod-026) | No virus scanner service | Confirmed blocker | Blocked | Engineering |
 | [PROD-027](#prod-027) | Mail provider not chosen | Confirmed blocker | Blocked | Owner |
 | [PROD-030](#prod-030) | No background worker | Confirmed blocker | Blocked | Owner |
 | [PROD-060](#prod-060) | Production does not exist | Confirmed blocker | Open | Owner |
@@ -115,13 +113,10 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
 | [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
-| [PROD-023](#prod-023) | The virus scanner was never tried for real | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-024](#prod-024) | A Razorpay test key is in the public git history | Confirmed blocker | Open | Owner |
 | [PROD-025](#prod-025) | Staging is incomplete | Confirmed blocker | Open | Owner, engineering |
 | [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | Potential blocker requiring verification | Open | Owner |
-| [PROD-032](#prod-032) | The API sleeps on the free plan | Confirmed blocker | Blocked | Owner |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
-| [PROD-047](#prod-047) | Invoice numbers are too long for GST | Confirmed blocker | Open | Accountant, engineering |
 | [PROD-051](#prod-051) | File limit of the production Cloudinary account | Potential blocker requiring verification | Open | Owner |
 | [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-062](#prod-062) | Large 3D files in production | Potential blocker requiring verification | Open | Owner |
@@ -154,13 +149,17 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 
 | ID | Finding | Priority | Note |
 | --- | --- | --- | --- |
+| [PROD-005](#prod-005) | No production file storage | P0 | Fixed 2026-12-26 |
 | [PROD-012](#prod-012) | Docker Compose cannot check 3D files | P2 | Fixed 2026-12-21 |
 | [PROD-015](#prod-015) | One-time codes could be used twice | P2 | Fixed 2026-12-14 |
 | [PROD-016](#prod-016) | Where do staff work? | P2 | What is still missing is [PROD-081](#prod-081) |
 | [PROD-019](#prod-019) | A test database was in git | P3 | Done 2026-12-11 |
 | [PROD-021](#prod-021) | List of API routes was public | P3 | Fixed 2026-12-16 |
+| [PROD-023](#prod-023) | The virus scanner was never tried for real | P1 | Fixed 2026-12-26 |
+| [PROD-026](#prod-026) | No virus scanner service | P0 | Fixed 2026-12-26 |
 | [PROD-028](#prod-028) | Order emails were never sent | P1 | Fixed 2026-12-11 |
 | [PROD-029](#prod-029) | Part refund closes the order as refunded | P2 | Fixed 2026-12-21 |
+| [PROD-032](#prod-032) | The API sleeps on the free plan | P1 | Fixed 2026-12-26 |
 | [PROD-034](#prod-034) | Staff could type order and payment statuses | P1 | Fixed 2026-12-12. Other records: [PROD-085](#prod-085) |
 | [PROD-036](#prod-036) | A repeated refund could pay twice | P0 | Fixed 2026-12-13 |
 | [PROD-038](#prod-038) | Cancelling did not refund | P0 | Fixed 2026-12-13 |
@@ -172,6 +171,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-044](#prod-044) | Gaps in invoice numbers | P1 | Fixed 2026-12-13 |
 | [PROD-045](#prod-045) | Django version needs a yes | P3 | Decided 2026-12-21 |
 | [PROD-046](#prod-046) | Financial year used world time | P2 | Fixed 2026-12-13 |
+| [PROD-047](#prod-047) | Invoice numbers are too long for GST | P1 | Fixed 2026-12-26 |
 | [PROD-048](#prod-048) | Company orders take no stock | P2 | Fixed 2026-12-21 |
 | [PROD-049](#prod-049) | Stock in a blocked bin was sold | P2 | Fixed 2026-12-16 |
 | [PROD-050](#prod-050) | No screen to receive supplier goods | P2 | Fixed 2026-12-21 |
@@ -323,7 +323,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | No production file storage |
 | Priority | P0 |
 | Category | Infrastructure |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Render empties its disks at every deploy. Without Cloudinary all uploads disappear. |
 | Business impact | Lost customer files and pictures |
 | Technical impact | Private files and pictures go to the local disk |
@@ -336,8 +336,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Upload a picture and a 3D model, deploy again, open both |
 | Acceptance criteria | Both files open after the second deploy |
 | Responsible role | Infrastructure lead |
-| Status | Blocked |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-26, Oracle server: uploads are on Docker volumes, not on a disk that a deploy empties, and are in the nightly backup. The two 3D files uploaded on 2026-12-22 have the same checksums after 9 deploys. Cloudinary is only needed again if the shop moves to Render |
 
 ### PROD-006
 
@@ -406,7 +406,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A restore from an hour ago was compared and the owner read the result |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | The owner checks this personally |
+| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. Still open: a copy off the server ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)) and the owner reading this result |
 
 ### PROD-009
 
@@ -475,7 +475,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A person got both messages within 5 minutes |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | — |
+| Resolution notes | 2026-12-26: checked on the Oracle server, `SENTRY_DSN` is empty in every service. The API and workers only need the DSN; the shop (Next.js) has no Sentry code, so errors in the browser would not be reported |
 
 ### PROD-012
 
@@ -521,7 +521,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | 95% under the targets at the expected number of visitors, under 1% errors |
 | Responsible role | Engineering lead |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-26, Oracle server (2 cores), from a home connection, reading pages and the public API: 919 requests with 10, then 25 visitors at once, no errors; 95% within 0.8 s for pages and 1.2 s for the API at 25. That is slower than the target of 300 ms ([NFR-001](02-product/NON_FUNCTIONAL_REQUIREMENTS.md)). Cart and checkout were not tested |
 
 ### PROD-014
 
@@ -737,7 +737,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | The virus scanner was never tried for real |
 | Priority | P1 |
 | Category | Security |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Tests use a stand-in. |
 | Business impact | Harmful files could reach staff |
 | Technical impact | Unknown behaviour of the real scanner |
@@ -750,8 +750,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Command with the EICAR pattern |
 | Acceptance criteria | First line `clean=False`, second `clean=True` |
 | Responsible role | Infrastructure lead |
-| Status | Blocked |
-| Resolution notes | 2026-12-18: Verified locally in Docker (`clamav:1.4` + `analysis_worker`): `_scan_via_clamd(EICAR_SIGNATURE)` returned `ScanResult(clean=False, signature='Eicar-Test-Signature')` and clean bytes returned `ScanResult(clean=True, signature='')`. Still blocked for production/Render until `PROD-026` is deployed. |
+| Status | Resolved |
+| Resolution notes | 2026-12-26, Oracle server, from the analysis worker: the EICAR text gives `clean=False` (`Eicar-Test-Signature`), a harmless text `clean=True`. An STL carrying EICAR was quarantined on 2026-12-22 ([PROD-062](#prod-062)) |
 
 ### PROD-024
 
@@ -806,7 +806,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | No virus scanner service |
 | Priority | P0 |
 | Category | Security |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Production refuses to start without one (`avn.E001`). |
 | Business impact | No launch, or no custom print |
 | Technical impact | Defined in `render.production.yaml`, not created |
@@ -819,8 +819,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | [PROD-023](#prod-023) |
 | Acceptance criteria | The scanner is live before the API |
 | Responsible role | Engineering |
-| Status | Blocked |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-26: ClamAV runs on the Oracle server; its signatures were built on 2026-12-24, so the daily update works |
 
 ### PROD-027
 
@@ -912,7 +912,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Invoice and email follow within a minute; the scheduler logs every 5 minutes |
 | Responsible role | Owner |
 | Status | Blocked |
-| Resolution notes | The owner arranges it (2026-12-15) |
+| Resolution notes | The owner arranges it (2026-12-15). 2026-12-26: worker and scheduler run on the Oracle server and publish events every minute. Still open: a test order whose invoice and email follow by themselves |
 
 ### PROD-031
 
@@ -944,7 +944,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | The API sleeps on the free plan |
 | Priority | P1 |
 | Category | Infrastructure |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | After a pause the API needed 56 to 90 seconds. |
 | Business impact | Visitors leave; payment messages time out |
 | Technical impact | Plan of staging |
@@ -957,8 +957,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | First request in the morning |
 | Acceptance criteria | Answer within 2 seconds after an hour of rest |
 | Responsible role | Owner |
-| Status | Blocked |
-| Resolution notes | The owner arranges it (2026-12-15) |
+| Status | Resolved |
+| Resolution notes | 2026-12-26: production is on an own server that never sleeps; `/readyz` answers in under 0.1 s |
 
 ### PROD-033
 
@@ -1289,7 +1289,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Invoice numbers are too long for GST |
 | Priority | P1 |
 | Category | Tax |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | `AVN-INV/2026-27/000001` has 22 characters; rule 46(b) allows 16. |
 | Business impact | Invoices may be refused |
 | Technical impact | The format is fixed in code |
@@ -1302,8 +1302,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Invoice and credit note |
 | Acceptance criteria | At most 16 characters |
 | Responsible role | Accountant, engineering |
-| Status | Open |
-| Resolution notes | Must be done before the first live invoice; the numbers cannot be changed later |
+| Status | Resolved |
+| Resolution notes | 2026-12-26: numbers are now `INV/26-27/000001` (16 characters) and `CN/26-27/000001`; a prefix has at most 3 characters. A series that started with a longer prefix keeps its format until the year ends. No invoice existed in production. Tested in `checkout/tests/test_seller.py`. The accountant can still change the prefix before the first invoice ([PROD-006](#prod-006)) |
 
 ### PROD-048
 
@@ -1694,7 +1694,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Product page, cart and checkout agree |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | Display fixed in code 2026-12-16 |
+| Resolution notes | Display fixed in code 2026-12-16. 2026-12-26: all 7 price lists in production exclude tax. Still open: compare cart and checkout, which needs stock |
 
 ### PROD-071
 
@@ -1717,7 +1717,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | No sample value is left |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | 2026-12-22: the import page in Django admin leaves out a row exactly equal to the template's example (stock recount `AVN-PLAP-001` = 12, finish *Matte*, sample tax and exchange-rate rows) and says so; tested in `common/tests/test_import_skips_template_example.py` (4 of 5 tests fail without the fix). Sample rows already imported are not removed: the owner still looks through every product, discount and finish |
+| Resolution notes | 2026-12-22: the import page in Django admin leaves out a row exactly equal to the template's example (stock recount `AVN-PLAP-001` = 12, finish *Matte*, sample tax and exchange-rate rows) and says so; tested in `common/tests/test_import_skips_template_example.py` (4 of 5 tests fail without the fix). Sample rows already imported are not removed: the owner still looks through every product, discount and finish. 2026-12-26: production has no coupons and no finish value. One discount rule is on (5% off from 5 spools) with two quantity prices for `000001-01`: the owner confirms them |
 
 ### PROD-072
 

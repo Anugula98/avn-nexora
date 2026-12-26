@@ -412,5 +412,7 @@ On 2026-12-22, all checked on the server:
   key removed from the PC. Manual deploy of `fb0f851` (the gate script), then **Deploy** run 1 on
   `fb0f851` and **Rollback** run 1 (empty box, back to `fb0f851`, the same commit) both green.
 
-Not yet: off-server copy, restore drill, test order, emails received, reboot test, a rollback to an
+Restore drill 2026-12-26: 16 s, all 223 tables equal to the live database.
+
+Not yet: off-server copy, test order, emails received, reboot test, a rollback to an
 older commit (the button run above went back to the same commit), admin account, the real domain.

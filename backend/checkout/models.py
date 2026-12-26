@@ -62,13 +62,14 @@ class Seller(models.Model):
     address = models.TextField(blank=True, default="")
     bank_details = models.TextField(blank=True, default="")
     invoice_prefix = models.CharField(
-        max_length=20,
+        max_length=3,  # INV/26-27/000001 is 16 characters, the most a GST invoice number may have
         unique=True,
-        default="AVN-INV",
-        help_text="Used from the next financial year: a year that has started keeps its series.",
+        default="INV",
+        help_text="Up to 3 characters. Used from the next financial year: a year that has started "
+        "keeps its series.",
     )
     credit_note_prefix = models.CharField(
-        max_length=20, unique=True, default="AVN-CN", help_text="As for the invoice prefix."
+        max_length=3, unique=True, default="CN", help_text="As for the invoice prefix."
     )
     invoice_footer = models.CharField(
         max_length=255,

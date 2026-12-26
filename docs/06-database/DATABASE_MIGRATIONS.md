@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**158 migrations** in 29 modules.
+**160 migrations** in 29 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -37,7 +37,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | banners | 1 | `0001_initial` |
 | cart | 2 | `0002_f1_db_constraints` |
 | catalog | 20 | `0020_category_menu_pictures` |
-| checkout | 10 | `0010_alter_seller_address_alter_seller_bank_details_and_more` |
+| checkout | 12 | `0012_number_prefix_length` |
 | cms | 2 | `0002_aboutsettings` |
 | common | 7 | `0007_notification_and_stock_flags` |
 | editorial | 3 | `0003_homepage_3d_fields` |
@@ -83,6 +83,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | checkout | `0005_f1_db_constraints` | Python | Yes |
 | checkout | `0007_choose_default_seller` | Python | Yes |
 | checkout | `0010_alter_seller_address_alter_seller_bank_details_and_more` | Python | Yes |
+| checkout | `0011_short_number_prefixes` | Python | Yes |
 | common | `0002_seed_flags` | Python | Yes |
 | common | `0004_f1_scope_flags` | Python | Yes |
 | common | `0005_courier_flags` | Python | Yes |

@@ -45,6 +45,8 @@ def next_sequential_number(
     """Generate gap-free sequential invoice or credit note number under concurrency.
 
     Each seller has its own series per financial year. The prefix is fixed when a series starts.
+    Numbers have at most 16 characters (GST rules 46 and 53), such as INV/26-27/000001. A series
+    that started with a longer prefix keeps its old format until the year ends.
     """
     fy = financial_year or get_financial_year()
     seller = seller or get_default_seller()
@@ -64,7 +66,8 @@ def next_sequential_number(
             )
             counter.last_number += 1
             counter.save(update_fields=["last_number"])
-            return f"{counter.prefix}/{fy}/{counter.last_number:06d}"
+            year = fy if len(counter.prefix) > 3 else fy[2:]
+            return f"{counter.prefix}/{year}/{counter.last_number:06d}"
 
     if connection.vendor == "sqlite":
         with _sqlite_counter_lock:
