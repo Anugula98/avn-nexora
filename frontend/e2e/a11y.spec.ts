@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { putSomethingInTheCart, useRole } from "./support/helpers";
+import { demoBuyer, demoUser, putSomethingInTheCart, useRole } from "./support/helpers";
+import { guestCheckout } from "./support/shop";
 
 // Key public pages; "@product" and "@category" resolve to the first product in the catalogue, and "@order" to the customer's latest order.
 const PAGES = [
@@ -19,7 +20,12 @@ const EXTRA_RULES = ["landmark-no-duplicate-main", "landmark-main-is-top-level",
 
 async function resolve(page: Page, route: string): Promise<string> {
   if (!route.startsWith("@")) return route;
-  if (route === "@order") return `/orders/${(await (await page.request.get("/api/v1/orders/")).json())[0].order_number}`;
+  if (route === "@order") {
+    const latest = async () => (await (await page.request.get("/api/v1/orders/")).json())[0]?.order_number;
+    // On a fresh database this can be the first test that needs an order.
+    if (!(await latest())) await guestCheckout(page, { ...demoBuyer("axe"), email: demoUser("customer").email });
+    return `/orders/${await latest()}`;
+  }
   const product = (await (await page.request.get("/api/v1/catalog/products/")).json()).results[0];
   return route === "@product" ? `/products/${product.slug}` : `/categories/${product.category_slug}`;
 }

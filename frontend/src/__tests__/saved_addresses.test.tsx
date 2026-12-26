@@ -116,6 +116,9 @@ describe("checkout with saved addresses", () => {
     return screen.findByRole("button", { name: /Confirm Order/ });
   }
 
+  /** What was sent with the order. Not simply the last request: a slow page can still ask for something after it. */
+  const orderSent = (calls: ReturnType<typeof mockApi>) => calls.find((call) => call.path.endsWith("/confirm/"))?.body;
+
   it("fills in the default address and does not offer to save it again", async () => {
     const calls = mockApi(routes);
     render(<CheckoutPage />);
@@ -123,7 +126,7 @@ describe("checkout with saved addresses", () => {
     expect(screen.getByLabelText("Saved delivery address")).toHaveValue("1");
     fireEvent.click(await confirm());
     expect(screen.queryByLabelText(/Save this address/)).not.toBeInTheDocument();
-    await waitFor(() => expect(calls.at(-1)?.body).toEqual({ acknowledge_changes: false }));
+    await waitFor(() => expect(orderSent(calls)).toEqual({ acknowledge_changes: false }));
   });
 
   it("offers to save a new address and sends the choice with the order", async () => {
@@ -134,7 +137,7 @@ describe("checkout with saved addresses", () => {
     const button = await confirm();
     expect(screen.getByLabelText(/Save this address/)).toBeChecked();
     fireEvent.click(button);
-    await waitFor(() => expect(calls.at(-1)?.body).toEqual({ acknowledge_changes: false, save_address: true }));
+    await waitFor(() => expect(orderSent(calls)).toEqual({ acknowledge_changes: false, save_address: true }));
   });
 
   it("fills in the account email, and the state once the PIN is entered", async () => {
