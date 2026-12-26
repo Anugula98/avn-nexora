@@ -6,10 +6,13 @@ import io
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from decimal import Decimal
+from importlib import import_module
 from zoneinfo import ZoneInfo
 
 import pytest
+from django.apps import apps
 from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import IntegrityError, connection, connections, transaction
 from django.db.models import ProtectedError
@@ -37,7 +40,7 @@ from tax.models import TaxJurisdiction
 pytestmark = pytest.mark.django_db(transaction=True)
 
 API = "/api/v1/admin/checkout/seller-settings/"
-SECOND = {"legal_name": "Second Ltd", "invoice_prefix": "SEC-INV", "credit_note_prefix": "SEC-CN"}
+SECOND = {"legal_name": "Second Ltd", "invoice_prefix": "SEC", "credit_note_prefix": "SCN"}
 
 
 @pytest.fixture(autouse=True)
@@ -159,7 +162,7 @@ def test_100_concurrent_orders_give_100_consecutive_invoice_numbers() -> None:
     with ThreadPoolExecutor(max_workers=20) as pool:
         numbers = set(pool.map(issue, order_ids))
     year = get_financial_year()
-    assert numbers == {f"AVN-INV/{year}/{i:06d}" for i in range(1, 101)}
+    assert numbers == {f"INV/{year[2:]}/{i:06d}" for i in range(1, 101)}
 
 
 def test_a_second_seller_has_its_own_invoice_and_credit_note_series() -> None:
@@ -170,20 +173,59 @@ def test_a_second_seller_has_its_own_invoice_and_credit_note_series() -> None:
     theirs = issue_invoice_for_order(order_id=_invoiceable_order(seller=second).pk)
     ours2 = issue_invoice_for_order(order_id=_invoiceable_order().pk)
     assert [i.invoice_number for i in (ours, theirs, ours2)] == [
-        f"AVN-INV/{year}/000001",
-        f"SEC-INV/{year}/000001",
-        f"AVN-INV/{year}/000002",
+        f"INV/{year[2:]}/000001",
+        f"SEC/{year[2:]}/000001",
+        f"INV/{year[2:]}/000002",
     ]
     assert theirs.seller_snapshot["legal_name"] == "Second Ltd"
     note = issue_credit_note(invoice_id=theirs.pk, amount_inr=Decimal("10.00"), reason="x")
-    assert note.credit_note_number == f"SEC-CN/{year}/000001"
+    assert note.credit_note_number == f"SCN/{year[2:]}/000001"
     assert InvoiceCounter.objects.filter(seller=second).count() == 2
 
 
 def test_two_sellers_cannot_share_an_invoice_prefix() -> None:
     get_default_seller()
     with pytest.raises(IntegrityError), transaction.atomic():
-        Seller.objects.create(**{**SECOND, "invoice_prefix": "AVN-INV"})
+        Seller.objects.create(**{**SECOND, "invoice_prefix": "INV"})
+
+
+def test_invoice_and_credit_note_numbers_fit_the_16_characters_gst_allows() -> None:
+    assert next_sequential_number(doc_type="invoice", financial_year="2026-27") == (
+        "INV/26-27/000001"
+    )
+    assert next_sequential_number(doc_type="credit_note", financial_year="2026-27") == (
+        "CN/26-27/000001"
+    )
+    with pytest.raises(ValidationError):
+        Seller(invoice_prefix="LONG").clean_fields(exclude=["credit_note_prefix"])
+
+
+def test_a_series_that_started_with_a_long_prefix_keeps_its_format() -> None:
+    InvoiceCounter.objects.create(
+        seller=get_default_seller(),
+        financial_year="2026-27",
+        doc_type="invoice",
+        prefix="AVN-INV",
+        last_number=7,
+    )
+    assert next_sequential_number(doc_type="invoice", financial_year="2026-27") == (
+        "AVN-INV/2026-27/000008"
+    )
+    assert next_sequential_number(doc_type="invoice", financial_year="2027-28") == (
+        "INV/27-28/000001"
+    )
+
+
+def test_the_migration_shortens_long_prefixes_only() -> None:
+    first = get_default_seller()
+    second = Seller.objects.create(**{**SECOND, "invoice_prefix": "S2"})
+    Seller.objects.filter(pk=first.pk).update(invoice_prefix="AVN-INV", credit_note_prefix="AVN-CN")
+    Seller.objects.filter(pk=second.pk).update(credit_note_prefix="AVN-CN-2")
+    import_module("checkout.migrations.0011_short_number_prefixes").shorten(apps, None)
+    first.refresh_from_db()
+    second.refresh_from_db()
+    assert (first.invoice_prefix, first.credit_note_prefix) == ("INV", "CN")
+    assert (second.invoice_prefix, second.credit_note_prefix) == ("S2", f"C{second.pk}")
 
 
 def test_changing_the_prefix_does_not_split_this_years_series() -> None:

@@ -71,8 +71,8 @@ Change the default seller's details.
 | `state_code` | string | No | at most 4 characters; at least 1 characters |
 | `address` | string | No | — |
 | `bank_details` | string | No | — |
-| `invoice_prefix` | string | No | at most 20 characters; at least 1 characters |
-| `credit_note_prefix` | string | No | at most 20 characters; at least 1 characters |
+| `invoice_prefix` | string | No | at most 3 characters; at least 1 characters |
+| `credit_note_prefix` | string | No | at most 3 characters; at least 1 characters |
 | `invoice_footer` | string | No | at most 255 characters |
 | `requires_professional_review` | boolean | No | — |
 

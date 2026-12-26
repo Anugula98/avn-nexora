@@ -47,7 +47,7 @@ Numbering, the GST split, immutability and downloads. Edge cases are in `common`
 
 ## Known limitations
 
-- The number has 22 characters; GST allows 16 ([PROD-047](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-047)).
+- GST allows 16 characters in a number, so a prefix has at most 3 ([PROD-047](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-047)).
 - No accountant has reviewed the layout ([PROD-006](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-006)).
 
 ## Reference

@@ -39,6 +39,6 @@ Rules the software enforces today. "Setting" means staff can change the value in
 ## Decisions still needed
 
 - GST on the shipping charge ([PROD-033](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-033))
-- Length of the invoice number ([PROD-047](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-047))
+- Prefix of the invoice number: `INV` is used now, at most 3 characters ([PROD-047](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-047))
 - When a company order on credit gets its invoice ([PROD-054](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-054))
 - Order status after a partial refund ([PROD-029](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-029))

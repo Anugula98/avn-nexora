@@ -138,7 +138,7 @@ and allowed values, is on the page of its module:
 | `created_at` | timestamp with time zone | `common_deadlettertask`, `accounts_address`, `audit_auditlog`, `catalog_product`, `catalog_productvariant`, `catalog_stockalert` and 94 more |
 | `created_by_id` | bigint | `labels_barcodeidentifier`, `labels_labeltemplate`, `labels_labeltemplateversion`, `labels_labeljob`, `labelprint_printagent`, `labelprint_printtask` and 2 more |
 | `credit_note_number` | varchar(40) | `invoices_creditnote` |
-| `credit_note_prefix` | varchar(20) | `checkout_seller` |
+| `credit_note_prefix` | varchar(3) | `checkout_seller` |
 | `credit_terms_enabled` | boolean | `b2b_organisation` |
 | `cta_label` | varchar(80) | `cms_banner` |
 | `currency` | varchar(8) | `payments_payment` |
@@ -288,7 +288,7 @@ and allowed values, is on the page of its module:
 | `invoice_footer` | varchar(255) | `checkout_seller` |
 | `invoice_id` | bigint | `invoices_creditnote` |
 | `invoice_number` | varchar(40) | `invoices_invoice` |
-| `invoice_prefix` | varchar(20) | `checkout_seller` |
+| `invoice_prefix` | varchar(3) | `checkout_seller` |
 | `ip_address` | inet | `audit_auditlog` |
 | `is_active` | boolean | `accounts_user`, `catalog_brand`, `catalog_category`, `catalog_product`, `catalog_productvariant`, `catalog_attributegroup` and 59 more |
 | `is_bundle` | boolean | `catalog_product` |

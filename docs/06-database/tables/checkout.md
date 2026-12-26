@@ -29,8 +29,8 @@ The legal entity on invoices; an empty GSTIN means no GST is charged.
 | `state_code` | varchar(4) | No | `'29'` | Two-digit GST state code. Decides CGST/SGST or IGST. |
 | `address` | text | No | `''` | — |
 | `bank_details` | text | No | `''` | — |
-| `invoice_prefix` | varchar(20) | No | `'AVN-INV'` | unique; Used from the next financial year: a year that has started keeps its series. |
-| `credit_note_prefix` | varchar(20) | No | `'AVN-CN'` | unique; As for the invoice prefix. |
+| `invoice_prefix` | varchar(3) | No | `'INV'` | unique; Up to 3 characters. Used from the next financial year: a year that has started keeps its series. |
+| `credit_note_prefix` | varchar(3) | No | `'CN'` | unique; As for the invoice prefix. |
 | `invoice_footer` | varchar(255) | No | `'Subject to Bengaluru jurisdiction.'` | — |
 | `requires_professional_review` | boolean | No | `True` | — |
 | `is_default` | boolean | No | `False` | The seller used for new orders. |

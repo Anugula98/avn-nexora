@@ -49,7 +49,7 @@ Upload checks, large files, analysis, unsafe archives, options, revisions and de
 
 - A personalised order has no price, payment or link to a shop order ([PROD-099](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-099)).
 - Previews can be uploaded only through the API ([PROD-081](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-081)).
-- The virus scanner was never tested end to end ([PROD-023](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-023)).
+- The virus scanner was tested on the production server on 2026-12-26 ([PROD-023](../../PRODUCTION_LAUNCH_BLOCKERS.md#prod-023)).
 
 ## Reference
 
