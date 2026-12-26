@@ -526,7 +526,7 @@ List or search help articles.
 | View | `support.views.HelpArticleListView` |
 | Services | `support.services.search_help_articles` |
 | Related tables | `support.HelpArticle` |
-| Called by | `frontend/src/app/support/page.tsx` |
+| Called by | `frontend/src/services/help.ts` |
 
 **Parameters**
 
@@ -574,7 +574,7 @@ Suggest help articles for a ticket subject.
 | View | `support.views.HelpArticleSuggestView` |
 | Services | `support.services.search_help_articles` |
 | Related tables | `support.HelpArticle` |
-| Called by | `frontend/src/app/support/page.tsx` |
+| Called by | `frontend/src/components/support/SupportCenter.tsx` |
 
 **Parameters**
 
@@ -850,7 +850,7 @@ List the customer's support tickets.
 | View | `support.views.CustomerTicketListCreateView` |
 | Services | `support.services.list_customer_tickets` |
 | Related tables | `support.SupportTicket` |
-| Called by | `frontend/src/app/support/page.tsx` |
+| Called by | `frontend/src/components/support/SupportCenter.tsx` |
 
 **Responses**
 
@@ -893,7 +893,7 @@ Open a support ticket.
 | View | `support.views.CustomerTicketListCreateView` |
 | Services | `support.services.create_ticket` |
 | Related tables | `audit.AuditLog`, `support.SupportTicket`, `support.TicketAssignmentRule`, `support.TicketMessage` |
-| Called by | `frontend/src/app/support/page.tsx` |
+| Called by | `frontend/src/components/support/SupportCenter.tsx` |
 
 **Request body** (`application/json`)
 

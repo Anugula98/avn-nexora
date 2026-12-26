@@ -2852,7 +2852,7 @@ List what one spool costs, and what a pack saves.
 | View | `catalog.views.SpoolPricesView` |
 | Services | `catalog.spools.spool_prices` |
 | Related tables | `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductVariant` |
-| Called by | No shop page found; staff tool, provider or API only |
+| Called by | `frontend/src/services/help.ts` |
 
 **Responses**
 

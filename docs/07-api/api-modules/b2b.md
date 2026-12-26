@@ -450,7 +450,7 @@ Send a business enquiry.
 | View | `b2b.views.EnterpriseEnquiryCreateView` |
 | Services | `b2b.services.create_enterprise_enquiry` |
 | Related tables | `audit.AuditLog`, `b2b.EnterpriseEnquiry` |
-| Called by | `frontend/src/app/b2b/page.tsx` |
+| Called by | `frontend/src/components/b2b/CorporateOrders.tsx` |
 
 **Request body** (`application/json`)
 
@@ -1310,7 +1310,7 @@ Read the signed-in user's company.
 | View | `b2b.views.MyOrganisationView` |
 | Services | `b2b.services.get_user_membership` |
 | Related tables | `b2b.OrganisationMembership` |
-| Called by | `frontend/src/app/b2b/page.tsx` |
+| Called by | `frontend/src/components/b2b/CorporateOrders.tsx` |
 
 **Responses**
 
@@ -1360,7 +1360,7 @@ Register a company, which waits for verification.
 | View | `b2b.views.RegisterOrganisationView` |
 | Services | `b2b.services.register_organisation` |
 | Related tables | `audit.AuditLog`, `b2b.Organisation`, `b2b.OrganisationMembership` |
-| Called by | `frontend/src/app/b2b/page.tsx` |
+| Called by | `frontend/src/components/b2b/CorporateOrders.tsx` |
 
 **Request body** (`application/json`)
 
