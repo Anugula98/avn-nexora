@@ -103,6 +103,14 @@ describe("large banners", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("uses the phone picture on phones only", () => {
+    const image = { src: "https://res.cloudinary.com/a/1.jpg", srcset: "", mobileSrcset: "https://res.cloudinary.com/a/p.jpg 480w", alt: "Spools" };
+    const { container } = render(<HomeBanners banners={[banner(1, { image }), banner(2)]} />);
+    const sources = container.querySelectorAll("source");
+    expect(sources).toHaveLength(1);
+    expect(sources[0]).toHaveAttribute("media", "(max-width: 620px)");
+  });
+
   it("can pause a video that is the only banner", () => {
     render(<HomeBanners banners={[banner(1, { media: "video", video: "/v.mp4" })]} />);
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();

@@ -22,7 +22,8 @@ function Picture({ banner: { image }, first }: { banner: Banner; first: boolean 
   if (!image) return null;
   return (
     <picture>
-      {image.mobileSrcset && <source media="(max-width: 900px)" srcSet={image.mobileSrcset} sizes="100vw" />}
+      {/* Phones only: on a tablet the tall picture would lose its lower half. */}
+      {image.mobileSrcset && <source media="(max-width: 620px)" srcSet={image.mobileSrcset} sizes="100vw" />}
       <FallbackImage
         className="bn-media" src={image.src} srcSet={image.srcset} alt={image.alt} width={1920} height={760}
         // On phones the wide picture is cropped to its height, so it is drawn wider than the screen.
