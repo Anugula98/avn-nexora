@@ -9,7 +9,6 @@ from django.utils import timezone
 
 from accounts.rbac import has_permission
 from audit.services import record_audit_event
-from catalog.models import Category, Product
 from cms.models import AboutSettings, Banner, BlogPost, Page, RedirectRule
 
 LEGAL_DISCLAIMER = "Requires professional legal review before launch."
@@ -204,8 +203,16 @@ def build_page_structured_data(*, page: Page, site_url: str = "") -> dict[str, A
 
 
 def build_sitemap_entries() -> list[dict[str, str]]:
-    entries: list[dict[str, str]] = []
-    for p in Page.objects.filter(status=Page.STATUS_PUBLISHED):
+    from cms.wagtail_pages import policy_pages, policy_payload
+
+    in_wagtail = policy_pages()
+    entries: list[dict[str, str]] = [
+        {"loc": data["canonical_url"], "lastmod": data["updated_at"], "type": "legal"}
+        for data in (policy_payload(page) for page in in_wagtail if page.live)
+    ]
+    for p in Page.objects.filter(status=Page.STATUS_PUBLISHED).exclude(
+        page_type=Page.TYPE_LEGAL, slug__in=[page.slug for page in in_wagtail]
+    ):
         path = p.canonical_url or (
             f"/legal/{p.slug}" if p.page_type == Page.TYPE_LEGAL else f"/pages/{p.slug}"
         )
@@ -254,8 +261,11 @@ def _normalize_social_links(raw: Any) -> list[dict[str, str]]:
 
 def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
     """Build the public About & Contact payload from database records and site configuration."""
+    from catalog.spools import range_numbers
     from cms.policy_values import fill_policy_values
+    from cms.wagtail_pages import about_page_payload
 
+    about_page = about_page_payload()
     about_cfg = AboutSettings.objects.order_by("-updated_at").first()
     page = Page.objects.filter(slug="about", status=Page.STATUS_PUBLISHED).first()
 
@@ -321,12 +331,14 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
     story = fill_policy_values(raw_story) if raw_story else ""
 
     seo_title = (
-        (page.seo_title if page and page.seo_title else "").strip()
+        about_page["seo_title"].strip()
+        or (page.seo_title if page and page.seo_title else "").strip()
         or (about_cfg.seo_title if about_cfg else "").strip()
         or title
     )
     seo_description = (
-        (page.seo_description if page and page.seo_description else "").strip()
+        about_page["seo_description"].strip()
+        or (page.seo_description if page and page.seo_description else "").strip()
         or (about_cfg.seo_description if about_cfg else "").strip()
         or subtitle
     )
@@ -342,13 +354,7 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
         else []
     )
 
-    product_count = Product.objects.filter(is_active=True, is_demo=False).count()
-    category_count = Category.objects.filter(is_active=True).count()
-    stats: list[dict[str, str]] = []
-    if product_count > 0:
-        stats.append({"label": "Products in catalog", "value": str(product_count)})
-    if category_count > 0:
-        stats.append({"label": "Product categories", "value": str(category_count)})
+    stats = range_numbers()
 
     base = site_url.rstrip("/")
     page_url = f"{base}/about" if base else "/about"
@@ -405,5 +411,6 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
         "capabilities": capabilities,
         "highlights": highlights,
         "stats": stats,
+        "page": about_page,
         "structured_data": structured_data,
     }

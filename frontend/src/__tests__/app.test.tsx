@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { StorefrontHome } from "@/components/storefront/StorefrontHome";
 
-import LoginPage from "@/app/login/page";
+import { SignInForm } from "@/components/account/SignInForm";
 import { ProductChoice } from "@/components/catalog/ProductChoice";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
 import { SpecTables } from "@/components/catalog/SpecTables";
@@ -60,13 +60,13 @@ describe("AVN Nexora Frontend Phase 0 & 1", () => {
       })
     );
 
-    render(<LoginPage />);
+    render(<SignInForm next="/account" />);
     fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: "bad@avnnexora.in" } });
-    fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: "WrongPass123" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "WrongPass123" } });
     fireEvent.click(screen.getByRole("button", { name: /Sign In/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent("Invalid email or password.");
+      expect(screen.getByRole("alert")).toHaveTextContent("Email or password is not right.");
     });
   });
 

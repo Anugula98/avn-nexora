@@ -18,7 +18,7 @@ List the wishlist.
 | View | `cart.views.WishlistListCreateView` |
 | Services | `cart.services.list_wishlist` |
 | Related tables | `cart.WishlistItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.ReorderRule` |
-| Called by | `frontend/src/app/cart/page.tsx`, `frontend/src/components/account/accountPages.ts`, `frontend/src/components/layout/Header.tsx`, `frontend/src/services/catalog.ts` |
+| Called by | `frontend/src/app/cart/page.tsx`, `frontend/src/components/account/accountPages.ts`, `frontend/src/components/layout/Footer.tsx`, `frontend/src/components/layout/Header.tsx`, `frontend/src/services/catalog.ts` |
 
 **Responses**
 
@@ -57,7 +57,7 @@ Add a variant to the wishlist.
 | View | `cart.views.WishlistListCreateView` |
 | Services | `cart.services.add_to_wishlist`, `cart.services.list_wishlist` |
 | Related tables | `cart.WishlistItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.ReorderRule` |
-| Called by | `frontend/src/app/cart/page.tsx`, `frontend/src/components/account/accountPages.ts`, `frontend/src/components/layout/Header.tsx`, `frontend/src/services/catalog.ts` |
+| Called by | `frontend/src/app/cart/page.tsx`, `frontend/src/components/account/accountPages.ts`, `frontend/src/components/layout/Footer.tsx`, `frontend/src/components/layout/Header.tsx`, `frontend/src/services/catalog.ts` |
 
 **Request body**: the schema does not describe it. The code reads `variant_id`.
 

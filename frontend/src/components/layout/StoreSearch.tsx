@@ -7,7 +7,18 @@ import { fetchStoreSearchSuggestions } from "@/services/catalog";
 
 type Suggestion = { name: string; href: string; kind: "Category" | "Product"; icon: LucideIcon };
 
-export function StoreSearch({ onNavigate }: { onNavigate?: () => void }) {
+/** The words of the box, in this order; a kind that is not on sale is left out. */
+const searchWords: [type: string, word: string][] = [
+  ["printer", "printers"], ["filament", "filament"], ["resin", "resin"], ["scanner", "scanners"],
+  ["accessory", "accessories"], ["spare_part", "spare parts"],
+];
+
+export function searchHint(productTypes: string[] = []): string {
+  const words = searchWords.filter(([type]) => productTypes.includes(type)).map(([, word]) => word);
+  return words.length ? `Search ${words.slice(0, 2).join(", ")}…` : "Search products…";
+}
+
+export function StoreSearch({ productTypes, onNavigate }: { productTypes?: string[]; onNavigate?: () => void }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   /** Null until the shop has answered for the words in the box. */
@@ -69,7 +80,7 @@ export function StoreSearch({ onNavigate }: { onNavigate?: () => void }) {
         name="q"
         type="search"
         aria-label="Search products"
-        placeholder="Search printers, filament…"
+        placeholder={searchHint(productTypes)}
         autoComplete="off"
         maxLength={100}
         value={query}

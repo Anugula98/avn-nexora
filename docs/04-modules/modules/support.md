@@ -68,6 +68,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | DB-035 | [`support.TicketAssignmentRule`](../../06-database/tables/support.md#db-035--supportticketassignmentrule) | Who gets tickets of a category |
 | DB-036 | [`support.ServiceRequest`](../../06-database/tables/support.md#db-036--supportservicerequest) | A printer repair, installation or maintenance request |
 | DB-037 | [`support.ServiceRequestStatusHistory`](../../06-database/tables/support.md#db-037--supportservicerequeststatushistory) | Every step of a service request |
+| DB-169 | [`support.HelpTopic`](../../06-database/tables/support.md#db-169--supporthelptopic) | Topics of the Support page |
 | DB-145 | [`support.HelpArticle`](../../06-database/tables/support.md#db-145--supporthelparticle) | Help articles and frequently asked questions |
 
 ### Functions
@@ -143,6 +144,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [notifications](notifications.md), [printing](printing.md)
 - **Used by:** [accounts](accounts.md), [cms](cms.md), [common](common.md), [returns](returns.md)
-- **Tests** in `backend/support/tests/`: `test_admin_workflows.py`, `test_deadlines.py`, `test_inbound_secret_setting.py`, `test_inbound_sender.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
+- **Tests** in `backend/support/tests/`: `test_admin_workflows.py`, `test_deadlines.py`, `test_help_topics.py`, `test_inbound_secret_setting.py`, `test_inbound_sender.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
 
 <!-- generated:end -->

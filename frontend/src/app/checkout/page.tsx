@@ -104,7 +104,9 @@ export default function CheckoutPage() {
     const controller = new AbortController();
     getCartBadges(controller.signal).then(
       (badges) => {
-        if (!active || !badges.authenticated) return;
+        if (!active) return;
+        if (!badges.cart_count) return router.replace("/cart"); // nothing to pay for
+        if (!badges.authenticated) return;
         setSignedIn(true);
         getMe().then(
           ({ user }) => { if (active && !emailEdited.current) setEmail(user.email); },
@@ -117,7 +119,7 @@ export default function CheckoutPage() {
       active = false;
       controller.abort();
     };
-  }, []);
+  }, [router]);
 
   // The form is gone after the order: take screen readers and the keyboard to the new heading.
   useEffect(() => { if (confirmed) received.current?.focus(); }, [confirmed]);

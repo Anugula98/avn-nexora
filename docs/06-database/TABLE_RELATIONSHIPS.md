@@ -346,6 +346,7 @@ Diagrams: [entity relationship diagram](ENTITY_RELATIONSHIP_DIAGRAM.md).
 | [`support.ServiceRequest`](tables/support.md#db-036--supportservicerequest) | `assigned_to_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
 | [`support.ServiceRequestStatusHistory`](tables/support.md#db-037--supportservicerequeststatushistory) | `service_request_id` | [`support.ServiceRequest`](tables/support.md#db-036--supportservicerequest) | many-to-one, required | CASCADE |
 | [`support.ServiceRequestStatusHistory`](tables/support.md#db-037--supportservicerequeststatushistory) | `actor_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
+| [`support.HelpArticle`](tables/support.md#db-145--supporthelparticle) | `topic_id` | [`support.HelpTopic`](tables/support.md#db-169--supporthelptopic) | many-to-one, optional | SET_NULL |
 
 ## cms
 
@@ -363,6 +364,8 @@ Diagrams: [entity relationship diagram](ENTITY_RELATIONSHIP_DIAGRAM.md).
 | [`editorial.EditorialPage`](tables/editorial.md#db-150--editorialeditorialpage) | `page_ptr_id` | `wagtailcore.Page` | one-to-one, required | CASCADE |
 | [`editorial.EditorialBlogIndexPage`](tables/editorial.md#db-151--editorialeditorialblogindexpage) | `page_ptr_id` | `wagtailcore.Page` | one-to-one, required | CASCADE |
 | [`editorial.EditorialBlogPostPage`](tables/editorial.md#db-152--editorialeditorialblogpostpage) | `page_ptr_id` | `wagtailcore.Page` | one-to-one, required | CASCADE |
+| [`editorial.PolicyPage`](tables/editorial.md#db-170--editorialpolicypage) | `page_ptr_id` | `wagtailcore.Page` | one-to-one, required | CASCADE |
+| [`editorial.AboutPage`](tables/editorial.md#db-171--editorialaboutpage) | `page_ptr_id` | `wagtailcore.Page` | one-to-one, required | CASCADE |
 
 ## media_master
 

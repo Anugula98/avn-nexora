@@ -34,7 +34,7 @@ describe("footer", () => {
   const groups = [{ label: "CMS group", href: "/cms", children: [] }];
 
   it("keeps policies, payment methods and the year when the CMS supplies the groups", () => {
-    render(<Footer groups={groups} />);
+    render(<Footer groups={groups} published={["shipping", "terms"]} />);
     expect(screen.getByRole("link", { name: "Shipping" })).toHaveAttribute("href", "/legal/shipping");
     expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/legal/terms");
     expect(screen.getByText(/UPI, card/)).toBeInTheDocument();

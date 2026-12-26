@@ -55,7 +55,7 @@ Create a ticket assignment rule.
 
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
-| `category` | string | Yes | one of `order`, `product`, `technical`, `installation`, `repair`, `warranty` |
+| `category` | string | Yes | one of `order`, `product`, `technical`, `installation`, `repair`, `warranty`, `custom_print`, `return` |
 | `assignee` | integer | Yes | — |
 | `is_active` | boolean | No | — |
 
@@ -191,7 +191,7 @@ Create a help article.
 | --- | --- | --- | --- |
 | `title` | string | Yes | at most 200 characters; at least 1 characters |
 | `slug` | string | Yes | at most 200 characters; at least 1 characters; pattern `^[-a-zA-Z0-9_]+$` |
-| `category` | string | Yes | one of `order`, `product`, `technical`, `installation`, `repair`, `warranty` |
+| `category` | string | Yes | one of `order`, `product`, `technical`, `installation`, `repair`, `warranty`, `custom_print`, `return` |
 | `summary` | string | No | at most 300 characters |
 | `body` | string | Yes | at least 1 characters |
 | `is_faq` | boolean | No | — |
@@ -227,6 +227,8 @@ Example 201 response (`HelpArticle`):
   "title": "text",
   "slug": "text",
   "category": "order",
+  "topic_name": "text",
+  "topic_icon": "text",
   "summary": "text",
   "body": "text",
   "is_faq": true,
@@ -549,6 +551,8 @@ Example 200 response (`list of HelpArticle`):
     "title": "text",
     "slug": "text",
     "category": "order",
+    "topic_name": "text",
+    "topic_icon": "text",
     "summary": "text",
     "body": "text",
     "is_faq": true,
@@ -594,6 +598,8 @@ Example 200 response (`list of HelpArticle`):
     "title": "text",
     "slug": "text",
     "category": "order",
+    "topic_name": "text",
+    "topic_icon": "text",
     "summary": "text",
     "body": "text",
     "is_faq": true,
@@ -894,7 +900,7 @@ Open a support ticket.
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
 | `subject` | string | Yes | at most 200 characters; at least 1 characters |
-| `category` | string | Yes | one of `order`, `product`, `technical`, `installation`, `repair`, `warranty` |
+| `category` | string | Yes | one of `order`, `product`, `technical`, `installation`, `repair`, `warranty`, `custom_print`, `return` |
 | `priority` | string | No | one of `low`, `medium`, `high`, `urgent` |
 | `body` | string | Yes | at least 1 characters |
 | `order_id` | integer | No | — |

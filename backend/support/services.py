@@ -12,7 +12,7 @@ from typing import Any
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.utils import timezone
 
 from accounts.rbac import ROLE_ADMIN, ROLE_SUPPORT_AGENT, has_permission
@@ -579,14 +579,23 @@ def transition_service_request(
 def search_help_articles(
     *, query: str = "", category: str = "", faq_only: bool = False, limit: int | None = None
 ) -> list[HelpArticle]:
-    qs = HelpArticle.objects.filter(is_published=True)
+    qs = (
+        HelpArticle.objects.filter(is_published=True)
+        .select_related("topic")
+        .order_by(F("topic__position").asc(nulls_last=True), "position", "title")
+    )
     if category:
         qs = qs.filter(category=category)
     if faq_only:
         qs = qs.filter(is_faq=True)
     q = query.strip()
     if q:
-        qs = qs.filter(Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q))
+        qs = qs.filter(
+            Q(title__icontains=q)
+            | Q(summary__icontains=q)
+            | Q(body__icontains=q)
+            | Q(topic__name__icontains=q)
+        )
     if limit is not None:
         qs = qs[:limit]
     return list(qs)

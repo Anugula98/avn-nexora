@@ -66,7 +66,7 @@ describe("custom print upload errors", () => {
     }]);
     await chooseFile("notes.txt");
     expect(await screen.findByRole("alert")).toHaveTextContent("Unsupported file type");
-    expect(screen.getByText("Choose 3D File")).toBeInTheDocument();
+    expect(screen.getByText("Choose 3D file")).toBeInTheDocument();
   });
 
   it("reports a failed transfer to storage", async () => {

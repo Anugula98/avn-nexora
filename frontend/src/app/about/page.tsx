@@ -1,42 +1,51 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactInquiryForm } from "@/components/about/ContactInquiryForm";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { icons } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
-import { RichText } from "@/components/ui/rich-text";
 import { EmptyState } from "@/components/ui/states";
-import { getAboutData } from "@/services/about";
+import { getAboutData, type AboutPicture } from "@/services/about";
+import { editorialImageUrl } from "@/services/storefront";
 
 export const dynamic = "force-dynamic";
 
-function resolveIcon(name: string | undefined, fallback: keyof typeof icons) {
-  if (name && name in icons) {
-    return icons[name as keyof typeof icons];
-  }
-  return icons[fallback];
+/** Our own pictures, until staff choose others in Wagtail. */
+const ownPictures: Record<string, string | undefined> = {
+  hero: "/storefront/pages/hero0.webp",
+  who: "/storefront/pages/spool-close-up.webp",
+  "/shop": "/storefront/pages/family.webp",
+  "/custom-print": "/storefront/pages/phone-case.webp",
+  "/b2b": "/storefront/pages/corp.webp",
+};
+
+function Picture({ picture, own, alt = "", sizes, first = false, className }: {
+  picture: AboutPicture | null; own?: string; alt?: string; sizes: string; first?: boolean; className?: string;
+}) {
+  const src = picture ? editorialImageUrl(picture.src) : own;
+  if (!src) return null;
+  const srcSet = picture?.srcset.split(", ").map((item) => editorialImageUrl(item)).join(", ");
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- already resized by Wagtail, or a small file of our own
+    <img
+      src={src} srcSet={srcSet || undefined} sizes={srcSet ? sizes : undefined} alt={picture ? picture.alt : alt}
+      loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} className={className}
+    />
+  );
 }
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAboutData();
-  if (!about) {
-    return {
-      title: "About Us | AVN Nexora",
-      alternates: { canonical: "/about" },
-    };
-  }
   return {
-    title: about.seo_title || about.title,
-    description: about.seo_description || about.subtitle || undefined,
-    alternates: { canonical: about.canonical_url || "/about" },
+    title: about?.page?.seo_title || about?.seo_title || about?.title || "About Us | AVN Nexora",
+    description: about?.page?.seo_description || about?.seo_description || about?.subtitle || undefined,
+    alternates: { canonical: about?.canonical_url || "/about" },
   };
 }
 
 export default async function AboutPage() {
   const about = await getAboutData();
-  if (!about) {
+  if (!about?.page) {
     return (
       <div className="space-y-8 py-4">
         <PageHeader title="About AVN Nexora" />
@@ -45,270 +54,116 @@ export default async function AboutPage() {
           title="About information is currently unavailable"
           text="We could not load the company details from the server right now. You can still reach our support team."
         >
-          <Link href="/support" className={buttonVariants({ size: "default" })}>
-            Go to Support
-          </Link>
+          <Link href="/support" className={buttonVariants({ size: "default" })}>Go to Support</Link>
         </EmptyState>
       </div>
     );
   }
 
-  const { contact, capabilities, highlights, stats = [] } = about;
-  const hasContactDetails = Boolean(
-    contact.email ||
-    contact.phone ||
-    contact.city ||
-    contact.address ||
-    contact.support_hours ||
-    contact.gstin ||
-    contact.social.length,
-  );
+  const { page, contact, stats = [] } = about;
+  const details = [
+    { icon: icons.mail, name: "Email", value: contact.email, href: `mailto:${contact.email}` },
+    { icon: icons.phone, name: "Phone", value: contact.phone, href: `tel:${contact.phone.replace(/[^+\d]/g, "")}` },
+    { icon: icons.location, name: "Location", value: [contact.city, contact.address].filter(Boolean).join("\n") },
+    { icon: icons.clock, name: "Support hours", value: contact.support_hours },
+    { icon: icons.invoices, name: "GSTIN", value: contact.gstin },
+  ].filter((item) => item.value);
 
   return (
-    <div className="space-y-12 py-4">
+    <div className="pg pg-wide">
       {about.structured_data && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(about.structured_data).replace(/</g, "\\u003c"),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(about.structured_data).replace(/</g, "\\u003c") }}
         />
       )}
 
-      <section className="space-y-4">
-        {about.tagline && (
-          <Badge tone="neutral" className="tracking-widest">
-            {about.tagline}
-          </Badge>
-        )}
-        <PageHeader
-          title={about.title}
-          text={about.subtitle || undefined}
-          action={
-            <div className="flex flex-wrap gap-3">
-              <Link href="/shop" className={buttonVariants({ size: "default" })}>
-                Browse Shop
-              </Link>
-              <Link href="/custom-print" className={buttonVariants({ variant: "outline", size: "default" })}>
-                Custom 3D Printing
-              </Link>
+      <section className="pg-hero">
+        <Picture picture={page.hero_picture} own={ownPictures.hero} alt="3D printer building a blue vase from a spool of filament" sizes="100vw" first />
+        <div className="store-width">
+          <div>
+            <h1>{page.hero_title}</h1>
+            {page.hero_text && <p className="pg-lead">{page.hero_text}</p>}
+            <div className="pg-actions">
+              <Link href="/shop" className={buttonVariants({ size: "lg", variant: "cart" })}>Browse filaments</Link>
+              <Link href="/custom-print" className={buttonVariants({ size: "lg", variant: "outline" })}>Start a custom print</Link>
             </div>
-          }
-        />
-        {!!stats.length && (
-          <dl className="grid gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-4">
-            {stats.map((stat) => (
-              <Card key={stat.label} className="p-4">
-                <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {stat.label}
-                </dt>
-                <dd className="mt-1 text-2xl font-bold tracking-tight text-foreground">
-                  {stat.value}
-                </dd>
-              </Card>
-            ))}
-          </dl>
-        )}
+          </div>
+        </div>
       </section>
 
-      {(about.story || !!highlights.length) && (
-        <section aria-labelledby="about-story" className="grid gap-8 lg:grid-cols-5">
-          {about.story && (
-            <Card className={highlights.length ? "lg:col-span-3" : "lg:col-span-5"}>
-              <CardHeader>
-                <CardTitle id="about-story">Who we are</CardTitle>
-              </CardHeader>
-              <RichText text={about.story} title={about.title} />
-            </Card>
-          )}
-
-          {!!highlights.length && (
-            <Card className={about.story ? "flex flex-col justify-between lg:col-span-2" : "lg:col-span-5"}>
-              <div>
-                <CardHeader>
-                  <CardTitle>Why AVN Nexora</CardTitle>
-                </CardHeader>
-                <ul className="space-y-4">
-                  {highlights.map((item) => {
-                    const Icon = resolveIcon(item.icon, "info");
-                    return (
-                      <li key={item.title} className="flex items-start gap-3">
-                        <span className="mt-0.5 rounded-md border border-border bg-background p-2 text-primary">
-                          <Icon size={20} aria-hidden="true" />
-                        </span>
-                        <div>
-                          <p className="font-semibold text-foreground">{item.title}</p>
-                          <p className="text-sm text-muted-foreground">{item.description}</p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-              <div className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
-                Need help with an existing order or serial warranty?{" "}
-                <Link href="/support" className="font-semibold text-primary hover:underline">
-                  Visit the Support Center
-                </Link>
-                .
-              </div>
-            </Card>
-          )}
+      {!!stats.length && (
+        <section className="pg-numbers" aria-label="Our range">
+          <dl className="store-width">
+            {stats.map((stat) => <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
+          </dl>
         </section>
       )}
 
-      {!!capabilities.length && (
-        <section aria-labelledby="about-capabilities" className="space-y-4">
-          <h2 id="about-capabilities" className="text-2xl font-bold tracking-tight">
-            What we do
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {capabilities.map((cap) => {
-              const Icon = resolveIcon(cap.icon, "category");
-              return (
-                <Card key={cap.title} className="flex flex-col justify-between">
-                  <div>
-                    <div className="mb-3 inline-flex rounded-md border border-border bg-background p-2.5 text-primary">
-                      <Icon size={20} aria-hidden="true" />
-                    </div>
-                    <h3 className="text-lg font-bold tracking-tight">{cap.title}</h3>
-                    <p className="mt-1.5 text-sm text-muted-foreground">{cap.description}</p>
-                  </div>
-                  {cap.href && (
-                    <div className="mt-4 pt-2">
-                      <Link
-                        href={cap.href}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-                      >
-                        Explore <icons.next size={16} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  )}
-                </Card>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      <section aria-labelledby="about-contact" className="grid items-start gap-6 lg:grid-cols-5">
-        <Card className="space-y-6 lg:col-span-2">
-          <CardHeader className="mb-0">
-            <CardTitle id="about-contact">Contact details</CardTitle>
-            <CardDescription>Reach our sales, custom print, and support teams.</CardDescription>
-          </CardHeader>
-
-          {hasContactDetails ? (
-            <dl className="space-y-4 text-sm">
-              {contact.email && (
-                <div className="flex items-start gap-3">
-                  <icons.mail size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                  <div>
-                    <dt className="font-medium text-muted-foreground">Email</dt>
-                    <dd>
-                      <a href={`mailto:${contact.email}`} className="font-semibold text-primary hover:underline">
-                        {contact.email}
-                      </a>
-                    </dd>
-                  </div>
-                </div>
-              )}
-
-              {contact.phone && (
-                <div className="flex items-start gap-3">
-                  <icons.phone size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                  <div>
-                    <dt className="font-medium text-muted-foreground">Phone</dt>
-                    <dd>
-                      <a
-                        href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}
-                        className="font-semibold text-primary hover:underline"
-                      >
-                        {contact.phone}
-                      </a>
-                    </dd>
-                  </div>
-                </div>
-              )}
-
-              {(contact.city || contact.address) && (
-                <div className="flex items-start gap-3">
-                  <icons.location size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                  <div>
-                    <dt className="font-medium text-muted-foreground">Location</dt>
-                    {contact.city && <dd className="font-medium text-foreground">{contact.city}</dd>}
-                    {contact.address && (
-                      <dd className="mt-0.5 whitespace-pre-line text-muted-foreground">{contact.address}</dd>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {contact.support_hours && (
-                <div className="flex items-start gap-3">
-                  <icons.clock size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                  <div>
-                    <dt className="font-medium text-muted-foreground">Support hours</dt>
-                    <dd className="font-medium text-foreground">{contact.support_hours}</dd>
-                  </div>
-                </div>
-              )}
-
-              {contact.gstin && (
-                <div className="flex items-start gap-3">
-                  <icons.invoices size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                  <div>
-                    <dt className="font-medium text-muted-foreground">GSTIN</dt>
-                    <dd className="font-mono text-xs font-semibold text-foreground">{contact.gstin}</dd>
-                  </div>
-                </div>
-              )}
-            </dl>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Use the inquiry form or visit our{" "}
-              <Link href="/support" className="font-semibold text-primary hover:underline">
-                Support Center
-              </Link>{" "}
-              to reach our team.
-            </p>
+      <section className="store-width pg-section pg-who" aria-labelledby="who-we-are">
+        <Picture picture={page.who_picture} own={ownPictures.who} alt="Close view of red filament wound on a spool" sizes="(max-width: 900px) 100vw, 620px" className="pg-picture aspect-[5/4]" />
+        <div>
+          <h2 id="who-we-are" className="mb-5">{page.who_title}</h2>
+          {/* Clean HTML from the editor in Wagtail */}
+          <div className="pg-who-text" dangerouslySetInnerHTML={{ __html: page.who_html }} />
+          {!!page.points.length && (
+            <ul className="mt-6 grid gap-3">
+              {page.points.map((point) => (
+                <li key={point} className="flex items-start gap-3"><icons.check size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{point}</li>
+              ))}
+            </ul>
           )}
-
-          {!!contact.social.length && (
-            <div className="border-t border-border pt-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Follow us
-              </p>
-              <ul className="flex flex-wrap gap-2">
-                {contact.social.map((item) => (
-                  <li key={item.label}>
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonVariants({ variant: "outline", size: "sm" })}
-                    >
-                      {item.label}
-                      <icons.external size={16} aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div className="border-t border-border pt-4 text-xs text-muted-foreground">
-            Looking for our{" "}
-            <Link href="/legal/shipping" className="text-primary hover:underline">Shipping</Link>,{" "}
-            <Link href="/legal/returns" className="text-primary hover:underline">Returns</Link>,{" "}
-            <Link href="/legal/privacy" className="text-primary hover:underline">Privacy</Link>, or{" "}
-            <Link href="/legal/terms" className="text-primary hover:underline">Terms</Link> policies?
-          </div>
-        </Card>
-
-        <div className="lg:col-span-3">
-          <ContactInquiryForm />
         </div>
+      </section>
+
+      {!!page.services.length && (
+        <section className="store-width pg-section" aria-labelledby="what-we-do">
+          <h2 id="what-we-do" className="mb-6">What we do</h2>
+          <ul className="pg-three">
+            {page.services.map((service) => (
+              <li key={service.title}>
+                <Link href={service.href} className="pg-box pg-lift flex h-full flex-col overflow-hidden">
+                  <Picture picture={service.picture} own={ownPictures[service.href]} sizes="(max-width: 900px) 100vw, 430px" className="aspect-[16/10] w-full object-cover object-[78%_50%]" />
+                  <span className="flex flex-1 flex-col gap-2 p-6">
+                    <strong className="font-display text-xl font-bold">{service.title}</strong>
+                    <span className="flex-1 text-muted-foreground">{service.text}</span>
+                    <span className="pg-link mt-2 inline-flex items-center gap-2">{service.link_label}<icons.next size={16} aria-hidden="true" /></span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="store-width pg-section pg-contact" aria-labelledby="talk-to-us">
+        <div>
+          <h2 id="talk-to-us" className="mb-3">Talk to us</h2>
+          <p className="text-muted-foreground">For help with an order, use <Link className="pg-link underline" href="/support">Support</Link>. For anything else, write to us here.</p>
+          {!!details.length && (
+            <dl className="mt-6 grid gap-5">
+              {details.map(({ icon: Icon, name, value, href }) => (
+                <div key={name} className="flex items-start gap-4">
+                  <Icon size={24} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <dt className="text-sm text-muted-foreground">{name}</dt>
+                    <dd className="whitespace-pre-line break-words">{href ? <a className="pg-link" href={href}>{value}</a> : value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          )}
+          {!!contact.social.length && (
+            <ul className="mt-7 flex flex-wrap gap-3" aria-label="Social media">
+              {contact.social.map((item) => (
+                <li key={item.label}>
+                  <a href={item.href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <ContactInquiryForm />
       </section>
     </div>
   );

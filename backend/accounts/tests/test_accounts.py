@@ -189,6 +189,19 @@ def test_totp_mfa_flow() -> None:
         format="json",
     )
     assert fail_login.status_code == 400
+    assert fail_login.json()["code"] == "mfa_required"
+
+    # The shop learns that a code is needed only after the right password.
+    guesses = {"password": "WrongPassword!2026"}, {"totp_code": "000000"}
+    codes = [
+        client.post(
+            "/api/v1/auth/login/",
+            {"email": "mfa@avnnexora.in", "password": "StrongPassword!2026", **guess},
+            format="json",
+        ).json().get("code")
+        for guess in guesses
+    ]
+    assert codes == [None, "mfa_invalid"]
 
     ok_login = client.post(
         "/api/v1/auth/login/",

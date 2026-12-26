@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { SignInLink } from "@/components/account/SignInLink";
 import { ApiError } from "@/services/api";
 
 export type DeniedStatus = 401 | 403;
@@ -35,9 +35,9 @@ export function AccessDenied({
           : message || "You do not have permission to open this page."}
       </div>
       {status === 401 && (
-        <Link href="/login" className="inline-flex text-sm font-semibold text-primary underline">
+        <SignInLink className="inline-flex text-sm font-semibold text-primary underline">
           Sign in
-        </Link>
+        </SignInLink>
       )}
     </div>
   );

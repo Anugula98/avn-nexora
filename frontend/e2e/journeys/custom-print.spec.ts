@@ -25,14 +25,15 @@ test("upload → preview → configure → quote → accept → pay → job → 
   });
   if (webgl) {
     await expect(page.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
-    // The size shown on the preview follows the scale slider.
-    const viewer = page.getByRole("region", { name: "Interactive 3D model viewer" });
-    const size = viewer.getByText(/[\d.]+ × [\d.]+ × [\d.]+ mm/);
+    // The size under the model follows the scale slider.
+    const size = page.locator("dd").filter({ hasText: /^[\d.]+ × [\d.]+ × [\d.]+ mm$/ });
+    await page.getByText("Change the size").click();
     const original = (await size.textContent())!;
     await page.getByLabel("Scale slider (percent)").fill("200");
     await expect(size).not.toHaveText(original);
     await page.getByLabel("Scale slider (percent)").fill("100");
     await expect(size).toHaveText(original);
+    await page.getByText("More ways to look at it").click();
     await page.getByRole("button", { name: "Overhangs" }).click();
     await expect(page.getByText(/usually need supports/)).toBeVisible();
   } else {
@@ -42,12 +43,12 @@ test("upload → preview → configure → quote → accept → pay → job → 
   }
 
   // Configure and request a quote.
-  await page.getByLabel("Quantity").fill("2");
-  await page.getByRole("button", { name: "Save Configuration" }).click();
-  await expect(page.getByText(/Configuration saved for/)).toBeVisible();
-  await page.getByRole("button", { name: "Request Quote" }).click();
-  const quoteNumber = (await page.getByText(/submitted!/).locator("strong").textContent())!.trim();
-  await page.getByRole("link", { name: "View quote status" }).click();
+  const quantity = page.getByRole("textbox", { name: "Quantity" });
+  await quantity.fill("2");
+  await quantity.press("Tab");
+  await page.getByRole("button", { name: "Request a quotation" }).click();
+  const quoteNumber = (await page.getByText(/requested\. We will check your model/).locator("strong").textContent())!.trim();
+  await page.getByRole("link", { name: "See your quotation" }).click();
   await page.waitForURL(/\/quotes\/[0-9a-f-]{36}$/);
   const quoteId = page.url().split("/").pop();
 

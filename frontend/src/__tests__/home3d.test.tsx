@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   removeFromWishlist: vi.fn(),
   loadGlb: vi.fn(),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/shop", useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/webgl", () => ({ canRun3D: () => mocks.can3D }));
 vi.mock("@/lib/whenIdle", () => ({ whenIdle: (run: () => void) => { run(); return () => {}; } }));
 vi.mock("@/three/fonts", () => ({ fontsReady: Promise.resolve() }));
@@ -159,7 +159,7 @@ describe("product card", () => {
     mocks.addToWishlist.mockRejectedValue(new ApiError("Authentication credentials were not provided.", 403));
     fireEvent.click(save);
     expect(await screen.findByRole("alert")).toHaveTextContent("Sign in to save products to your wishlist.");
-    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login?next=%2Fshop");
   });
 
   it("shows a product's photo first, with the 3D view as an option", async () => {

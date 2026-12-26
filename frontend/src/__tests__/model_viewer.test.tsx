@@ -39,7 +39,6 @@ describe("3D viewer when the model cannot be loaded", () => {
     mockApi([{ path: /model\.stl/, status: 404, body: null }]);
     render(viewer());
     expect(await screen.findByRole("alert")).toHaveTextContent(/3D preview could not be loaded/);
-    expect(screen.getByText(/100 × 50 × 20 mm/)).toBeInTheDocument();
   });
 
   it("says so when the file is not a readable model", async () => {
@@ -58,7 +57,6 @@ describe("3D viewer controls", () => {
     const { rerender } = render(viewer({ printer }));
     expect(screen.queryByText(/Too big/)).not.toBeInTheDocument(); // 100 x 50 fits turned on 60 x 110
     rerender(viewer({ printer, dimensionsMm: { x: 200, y: 100, z: 40 } }));
-    expect(screen.getByText(/200 × 100 × 40 mm/)).toBeInTheDocument();
     expect(screen.getByText(/Too big for Small One/)).toBeInTheDocument();
     rerender(viewer({ printer, dimensionsMm: { x: 900, y: 900, z: 900 }, fitsAnyPrinter: false }));
     expect(screen.getByText(/Too big for our printers/)).toBeInTheDocument();

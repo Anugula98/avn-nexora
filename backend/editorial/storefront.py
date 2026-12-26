@@ -11,7 +11,7 @@ from wagtail.models import Site
 
 from catalog.models import Category, Product
 from catalog.serializers import ProductListSerializer
-from catalog.services import search_products
+from catalog.services import public_products, search_products
 from common.cloudinary_storage import editorial_image_sources, resized_image_url
 from editorial.blocks import storefront_url
 from editorial.fields import StreamValues
@@ -374,6 +374,9 @@ def storefront_payload(home, request):
         },
         "sections": sections,
         "filaments": filament_types(),
+        "productTypes": sorted(
+            set(public_products().order_by().values_list("product_type", flat=True))
+        ),
         "announcement": serialize_links((item.value for item in home.announcement), categories),
         "navigation": navigation,
         "footer": serialize_links((item.value for item in home.footer), categories),

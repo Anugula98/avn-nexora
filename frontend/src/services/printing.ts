@@ -38,6 +38,9 @@ export interface PrintMaterialOption {
   name: string;
   code: string;
   description: string;
+  /** Two or three words on its button. */
+  note?: string;
+  density_g_cm3?: string | null;
   supports_allowed: boolean;
 }
 
@@ -52,6 +55,7 @@ export interface PrintLayerHeightOption {
   id: number;
   label: string;
   height_mm: string;
+  note?: string;
   material_ids: number[];
 }
 
@@ -59,6 +63,7 @@ export interface PrintInfillOption {
   id: number;
   label: string;
   percentage: number;
+  note?: string;
   material_ids: number[];
 }
 

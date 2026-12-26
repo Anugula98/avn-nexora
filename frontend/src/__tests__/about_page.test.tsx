@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe("AboutPage", () => {
-  it("renders dynamic company story, stats, capabilities, highlights, and contact details from API", async () => {
+  it("shows the words from Wagtail, the counted numbers and the contact details", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -53,6 +53,11 @@ describe("AboutPage", () => {
             },
           ],
           stats: [{ label: "Products in catalog", value: "24" }],
+          page: {
+            seo_title: "", seo_description: "", hero_title: "From a spool to a part", hero_text: "Lead text.", hero_picture: null,
+            who_title: "Who we are", who_html: "<p>Custom story from backend.</p>", who_picture: null, points: ["A clear point"],
+            services: [{ title: "Filament", text: "In packs.", link_label: "See filaments", href: "/shop", picture: null }],
+          },
         }),
       }),
     );
@@ -60,7 +65,7 @@ describe("AboutPage", () => {
     const ui = await AboutPage();
     render(ui);
 
-    expect(screen.getByRole("heading", { name: "About AVN Nexora" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "From a spool to a part" })).toBeInTheDocument();
     expect(screen.getByText("Custom story from backend.")).toBeInTheDocument();
     expect(screen.getByText("24")).toBeInTheDocument();
     expect(screen.getByText("Products in catalog")).toBeInTheDocument();
@@ -72,8 +77,9 @@ describe("AboutPage", () => {
       "href",
       "tel:+919876543210",
     );
-    expect(screen.getByText("Bengaluru, India")).toBeInTheDocument();
-    expect(screen.getByText("Plot 42, Tech Park")).toBeInTheDocument();
+    expect(screen.getByText("A clear point")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /See filaments/ })).toHaveAttribute("href", "/shop");
+    expect(screen.getByText(/Bengaluru, India\s+Plot 42, Tech Park/)).toBeInTheDocument();
     expect(screen.getByText("29ABCDE1234F1Z5")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
       "href",
@@ -109,7 +115,7 @@ describe("ContactInquiryForm", () => {
     render(<ContactInquiryForm />);
 
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Asha Rao" } });
-    fireEvent.change(screen.getByLabelText("Email address"), {
+    fireEvent.change(screen.getByLabelText("Email"), {
       target: { value: "asha@example.com" },
     });
     fireEvent.change(screen.getByLabelText("Topic"), { target: { value: "b2b" } });
@@ -119,7 +125,7 @@ describe("ContactInquiryForm", () => {
     fireEvent.change(screen.getByLabelText("Message"), {
       target: { value: "We need 50 spools of PLA+ per month." },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Send Inquiry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 
     expect(
       await screen.findByText(/Reference: SUP-20261218-ABCD1234/),

@@ -78,6 +78,8 @@ class PrintMaterialSerializer(serializers.ModelSerializer):
             "name",
             "code",
             "description",
+            "note",
+            "density_g_cm3",
             "supports_allowed",
             "is_active",
             "sort_order",
@@ -107,7 +109,9 @@ class PrintLayerHeightSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PrintLayerHeight
-        fields = ["id", "label", "height_mm", "material_ids", "is_active", "sort_order"]
+        fields = [
+            "id", "label", "height_mm", "note", "material_ids", "is_active", "sort_order",
+        ]
 
 
 class PrintInfillOptionSerializer(serializers.ModelSerializer):
@@ -120,7 +124,9 @@ class PrintInfillOptionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PrintInfillOption
-        fields = ["id", "label", "percentage", "material_ids", "is_active", "sort_order"]
+        fields = [
+            "id", "label", "percentage", "note", "material_ids", "is_active", "sort_order",
+        ]
 
 
 class PrintFinishOptionSerializer(serializers.ModelSerializer):

@@ -73,7 +73,7 @@ A role without its own Wagtail group sees only *Banners* in Wagtail, not the pag
 ### Dependencies and tests
 
 - **Uses:** [editorial](editorial.md)
-- **Used by:** no other module
+- **Used by:** [cms](cms.md), [editorial](editorial.md)
 - **Tests** in `backend/banners/tests/`: `test_access.py`, `test_banners.py`
 
 <!-- generated:end -->

@@ -60,7 +60,7 @@ class ModelFileAdmin(CSVAdminMixin, ModelAdmin):
 
 @admin.register(PrintMaterial)
 class PrintMaterialAdmin(CSVAdminMixin, ModelAdmin):
-    list_display = ("name", "code", "supports_allowed", "is_active", "sort_order")
+    list_display = ("name", "code", "note", "density_g_cm3", "is_active", "sort_order")
     list_filter = ("is_active", "supports_allowed")
     search_fields = ("name", "code")
 
@@ -76,14 +76,14 @@ class PrintColorAdmin(CSVAdminMixin, ModelAdmin):
 @admin.register(PrintLayerHeight)
 class PrintLayerHeightAdmin(CSVAdminMixin, ModelAdmin):
     csv_match_field = "label"  # importing the starter file again updates the row
-    list_display = ("label", "height_mm", "is_active", "sort_order")
+    list_display = ("label", "height_mm", "note", "is_active", "sort_order")
     list_filter = ("is_active",)
 
 
 @admin.register(PrintInfillOption)
 class PrintInfillOptionAdmin(CSVAdminMixin, ModelAdmin):
     csv_match_field = "label"  # importing the starter file again updates the row
-    list_display = ("label", "percentage", "is_active", "sort_order")
+    list_display = ("label", "percentage", "note", "is_active", "sort_order")
     list_filter = ("is_active",)
 
 

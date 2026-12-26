@@ -110,13 +110,13 @@ test("staff sign-in requires the authenticator code", async ({ page }) => {
   const staff = demoUser("finance");
   await page.goto("/login");
   await page.getByLabel("Email").fill(staff.email);
-  await page.getByLabel("Password").fill(DEMO_PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: /^Sign In$/i }).click();
-  await expect(page.getByRole("alert").filter({ hasText: /TOTP MFA code is required/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Enter your code" })).toBeVisible();
 
   // Each code works once, and the setup may have just used the current one: use the next.
-  await page.getByLabel(/Authenticator Code/i).fill(totp(staff.mfa_secret, Date.now() + 30_000));
-  await page.getByRole("button", { name: /^Sign In$/i }).click();
+  await page.getByLabel("6-digit code").fill(totp(staff.mfa_secret, Date.now() + 30_000));
+  await page.getByRole("button", { name: "Verify and sign in" }).click();
   await page.waitForURL("**/account");
   await page.goto("/admin/finance");
   await expect(page.getByRole("heading", { name: "Finance Cockpit" })).toBeVisible();

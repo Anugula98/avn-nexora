@@ -1443,6 +1443,7 @@ makes for a foreign key or an indexed column.
 | Index | Columns |
 | --- | --- |
 | (automatic) | `category` |
+| (automatic) | `topic_id` |
 | (automatic) | `is_faq` |
 | (automatic) | `is_published` |
 

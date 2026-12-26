@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./pages.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -27,7 +28,7 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col bg-background text-foreground antialiased">
         <ThemeProvider>
           <a className="skip-link" href="#main-content">Skip to content</a>
-          <Header navigation={storefront?.navigation} announcement={bannerAnnouncement(banners) ?? storefront?.announcement[0]} />
+          <Header navigation={storefront?.navigation} productTypes={storefront?.productTypes} announcement={bannerAnnouncement(banners) ?? storefront?.announcement[0]} />
           <main id="main-content" tabIndex={-1} className="store-width flex-1 w-full py-8">{children}</main>
           <Footer groups={storefront?.footer} published={policies} />
           <Toaster />

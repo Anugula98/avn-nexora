@@ -81,6 +81,10 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `build_sitemap_entries` | `cms/services.py` | — |
 | `resolve_redirect` | `cms/services.py` | — |
 | `get_about_payload` | `cms/services.py` | Build the public About & Contact payload from database records and site configuration. |
+| `policy_pages` | `cms/wagtail_pages.py` | — |
+| `policy_page` | `cms/wagtail_pages.py` | The page that decides about this policy: the live one if there are several. |
+| `policy_payload` | `cms/wagtail_pages.py` | — |
+| `about_page_payload` | `cms/wagtail_pages.py` | The About page from Wagtail, or the starting text while there is no live page. |
 
 ### API operations
 
@@ -128,7 +132,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md), [printing](printing.md), [returns](returns.md), [support](support.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [banners](banners.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [printing](printing.md), [returns](returns.md), [support](support.md)
 - **Used by:** no other module
 - **Tests** in `backend/cms/tests/`: `test_about_contact.py`, `test_cms_seo_legal.py`, `test_policy_page_drafts.py`
 

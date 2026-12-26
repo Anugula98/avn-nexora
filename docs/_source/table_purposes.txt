@@ -146,6 +146,7 @@ support.CannedReply | Reply templates | S
 support.TicketAssignmentRule | Who gets tickets of a category | S
 support.ServiceRequest | A printer repair, installation or maintenance request | T
 support.ServiceRequestStatusHistory | Every step of a service request | T
+support.HelpTopic | Topics of the Support page | S
 support.HelpArticle | Help articles and frequently asked questions | S
 cms.Banner | Banners with a start and end date | S
 cms.NavigationItem | Menu items | S
@@ -153,6 +154,8 @@ cms.Page | Landing and legal pages with a draft state | S Draft, published or ar
 cms.BlogPost | Blog posts with a draft state | S Draft, published or archived
 cms.RedirectRule | Old addresses and where they lead | S
 cms.AboutSettings | About page and contact settings | S
+editorial.PolicyPage | Shipping, Returns, Privacy, Terms and Warranty in Wagtail | S Wagtail keeps revisions
+editorial.AboutPage | Text and pictures of the About page in Wagtail | S Wagtail keeps revisions
 editorial.EditorialHomePage | The home page, header and footer in Wagtail | S Wagtail keeps revisions
 editorial.EditorialPage | Content pages in Wagtail | S Wagtail keeps revisions
 editorial.EditorialBlogIndexPage | The blog overview in Wagtail | S Wagtail keeps revisions

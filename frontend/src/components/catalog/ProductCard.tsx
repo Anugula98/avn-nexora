@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SignInLink } from "@/components/account/SignInLink";
 import { useMemo, useState } from "react";
 import { FallbackImage } from "@/components/media/FallbackImage";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -86,7 +87,7 @@ export function ProductCard({ product, compact = false, list = false, simple = f
   );
   const wishlistError = wishlist.error && (
     <p role="alert" className="mt-2 text-sm text-danger">
-      {wishlist.error.text} {wishlist.error.signIn && <Link href="/login" className="font-semibold underline">Sign in</Link>}
+      {wishlist.error.text} {wishlist.error.signIn && <SignInLink className="font-semibold underline">Sign in</SignInLink>}
     </p>
   );
   return (

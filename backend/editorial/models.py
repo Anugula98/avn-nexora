@@ -10,11 +10,13 @@ from wagtail.fields import RichTextField, StreamField
 from wagtail.images.blocks import ImageBlock
 from wagtail.models import Page
 
+from banners.cloudinary_urls import validate_cloudinary_image
 from editorial.blocks import (
     ColourBlock,
     NavigationGroupBlock,
     StorefrontLinkBlock,
     StorefrontSectionBlock,
+    storefront_url,
 )
 from editorial.fields import StreamValues
 
@@ -166,3 +168,93 @@ class EditorialBlogPostPage(Page):
     ]
 
     parent_page_types = ["editorial.EditorialBlogIndexPage"]
+
+
+POLICY_FEATURES = ["h2", "h3", "bold", "italic", "ol", "ul", "link", "hr"]
+PICTURE_HELP = "A Cloudinary picture link. Leave empty to use the shop's own picture."
+
+
+class PolicyPage(Page):
+    """A policy at /legal/<slug>. The shop links it only while it is live."""
+
+    template = "editorial/preview.html"
+    policy_text = RichTextField(
+        "text",
+        blank=True,
+        features=POLICY_FEATURES,
+        help_text=(
+            "Replace everything in [square brackets] and have it checked before you publish. "
+            "{{return_window_days}}, {{upload_retention_days}} and {{warranty_shipping}} show the "
+            "current setting from Django admin."
+        ),
+    )
+
+    content_panels = Page.content_panels + [FieldPanel("policy_text")]
+    parent_page_types = ["editorial.EditorialHomePage"]
+    subpage_types: list[str] = []
+
+
+class ServiceBlock(blocks.StructBlock):
+    title = blocks.CharBlock(max_length=60)
+    text = blocks.CharBlock(max_length=180)
+    link_label = blocks.CharBlock(max_length=40)
+    href = blocks.CharBlock(max_length=300, validators=[storefront_url])
+    picture = blocks.CharBlock(
+        max_length=500, required=False, validators=[validate_cloudinary_image],
+        help_text=PICTURE_HELP,
+    )
+
+    class Meta:
+        icon = "link"
+
+
+class AboutPage(Page):
+    """The text and pictures of /about. Contact details stay in Django admin, About Settings."""
+
+    template = "editorial/preview.html"
+    hero_title: Any = models.CharField("headline", max_length=90)
+    hero_text: Any = models.CharField("text", max_length=300, blank=True)
+    hero_picture: Any = models.CharField(
+        "picture", max_length=500, blank=True, validators=[validate_cloudinary_image],
+        help_text=PICTURE_HELP,
+    )
+    hero_picture_alt: Any = models.CharField("what the picture shows", max_length=160, blank=True)
+    who_title: Any = models.CharField("heading", max_length=90, blank=True)
+    who_text = RichTextField("text", blank=True, features=["bold", "italic", "link", "ul", "ol"])
+    who_picture: Any = models.CharField(
+        "picture", max_length=500, blank=True, validators=[validate_cloudinary_image],
+        help_text=PICTURE_HELP,
+    )
+    who_picture_alt: Any = models.CharField("what the picture shows", max_length=160, blank=True)
+    points = StreamField(
+        [("point", blocks.CharBlock(max_length=140))], blank=True, max_num=6, use_json_field=True,
+    )
+    services = StreamField(
+        [("service", ServiceBlock())], blank=True, max_num=6, use_json_field=True,
+    )
+
+    content_panels = Page.content_panels + [
+        MultiFieldPanel(
+            [
+                FieldPanel("hero_title"),
+                FieldPanel("hero_text"),
+                FieldPanel("hero_picture"),
+                FieldPanel("hero_picture_alt"),
+            ],
+            heading="Top of the page",
+        ),
+        MultiFieldPanel(
+            [
+                FieldPanel("who_title"),
+                FieldPanel("who_text"),
+                FieldPanel("points"),
+                FieldPanel("who_picture"),
+                FieldPanel("who_picture_alt"),
+            ],
+            heading="Who we are",
+        ),
+        FieldPanel("services", heading="What we do"),
+    ]
+    parent_page_types = ["editorial.EditorialHomePage"]
+    subpage_types: list[str] = []
+    max_count = 1

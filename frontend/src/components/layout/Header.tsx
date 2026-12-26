@@ -16,6 +16,7 @@ import { MiniCart } from "./MiniCart";
 import { MenuBar } from "./MenuBar";
 import { MobileMenu } from "./MobileMenu";
 import { useTheme } from "./ThemeProvider";
+import { signInHref } from "@/lib/safeNext";
 
 const standardNavigation: StorefrontLink[] = [
   { label: "Shop", href: "/shop" },
@@ -29,10 +30,12 @@ const standardNavigation: StorefrontLink[] = [
 ];
 
 export function Header({
-  navigation, announcement,
+  navigation, announcement, productTypes,
 }: {
   navigation?: StorefrontLink[];
   announcement?: StorefrontLink;
+  /** The kinds of product on sale: the search box names them. */
+  productTypes?: string[];
 }) {
   const { theme, toggleTheme } = useTheme();
   const hydrated = useHydrated(); // a click before this would be lost
@@ -71,7 +74,7 @@ export function Header({
       <Streaks />
       <div className="store-masthead store-width">
         <Brand mark />
-        <StoreSearch />
+        <StoreSearch productTypes={productTypes} />
         <div className="store-actions">
           <Link href="/account" aria-label="Account" className="store-icon store-wide"><icons.account size={20} aria-hidden="true" /></Link>
           <Link href="/wishlist" aria-label={badges?.wishlist_count ? `Wishlist, ${badges.wishlist_count} items` : "Wishlist"} className="store-icon store-wide">
@@ -100,7 +103,7 @@ export function Header({
       <Drawer ref={menu} title="Menu" className="menu-drawer" closeLabel="Close menu" onClose={() => setMobile(false)}>
         {mobile && (
           <>
-            <StoreSearch onNavigate={closeMenu} />
+            <StoreSearch productTypes={productTypes} onNavigate={closeMenu} />
             <MobileMenu links={links} onNavigate={closeMenu} />
             <div className="mt-6 grid gap-3">
               <div className="grid grid-cols-2 gap-3">
@@ -111,7 +114,7 @@ export function Header({
                   <icons.wishlist size={20} aria-hidden="true" />Wishlist{!!badges?.wishlist_count && ` (${badges.wishlist_count})`}
                 </Link>
               </div>
-              <Link href="/login" onClick={closeMenu} className={buttonVariants({ size: "lg" })}>Sign In</Link>
+              <Link href={signInHref(pathname)} onClick={closeMenu} className={buttonVariants({ size: "lg" })}>Sign In</Link>
               <button type="button" onClick={toggleTheme} className={buttonVariants({ variant: "outline", size: "lg" })}>
                 <ThemeIcon size={20} aria-hidden="true" />{themeLabel}
               </button>

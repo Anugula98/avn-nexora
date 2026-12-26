@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import LoginPage from "@/app/login/page";
-import RegisterPage from "@/app/register/page";
+import { SignInForm } from "@/components/account/SignInForm";
+import { RegisterForm } from "@/components/account/RegisterForm";
 import VerifyEmailPage from "@/app/verify-email/page";
 import { ApiError, apiRequest } from "@/services/api";
 
@@ -39,13 +39,14 @@ afterEach(() => vi.mocked(apiRequest).mockReset());
 
 it("offers the email again after signing up, for the address that signed up", async () => {
   answer("/auth/register/", () => ({ detail: "Registration successful.", user: {} }));
-  render(<RegisterPage />);
+  render(<RegisterForm next="/account" policies={[]} />);
   expect(button()).toBeNull();
+  type(/^Full name/, "New Customer");
   type(/^Email/, "new@example.com");
+  type(/^Phone/, "9876543210");
   type(/^Password/, "long-enough-password");
-  fireEvent.click(screen.getByRole("button", { name: "Register" }));
-  await screen.findByText(/Registration successful/);
-  type(/^Email/, "typed-later@example.com");
+  fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+  await screen.findByRole("heading", { name: "Check your email" });
   fireEvent.click(button()!);
   expect(await screen.findByText(SENT)).toBeInTheDocument();
   expectSentTo("new@example.com");
@@ -56,15 +57,16 @@ it("offers the email again when sign-in is refused for that reason only", async 
   answer("/auth/login/", () => {
     throw new ApiError("Refused.", 400, code ? { detail: "Refused.", code } : { detail: "Refused." });
   });
-  render(<LoginPage />);
+  render(<SignInForm next="/account" />);
   type(/^Email/, "new@example.com");
   type(/^Password/, "a-password");
-  fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
-  await screen.findByText("Refused.");
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  await screen.findByText("Email or password is not right.");
   expect(button()).toBeNull();
 
   code = "email_not_verified";
-  fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+  type(/^Password/, "a-password"); // the email stayed in its box
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   await vi.waitFor(() => expect(button()).not.toBeNull());
   fireEvent.click(button()!);
   expect(await screen.findByText(SENT)).toBeInTheDocument();

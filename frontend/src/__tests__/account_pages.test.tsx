@@ -4,7 +4,7 @@ import ModelsPage from "@/app/account/models/page";
 import AccountPage from "@/app/account/page";
 import ReturnsPage from "@/app/account/returns/page";
 import QuotesPage from "@/app/quotes/page";
-import SupportPage from "@/app/support/page";
+import { SupportCenter } from "@/components/support/SupportCenter";
 import { quoteSteps, returnSteps } from "@/lib/accountRecords";
 import type { CustomerReturn } from "@/services/responses";
 import { mockApi } from "@/test/mockApi";
@@ -74,18 +74,18 @@ it("shows the support team's answer by itself, without clearing a message being 
     { path: "/support/tickets/", body: [{ id: "1", ticket_number: "SUP-1", subject: "DEMO", category: "technical", status: "open", messages }] },
   ];
   mockApi(server([]));
-  render(<SupportPage />);
+  render(<SupportCenter answers={[]} contact={{ email: "", hours: "" }} />);
   await pass(0);
-  fireEvent.change(screen.getByLabelText("Describe your issue"), { target: { value: "Half a sentence" } });
+  fireEvent.change(screen.getByLabelText("What happened?"), { target: { value: "Half a sentence" } });
   mockApi(server([{ id: 1, direction: "outbound", body: "DEMO answer", created_at: at }]));
   await pass(10_000);
   expect(screen.getByText("DEMO answer")).toBeInTheDocument();
-  expect(screen.getByLabelText("Describe your issue")).toHaveValue("Half a sentence");
+  expect(screen.getByLabelText("What happened?")).toHaveValue("Half a sentence");
 });
 
 it("keeps the account menu away from guests on the public support page", async () => {
   mockApi([{ path: "/cart/badges/", body: { authenticated: false, cart_count: 0, wishlist_count: 0 } }]);
-  render(<SupportPage />);
+  render(<SupportCenter answers={[]} contact={{ email: "", hours: "" }} />);
   expect(await screen.findByText(/to see your tickets/)).toBeInTheDocument();
   expect(screen.queryByRole("navigation", { name: "Account menu" })).not.toBeInTheDocument();
 });

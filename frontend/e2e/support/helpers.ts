@@ -49,9 +49,12 @@ export async function signInWithForm(page: Page, key: DemoUserKey): Promise<void
   const user = demoUser(key);
   await page.goto("/login");
   await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password").fill(DEMO_PASSWORD);
-  if (user.mfa_secret) await page.getByLabel(/Authenticator Code/i).fill(totp(user.mfa_secret));
+  await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: /^Sign In$/i }).click();
+  if (user.mfa_secret) {
+    await page.getByLabel("6-digit code").fill(totp(user.mfa_secret));
+    await page.getByRole("button", { name: "Verify and sign in" }).click();
+  }
   await page.waitForURL("**/account");
 }
 
@@ -150,4 +153,12 @@ export function printingToken(modelFileId: string, action: "download" | "upload"
   const value = `${data}:${b62(Math.floor(Date.now() / 1000) - ageSeconds)}`;
   const key = crypto.createHash("sha256").update(`${SALT}signer${SECRET_KEY}`).digest();
   return `${value}:${b64(crypto.createHmac("sha256", key).update(value).digest())}`;
+}
+
+/** One product in the cart of this browser, without going through the shop pages. */
+export async function putSomethingInTheCart(page: Page): Promise<void> {
+  await page.request.get("/api/v1/auth/csrf/");
+  const { results } = await (await page.request.get("/api/v1/catalog/products/?in_stock=true")).json();
+  const variant = results.flatMap((p: { variants: { id: number; available_quantity?: number }[] }) => p.variants)[0];
+  await staffApi(page, "POST", "/cart/items/", { variant_id: variant.id, quantity: 1 });
 }

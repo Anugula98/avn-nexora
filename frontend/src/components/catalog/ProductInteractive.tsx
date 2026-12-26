@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SignInLink } from "@/components/account/SignInLink";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
@@ -152,7 +153,7 @@ function Messages() {
     <div ref={messages} className="space-y-3 empty:hidden">
       {added && <Alert tone="success">{added} <Link href="/cart">View cart</Link></Alert>}
       {error && <Alert>{error}</Alert>}
-      {wishlist.error && <Alert>{wishlist.error.text} {wishlist.error.signIn && <Link href="/login">Sign in</Link>}</Alert>}
+      {wishlist.error && <Alert>{wishlist.error.text} {wishlist.error.signIn && <SignInLink>Sign in</SignInLink>}</Alert>}
     </div>
   );
 }

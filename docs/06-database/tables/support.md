@@ -25,7 +25,7 @@ A customer question with priority and deadlines.
 | `customer_id` | bigint | Yes | — | → [`accounts.User`](accounts.md#db-003--accountsuser), on delete SET_NULL; index |
 | `customer_email` | varchar(254) | No | — | index |
 | `subject` | varchar(200) | No | — | — |
-| `category` | varchar(24) | No | — | index; one of `order`, `product`, `technical`, `installation`, `repair`, `warranty` |
+| `category` | varchar(24) | No | — | index; one of `order`, `product`, `technical`, `installation`, `repair`, `warranty`, `custom_print`, `return` |
 | `priority` | varchar(16) | No | `'medium'` | index; one of `low`, `medium`, `high`, `urgent` |
 | `status` | varchar(24) | No | `'open'` | index; one of `open`, `in_progress`, `waiting_customer`, `resolved`, `closed` |
 | `order_id` | bigint | Yes | — | index |
@@ -137,7 +137,7 @@ Who gets tickets of a category.
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `id` | bigint | No | — | primary key |
-| `category` | varchar(24) | No | — | unique; one of `order`, `product`, `technical`, `installation`, `repair`, `warranty` |
+| `category` | varchar(24) | No | — | unique; one of `order`, `product`, `technical`, `installation`, `repair`, `warranty`, `custom_print`, `return` |
 | `assignee_id` | bigint | No | — | → [`accounts.User`](accounts.md#db-003--accountsuser), on delete CASCADE; index |
 | `is_active` | boolean | No | `True` | — |
 
@@ -201,6 +201,26 @@ Every step of a service request.
 | `note` | varchar(255) | No | `''` | — |
 | `created_at` | timestamp with time zone | No | now | — |
 
+## DB-169 · support.HelpTopic
+
+Topics of the Support page.
+
+| | |
+| --- | --- |
+| Table | `support_helptopic` |
+| Primary key | `id` |
+| Owner | `support`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
+| Points to | — |
+| Used by | [`support.HelpArticle`](support.md#db-145--supporthelparticle) |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `name` | varchar(60) | No | — | unique |
+| `icon` | varchar(12) | No | `HelpTopic.Icon.HELP` | one of `delivery`, `payment`, `print`, `filament`, `return`, `help` |
+| `position` | smallint | No | `10` | Lower numbers come first. |
+
 ## DB-145 · support.HelpArticle
 
 Help articles and frequently asked questions.
@@ -211,7 +231,7 @@ Help articles and frequently asked questions.
 | Primary key | `id` |
 | Owner | `support`: other modules go through its services |
 | Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
-| Points to | — |
+| Points to | [`support.HelpTopic`](support.md#db-169--supporthelptopic) |
 | Used by | — |
 
 | Column | Type | Null | Default | Notes |
@@ -219,9 +239,12 @@ Help articles and frequently asked questions.
 | `id` | uuid | No | `uuid4()` | primary key |
 | `title` | varchar(200) | No | — | — |
 | `slug` | varchar(200) | No | — | unique |
-| `category` | varchar(24) | No | — | index; one of `order`, `product`, `technical`, `installation`, `repair`, `warranty` |
+| `category` | varchar(24) | No | — | index; one of `order`, `product`, `technical`, `installation`, `repair`, `warranty`, `custom_print`, `return` |
 | `summary` | varchar(300) | No | `''` | — |
 | `body` | text | No | — | — |
+| `topic_id` | bigint | Yes | — | → [`support.HelpTopic`](support.md#db-169--supporthelptopic), on delete SET_NULL; index; The button on the Support page that shows this answer. |
+| `position` | smallint | No | `10` | Lower numbers come first within the topic. |
+| `review_note` | varchar(300) | No | `''` | Never shown in the shop. Empty it once you have checked the answer. |
 | `is_faq` | boolean | No | `False` | index |
 | `is_published` | boolean | No | `True` | index |
 | `created_at` | timestamp with time zone | No | now | — |

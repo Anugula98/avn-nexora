@@ -18,9 +18,10 @@ test.describe("Phase 2 End-to-End Journeys (fake providers)", () => {
     await expect(page.getByRole("heading", { name: "Finance Cockpit" })).toBeVisible();
   });
 
-  test("d) coupon entry at checkout", async ({ page }) => {
+  test("d) checkout without anything in the cart opens the cart", async ({ page }) => {
     await page.goto("/checkout");
-    await expect(page.getByLabel(/Coupon Code/i)).toBeVisible();
+    await page.waitForURL("**/cart");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
   test("e) order management cockpit for cancellation and shipment", async ({ page }) => {

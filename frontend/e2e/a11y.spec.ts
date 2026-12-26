@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { useRole } from "./support/helpers";
+import { putSomethingInTheCart, useRole } from "./support/helpers";
 
 // Key public pages; "@product" and "@category" resolve to the first product in the catalogue, and "@order" to the customer's latest order.
 const PAGES = [
@@ -32,6 +32,7 @@ for (const theme of THEMES) {
         await page.addInitScript((t) => window.localStorage.setItem("avn-theme", t), theme);
         if (ACCOUNT_PAGES.includes(route)) await useRole(page, "customer");
         const url = await resolve(page, route);
+        if (route === "/checkout") await putSomethingInTheCart(page); // an empty cart has no checkout
         await page.goto(url);
         await page.locator("h1").first().waitFor({ timeout: 15_000 }).catch(() => undefined);
         if (ACCOUNT_PAGES.includes(route)) await expect(page.locator("main").getByText(/^Loading/)).toHaveCount(0);

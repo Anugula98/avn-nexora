@@ -2244,6 +2244,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/spool-prices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One spool against the packs, at today's shop prices. Empty when there are no packs. */
+        get: operations["catalog_spool_prices_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/stock-alerts/": {
         parameters: {
             query?: never;
@@ -5829,6 +5846,10 @@ export interface components {
             title: string;
             slug: string;
             category: components["schemas"]["SupportCategoryEnum"];
+            /** @default  */
+            readonly topic_name: string;
+            /** @default  */
+            readonly topic_icon: string;
             summary: string;
             body: string;
             is_faq: boolean;
@@ -8363,9 +8384,11 @@ export interface components {
          *     * `installation` - Installation
          *     * `repair` - Repair
          *     * `warranty` - Warranty
+         *     * `custom_print` - Custom printing
+         *     * `return` - Return
          * @enum {string}
          */
-        SupportCategoryEnum: "order" | "product" | "technical" | "installation" | "repair" | "warranty";
+        SupportCategoryEnum: "order" | "product" | "technical" | "installation" | "repair" | "warranty" | "custom_print" | "return";
         SupportTicket: {
             /** Format: uuid */
             readonly id: string;
@@ -13676,6 +13699,27 @@ export interface operations {
         };
     };
     catalog_search_suggestions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    catalog_spool_prices_retrieve: {
         parameters: {
             query?: never;
             header?: never;

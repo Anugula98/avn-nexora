@@ -80,7 +80,7 @@ export default function CartPage() {
       </div>
       {error && (
         <Alert>
-          {error.text} {error.signIn && <Link href="/login">Sign in</Link>}
+          {error.text} {error.signIn && <Link href="/login?next=/cart">Sign in</Link>}
         </Alert>
       )}
       {notice && (

@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**160 migrations** in 29 modules.
+**165 migrations** in 29 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -40,7 +40,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | checkout | 12 | `0012_number_prefix_length` |
 | cms | 2 | `0002_aboutsettings` |
 | common | 7 | `0007_notification_and_stock_flags` |
-| editorial | 3 | `0003_homepage_3d_fields` |
+| editorial | 5 | `0005_add_policy_and_about_pages` |
 | events | 1 | `0001_initial` |
 | inventory | 6 | `0006_f1_db_constraints` |
 | invoices | 8 | `0008_seller_required` |
@@ -52,12 +52,12 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | orders | 12 | `0012_order_estimated_days_order_expected_delivery_date` |
 | payments | 8 | `0008_p15_backfill_captured_at` |
 | pricing | 4 | `0004_f1_db_constraints` |
-| printing | 8 | `0008_keep_uploads_30_days` |
+| printing | 9 | `0009_printinfilloption_note_printlayerheight_note_and_more` |
 | promotions | 4 | `0004_f1_db_constraints` |
 | quotations | 4 | `0004_f1_db_constraints` |
 | returns | 9 | `0009_remove_warrantyclaim_support_ticket_id` |
 | shipping | 6 | `0006_deliveryarea` |
-| support | 3 | `0003_f1_db_constraints` |
+| support | 5 | `0005_add_help_answers` |
 | tax | 3 | `0003_f1_db_constraints` |
 
 ### Migrations that change data or run SQL
@@ -89,6 +89,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | common | `0005_courier_flags` | Python | Yes |
 | common | `0006_label_management_flag` | Python | Yes |
 | common | `0007_notification_and_stock_flags` | Python | Yes |
+| editorial | `0005_add_policy_and_about_pages` | Python | Yes |
 | inventory | `0003_seed_default_warehouse_and_policies` | Python | Yes |
 | inventory | `0005_f1_merge_legacy_stock` | Python | Yes |
 | inventory | `0006_f1_db_constraints` | Python | Yes |
@@ -139,6 +140,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | shipping | `0003_f1_foreign_key_constraints` | Python | Yes |
 | shipping | `0004_f1_db_constraints` | Python | Yes |
 | support | `0003_f1_db_constraints` | Python | Yes |
+| support | `0005_add_help_answers` | Python | Yes |
 | tax | `0002_seed_indian_jurisdictions_and_categories` | Python | Yes |
 | tax | `0003_f1_db_constraints` | Python | Yes |
 
