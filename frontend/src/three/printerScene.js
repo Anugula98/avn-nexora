@@ -76,7 +76,8 @@ export function createPrinterScene(canvas, { color, finish, part, theme = 'dark'
   function frame(now) {
     raf = 0;
     if (dead || !visible || document.hidden) return;
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    // Never negative: `last` can be later than the time of the first frame.
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
     step(dt); render();
     const settled = Math.abs(tYaw - yaw) + Math.abs(tPitch - pitch) < 0.001;
     if (mode !== 'paused' || !settled) wake();
