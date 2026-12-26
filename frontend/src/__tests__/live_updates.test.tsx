@@ -130,6 +130,20 @@ describe("live order status", () => {
     expect(screen.getByText("Paid")).toBeInTheDocument();
   });
 
+  it("turns Track order on only when the guest fields are settled, so it never moves off a click", async () => {
+    let answer: (response: Response) => void = () => {};
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => { answer = resolve; })));
+    render(<TrackingForm initialOrder="" />);
+    await pass(2_900);
+    expect(screen.getByRole("button", { name: "Track order" })).toBeDisabled();
+    await pass(200);
+    expect(screen.getByRole("button", { name: "Track order" })).toBeEnabled();
+    // An answer this late no longer takes the fields away.
+    answer(Response.json({ authenticated: true, cart_count: 0, wishlist_count: 0 }));
+    await pass(0);
+    expect(screen.getByLabelText("Email for guest orders")).toBeInTheDocument();
+  });
+
   it("refreshes a guest's tracking result with the same details", async () => {
     const path = "/orders/AVN-1/tracking/";
     const answer = (order_status: string) => [{ path, method: "POST", body: { order_number: "AVN-1", order_status, shipment: null } }];

@@ -33,6 +33,16 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
   const [error, setError] = useState("");
   // Signed in: the order number is enough. Guests also give the email and the code from checkout.
   const signedIn = useSignedIn();
+  // The button waits for that answer. Pressed before the page is ready, the browser would put the
+  // email and the code in the address; pressed while the guest fields go away, it moves off the click.
+  // With no answer in 3 seconds the guest fields stay for good, so the button still never moves.
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    if (signedIn !== undefined) return;
+    const timer = window.setTimeout(() => setGaveUp(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [signedIn]);
+  const ready = gaveUp || signedIn !== undefined;
 
   useEffect(() => {
     const trimmed = initialOrder.trim();
@@ -92,13 +102,13 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
           <Field label="Order number" className="sm:col-span-2">
             <Input name="order" required defaultValue={initialOrder} maxLength={50} />
           </Field>
-          {signedIn !== true && (
+          {(gaveUp || signedIn !== true) && (
             <>
               <Field label="Email for guest orders"><Input name="email" type="email" autoComplete="email" /></Field>
               <Field label="Guest tracking code"><Input name="token" type="password" autoComplete="off" /></Field>
             </>
           )}
-          <Button type="submit" size="lg" className="justify-self-start sm:col-span-2" loading={busy}>{busy ? "Looking up order…" : "Track order"}</Button>
+          <Button type="submit" size="lg" className="justify-self-start sm:col-span-2" disabled={!ready} loading={busy}>{busy ? "Looking up order…" : "Track order"}</Button>
         </form>
       </Card>
       {error && <Alert>{error}</Alert>}

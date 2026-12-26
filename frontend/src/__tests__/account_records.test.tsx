@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import InvoicesPage from "@/app/account/invoices/page";
 import OrdersPage from "@/app/orders/page";
 import { OrderDetails } from "@/components/orders/OrderDetails";
+import { renderToString } from "react-dom/server";
 import { TrackingForm } from "@/app/tracking/TrackingForm";
 import type { CustomerInvoice, CustomerOrder, TrackingResult } from "@/services/responses";
 import { mockApi } from "@/test/mockApi";
@@ -119,4 +120,10 @@ describe("returns on a delivered order", () => {
     expect(await screen.findByRole("link", { name: "Contact support" })).toHaveAttribute("href", "/support");
     expect(screen.queryByText("Request a return")).not.toBeInTheDocument();
   });
+});
+
+it("keeps Track order off until the page is ready, so the email stays out of the address", () => {
+  const page = document.createElement("div");
+  page.innerHTML = renderToString(<TrackingForm initialOrder="AVN-1" />);
+  expect(page.querySelector('button[type="submit"]')).toBeDisabled();
 });
