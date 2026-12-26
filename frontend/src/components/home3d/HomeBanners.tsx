@@ -12,7 +12,7 @@ export function HomeBanners({ banners, part, colours, poster }: {
   banners: Banner[];
   part?: string;
   colours?: StorefrontColour[];
-  /** The hero picture, for a printer banner that has no picture of its own. */
+  /** The hero picture: shown where 3D does not run, if the banner has no picture of its own. */
   poster?: ReactNode;
 }) {
   return (
@@ -22,11 +22,14 @@ export function HomeBanners({ banners, part, colours, poster }: {
         <Printer part={part} colours={colours} active={active} theme="dark">
           {({ state, canvas, panel }) => layout(
             <div className="bn-media bn-printer" data-hero3d={state}>
-              <div className="bn-poster" aria-hidden={state === "ready" || undefined}>
-                {banner.image
-                  ? <FallbackImage src={banner.image.src} srcSet={banner.image.srcset} sizes="100vw" alt={banner.image.alt} fallback={poster} />
-                  : poster}
-              </div>
+              {/* Not while the printer loads: another picture would flash on every visit. */}
+              {state === "off" && (
+                <div className="bn-poster">
+                  {banner.image
+                    ? <FallbackImage src={banner.image.src} srcSet={banner.image.srcset} sizes="100vw" alt={banner.image.alt} fallback={poster} />
+                    : poster}
+                </div>
+              )}
               {canvas}
             </div>,
             panel,

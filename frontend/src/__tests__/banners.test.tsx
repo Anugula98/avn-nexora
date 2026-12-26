@@ -116,6 +116,7 @@ describe("large banners", () => {
     await act(async () => {});
     expect(createScene).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Next banner" }));
+    expect(screen.queryByText("Poster")).not.toBeInTheDocument(); // It would flash before the printer.
     await waitFor(() => expect(document.querySelector('[data-hero3d="ready"]')).not.toBeNull());
     expect(createScene).toHaveBeenCalledTimes(1);
     expect(createScene.mock.calls[0][1]).toMatchObject({ theme: "dark" });

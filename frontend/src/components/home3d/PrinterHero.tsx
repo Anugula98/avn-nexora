@@ -11,7 +11,7 @@ interface PrinterHeroProps {
   part?: string;
   colours?: StorefrontColour[];
   links: StorefrontLink[];
-  /** The hero picture: shown until the 3D printer is ready, and for good where 3D does not run. */
+  /** The hero picture: shown only where 3D does not run. */
   poster?: ReactNode;
 }
 
@@ -39,7 +39,8 @@ export function PrinterHero({ title, text, part, colours, links, poster }: Print
             {panel}
           </div>
           <div className="h3d-media">
-            {poster && <div className="h3d-poster" aria-hidden={state === "ready" || undefined}>{poster}</div>}
+            {/* Not while the printer loads: another picture would flash on every visit. */}
+            {state === "off" && poster && <div className="h3d-poster">{poster}</div>}
             {canvas}
           </div>
         </section>
