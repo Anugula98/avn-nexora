@@ -6,15 +6,14 @@ import io
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from decimal import Decimal
-from importlib import import_module
 from zoneinfo import ZoneInfo
 
 import pytest
-from django.apps import apps
 from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import IntegrityError, connection, connections, transaction
+from django.db.migrations.executor import MigrationExecutor
 from django.db.models import ProtectedError
 from django.urls import reverse
 from rest_framework.test import APIClient
@@ -217,15 +216,24 @@ def test_a_series_that_started_with_a_long_prefix_keeps_its_format() -> None:
 
 
 def test_the_migration_shortens_long_prefixes_only() -> None:
-    first = get_default_seller()
+    before = [("checkout", "0010_alter_seller_address_alter_seller_bank_details_and_more")]
+    after = [("checkout", "0012_number_prefix_length")]
+    get_default_seller()
     second = Seller.objects.create(**{**SECOND, "invoice_prefix": "S2"})
-    Seller.objects.filter(pk=first.pk).update(invoice_prefix="AVN-INV", credit_note_prefix="AVN-CN")
-    Seller.objects.filter(pk=second.pk).update(credit_note_prefix="AVN-CN-2")
-    import_module("checkout.migrations.0011_short_number_prefixes").shorten(apps, None)
-    first.refresh_from_db()
+    executor = MigrationExecutor(connection)
+    executor.migrate(before)
+    try:
+        old = executor.loader.project_state(before).apps.get_model("checkout", "Seller")
+        old.objects.filter(is_default=True).update(
+            invoice_prefix="AVN-INV", credit_note_prefix="AVN-CN"
+        )
+        old.objects.filter(pk=second.pk).update(credit_note_prefix="AVN-CN-2")
+    finally:
+        MigrationExecutor(connection).migrate(after)
+    first = get_default_seller()
     second.refresh_from_db()
     assert (first.invoice_prefix, first.credit_note_prefix) == ("INV", "CN")
-    assert (second.invoice_prefix, second.credit_note_prefix) == ("S2", f"C{second.pk}")
+    assert (second.invoice_prefix, second.credit_note_prefix) == ("S2", "C2")
 
 
 def test_changing_the_prefix_does_not_split_this_years_series() -> None:
