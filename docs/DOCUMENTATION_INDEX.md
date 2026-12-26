@@ -35,7 +35,7 @@ Every current document. Start at the [entry page](README.md) if you are new.
 | [FEATURE_CATALOG.md](02-product/FEATURE_CATALOG.md) | Status words are explained in the documentation standards. |
 | [FUNCTIONAL_REQUIREMENTS.md](02-product/FUNCTIONAL_REQUIREMENTS.md) | What the software does, in one sentence each. |
 | [NON_FUNCTIONAL_REQUIREMENTS.md](02-product/NON_FUNCTIONAL_REQUIREMENTS.md) | How well the system must work. |
-| [PRD.md](02-product/PRD.md) | *Print • Innovate • Explore.* One place in India to buy 3D-printing equipment and material, and to have an idea printed. |
+| [PRD.md](02-product/PRD.md) | *Imagine. Print. Create.* One place in India to buy 3D-printing equipment and material, and to have an idea printed. |
 | [PRODUCT_ROADMAP.md](02-product/PRODUCT_ROADMAP.md) | Order of work, not dates. |
 | [REQUIREMENTS_TRACEABILITY_MATRIX.md](02-product/REQUIREMENTS_TRACEABILITY_MATRIX.md) | Follows each business requirement to functions, modules, processes, API operations, tables and test cases. |
 | [USE_CASES.md](02-product/USE_CASES.md) | Each use case is the short form of a process. |

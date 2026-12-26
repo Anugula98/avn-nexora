@@ -1,6 +1,6 @@
 # Business overview
 
-AVN Nexora is a 3D-printing business for India. Its tagline is *Print • Innovate • Explore*.
+AVN Nexora is a 3D-printing business for India. Its tagline is *Imagine. Print. Create*.
 
 ## What it sells
 

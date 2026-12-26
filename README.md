@@ -1,6 +1,6 @@
 # AVN Nexora
 
-**Print • Innovate • Explore**
+**Imagine. Print. Create**
 
 AVN Nexora is a 3D printing e-commerce and custom manufacturing platform for India.
 

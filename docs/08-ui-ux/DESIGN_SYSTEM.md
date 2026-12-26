@@ -2,7 +2,7 @@
 
 Colours, components and 3D rules of the shop.
 
-AVN Nexora uses the tagline **PRINT • INNOVATE • EXPLORE**. The look comes from the 3D home page.
+AVN Nexora uses the tagline **Imagine. Print. Create**. The look comes from the 3D home page.
 
 ## Tokens
 

@@ -97,7 +97,7 @@ export function Header({
       <div className="store-nav-row store-width">
         <div className="menu-bar">
           <MenuBar links={links} />
-          <p className="store-tagline">PRINT • INNOVATE • EXPLORE</p>
+          <p className="store-tagline">Imagine. Print. Create</p>
         </div>
       </div>
       <Drawer ref={menu} title="Menu" className="menu-drawer" closeLabel="Close menu" onClose={() => setMobile(false)}>

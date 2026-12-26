@@ -43,7 +43,7 @@ export function Footer({ groups, published }: {
         <div className="store-footer-grid">
           <div className="store-footer-about">
             <Brand />
-            <p className="mb-3.5 text-muted-foreground">Print. Innovate. Explore.</p>
+            <p className="mb-3.5 text-muted-foreground">Imagine. Print. Create</p>
             <p className="max-w-[18.75rem] text-[0.9375rem] text-muted-foreground">Pay by UPI, card, net banking or wallet through Razorpay.</p>
             {(email || phone || city) && (
               <address className="store-footer-row mt-3 text-[0.9375rem] text-muted-foreground">

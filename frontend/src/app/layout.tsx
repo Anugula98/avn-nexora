@@ -11,7 +11,7 @@ import { getPublishedPolicies, getStorefront, shareMetadata } from "@/services/s
 export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost"),
-    title: "AVN Nexora — Print • Innovate • Explore",
+    title: "AVN Nexora — Imagine. Print. Create",
     description: "3D printing e-commerce and custom manufacturing platform for India.",
     ...shareMetadata(await getStorefront()),
   };

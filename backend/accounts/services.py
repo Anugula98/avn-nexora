@@ -85,7 +85,7 @@ def _send_verification_email(user: User) -> str:
     send_mail(
         subject="Verify your AVN Nexora email",
         message=(
-            f"Welcome to AVN Nexora (Print • Innovate • Explore).\n\n"
+            f"Welcome to AVN Nexora (Imagine. Print. Create).\n\n"
             f"Verify your email address using this link:\n{verify_url}\n\n"
             f"Token: {token}"
         ),

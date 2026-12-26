@@ -2,7 +2,7 @@
 
 ## Vision
 
-*Print • Innovate • Explore.* One place in India to buy 3D-printing equipment and material, and to have an idea printed.
+*Imagine. Print. Create.* One place in India to buy 3D-printing equipment and material, and to have an idea printed.
 
 ## Objectives
 

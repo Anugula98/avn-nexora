@@ -58,7 +58,7 @@ class Command(BaseCommand):
         home = EditorialHomePage(
             title="AVN Nexora",
             slug="storefront",
-            subtitle="PRINT • INNOVATE • EXPLORE",
+            subtitle="Imagine. Print. Create",
             seo_title="AVN Nexora | 3D Printing and Custom Manufacturing",
             search_description=(
                 "Explore 3D printers, filament and parts or submit a custom 3D print project."
@@ -88,7 +88,7 @@ class Command(BaseCommand):
                         "visible": True,
                         "background": "graphite",
                         "layout": "split",
-                        "eyebrow": "PRINT • INNOVATE • EXPLORE",
+                        "eyebrow": "Imagine. Print. Create",
                         "title": "From first layer to finished part.",
                         "description": (
                             "Shop 3D printers, materials and parts, or send us your model "

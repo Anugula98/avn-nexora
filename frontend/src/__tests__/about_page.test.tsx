@@ -22,7 +22,7 @@ describe("AboutPage", () => {
         ok: true,
         json: async () => ({
           title: "About AVN Nexora",
-          tagline: "PRINT • INNOVATE • EXPLORE",
+          tagline: "Imagine. Print. Create",
           subtitle: "3D printing hardware and manufacturing.",
           story: "Custom story from backend.",
           seo_title: "About Us | AVN Nexora",
