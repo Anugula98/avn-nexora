@@ -468,6 +468,8 @@ html:has(.menu-drawer[open]) { overflow: hidden; }
   .store-nav-row, .store-streaks, .store-masthead :is(.store-search, .store-wide) { display: none; }
   .store-actions { margin-left: auto; }
   body:has(.buy-bar) .toaster { bottom: 5.75rem; }
+  /* With the Tab key, the page stops above the buy bar instead of behind it. */
+  html:has(.buy-bar) { scroll-padding-bottom: 6.5rem; }
 }
 @media (max-width: 47.5rem) {
   .store-section[data-layout="split"][data-image="true"] { grid-template-columns: 1fr; }

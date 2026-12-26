@@ -54,7 +54,7 @@ export function VariantPicker() {
             >
               {(isColour || look?.hex) && <Dot hex={look?.hex ?? null} soldOut={soldOut} />}
               <span className="min-w-0 max-w-full [overflow-wrap:anywhere]">
-                {text}
+                {text}{" "}
                 {soldOut && <span className="block text-[0.8125rem] font-normal text-muted-foreground">Out of stock</span>}
               </span>
             </button>

@@ -72,7 +72,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | FAIL | The Oracle server runs every service, but only as a rehearsal with test keys and no domain ([PROD-060](#prod-060)) |
 | Deployment | FAIL | The blueprint has never been built ([PROD-060](#prod-060)); rollback not tried on Render ([PROD-010](#prod-010)) |
-| Performance | NOT VERIFIED | First load test on the server 2026-12-26: no errors, slower than the target ([PROD-013](#prod-013)) |
+| Performance | NOT VERIFIED | Reading pages meets the target at 25 visitors (2026-12-26); cart and checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Sentry mails errors since 2026-12-26; no outside check of the server ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
 | Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; no copy off the server ([PROD-008](#prod-008)) |
@@ -521,7 +521,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | 95% under the targets at the expected number of visitors, under 1% errors |
 | Responsible role | Engineering lead |
 | Status | Open |
-| Resolution notes | 2026-12-26, Oracle server (2 cores), from a home connection, reading pages and the public API: 919 requests with 10, then 25 visitors at once, no errors; 95% within 0.8 s for pages and 1.2 s for the API at 25. That is slower than the target of 300 ms ([NFR-001](02-product/NON_FUNCTIONAL_REQUIREMENTS.md)). Cart and checkout were not tested |
+| Resolution notes | 2026-12-26, Oracle server (2 cores), from a home connection, reading pages and the public API: first run, 919 requests: no errors, 95% within 0.8 s for pages and 1.2 s for the API at 25 visitors. Second run the same day, where each visitor kept the connection open as a browser does, 703 requests: no errors, 95% within 0.17 s at 25 visitors, inside the target of 300 ms ([NFR-001](02-product/NON_FUNCTIONAL_REQUIREMENTS.md)). Still open: cart and checkout under load, and the number of visitors to expect |
 
 ### PROD-014
 
@@ -540,11 +540,11 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Root cause | Not done yet |
 | Recommended resolution | Keyboard and NVDA or TalkBack through a full purchase |
 | Dependencies | — |
-| Required testing | [TC-105](10-testing/TEST_CASES.md) |
+| Required testing | [TC-106](10-testing/TEST_CASES.md) |
 | Acceptance criteria | A purchase works with both; serious problems are fixed |
 | Responsible role | QA lead |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-26: a script pressed Tab through 12 live pages, on a desktop and a phone size, up to 110 stops a page, and ran axe. Fixed: on phones the buy bar hid *Notify me*; products and tabs in rows that scroll sideways stayed partly off the screen; the text of sold-out colours ran together. Still open: a person buys something with the keyboard, then with NVDA or TalkBack (needs stock) |
 
 ### PROD-015
 
