@@ -15,6 +15,7 @@ import { StoreSearch } from "./StoreSearch";
 import { MiniCart } from "./MiniCart";
 import { MenuBar } from "./MenuBar";
 import { MobileMenu } from "./MobileMenu";
+import { tidyMenu } from "./menu";
 import { useTheme } from "./ThemeProvider";
 import { signInHref } from "@/lib/safeNext";
 
@@ -43,7 +44,7 @@ export function Header({
   const [badges, setBadges] = useState<Awaited<ReturnType<typeof getCartBadges>>>();
   const pathname = usePathname();
   const menu = useRef<HTMLDialogElement>(null);
-  const links = navigation?.length ? navigation : standardNavigation;
+  const links = tidyMenu(navigation?.length ? navigation : standardNavigation);
 
   useEffect(() => {
     let controller: AbortController | undefined;
@@ -97,7 +98,7 @@ export function Header({
       <div className="store-nav-row store-width">
         <div className="menu-bar">
           <MenuBar links={links} />
-          <p className="store-tagline">Imagine. Print. Create</p>
+          <p className="store-tagline">Imagine. Print. Create.</p>
         </div>
       </div>
       <Drawer ref={menu} title="Menu" className="menu-drawer" closeLabel="Close menu" onClose={() => setMobile(false)}>

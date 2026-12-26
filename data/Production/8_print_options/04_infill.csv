@@ -1,0 +1,4 @@
+label,percentage,note,materials,is_active,sort_order
+20%,20,Standard,pla|petg|abs|tpu-95a,true,1
+50%,50,Strong,pla|petg|abs|tpu-95a,true,2
+100%,100,Solid,pla|petg|abs|tpu-95a,true,3

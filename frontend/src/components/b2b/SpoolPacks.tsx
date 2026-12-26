@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { SpoolPicture } from "@/components/catalog/SpoolPicture";
 import { buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/price";
 import type { SpoolPrices } from "@/services/help";
@@ -34,9 +35,7 @@ export function SpoolPacks({ prices, onAsk }: { prices: SpoolPrices; onAsk: () =
         </div>
       </div>
       <div className="pg-box flex flex-col overflow-hidden">
-        <div aria-hidden="true" className="pg-pile" data-one={selected === 1 ? "" : undefined}>
-          {Array.from({ length: Math.min(row?.spools ?? 25, 25) }, (_, index) => <span key={index} />)}
-        </div>
+        <div className="pg-pile"><SpoolPicture colour="#1277e0" spools={row?.spools ?? 10} /></div>
         <div className="pg-pack-end">
           <p aria-live="polite">
             <strong className="block font-display text-2xl">{row ? `${spools(row.spools)} for ${formatPrice(row.price_inr)}` : `More than ${spools(most.spools)}`}</strong>

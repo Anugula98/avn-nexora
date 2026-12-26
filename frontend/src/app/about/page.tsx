@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/states";
+import { cn } from "@/lib/utils";
 import { getAboutData, type AboutPicture } from "@/services/about";
 import { editorialImageUrl } from "@/services/storefront";
 
@@ -32,6 +33,12 @@ function Picture({ picture, own, alt = "", sizes, first = false, className }: {
       loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} className={className}
     />
   );
+}
+
+/** The city is not repeated when the address already names it. */
+function placeOf(city: string, address: string): string {
+  const named = city && address.toLowerCase().includes(city.split(",")[0].trim().toLowerCase());
+  return [named ? "" : city, address].filter(Boolean).join("\n");
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -64,7 +71,7 @@ export default async function AboutPage() {
   const details = [
     { icon: icons.mail, name: "Email", value: contact.email, href: `mailto:${contact.email}` },
     { icon: icons.phone, name: "Phone", value: contact.phone, href: `tel:${contact.phone.replace(/[^+\d]/g, "")}` },
-    { icon: icons.location, name: "Location", value: [contact.city, contact.address].filter(Boolean).join("\n") },
+    { icon: icons.location, name: "Location", value: placeOf(contact.city, contact.address) },
     { icon: icons.clock, name: "Support hours", value: contact.support_hours },
     { icon: icons.invoices, name: "GSTIN", value: contact.gstin },
   ].filter((item) => item.value);
@@ -123,7 +130,7 @@ export default async function AboutPage() {
             {page.services.map((service) => (
               <li key={service.title}>
                 <Link href={service.href} className="pg-box pg-lift flex h-full flex-col overflow-hidden">
-                  <Picture picture={service.picture} own={ownPictures[service.href]} sizes="(max-width: 900px) 100vw, 430px" className="aspect-[16/10] w-full object-cover object-[78%_50%]" />
+                  <Picture picture={service.picture} own={ownPictures[service.href]} sizes="(max-width: 900px) 100vw, 430px" className={cn("aspect-[16/10] w-full object-cover", service.href === "/b2b" ? "object-right" : "object-[78%_50%]")} />
                   <span className="flex flex-1 flex-col gap-2 p-6">
                     <strong className="font-display text-xl font-bold">{service.title}</strong>
                     <span className="flex-1 text-muted-foreground">{service.text}</span>

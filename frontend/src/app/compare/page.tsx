@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { mapProduct } from "@/components/catalog/mapProduct";
+import { mapProduct, NEUTRAL_COLOUR } from "@/components/catalog/mapProduct";
+import { SpoolPicture } from "@/components/catalog/SpoolPicture";
 import { FallbackImage } from "@/components/media/FallbackImage";
 import { Alert } from "@/components/ui/alert";
 import { statusLabel } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { icons, productTypeIcons } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { Loading, SkeletonCards } from "@/components/ui/skeleton";
@@ -52,10 +54,14 @@ function joinChoice(products: Product[], added: number | undefined): { chosen: P
 
 function Picture({ product, className }: { product: Product; className: string }) {
   const Icon = productTypeIcons[product.product_type] ?? icons.model;
-  const photo = mapProduct(product).photo;
-  const empty = <Icon size={24} aria-hidden="true" className="text-muted-foreground" />;
+  const card = mapProduct(product);
+  const { photo } = card;
+  const colour = card.variants.find((variant) => variant.hex)?.hex ?? NEUTRAL_COLOUR;
+  const empty = card.model === "spool" && card.ownBrand
+    ? <SpoolPicture colour={colour} spools={card.spools} />
+    : <Icon size={24} aria-hidden="true" className="text-muted-foreground" />;
   return (
-    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-md bg-muted ${className}`}>
+    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-md [background:var(--stage)] ${className}`}>
       {photo ? <FallbackImage src={photo.src} srcSet={photo.srcSet} sizes="8rem" alt="" loading="lazy" className="size-full object-contain" fallback={empty} /> : empty}
     </span>
   );
@@ -68,6 +74,7 @@ export default function ComparePage() {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [list, setList] = useState<{ kind: string; products: Product[]; page: number; more: boolean }>();
+  const [onlyDifferent, setOnlyDifferent] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [result, setResult] = useState<{ key: string; table?: CompareResult; error?: string }>();
 
@@ -135,9 +142,16 @@ export default function ComparePage() {
       : now.length < MOST ? [...now, product] : now);
   }
 
+  const picture = (id: number) => {
+    const product = chosen?.find((item) => item.id === id);
+    return product && <Picture product={product} className="mb-2 h-28 w-32 max-w-full" />;
+  };
   const count = chosen?.length ?? 0;
   const shown = list?.kind === kind ? list : undefined;
   const current = result?.key === key ? result : undefined;
+
+  const rows = current?.table?.attribute_rows ?? [];
+  const differing = rows.filter((row) => new Set(row.values.map((value) => (value || "").trim().toLowerCase())).size > 1);
 
   return (
     <div className="space-y-8 py-4">
@@ -169,30 +183,38 @@ export default function ComparePage() {
         ? <Loading label="Comparing…"><div className="h-64 animate-pulse rounded-lg bg-muted" /></Loading>
         : current.error ? <Alert>{current.error}</Alert>
           : current.table && (
-            <Table label="Comparison" className="min-w-[40rem] [&_td]:align-top">
-              <thead>
-                <tr>
-                  <th scope="col" className="w-32 sm:w-48">Feature</th>
-                  {current.table.products.map((product) => (
-                    <th key={product.id} scope="col">
-                      <Link href={`/products/${product.slug}`} className="inline-flex min-h-11 items-center text-primary hover:underline">{product.name}</Link>
-                      <p className="font-normal text-muted-foreground">{formatPrice(product.min_price_inr)}{gstSuffix(product.gst_rate)}</p>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {current.table.attribute_rows.map((row) => (
-                  <tr key={row.code}>
-                    <th scope="row">
-                      {row.group_name && <span className="block font-normal text-muted-foreground">{row.group_name}</span>}
-                      {row.name}{row.unit ? ` (${row.unit})` : ""}
-                    </th>
-                    {row.values.map((value, index) => <td key={index}>{value || "—"}</td>)}
+            <div className="space-y-3">
+              {!!differing.length && differing.length < rows.length && (
+                <Checkbox className="w-fit text-base" checked={onlyDifferent} onChange={(event) => setOnlyDifferent(event.target.checked)}>
+                  Show only the differences ({differing.length} of {rows.length})
+                </Checkbox>
+              )}
+              <Table label="Comparison" className="min-w-[40rem] [&_td]:align-top">
+                <thead>
+                  <tr>
+                    <th scope="col" className="w-32 sm:w-48">Feature</th>
+                    {current.table.products.map((product) => (
+                      <th key={product.id} scope="col">
+                        {picture(product.id)}
+                        <Link href={`/products/${product.slug}`} className="inline-flex min-h-11 items-center text-primary hover:underline">{product.name}</Link>
+                        <p className="font-normal text-muted-foreground">{formatPrice(product.min_price_inr)}{gstSuffix(product.gst_rate)}</p>
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </Table>
+                </thead>
+                <tbody>
+                  {(onlyDifferent && differing.length ? differing : rows).map((row) => (
+                    <tr key={row.code}>
+                      <th scope="row">
+                        {row.group_name && <span className="block font-normal text-muted-foreground">{row.group_name}</span>}
+                        {row.name}{row.unit ? ` (${row.unit})` : ""}
+                      </th>
+                      {row.values.map((value, index) => <td key={index}>{value || "—"}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </div>
           ))}
 
       {failed ? <ErrorState title="The product list could not be loaded" onRetry={() => setAttempt(attempt + 1)} /> : (

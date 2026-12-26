@@ -4,6 +4,7 @@ Run through import_all.ps1 (on this PC or on the server), or directly:
     python data/Production/import_all.py            (real import)
     AVN_IMPORT_DRY=1 python data/Production/import_all.py   (check only)
     AVN_IMPORT_ONLY=specs python data/Production/import_all.py   (only 7_specs, into a live shop)
+    AVN_IMPORT_ONLY=print python data/Production/import_all.py   (only 8_print_options, into a live shop)
 
 Safety:
 - Everything first runs as a check inside a transaction that is rolled back.
@@ -15,10 +16,12 @@ Safety:
 - Specs only (AVN_IMPORT_ONLY=specs) works on a shop that already has products. It fills only
   what is still empty: a specification or highlight already set in admin is kept, unless
   AVN_IMPORT_FORCE=1.
+- Print options only (AVN_IMPORT_ONLY=print) stops when the shop already has print materials,
+  unless AVN_IMPORT_FORCE=1, so options changed in admin stay.
 
 Environment variables: AVN_IMPORT_DIR (folder with the files, default: this file's folder),
-AVN_IMPORT_DRY=1 (check only), AVN_IMPORT_FORCE=1, AVN_IMPORT_ONLY=specs,
-AVN_BACKEND_DIR (folder with manage.py).
+AVN_IMPORT_DRY=1 (check only), AVN_IMPORT_FORCE=1, AVN_IMPORT_ONLY=specs or
+print, AVN_BACKEND_DIR (folder with manage.py).
 """
 
 from __future__ import annotations
@@ -35,6 +38,7 @@ DATA = Path(os.environ.get("AVN_IMPORT_DIR") or HERE)
 DRY = os.environ.get("AVN_IMPORT_DRY") == "1"
 FORCE = os.environ.get("AVN_IMPORT_FORCE") == "1"
 SPECS_ONLY = os.environ.get("AVN_IMPORT_ONLY") == "specs"
+PRINT_ONLY = os.environ.get("AVN_IMPORT_ONLY") == "print"
 
 for candidate in (os.environ.get("AVN_BACKEND_DIR"), HERE.parents[1] / "backend", Path.cwd()):
     if candidate and (Path(candidate) / "manage.py").exists():
@@ -61,6 +65,15 @@ from cms.models import AboutSettings, Page  # noqa: E402
 from inventory.models import Warehouse  # noqa: E402
 from inventory.wms_csv import import_wms_csv_text  # noqa: E402
 from pricing.master_csv import import_pricing_csv_text  # noqa: E402
+from printing.models import (  # noqa: E402
+    PrintColor,
+    PrintDeliveryOption,
+    PrinterProfile,
+    PrintFinishOption,
+    PrintInfillOption,
+    PrintLayerHeight,
+    PrintMaterial,
+)
 from tax.tax_csv import import_tax_csv_text  # noqa: E402
 
 
@@ -151,6 +164,17 @@ SPEC_STEPS = [
     ("7_specs/04_product_details.csv", "highlights and weights (empty ones only)", product_details_step),
 ]
 
+# The choices on the Custom 3D Printing page (8_print_options). Materials first: the others name them.
+PRINT_STEPS = [
+    ("8_print_options/01_materials.csv", "print materials", admin_step(PrintMaterial)),
+    ("8_print_options/02_colours.csv", "print colours", admin_step(PrintColor)),
+    ("8_print_options/03_layer_heights.csv", "layer heights", admin_step(PrintLayerHeight)),
+    ("8_print_options/04_infill.csv", "infill", admin_step(PrintInfillOption)),
+    ("8_print_options/05_finishes.csv", "finishes", admin_step(PrintFinishOption)),
+    ("8_print_options/06_delivery_options.csv", "delivery options", admin_step(PrintDeliveryOption)),
+    ("8_print_options/07_printers.csv", "printers", admin_step(PrinterProfile)),
+]
+
 # (file, label, how to import). Order matters: each step needs the ones before it.
 STEPS = [
     ("1_catalogue/01_brands.csv", "brands", admin_step(Brand)),
@@ -196,6 +220,8 @@ def run_all(request) -> int:
     total = 0
     if SPECS_ONLY:
         return run_steps(SPEC_STEPS, request)
+    if PRINT_ONLY:
+        return run_steps(PRINT_STEPS, request)
     # Step 0: the new database starts with godown AVN-WH-001; the launch code is W-0001.
     if not Warehouse.objects.filter(code="W-0001").exists():
         renamed = Warehouse.objects.filter(code="AVN-WH-001").update(code="W-0001")
@@ -206,6 +232,10 @@ def run_all(request) -> int:
             print(f"  SKIP {label}: already in the shop (edit it in admin)")
         else:
             steps.append((rel, label, func))
+    if PrintMaterial.objects.exists():
+        print("  SKIP print options: already in the shop (edit them in admin)")
+    else:
+        steps += PRINT_STEPS
     return total + run_steps(steps, request)
 
 
@@ -233,6 +263,10 @@ def main() -> None:
         print("Only the specifications (7_specs).")
         if not Product.objects.exists():
             sys.exit("STOPPED: the shop has no products yet. Run the full import first.")
+    elif PRINT_ONLY:
+        print("Only the print options (8_print_options).")
+        if PrintMaterial.objects.exists() and not FORCE:
+            sys.exit("STOPPED: the shop already has print materials. Edit them in admin, or set AVN_IMPORT_FORCE=1 (-Force).")
     elif ProductVariant.objects.exists() and not FORCE:
         sys.exit(
             f"STOPPED: the shop already has {ProductVariant.objects.count()} SKUs. A second import "
@@ -268,6 +302,9 @@ def main() -> None:
         sys.exit(f"\nSTOPPED: {errors} errors. Nothing was saved.")
     if SPECS_ONLY:
         print(f"\nDONE. Specification values in the shop: {AttributeValue.objects.count()}.")
+        return
+    if PRINT_ONLY:
+        print(f"\nDONE. Print materials in the shop: {PrintMaterial.objects.count()}.")
         return
     print(
         f"\nDONE. Products {Product.objects.count()}, SKUs {ProductVariant.objects.count()}, "

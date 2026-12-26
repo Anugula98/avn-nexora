@@ -4,6 +4,17 @@ import type { StorefrontLink } from "@/services/storefront";
 /** Shop and the categories open a panel of picture cards. Other groups open a short list. */
 export const hasCards = (item: StorefrontLink) => item.href === "/shop" || item.href.startsWith("/categories/");
 
+/**
+ * With one category on sale, the Shop panel would only repeat the item beside it. Shop is then a
+ * plain link. It opens a panel again as soon as there is a second category.
+ */
+export function tidyMenu(links: StorefrontLink[]): StorefrontLink[] {
+  return links.map((item) => {
+    const only = item.href === "/shop" && item.children?.length === 1 ? item.children[0].href : null;
+    return only && links.some((other) => other !== item && other.href === only) ? { ...item, children: [] } : item;
+  });
+}
+
 /** "Filaments" → "filaments", but "3D Printers" → "3D printers" and "PETG" stays. */
 const inSentence = (label: string) => label.replace(/\b[A-Z][a-z]+\b/g, (word) => word.toLowerCase());
 

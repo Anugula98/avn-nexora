@@ -1,0 +1,3 @@
+name,hex_code,materials,is_active,sort_order
+Black,#111827,pla|petg|abs|tpu-95a,true,1
+White,#F8FAFC,pla|petg|abs|tpu-95a,true,2

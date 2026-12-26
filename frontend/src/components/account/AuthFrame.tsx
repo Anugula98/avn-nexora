@@ -17,7 +17,7 @@ export function AuthFrame({ picture = "printer", children }: { picture?: "printe
         {/* eslint-disable-next-line @next/next/no-img-element -- a picture of our own, already in WebP */}
         <img
           src={picture === "printer" ? "/storefront/pages/hero0.webp" : "/storefront/pages/family.webp"} alt=""
-          style={{ objectPosition: picture === "printer" ? "91% 50%" : "50% 60%" }}
+          data-whole={picture === "spools" ? "" : undefined} style={{ objectPosition: picture === "printer" ? "91% 50%" : undefined }}
         />
         <div>
           <h2 id="account-reasons">What you get with an account</h2>

@@ -11,7 +11,7 @@ export function Keyword({ value }: { value?: string }) {
   return <Field label="Keyword or SKU"><Input name="q" defaultValue={value} maxLength={100} /></Field>;
 }
 
-/** A dropdown, or nothing when the catalogue has no values to choose from. */
+/** A dropdown, or nothing when there is no choice to make: fewer than two values and none chosen. */
 export function Choose({ name, label, any = "Any", options, value }: {
   name: string;
   label: string;
@@ -21,7 +21,7 @@ export function Choose({ name, label, any = "Any", options, value }: {
 }) {
   const items = options.map((option) => typeof option === "string" ? { value: option, label: option } : option);
   if (value && !items.some((item) => item.value === value)) items.unshift({ value, label: value });
-  if (!items.length) return null;
+  if (items.length < 2 && !value) return null;
   return (
     <Field label={label}>
       <Select name={name} defaultValue={value ?? ""}>

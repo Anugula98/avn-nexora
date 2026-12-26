@@ -118,6 +118,19 @@ export const getPublishedPolicies = cache(async (): Promise<string[] | null> => 
     return null;
   }
 });
+/** The support address for the footer, or "" when the API does not answer. Cached, unlike getContact(). */
+export const getContactEmail = cache(async (): Promise<string> => {
+  try {
+    const response = await fetch(`${getServerApiBase()}/cms/about/`, {
+      signal: AbortSignal.timeout(3500),
+      next: { revalidate: 30 },
+    });
+    if (!response.ok) return "";
+    return ((await response.json()) as { contact?: { email?: string } }).contact?.email ?? "";
+  } catch {
+    return "";
+  }
+});
 /** Open Graph and Twitter settings with the link-preview picture, if there is one. */
 export function shareMetadata(home: Storefront | null) {
   const images = home?.shareImage ? [{ ...home.shareImage, url: editorialImageUrl(home.shareImage.url) }] : [];

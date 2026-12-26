@@ -7,7 +7,7 @@ vi.mock("@/components/catalog/ProductCard", () => ({ ProductCard: ({ product }: 
 vi.mock("@/services/catalog", () => ({
   fetchProducts: mocks.fetchProducts,
   fetchProductFacets: mocks.facets,
-  fetchBrands: async () => [{ slug: "avn-nexora", name: "AVN Nexora" }],
+  fetchBrands: async () => [{ slug: "avn-nexora", name: "AVN Nexora" }, { slug: "other", name: "Other" }],
   fetchCategories: async () => [{ slug: "pla-filaments", name: "PLA Filaments" }],
 }));
 
@@ -48,9 +48,10 @@ describe("shop list", () => {
     expect(mocks.push).toHaveBeenCalledWith("/shop?material=PLA&sort=price_asc");
   });
 
-  it("leaves empty fields out of the address, and hides a filter without values", async () => {
+  it("leaves empty fields out of the address, and hides a filter without a choice", async () => {
     await show({ sort: "name" }, "/search");
     expect(screen.queryByLabelText("Colour")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Product type")).not.toBeInTheDocument(); // only one type is on sale
     fireEvent.change(screen.getByLabelText("Keyword or SKU"), { target: { value: " PLA+ " } });
     fireEvent.change(screen.getByLabelText("Brand"), { target: { value: "avn-nexora" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
@@ -62,6 +63,16 @@ describe("shop list", () => {
     expect(screen.getByText("30 products")).toBeInTheDocument();
     expect(address("Page 3")).toBe("/shop?material=PLA&page=3");
     expect(screen.getByRole("link", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("says that no printers are sold when somebody looks for one", async () => {
+    const { unmount } = await show({ q: "Printer" });
+    expect(address("Send us your model")).toBe("/custom-print");
+    unmount();
+    mocks.facets.mockResolvedValue({ product_types: [{ value: "filament", label: "Filament" }, { value: "printer", label: "Printer" }] });
+    const second = await show({ q: "printer" });
+    expect(screen.queryByText(/We do not sell/)).not.toBeInTheDocument();
+    second.unmount();
   });
 
   it("tells an empty result from a shop that cannot be reached", async () => {

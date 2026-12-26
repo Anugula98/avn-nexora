@@ -36,6 +36,8 @@ export interface CardProduct {
   minQuantity: number;
   /** The 3D stand-in, or null for products that have none. */
   model: "spool" | "resin" | null;
+  /** Spools in one pack: 1 for a single spool. */
+  spools: number;
   /** The built-in models carry an AVN Nexora label, which is wrong on another brand. */
   ownBrand: boolean;
   finish: "satin" | "matte" | "gloss";
@@ -63,6 +65,11 @@ function labelOf(product: Product): string {
     .replace(/\s+/g, " ")
     .trim();
   return name && name.length <= 22 ? name : product.variants[0]?.material || "Filament";
+}
+
+/** 10 for "Jet Black / 10 x 1 kg", and 1 when the variant is no pack. */
+export function spoolsIn(variantTitle = ""): number {
+  return Number(/(?:^|\/)\s*(\d+)\s*[x×]\s*[\d.]+\s*k?g\s*$/i.exec(variantTitle)?.[1] ?? 1);
 }
 
 export function photoOf(media?: Product["media"][number]): CardPhoto | null {
@@ -121,6 +128,7 @@ export function mapProduct(product: Product): CardProduct {
     text: product.short_description,
     minQuantity: Math.max(1, product.min_order_quantity ?? 1),
     model: MODELS[product.product_type] ?? null,
+    spools: spoolsIn(product.variants[0]?.title),
     ownBrand: /^avn nexora$/i.test(product.brand_name),
     finish: finishOf(`${product.name} ${product.variants[0]?.material ?? ""}`),
     label: labelOf(product),

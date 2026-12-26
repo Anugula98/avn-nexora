@@ -446,9 +446,24 @@ function spools() {
   return { group };
 }
 
+// A value pack: towers of five spools lying flat, all in one colour.
+function spoolPack({ spools: count = 5, ...options } = {}) {
+  const group = new THREE.Group();
+  const one = spool(options);
+  const towers = Math.ceil(count / 5), turns = [-0.35, 0.25, -0.6, 0.1, -0.2];
+  for (let i = 0; i < count; i++) {
+    const item = i ? one.group.clone() : one.group; // the copies share the geometry and the filament
+    item.rotation.set(-Math.PI / 2, 0, turns[(i + (i > 4)) % 5]);
+    item.position.set((Math.floor(i / 5) - (towers - 1) / 2) * 2.12, 0.345 + (i % 5) * 0.69, 0);
+    group.add(item);
+  }
+  return { group, setColor: one.setColor };
+}
+
 // Names match the "3D model" choices in Wagtail.
 export const MODELS = {
   printer: (o) => printer({ layers: 46, segments: 120, progress: 0.72, ...o }),
   scanner, spools, resin, accessories, hotend, services,
+  pack: spoolPack,
   spool: (o) => { const s = spool(o); s.group.position.y = 1; const g = new THREE.Group(); g.add(s.group); return { ...s, group: g }; },
 };

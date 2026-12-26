@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Alert } from "@/components/ui/alert";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -116,6 +117,9 @@ export async function CatalogListing({
   const active = Object.keys(filters).filter((key) => key in words).map((key) => ({ key, text: words[key](filters[key]) }));
   const cleared = href(Object.fromEntries([...active.map(({ key }) => [key, undefined]), ["page", undefined]]));
 
+  // The words "for fast printers" in a filament's text are found too, so say what is not sold here.
+  const wantsPrinter = /\bprinters?\b/i.test(filters.q ?? "") && types.length > 0 && !types.some((item) => item.value === "printer");
+
   const pages = products?.next ? Math.ceil(products.count / products.results.length) : page;
 
   return (
@@ -193,6 +197,12 @@ export async function CatalogListing({
               ))}
               <li><Link href={cleared} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-primary underline">Clear all</Link></li>
             </ul>
+          )}
+          {wantsPrinter && (
+            <Alert tone="info">
+              We do not sell 3D printers. Need something printed?{" "}
+              <Link href="/custom-print" className="font-semibold underline">Send us your model</Link> and we will print it for you.
+            </Alert>
           )}
           {!products ? (
             <ErrorState title="The shop is not available right now">

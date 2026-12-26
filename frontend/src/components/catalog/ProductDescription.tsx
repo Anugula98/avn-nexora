@@ -4,7 +4,7 @@ import { FallbackImage } from "@/components/media/FallbackImage";
 import { cn } from "@/lib/utils";
 import { photoOf } from "./mapProduct";
 import { useProductChoice } from "./ProductChoice";
-import { panelClass } from "./ProductSections";
+import { panelClass, panelTitle } from "./ProductSections";
 
 /**
  * The description, over a picture of the product in use when there is one: the picture that staff
@@ -28,11 +28,11 @@ export function ProductDescription() {
         />
       )}
       <div className={cn(
-        "relative px-5 py-6 wide:p-8",
+        photo ? "relative px-5 py-6 wide:p-8" : "relative px-7 py-[1.625rem]",
         // Over the picture the text is light in both themes: the shade behind it is always dark.
         photo && "wide:min-h-[29.375rem] wide:w-[47%] wide:bg-[linear-gradient(90deg,rgba(2,11,24,.94)_55%,rgba(2,11,24,0))] wide:pr-5 wide:text-[#f3f8ff]",
       )}>
-        <h2 id="description-title" className="mb-3.5 text-balance text-[1.875rem] font-bold leading-[1.12] tracking-[-0.02em]">
+        <h2 id="description-title" className={photo ? "mb-3.5 text-balance text-[1.875rem] font-bold leading-[1.12] tracking-[-0.02em]" : `${panelTitle} mb-3.5`}>
           {product.description_heading || "Description"}
         </h2>
         <div className={cn("space-y-3.5", photo ? "text-muted-foreground wide:text-[#d3e0f0]" : "max-w-prose text-muted-foreground")}>
