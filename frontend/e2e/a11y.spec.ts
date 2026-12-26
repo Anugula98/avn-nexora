@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { putSomethingInTheCart, useRole } from "./support/helpers";
+import { demoBuyer, demoUser, putSomethingInTheCart, useRole } from "./support/helpers";
+import { guestCheckout, payWithTestCheckout } from "./support/shop";
 
 // Key public pages; "@product" and "@category" resolve to the first product in the catalogue, and "@order" to the customer's latest order.
 const PAGES = [
@@ -17,9 +18,22 @@ const OUT = path.join(__dirname, "..", "test-results", "axe");
 // Checked on top of WCAG A/AA: one top-level <main>, and a page heading.
 const EXTRA_RULES = ["landmark-no-duplicate-main", "landmark-main-is-top-level", "page-has-heading-one"];
 
+/** The customer's latest order. On a fresh shop no other test may have placed one yet, so this places it. */
+async function latestOrder(page: Page): Promise<string> {
+  const response = await page.request.get("/api/v1/orders/");
+  expect(response.ok()).toBeTruthy();
+  const orders = (await response.json()) as { order_number: string }[];
+  if (orders.length > 0) return orders[0].order_number;
+  const buyer = { ...demoBuyer("a11y"), email: demoUser("customer").email };
+  // Another test using the same demo customer can clear the shared cart mid-checkout.
+  const { orderNumber } = await guestCheckout(page, buyer).catch(() => guestCheckout(page, buyer));
+  await payWithTestCheckout(page);
+  return orderNumber;
+}
+
 async function resolve(page: Page, route: string): Promise<string> {
   if (!route.startsWith("@")) return route;
-  if (route === "@order") return `/orders/${(await (await page.request.get("/api/v1/orders/")).json())[0].order_number}`;
+  if (route === "@order") return `/orders/${await latestOrder(page)}`;
   const product = (await (await page.request.get("/api/v1/catalog/products/")).json()).results[0];
   return route === "@product" ? `/products/${product.slug}` : `/categories/${product.category_slug}`;
 }
