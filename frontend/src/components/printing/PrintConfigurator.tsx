@@ -1,20 +1,25 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { icons } from "@/components/ui/icons";
+import { segment, segments } from "@/components/three/segments";
 import { Alert } from "@/components/ui/alert";
 import { statusLabel } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
+import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { segment, segments } from "@/components/three/segments";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useSignedIn } from "@/hooks/useSignedIn";
 import { formatPrice } from "@/lib/price";
+import { aboutGrams, estimateGrams, firstChoices, keepRequest, resolveChoices, takeRequest, type PrintChoices } from "@/lib/printChoices";
+import { loadSamplePart, type SamplePart } from "@/lib/three/samplePart";
+import { useHydrated } from "@/hooks/useHydrated";
+import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import { submitQuoteRequest, type QuoteRequestDto } from "@/services/quotations";
 import {
@@ -27,520 +32,469 @@ import {
   getModelFile,
   getPrintOptions,
   initModelUpload,
-  type ModelConfigurationDto,
   type ModelFileDto,
   type PrintOptionsResponse,
   uploadFileToSignedUrl,
 } from "@/services/printing";
+import { Chips, OptionGroup } from "./PrintOptions";
+
 const ModelViewer3D = dynamic(() => import("./ModelViewer3D").then((module) => module.ModelViewer3D), {
   ssr: false,
-  loading: () => <p role="status" className="p-4 text-sm text-muted-foreground">Loading the model viewer…</p>,
+  loading: () => (
+    <div className="pg-box pg-stage pg-canvas grid place-items-center">
+      <p role="status" className="text-muted-foreground">Loading the model viewer…</p>
+    </div>
+  ),
 });
+
+const STEPS = ["Upload", "Print options", "Request a price"];
+const NEXT = [
+  { icon: icons.filters, title: "We check your model", text: "An engineer looks at size, thin walls and supports, and writes to you if something needs to change." },
+  { icon: icons.quotations, title: "You get a quotation", text: "See the price under My Quotations. Accept it and pay online, or ask for a change." },
+  { icon: icons.delivery, title: "We print and send it", text: "Follow your order from your account until it arrives." },
+];
+const number = new Intl.NumberFormat("en-IN");
+const reason = (error: unknown, otherwise: string) => (error instanceof Error && error.message ? error.message : otherwise);
+
+/** The button that opens the file chooser. */
+function FilePicker({ className, busy, onFile, children }: {
+  className: string; busy: boolean; onFile: (file: File) => void; children: ReactNode;
+}) {
+  const hydrated = useHydrated(); // a file chosen before this would be lost
+  return (
+    <label className={className}>
+      {children}
+      <input
+        id="model-file-input" type="file" accept=".stl,.3mf,.obj,.step,.stp" disabled={busy || !hydrated} className="sr-only"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) onFile(file);
+          event.target.value = ""; // the same file can be chosen again after it was changed
+        }}
+      />
+    </label>
+  );
+}
 
 export function PrintConfigurator() {
   const [options, setOptions] = useState<PrintOptionsResponse | null>(null);
-  const [optionsError, setOptionsError] = useState<string>("");
-
+  const [optionsError, setOptionsError] = useState("");
   const [modelFile, setModelFile] = useState<ModelFileDto | null>(null);
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string>("");
-
+  const [sample, setSample] = useState<SamplePart | null>(null);
+  const [uploading, setUploading] = useState("");
+  const [uploadError, setUploadError] = useState("");
+  const [over, setOver] = useState(false);
+  const [choices, setChoices] = useState<PrintChoices>(firstChoices);
   const [scaleUnit, setScaleUnit] = useState<"percent" | "mm">("percent");
-  const [scalePercent, setScalePercent] = useState<number>(100);
-  const [printerId, setPrinterId] = useState<number>(0);
+  const [printerId, setPrinterId] = useState(0);
+  const [busy, setBusy] = useState<"quote" | "estimate" | "">("");
+  const [submitError, setSubmitError] = useState("");
+  const [signInFirst, setSignInFirst] = useState(false);
+  const [quote, setQuote] = useState<QuoteRequestDto | null>(null);
+  const [estimate, setEstimate] = useState<{ total?: string } | null>(null);
+  const signedIn = useSignedIn();
 
-  const [materialId, setMaterialId] = useState<number>(0);
-  const [colorId, setColorId] = useState<number>(0);
-  const [layerHeightId, setLayerHeightId] = useState<number>(0);
-  const [infillId, setInfillId] = useState<number>(0);
-  const [finishId, setFinishId] = useState<number>(0);
-  const [deliveryOptionId, setDeliveryOptionId] = useState<number>(0);
-  const [supportsEnabled, setSupportsEnabled] = useState<boolean>(false);
-  const [quantity, setQuantity] = useState<number>(1);
-  const [notes, setNotes] = useState<string>("");
+  const loadOptions = useCallback(() => {
+    getPrintOptions().then(
+      (answer) => { setOptions(answer); setOptionsError(""); },
+      (error) => setOptionsError(reason(error, "Could not load the print options.")),
+    );
+  }, []);
+  useEffect(loadOptions, [loadOptions]);
 
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string>("");
-  const [savedConfig, setSavedConfig] = useState<ModelConfigurationDto | null>(null);
-  const [quoteSubmitting, setQuoteSubmitting] = useState(false);
-  const [createdQuote, setCreatedQuote] = useState<QuoteRequestDto | null>(null);
-  const [estimate, setEstimate] = useState<{ id: string; total?: string }>();
-  const [estimating, setEstimating] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    getPrintOptions()
-      .then((res) => {
-        if (!active) return;
-        setOptions(res);
-        if (res.materials.length > 0) {
-          setMaterialId(res.materials[0].id);
-        }
-        if (res.delivery_options.length > 0) {
-          setDeliveryOptionId(res.delivery_options[0].id);
-        }
-      })
-      .catch((err) => {
-        if (!active) return;
-        setOptionsError(
-          err instanceof ApiError ? err.message : "Could not load printing options."
-        );
-      });
-    return () => {
-      active = false;
-    };
+  const showModel = useCallback(async (file: ModelFileDto) => {
+    setModelFile(file);
+    if (file.format !== "step") setSignedUrl(await getModelDownloadUrl(file.id));
   }, []);
 
-  // Poll analysis while pending
+  // Back from signing in: the same model and the same choices.
   useEffect(() => {
-    if (!modelFile || modelFile.manual_review_required) return;
-    if (modelFile.analysis_status !== "pending") return;
+    const saved = takeRequest();
+    if (!saved) return;
+    getModelFile(saved.fileId).then(
+      (file) => { setChoices(saved.choices); return showModel(file); },
+    ).catch(() => undefined); // the file is gone: the page starts empty
+  }, [showModel]);
 
+  // Ask again until the size and the volume are known.
+  useEffect(() => {
+    if (!modelFile || modelFile.manual_review_required || modelFile.analysis_status !== "pending") return;
     const timer = setInterval(() => {
-      getModelFile(modelFile.id)
-        .then((updated) => {
-          setModelFile(updated);
-        })
-        .catch(() => undefined);
+      getModelFile(modelFile.id).then(setModelFile, () => undefined);
     }, 2000);
     return () => clearInterval(timer);
   }, [modelFile]);
 
-  const selectedMaterial = useMemo(
-    () => options?.materials.find((m) => m.id === materialId) ?? null,
-    [options, materialId]
-  );
+  const { materials, colors, layers, infills, finishes, deliveries, chosen, complete } = resolveChoices(options, choices);
+  const { scalePercent, quantity } = choices;
 
-  const compatibleColors = useMemo(
-    () => (options?.colors ?? []).filter((c) => c.material_ids.includes(materialId)),
-    [options, materialId]
-  );
-  const compatibleLayerHeights = useMemo(
-    () => (options?.layer_heights ?? []).filter((l) => l.material_ids.includes(materialId)),
-    [options, materialId]
-  );
-  const compatibleInfills = useMemo(
-    () => (options?.infill_options ?? []).filter((i) => i.material_ids.includes(materialId)),
-    [options, materialId]
-  );
-  const compatibleFinishes = useMemo(
-    () => (options?.finish_options ?? []).filter((f) => f.material_ids.includes(materialId)),
-    [options, materialId]
-  );
+  /** Any change makes the last answer out of date. */
+  function choose(change: Partial<PrintChoices>) {
+    setChoices((now) => ({ ...now, ...change }));
+    setQuote(null);
+    setEstimate(null);
+    setSubmitError("");
+  }
 
-  const effectiveColorId = compatibleColors.some((c) => c.id === colorId)
-    ? colorId
-    : (compatibleColors[0]?.id ?? 0);
-  const effectiveLayerHeightId = compatibleLayerHeights.some((l) => l.id === layerHeightId)
-    ? layerHeightId
-    : (compatibleLayerHeights[0]?.id ?? 0);
-  const effectiveInfillId = compatibleInfills.some((i) => i.id === infillId)
-    ? infillId
-    : (compatibleInfills[0]?.id ?? 0);
-  const effectiveFinishId = compatibleFinishes.some((f) => f.id === finishId)
-    ? finishId
-    : (compatibleFinishes[0]?.id ?? 0);
-
-  const selectedColor = compatibleColors.find((c) => c.id === effectiveColorId) ?? null;
-
-  const baseDims = modelFile?.analysis_result?.bounding_box_mm;
-  const scaledDims = useMemo(
-    () => computeScaledDimensions(baseDims, scalePercent),
-    [baseDims, scalePercent]
-  );
-
-  const fitsAnyPrinter = useMemo(() => {
-    if (!options) return true;
-    return checkFitsAnyPrinter(scaledDims, options.printers);
-  }, [options, scaledDims]);
-
+  const baseDims = useMemo(() => {
+    if (!sample) return modelFile?.analysis_result?.bounding_box_mm;
+    const { x, y, z } = sample.model.size;
+    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), z: Number(z.toFixed(1)) };
+  }, [sample, modelFile]);
+  const scaledDims = useMemo(() => computeScaledDimensions(baseDims, scalePercent), [baseDims, scalePercent]);
   const printers = options?.printers ?? [];
-  const previewPrinter = printers.find((printer) => printer.id === printerId) ?? printers[0] ?? null;
+  const printer = printers.find((item) => item.id === printerId) ?? null;
+  const fitsAnyPrinter = checkFitsAnyPrinter(scaledDims, printers);
 
-  const plainWarnings = useMemo(() => {
-    const list: string[] = [...(modelFile?.analysis_result?.warnings ?? [])];
-    if (
-      scaledDims &&
-      !fitsAnyPrinter &&
-      !list.some((w) => w.toLowerCase().includes("build volume"))
-    ) {
-      list.push("At this scale, the model exceeds the build volume of all registered printers.");
-    }
-    return list;
-  }, [modelFile, scaledDims, fitsAnyPrinter]);
+  const warnings = sample ? [] : [...(modelFile?.analysis_result?.warnings ?? [])];
+  if (scaledDims && !fitsAnyPrinter && !warnings.some((text) => text.toLowerCase().includes("build volume"))) {
+    warnings.push("At this scale, the model exceeds the build volume of all registered printers.");
+  }
 
-  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const volumeCm3 = sample?.volumeCm3 ?? modelFile?.analysis_result?.volume_cm3;
+  const triangles = sample?.triangles ?? modelFile?.analysis_result?.triangle_count;
+  const grams = estimateGrams({
+    volumeCm3, scalePercent, density: chosen.material?.density_g_cm3, infillPercent: chosen.infill?.percentage,
+  });
+  const shown = !!sample || !!modelFile;
+  const facts = [
+    { name: "Size", value: scaledDims && `${scaledDims.x} × ${scaledDims.y} × ${scaledDims.z} mm` },
+    { name: "Volume", value: volumeCm3 ? `${(volumeCm3 * (scalePercent / 100) ** 3).toFixed(1)} cm³` : null },
+    { name: "Triangles", value: triangles ? number.format(triangles) : null },
+    { name: "Estimated weight", value: shown && grams ? aboutGrams(grams) : null },
+  ];
 
-    setUploading(true);
+  async function handleFile(file: File) {
+    setUploading(file.name);
     setUploadError("");
-    setSavedConfig(null);
+    setModelFile(null);
     setSignedUrl(null);
-    setScalePercent(100);
-
+    setSample(null);
+    choose({ scalePercent: 100 });
     try {
       const init = await initModelUpload(file);
       await uploadFileToSignedUrl(init.upload_url, file);
-      const completed = await completeModelUpload(init.file.id);
-      setModelFile(completed);
-      if (completed.format !== "step") {
-        const url = await getModelDownloadUrl(completed.id);
-        setSignedUrl(url);
-      }
-    } catch (err) {
-      setUploadError(
-        err instanceof ApiError || err instanceof Error
-          ? err.message
-          : "Could not upload model file."
-      );
+      await showModel(await completeModelUpload(init.file.id));
+    } catch (error) {
+      setUploadError(reason(error, "Could not upload the file. Try again."));
     } finally {
-      setUploading(false);
+      setUploading("");
     }
   }
 
-  function handleTargetWidthMmChange(value: string) {
-    if (!baseDims || baseDims.x <= 0) return;
-    const targetX = Number(value);
-    if (!Number.isFinite(targetX) || targetX <= 0) return;
-    const pct = Math.max(5, Math.min(5000, Number(((targetX / baseDims.x) * 100).toFixed(2))));
-    setScalePercent(pct);
+  async function showSample() {
+    setUploadError("");
+    try {
+      setSample(await loadSamplePart());
+      choose({ scalePercent: 100 });
+    } catch {
+      setUploadError("Could not open the sample part. Check your connection and try again.");
+    }
   }
 
-  async function handleSubmit(event: React.FormEvent) {
+  function saveChoices() {
+    const { material, color, layer, infill, finish, delivery } = chosen;
+    if (!modelFile || !material || !color || !layer || !infill || !finish || !delivery) throw new Error("Choose every print option first.");
+    return configureModelFile(modelFile.id, {
+      material_id: material.id, color_id: color.id, layer_height_id: layer.id, infill_id: infill.id,
+      finish_id: finish.id, delivery_option_id: delivery.id,
+      supports_enabled: material.supports_allowed && choices.supports,
+      quantity, scale_percent: scalePercent, notes: choices.notes,
+    });
+  }
+
+  async function handleQuote(event: FormEvent) {
     event.preventDefault();
     if (!modelFile) return;
-
-    setSubmitting(true);
     setSubmitError("");
-    setSavedConfig(null);
+    if (signedIn === false) return setSignInFirst(true);
+    setBusy("quote");
     try {
-      const cfg = await configureModelFile(modelFile.id, {
-        material_id: materialId,
-        color_id: effectiveColorId,
-        layer_height_id: effectiveLayerHeightId,
-        infill_id: effectiveInfillId,
-        finish_id: effectiveFinishId,
-        delivery_option_id: deliveryOptionId,
-        supports_enabled: selectedMaterial?.supports_allowed ? supportsEnabled : false,
-        quantity,
-        scale_percent: scalePercent,
-        notes,
-      });
-      setSavedConfig(cfg);
-    } catch (err) {
-      setSubmitError(
-        err instanceof ApiError ? err.message : "Could not save model configuration."
-      );
+      const saved = await saveChoices();
+      setQuote(await submitQuoteRequest(saved.id, choices.notes));
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) setSignInFirst(true);
+      else setSubmitError(reason(error, "Could not send the request. Try again."));
     } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleRequestQuote() {
-    if (!savedConfig) return;
-    setQuoteSubmitting(true);
-    setSubmitError("");
-    try {
-      const q = await submitQuoteRequest(savedConfig.id, notes);
-      setCreatedQuote(q);
-    } catch (err) {
-      setSubmitError(
-        err instanceof ApiError ? err.message : "Sign in to submit a quote request."
-      );
-    } finally {
-      setQuoteSubmitting(false);
+      setBusy("");
     }
   }
 
   async function handleEstimate() {
-    if (!savedConfig) return;
-    const id = savedConfig.id;
-    setEstimating(true);
+    setSubmitError("");
+    setEstimate(null);
+    setBusy("estimate");
     try {
-      const response = await estimateSavedPrint(id);
-      setEstimate({ id, total: response.breakdown.total_inr });
-    } catch {
-      setEstimate({ id });
+      const saved = await saveChoices();
+      setEstimate(await estimateSavedPrint(saved.id).then(({ breakdown }) => ({ total: breakdown.total_inr }), () => ({})));
+    } catch (error) {
+      setSubmitError(reason(error, "Could not work out an estimate. Try again."));
     } finally {
-      setEstimating(false);
+      setBusy("");
     }
   }
 
-  const currentStep = createdQuote ? 3 : savedConfig ? 2 : modelFile ? 1 : 0;
+  function setWidth(value: string) {
+    const width = Number(value);
+    if (!baseDims || baseDims.x <= 0 || !Number.isFinite(width) || width <= 0) return;
+    choose({ scalePercent: Math.max(5, Math.min(5000, Number(((width / baseDims.x) * 100).toFixed(2)))) });
+  }
+
+  const currentStep = quote ? 3 : modelFile || sample ? 1 : 0;
+  const summary = [
+    chosen.material && `${quantity} × ${chosen.material.name}`,
+    chosen.color?.name.toLowerCase(),
+    chosen.layer?.label,
+    chosen.infill && `${chosen.infill.label}${/infill/i.test(chosen.infill.label) ? "" : " infill"}`,
+  ].filter(Boolean).join(", ");
 
   return (
-    <div className="space-y-6">
-      <ol className="grid gap-2 text-sm sm:grid-cols-3" aria-label="Custom print progress">
-        {["Upload model", "Set print options", "Review and request quote"].map((step, index) => (
-          <li
-            key={step} aria-current={index === currentStep ? "step" : undefined}
-            className={`flex min-h-11 items-center gap-3 rounded-md border px-3 ${index === currentStep ? "border-primary bg-surface font-semibold" : "border-border text-muted-foreground"}`}
-          >
-            {index < currentStep
-              ? <icons.done size={20} className="text-success" aria-label="Complete" />
-              : <span aria-hidden="true" className="font-display font-bold">{index + 1}</span>}
-            {step}
-          </li>
-        ))}
-      </ol>
-
-      <Card className="space-y-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-xl font-bold">1. Upload your 3D model</h2>
-            <p className="mt-1 text-muted-foreground">
-              STL, 3MF and OBJ files show a 3D preview. Our engineers check STEP files by hand.
-            </p>
-          </div>
-          <label
-            htmlFor="model-file-input"
-            className={buttonVariants({ size: "lg", className: `shrink-0 cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${uploading ? "opacity-60" : ""}` })}
-          >
-            {uploading
-              ? <icons.loading size={20} className="animate-spin" aria-hidden="true" />
-              : <icons.customPrint size={20} aria-hidden="true" />}
-            <span>{uploading ? "Uploading…" : "Choose 3D File"}</span>
-            <input
-              id="model-file-input"
-              type="file"
-              accept=".stl,.3mf,.obj,.step,.stp"
-              onChange={handleFileChange}
-              disabled={uploading}
-              className="sr-only"
-            />
-          </label>
+    <>
+      <div className="pg-print-top">
+        <div>
+          <h1>Custom 3D Printing</h1>
+          <p className="pg-lead mt-3 !max-w-[38.75rem]">Upload your model, choose how it is printed, and ask for a price. You pay only after you accept our quotation.</p>
         </div>
+        <ol className="pg-steps" aria-label="Custom print progress">
+          {STEPS.map((step, index) => (
+            <li key={step} data-state={index < currentStep ? "done" : index === currentStep ? "now" : undefined} aria-current={index === currentStep ? "step" : undefined}>
+              <span>{index < currentStep ? <icons.check size={20} aria-label="Done" /> : index + 1}</span>
+              {step}
+            </li>
+          ))}
+        </ol>
+      </div>
 
-        {uploadError && <Alert>{uploadError}</Alert>}
+      <div className="pg-work">
+        <div className="pg-view">
+          {shown ? (
+            <ModelViewer3D
+              key={sample ? "sample" : modelFile?.id}
+              signedUrl={signedUrl} format={modelFile?.format ?? null} sample={sample}
+              fileName={sample ? "sample-flange.stl" : modelFile?.original_name}
+              scalePercent={scalePercent} colorHex={chosen.color?.hex_code ?? ""} colorName={chosen.color?.name}
+              layerMm={Number(chosen.layer?.height_mm ?? 0)} infill={(chosen.infill?.percentage ?? 20) / 100}
+              dimensionsMm={scaledDims} fitsAnyPrinter={fitsAnyPrinter} printer={printer}
+              action={<FilePicker className="pg-tool" busy={!!uploading} onFile={handleFile}>Change file</FilePicker>}
+            />
+          ) : (
+            <section
+              aria-label="3D model preview" className="pg-box pg-stage"
+              onDragOver={(event: DragEvent) => { event.preventDefault(); setOver(true); }}
+              onDragLeave={(event: DragEvent) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(false); }}
+              onDrop={(event: DragEvent) => {
+                event.preventDefault();
+                setOver(false);
+                const file = event.dataTransfer.files[0];
+                if (file && !uploading) void handleFile(file);
+              }}
+            >
+              <div className="pg-drop" data-over={over}>
+                <span className="pg-drop-icon">
+                  {uploading ? <icons.loading size={24} className="animate-spin" aria-hidden="true" /> : <icons.customPrint size={24} aria-hidden="true" />}
+                </span>
+                <h2>{uploading ? "Uploading your file" : "Drop your 3D file here"}</h2>
+                <p className="max-w-[25rem] break-words text-muted-foreground" role={uploading ? "status" : undefined}>
+                  {uploading || "STL, 3MF and OBJ files open in 3D. Our engineers check STEP files by hand."}
+                </p>
+                {uploadError && <Alert className="text-left">{uploadError}</Alert>}
+                <FilePicker
+                  busy={!!uploading} onFile={handleFile}
+                  className={buttonVariants({ size: "lg", variant: "cart", className: cn("cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary", uploading && "opacity-60") })}
+                >
+                  {uploading ? "Uploading…" : "Choose 3D file"}
+                </FilePicker>
+                {!uploading && <button type="button" className="pg-link min-h-11" onClick={() => void showSample()}>Try our sample part</button>}
+              </div>
+            </section>
+          )}
 
-        {modelFile && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-4 text-sm text-muted-foreground">
-            <span className="break-all font-semibold text-foreground">{modelFile.original_name}</span>
-            <span>Format: {modelFile.format.toUpperCase()}</span>
-            <span>Analysis: {statusLabel(modelFile.analysis_status)}</span>
-            {modelFile.analysis_result?.triangle_count !== undefined && (
-              <span>Triangles: {modelFile.analysis_result.triangle_count.toLocaleString("en-IN")}</span>
-            )}
-          </div>
-        )}
-      </Card>
-
-      {plainWarnings.length > 0 && (
-        <Alert tone="warning">
-          <ul aria-label="Model analysis warnings" className="space-y-1">
-            {plainWarnings.map((warning) => <li key={warning}>{warning}</li>)}
-          </ul>
-        </Alert>
-      )}
-
-      {modelFile?.analysis_error && <Alert>{modelFile.analysis_error}</Alert>}
-
-      <div className="grid items-start gap-6 lg:grid-cols-12">
-        <div className="min-w-0 space-y-4 lg:col-span-7">
-          <ModelViewer3D
-            signedUrl={signedUrl}
-            format={modelFile?.format ?? null}
-            scalePercent={scalePercent}
-            colorHex={selectedColor?.hex_code ?? ""}
-            dimensionsMm={scaledDims}
-            fitsAnyPrinter={fitsAnyPrinter}
-            printer={previewPrinter}
-          />
+          <dl className="pg-facts">
+            {facts.map((fact) => <div key={fact.name}><dt>{fact.name}</dt><dd>{fact.value || "–"}</dd></div>)}
+          </dl>
+          {modelFile && (
+            <p className="text-sm text-muted-foreground">
+              {modelFile.format.toUpperCase()} file. {modelFile.manual_review_required ? "An engineer will check it by hand." : `Analysis: ${statusLabel(modelFile.analysis_status)}`}
+            </p>
+          )}
+          {!!warnings.length && (
+            <Alert tone="warning">
+              <ul aria-label="Model analysis warnings" className="space-y-1">{warnings.map((text) => <li key={text}>{text}</li>)}</ul>
+            </Alert>
+          )}
+          {modelFile?.analysis_error && <Alert>{modelFile.analysis_error}</Alert>}
 
           {baseDims && (
-            <Card className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-lg font-bold">Scale and size</h3>
-                <div role="group" aria-label="Set the size by" className={segments}>
-                  <button type="button" aria-pressed={scaleUnit === "percent"} onClick={() => setScaleUnit("percent")} className={segment(scaleUnit === "percent")}>
-                    Percent (%)
-                  </button>
-                  <button type="button" aria-pressed={scaleUnit === "mm"} onClick={() => setScaleUnit("mm")} className={segment(scaleUnit === "mm")}>
-                    Width (mm)
-                  </button>
+            <details className="pg-more pg-form">
+              <summary>Change the size<icons.down size={20} aria-hidden="true" /></summary>
+              <div>
+                <div role="group" aria-label="Set the size by" className={cn(segments, "justify-self-start")}>
+                  <button type="button" aria-pressed={scaleUnit === "percent"} onClick={() => setScaleUnit("percent")} className={segment(scaleUnit === "percent")}>Percent (%)</button>
+                  <button type="button" aria-pressed={scaleUnit === "mm"} onClick={() => setScaleUnit("mm")} className={segment(scaleUnit === "mm")}>Width (mm)</button>
                 </div>
+                <input
+                  type="range" aria-label="Scale slider (percent)" min={5} max={Math.max(300, Math.ceil(scalePercent))} value={scalePercent}
+                  onChange={(event) => choose({ scalePercent: Number(event.target.value) })} className="h-11 w-full cursor-pointer accent-primary"
+                />
+                {scaleUnit === "percent" ? (
+                  <Field label="Scale (%)">
+                    <Input
+                      type="number" inputMode="numeric" min={5} max={5000} step={1} value={scalePercent}
+                      onChange={(event) => choose({ scalePercent: Math.min(5000, Math.max(5, Number(event.target.value) || 100)) })}
+                    />
+                  </Field>
+                ) : (
+                  <Field label="Target width X (mm)">
+                    <Input type="number" inputMode="decimal" min={1} step={0.5} value={scaledDims?.x ?? baseDims.x} onChange={(event) => setWidth(event.target.value)} />
+                  </Field>
+                )}
+                {!!printers.length && (
+                  <Field label="Compare with the print area of">
+                    <Select value={printer?.id ?? 0} onChange={(event) => setPrinterId(Number(event.target.value))}>
+                      <option value={0}>Do not show</option>
+                      {printers.map((item) => (
+                        <option key={item.id} value={item.id}>{item.name} ({item.build_volume_x_mm} × {item.build_volume_y_mm} × {item.build_volume_z_mm} mm)</option>
+                      ))}
+                    </Select>
+                  </Field>
+                )}
               </div>
+            </details>
+          )}
 
-              {printers.length > 0 && (
-                <Field label="Show build volume of">
-                  <Select id="preview-printer" value={previewPrinter?.id ?? 0} onChange={(e) => setPrinterId(Number(e.target.value))}>
-                    {printers.map((printer) => (
-                      <option key={printer.id} value={printer.id}>
-                        {printer.name} ({printer.build_volume_x_mm} × {printer.build_volume_y_mm} × {printer.build_volume_z_mm} mm)
-                      </option>
+          <section className="pg-next" aria-labelledby="print-next">
+            <h2 id="print-next" className="pg-small">What happens next</h2>
+            <ol>
+              {NEXT.map(({ icon: Icon, title, text }) => (
+                <li key={title}><Icon size={24} aria-hidden="true" /><div><h3>{title}</h3><p className="mt-1 text-muted-foreground">{text}</p></div></li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <form onSubmit={handleQuote} aria-label="Print options" className="pg-box pg-options pg-form">
+          <h2 className="pg-small">Print options</h2>
+          {optionsError ? (
+            <Alert>
+              <p>{optionsError}</p>
+              <Button type="button" variant="outline" className="mt-3" onClick={() => { setOptionsError(""); loadOptions(); }}>Try again</Button>
+            </Alert>
+          ) : !options ? (
+            <div role="status" className="grid gap-4">
+              <p className="text-muted-foreground">Loading the print options…</p>
+              {[0, 1, 2].map((row) => <Skeleton key={row} className="h-20" />)}
+            </div>
+          ) : !materials.length ? (
+            <Alert tone="info">
+              The print options are not ready yet. <Link href="/support">Write to us</Link> with your model and we will help you.
+            </Alert>
+          ) : (
+            <>
+              <OptionGroup name="Material">
+                <Chips
+                  selected={chosen.material!.id} onSelect={(materialId) => choose({ materialId })}
+                  items={materials.map((item) => ({ id: item.id, label: item.name, note: item.note }))}
+                />
+                {chosen.material!.description && <p className="mt-2 text-sm text-muted-foreground">{chosen.material!.description}</p>}
+              </OptionGroup>
+              {!!colors.length && (
+                <OptionGroup name="Colour" value={chosen.color?.name}>
+                  <div className="pg-colours">
+                    {colors.map((item) => (
+                      <button
+                        key={item.id} type="button" aria-label={item.name} title={item.name}
+                        aria-pressed={item.id === chosen.color?.id} onClick={() => choose({ colorId: item.id })}
+                      >
+                        <span style={{ backgroundColor: item.hex_code }} />
+                      </button>
+                    ))}
+                  </div>
+                </OptionGroup>
+              )}
+              {!!layers.length && (
+                <OptionGroup name="Layer height">
+                  <Chips items={layers} selected={chosen.layer!.id} onSelect={(layerHeightId) => choose({ layerHeightId })} />
+                </OptionGroup>
+              )}
+              {!!infills.length && (
+                <OptionGroup name="Infill">
+                  <Chips items={infills} selected={chosen.infill!.id} onSelect={(infillId) => choose({ infillId })} />
+                </OptionGroup>
+              )}
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Finishing">
+                  <Select value={chosen.finish?.id ?? 0} onChange={(event) => choose({ finishId: Number(event.target.value) })} required>
+                    {finishes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </Select>
+                </Field>
+                <Field label="Delivery">
+                  <Select value={chosen.delivery?.id ?? 0} onChange={(event) => choose({ deliveryOptionId: Number(event.target.value) })} required>
+                    {deliveries.map((item) => (
+                      <option key={item.id} value={item.id}>{item.name}{item.estimated_days_label ? ` (${item.estimated_days_label})` : ""}</option>
                     ))}
                   </Select>
                 </Field>
-              )}
-
-              <input
-                type="range"
-                aria-label="Scale slider (percent)"
-                min={5}
-                max={Math.max(300, Math.ceil(scalePercent))}
-                value={scalePercent}
-                onChange={(e) => setScalePercent(Number(e.target.value))}
-                className="h-11 w-full cursor-pointer accent-primary"
-              />
-
-              {scaleUnit === "percent" ? (
-                <Field label="Scale (%)">
-                  <Input
-                    id="scale-percent-input" type="number" inputMode="numeric" min={5} max={5000} step={1} value={scalePercent}
-                    onChange={(e) => setScalePercent(Math.max(5, Number(e.target.value) || 100))}
-                  />
-                </Field>
-              ) : (
-                <Field label="Target width X (mm)">
-                  <Input
-                    id="scale-mm-input" type="number" inputMode="decimal" min={1} step={0.5} value={scaledDims?.x ?? baseDims.x}
-                    onChange={(e) => handleTargetWidthMmChange(e.target.value)}
-                  />
-                </Field>
-              )}
-
-              {scaledDims && (
-                <p className="text-sm text-muted-foreground">
-                  Size now: <strong className="text-foreground">{scaledDims.x} × {scaledDims.y} × {scaledDims.z} mm</strong> ({scalePercent}%)
-                </p>
-              )}
-            </Card>
-          )}
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          onChange={() => { setSavedConfig(null); setCreatedQuote(null); }}
-          aria-label="Print configuration"
-          className="min-w-0 lg:col-span-5"
-        >
-          <Card className="space-y-4">
-            <h2 className="text-xl font-bold">2. Choose the print options</h2>
-
-            {optionsError && <Alert>{optionsError}</Alert>}
-
-            <Field label="Material">
-              <Select id="print-material" value={materialId} onChange={(e) => setMaterialId(Number(e.target.value))} required>
-                {(options?.materials ?? []).map((mat) => <option key={mat.id} value={mat.id}>{mat.name}</option>)}
-              </Select>
-            </Field>
-
-            {compatibleColors.length > 0 && (
-              <div>
-                <span className="mb-1.5 block text-sm font-medium">Colour</span>
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Colour">
-                  {compatibleColors.map((col) => {
-                    const selected = col.id === effectiveColorId;
-                    return (
-                      <button
-                        key={col.id}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => setColorId(col.id)}
-                        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm font-medium ${
-                          selected ? "border-primary bg-primary/10 text-foreground" : "border-input text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        <span className="size-4 rounded-full border border-input" style={{ backgroundColor: col.hex_code }} aria-hidden="true" />
-                        <span>{col.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
-            )}
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Layer height">
-                <Select id="print-layer-height" value={effectiveLayerHeightId} onChange={(e) => setLayerHeightId(Number(e.target.value))} required>
-                  {compatibleLayerHeights.map((lh) => <option key={lh.id} value={lh.id}>{lh.label}</option>)}
-                </Select>
-              </Field>
-              <Field label="Infill">
-                <Select id="print-infill" value={effectiveInfillId} onChange={(e) => setInfillId(Number(e.target.value))} required>
-                  {compatibleInfills.map((inf) => <option key={inf.id} value={inf.id}>{inf.label}</option>)}
-                </Select>
-              </Field>
-              <Field label="Finishing">
-                <Select id="print-finish" value={effectiveFinishId} onChange={(e) => setFinishId(Number(e.target.value))} required>
-                  {compatibleFinishes.map((fin) => <option key={fin.id} value={fin.id}>{fin.name}</option>)}
-                </Select>
-              </Field>
-              <Field label="Delivery">
-                <Select id="print-delivery" value={deliveryOptionId} onChange={(e) => setDeliveryOptionId(Number(e.target.value))} required>
-                  {(options?.delivery_options ?? []).map((del) => (
-                    <option key={del.id} value={del.id}>
-                      {del.name}{del.estimated_days_label ? ` (${del.estimated_days_label})` : ""}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Quantity">
-                <Input
-                  id="print-quantity" type="number" inputMode="numeric" min={1} max={1000} value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-                />
-              </Field>
-              {selectedMaterial?.supports_allowed && (
-                <Checkbox id="print-supports" className="self-end" checked={supportsEnabled} onChange={(e) => setSupportsEnabled(e.target.checked)}>
-                  Include supports
-                </Checkbox>
+              {chosen.material!.supports_allowed && (
+                <Checkbox checked={choices.supports} onChange={(event) => choose({ supports: event.target.checked })}>Include supports</Checkbox>
               )}
-            </div>
-
-            <Field label="Notes (optional)">
-              <Textarea
-                id="print-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)}
-                placeholder="Which side faces up, or how exact it must be"
-              />
-            </Field>
-
-            {submitError && <Alert>{submitError}</Alert>}
-
-            {savedConfig && (
-              <Alert tone="success">
-                <div className="space-y-3">
-                  <p>
-                    Configuration saved for <strong>{savedConfig.material_name}</strong> ({savedConfig.color_name}, {savedConfig.layer_height_label}, qty {savedConfig.quantity}).
-                  </p>
-                  {!createdQuote ? (
-                    <div className="flex flex-wrap gap-2">
-                      <Button type="button" onClick={handleRequestQuote} loading={quoteSubmitting}>
-                        {quoteSubmitting ? "Sending the request…" : "Request Quote"}
-                      </Button>
-                      {!modelFile?.manual_review_required && (
-                        <Button type="button" variant="outline" onClick={() => void handleEstimate()} loading={estimating}>
-                          {estimating ? "Calculating estimate…" : "Estimate print cost"}
-                        </Button>
-                      )}
-                    </div>
-                  ) : (
-                    <p>
-                      Quote <strong>{createdQuote.quote_number}</strong> submitted!{" "}
-                      <Link href={`/quotes/${createdQuote.id}`}>View quote status</Link>
-                    </p>
-                  )}
-                  {estimate?.id === savedConfig.id && (
-                    <p>{estimate.total
-                      ? `Estimated print cost ${formatPrice(estimate.total)} including any tax, before shipping. Request a quote for the final price.`
-                      : "An automatic estimate is not available. Request a quote and we will work out the price."}</p>
-                  )}
+              <div className="pg-quantity">
+                <div>
+                  <p className="pg-option-name" aria-hidden="true">Quantity</p>
+                  <QuantityStepper label="Quantity" value={quantity} max={1000} onChange={(next) => choose({ quantity: next })} className="w-full justify-between" />
                 </div>
+                <Field label="Notes (optional)">
+                  <Input value={choices.notes} maxLength={500} onChange={(event) => choose({ notes: event.target.value })} placeholder="Which side faces up, or how exact it must be" />
+                </Field>
+              </div>
+              {!complete && (
+                <Alert tone="info">Some options for {chosen.material!.name} are not ready yet. Choose another material, or <Link href="/support">write to us</Link>.</Alert>
+              )}
+            </>
+          )}
+
+          <div className="grid gap-3 border-t border-border pt-5">
+            <p>
+              <strong className="font-semibold">{!shown ? "No model yet" : summary || "Choose the print options"}</strong>
+              <span className="block text-muted-foreground">
+                {!shown ? "Upload a model to ask for a price."
+                  : sample ? "This is our sample part. Upload your own model to ask for a price."
+                    : grams ? `${aboutGrams(grams * quantity)} of filament in all` : "We work out the weight when we check your model."}
+              </span>
+            </p>
+            {submitError && <Alert>{submitError}</Alert>}
+            {signInFirst && modelFile && (
+              <Alert tone="info">
+                <Link href="/login?next=/custom-print" onClick={() => keepRequest({ fileId: modelFile.id, choices })}>Sign in</Link> to ask for a price. Your model and your choices stay here.
               </Alert>
             )}
-
-            <Button
-              type="submit" size="lg" className="w-full" loading={submitting}
-              variant={savedConfig ? "outline" : "default"} disabled={!modelFile || !options || uploading}
-            >
-              {submitting ? "Saving…" : "Save Configuration"}
-            </Button>
-            {!modelFile && <p className="text-center text-sm text-muted-foreground">Upload a model first.</p>}
-          </Card>
+            {quote ? (
+              <Alert tone="success">
+                Quotation <strong>{quote.quote_number}</strong> requested. We will check your model and send you a price.{" "}
+                <Link href={`/quotes/${quote.id}`}>See your quotation</Link>
+              </Alert>
+            ) : (
+              <Button type="submit" size="lg" variant="cart" className="w-full" loading={busy === "quote"} disabled={!modelFile || !complete || !!busy}>
+                {busy === "quote" ? "Sending your request…" : modelFile ? "Request a quotation" : "Upload a model first"}
+              </Button>
+            )}
+            {modelFile && !modelFile.manual_review_required && complete && !quote && (
+              <Button type="button" variant="outline" loading={busy === "estimate"} disabled={!!busy} onClick={() => void handleEstimate()}>
+                {busy === "estimate" ? "Working it out…" : "Estimate the print cost"}
+              </Button>
+            )}
+            {estimate && (
+              <p role="status">
+                {estimate.total
+                  ? `Estimated print cost ${formatPrice(estimate.total)} including any tax, before shipping. Request a quotation for the final price.`
+                  : "An automatic estimate is not available. Request a quotation and we will work out the price."}
+              </p>
+            )}
+            <p className="text-center text-sm text-muted-foreground">Free to ask. We reply with a price before you pay.</p>
+          </div>
         </form>
       </div>
-    </div>
+    </>
   );
 }

@@ -107,6 +107,8 @@ Materials offered for custom prints.
 | `name` | varchar(80) | No | — | unique |
 | `code` | varchar(40) | No | — | unique |
 | `description` | varchar(255) | No | — | — |
+| `note` | varchar(24) | No | `''` | Shown under the name on the button, for example: Tough |
+| `density_g_cm3` | numeric(5, 3) | Yes | — | From the maker's data sheet. The shop uses it only for the estimated weight, which it hides while this is empty. |
 | `supports_allowed` | boolean | No | `True` | — |
 | `is_active` | boolean | No | `True` | index |
 | `sort_order` | integer | No | `0` | — |
@@ -151,6 +153,7 @@ Layer heights offered for custom prints.
 | `id` | bigint | No | — | primary key |
 | `label` | varchar(40) | No | — | unique |
 | `height_mm` | numeric(5, 3) | No | — | — |
+| `note` | varchar(24) | No | `''` | Shown under the name on the button, for example: Smooth |
 | `is_active` | boolean | No | `True` | index |
 | `sort_order` | integer | No | `0` | — |
 | `materials` | many-to-many | — | — | → [`printing.PrintMaterial`](printing.md#db-118--printingprintmaterial) through `printing_printlayerheight_materials` |
@@ -177,6 +180,7 @@ Infill percentages offered for custom prints.
 | `id` | bigint | No | — | primary key |
 | `label` | varchar(40) | No | — | unique |
 | `percentage` | integer | No | — | — |
+| `note` | varchar(24) | No | `''` | Shown under the name on the button, for example: Strong |
 | `is_active` | boolean | No | `True` | index |
 | `sort_order` | integer | No | `0` | — |
 | `materials` | many-to-many | — | — | → [`printing.PrintMaterial`](printing.md#db-118--printingprintmaterial) through `printing_printinfilloption_materials` |

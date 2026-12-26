@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SignInLink } from "@/components/account/SignInLink";
 import type { ReactNode } from "react";
 import { Button, buttonVariants } from "./button";
 import { icons, type LucideIcon } from "./icons";
@@ -47,8 +47,8 @@ export function ErrorState({ title = "This could not be loaded", text = "Please 
 export function SignInNeeded({ what, heading }: { what: string; heading?: StateProps["heading"] }) {
   return (
     <State icon={icons.account} title={`Sign in to ${what}`} heading={heading}>
-      <Link href="/login" className={buttonVariants()}>Sign in</Link>
-      <Link href="/register" className={buttonVariants({ variant: "outline" })}>Create account</Link>
+      <SignInLink className={buttonVariants()}>Sign in</SignInLink>
+      <SignInLink to="/register" className={buttonVariants({ variant: "outline" })}>Create account</SignInLink>
     </State>
   );
 }

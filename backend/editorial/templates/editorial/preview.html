@@ -29,6 +29,11 @@
         {% endfor %}
       {% else %}
         {% if page.intro %}<p>{{ page.intro }}</p>{% endif %}
+        {% if page.policy_text %}{{ page.policy_text|richtext }}{% endif %}
+        {% if page.hero_title %}<h2>{{ page.hero_title }}</h2><p>{{ page.hero_text }}</p>{% endif %}
+        {% if page.who_text %}<h2>{{ page.who_title }}</h2>{{ page.who_text|richtext }}{% endif %}
+        {% for block in page.points %}<p>{{ block.value }}</p>{% endfor %}
+        {% for block in page.services %}<h3>{{ block.value.title }}</h3><p>{{ block.value.text }}</p>{% endfor %}
         {% for block in page.body %}
           {% if block.block_type == "heading" %}<h2>{{ block.value }}</h2>{% endif %}
           {% if block.block_type == "paragraph" %}{% include_block block %}{% endif %}

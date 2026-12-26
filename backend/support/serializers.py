@@ -189,6 +189,9 @@ class TransitionServiceRequestSerializer(serializers.Serializer):
 
 
 class HelpArticleSerializer(serializers.ModelSerializer):
+    topic_name = serializers.CharField(source="topic.name", read_only=True, default="")
+    topic_icon = serializers.CharField(source="topic.icon", read_only=True, default="")
+
     class Meta:
         model = HelpArticle
         fields = [
@@ -196,6 +199,8 @@ class HelpArticleSerializer(serializers.ModelSerializer):
             "title",
             "slug",
             "category",
+            "topic_name",
+            "topic_icon",
             "summary",
             "body",
             "is_faq",

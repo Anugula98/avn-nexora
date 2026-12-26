@@ -4576,6 +4576,24 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/catalog/spool-prices/:
+    get:
+      operationId: catalog_spool_prices_retrieve
+      description: One spool against the packs, at today's shop prices. Empty when
+        there are no packs.
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/catalog/stock-alerts/:
     post:
       operationId: catalog_stock_alerts_create
@@ -12032,6 +12050,14 @@ components:
           pattern: ^[-a-zA-Z0-9_]+$
         category:
           $ref: '#/components/schemas/SupportCategoryEnum'
+        topic_name:
+          type: string
+          readOnly: true
+          default: ''
+        topic_icon:
+          type: string
+          readOnly: true
+          default: ''
         summary:
           type: string
           maxLength: 300
@@ -12054,6 +12080,8 @@ components:
       - title
       - slug
       - category
+      - topic_name
+      - topic_icon
       - summary
       - body
       - is_faq
@@ -18936,6 +18964,8 @@ components:
       - installation
       - repair
       - warranty
+      - custom_print
+      - return
       type: string
       description: |-
         * `order` - Order
@@ -18944,6 +18974,8 @@ components:
         * `installation` - Installation
         * `repair` - Repair
         * `warranty` - Warranty
+        * `custom_print` - Custom printing
+        * `return` - Return
     SupportTicket:
       type: object
       properties:

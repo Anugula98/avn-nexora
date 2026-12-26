@@ -2665,7 +2665,7 @@ List filter values with their counts.
 | Access | Public |
 | Authentication | None needed |
 | View | `catalog.views.ProductFacetsView` |
-| Services | `catalog.attribute_services.get_dynamic_attribute_facets`, `catalog.services.search_products` |
+| Services | `catalog.attribute_services.get_dynamic_attribute_facets`, `catalog.services.public_products`, `catalog.services.search_products` |
 | Related tables | `catalog.AttributeDefinition`, `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductTypeAttribute`, `catalog.ProductVariant` |
 | Called by | `frontend/src/services/catalog.ts` |
 
@@ -2832,6 +2832,27 @@ Suggest products while the customer types.
 | --- | --- | --- | --- | --- |
 | `q` | query | string | No | Read by the code |
 | `include_categories` | query | string | No | Read by the code |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+
+The schema does not describe the 200 body; see the view.
+
+## API-395 · GET `/api/v1/catalog/spool-prices/`
+
+List what one spool costs, and what a pack saves.
+
+| | |
+| --- | --- |
+| Access | Public |
+| Authentication | None needed |
+| View | `catalog.views.SpoolPricesView` |
+| Services | `catalog.spools.spool_prices` |
+| Related tables | `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductVariant` |
+| Called by | No shop page found; staff tool, provider or API only |
 
 **Responses**
 

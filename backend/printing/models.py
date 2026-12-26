@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import secrets
 import uuid
+from decimal import Decimal
 
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -141,6 +143,18 @@ class PrintMaterial(models.Model):
     name = models.CharField(max_length=80, unique=True)
     code = models.SlugField(max_length=40, unique=True)
     description = models.CharField(max_length=255, blank=True)
+    note = models.CharField(
+        "short note", max_length=24, blank=True, default="", db_default="",
+        help_text="Shown under the name on the button, for example: Tough",
+    )
+    density_g_cm3 = models.DecimalField(
+        "density (g/cm³)", max_digits=5, decimal_places=3, null=True, blank=True,
+        validators=[MinValueValidator(Decimal("0.1"))],
+        help_text=(
+            "From the maker's data sheet. The shop uses it only for the estimated weight, "
+            "which it hides while this is empty."
+        ),
+    )
     supports_allowed = models.BooleanField(default=True)
     is_active = models.BooleanField(default=True, db_index=True)
     sort_order = models.PositiveIntegerField(default=0)
@@ -173,6 +187,10 @@ class PrintLayerHeight(models.Model):
 
     label = models.CharField(max_length=40, unique=True)
     height_mm = models.DecimalField(max_digits=5, decimal_places=3)
+    note = models.CharField(
+        "short note", max_length=24, blank=True, default="", db_default="",
+        help_text="Shown under the name on the button, for example: Smooth",
+    )
     materials = models.ManyToManyField(PrintMaterial, related_name="layer_heights", blank=True)
     is_active = models.BooleanField(default=True, db_index=True)
     sort_order = models.PositiveIntegerField(default=0)
@@ -192,6 +210,10 @@ class PrintInfillOption(models.Model):
 
     label = models.CharField(max_length=40, unique=True)
     percentage = models.PositiveIntegerField()
+    note = models.CharField(
+        "short note", max_length=24, blank=True, default="", db_default="",
+        help_text="Shown under the name on the button, for example: Strong",
+    )
     materials = models.ManyToManyField(PrintMaterial, related_name="infill_options", blank=True)
     is_active = models.BooleanField(default=True, db_index=True)
     sort_order = models.PositiveIntegerField(default=0)

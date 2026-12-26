@@ -88,3 +88,48 @@ Blog posts in Wagtail.
 | `published_date` | date | No | — | — |
 | `intro` | varchar(250) | No | — | — |
 | `body` | jsonb | No | — | — |
+
+## DB-170 · editorial.PolicyPage
+
+Shipping, Returns, Privacy, Terms and Warranty in Wagtail.
+
+| | |
+| --- | --- |
+| Table | `editorial_policypage` |
+| Primary key | `page_ptr_id` |
+| Owner | `editorial`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted. Wagtail keeps revisions |
+| Points to | `wagtailcore.Page` |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `page_ptr_id` | integer | No | — | primary key; → `wagtailcore.Page`, on delete CASCADE; index |
+| `policy_text` | text | No | — | Replace everything in [square brackets] and have it checked before you publish. {{return_window_days}}, {{upload_retention_days}} and {{warranty_shipping}} show the current setting from Django admin. |
+
+## DB-171 · editorial.AboutPage
+
+Text and pictures of the About page in Wagtail.
+
+| | |
+| --- | --- |
+| Table | `editorial_aboutpage` |
+| Primary key | `page_ptr_id` |
+| Owner | `editorial`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted. Wagtail keeps revisions |
+| Points to | `wagtailcore.Page` |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `page_ptr_id` | integer | No | — | primary key; → `wagtailcore.Page`, on delete CASCADE; index |
+| `hero_title` | varchar(90) | No | — | — |
+| `hero_text` | varchar(300) | No | — | — |
+| `hero_picture` | varchar(500) | No | — | A Cloudinary picture link. Leave empty to use the shop's own picture. |
+| `hero_picture_alt` | varchar(160) | No | — | — |
+| `who_title` | varchar(90) | No | — | — |
+| `who_text` | text | No | — | — |
+| `who_picture` | varchar(500) | No | — | A Cloudinary picture link. Leave empty to use the shop's own picture. |
+| `who_picture_alt` | varchar(160) | No | — | — |
+| `points` | jsonb | No | — | — |
+| `services` | jsonb | No | — | — |

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { SignInLink } from "@/components/account/SignInLink";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge, statusLabel } from "@/components/ui/badge";
@@ -230,7 +231,7 @@ export function OrderDetails({ number }: { number: string }) {
         <Breadcrumb items={way} />
         {problem === "missing" ? (
           <EmptyState icon={icons.orders} title="This order was not found" heading="h1" text="Sign in with the account you ordered with. If you ordered as a guest, track the order with your email address and tracking code.">
-            <Link href="/login" className={buttonVariants()}>Sign in</Link>
+            <SignInLink className={buttonVariants()}>Sign in</SignInLink>
             <Link href={`/tracking?order=${encodeURIComponent(number)}`} className={buttonVariants({ variant: "outline" })}>Track order</Link>
           </EmptyState>
         ) : problem ? <ErrorState title="Your order could not be loaded" heading="h1" onRetry={() => void load().catch(fail)} />

@@ -9,6 +9,7 @@ urlpatterns = [
     path(
         "catalog/stock-alerts/", views.StockAlertCreateView.as_view(), name="catalog-stock-alerts"
     ),
+    path("catalog/spool-prices/", views.SpoolPricesView.as_view(), name="catalog-spool-prices"),
     path("catalog/facets/", views.ProductFacetsView.as_view(), name="catalog-facets"),
     path(
         "catalog/products/<slug:slug>/",

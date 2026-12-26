@@ -31,6 +31,8 @@ class SupportTicket(models.Model):
     CAT_INSTALLATION = "installation"
     CAT_REPAIR = "repair"
     CAT_WARRANTY = "warranty"
+    CAT_CUSTOM_PRINT = "custom_print"
+    CAT_RETURN = "return"
     CATEGORY_CHOICES = [
         (CAT_ORDER, "Order"),
         (CAT_PRODUCT, "Product"),
@@ -38,6 +40,8 @@ class SupportTicket(models.Model):
         (CAT_INSTALLATION, "Installation"),
         (CAT_REPAIR, "Repair"),
         (CAT_WARRANTY, "Warranty"),
+        (CAT_CUSTOM_PRINT, "Custom printing"),
+        (CAT_RETURN, "Return"),
     ]
 
     PRIO_LOW = "low"
@@ -309,6 +313,28 @@ class ServiceRequestStatusHistory(models.Model):
         ordering = ["created_at", "id"]
 
 
+class HelpTopic(models.Model):
+    """A topic button on the Support page, edited in Wagtail."""
+
+    class Icon(models.TextChoices):
+        DELIVERY = "delivery", "Delivery van"
+        PAYMENT = "payment", "Bank card"
+        PRINT = "print", "3D part"
+        FILAMENT = "filament", "Filament spool"
+        RETURN = "return", "Return arrow"
+        HELP = "help", "Question mark"
+
+    name = models.CharField(max_length=60, unique=True)
+    icon = models.CharField(max_length=12, choices=Icon.choices, default=Icon.HELP)
+    position = models.PositiveSmallIntegerField(default=10, help_text="Lower numbers come first.")
+
+    class Meta:
+        ordering = ["position", "name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class HelpArticle(models.Model):
     """CMS-ready FAQ and help article for self-service support."""
 
@@ -320,6 +346,26 @@ class HelpArticle(models.Model):
     )
     summary = models.CharField(max_length=300, blank=True, default="")
     body = models.TextField()
+    topic = models.ForeignKey(
+        HelpTopic,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="articles",
+        help_text="The button on the Support page that shows this answer.",
+    )
+    # The database defaults let the version that is still running add rows during a deploy.
+    position = models.PositiveSmallIntegerField(
+        default=10, db_default=10, help_text="Lower numbers come first within the topic."
+    )
+    review_note = models.CharField(
+        "note for staff",
+        max_length=300,
+        blank=True,
+        default="",
+        db_default="",
+        help_text="Never shown in the shop. Empty it once you have checked the answer.",
+    )
     is_faq = models.BooleanField(default=False, db_index=True)
     is_published = models.BooleanField(default=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)

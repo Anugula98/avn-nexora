@@ -11,7 +11,6 @@ export function TrustStrip() {
     freeShippingThreshold
       ? { icon: icons.delivery, title: "Free shipping", text: `On orders above ${rupees.format(freeShippingThreshold)}` }
       : { icon: icons.delivery, title: "Delivery across India", text: "Shipping cost shown before you pay" },
-    { icon: icons.warranty, title: "Warranty", text: "Cover is listed on each product page" },
     { icon: icons.securePayment, title: "Secure payments", text: "Processed by Razorpay" },
     { icon: icons.support, title: "Support", text: "Raise a ticket and follow the reply" },
   ];

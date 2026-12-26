@@ -11,7 +11,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.rbac import RBACPermission
+from accounts.rbac import RBACPermission, has_permission
 from audit.services import record_audit_event
 from cms.models import AboutSettings, Banner, BlogPost, NavigationItem, Page, RedirectRule
 from cms.policy_values import fill_policy_values
@@ -36,6 +36,7 @@ from cms.services import (
     resolve_redirect,
     seed_default_legal_pages,
 )
+from cms.wagtail_pages import policy_page, policy_pages, policy_payload
 from common.ratelimit import get_client_ip, is_rate_limited
 from support.models import SupportTicket
 from support.services import create_ticket
@@ -66,15 +67,21 @@ class PublicPageDetailView(APIView):
 
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, slug: str) -> Response:
-        get_object_or_404(Page, slug=slug)
         preview = request.query_params.get("preview") == "true"
+        site_url = getattr(settings, "PUBLIC_SITE_URL", "http://localhost")
+        if policy := policy_page(slug):
+            if policy.live or (preview and has_permission(request.user, "accounts.manage_content")):
+                return Response(policy_payload(policy, site_url=site_url))
+            return Response(
+                {"detail": "This page is not published."}, status=status.HTTP_403_FORBIDDEN
+            )
+        get_object_or_404(Page, slug=slug)
         try:
             page = get_public_page(slug=slug, preview=preview, user=request.user)
         except PermissionError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
         data = dict(PageSerializer(page).data)
         data["body"] = fill_policy_values(page.body)
-        site_url = getattr(settings, "PUBLIC_SITE_URL", "http://localhost")
         data["structured_data"] = build_page_structured_data(page=page, site_url=site_url)
         return Response(data, status=status.HTTP_200_OK)
 
@@ -84,8 +91,11 @@ class PublicLegalListView(APIView):
 
     @extend_schema(responses=PageSerializer(many=True))
     def get(self, request: Request) -> Response:
-        qs = Page.objects.filter(page_type=Page.TYPE_LEGAL, status=Page.STATUS_PUBLISHED)
-        pages = [
+        in_wagtail = policy_pages()
+        qs = Page.objects.filter(
+            page_type=Page.TYPE_LEGAL, status=Page.STATUS_PUBLISHED
+        ).exclude(slug__in=[page.slug for page in in_wagtail])
+        pages = [policy_payload(page) for page in in_wagtail if page.live] + [
             {**page, "body": fill_policy_values(page["body"])}
             for page in PageSerializer(qs, many=True).data
         ]

@@ -20,6 +20,7 @@ KEPT_AS_DROPDOWN = {
     "taggit.TaggedItem.content_type",
     "inventory.GoodsReceiptItem.purchase_order_item",
     "labels.LabelJob.template_version",
+    "support.HelpArticle.topic",  # five topics, edited in Wagtail
 }
 
 

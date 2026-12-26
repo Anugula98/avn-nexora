@@ -13,10 +13,12 @@ test("a new customer asks for the verification email again", async ({ page }, in
   await page.setExtraHTTPHeaders({ "X-Forwarded-For": `10.${part()}.${part()}.${part()}` });
 
   await page.goto("/register");
+  await page.getByLabel("Full name").fill("DEMO New Customer");
   await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Phone").fill("9876543210");
   await page.getByLabel(/^Password/).fill(password);
-  await page.getByRole("button", { name: "Register" }).click();
-  await expect(page.getByText(/Registration successful/)).toBeVisible();
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
   await again.click();
   await expect(page.getByText(/we have sent a new link/)).toBeVisible();
   const axe = await new AxeBuilder({ page }).include("main").analyze();

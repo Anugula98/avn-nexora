@@ -2,7 +2,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from wagtail.models import Site
 
-from editorial.models import EditorialHomePage
+from editorial.content_pages import POLICIES, about_values, headings_html
+from editorial.models import AboutPage, EditorialHomePage, PolicyPage
 
 
 def link(label, href, description=""):
@@ -145,6 +146,13 @@ class Command(BaseCommand):
             ],
         )
         site.root_page.add_child(instance=home)
+        for slug, (title, headings) in POLICIES.items():
+            home.add_child(
+                instance=PolicyPage(
+                    title=title, slug=slug, policy_text=headings_html(headings), live=False
+                )
+            )
+        home.add_child(instance=AboutPage(**about_values()))
         revision = home.save_revision()
         if options["publish"]:
             revision.publish()

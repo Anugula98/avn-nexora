@@ -1,5 +1,6 @@
 import { apiRequest, apiUrl } from "@/services/api";
 import { getServerApiBase } from "@/services/catalog";
+import { siteDetails } from "@/lib/site";
 
 export interface AboutCapability {
   icon?: string;
@@ -29,6 +30,23 @@ export interface AboutContactInfo {
   social: { label: string; href: string }[];
 }
 
+export interface AboutPicture { src: string; srcset: string; alt: string }
+
+/** What is written on the About page in Wagtail. */
+export interface AboutPageText {
+  seo_title: string;
+  seo_description: string;
+  hero_title: string;
+  hero_text: string;
+  /** Null until a picture is chosen: the shop then shows its own. */
+  hero_picture: AboutPicture | null;
+  who_title: string;
+  who_html: string;
+  who_picture: AboutPicture | null;
+  points: string[];
+  services: { title: string; text: string; link_label: string; href: string; picture: AboutPicture | null }[];
+}
+
 export interface AboutPayload {
   title: string;
   tagline: string;
@@ -41,6 +59,7 @@ export interface AboutPayload {
   capabilities: AboutCapability[];
   highlights: AboutHighlight[];
   stats?: AboutStat[];
+  page?: AboutPageText;
   structured_data?: Record<string, unknown>;
 }
 
@@ -70,6 +89,12 @@ export async function getAboutData(): Promise<AboutPayload | null> {
   } catch {
     return null;
   }
+}
+
+/** How to reach us, for the pages that show it. A detail that is not set is empty. */
+export async function getContact(): Promise<{ email: string; hours: string }> {
+  const contact = (await getAboutData())?.contact;
+  return { email: contact?.email || siteDetails().email, hours: contact?.support_hours ?? "" };
 }
 
 export function submitContactInquiry(payload: ContactInquiryPayload): Promise<ContactInquiryResponse> {

@@ -61,6 +61,8 @@ export interface Storefront {
   sections: StorefrontSection[];
   /** Filaments on sale, for the moving strip. `hex` is "" where no variant has a colour value. */
   filaments?: { label: string; href: string; hex: string }[];
+  /** The kinds of product on sale now, such as "filament". */
+  productTypes?: string[];
   announcement: StorefrontLink[];
   navigation: StorefrontLink[];
   footer: StorefrontLink[];

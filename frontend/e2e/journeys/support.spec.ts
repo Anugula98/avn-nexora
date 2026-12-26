@@ -5,11 +5,11 @@ test("support ticket, staff reply, and internal notes stay private", async ({ pa
   await useRole(page, "customer");
   await page.goto("/support");
   const subject = `DEMO printer jams ${Date.now()}`;
-  await page.getByLabel("Category").selectOption("technical");
+  await page.getByRole("combobox", { name: "Topic" }).selectOption("technical");
   await page.getByLabel("Subject").fill(subject);
-  await page.getByLabel("Describe your issue").fill("DEMO: the extruder clicks after 10 minutes.");
+  await page.getByLabel("What happened?").fill("DEMO: the extruder clicks after 10 minutes.");
   const created = page.waitForResponse((r) => r.url().endsWith("/support/tickets/") && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Submit Ticket" }).click();
+  await page.getByRole("button", { name: "Send to support" }).click();
   const ticket = await (await created).json();
   await expect(page.getByText(`${ticket.ticket_number} — ${subject}`)).toBeVisible();
 

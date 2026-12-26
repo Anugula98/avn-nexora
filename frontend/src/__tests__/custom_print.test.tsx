@@ -67,12 +67,12 @@ describe("Phase 3C Custom Printing Helpers & Configurator", () => {
     });
 
     // Initially PLA is selected -> Electric Cyan is visible, Translucent Grey is hidden
-    expect(screen.getByText("Electric Cyan")).toBeInTheDocument();
-    expect(screen.queryByText("Translucent Grey")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Electric Cyan" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Translucent Grey" })).not.toBeInTheDocument();
 
     // Switch material to Resin -> Translucent Grey appears, Electric Cyan hides
-    fireEvent.change(screen.getByLabelText("Material"), { target: { value: "2" } });
-    expect(screen.getByText("Translucent Grey")).toBeInTheDocument();
-    expect(screen.queryByText("Electric Cyan")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Resin" }));
+    expect(screen.getByRole("button", { name: "Translucent Grey" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Electric Cyan" })).not.toBeInTheDocument();
   });
 });

@@ -76,7 +76,7 @@ describe("cart page", () => {
     render(<CartPage />);
     fireEvent.click(await screen.findByRole("button", { name: /^Save for later/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Sign in to save an item for later.");
-    expect(within(screen.getByRole("alert")).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
+    expect(within(screen.getByRole("alert")).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login?next=/cart");
   });
 
   it("offers another try when the cart cannot be loaded", async () => {

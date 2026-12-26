@@ -55,10 +55,7 @@ def test_public_about_reads_env_fallback_and_live_catalog_stats(monkeypatch):
     ]
     assert data["capabilities"] == []
     assert data["highlights"] == []
-    assert data["stats"] == [
-        {"label": "Products in catalog", "value": "1"},
-        {"label": "Product categories", "value": "1"},
-    ]
+    assert data["stats"] == []  # its spool weight is not known, so nothing can be counted
     assert data["structured_data"]["@type"] == "AboutPage"
 
 

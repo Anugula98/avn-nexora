@@ -1,8 +1,8 @@
 import {
-  ArrowDownToLine, ArrowRight, Box, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
+  ArrowDownToLine, ArrowRight, Box, Building2, Check, CreditCard, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
   CircleHelp, Clock, Cog, Download, ExternalLink, Eye, FileText, FlaskConical, Gauge, GitCompare, Headphones, Heart, Hexagon, ImageOff, Info, LayoutGrid,
   List, LoaderCircle, LockKeyhole, Mail, MapPin, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Phone, Play, Plug, Plus,
-  Printer, ReceiptIndianRupee, RotateCcw, Rotate3d, Ruler, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Sparkles, Spool, Sun,
+  Printer, ReceiptIndianRupee, RotateCcw, RotateCcwSquare, RotateCwSquare, Rotate3d, Ruler, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Sparkles, Spool, Sun,
   Thermometer, Trash2, TriangleAlert, Truck, Undo2, Upload, UserRound, Waves, Weight, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
 } from "lucide-react";
 
@@ -36,6 +36,7 @@ export const icons = {
   warranty: ShieldCheck,
   support: Headphones,
   securePayment: LockKeyhole,
+  payment: CreditCard,
   account: UserRound,
 
   // Pictures and 3D
@@ -47,6 +48,8 @@ export const icons = {
   fullscreen: Maximize,
   exitFullscreen: Minimize,
   reset: RotateCcw,
+  turnLeft: RotateCcwSquare,
+  turnRight: RotateCwSquare,
   play: Play,
   pause: Pause,
 

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { putSomethingInTheCart } from "./support/helpers";
 
 const KEY_ROUTES = ["/", "/shop", "/checkout", "/custom-print", "/login", "/b2b", "/support"];
 
@@ -6,6 +7,7 @@ test.describe("Phase 6E – Accessibility & Responsive Layout", () => {
   for (const route of KEY_ROUTES) {
     test(`desktop & mobile accessibility baseline on ${route}`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
+      if (route === "/checkout") await putSomethingInTheCart(page); // an empty cart has no checkout
       await page.goto(route);
       await expect(page.locator("main")).toBeVisible();
       await expect(page.locator("h1").first()).toBeVisible();

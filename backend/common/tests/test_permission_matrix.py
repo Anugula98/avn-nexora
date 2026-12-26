@@ -66,6 +66,7 @@ PUBLIC: dict[str, set[str]] = {
     "api/v1/catalog/categories/": {"get"},
     "api/v1/catalog/products/": {"get"},
     "api/v1/catalog/facets/": {"get"},
+    "api/v1/catalog/spool-prices/": {"get"},
     "api/v1/catalog/products/<slug:slug>/": {"get"},
     "api/v1/catalog/search/suggestions/": {"get"},
     "api/v1/catalog/compare/": {"get"},

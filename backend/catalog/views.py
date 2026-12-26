@@ -58,6 +58,7 @@ from catalog.serializers import (
     VariantAttributeValueSerializer,
     VariantCompatibilitySerializer,
 )
+from catalog.spools import spool_prices
 from common.ratelimit import get_client_ip, is_rate_limited
 from inventory.services import get_stock_status_map
 
@@ -224,14 +225,33 @@ class ProductFacetsView(APIView):
             for item in dynamic_facets["rich"]
         ]
 
+        # Only the types that have a product here; the chosen type does not hide the others.
+        in_scope = services.public_products()
+        if category:
+            in_scope = in_scope.filter(
+                Q(category__slug=category) | Q(category__parent__slug=category)
+            )
+        used = set(in_scope.order_by().values_list("product_type", flat=True).distinct())
         response_data: dict[str, Any] = {
             **facets,
             "product_types": [
-                {"value": code, "label": label} for code, label in Product.PRODUCT_TYPES
+                {"value": code, "label": label}
+                for code, label in Product.PRODUCT_TYPES
+                if code in used
             ],
             "attribute_filters": attribute_filters,
         }
         return Response(response_data)
+
+
+class SpoolPricesView(APIView):
+    """One spool against the packs, at today's shop prices. Empty when there are no packs."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=OpenApiTypes.OBJECT)
+    def get(self, request: Request) -> Response:
+        return Response(spool_prices() or {})
 
 
 class ProductCompareView(APIView):

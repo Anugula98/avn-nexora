@@ -255,7 +255,8 @@ def authenticate_and_login(
             )
             raise ValidationError(
                 "Valid TOTP MFA code is required. Each code works once: if you just used "
-                "this one, wait for the next."
+                "this one, wait for the next.",
+                code="mfa_invalid" if totp_code.strip() else "mfa_required",
             )
 
     pre_login_session_key = request.session.session_key if hasattr(request, "session") else None

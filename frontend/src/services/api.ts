@@ -62,7 +62,7 @@ async function ensureCsrfToken(): Promise<string | null> {
     const resp = await fetch(`${API_BASE}/auth/csrf/`, {
       method: "GET",
       credentials: "include",
-    });
+    }).catch(() => { throw new ApiError(NETWORK_ERROR_MESSAGE, 0); });
     if (resp.ok) {
       const data = (await resp.json().catch(() => null)) as { csrfToken?: string } | null;
       if (data && typeof data.csrfToken === "string" && data.csrfToken) {

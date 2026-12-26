@@ -138,6 +138,7 @@ ProductCompareView | Compare products side by side.
 CompatibilityCheckView | Check whether two products or variants work together.
 CompatibilityTypeListView | List kinds of compatibility.
 ProductFacetsView | List filter values with their counts.
+SpoolPricesView | List what one spool costs, and what a pack saves.
 ProductListView | List, search, filter and sort products.
 ProductDetailView | Read one product with variants, stock, pictures and attributes.
 ProductCompatibleListView | List products that work with this product.

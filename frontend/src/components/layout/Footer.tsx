@@ -5,16 +5,20 @@ import { Brand } from "./Brand";
 
 const standardFooter: StorefrontLink[] = [
   { label: "Shop", href: "/shop", children: [
-    { label: "Browse products", href: "/shop" },
-    { label: "Compare products", href: "/compare" },
-    { label: "Custom 3D printing", href: "/custom-print" },
+    { label: "All products", href: "/shop" },
+    { label: "Wishlist", href: "/wishlist" },
+    { label: "Cart", href: "/cart" },
   ] },
-  { label: "Customer", href: "/account", children: [
-    { label: "Sign In", href: "/login" },
-    { label: "Register", href: "/register" },
-    { label: "Orders", href: "/orders" },
-    { label: "About Us", href: "/about" },
+  { label: "Services", href: "/custom-print", children: [
+    { label: "Custom 3D Printing", href: "/custom-print" },
+    { label: "Corporate Orders", href: "/b2b" },
+    { label: "Compare Products", href: "/compare" },
+  ] },
+  { label: "Help", href: "/support", children: [
     { label: "Support", href: "/support" },
+    { label: "My Quotations", href: "/quotes" },
+    { label: "Order History", href: "/orders" },
+    { label: "About Us", href: "/about" },
   ] },
 ];
 
@@ -27,10 +31,10 @@ const policies = [
 
 export function Footer({ groups, published }: {
   groups?: StorefrontLink[];
-  /** The policies that can be read now. Null when the shop could not ask: then every link stays. */
+  /** The policies that can be read now. Null when the shop could not ask: then no link shows. */
   published?: string[] | null;
 }) {
-  const shown = policies.filter((item) => !published || published.includes(item.href.split("/").pop()!));
+  const shown = policies.filter((item) => published?.includes(item.href.split("/").pop()!));
   const links = groups?.length ? groups : standardFooter;
   const { email, phone, city, gstin, social } = siteDetails();
   return (
@@ -60,6 +64,14 @@ export function Footer({ groups, published }: {
                 </ul>
               </div>
             ))}
+            {!!shown.length && (
+              <div>
+                <p className="store-footer-title">Policies</p>
+                <ul aria-label="Policies">
+                  {shown.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
+                </ul>
+              </div>
+            )}
             {!!social.length && (
               <div>
                 <p className="store-footer-title">Follow us</p>
@@ -77,11 +89,6 @@ export function Footer({ groups, published }: {
             <p>© {new Date().getFullYear()} AVN Nexora</p>
             {gstin && <p>GSTIN: {gstin}</p>}
           </div>
-          {!!shown.length && (
-            <ul className="store-footer-row" aria-label="Policies">
-              {shown.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
-            </ul>
-          )}
         </div>
       </div>
     </footer>

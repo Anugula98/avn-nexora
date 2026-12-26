@@ -9,6 +9,8 @@ interface CmsPagePayload {
   title: string;
   slug: string;
   body: string;
+  /** Written in Wagtail: clean HTML from its editor. Empty for a page from Django admin. */
+  body_html?: string;
   seo_title: string;
   seo_description: string;
   canonical_url: string;
@@ -84,7 +86,11 @@ export default async function LegalPage({
       {page.requires_professional_review && (
         <Alert tone="warning">{page.review_disclaimer || "Requires professional legal review before launch."}</Alert>
       )}
-      <article><RichText text={page.body} title={page.title} /></article>
+      <article>
+        {page.body_html
+          ? <div className="rich-text" dangerouslySetInnerHTML={{ __html: page.body_html }} />
+          : <RichText text={page.body} title={page.title} />}
+      </article>
     </div>
   );
 }

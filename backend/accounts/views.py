@@ -167,8 +167,9 @@ class LoginView(APIView):
             )
         except DjangoValidationError as exc:
             body = {"detail": exc.message}
-            if exc.code == "email_not_verified":
-                body["code"] = exc.code  # the shop then offers to send the email again
+            # The shop then offers to send the email again, or shows the box for the code.
+            if exc.code in {"email_not_verified", "mfa_required", "mfa_invalid"}:
+                body["code"] = exc.code
             return Response(body, status=status.HTTP_400_BAD_REQUEST)
         return Response({"user": UserSerializer(user).data}, status=status.HTTP_200_OK)
 

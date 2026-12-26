@@ -186,7 +186,7 @@ export default function PersonalisedProductsPage() {
         <form onSubmit={handleSubmit}>
           <Card className="space-y-4">
             <h2 className="text-xl font-bold">Start a personalised order</h2>
-            {signedIn === false && <Alert tone="info"><Link href="/login">Sign in</Link> first, so that you can see the preview of your design.</Alert>}
+            {signedIn === false && <Alert tone="info"><Link href="/login?next=/personalised">Sign in</Link> first, so that you can see the preview of your design.</Alert>}
             <Field label="Product Type">
               <Select id="ptype" value={selectedCode} onChange={(e) => { setSelectedCode(e.target.value); setOptionValues({}); }}>
                 {types.map((t) => <option key={t.id} value={t.code}>{t.name}</option>)}

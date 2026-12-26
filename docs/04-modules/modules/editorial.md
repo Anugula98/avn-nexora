@@ -57,6 +57,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | DB-150 | [`editorial.EditorialPage`](../../06-database/tables/editorial.md#db-150--editorialeditorialpage) | Content pages in Wagtail |
 | DB-151 | [`editorial.EditorialBlogIndexPage`](../../06-database/tables/editorial.md#db-151--editorialeditorialblogindexpage) | The blog overview in Wagtail |
 | DB-152 | [`editorial.EditorialBlogPostPage`](../../06-database/tables/editorial.md#db-152--editorialeditorialblogpostpage) | Blog posts in Wagtail |
+| DB-170 | [`editorial.PolicyPage`](../../06-database/tables/editorial.md#db-170--editorialpolicypage) | Shipping, Returns, Privacy, Terms and Warranty in Wagtail |
+| DB-171 | [`editorial.AboutPage`](../../06-database/tables/editorial.md#db-171--editorialaboutpage) | Text and pictures of the About page in Wagtail |
 
 ### Functions
 
@@ -64,6 +66,9 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- | --- |
 | `storefront_url` | `editorial/blocks.py` | — |
 | `check_hex` | `editorial/blocks.py` | — |
+| `headings_html` | `editorial/content_pages.py` | — |
+| `text_to_html` | `editorial/content_pages.py` | A policy text from Django admin (“1. Heading”, “- item”, lines) as rich text. |
+| `about_values` | `editorial/content_pages.py` | ABOUT with its lists as the JSON text that a StreamField reads. |
 | `safe_url` | `editorial/storefront.py` | — |
 | `image_payload` | `editorial/storefront.py` | — |
 | `tile_image` | `editorial/storefront.py` | — |
@@ -110,8 +115,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [catalog](catalog.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
-- **Used by:** [banners](banners.md)
-- **Tests** in `backend/editorial/tests/`: `test_home_3d.py`, `test_scheduled_pages.py`, `test_storefront.py`, `test_wagtail_cms.py`
+- **Uses:** [banners](banners.md), [catalog](catalog.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
+- **Used by:** [banners](banners.md), [cms](cms.md)
+- **Tests** in `backend/editorial/tests/`: `test_home_3d.py`, `test_policy_and_about_pages.py`, `test_scheduled_pages.py`, `test_storefront.py`, `test_wagtail_cms.py`
 
 <!-- generated:end -->

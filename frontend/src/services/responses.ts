@@ -137,6 +137,8 @@ export interface HelpArticle {
   category: string;
   summary: string;
   body: string;
+  topic_name?: string;
+  topic_icon?: string;
 }
 
 export interface SupportTicket {

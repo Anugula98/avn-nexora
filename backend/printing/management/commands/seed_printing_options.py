@@ -30,6 +30,8 @@ class Command(BaseCommand):
             defaults={
                 "name": "PLA",
                 "description": "Standard rigid prototyping filament.",
+                "note": "Easy, everyday",
+                "density_g_cm3": Decimal("1.24"),
                 "supports_allowed": True,
                 "sort_order": 1,
             },
@@ -39,6 +41,8 @@ class Command(BaseCommand):
             defaults={
                 "name": "PETG",
                 "description": "Durable, moisture-resistant functional parts.",
+                "note": "Tough",
+                "density_g_cm3": Decimal("1.27"),
                 "supports_allowed": True,
                 "sort_order": 2,
             },
