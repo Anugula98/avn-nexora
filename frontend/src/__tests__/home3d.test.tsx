@@ -174,13 +174,14 @@ describe("product card", () => {
 describe("printer hero", () => {
   const links = [{ label: "Explore the shop", href: "/shop" }];
 
-  it("shows the poster until the printer is ready, then takes colours, layers and pause", async () => {
+  it("never shows the poster while the printer loads, then takes colours, layers and pause", async () => {
     const { container, unmount } = render(
       <PrinterHero title="Print" links={links} colours={[{ name: "Red", hex: "#ff0000" }, { name: "Blue", hex: "#0000ff" }]}
         poster={<span role="img" aria-label="Poster" />} />
     );
-    expect(screen.getByRole("img", { name: "Poster" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Poster" })).not.toBeInTheDocument();
     await waitFor(() => expect(container.querySelector('[data-hero3d="ready"]')).not.toBeNull());
+    expect(screen.queryByRole("img", { name: "Poster" })).not.toBeInTheDocument();
     expect(mocks.createScene.mock.calls[0][1]).toMatchObject({ color: "#ff0000", part: "vase" });
     fireEvent.click(screen.getByRole("button", { name: "Blue" }));
     expect(mocks.scene.setColor).toHaveBeenLastCalledWith("#0000ff");
@@ -195,8 +196,7 @@ describe("printer hero", () => {
   it("keeps the poster and the links where 3D does not run", async () => {
     mocks.can3D = false;
     const { container } = render(<PrinterHero title="Print" links={links} poster={<span role="img" aria-label="Poster" />} />);
-    await act(async () => {});
-    expect(container.querySelector('[data-hero3d="off"]')).not.toBeNull();
+    await waitFor(() => expect(container.querySelector('[data-hero3d="off"]')).not.toBeNull());
     expect(mocks.createScene).not.toHaveBeenCalled();
     expect(screen.getByRole("img", { name: "Poster" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Explore the shop" })).toHaveAttribute("href", "/shop");

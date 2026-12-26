@@ -19,9 +19,8 @@
 .bn-printer canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; touch-action: pan-y; cursor: grab; }
 .bn-printer canvas[data-ready="true"] { opacity: 1; }
 .bn-printer canvas:not([data-ready="true"]) { pointer-events: none; }
-.bn-poster, .bn-poster :is(picture, img) { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.7s; }
+.bn-poster, .bn-poster :is(picture, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bn-poster img { object-fit: cover; object-position: 100% 50%; border-radius: 0; }
-.bn-printer[data-hero3d="ready"] .bn-poster { opacity: 0; }
 .bn-text .h3d-panel { width: fit-content; max-width: 100%; margin-top: 1.5rem; color: #f3f8ff; }
 
 .bn-controls { position: absolute; inset: auto 0 1.375rem; display: flex; align-items: center; gap: 0.75rem; pointer-events: none; }

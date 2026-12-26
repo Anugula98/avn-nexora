@@ -56,10 +56,9 @@ main:has(> .h3d) { max-width: none; padding: 0; }
 .h3d-media canvas:active { cursor: grabbing; }
 .h3d-media canvas[data-ready="true"] { opacity: 1; }
 .h3d-media canvas:not([data-ready="true"]) { pointer-events: none; }
-.h3d-poster { position: absolute; top: 3rem; bottom: 3rem; right: max(var(--store-gutter), calc(50vw - 44rem + var(--store-gutter))); width: min(50%, 42rem); transition: opacity 0.7s; }
+.h3d-poster { position: absolute; top: 3rem; bottom: 3rem; right: max(var(--store-gutter), calc(50vw - 44rem + var(--store-gutter))); width: min(50%, 42rem); }
 .h3d-poster .store-section-image, .h3d-poster img { width: 100%; height: 100%; }
 .h3d-poster img { object-fit: cover; border-radius: var(--radius-image); }
-.h3d-hero[data-hero3d="ready"] .h3d-poster { opacity: 0; pointer-events: none; }
 .h3d-panel { align-self: flex-start; display: flex; align-items: center; gap: 0.75rem 1.25rem; margin-top: 2.5rem; padding: 0.6rem 0.9rem; border-radius: var(--radius-image); background: var(--bg-surface); visibility: hidden; opacity: 0; transition: opacity 0.7s; }
 .h3d-panel[data-ready="true"] { visibility: visible; opacity: 1; }
 .h3d-round { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--accent-primary); color: var(--accent-foreground); }

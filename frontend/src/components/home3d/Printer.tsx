@@ -52,12 +52,13 @@ export function Printer({ part = "vase", colours, active = true, theme: fixedThe
 
   useEffect(() => {
     if (!wanted) return;
+    // Checked at once, so that the picture comes early where the printer does not.
+    if (!canRun3D()) {
+      const timer = window.setTimeout(() => setState("off"));
+      return () => window.clearTimeout(timer);
+    }
     let gone = false;
     const cancel = whenIdle(() => {
-      if (!canRun3D()) {
-        setState("off");
-        return;
-      }
       // three.js is downloaded here, after the text is on screen.
       Promise.all([import("@/three/printerScene"), import("@/three/fonts").then((fonts) => fonts.fontsReady)])
         .then(([{ createPrinterScene }]) => {
