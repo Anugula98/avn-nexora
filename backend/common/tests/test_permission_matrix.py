@@ -76,6 +76,9 @@ PUBLIC: dict[str, set[str]] = {
     "api/v1/catalog/compatibility/types/": {"get"},
     "api/v1/catalog/compatibility/check/": {"get"},
     "api/v1/catalog/products/<slug:slug>/compatible/": {"get"},
+    # Only what staff published, with the first name of the writer.
+    "api/v1/catalog/products/<slug:slug>/reviews/": {"get"},
+    "api/v1/catalog/products/<slug:slug>/questions/": {"get"},
     "api/v1/tax/jurisdictions/": {"get"},
     "api/v1/tax/validate-gstin/": {"post"},
     "api/v1/tax/estimate/": {"post"},

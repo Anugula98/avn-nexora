@@ -28,7 +28,7 @@ class InvoiceCounterAdmin(CSVAdminMixin, ModelAdmin):
 class InvoiceAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("invoice_number", "financial_year", "order_id", "customer_email", "buyer_gstin")
     list_filter = ("financial_year",)
-    search_fields = ("invoice_number", "customer_email", "buyer_gstin")
+    search_fields = ("invoice_number", "customer_email", "buyer_gstin", "order__order_number")
     date_hierarchy = "issued_at"  # pick a year, month or day, then select all to download
     actions = [*CSVAdminMixin.actions, "download_pdfs", "download_one_pdf"]
 
@@ -125,4 +125,4 @@ class InvoiceAdmin(CSVAdminMixin, ModelAdmin):
 class CreditNoteAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("credit_note_number", "financial_year", "invoice", "order_id", "amount_inr")
     list_filter = ("financial_year",)
-    search_fields = ("credit_note_number",)
+    search_fields = ("credit_note_number", "invoice__invoice_number", "order__order_number")

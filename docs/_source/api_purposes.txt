@@ -301,3 +301,5 @@ AgentResultView | A print agent reports whether an order printed.
 LabelVariableListView | List the names a label layout may use, with their labels and sample values.
 VariantSearchView | Find variants by SKU, name or id to pick for a label job or a barcode.
 StockAlertCreateView | "Notify me": save an email address that gets one email when a sold-out variant is back in stock.
+ProductReviewListCreateView | GET=List the published reviews of a product with its average rating ; POST=Review a product that was delivered to the signed-in customer; staff publish it first
+ProductQuestionListCreateView | GET=List the answered questions of a product ; POST=Ask a question about a product; it shows after staff answer it

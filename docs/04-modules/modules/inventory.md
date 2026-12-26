@@ -110,6 +110,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `reserve_stock` | `inventory/services.py` | Atomically reserve stock for a cart/buyer using row-level locking. |
 | `release_reservation` | `inventory/services.py` | Release active reservations for an owner key. |
 | `release_expired_reservations` | `inventory/services.py` | Release all expired active reservations and check low-stock thresholds. |
+| `low_stock_level_ids` | `inventory/services.py` | Stock rows at or below their reorder point, for the admin list and its home page. |
 | `count_low_stock_variants` | `inventory/services.py` | — |
 | `check_low_stock_alerts` | `inventory/services.py` | Notify Inventory Managers when any row is at or below its reorder point. |
 | `get_reorder_point` | `inventory/services.py` | — |

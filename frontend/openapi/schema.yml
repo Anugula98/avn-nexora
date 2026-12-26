@@ -4560,6 +4560,118 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/catalog/products/{slug}/questions/:
+    get:
+      operationId: catalog_products_questions_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionList'
+          description: ''
+    post:
+      operationId: catalog_products_questions_create
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuestionInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuestionInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedForModeration'
+          description: ''
+  /api/v1/catalog/products/{slug}/reviews/:
+    get:
+      operationId: catalog_products_reviews_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewList'
+          description: ''
+    post:
+      operationId: catalog_products_reviews_create
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedForModeration'
+          description: ''
   /api/v1/catalog/search/suggestions/:
     get:
       operationId: catalog_search_suggestions_retrieve
@@ -16798,6 +16910,66 @@ components:
         * `cloudinary` - Cloudinary
         * `local_private` - Local Private Storage
         * `external` - External
+    PublicQuestion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 60
+        question:
+          type: string
+          maxLength: 1000
+        answer:
+          type: string
+          maxLength: 3000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - display_name
+      - question
+      - answer
+      - created_at
+    PublicReview:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 60
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        title:
+          type: string
+          maxLength: 120
+        body:
+          type: string
+          maxLength: 3000
+        staff_reply:
+          type: string
+          description: Shown under the review in the shop.
+          maxLength: 2000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - display_name
+      - rating
+      - title
+      - body
+      - staff_reply
+      - created_at
     PublicSeller:
       type: object
       description: The seller as customers see it. Bank details, PAN and internal
@@ -17065,6 +17237,30 @@ components:
       - effective_from
       - minimum_quantity
       - price_list_item
+    QuestionInputRequest:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 5
+          maxLength: 1000
+      required:
+      - question
+    QuestionList:
+      type: object
+      properties:
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicQuestion'
+      required:
+      - page
+      - pages
+      - results
     QuoteAddressRequest:
       type: object
       properties:
@@ -17451,6 +17647,23 @@ components:
       - is_staff
       - body
       - created_at
+    RatingSummary:
+      type: object
+      properties:
+        average:
+          type: number
+          format: double
+          nullable: true
+        count:
+          type: integer
+        spread:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - average
+      - count
+      - spread
     ReconciliationMismatch:
       type: object
       properties:
@@ -17958,6 +18171,39 @@ components:
       - items
       - order_id
       - reason
+    ReviewInputRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        title:
+          type: string
+          maxLength: 120
+        body:
+          type: string
+          maxLength: 3000
+      required:
+      - rating
+    ReviewList:
+      type: object
+      properties:
+        summary:
+          $ref: '#/components/schemas/RatingSummary'
+        page:
+          type: integer
+        pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicReview'
+      required:
+      - summary
+      - page
+      - pages
+      - results
     SACCode:
       type: object
       properties:
@@ -18038,6 +18284,13 @@ components:
       - code
       - effective_from
       - tax_category
+    SavedForModeration:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
     SellerSettings:
       type: object
       properties:

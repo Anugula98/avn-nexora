@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**165 migrations** in 29 modules.
+**167 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -49,13 +49,14 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | manufacturing | 9 | `0009_printjob_cancelled_status` |
 | media_master | 7 | `0007_mediaasset_is_illustration` |
 | notifications | 4 | `0004_order_emails_link_to_the_order` |
-| orders | 12 | `0012_order_estimated_days_order_expected_delivery_date` |
+| orders | 13 | `0013_ordernote` |
 | payments | 8 | `0008_p15_backfill_captured_at` |
 | pricing | 4 | `0004_f1_db_constraints` |
 | printing | 9 | `0009_printinfilloption_note_printlayerheight_note_and_more` |
 | promotions | 4 | `0004_f1_db_constraints` |
 | quotations | 4 | `0004_f1_db_constraints` |
 | returns | 9 | `0009_remove_warrantyclaim_support_ticket_id` |
+| reviews | 1 | `0001_initial` |
 | shipping | 6 | `0006_deliveryarea` |
 | support | 5 | `0005_add_help_answers` |
 | tax | 3 | `0003_f1_db_constraints` |

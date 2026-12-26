@@ -152,6 +152,7 @@ Diagrams: [entity relationship diagram](ENTITY_RELATIONSHIP_DIAGRAM.md).
 | [`orders.OrderLine`](tables/orders.md#db-090--ordersorderline) | `order_id` | [`orders.Order`](tables/orders.md#db-089--ordersorder) | many-to-one, required | CASCADE |
 | [`orders.OrderLine`](tables/orders.md#db-090--ordersorderline) | `variant_id` | [`catalog.ProductVariant`](tables/catalog.md#db-049--catalogproductvariant) | many-to-one, optional | PROTECT |
 | [`orders.OrderAddress`](tables/orders.md#db-091--ordersorderaddress) | `order_id` | [`orders.Order`](tables/orders.md#db-089--ordersorder) | one-to-one, required | CASCADE |
+| [`orders.OrderNote`](tables/orders.md#db-174--ordersordernote) | `order_id` | [`orders.Order`](tables/orders.md#db-089--ordersorder) | many-to-one, required | CASCADE |
 | [`orders.OrderStatusHistory`](tables/orders.md#db-092--ordersorderstatushistory) | `order_id` | [`orders.Order`](tables/orders.md#db-089--ordersorder) | many-to-one, required | CASCADE |
 
 ## promotions
@@ -347,6 +348,18 @@ Diagrams: [entity relationship diagram](ENTITY_RELATIONSHIP_DIAGRAM.md).
 | [`support.ServiceRequestStatusHistory`](tables/support.md#db-037--supportservicerequeststatushistory) | `service_request_id` | [`support.ServiceRequest`](tables/support.md#db-036--supportservicerequest) | many-to-one, required | CASCADE |
 | [`support.ServiceRequestStatusHistory`](tables/support.md#db-037--supportservicerequeststatushistory) | `actor_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
 | [`support.HelpArticle`](tables/support.md#db-145--supporthelparticle) | `topic_id` | [`support.HelpTopic`](tables/support.md#db-169--supporthelptopic) | many-to-one, optional | SET_NULL |
+
+## reviews
+
+| From | Column | To | Kind | On delete |
+| --- | --- | --- | --- | --- |
+| [`reviews.ProductReview`](tables/reviews.md#db-172--reviewsproductreview) | `product_id` | [`catalog.Product`](tables/catalog.md#db-045--catalogproduct) | many-to-one, required | CASCADE |
+| [`reviews.ProductReview`](tables/reviews.md#db-172--reviewsproductreview) | `customer_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, required | CASCADE |
+| [`reviews.ProductReview`](tables/reviews.md#db-172--reviewsproductreview) | `order_id` | [`orders.Order`](tables/orders.md#db-089--ordersorder) | many-to-one, optional | SET_NULL |
+| [`reviews.ProductReview`](tables/reviews.md#db-172--reviewsproductreview) | `moderated_by_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
+| [`reviews.ProductQuestion`](tables/reviews.md#db-173--reviewsproductquestion) | `product_id` | [`catalog.Product`](tables/catalog.md#db-045--catalogproduct) | many-to-one, required | CASCADE |
+| [`reviews.ProductQuestion`](tables/reviews.md#db-173--reviewsproductquestion) | `customer_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, required | CASCADE |
+| [`reviews.ProductQuestion`](tables/reviews.md#db-173--reviewsproductquestion) | `moderated_by_id` | [`accounts.User`](tables/accounts.md#db-003--accountsuser) | many-to-one, optional | SET_NULL |
 
 ## cms
 

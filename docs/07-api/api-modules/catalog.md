@@ -2813,6 +2813,204 @@ List products that work with this product.
 
 The schema does not describe the 200 body; see the view.
 
+## API-396 · GET `/api/v1/catalog/products/<slug:slug>/questions/`
+
+List the answered questions of a product.
+
+| | |
+| --- | --- |
+| Access | IsAuthenticatedOrReadOnly |
+| Authentication | None needed |
+| View | `reviews.views.ProductQuestionListCreateView` |
+| Related tables | `catalog.Product`, `reviews.ProductQuestion` |
+| Called by | No shop page found; staff tool, provider or API only |
+
+**Parameters**
+
+| Name | In | Type | Required | Notes |
+| --- | --- | --- | --- | --- |
+| `page` | query | integer | No | — |
+| `slug` | path | string | Yes | — |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+
+Example 200 response (`QuestionList`):
+
+```json
+{
+  "page": 1,
+  "pages": 1,
+  "results": [
+    {
+      "id": 1,
+      "display_name": "text",
+      "question": "text",
+      "answer": "text",
+      "created_at": "2026-12-17T10:30:00+05:30"
+    }
+  ]
+}
+```
+
+## API-397 · POST `/api/v1/catalog/products/<slug:slug>/questions/`
+
+Ask a question about a product; it shows after staff answer it.
+
+| | |
+| --- | --- |
+| Access | IsAuthenticatedOrReadOnly |
+| Authentication | None needed; with a session, also the `X-CSRFToken` header |
+| View | `reviews.views.ProductQuestionListCreateView` |
+| Services | `reviews.services.ask_question` |
+| Related tables | `catalog.Product`, `reviews.ProductQuestion` |
+| Called by | No shop page found; staff tool, provider or API only |
+
+**Parameters**
+
+| Name | In | Type | Required | Notes |
+| --- | --- | --- | --- | --- |
+| `slug` | path | string | Yes | — |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `question` | string | Yes | at most 1000 characters; at least 5 characters |
+
+Example request:
+
+```json
+{
+  "question": "text"
+}
+```
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 201 | Created |
+| 400 | The input is invalid, or a business rule refuses the request |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+
+Example 201 response (`SavedForModeration`):
+
+```json
+{
+  "status": "text"
+}
+```
+
+## API-398 · GET `/api/v1/catalog/products/<slug:slug>/reviews/`
+
+List the published reviews of a product with its average rating.
+
+| | |
+| --- | --- |
+| Access | IsAuthenticatedOrReadOnly |
+| Authentication | None needed |
+| View | `reviews.views.ProductReviewListCreateView` |
+| Services | `reviews.services.rating_summary` |
+| Related tables | `catalog.Product`, `reviews.ProductReview` |
+| Called by | No shop page found; staff tool, provider or API only |
+
+**Parameters**
+
+| Name | In | Type | Required | Notes |
+| --- | --- | --- | --- | --- |
+| `page` | query | integer | No | — |
+| `slug` | path | string | Yes | — |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+
+Example 200 response (`ReviewList`):
+
+```json
+{
+  "summary": {
+    "average": 1.0,
+    "count": 1,
+    "spread": {}
+  },
+  "page": 1,
+  "pages": 1,
+  "results": [
+    {
+      "id": 1,
+      "display_name": "text",
+      "rating": 1,
+      "title": "text",
+      "body": "text",
+      "staff_reply": "text",
+      "created_at": "2026-12-17T10:30:00+05:30"
+    }
+  ]
+}
+```
+
+## API-399 · POST `/api/v1/catalog/products/<slug:slug>/reviews/`
+
+Review a product that was delivered to the signed-in customer; staff publish it first.
+
+| | |
+| --- | --- |
+| Access | IsAuthenticatedOrReadOnly |
+| Authentication | None needed; with a session, also the `X-CSRFToken` header |
+| View | `reviews.views.ProductReviewListCreateView` |
+| Services | `reviews.services.submit_review` |
+| Related tables | `catalog.Product`, `orders.Order`, `orders.OrderLine`, `reviews.ProductReview` |
+| Called by | No shop page found; staff tool, provider or API only |
+
+**Parameters**
+
+| Name | In | Type | Required | Notes |
+| --- | --- | --- | --- | --- |
+| `slug` | path | string | Yes | — |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `rating` | integer | Yes | at least 1; at most 5 |
+| `title` | string | No | at most 120 characters |
+| `body` | string | No | at most 3000 characters |
+
+Example request:
+
+```json
+{
+  "rating": 1,
+  "title": "text",
+  "body": "text"
+}
+```
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 201 | Created |
+| 400 | The input is invalid, or a business rule refuses the request |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+
+Example 201 response (`SavedForModeration`):
+
+```json
+{
+  "status": "text"
+}
+```
+
 ## API-107 · GET `/api/v1/catalog/search/suggestions/`
 
 Suggest products while the customer types.

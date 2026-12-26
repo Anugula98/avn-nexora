@@ -1,14 +1,44 @@
 import csv
 import io
 from decimal import Decimal, InvalidOperation
+from typing import Any
 
 from django.contrib import admin
+from django.db.models import F, Q, QuerySet
 from django.http import HttpRequest
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from unfold.admin import ModelAdmin
 
 from common.admin_mixins import CSVAdminMixin
 from promotions.models import Coupon, CouponRedemption
+
+
+class CouponStateFilter(admin.SimpleListFilter):
+    """What a customer meets at the checkout today: switch, dates and limit together."""
+
+    title = "state today"
+    parameter_name = "state"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        return [
+            ("live", "Works now"),
+            ("scheduled", "Starts later"),
+            ("expired", "Ended"),
+            ("used_up", "Used up"),
+        ]
+
+    def queryset(self, request: HttpRequest, queryset: QuerySet[Coupon]) -> QuerySet[Coupon]:
+        now = timezone.now()
+        used_up = Q(total_limit__isnull=False, times_redeemed__gte=F("total_limit"))
+        states = {
+            "live": Q(is_active=True, valid_from__lte=now, valid_until__gte=now) & ~used_up,
+            "scheduled": Q(valid_from__gt=now),
+            "expired": Q(valid_until__lt=now),
+            "used_up": used_up,
+        }
+        state = states.get(self.value() or "")
+        return queryset.filter(state) if state else queryset
 
 
 @admin.register(Coupon)
@@ -20,9 +50,12 @@ class CouponAdmin(CSVAdminMixin, ModelAdmin):
         "valid_from",
         "valid_until",
         "min_cart_value_inr",
+        "times_redeemed",
+        "total_limit",
         "is_active",
     )
-    list_filter = ("discount_type", "is_active")
+    list_editable = ("is_active",)
+    list_filter = (CouponStateFilter, "discount_type", "is_active")
     search_fields = ("code",)
     csv_columns = [
         "code",
@@ -108,4 +141,4 @@ class CouponAdmin(CSVAdminMixin, ModelAdmin):
 class CouponRedemptionAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("coupon", "order_id", "customer_email", "discount_inr", "status")
     list_filter = ("status",)
-    search_fields = ("coupon__code", "customer_email")
+    search_fields = ("coupon__code", "customer_email", "order__order_number")

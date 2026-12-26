@@ -22,6 +22,7 @@ from django.utils.html import format_html
 from unfold.decorators import action
 
 from audit.services import record_audit_event
+from common.admin_links import SoftLinkMixin
 
 _SKIP_FIELD_NAMES = {"password", "mfa_secret", "mfa_last_used_step", "search_vector"}
 
@@ -157,7 +158,7 @@ def _resolve_per_page(request: HttpRequest, default: int, max_show_all: int) -> 
     return default
 
 
-class CSVAdminMixin:
+class CSVAdminMixin(SoftLinkMixin):
     """Reusable CSV & Excel (.xlsx) export, import, and template download for Unfold ModelAdmins."""
 
     list_per_page = 10
@@ -649,12 +650,28 @@ class ActiveToggleMixin:
     def set_active(self, queryset: QuerySet[Any], active: bool) -> int:
         return queryset.update(is_active=active)
 
+    def _switch(self, request: HttpRequest, queryset: QuerySet[Any], active: bool) -> int:
+        """Switch the rows and write one audit line that names them, as a single edit does."""
+        opts = queryset.model._meta
+        pks = [str(pk) for pk in queryset.values_list("pk", flat=True)]
+        with transaction.atomic():
+            updated = self.set_active(queryset, active)
+            if pks:
+                record_audit_event(
+                    action="activate" if active else "deactivate",
+                    model_name=f"{opts.app_label}.{opts.object_name}",
+                    object_id=pks[0] if len(pks) == 1 else "bulk",
+                    actor=request.user,
+                    new_values={"is_active": active, "ids": pks},
+                )
+        return updated
+
     @admin.action(description="Activate selected", permissions=["change"])
     def activate_selected(self, request: HttpRequest, queryset: QuerySet[Any]) -> None:
-        updated = self.set_active(queryset, True)
+        updated = self._switch(request, queryset, True)
         messages.success(request, f"Activated {updated} item(s).")
 
     @admin.action(description="Deactivate / Archive selected", permissions=["change"])
     def deactivate_selected(self, request: HttpRequest, queryset: QuerySet[Any]) -> None:
-        updated = self.set_active(queryset, False)
+        updated = self._switch(request, queryset, False)
         messages.success(request, f"Deactivated {updated} item(s).")

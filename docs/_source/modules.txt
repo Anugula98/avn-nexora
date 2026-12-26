@@ -25,6 +25,7 @@ quotations | Print quotes | Turns a checked 3D file into a price, an order and a
 manufacturing | Manufacturing | Printers, spools, print jobs, quality checks and packing | Implemented with manual entry; there is no connection to printers
 b2b | Business customers | Companies, agreed prices, requests for quote and purchase orders | Partially implemented: most steps exist only in the API
 support | Support and service | Tickets, service requests and help articles | Implemented; inbound email is not connected
+reviews | Reviews and questions | Ratings of buyers and questions on product pages, shown after staff publish them | Partially implemented: API and Django admin; the shop pages do not show them yet
 notifications | Notifications | Sends order emails and keeps track of them | Implemented for email; no SMS
 cms | Content (Django admin) | Banners, menus, legal pages, blog posts and redirects | Implemented
 editorial | Content (Wagtail) | The home page, header, footer and editorial pages | Implemented

@@ -264,6 +264,11 @@ def _low_stock_rows() -> list[tuple[InventoryLevel, int, int]]:
     return out
 
 
+def low_stock_level_ids() -> list[int]:
+    """Stock rows at or below their reorder point, for the admin list and its home page."""
+    return [lv.pk for lv, _, _ in _low_stock_rows()]
+
+
 def count_low_stock_variants() -> int:
     return len({lv.variant_id for lv, _, _ in _low_stock_rows()})
 

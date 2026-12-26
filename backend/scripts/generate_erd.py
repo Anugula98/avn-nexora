@@ -54,7 +54,7 @@ DOMAINS: dict[str, tuple[str, ...]] = {
     "Inventory, warehouse and procurement": ("inventory",),
     "Custom printing and manufacturing": ("printing", "quotations", "manufacturing"),
     "Labels and label printing": ("labels", "labelprint"),
-    "B2B and support": ("b2b", "support"),
+    "B2B and support": ("b2b", "support", "reviews"),
 }
 
 MONEY_HINTS = ("_inr", "price", "amount", "cost", "total", "subtotal", "discount", "tax")

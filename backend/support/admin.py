@@ -1,9 +1,12 @@
+from typing import Any
+
 from django.contrib import admin, messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.exceptions import ValidationError
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
+from django.utils import timezone
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 
@@ -29,6 +32,36 @@ class TicketMessageInline(ReadOnlyInlineMixin, TabularInline):
     readonly_fields = fields
 
 
+class TicketWorkFilter(admin.SimpleListFilter):
+    title = "needs work"
+    parameter_name = "work"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        return [
+            ("mine", "Assigned to me, open"),
+            ("unassigned", "Open, nobody assigned"),
+            ("late", "Open and past a deadline"),
+        ]
+
+    def queryset(
+        self, request: HttpRequest, queryset: QuerySet[SupportTicket]
+    ) -> QuerySet[SupportTicket]:
+        if self.value() not in ("mine", "unassigned", "late"):
+            return queryset
+        still_open = queryset.exclude(
+            status__in=(SupportTicket.STATUS_RESOLVED, SupportTicket.STATUS_CLOSED)
+        )
+        if self.value() == "mine":
+            return still_open.filter(assigned_to_id=request.user.pk)
+        if self.value() == "unassigned":
+            return still_open.filter(assigned_to__isnull=True)
+        now = timezone.now()
+        return still_open.filter(
+            Q(first_responded_at__isnull=True, first_response_due_at__lt=now)
+            | Q(resolution_due_at__lt=now)
+        )
+
+
 @admin.register(SupportTicket)
 class SupportTicketAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     view_permissions = ("accounts.manage_support",)
@@ -36,6 +69,8 @@ class SupportTicketAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
     list_display = (
         "ticket_number",
         "customer_email",
+        "subject",
+        "assigned_to",
         "category",
         "priority",
         "status",
@@ -43,8 +78,15 @@ class SupportTicketAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
         "sla_resolution_breached",
         "created_at",
     )
-    list_filter = ("category", "priority", "status", "sla_first_response_breached")
+    list_filter = (
+        TicketWorkFilter,
+        "status",
+        "priority",
+        "category",
+        "sla_first_response_breached",
+    )
     search_fields = ("ticket_number", "customer_email", "subject", "serial_number")
+    list_select_related = ("assigned_to",)
     inlines = [TicketMessageInline]
     actions = [
         *CSVAdminMixin.actions,
@@ -137,6 +179,7 @@ class SupportTicketAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
 class TicketMessageAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
     list_display = ("ticket", "direction", "sender_email", "created_at")
     list_filter = ("direction",)
+    search_fields = ("ticket__ticket_number", "sender_email", "body")
 
 
 @admin.register(TicketAttachment)
@@ -152,11 +195,16 @@ class TicketAttachmentAdmin(CSVAdminMixin, ModelAdmin):
 @admin.register(CannedReply)
 class CannedReplyAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("title", "category", "is_active")
+    list_editable = ("is_active",)
+    list_filter = ("category", "is_active")
+    search_fields = ("title", "body")
 
 
 @admin.register(TicketAssignmentRule)
 class TicketAssignmentRuleAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("category", "assignee", "is_active")
+    list_editable = ("is_active",)
+    search_fields = ("category", "assignee__email")
 
 
 @admin.register(ServiceRequest)
@@ -170,6 +218,12 @@ class ServiceRequestAdmin(CSVAdminMixin, ModelAdmin):
         "created_at",
     )
     list_filter = ("service_type", "status", "is_paid")
+    search_fields = (
+        "request_number",
+        "customer__email",
+        "printer_model",
+        "serial_number",
+    )
 
 
 @admin.register(ServiceRequestStatusHistory)
@@ -179,6 +233,8 @@ class ServiceRequestStatusHistoryAdmin(CSVAdminMixin, ModelAdmin):
 
 @admin.register(HelpArticle)
 class HelpArticleAdmin(CSVAdminMixin, ModelAdmin):
-    list_display = ("title", "category", "is_faq", "is_published")
+    list_display = ("title", "category", "topic", "position", "is_faq", "is_published")
+    list_editable = ("position", "is_faq", "is_published")
+    list_select_related = ("topic",)
     list_filter = ("category", "is_faq", "is_published")
     search_fields = ("title", "body")

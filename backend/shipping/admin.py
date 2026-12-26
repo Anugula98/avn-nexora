@@ -8,9 +8,9 @@ from shipping.models import DeliveryArea, Shipment, ShipmentItem, ShippingRate, 
 
 @admin.register(Shipment)
 class ShipmentAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
-    list_display = ("order_id", "awb_number", "courier", "warehouse_id", "weight_grams")
-    list_filter = ("courier",)
-    search_fields = ("awb_number",)
+    list_display = ("order_id", "awb_number", "courier", "status", "warehouse_id", "weight_grams")
+    list_filter = ("status", "courier")
+    search_fields = ("awb_number", "order__order_number", "order__customer_email")
 
 
 @admin.register(ShipmentItem)

@@ -112,6 +112,7 @@ INSTALLED_APPS = [
     "manufacturing.apps.ManufacturingConfig",
     "b2b.apps.B2BConfig",
     "support.apps.SupportConfig",
+    "reviews.apps.ReviewsConfig",
     "cms.apps.CmsConfig",
     "editorial.apps.EditorialConfig",
     "banners",
@@ -859,6 +860,11 @@ UNFOLD = {
                         "link": reverse_lazy("admin:payments_payment_changelist"),
                     },
                     {
+                        "title": "Refunds",
+                        "icon": "currency_exchange",
+                        "link": reverse_lazy("admin:payments_refund_changelist"),
+                    },
+                    {
                         "title": "Invoices",
                         "icon": "receipt_long",
                         "link": reverse_lazy("admin:invoices_invoice_changelist"),
@@ -888,6 +894,11 @@ UNFOLD = {
                         "icon": "assignment_return",
                         "link": reverse_lazy("admin:returns_returnrequest_changelist"),
                     },
+                    {
+                        "title": "Warranty Claims",
+                        "icon": "verified_user",
+                        "link": reverse_lazy("admin:returns_warrantyclaim_changelist"),
+                    },
                 ],
             },
             {
@@ -914,6 +925,16 @@ UNFOLD = {
                         "title": "Printers",
                         "icon": "print",
                         "link": reverse_lazy("admin:manufacturing_printer_changelist"),
+                    },
+                    {
+                        "title": "Quality Checks",
+                        "icon": "fact_check",
+                        "link": reverse_lazy("admin:manufacturing_qualityinspection_changelist"),
+                    },
+                    {
+                        "title": "Job Costs",
+                        "icon": "savings",
+                        "link": reverse_lazy("admin:manufacturing_jobcostrecord_changelist"),
                     },
                     {
                         "title": "Quotations",
@@ -1005,6 +1026,21 @@ UNFOLD = {
                         "title": "Support Tickets",
                         "icon": "support_agent",
                         "link": reverse_lazy("admin:support_supportticket_changelist"),
+                    },
+                    {
+                        "title": "Service Requests",
+                        "icon": "home_repair_service",
+                        "link": reverse_lazy("admin:support_servicerequest_changelist"),
+                    },
+                    {
+                        "title": "Product Reviews",
+                        "icon": "star",
+                        "link": reverse_lazy("admin:reviews_productreview_changelist"),
+                    },
+                    {
+                        "title": "Product Questions",
+                        "icon": "quiz",
+                        "link": reverse_lazy("admin:reviews_productquestion_changelist"),
                     },
                     {
                         "title": "Coupons",

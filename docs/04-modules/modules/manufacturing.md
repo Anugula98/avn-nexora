@@ -145,6 +145,10 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | printers | — |
 | spools | — |
 | print jobs | Stop print job (its order was cancelled) |
+| qc checklist templates | — |
+| quality inspections | — |
+| packing checklists | — |
+| job cost records | — |
 
 ### Dependencies and tests
 
