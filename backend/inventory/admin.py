@@ -36,7 +36,7 @@ from inventory.models import (
     WarehouseLocation,
 )
 from inventory.services import low_stock_level_ids
-from inventory.wms_csv import import_wms_csv_text
+from inventory.wms_csv import WMS_COLUMNS, import_wms_csv_text
 from inventory.wms_services import (
     approve_adjustment,
     dispatch_transfer,
@@ -194,6 +194,9 @@ class WarehouseLocationAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     list_filter = ("warehouse", "location_type", "is_sellable", "is_active")
     search_fields = ("code", "name", "warehouse__code")
 
+    template_columns = WMS_COLUMNS["warehouse_locations"]
+    template_sample_row = ["AVN-WH-001", "", "A-01", "Shelf A-01", "shelf", "", "true", "true"]
+
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return import_wms_csv_text("warehouse_locations", csv_text, actor=request.user)
 
@@ -210,6 +213,21 @@ class StockPolicyAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     )
     list_filter = ("fulfillment_method", "is_active")
     search_fields = ("code", "name")
+
+    template_columns = WMS_COLUMNS["stock_policies"]
+    template_sample_row = [
+        "STANDARD",
+        "Standard stock",
+        "unit",
+        "ready_stock",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+        "false",
+        "true",
+    ]
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return import_wms_csv_text("stock_policies", csv_text, actor=request.user)
@@ -253,6 +271,9 @@ class InventoryLevelAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
     list_filter = (LowStockFilter, "warehouse", "stock_policy")
     search_fields = ("variant_id", "warehouse__code")
 
+    template_columns = WMS_COLUMNS["inventory_levels"]
+    template_sample_row = ["AVN-PLAP-001", "AVN-WH-001", "", "", "12", ""]
+
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return import_wms_csv_text("inventory_levels", csv_text, actor=request.user)
 
@@ -281,6 +302,22 @@ class InventoryBatchAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     list_filter = ("warehouse", "quality_status", "is_active")
     search_fields = ("batch_number", "variant_id")
 
+    template_columns = WMS_COLUMNS["inventory_batches"]
+    template_sample_row = [
+        "AVN-PLAP-001",
+        "AVN-WH-001",
+        "",
+        "",
+        "BATCH-001",
+        "",
+        "2026-01-01",
+        "",
+        "12",
+        "",
+        "",
+        "true",
+    ]
+
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return import_wms_csv_text("inventory_batches", csv_text, actor=request.user)
 
@@ -290,6 +327,9 @@ class SerialNumberAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("serial_number", "variant_id", "warehouse", "status", "created_at")
     list_filter = ("warehouse", "status")
     search_fields = ("serial_number", "variant_id")
+
+    template_columns = WMS_COLUMNS["serial_numbers"]
+    template_sample_row = ["AVN-PRT-001", "AVN-WH-001", "", "SN-0001", "", "", ""]
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return import_wms_csv_text("serial_numbers", csv_text, actor=request.user)
@@ -440,6 +480,21 @@ class ReorderRuleAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     )
     list_filter = ("warehouse", "is_active")
 
+    template_columns = WMS_COLUMNS["reorder_rules"]
+    template_sample_row = [
+        "AVN-PLAP-001",
+        "AVN-WH-001",
+        "5",
+        "50",
+        "10",
+        "20",
+        "5",
+        "7",
+        "",
+        "false",
+        "true",
+    ]
+
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return import_wms_csv_text("reorder_rules", csv_text, actor=request.user)
 
@@ -456,6 +511,19 @@ class SupplierProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "is_active",
     )
     list_filter = ("supplier", "is_preferred", "is_active")
+
+    template_columns = WMS_COLUMNS["supplier_products"]
+    template_sample_row = [
+        "SUP-001",
+        "AVN-PLAP-001",
+        "SUP-SKU-1",
+        "500.00",
+        "INR",
+        "10",
+        "7",
+        "true",
+        "true",
+    ]
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
         return import_wms_csv_text("supplier_products", csv_text, actor=request.user)

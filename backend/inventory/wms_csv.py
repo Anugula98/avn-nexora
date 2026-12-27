@@ -33,6 +33,124 @@ VALID_WMS_CSV_TYPES = {
     "serial_numbers",
     "reorder_rules",
 }
+#: The columns of each file, for the export, the import and the templates in Django admin.
+WMS_COLUMNS: dict[str, list[str]] = {
+    "warehouses": [
+        "code",
+        "name",
+        "warehouse_type",
+        "address",
+        "city",
+        "state",
+        "postal_code",
+        "country_code",
+        "contact_name",
+        "contact_number",
+        "email",
+        "is_default",
+        "is_active",
+    ],
+    "warehouse_locations": [
+        "warehouse_code",
+        "parent_location_code",
+        "code",
+        "name",
+        "location_type",
+        "capacity",
+        "is_sellable",
+        "is_active",
+    ],
+    "stock_policies": [
+        "code",
+        "name",
+        "tracking_method",
+        "fulfillment_method",
+        "allow_backorder",
+        "allow_preorder",
+        "reservation_enabled",
+        "batch_tracking_enabled",
+        "serial_tracking_enabled",
+        "expiry_tracking_enabled",
+        "is_active",
+    ],
+    "suppliers": [
+        "code",
+        "name",
+        "legal_name",
+        "gstin",
+        "contact_person",
+        "email",
+        "phone",
+        "payment_terms",
+        "lead_time_days",
+        "status",
+        "is_active",
+    ],
+    "supplier_products": [
+        "supplier_code",
+        "variant_sku",
+        "supplier_sku",
+        "procurement_price",
+        "currency_code",
+        "minimum_order_quantity",
+        "lead_time_days",
+        "is_preferred",
+        "is_active",
+    ],
+    "inventory_levels": [
+        "variant_sku",
+        "warehouse_code",
+        "location_code",
+        "stock_policy_code",
+        "quantity_on_hand",
+        "idempotency_key",
+    ],
+    "inventory_batches": [
+        "variant_sku",
+        "warehouse_code",
+        "location_code",
+        "supplier_code",
+        "batch_number",
+        "manufacturing_date",
+        "received_date",
+        "expiry_date",
+        "quantity",
+        "quality_status",
+        "unit_cost",
+        "is_active",
+    ],
+    "serial_numbers": [
+        "variant_sku",
+        "warehouse_code",
+        "location_code",
+        "serial_number",
+        "warranty_start_date",
+        "warranty_end_date",
+        "status",
+    ],
+    "reorder_rules": [
+        "variant_sku",
+        "warehouse_code",
+        "minimum_stock",
+        "maximum_stock",
+        "reorder_point",
+        "reorder_quantity",
+        "safety_stock",
+        "lead_time_days",
+        "preferred_supplier_code",
+        "auto_replenishment_enabled",
+        "is_active",
+    ],
+}
+#: Without these an import cannot know what a row is about.
+WMS_REQUIRED: dict[str, tuple[str, ...]] = {
+    "warehouse_locations": ("warehouse_code", "code", "name"),
+    "supplier_products": ("supplier_code", "variant_sku"),
+    "inventory_levels": ("variant_sku", "warehouse_code", "quantity_on_hand"),
+    "inventory_batches": ("variant_sku", "warehouse_code", "batch_number"),
+    "serial_numbers": ("variant_sku", "warehouse_code", "serial_number"),
+    "reorder_rules": ("variant_sku", "warehouse_code"),
+}
 
 
 def _parse_bool(raw: Any, default: bool = False) -> bool:
@@ -352,6 +470,9 @@ def import_wms_csv_text(
     reader = csv.DictReader(io.StringIO(csv_text))
     if not reader.fieldnames:
         return 0, ["CSV file has no headers."]
+    names = {(name or "").strip() for name in reader.fieldnames}
+    if missing := [c for c in WMS_REQUIRED.get(dataset_type, ()) if c not in names]:
+        return 0, [f"Missing columns: {', '.join(missing)}. Download the template again."]
     processed = 0
     errors: list[str] = []
     for idx, row in enumerate(reader, start=2):
@@ -368,25 +489,9 @@ def export_wms_csv_text(dataset_type: str) -> str:
     buf = io.StringIO()
     writer = csv.writer(buf)
     sku_map = get_variant_sku_map()
+    writer.writerow(WMS_COLUMNS.get(dataset_type, WMS_COLUMNS["reorder_rules"]))
 
     if dataset_type == "warehouses":
-        writer.writerow(
-            [
-                "code",
-                "name",
-                "warehouse_type",
-                "address",
-                "city",
-                "state",
-                "postal_code",
-                "country_code",
-                "contact_name",
-                "contact_number",
-                "email",
-                "is_default",
-                "is_active",
-            ]
-        )
         for w in Warehouse.objects.all():
             writer.writerow(
                 [
@@ -406,18 +511,6 @@ def export_wms_csv_text(dataset_type: str) -> str:
                 ]
             )
     elif dataset_type == "warehouse_locations":
-        writer.writerow(
-            [
-                "warehouse_code",
-                "parent_location_code",
-                "code",
-                "name",
-                "location_type",
-                "capacity",
-                "is_sellable",
-                "is_active",
-            ]
-        )
         for loc in WarehouseLocation.objects.select_related("warehouse", "parent_location"):
             writer.writerow(
                 [
@@ -432,21 +525,6 @@ def export_wms_csv_text(dataset_type: str) -> str:
                 ]
             )
     elif dataset_type == "stock_policies":
-        writer.writerow(
-            [
-                "code",
-                "name",
-                "tracking_method",
-                "fulfillment_method",
-                "allow_backorder",
-                "allow_preorder",
-                "reservation_enabled",
-                "batch_tracking_enabled",
-                "serial_tracking_enabled",
-                "expiry_tracking_enabled",
-                "is_active",
-            ]
-        )
         for p in StockPolicy.objects.all():
             writer.writerow(
                 [
@@ -464,21 +542,6 @@ def export_wms_csv_text(dataset_type: str) -> str:
                 ]
             )
     elif dataset_type == "suppliers":
-        writer.writerow(
-            [
-                "code",
-                "name",
-                "legal_name",
-                "gstin",
-                "contact_person",
-                "email",
-                "phone",
-                "payment_terms",
-                "lead_time_days",
-                "status",
-                "is_active",
-            ]
-        )
         for s in Supplier.objects.all():
             writer.writerow(
                 [
@@ -496,19 +559,6 @@ def export_wms_csv_text(dataset_type: str) -> str:
                 ]
             )
     elif dataset_type == "supplier_products":
-        writer.writerow(
-            [
-                "supplier_code",
-                "variant_sku",
-                "supplier_sku",
-                "procurement_price",
-                "currency_code",
-                "minimum_order_quantity",
-                "lead_time_days",
-                "is_preferred",
-                "is_active",
-            ]
-        )
         for sp in SupplierProduct.objects.select_related("supplier"):
             writer.writerow(
                 [
@@ -524,16 +574,6 @@ def export_wms_csv_text(dataset_type: str) -> str:
                 ]
             )
     elif dataset_type == "inventory_levels":
-        writer.writerow(
-            [
-                "variant_sku",
-                "warehouse_code",
-                "location_code",
-                "stock_policy_code",
-                "quantity_on_hand",
-                "idempotency_key",
-            ]
-        )
         for lv in InventoryLevel.objects.select_related(
             "warehouse", "warehouse_location", "stock_policy"
         ):
@@ -548,22 +588,6 @@ def export_wms_csv_text(dataset_type: str) -> str:
                 ]
             )
     elif dataset_type == "inventory_batches":
-        writer.writerow(
-            [
-                "variant_sku",
-                "warehouse_code",
-                "location_code",
-                "supplier_code",
-                "batch_number",
-                "manufacturing_date",
-                "received_date",
-                "expiry_date",
-                "quantity",
-                "quality_status",
-                "unit_cost",
-                "is_active",
-            ]
-        )
         for b in InventoryBatch.objects.select_related(
             "warehouse", "warehouse_location", "supplier"
         ):
@@ -584,17 +608,6 @@ def export_wms_csv_text(dataset_type: str) -> str:
                 ]
             )
     elif dataset_type == "serial_numbers":
-        writer.writerow(
-            [
-                "variant_sku",
-                "warehouse_code",
-                "location_code",
-                "serial_number",
-                "warranty_start_date",
-                "warranty_end_date",
-                "status",
-            ]
-        )
         for sn in SerialNumber.objects.select_related("warehouse", "warehouse_location"):
             writer.writerow(
                 [
@@ -608,21 +621,6 @@ def export_wms_csv_text(dataset_type: str) -> str:
                 ]
             )
     else:
-        writer.writerow(
-            [
-                "variant_sku",
-                "warehouse_code",
-                "minimum_stock",
-                "maximum_stock",
-                "reorder_point",
-                "reorder_quantity",
-                "safety_stock",
-                "lead_time_days",
-                "preferred_supplier_code",
-                "auto_replenishment_enabled",
-                "is_active",
-            ]
-        )
         for rr in ReorderRule.objects.select_related("warehouse", "preferred_supplier"):
             writer.writerow(
                 [

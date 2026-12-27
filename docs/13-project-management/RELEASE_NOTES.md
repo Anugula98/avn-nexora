@@ -6,6 +6,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-27 (stock import templates)
+
+- **Stock templates match their import:** *CSV Template* and *Excel Template* under Stock Levels, Inventory Batches, Serial Numbers, Reorder Rules, Supplier Products, Warehouse Locations and Stock Policies held the table's own columns (`variant_id`), while the import reads others (`variant_sku`, `warehouse_code`). A filled-in template was refused. They now hold the columns the import reads, and a test checks every template in Django admin.
+- **An old template is named:** a file without the needed columns gives one message, *Missing columns: … Download the template again.*
+- *Export All* on these screens is unchanged: it still writes the table's own columns and cannot be imported again.
+- No migrations.
+
 ### 2026-12-27 (stock changes)
 
 - **The second person can no longer be skipped (PROD-104):** the staff stock page and *Quick adjust warehouse stock* changed stock by any amount at once. A change of more than 10 units from either now waits under *Stock Adjustments*, and the admin home shows *Stock changes to approve*. Opening stock and stock counts are still exempt.
