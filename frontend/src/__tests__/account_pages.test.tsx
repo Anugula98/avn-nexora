@@ -74,7 +74,7 @@ it("shows the support team's answer by itself, without clearing a message being 
     { path: "/support/tickets/", body: [{ id: "1", ticket_number: "SUP-1", subject: "DEMO", category: "technical", status: "open", messages }] },
   ];
   mockApi(server([]));
-  render(<SupportCenter answers={[]} contact={{ email: "", hours: "" }} />);
+  render(<SupportCenter answers={[]} contact={{ email: "", phone: "", city: "", address: "", gstin: "", support_hours: "", social: [] }} />);
   await pass(0);
   fireEvent.change(screen.getByLabelText("What happened?"), { target: { value: "Half a sentence" } });
   mockApi(server([{ id: 1, direction: "outbound", body: "DEMO answer", created_at: at }]));
@@ -85,7 +85,7 @@ it("shows the support team's answer by itself, without clearing a message being 
 
 it("keeps the account menu away from guests on the public support page", async () => {
   mockApi([{ path: "/cart/badges/", body: { authenticated: false, cart_count: 0, wishlist_count: 0 } }]);
-  render(<SupportCenter answers={[]} contact={{ email: "", hours: "" }} />);
+  render(<SupportCenter answers={[]} contact={{ email: "", phone: "", city: "", address: "", gstin: "", support_hours: "", social: [] }} />);
   expect(await screen.findByText(/to see your tickets/)).toBeInTheDocument();
   expect(screen.queryByRole("navigation", { name: "Account menu" })).not.toBeInTheDocument();
 });

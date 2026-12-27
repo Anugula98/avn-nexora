@@ -276,12 +276,43 @@ def _older_contact(about_cfg: AboutSettings | None) -> dict[str, str]:
     }
 
 
+def _older_social(about_cfg: AboutSettings | None) -> list[dict[str, str]]:
+    """Social pages from before they were a setting in Wagtail."""
+    social = _normalize_social_links(about_cfg.social_links if about_cfg else [])
+    if social:
+        return social
+    return [
+        item
+        for item in (
+            {
+                "label": "Instagram",
+                "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_INSTAGRAM")),
+            },
+            {
+                "label": "YouTube",
+                "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_YOUTUBE")),
+            },
+            {
+                "label": "LinkedIn",
+                "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_LINKEDIN")),
+            },
+            {
+                "label": "Facebook",
+                "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_FACEBOOK")),
+            },
+            {"label": "X", "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_X"))},
+        )
+        if item["href"]
+    ]
+
+
 def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
     """Build the public About & Contact payload from database records and site configuration."""
     from catalog.spools import range_numbers
     from checkout.sellers import public_company
     from cms.policy_values import fill_policy_values
     from cms.wagtail_pages import about_page_payload
+    from editorial.social import social_links, whatsapp_link
 
     about_page = about_page_payload()
     about_cfg = AboutSettings.objects.order_by("-updated_at").first()
@@ -295,31 +326,7 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
     else:
         contact = _older_contact(about_cfg)
 
-    social = _normalize_social_links(about_cfg.social_links if about_cfg else [])
-    if not social:
-        social = [
-            item
-            for item in (
-                {
-                    "label": "Instagram",
-                    "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_INSTAGRAM")),
-                },
-                {
-                    "label": "YouTube",
-                    "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_YOUTUBE")),
-                },
-                {
-                    "label": "LinkedIn",
-                    "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_LINKEDIN")),
-                },
-                {
-                    "label": "Facebook",
-                    "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_FACEBOOK")),
-                },
-                {"label": "X", "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_X"))},
-            )
-            if item["href"]
-        ]
+    social = social_links(_older_social(about_cfg))
 
     title = (
         (page.title if page else "").strip()
@@ -403,7 +410,12 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
         "seo_title": seo_title,
         "seo_description": seo_description,
         "canonical_url": "/about",
-        "contact": {"company_name": company["company_name"], **contact, "social": social},
+        "contact": {
+            "company_name": company["company_name"],
+            **contact,
+            "social": social,
+            "whatsapp": whatsapp_link(contact["phone"]),
+        },
         "capabilities": capabilities,
         "highlights": highlights,
         "stats": stats,

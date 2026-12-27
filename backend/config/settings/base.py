@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     # Wagtail CMS
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
+    "wagtail.contrib.settings",
     "wagtail.embeds",
     "wagtail.sites",
     "wagtail.users",
@@ -458,6 +459,7 @@ def _shop_link(path: str) -> Callable[[object], str]:
 UNFOLD = {
     "SITE_TITLE": "AVN Nexora Admin",
     "SITE_HEADER": "AVN Nexora",
+    "SITE_URL": _shop_link("/"),  # "Return to site": the admin may have an address of its own
     "SITE_SUBHEADER": "3D Printing & Manufacturing Platform",
     "DASHBOARD_CALLBACK": "common.dashboard.dashboard_callback",
     "SHOW_HISTORY": True,
@@ -1168,7 +1170,7 @@ CORS_ALLOWED_ORIGINS: list[str] = [
 CORS_ALLOW_CREDENTIALS = True
 
 # Email
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@avnnexora.in")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "info@avnnexora.com")
 FRONTEND_URL = os.environ.get("NEXT_PUBLIC_SITE_URL", "http://localhost").rstrip("/")
 # Production sets REQUIRE_EMAIL: common.checks then refuses to start without a mail server.
 REQUIRE_EMAIL = False

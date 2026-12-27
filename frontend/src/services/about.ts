@@ -20,6 +20,17 @@ export interface AboutStat {
   value: string;
 }
 
+export interface SocialLink {
+  label: string;
+  href: string;
+  /** "instagram", "youtube"... Empty for a network the shop has no icon for. */
+  kind?: string;
+  /** Where the button leads: for YouTube, the channel with its Subscribe question. */
+  follow?: string;
+}
+
+export interface WhatsAppChat { href: string; number: string; message: string }
+
 export interface AboutContactInfo {
   /** From the seller details. Missing while an older API still answers. */
   company_name?: string;
@@ -29,7 +40,9 @@ export interface AboutContactInfo {
   address: string;
   gstin: string;
   support_hours: string;
-  social: { label: string; href: string }[];
+  social: SocialLink[];
+  /** Null when no number is set, or staff switched the button off. */
+  whatsapp?: WhatsAppChat | null;
 }
 
 export interface AboutPicture { src: string; srcset: string; alt: string }
@@ -93,10 +106,15 @@ export async function getAboutData(): Promise<AboutPayload | null> {
   }
 }
 
+/** The details that the build was given, for when the API does not answer. */
+export function buildContact(): AboutContactInfo {
+  const { email, phone, city, gstin, social } = siteDetails();
+  return { email, phone, city, gstin, social, address: "", support_hours: "" };
+}
+
 /** How to reach us, for the pages that show it. A detail that is not set is empty. */
-export async function getContact(): Promise<{ email: string; hours: string }> {
-  const contact = (await getAboutData())?.contact;
-  return { email: contact?.email || siteDetails().email, hours: contact?.support_hours ?? "" };
+export async function getContact(): Promise<AboutContactInfo> {
+  return (await getAboutData())?.contact ?? buildContact();
 }
 
 export function submitContactInquiry(payload: ContactInquiryPayload): Promise<ContactInquiryResponse> {

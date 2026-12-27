@@ -13,8 +13,8 @@ Files that belong to this guide:
 | File | What it does |
 | --- | --- |
 | `docker-compose.vps.yml` | Production overlay on `docker-compose.yml`: production settings, restarts, HTTPS, log rotation, Redis that keeps its queue, ClamAV that updates its signatures |
-| `infrastructure/nginx/vps.conf` | nginx with HTTPS; same routes as `default.conf`. Any other address (the bare IP, `www.`) is redirected to the host of `NEXT_PUBLIC_SITE_URL` |
-| `infrastructure/nginx/nginx-shop-host.envsh` | Works out that host for `vps.conf` when nginx starts |
+| `infrastructure/nginx/vps.conf` | nginx with HTTPS; same routes as `default.conf`. The shop answers at the host of `NEXT_PUBLIC_SITE_URL`, the backend at the host of `PUBLIC_API_ORIGIN`; any other address (the bare IP, `www.`) is redirected to the shop |
+| `infrastructure/nginx/nginx-shop-host.envsh` | Works out those hosts for `vps.conf` when nginx starts |
 | `scripts/vps/deploy.sh` | Back up, build, switch over, check `/readyz` |
 | `scripts/vps/backup.sh` | Database and uploaded files, kept on the server and copied off it |
 
@@ -53,8 +53,14 @@ At your domain's DNS:
 | --- | --- | --- |
 | A | `@` | the server's IPv4 address |
 | A | `www` | the same address |
+| A | `api` | the same address |
 
-If the DNS is at Cloudflare, set both to **DNS only (grey cloud)**. With the orange cloud every
+The shop is `avnnexora.com`; the backend (Django admin, page editor, webhooks, large 3D uploads) is
+`api.avnnexora.com`. Both run on this one server. The shop's own pages still call the API at
+`avnnexora.com/api/v1`: only then do Safari and Firefox accept the sign-in cookie
+([PROD-031](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-031)).
+
+If the DNS is at Cloudflare, set all three to **DNS only (grey cloud)**. With the orange cloud every
 customer would appear to come from Cloudflare's addresses, and sign-in limits and the audit log
 would be wrong. Our servers tell browsers to use HTTPS for the domain and all its subdomains for a
 year, so every subdomain you ever use needs HTTPS.
@@ -125,18 +131,19 @@ cp .env.example .env && chmod 600 .env && nano .env
 openssl rand -base64 48            # run once per secret below
 ```
 
-Write `shop.example.in` as your own domain everywhere.
+`shop.example.in` stands for the shop's address (`avnnexora.com`) and `api.example.in` for the
+backend's (`api.avnnexora.com`). With the same address in both, one address serves everything.
 
 | Setting | Value |
 | --- | --- |
 | `DJANGO_SETTINGS_MODULE` | `config.settings.production` |
 | `DJANGO_DEBUG` | `False` |
 | `DJANGO_SECRET_KEY` | a new secret |
-| `DJANGO_ALLOWED_HOSTS` | `shop.example.in,www.shop.example.in,localhost` (`localhost` is for the health check) |
-| `CSRF_TRUSTED_ORIGINS` | `https://shop.example.in,https://www.shop.example.in` |
-| `CORS_ALLOWED_ORIGINS` | `https://shop.example.in,https://www.shop.example.in` |
-| `PUBLIC_API_ORIGIN` | `https://shop.example.in` (3D uploads go to nginx and the API directly) |
-| `WAGTAILADMIN_BASE_URL` | `https://shop.example.in` |
+| `DJANGO_ALLOWED_HOSTS` | `shop.example.in,www.shop.example.in,api.example.in,localhost` (`localhost` is for the health check) |
+| `CSRF_TRUSTED_ORIGINS` | `https://shop.example.in,https://api.example.in` |
+| `CORS_ALLOWED_ORIGINS` | `https://shop.example.in` (the shop sends 3D files to the backend's address) |
+| `PUBLIC_API_ORIGIN` | `https://api.example.in` (the backend's own address; 3D uploads go there) |
+| `WAGTAILADMIN_BASE_URL` | `https://api.example.in` |
 | `CLIENT_IP_HEADER` | `X-Real-IP` (nginx sets it; a visitor cannot) |
 | `SHOP_PROXY_SECRET` | leave empty: on a VPS the shop does not pass API calls on |
 | `POSTGRES_PASSWORD` | a new secret, letters and digits only |
@@ -145,10 +152,10 @@ Write `shop.example.in` as your own domain everywhere.
 | `REDIS_URL`, `CELERY_BROKER_URL` | `redis://redis:6379/0` (as in the example) |
 | `CELERY_RESULT_BACKEND` | `redis://redis:6379/1` |
 | `EMAIL_BACKEND` | **delete the line** (production then sends real mail) |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | your mail provider's; port `587`, TLS `True` |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | your mail provider's; port `587`, TLS `True`. Sender: `info@avnnexora.com` |
 | `NEXT_PUBLIC_SITE_URL` | `https://shop.example.in` (links in emails use it) |
-| `NEXT_PUBLIC_API_URL` | `https://shop.example.in/api/v1` |
-| `INTERNAL_API_URL` | the public API address, the same as `NEXT_PUBLIC_API_URL` (`https://shop.example.in/api/v1`). Not `http://backend:8000/api/v1` as in the example: production Django refuses the host `backend` and redirects plain http to https, so the shop's pages show "The shop is not available right now" |
+| `NEXT_PUBLIC_API_URL` | `https://shop.example.in/api/v1` (the **shop's** address, not the backend's) |
+| `INTERNAL_API_URL` | `https://api.example.in/api/v1`. The shop's security policy allows 3D uploads to this address. Not `http://backend:8000/api/v1` as in the example: production Django refuses the host `backend` and redirects plain http to https, so the shop's pages show "The shop is not available right now" |
 | `NEXT_PUBLIC_GSTIN` | **empty** until you are GST registered |
 | `NEXT_PUBLIC_CONTACT_*`, `NEXT_PUBLIC_SOCIAL_*` | your shop's details |
 | `CLOUDINARY_URL` and `CLOUDINARY_*` | **empty**, see below |
@@ -184,7 +191,7 @@ Free, from Let's Encrypt. nginx is not running yet, so certbot can use port 80 i
 ```sh
 sudo apt -y install certbot
 sudo certbot certonly --standalone --cert-name shop \
-  -d shop.example.in -d www.shop.example.in -m <your email> --no-eff-email
+  -d shop.example.in -d www.shop.example.in -d api.example.in -m <your email> --no-eff-email
 ```
 
 Read and accept Let's Encrypt's terms when it asks. `--cert-name shop` keeps the path that
@@ -249,8 +256,8 @@ Open `https://shop.example.in`. Then:
 - **Fill in the shop**: [Render, step 5](PRODUCTION_RENDER.md#5-fill-in-the-shop), with
   `dc exec backend python manage.py createsuperuser` instead of the Render shell.
 - **Outside services**: [Render, step 6](PRODUCTION_RENDER.md#6-connect-the-outside-services). The
-  Razorpay webhook is `https://shop.example.in/api/v1/payments/webhook/`.
-- **Watching from outside**: a free UptimeRobot (or similar) check of `https://shop.example.in/readyz`
+  Razorpay webhook is `https://api.example.in/api/v1/payments/webhook/`.
+- **Watching from outside**: a free UptimeRobot (or similar) check of `https://api.example.in/readyz`
   every 5 minutes, alerting your phone and email.
 
 ## 10. Prove it works before customers arrive

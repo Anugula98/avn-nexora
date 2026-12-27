@@ -1,4 +1,5 @@
 import { SectionImage, StorefrontSectionView } from "@/components/storefront/StorefrontHome";
+import { BrandTiles } from "@/components/storefront/BrandTiles";
 import { TrustStrip } from "@/components/storefront/TrustStrip";
 import { PromoRail } from "@/components/banners/PromoRail";
 import type { Banners } from "@/services/banners";
@@ -63,6 +64,12 @@ export function Home3D({ home, banners }: { home: Storefront; banners: Banners }
           </div>
         );
       })}
+      {(home.brands?.length ?? 0) > 1 && (
+        <section className="store-width h3d-section" aria-labelledby="top-brands">
+          <h2 id="top-brands" className="mb-6">Top brands</h2>
+          <BrandTiles brands={home.brands!} />
+        </section>
+      )}
       {banners.promo.length > 0 && <PromoRail banners={banners.promo} />}
       <ModelStudio servicesTitle={services?.title} services={banners.promo.length > 0 ? [] : services?.links ?? []} />
       <div className="store-width h3d-trust"><TrustStrip /></div>

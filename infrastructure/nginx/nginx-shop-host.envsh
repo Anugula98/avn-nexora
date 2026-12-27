@@ -1,7 +1,21 @@
 #!/bin/sh
-# Sourced by the nginx image's start script before it fills in templates (docker-compose.vps.yml):
-# SHOP_HOST is the host name of NEXT_PUBLIC_SITE_URL, in lower case, for vps.conf.
-# Without an address it is nginx's own $host, so nothing is redirected.
-SHOP_HOST=$(printf '%s' "${NEXT_PUBLIC_SITE_URL:-}" | sed -E 's#^[A-Za-z]+://##; s#[/:?].*$##' | tr '[:upper:]' '[:lower:]')
+# Sourced by the nginx image's start script before it fills in templates (docker-compose.vps.yml).
+# SHOP_HOST is the host name of NEXT_PUBLIC_SITE_URL and API_HOST that of PUBLIC_API_ORIGIN, both in
+# lower case, for vps.conf.
+# API_SPLIT is 1 when the backend has an address of its own (avnnexora.com and api.avnnexora.com),
+# and 0 when one address serves both (the rehearsal server).
+# Without a shop address SHOP_HOST is nginx's own $host, so nothing is redirected.
+host_of() {
+  printf '%s' "$1" | sed -E 's#^[A-Za-z]+://##; s#[/:?].*$##' | tr '[:upper:]' '[:lower:]'
+}
+SHOP_HOST=$(host_of "${NEXT_PUBLIC_SITE_URL:-}")
+API_HOST=$(host_of "${PUBLIC_API_ORIGIN:-}")
+if [ -z "$SHOP_HOST" ] || [ -z "$API_HOST" ] || [ "$API_HOST" = "$SHOP_HOST" ]; then
+  API_HOST=api.invalid # a name nobody can visit: vps.conf needs one
+  API_SPLIT=0
+else
+  API_SPLIT=1
+fi
+export API_HOST API_SPLIT
 export SHOP_HOST="${SHOP_HOST:-\$host}"
-echo "nginx-shop-host: shop address is $SHOP_HOST"
+echo "nginx-shop-host: shop address is $SHOP_HOST, backend address is $API_HOST (split: $API_SPLIT)"

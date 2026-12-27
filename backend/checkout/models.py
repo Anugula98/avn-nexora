@@ -34,6 +34,11 @@ def generate_session_token() -> str:
     return secrets.token_urlsafe(24)
 
 
+PHONE_VALIDATOR = RegexValidator(
+    r"^\+?[0-9](?:[ -]?[0-9]){7,14}$", "Enter a phone number such as +91 98765 43210."
+)
+
+
 class Seller(models.Model):
     """A legal entity that sells: its details go on invoices and decide the GST split.
 
@@ -75,11 +80,7 @@ class Seller(models.Model):
         max_length=20,
         blank=True,
         default="",
-        validators=[
-            RegexValidator(
-                r"^\+?[0-9](?:[ -]?[0-9]){7,14}$", "Enter a phone number such as +91 98765 43210."
-            )
-        ],
+        validators=[PHONE_VALIDATOR],
     )
     support_hours = models.CharField(max_length=120, blank=True, default="")
     bank_ifsc = models.CharField(

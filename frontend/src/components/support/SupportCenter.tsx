@@ -19,6 +19,8 @@ import { useSignedIn } from "@/hooks/useSignedIn";
 import { ACCOUNT_POLL_MS, withLatest } from "@/lib/accountRecords";
 import { apiRequest } from "@/services/api";
 import type { HelpArticle, SupportTicket } from "@/services/responses";
+import { ContactList } from "@/components/contact/ContactList";
+import type { AboutContactInfo } from "@/services/about";
 
 /** By the icon that staff choose for a topic in Wagtail (HelpTopic.icon). */
 const topicIcons: Record<string, LucideIcon | undefined> = {
@@ -27,7 +29,7 @@ const topicIcons: Record<string, LucideIcon | undefined> = {
 };
 const signIn = "/login?next=/support";
 
-export function SupportCenter({ answers, contact }: { answers: HelpArticle[]; contact: { email: string; hours: string } }) {
+export function SupportCenter({ answers, contact }: { answers: HelpArticle[]; contact: AboutContactInfo }) {
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("");
   const [suggestions, setSuggestions] = useState<HelpArticle[]>([]);
@@ -201,14 +203,9 @@ export function SupportCenter({ answers, contact }: { answers: HelpArticle[]; co
             <Button type="submit" size="lg" variant="cart" disabled={!hydrated} loading={sending}>{sending ? "Sending…" : "Send to support"}</Button>
           </form>
 
-          {(contact.email || contact.hours || signedIn === false) && (
+          {(contact.email || contact.support_hours || signedIn === false) && (
             <section className="pg-box grid gap-1 p-6" aria-label="Contact">
-              {contact.email && (
-                <a href={`mailto:${contact.email}`} className="flex min-h-11 items-center gap-3">
-                  <icons.mail size={20} className="shrink-0 text-primary" aria-hidden="true" /><span className="pg-link break-all">{contact.email}</span>
-                </a>
-              )}
-              {contact.hours && <p className="flex min-h-11 items-center gap-3"><icons.clock size={20} className="shrink-0 text-primary" aria-hidden="true" />{contact.hours}</p>}
+              <ContactList contact={contact} />
               {signedIn === false && (
                 <p className="flex min-h-11 items-center gap-3">
                   <icons.account size={20} className="shrink-0 text-primary" aria-hidden="true" />

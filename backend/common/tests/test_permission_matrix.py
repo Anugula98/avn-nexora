@@ -42,6 +42,7 @@ PUBLIC: dict[str, set[str]] = {
     "api/v2/cms/documents/find/": {"get"},
     # Published editorial content (filtered to .live().public() pages in editorial.storefront).
     "api/v2/cms/storefront/": {"get"},
+    "api/v2/cms/services/": {"get"},
     "api/v2/cms/landing/<slug:slug>/": {"get"},
     "api/v2/cms/blog/": {"get"},
     "api/v2/cms/blog/<slug:slug>/": {"get"},

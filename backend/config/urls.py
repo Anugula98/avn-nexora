@@ -12,7 +12,12 @@ from common.api_docs import ApiDocsView, ApiSchemaView
 from common.metrics import prometheus_metrics_view
 from common.views import healthz, readyz, root_index
 from editorial.api import api_router as wagtail_api_router
-from editorial.storefront import published_blog, published_editorial, published_storefront
+from editorial.storefront import (
+    published_blog,
+    published_editorial,
+    published_services,
+    published_storefront,
+)
 from labels.scan import scan_view
 from orders.oms import oms_detail_view, oms_list_view
 
@@ -31,6 +36,7 @@ urlpatterns = [
     path("cms-admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
     path("api/v2/cms/storefront/", published_storefront, name="published-storefront"),
+    path("api/v2/cms/services/", published_services, name="published-services"),
     path("api/v2/cms/landing/<slug:slug>/", published_editorial, name="published-editorial"),
     path("api/v2/cms/blog/", published_blog, name="published-blog"),
     path(

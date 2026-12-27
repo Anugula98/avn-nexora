@@ -12,6 +12,7 @@ from accounts.rbac import (
     ensure_rbac_groups,
 )
 from audit.models import AuditLog
+from cms.models import Page
 
 User = get_user_model()
 
@@ -141,3 +142,13 @@ def test_cms_content_editor_publish_preview_legal_sitemap_and_rbac():
     assert "/pages/industrial-3d-printing" in locs
     assert "/legal/terms" in locs
     assert "/blog/pa12-nylon-guide" in locs
+
+
+# Search engines read the page's address here. It used to be http://localhost/... on every server,
+# because the view read a setting that does not exist.
+@pytest.mark.django_db
+def test_page_address_in_structured_data_is_the_shops(settings):
+    settings.FRONTEND_URL = "https://shop.example.in"
+    Page.objects.create(title="Guide", slug="guide", body="x", status=Page.STATUS_PUBLISHED)
+    data = APIClient().get("/api/v1/cms/pages/guide/").json()["structured_data"]
+    assert data["url"] == "https://shop.example.in/pages/guide"

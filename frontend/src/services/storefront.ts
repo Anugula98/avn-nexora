@@ -1,5 +1,5 @@
 import { cache } from "react";
-import type { AboutContactInfo } from "./about";
+import type { AboutContactInfo, AboutPicture } from "./about";
 import { getServerApiBase, type Product } from "./catalog";
 
 export interface StorefrontLink {
@@ -67,6 +67,20 @@ export interface Storefront {
   announcement: StorefrontLink[];
   navigation: StorefrontLink[];
   footer: StorefrontLink[];
+  /** The brands with a product on sale. */
+  brands?: StorefrontLink[];
+}
+
+/** The Services page, written in Wagtail. */
+export interface ServicesContent {
+  title: string;
+  seoTitle: string;
+  seoDescription: string;
+  heroTitle: string;
+  heroText: string;
+  heroPicture: AboutPicture | null;
+  services: { title: string; text: string; link_label: string; href: string; picture: AboutPicture | null }[];
+  steps: { title: string; text: string }[];
 }
 
 export interface EditorialContent {
@@ -104,6 +118,7 @@ export async function getStorefrontForCachedPage(): Promise<Storefront | null> {
   const cached = process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
   return cached ? loadStorefront() : getStorefront();
 }
+export const getServices = cache(() => fetchEditorial<ServicesContent>("services/"));
 export const getEditorialPage = cache((slug: string) => fetchEditorial<EditorialContent>(`landing/${encodeURIComponent(slug)}/`));
 export const getBlogPost = cache((slug: string) => fetchEditorial<EditorialContent>(`blog/${encodeURIComponent(slug)}/`));
 /** The slugs of the policies that are published, or null when the API does not answer. */
