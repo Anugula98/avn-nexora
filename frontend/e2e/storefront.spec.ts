@@ -66,7 +66,7 @@ test("footer shows policies and the year alongside the CMS link groups", async (
   const footer = page.getByRole("contentinfo");
   // Only a published policy has a link.
   const published = await (await page.request.get("/api/v1/cms/legal/")).json() as { slug: string }[];
-  await expect(footer.getByRole("link", { name: "Returns" })).toHaveCount(published.some((item) => item.slug === "returns") ? 1 : 0);
+  await expect(footer.getByRole("link", { name: "Returns & Refunds Policy" })).toHaveCount(published.some((item) => item.slug === "returns") ? 1 : 0);
   await expect(footer.getByText(`© ${new Date().getFullYear()} AVN Nexora`)).toBeVisible();
 });
 

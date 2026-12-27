@@ -35,18 +35,18 @@ describe("footer", () => {
 
   it("keeps policies, payment methods and the year when the CMS supplies the groups", () => {
     render(<Footer groups={groups} published={["shipping", "terms"]} />);
-    expect(screen.getByRole("link", { name: "Shipping" })).toHaveAttribute("href", "/legal/shipping");
-    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/legal/terms");
+    expect(screen.getByRole("link", { name: "Shipping Policy" })).toHaveAttribute("href", "/legal/shipping");
+    expect(screen.getByRole("link", { name: "Terms & Conditions" })).toHaveAttribute("href", "/legal/terms");
     expect(screen.getByText(/UPI, card/)).toBeInTheDocument();
     expect(screen.getByText(`© ${new Date().getFullYear()} AVN Nexora`)).toBeInTheDocument();
   });
 
   it("links the warranty policy once it is published", () => {
     const { unmount } = render(<Footer groups={groups} published={["returns"]} />);
-    expect(screen.queryByRole("link", { name: "Warranty" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Warranty Policy" })).not.toBeInTheDocument();
     unmount();
     render(<Footer groups={groups} published={["returns", "warranty"]} />);
-    expect(screen.getByRole("link", { name: "Warranty" })).toHaveAttribute("href", "/legal/warranty");
+    expect(screen.getByRole("link", { name: "Warranty Policy" })).toHaveAttribute("href", "/legal/warranty");
   });
 
   it("shows business details only when they are configured", () => {

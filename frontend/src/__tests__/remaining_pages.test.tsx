@@ -138,8 +138,8 @@ it("shows the company as the seller details give it", () => {
 
 it("links only to the policies that are published", () => {
   render(<Footer published={["returns"]} />);
-  expect(screen.getByRole("link", { name: "Returns" })).toHaveAttribute("href", "/legal/returns");
-  expect(screen.queryByRole("link", { name: "Privacy" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Returns & Refunds Policy" })).toHaveAttribute("href", "/legal/returns");
+  expect(screen.queryByRole("link", { name: "Privacy Policy" })).not.toBeInTheDocument();
 });
 
 it("shows headings, lists, tables and links of staff text, and keeps HTML as plain text", () => {
