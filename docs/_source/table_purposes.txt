@@ -66,6 +66,7 @@ orders.Order | A customer order with its status and totals | T
 orders.OrderLine | What was ordered, with price and tax at that moment | T A snapshot: catalogue changes do not alter it
 orders.OrderAddress | The delivery address of an order | T A snapshot of the address used
 orders.OrderStatusHistory | Every status change of an order, with who and why | T
+orders.OrderNote | Notes that staff leave each other about an order; the customer never sees them | T Not edited: a wrong note is corrected by the next
 promotions.Coupon | Discount codes with limits and dates | S
 promotions.CouponRedemption | A coupon used on an order | T Released when the order is cancelled before payment
 checkout.Seller | The legal entity on invoices; an empty GSTIN means no GST is charged | S
@@ -148,6 +149,8 @@ support.ServiceRequest | A printer repair, installation or maintenance request |
 support.ServiceRequestStatusHistory | Every step of a service request | T
 support.HelpTopic | Topics of the Support page | S
 support.HelpArticle | Help articles and frequently asked questions | S
+reviews.ProductReview | A buyer's rating and words about a product, one per customer and product, shown after staff publish it | T Deleted with the customer's account
+reviews.ProductQuestion | A customer's question on a product page and the shop's answer | T Deleted with the customer's account
 cms.Banner | Banners with a start and end date | S
 cms.NavigationItem | Menu items | S
 cms.Page | Landing and legal pages with a draft state | S Draft, published or archived

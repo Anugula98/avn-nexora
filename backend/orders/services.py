@@ -15,7 +15,14 @@ from catalog.services import get_variants_by_ids
 from events.models import EventType
 from events.services import emit
 from inventory.services import commit_reservation, restore_committed_stock
-from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory, SalesChannel
+from orders.models import (
+    Order,
+    OrderAddress,
+    OrderLine,
+    OrderNote,
+    OrderStatusHistory,
+    SalesChannel,
+)
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     Order.STATUS_PENDING_PAYMENT: {Order.STATUS_PAID, Order.STATUS_CANCELLED},
@@ -349,6 +356,18 @@ def create_order_from_quote(
     )
     emit_order_placed(order, actor=actor)
     return order
+
+
+@transaction.atomic
+def add_order_note(*, order_id: int, body: str, actor: Any) -> OrderNote:
+    """Save a note for staff. Notes are kept: a wrong one is corrected by the next."""
+    note = OrderNote.objects.create(
+        order_id=order_id, body=body.strip(), author_email=getattr(actor, "email", "")
+    )
+    record_audit_event(
+        action="add_note", model_name="orders.Order", object_id=str(order_id), actor=actor
+    )
+    return note
 
 
 def get_first_delivered_at(order_id: int) -> datetime | None:

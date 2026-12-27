@@ -9,6 +9,7 @@ from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
 from unfold.admin import ModelAdmin, TabularInline
 
+from common.admin_links import SoftLinkMixin
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
 from common.admin_ops import LockedRecordsMixin
 from inventory.models import (
@@ -34,6 +35,7 @@ from inventory.models import (
     Warehouse,
     WarehouseLocation,
 )
+from inventory.services import low_stock_level_ids
 from inventory.wms_csv import import_wms_csv_text
 from inventory.wms_services import (
     approve_adjustment,
@@ -140,7 +142,7 @@ def _run_each(
         messages.success(request, done.format(count))
 
 
-class _ViewOnlyAdmin(ModelAdmin):
+class _ViewOnlyAdmin(SoftLinkMixin, ModelAdmin):
     """Records that only the stock services write."""
 
     def has_add_permission(self, request: HttpRequest) -> bool:
@@ -213,6 +215,19 @@ class StockPolicyAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         return import_wms_csv_text("stock_policies", csv_text, actor=request.user)
 
 
+class LowStockFilter(admin.SimpleListFilter):
+    title = "stock"
+    parameter_name = "stock"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        return [("low", "At or below the reorder point")]
+
+    def queryset(
+        self, request: HttpRequest, queryset: QuerySet[InventoryLevel]
+    ) -> QuerySet[InventoryLevel]:
+        return queryset.filter(pk__in=low_stock_level_ids()) if self.value() == "low" else queryset
+
+
 @admin.register(InventoryLevel)
 class InventoryLevelAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
     """Quantities change through adjustments, transfers and orders, which write the ledger.
@@ -235,7 +250,7 @@ class InventoryLevelAdmin(LockedRecordsMixin, CSVAdminMixin, ModelAdmin):
         "quantity_damaged",
         "quantity_quarantine",
     )
-    list_filter = ("warehouse", "stock_policy")
+    list_filter = (LowStockFilter, "warehouse", "stock_policy")
     search_fields = ("variant_id", "warehouse__code")
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
@@ -378,6 +393,7 @@ class InventoryTransferAdmin(ModelAdmin):
         "created_at",
     )
     list_filter = ("status",)
+    search_fields = ("transfer_number",)
 
     def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
         return _still(obj, InventoryTransfer.STATUS_DRAFT) and super().has_change_permission(
@@ -462,6 +478,7 @@ class PurchaseOrderAdmin(ModelAdmin):
         "order_date",
     )
     list_filter = ("status", "warehouse")
+    search_fields = ("purchase_order_number", "supplier__name", "supplier__code")
     actions = ["receive_goods_action"]
 
     @admin.action(
@@ -551,3 +568,8 @@ class GoodsReceiptAdmin(_ViewOnlyAdmin):
         "status",
     )
     list_filter = ("status", "quality_status", "warehouse")
+    search_fields = (
+        "receipt_number",
+        "supplier_invoice_number",
+        "purchase_order__purchase_order_number",
+    )

@@ -14,6 +14,8 @@ class BannerAdmin(CSVAdminMixin, ModelAdmin):
 @admin.register(NavigationItem)
 class NavigationItemAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("label", "href", "location", "sort_order", "is_published")
+    list_editable = ("sort_order", "is_published")
+    search_fields = ("label", "href")
     list_filter = ("location", "is_published")
 
 
@@ -22,7 +24,7 @@ class PageAdmin(CSVAdminMixin, ModelAdmin):
     csv_match_field = "slug"  # importing a page again replaces it
     list_display = ("title", "slug", "page_type", "status", "requires_professional_review")
     list_filter = ("page_type", "status", "requires_professional_review")
-    search_fields = ("title", "slug")
+    search_fields = ("title", "slug", "body")
     prepopulated_fields = {"slug": ("title",)}
 
 
@@ -37,6 +39,8 @@ class BlogPostAdmin(CSVAdminMixin, ModelAdmin):
 @admin.register(RedirectRule)
 class RedirectRuleAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("source_path", "target_path", "status_code", "is_active")
+    list_editable = ("is_active",)
+    search_fields = ("source_path", "target_path")
     list_filter = ("status_code", "is_active")
 
 

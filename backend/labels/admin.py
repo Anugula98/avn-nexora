@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.http import HttpRequest
 from unfold.admin import ModelAdmin, TabularInline
 
+from common.admin_links import SoftLinkMixin
 from common.admin_mixins import CSVAdminMixin
 from labels import imports
 from labels.models import (
@@ -117,7 +118,7 @@ class LabelJobAdmin(ModelAdmin):
 
 
 @admin.register(BarcodeIdentifier)
-class BarcodeIdentifierAdmin(ModelAdmin):
+class BarcodeIdentifierAdmin(SoftLinkMixin, ModelAdmin):
     list_display = ("value", "variant_id", "barcode_type", "is_primary", "is_active", "source")
     list_filter = ("barcode_type", "is_active", "source")
     search_fields = ("value",)

@@ -62,6 +62,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | DB-089 | [`orders.Order`](../../06-database/tables/orders.md#db-089--ordersorder) | A customer order with its status and totals |
 | DB-090 | [`orders.OrderLine`](../../06-database/tables/orders.md#db-090--ordersorderline) | What was ordered, with price and tax at that moment |
 | DB-091 | [`orders.OrderAddress`](../../06-database/tables/orders.md#db-091--ordersorderaddress) | The delivery address of an order |
+| DB-174 | [`orders.OrderNote`](../../06-database/tables/orders.md#db-174--ordersordernote) | Notes that staff leave each other about an order; the customer never sees them |
 | DB-092 | [`orders.OrderStatusHistory`](../../06-database/tables/orders.md#db-092--ordersorderstatushistory) | Every status change of an order, with who and why |
 
 ### Functions
@@ -76,6 +77,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `transition` | `orders/services.py` | Enforce allowed order status transitions, write history and audit log. |
 | `create_order_from_cart` | `orders/services.py` | Create an order from a reserved cart and commit stock in one transaction. |
 | `create_order_from_quote` | `orders/services.py` | Create a pending_payment Order for an accepted custom print quotation. |
+| `add_order_note` | `orders/services.py` | Save a note for staff. Notes are kept: a wrong one is corrected by the next. |
 | `get_first_delivered_at` | `orders/services.py` | When the order first became delivered. A rejected return sets that status again. |
 | `get_order_basic_by_id` | `orders/services.py` | — |
 | `get_order_by_id` | `orders/services.py` | — |
@@ -102,15 +104,16 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Screen | Own actions |
 | --- | --- |
 | sales channels | — |
-| orders | Create shipment (marks the order shipped); Mark delivered; Record bank payment of a company order; Refund cancelled order in full (retry); Record bank refund of a cancelled company order |
+| orders | Create shipment (marks the order shipped); Mark delivered; Record bank payment of a company order; Refund cancelled order in full (retry); Record bank refund of a cancelled company order; Add an internal note |
 | order lines | — |
 | order addresss | — |
+| order notes | — |
 | order status historys | — |
 
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [inventory](inventory.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [payments](payments.md), [shipping](shipping.md)
-- **Used by:** [accounts](accounts.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md)
+- **Used by:** [accounts](accounts.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [reviews](reviews.md), [shipping](shipping.md)
 - **Tests** in `backend/orders/tests/`: `test_admin_order_edit.py`, `test_guest_orders_join_account.py`, `test_guest_token.py`, `test_order_pictures.py`, `test_orders.py`, `test_sales_channel.py`, `test_staff_admin.py`, `test_staff_email_privacy.py`
 
 <!-- generated:end -->

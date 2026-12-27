@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="space-y-6">
+<div class="flex flex-col gap-4">
   {% if avn_kpis %}
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     {% for kpi in avn_kpis %}
@@ -24,6 +24,17 @@
       </p>
     </a>
     {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if avn_attention %}
+  <div class="rounded-lg border border-base-200 bg-white p-5 dark:border-base-800 dark:bg-base-900">
+    <h2 class="mb-2 text-base font-semibold">Needs attention</h2>
+    <ul class="grid gap-x-6 text-sm sm:grid-cols-2">
+      {% for item in avn_attention %}
+      <li><a href="{{ item.href }}" class="flex justify-between gap-3 border-b border-base-100 py-2 hover:text-primary-600 dark:border-base-800"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></a></li>
+      {% endfor %}
+    </ul>
   </div>
   {% endif %}
 

@@ -197,6 +197,21 @@ class OrderAddress(models.Model):
     pin_code = models.CharField(max_length=6)
 
 
+class OrderNote(models.Model):
+    """What staff tell each other about an order. Never shown to the customer."""
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="notes")
+    body = models.TextField(max_length=2000)
+    author_email = models.EmailField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return self.body[:80]
+
+
 class OrderStatusHistory(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="status_history")
     from_status = models.CharField(max_length=32, blank=True, default="")

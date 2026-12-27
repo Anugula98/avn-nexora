@@ -2228,6 +2228,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/products/{slug}/questions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["catalog_products_questions_retrieve"];
+        put?: never;
+        post: operations["catalog_products_questions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/products/{slug}/reviews/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["catalog_products_reviews_retrieve"];
+        put?: never;
+        post: operations["catalog_products_reviews_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/search/suggestions/": {
         parameters: {
             query?: never;
@@ -7603,6 +7635,25 @@ export interface components {
          * @enum {string}
          */
         ProviderEnum: "cloudinary" | "local_private" | "external";
+        PublicQuestion: {
+            readonly id: number;
+            display_name: string;
+            question: string;
+            answer: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PublicReview: {
+            readonly id: number;
+            display_name: string;
+            rating: number;
+            title: string;
+            body: string;
+            /** @description Shown under the review in the shop. */
+            staff_reply: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         /** @description The seller as customers see it. Bank details, PAN and internal notes stay private. */
         PublicSeller: {
             readonly legal_name: string;
@@ -7703,6 +7754,14 @@ export interface components {
             /** Format: date */
             effective_to?: string | null;
             is_active?: boolean;
+        };
+        QuestionInputRequest: {
+            question: string;
+        };
+        QuestionList: {
+            page: number;
+            pages: number;
+            results: components["schemas"]["PublicQuestion"][];
         };
         QuoteAddressRequest: {
             recipient_name: string;
@@ -7838,6 +7897,14 @@ export interface components {
             body: string;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        RatingSummary: {
+            /** Format: double */
+            average: number | null;
+            count: number;
+            spread: {
+                [key: string]: number;
+            };
         };
         ReconciliationMismatch: {
             id: number;
@@ -8010,6 +8077,17 @@ export interface components {
             /** @description No longer accepted. Upload photos to /returns/{id}/photos/ instead. */
             photo_urls?: string[];
         };
+        ReviewInputRequest: {
+            rating: number;
+            title?: string;
+            body?: string;
+        };
+        ReviewList: {
+            summary: components["schemas"]["RatingSummary"];
+            page: number;
+            pages: number;
+            results: components["schemas"]["PublicReview"][];
+        };
         SACCode: {
             readonly id: number;
             code: string;
@@ -8039,6 +8117,9 @@ export interface components {
             source_reference?: string;
             verification_status?: components["schemas"]["VerificationStatusEnum"];
             is_active?: boolean;
+        };
+        SavedForModeration: {
+            status: string;
         };
         SellerSettings: {
             legal_name: string;
@@ -13694,6 +13775,106 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    catalog_products_questions_retrieve: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionList"];
+                };
+            };
+        };
+    };
+    catalog_products_questions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QuestionInputRequest"];
+                "multipart/form-data": components["schemas"]["QuestionInputRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedForModeration"];
+                };
+            };
+        };
+    };
+    catalog_products_reviews_retrieve: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewList"];
+                };
+            };
+        };
+    };
+    catalog_products_reviews_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewInputRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewInputRequest"];
+                "multipart/form-data": components["schemas"]["ReviewInputRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedForModeration"];
                 };
             };
         };

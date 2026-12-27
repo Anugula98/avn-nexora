@@ -12,10 +12,11 @@ from django.contrib import admin, messages
 from django.contrib.admin.helpers import ACTION_CHECKBOX_NAME
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import OuterRef, QuerySet, Subquery
+from django.db.models import OuterRef, Q, QuerySet, Subquery
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.text import slugify
 from taggit.admin import TagAdmin
@@ -23,6 +24,7 @@ from taggit.models import Tag
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import action
 
+from audit.services import record_audit_event
 from catalog.attribute_csv import import_attribute_csv_text
 from catalog.attribute_services import validate_attribute_value
 from catalog.compatibility_csv import import_compatibility_csv_text
@@ -58,6 +60,7 @@ from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
 from common.media_service import MediaService, MediaServiceError
 from inventory.services import (
     adjust_stock_by_warehouse_id,
+    get_in_stock_variant_ids,
     get_stock_status_map,
     list_active_warehouses,
 )
@@ -539,6 +542,72 @@ class CategoryAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         return _render_thumbnail(obj.menu_image_url, obj.name, size=96)
 
 
+class ProductGapsFilter(admin.SimpleListFilter):
+    """Products whose page or shipping price is incomplete."""
+
+    title = "something missing"
+    parameter_name = "missing"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        return [
+            ("picture", "No picture"),
+            ("description", "No description"),
+            ("seo", "No search engine title or text"),
+            ("weight", "No shipping weight"),
+            ("variant", "Nothing to buy (no active variant)"),
+        ]
+
+    def queryset(self, request: HttpRequest, queryset: QuerySet[Product]) -> QuerySet[Product]:
+        links = MediaLink.objects.filter(is_active=True, media_asset__is_active=True)
+        active = ProductVariant.objects.filter(is_active=True)
+        gaps = {
+            "picture": Q(image_url="")
+            & ~Q(pk__in=links.filter(product__isnull=False).values("product_id")),
+            "description": Q(description=""),
+            "seo": Q(meta_title="") | Q(meta_description=""),
+            "weight": Q(weight_grams__isnull=True),
+            "variant": ~Q(pk__in=active.values("product_id")),
+        }
+        gap = gaps.get(self.value() or "")
+        return queryset.filter(gap) if gap else queryset
+
+
+class StockFilter(admin.SimpleListFilter):
+    title = "stock"
+    parameter_name = "stock"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        return [("in", "In stock"), ("out", "Out of stock")]
+
+    def queryset(self, request: HttpRequest, queryset: QuerySet[Any]) -> QuerySet[Any]:
+        if self.value() not in ("in", "out"):
+            return queryset
+        ids: Any = get_in_stock_variant_ids()
+        if queryset.model is Product:
+            ids = ProductVariant.objects.filter(pk__in=ids).values("product_id")
+        in_stock = Q(pk__in=ids)
+        return queryset.filter(in_stock if self.value() == "in" else ~in_stock)
+
+
+class OnSaleFilter(admin.SimpleListFilter):
+    title = "sale price"
+    parameter_name = "sale"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        return [("now", "On sale now"), ("later", "Sale starts later"), ("over", "Sale has ended")]
+
+    def queryset(
+        self, request: HttpRequest, queryset: QuerySet[ProductVariant]
+    ) -> QuerySet[ProductVariant]:
+        now = timezone.now()
+        on_sale = queryset.filter(sale_price_inr__isnull=False)
+        if self.value() == "now":
+            return on_sale.exclude(sale_starts_at__gt=now).exclude(sale_ends_at__lt=now)
+        if self.value() == "later":
+            return on_sale.filter(sale_starts_at__gt=now)
+        return on_sale.filter(sale_ends_at__lt=now) if self.value() == "over" else queryset
+
+
 @admin.register(Product)
 class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     form = ProductAdminForm
@@ -563,7 +632,10 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "is_active",
         "created_at",
     )
+    list_editable = ("is_featured", "is_active")
     list_filter = (
+        StockFilter,
+        ProductGapsFilter,
         "product_type",
         "is_featured",
         "is_active",
@@ -958,8 +1030,9 @@ class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "hsn_code",
         "is_active",
     )
-    list_filter = ("is_active", "gst_rate", "material", "colour")
-    search_fields = ("sku", "title", "product__name")
+    list_editable = ("is_active",)
+    list_filter = (StockFilter, OnSaleFilter, "is_active", "gst_rate", "material", "colour")
+    search_fields = ("sku", "title", "product__name", "colour", "material", "hsn_code")
     actions = [
         "export_selected_csv",
         "export_selected_xlsx",
@@ -1075,6 +1148,8 @@ class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 messages.error(request, "Invalid percentage value.")
                 return None
             updated = 0
+            old_prices: dict[str, str] = {}
+            new_prices: dict[str, str] = {}
             for variant in queryset:
                 if mode == "discount_from_mrp" and variant.mrp_inr:
                     new_price = (
@@ -1087,9 +1162,20 @@ class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 else:
                     continue
                 if new_price > 0 and (variant.mrp_inr is None or new_price <= variant.mrp_inr):
+                    old_prices[variant.sku] = str(variant.price_inr)
+                    new_prices[variant.sku] = str(new_price)
                     variant.price_inr = new_price
                     variant.save(update_fields=["price_inr"])
                     updated += 1
+            if updated:
+                record_audit_event(  # transaction-ok: Django admin's own transaction
+                    action="bulk_price_change",
+                    model_name="catalog.ProductVariant",
+                    object_id="bulk",
+                    actor=request.user,
+                    old_values=old_prices,
+                    new_values=new_prices,
+                )
             messages.success(request, f"Updated pricing for {updated} variant(s).")
             return None
         context = {

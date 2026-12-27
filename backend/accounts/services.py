@@ -793,6 +793,7 @@ def export_user_data(
     from orders.models import Order
     from printing.models import ModelFile
     from quotations.models import QuoteRequest
+    from reviews.services import export_for_user
     from support.models import SupportTicket
 
     addresses = [
@@ -899,6 +900,7 @@ def export_user_data(
         "model_files": model_files,
         "quotes": quotes,
         "stock_alerts": stock_alerts,
+        **export_for_user(user),
     }
 
 
@@ -927,11 +929,13 @@ def request_account_deletion(
     from django.apps import apps
 
     from catalog.stock_alerts import delete_alerts_for_email
+    from reviews.services import delete_for_user
 
     WishlistItem = apps.get_model("cart", "WishlistItem")
 
     WishlistItem.objects.filter(user_id=user.pk).delete()
     delete_alerts_for_email(original_email)
+    delete_for_user(user)
 
     anonymized_email = f"deleted-{user.pk}-{secrets.token_hex(4)}@deleted.avnnexora.invalid"
     user.email = anonymized_email

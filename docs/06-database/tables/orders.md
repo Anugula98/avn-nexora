@@ -37,7 +37,7 @@ A customer order with its status and totals.
 | Owner | `orders`: other modules go through its services |
 | Lifecycle | Business record. Kept; no automatic deletion exists |
 | Points to | [`accounts.User`](accounts.md#db-003--accountsuser), [`checkout.Seller`](checkout.md#db-043--checkoutseller), [`orders.SalesChannel`](orders.md#db-088--orderssaleschannel) |
-| Used by | [`orders.OrderLine`](orders.md#db-090--ordersorderline), [`orders.OrderAddress`](orders.md#db-091--ordersorderaddress), [`orders.OrderStatusHistory`](orders.md#db-092--ordersorderstatushistory) |
+| Used by | [`orders.OrderLine`](orders.md#db-090--ordersorderline), [`orders.OrderAddress`](orders.md#db-091--ordersorderaddress), [`orders.OrderNote`](orders.md#db-174--ordersordernote), [`orders.OrderStatusHistory`](orders.md#db-092--ordersorderstatushistory) |
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -129,6 +129,27 @@ The delivery address of an order.
 | `city` | varchar(100) | No | — | — |
 | `state` | varchar(100) | No | — | — |
 | `pin_code` | varchar(6) | No | — | — |
+
+## DB-174 · orders.OrderNote
+
+Notes that staff leave each other about an order; the customer never sees them.
+
+| | |
+| --- | --- |
+| Table | `orders_ordernote` |
+| Primary key | `id` |
+| Owner | `orders`: other modules go through its services |
+| Lifecycle | Business record. Kept; no automatic deletion exists. Not edited: a wrong note is corrected by the next |
+| Points to | [`orders.Order`](orders.md#db-089--ordersorder) |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `order_id` | bigint | No | — | → [`orders.Order`](orders.md#db-089--ordersorder), on delete CASCADE; index |
+| `body` | text | No | — | — |
+| `author_email` | varchar(254) | No | `''` | — |
+| `created_at` | timestamp with time zone | No | now | — |
 
 ## DB-092 · orders.OrderStatusHistory
 

@@ -88,7 +88,7 @@ A product page: text, pictures, type, warranty and weight.
 | Owner | `catalog`: other modules go through its services |
 | Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
 | Points to | [`catalog.Brand`](catalog.md#db-044--catalogbrand), [`catalog.Category`](catalog.md#db-048--catalogcategory) |
-| Used by | [`catalog.ProductVariant`](catalog.md#db-049--catalogproductvariant), [`catalog.ProductKeyFact`](catalog.md#db-165--catalogproductkeyfact), [`catalog.ProductFitNote`](catalog.md#db-166--catalogproductfitnote), [`catalog.AttributeValue`](catalog.md#db-050--catalogattributevalue), [`catalog.ProductCompatibility`](catalog.md#db-006--catalogproductcompatibility), [`catalog.BundleItem`](catalog.md#db-051--catalogbundleitem), [`tax.ProductTaxMapping`](tax.md#db-052--taxproducttaxmapping), [`media_master.MediaLink`](media_master.md#db-046--media_mastermedialink) |
+| Used by | [`catalog.ProductVariant`](catalog.md#db-049--catalogproductvariant), [`catalog.ProductKeyFact`](catalog.md#db-165--catalogproductkeyfact), [`catalog.ProductFitNote`](catalog.md#db-166--catalogproductfitnote), [`catalog.AttributeValue`](catalog.md#db-050--catalogattributevalue), [`catalog.ProductCompatibility`](catalog.md#db-006--catalogproductcompatibility), [`catalog.BundleItem`](catalog.md#db-051--catalogbundleitem), [`tax.ProductTaxMapping`](tax.md#db-052--taxproducttaxmapping), [`reviews.ProductReview`](reviews.md#db-172--reviewsproductreview), [`reviews.ProductQuestion`](reviews.md#db-173--reviewsproductquestion), [`media_master.MediaLink`](media_master.md#db-046--media_mastermedialink) |
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
