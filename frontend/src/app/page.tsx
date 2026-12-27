@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getStorefront, getStorefrontForCachedPage, shareMetadata } from "@/services/storefront";
+import { getCompany, getStorefront, getStorefrontForCachedPage, shareMetadata } from "@/services/storefront";
 import { getBanners } from "@/services/banners";
 import { siteJsonLd } from "@/lib/site";
 import { buttonVariants } from "@/components/ui/button";
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [home, banners] = await Promise.all([getStorefrontForCachedPage(), getBanners()]);
+  const [home, banners, company] = await Promise.all([getStorefrontForCachedPage(), getBanners(), getCompany()]);
   if (!home) {
     return (
       <div className="store-empty">
@@ -33,7 +33,7 @@ export default async function HomePage() {
     );
   }
   const jsonLd = siteJsonLd(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost", home.seoDescription,
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost", home.seoDescription, company,
   );
   return (
     <>

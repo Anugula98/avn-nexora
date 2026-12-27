@@ -123,15 +123,23 @@ describe("mobile menu", () => {
   });
 });
 
-it("shows the support address of the About settings", () => {
-  render(<Footer contactEmail="help@example.com" />);
+it("shows the company as the seller details give it", () => {
+  vi.stubEnv("NEXT_PUBLIC_CONTACT_PHONE", "+91 00000 00000");
+  render(<Footer company={{
+    company_name: "DEMO Shop", email: "help@example.com", phone: "", city: "Bengaluru",
+    address: "1 DEMO Road, Bengaluru", gstin: "", support_hours: "", social: [],
+  }} />);
   expect(screen.getByRole("link", { name: "help@example.com" })).toHaveAttribute("href", "mailto:help@example.com");
+  expect(screen.getByText("1 DEMO Road, Bengaluru")).toBeInTheDocument();
+  expect(screen.getByText(/DEMO Shop$/)).toBeInTheDocument();
+  expect(screen.queryByText("+91 00000 00000")).not.toBeInTheDocument();
+  vi.unstubAllEnvs();
 });
 
 it("links only to the policies that are published", () => {
   render(<Footer published={["returns"]} />);
-  expect(screen.getByRole("link", { name: "Returns" })).toHaveAttribute("href", "/legal/returns");
-  expect(screen.queryByRole("link", { name: "Privacy" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Returns & Refunds Policy" })).toHaveAttribute("href", "/legal/returns");
+  expect(screen.queryByRole("link", { name: "Privacy Policy" })).not.toBeInTheDocument();
 });
 
 it("shows headings, lists, tables and links of staff text, and keeps HTML as plain text", () => {

@@ -28,7 +28,19 @@ The legal entity on invoices; an empty GSTIN means no GST is charged.
 | `state_name` | varchar(100) | No | `'Karnataka'` | — |
 | `state_code` | varchar(4) | No | `'29'` | Two-digit GST state code. Decides CGST/SGST or IGST. |
 | `address` | text | No | `''` | — |
-| `bank_details` | text | No | `''` | — |
+| `city` | varchar(120) | No | `''` | — |
+| `contact_email` | varchar(254) | No | `''` | — |
+| `contact_phone` | varchar(20) | No | `''` | — |
+| `support_hours` | varchar(120) | No | `''` | — |
+| `bank_ifsc` | varchar(11) | No | `''` | — |
+| `bank_name` | varchar(120) | No | `''` | — |
+| `bank_city` | varchar(120) | No | `''` | — |
+| `bank_branch` | varchar(120) | No | `''` | — |
+| `bank_account_name` | varchar(200) | No | `''` | — |
+| `bank_account_number` | varchar(18) | No | `''` | — |
+| `bank_account_type` | varchar(10) | No | `''` | one of `current`, `savings`, `overdraft` |
+| `bank_effective_date` | date | Yes | — | — |
+| `bank_details` | text | No | `''` | Written from the bank fields when they are filled in. |
 | `invoice_prefix` | varchar(3) | No | `'INV'` | unique; Up to 3 characters. Used from the next financial year: a year that has started keeps its series. |
 | `credit_note_prefix` | varchar(3) | No | `'CN'` | unique; As for the invoice prefix. |
 | `invoice_footer` | varchar(255) | No | `'Subject to Bengaluru jurisdiction.'` | — |

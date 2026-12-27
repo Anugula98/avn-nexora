@@ -1,3 +1,5 @@
+import type { AboutContactInfo } from "@/services/about";
+
 /**
  * Public business details and social-preview defaults. Every value is optional: a detail that is
  * not configured is left out of the page, never replaced by a placeholder. NEXT_PUBLIC_* values
@@ -32,22 +34,24 @@ export function siteDetails() {
 }
 
 /** Organization and WebSite structured data for the home page. */
-export function siteJsonLd(siteUrl: string, description?: string) {
+export function siteJsonLd(siteUrl: string, description?: string, company?: AboutContactInfo | null) {
   const origin = new URL(siteUrl).origin;
-  const { email, phone, city, social } = siteDetails();
+  const { social, ...site } = siteDetails();
+  const { email, phone, city } = company?.email ? company : site;
+  const street = company?.address;
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Organization",
         "@id": `${origin}/#organization`,
-        name: "AVN Nexora",
+        name: company?.company_name || "AVN Nexora",
         url: origin,
         description: description || undefined,
         email: email || undefined,
         telephone: phone || undefined,
-        address: city
-          ? { "@type": "PostalAddress", addressLocality: city, addressCountry: "IN" }
+        address: city || street
+          ? { "@type": "PostalAddress", streetAddress: street || undefined, addressLocality: city || undefined, addressCountry: "IN" }
           : undefined,
         sameAs: social.length ? social.map((item) => item.href) : undefined,
       },

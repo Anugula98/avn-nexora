@@ -69,6 +69,7 @@ export default async function AboutPage() {
 
   const { page, contact, stats = [] } = about;
   const details = [
+    { icon: icons.corporate, name: "Company", value: contact.company_name ?? "" },
     { icon: icons.mail, name: "Email", value: contact.email, href: `mailto:${contact.email}` },
     { icon: icons.phone, name: "Phone", value: contact.phone, href: `tel:${contact.phone.replace(/[^+\d]/g, "")}` },
     { icon: icons.location, name: "Location", value: placeOf(contact.city, contact.address) },

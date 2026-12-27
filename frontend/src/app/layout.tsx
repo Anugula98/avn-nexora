@@ -6,7 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Toaster } from "@/components/ui/toast";
 import { bannerAnnouncement, getBanners } from "@/services/banners";
-import { getContactEmail, getPublishedPolicies, getStorefront, shareMetadata } from "@/services/storefront";
+import { getCompany, getPublishedPolicies, getStorefront, shareMetadata } from "@/services/storefront";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -22,7 +22,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [storefront, policies, banners, contactEmail] = await Promise.all([getStorefront(), getPublishedPolicies(), getBanners(), getContactEmail()]);
+  const [storefront, policies, banners, company] = await Promise.all([getStorefront(), getPublishedPolicies(), getBanners(), getCompany()]);
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-background text-foreground antialiased">
@@ -30,7 +30,7 @@ export default async function RootLayout({
           <a className="skip-link" href="#main-content">Skip to content</a>
           <Header navigation={storefront?.navigation} productTypes={storefront?.productTypes} announcement={bannerAnnouncement(banners) ?? storefront?.announcement[0]} />
           <main id="main-content" tabIndex={-1} className="store-width flex-1 w-full py-8">{children}</main>
-          <Footer groups={storefront?.footer} published={policies} contactEmail={contactEmail} />
+          <Footer groups={storefront?.footer} published={policies} company={company} />
           <Toaster />
         </ThemeProvider>
       </body>

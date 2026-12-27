@@ -259,9 +259,27 @@ def _normalize_social_links(raw: Any) -> list[dict[str, str]]:
     return links
 
 
+def _older_contact(about_cfg: AboutSettings | None) -> dict[str, str]:
+    """Contact details from before the seller had them: About settings, then the environment."""
+
+    def pick(name: str, variable: str) -> str:
+        stored = getattr(about_cfg, name).strip() if about_cfg else ""
+        return stored or os.environ.get(variable, "").strip()
+
+    return {
+        "email": pick("contact_email", "NEXT_PUBLIC_CONTACT_EMAIL"),
+        "phone": pick("contact_phone", "NEXT_PUBLIC_CONTACT_PHONE"),
+        "city": pick("contact_city", "NEXT_PUBLIC_CONTACT_CITY"),
+        "address": about_cfg.contact_address.strip() if about_cfg else "",
+        "gstin": pick("gstin", "NEXT_PUBLIC_GSTIN"),
+        "support_hours": pick("support_hours", "SUPPORT_HOURS"),
+    }
+
+
 def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
     """Build the public About & Contact payload from database records and site configuration."""
     from catalog.spools import range_numbers
+    from checkout.sellers import public_company
     from cms.policy_values import fill_policy_values
     from cms.wagtail_pages import about_page_payload
 
@@ -269,27 +287,13 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
     about_cfg = AboutSettings.objects.order_by("-updated_at").first()
     page = Page.objects.filter(slug="about", status=Page.STATUS_PUBLISHED).first()
 
-    email = (
-        (about_cfg.contact_email if about_cfg else "").strip()
-        or os.environ.get("NEXT_PUBLIC_CONTACT_EMAIL", "").strip()
-    )
-    phone = (
-        (about_cfg.contact_phone if about_cfg else "").strip()
-        or os.environ.get("NEXT_PUBLIC_CONTACT_PHONE", "").strip()
-    )
-    city = (
-        (about_cfg.contact_city if about_cfg else "").strip()
-        or os.environ.get("NEXT_PUBLIC_CONTACT_CITY", "").strip()
-    )
-    address = (about_cfg.contact_address if about_cfg else "").strip()
-    gstin = (
-        (about_cfg.gstin if about_cfg else "").strip()
-        or os.environ.get("NEXT_PUBLIC_GSTIN", "").strip()
-    )
-    support_hours = (
-        (about_cfg.support_hours if about_cfg else "").strip()
-        or os.environ.get("SUPPORT_HOURS", "").strip()
-    )
+    # The seller decides once it has an email. Before that, the older About settings still count.
+    company = public_company()
+    if company["email"]:
+        contact = {name: company[name] for name in ("email", "phone", "city", "address", "gstin")}
+        contact["support_hours"] = company["support_hours"]
+    else:
+        contact = _older_contact(about_cfg)
 
     social = _normalize_social_links(about_cfg.social_links if about_cfg else [])
     if not social:
@@ -361,19 +365,19 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
 
     org: dict[str, Any] = {
         "@type": "Organization",
-        "name": "AVN Nexora",
+        "name": company["company_name"],
         "url": base or "/",
     }
-    if email:
-        org["email"] = email
-    if phone:
-        org["telephone"] = phone
-    if city or address:
+    if contact["email"]:
+        org["email"] = contact["email"]
+    if contact["phone"]:
+        org["telephone"] = contact["phone"]
+    if contact["city"] or contact["address"]:
         postal: dict[str, str] = {"@type": "PostalAddress", "addressCountry": "IN"}
-        if city:
-            postal["addressLocality"] = city
-        if address:
-            postal["streetAddress"] = address
+        if contact["city"]:
+            postal["addressLocality"] = contact["city"]
+        if contact["address"]:
+            postal["streetAddress"] = contact["address"]
         org["address"] = postal
     if social:
         org["sameAs"] = [item["href"] for item in social]
@@ -399,15 +403,7 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
         "seo_title": seo_title,
         "seo_description": seo_description,
         "canonical_url": "/about",
-        "contact": {
-            "email": email,
-            "phone": phone,
-            "city": city,
-            "address": address,
-            "gstin": gstin,
-            "support_hours": support_hours,
-            "social": social,
-        },
+        "contact": {"company_name": company["company_name"], **contact, "social": social},
         "capabilities": capabilities,
         "highlights": highlights,
         "stats": stats,

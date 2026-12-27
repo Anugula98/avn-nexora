@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteDetails } from "@/lib/site";
+import type { AboutContactInfo } from "@/services/about";
 import type { StorefrontLink } from "@/services/storefront";
 import { Brand } from "./Brand";
 
@@ -23,24 +24,25 @@ const standardFooter: StorefrontLink[] = [
 ];
 
 const policies = [
-  { label: "Shipping", href: "/legal/shipping" },
-  { label: "Returns", href: "/legal/returns" },
-  { label: "Warranty", href: "/legal/warranty" },
-  { label: "Privacy", href: "/legal/privacy" },
-  { label: "Terms", href: "/legal/terms" },
+  { label: "Shipping Policy", href: "/legal/shipping" },
+  { label: "Returns & Refunds Policy", href: "/legal/returns" },
+  { label: "Warranty Policy", href: "/legal/warranty" },
+  { label: "Privacy Policy", href: "/legal/privacy" },
+  { label: "Terms & Conditions", href: "/legal/terms" },
 ];
 
-export function Footer({ groups, published, contactEmail }: {
+export function Footer({ groups, published, company }: {
   groups?: StorefrontLink[];
   /** The policies that can be read now. Null when the shop could not ask: then no link shows. */
   published?: string[] | null;
-  /** From the About settings, when the build has no address of its own. */
-  contactEmail?: string;
+  /** The seller details. Without them, what the build was given shows. */
+  company?: AboutContactInfo | null;
 }) {
   const shown = policies.filter((item) => published?.includes(item.href.split("/").pop()!));
   const links = groups?.length ? groups : standardFooter;
-  const { phone, city, gstin, social, ...site } = siteDetails();
-  const email = site.email || contactEmail;
+  const { social, ...site } = siteDetails();
+  const { email, phone, city, gstin } = company?.email ? company : site;
+  const place = company?.address || city;
   return (
     <footer className="store-footer">
       <div className="store-width">
@@ -49,11 +51,11 @@ export function Footer({ groups, published, contactEmail }: {
             <Brand />
             <p className="mb-3.5 text-muted-foreground">Imagine. Print. Create.</p>
             <p className="max-w-[18.75rem] text-[0.9375rem] text-muted-foreground">Pay by UPI, card, net banking or wallet through Razorpay.</p>
-            {(email || phone || city) && (
+            {(email || phone || place) && (
               <address className="store-footer-row mt-3 text-[0.9375rem] text-muted-foreground">
                 {email && <a href={`mailto:${email}`}>{email}</a>}
                 {phone && <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a>}
-                {city && <span>{city}</span>}
+                {place && <span>{place}</span>}
               </address>
             )}
           </div>
@@ -90,7 +92,7 @@ export function Footer({ groups, published, contactEmail }: {
         </div>
         <div className="store-footer-bottom">
           <div className="store-footer-row">
-            <p>© {new Date().getFullYear()} AVN Nexora</p>
+            <p>© {new Date().getFullYear()} {company?.company_name || "AVN Nexora"}</p>
             {gstin && <p>GSTIN: {gstin}</p>}
           </div>
         </div>

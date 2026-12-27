@@ -38,11 +38,13 @@ Example 200 response (`SellerSettings`):
   "state_name": "text",
   "state_code": "text",
   "address": "text",
-  "bank_details": "text",
-  "invoice_prefix": "text",
-  "credit_note_prefix": "text",
-  "invoice_footer": "text",
-  "requires_professional_review": true
+  "city": "text",
+  "contact_email": "customer@example.com",
+  "contact_phone": "text",
+  "support_hours": "text",
+  "bank_ifsc": "text",
+  "bank_name": "text",
+  "bank_city": "text"
 }
 ```
 
@@ -70,6 +72,18 @@ Change the default seller's details.
 | `state_name` | string | No | at most 100 characters; at least 1 characters |
 | `state_code` | string | No | at most 4 characters; at least 1 characters |
 | `address` | string | No | — |
+| `city` | string | No | at most 120 characters |
+| `contact_email` | email | No | at most 254 characters |
+| `contact_phone` | string | No | at most 20 characters; pattern `^\+?[0-9](?:[ -]?[0-9]){7,14}$` |
+| `support_hours` | string | No | at most 120 characters |
+| `bank_ifsc` | string | No | at most 11 characters; pattern `^[A-Z]{4}0[A-Z0-9]{6}$` |
+| `bank_name` | string | No | at most 120 characters |
+| `bank_city` | string | No | at most 120 characters |
+| `bank_branch` | string | No | at most 120 characters |
+| `bank_account_name` | string | No | at most 200 characters |
+| `bank_account_number` | string | No | at most 18 characters; pattern `^[0-9]{9,18}$` |
+| `bank_account_type` | string | No | one of `current`, `savings`, `overdraft` |
+| `bank_effective_date` | date | No | — |
 | `bank_details` | string | No | — |
 | `invoice_prefix` | string | No | at most 3 characters; at least 1 characters |
 | `credit_note_prefix` | string | No | at most 3 characters; at least 1 characters |
@@ -87,11 +101,13 @@ Example request:
   "state_name": "text",
   "state_code": "text",
   "address": "text",
-  "bank_details": "text",
-  "invoice_prefix": "text",
-  "credit_note_prefix": "text",
-  "invoice_footer": "text",
-  "requires_professional_review": true
+  "city": "text",
+  "contact_email": "customer@example.com",
+  "contact_phone": "text",
+  "support_hours": "text",
+  "bank_ifsc": "text",
+  "bank_name": "text",
+  "bank_city": "text"
 }
 ```
 
@@ -114,11 +130,13 @@ Example 200 response (`SellerSettings`):
   "state_name": "text",
   "state_code": "text",
   "address": "text",
-  "bank_details": "text",
-  "invoice_prefix": "text",
-  "credit_note_prefix": "text",
-  "invoice_footer": "text",
-  "requires_professional_review": true
+  "city": "text",
+  "contact_email": "customer@example.com",
+  "contact_phone": "text",
+  "support_hours": "text",
+  "bank_ifsc": "text",
+  "bank_name": "text",
+  "bank_city": "text"
 }
 ```
 

@@ -70,7 +70,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Function | File | What it does |
 | --- | --- | --- |
-| `fill_policy_values` | `cms/policy_values.py` | — |
+| `fill_policy_values` | `cms/policy_values.py` | ``html``: the body is HTML, so the values are escaped. |
 | `seed_default_legal_pages` | `cms/services.py` | Create editable legal page templates marked as requiring professional review. |
 | `publish_page` | `cms/services.py` | — |
 | `publish_blog_post` | `cms/services.py` | — |
@@ -132,7 +132,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [banners](banners.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [printing](printing.md), [returns](returns.md), [support](support.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [banners](banners.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [editorial](editorial.md), [printing](printing.md), [returns](returns.md), [support](support.md)
 - **Used by:** no other module
 - **Tests** in `backend/cms/tests/`: `test_about_contact.py`, `test_cms_seo_legal.py`, `test_policy_page_drafts.py`
 

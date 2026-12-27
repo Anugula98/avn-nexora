@@ -5118,6 +5118,13 @@ export interface components {
          * @enum {string}
          */
         B2BPurchaseOrderStatusEnum: "pending_approval" | "approved" | "rejected" | "converted_to_order" | "cancelled";
+        /**
+         * @description * `current` - Current account
+         *     * `savings` - Savings account
+         *     * `overdraft` - Overdraft or cash credit
+         * @enum {string}
+         */
+        BankAccountTypeEnum: "current" | "savings" | "overdraft";
         Banner: {
             /** Format: uuid */
             readonly id: string;
@@ -6971,6 +6978,21 @@ export interface components {
             /** @description Two-digit GST state code. Decides CGST/SGST or IGST. */
             state_code?: string;
             address?: string;
+            city?: string;
+            /** Format: email */
+            contact_email?: string;
+            contact_phone?: string;
+            support_hours?: string;
+            bank_ifsc?: string;
+            bank_name?: string;
+            bank_city?: string;
+            bank_branch?: string;
+            bank_account_name?: string;
+            bank_account_number?: string;
+            bank_account_type?: components["schemas"]["BankAccountTypeEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: date */
+            bank_effective_date?: string | null;
+            /** @description Written from the bank fields when they are filled in. */
             bank_details?: string;
             /** @description Up to 3 characters. Used from the next financial year: a year that has started keeps its series. */
             invoice_prefix?: string;
@@ -8164,6 +8186,21 @@ export interface components {
             /** @description Two-digit GST state code. Decides CGST/SGST or IGST. */
             state_code: string;
             address: string;
+            city: string;
+            /** Format: email */
+            contact_email: string;
+            contact_phone: string;
+            support_hours: string;
+            bank_ifsc: string;
+            bank_name: string;
+            bank_city: string;
+            bank_branch: string;
+            bank_account_name: string;
+            bank_account_number: string;
+            bank_account_type: components["schemas"]["BankAccountTypeEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: date */
+            bank_effective_date: string | null;
+            /** @description Written from the bank fields when they are filled in. */
             bank_details: string;
             /** @description Up to 3 characters. Used from the next financial year: a year that has started keeps its series. */
             invoice_prefix: string;
