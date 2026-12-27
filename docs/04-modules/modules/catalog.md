@@ -140,6 +140,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `set_variant_attribute` | `catalog/services.py` | — |
 | `get_cached_active_categories` | `catalog/services.py` | Return active categories from Redis/cache, populating on cache miss. |
 | `invalidate_catalog_cache` | `catalog/services.py` | — |
+| `variants_for_sale_without_stock` | `catalog/services.py` | Variants the shop shows as sold out because nobody entered their stock. |
 | `spool_count` | `catalog/spools.py` | 5 for “5 kg (5 × 1 kg spools)”, 1 for “1 kg”, 0 when the shop cannot know. |
 | `spool_prices` | `catalog/spools.py` | The filament with the most pack sizes: one spool, then each pack with its saving. |
 | `range_numbers` | `catalog/spools.py` | Numbers for the About page, counted now. One that cannot be counted is left out. |
@@ -252,7 +253,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [integrations](integrations.md), [inventory](inventory.md), [media_master](media_master.md), [notifications](notifications.md)
-- **Used by:** [accounts](accounts.md), [b2b](b2b.md), [cart](cart.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [inventory](inventory.md), [labels](labels.md), [media_master](media_master.md), [orders](orders.md), [pricing](pricing.md), [returns](returns.md), [reviews](reviews.md), [tax](tax.md)
+- **Used by:** [accounts](accounts.md), [b2b](b2b.md), [cart](cart.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [editorial](editorial.md), [inventory](inventory.md), [labels](labels.md), [media_master](media_master.md), [orders](orders.md), [pricing](pricing.md), [returns](returns.md), [reviews](reviews.md), [tax](tax.md)
 - **Tests** in `backend/catalog/tests/`: `test_admin_product_code.py`, `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_category_menu_pictures.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`, `test_product_page.py`, `test_spools.py`
 
 <!-- generated:end -->

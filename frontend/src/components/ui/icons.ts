@@ -2,7 +2,7 @@ import {
   ArrowDownToLine, ArrowRight, Box, Building2, Check, CreditCard, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
   CircleHelp, Clock, Cog, Download, ExternalLink, Eye, FileText, FlaskConical, Gauge, GitCompare, Headphones, Heart, Hexagon, ImageOff, Info, LayoutGrid,
   List, LoaderCircle, LockKeyhole, Mail, MapPin, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Phone, Play, Plug, Plus,
-  Printer, ReceiptIndianRupee, RotateCcw, RotateCcwSquare, RotateCwSquare, Rotate3d, Ruler, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Sparkles, Spool, Sun,
+  Printer, ReceiptIndianRupee, RotateCcw, RotateCcwSquare, RotateCwSquare, Rotate3d, Ruler, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Sparkles, Spool, Star, Sun,
   Thermometer, Trash2, TriangleAlert, Truck, Undo2, Upload, UserRound, Waves, Weight, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
 } from "lucide-react";
 
@@ -27,6 +27,7 @@ export const icons = {
   compare: GitCompare,
   quickView: Eye,
   wishlist: Heart,
+  rating: Star,
   cart: ShoppingCart,
   orders: Package,
   quotations: FileText,

@@ -2260,6 +2260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/products/{slug}/reviews/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["catalog_products_reviews_mine_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/search/suggestions/": {
         parameters: {
             query?: never;
@@ -6411,6 +6427,10 @@ export interface components {
             organisation: components["schemas"]["Organisation"] | null;
             membership: components["schemas"]["OrganisationMembership"] | null;
         };
+        MyReview: {
+            can_review: boolean;
+            review: components["schemas"]["OwnReview"] | null;
+        };
         NavigationItem: {
             /** Format: uuid */
             readonly id: string;
@@ -6593,6 +6613,19 @@ export interface components {
          * @enum {string}
          */
         OutputEnum: "pdf" | "zpl";
+        OwnReview: {
+            rating: number;
+            title: string;
+            body: string;
+            status: components["schemas"]["OwnReviewStatusEnum"];
+        };
+        /**
+         * @description * `pending` - Waiting
+         *     * `published` - Published
+         *     * `rejected` - Rejected
+         * @enum {string}
+         */
+        OwnReviewStatusEnum: "pending" | "published" | "rejected";
         POLineItemInputRequest: {
             variant_id?: number | null;
             description: string;
@@ -13875,6 +13908,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavedForModeration"];
+                };
+            };
+        };
+    };
+    catalog_products_reviews_mine_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReview"];
                 };
             };
         };

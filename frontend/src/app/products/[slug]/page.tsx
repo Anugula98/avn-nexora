@@ -12,7 +12,9 @@ import { ProductChoice } from "@/components/catalog/ProductChoice";
 import { ProductDescription } from "@/components/catalog/ProductDescription";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
 import { ProductRow } from "@/components/catalog/ProductRow";
-import { KeyFacts, KeyFeatures, PrinterFit, Reviews } from "@/components/catalog/ProductSections";
+import { ProductQuestions } from "@/components/catalog/ProductQuestions";
+import { ProductReviews } from "@/components/catalog/ProductReviews";
+import { KeyFacts, KeyFeatures, PrinterFit } from "@/components/catalog/ProductSections";
 import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
 import { SectionLinks } from "@/components/catalog/SectionLinks";
 import { SpecTables } from "@/components/catalog/SpecTables";
@@ -33,6 +35,7 @@ import {
   PRODUCT_PAGE_CACHE,
   type Product,
 } from "@/services/catalog";
+import { fetchProductQuestions, fetchProductReviews } from "@/services/reviews";
 
 // Built on the first visit and then reused, so most visitors get a cached page.
 // Price and stock are refreshed in the browser (useLiveStock).
@@ -69,9 +72,11 @@ export default async function ProductDetailPage({
   const needsPrinterSelector = ["filament", "resin", "accessory", "spare_part"].includes(
     product.product_type
   );
-  const [{ related, more }, compatibility, printers] = await Promise.all([
+  const [{ related, more }, compatibility, reviews, questions, printers] = await Promise.all([
     suggestionsFor(product),
     fetchProductCompatibilityBundle(slug, PRODUCT_PAGE_CACHE).catch(() => null),
+    fetchProductReviews(slug, PRODUCT_PAGE_CACHE),
+    fetchProductQuestions(slug, PRODUCT_PAGE_CACHE),
     needsPrinterSelector
       ? fetchProducts({ product_type: "printer" }, PRODUCT_PAGE_CACHE).then(
           (result) => result.results.map((p) => ({ slug: p.slug, name: p.name })),
@@ -93,6 +98,12 @@ export default async function ProductDetailPage({
       : product.image_url
         ? [product.image_url]
         : [],
+    // Only what real buyers wrote: a rating that is not on the page breaks Google's rules.
+    ...(reviews?.summary.average != null && {
+      aggregateRating: {
+        "@type": "AggregateRating", ratingValue: reviews.summary.average, reviewCount: reviews.summary.count, bestRating: 5, worstRating: 1,
+      },
+    }),
     offers: product.variants.map((variant) => ({
       "@type": "Offer",
       sku: variant.sku,
@@ -115,6 +126,7 @@ export default async function ProductDetailPage({
     settings.length > 0 && { id: "print-settings", label: "Print settings" },
     { id: "specifications", label: "Specifications" },
     { id: "reviews", label: "Reviews" },
+    { id: "questions", label: "Questions" },
   ].filter((item) => item !== false);
   const documents = [
     { label: "Technical datasheet", url: product.datasheet_url },
@@ -130,7 +142,7 @@ export default async function ProductDetailPage({
           { label: "Home", href: "/" }, { label: "Shop", href: "/shop" },
           { label: product.category_name, href: `/categories/${product.category_slug}` },
         ]} />
-        <ProductInteractive product={product} />
+        <ProductInteractive product={product} rating={reviews?.summary} />
         <KeyFacts facts={product.key_facts} />
         <SectionLinks items={sections} />
         {features.length > 0 && <KeyFeatures lines={features} />}
@@ -196,7 +208,8 @@ export default async function ProductDetailPage({
       )}
         </div>
 
-        <Reviews />
+        <ProductReviews slug={product.slug} first={reviews} />
+        <ProductQuestions slug={product.slug} first={questions} />
 
         <div className="pb-12 wide:pb-10">
           <ProductRow id="related-title" title="Related products" products={related} viewAll={`/shop?product_type=${product.product_type}`} />

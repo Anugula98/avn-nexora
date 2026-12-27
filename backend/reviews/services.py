@@ -45,6 +45,10 @@ def _received_order_id(user: Any, product: Product) -> int | None:
     )
 
 
+def can_review(user: Any, product: Product) -> bool:
+    return _received_order_id(user, product) is not None
+
+
 @transaction.atomic
 def submit_review(
     *, user: Any, product: Product, rating: int, title: str = "", body: str = ""

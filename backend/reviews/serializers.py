@@ -11,6 +11,17 @@ class ReviewInputSerializer(serializers.Serializer):
     body = serializers.CharField(max_length=3000, required=False, allow_blank=True)
 
 
+class OwnReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductReview
+        fields = ["rating", "title", "body", "status"]
+
+
+class MyReviewSerializer(serializers.Serializer):
+    can_review = serializers.BooleanField()
+    review = OwnReviewSerializer(allow_null=True)
+
+
 class QuestionInputSerializer(serializers.Serializer):
     question = serializers.CharField(min_length=5, max_length=1000)
 

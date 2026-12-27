@@ -75,13 +75,3 @@ export function PrinterFit({ lines }: { lines: NonNullable<Product["printer_fit"
     </section>
   );
 }
-
-/** The shop has no reviews yet, so there is nothing to count and no button. */
-export function Reviews() {
-  return (
-    <section id="reviews" aria-labelledby="reviews-title" className={`${panelClass} mt-5 scroll-mt-6 px-7 py-[1.625rem]`}>
-      <h2 id="reviews-title" className={`${panelTitle} mb-1`}>Reviews</h2>
-      <p className="text-muted-foreground">No reviews yet.</p>
-    </section>
-  );
-}

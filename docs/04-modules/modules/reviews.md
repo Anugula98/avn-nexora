@@ -1,6 +1,6 @@
 # Reviews and questions
 
-`reviews` · Partially implemented: API and Django admin; the shop pages do not show them yet
+`reviews` · Implemented
 
 ## Business purpose
 
@@ -21,13 +21,13 @@ Every review and question waits until staff have read it. Staff publish, reject 
 ## Rules
 
 - Only a customer whose order of the product was delivered can review it. Writing again replaces the review, and staff read it again.
-- The shop shows the first name only.
+- The shop shows the first name only. Search engines get the average only when a review is published.
 - A question needs an answer before it can be published.
 - Closing an account deletes its reviews and questions. The download of personal data includes them.
 
 ## Screens
 
-Shop: none yet. Django admin: product reviews and product questions.
+Shop: product page. Django admin: product reviews and product questions.
 
 ## Permissions
 
@@ -47,7 +47,7 @@ Who may write, publishing, replies, the average, and closing an account.
 
 ## Known limitations
 
-- The shop pages do not show or collect reviews and questions yet.
+- The shop list and the cards do not show stars yet.
 
 ## Reference
 
@@ -66,6 +66,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Function | File | What it does |
 | --- | --- | --- |
+| `can_review` | `reviews/services.py` | — |
 | `submit_review` | `reviews/services.py` | Save the customer's review. Writing again replaces it, and staff read it again. |
 | `ask_question` | `reviews/services.py` | — |
 | `moderate` | `reviews/services.py` | Publish or reject, with the shop's reply (review) or answer (question). |
@@ -81,6 +82,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | [API-397](../../07-api/api-modules/catalog.md#api-397--post-apiv1catalogproductsslugslugquestions) | POST `/api/v1/catalog/products/<slug:slug>/questions/` | IsAuthenticatedOrReadOnly |
 | [API-398](../../07-api/api-modules/catalog.md#api-398--get-apiv1catalogproductsslugslugreviews) | GET `/api/v1/catalog/products/<slug:slug>/reviews/` | IsAuthenticatedOrReadOnly |
 | [API-399](../../07-api/api-modules/catalog.md#api-399--post-apiv1catalogproductsslugslugreviews) | POST `/api/v1/catalog/products/<slug:slug>/reviews/` | IsAuthenticatedOrReadOnly |
+| [API-400](../../07-api/api-modules/catalog.md#api-400--get-apiv1catalogproductsslugslugreviewsmine) | GET `/api/v1/catalog/products/<slug:slug>/reviews/mine/` | Signed in |
 
 ### Django admin screens
 

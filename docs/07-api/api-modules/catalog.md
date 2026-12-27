@@ -2695,7 +2695,7 @@ List, search, filter and sort products.
 | View | `catalog.views.ProductListView` |
 | Services | `catalog.services.search_products` |
 | Related tables | `catalog.AttributeDefinition`, `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductVariant`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.ReorderRule` |
-| Called by | `frontend/src/services/api.ts`, `frontend/src/services/catalog.ts` |
+| Called by | `frontend/src/services/api.ts`, `frontend/src/services/catalog.ts`, `frontend/src/services/reviews.ts` |
 
 **Parameters**
 
@@ -2823,7 +2823,7 @@ List the answered questions of a product.
 | Authentication | None needed |
 | View | `reviews.views.ProductQuestionListCreateView` |
 | Related tables | `catalog.Product`, `reviews.ProductQuestion` |
-| Called by | No shop page found; staff tool, provider or API only |
+| Called by | `frontend/src/services/reviews.ts` |
 
 **Parameters**
 
@@ -2868,7 +2868,7 @@ Ask a question about a product; it shows after staff answer it.
 | View | `reviews.views.ProductQuestionListCreateView` |
 | Services | `reviews.services.ask_question` |
 | Related tables | `catalog.Product`, `reviews.ProductQuestion` |
-| Called by | No shop page found; staff tool, provider or API only |
+| Called by | `frontend/src/services/reviews.ts` |
 
 **Parameters**
 
@@ -2917,7 +2917,7 @@ List the published reviews of a product with its average rating.
 | View | `reviews.views.ProductReviewListCreateView` |
 | Services | `reviews.services.rating_summary` |
 | Related tables | `catalog.Product`, `reviews.ProductReview` |
-| Called by | No shop page found; staff tool, provider or API only |
+| Called by | `frontend/src/services/reviews.ts` |
 
 **Parameters**
 
@@ -2969,7 +2969,7 @@ Review a product that was delivered to the signed-in customer; staff publish it 
 | View | `reviews.views.ProductReviewListCreateView` |
 | Services | `reviews.services.submit_review` |
 | Related tables | `catalog.Product`, `orders.Order`, `orders.OrderLine`, `reviews.ProductReview` |
-| Called by | No shop page found; staff tool, provider or API only |
+| Called by | `frontend/src/services/reviews.ts` |
 
 **Parameters**
 
@@ -3008,6 +3008,46 @@ Example 201 response (`SavedForModeration`):
 ```json
 {
   "status": "text"
+}
+```
+
+## API-400 · GET `/api/v1/catalog/products/<slug:slug>/reviews/mine/`
+
+Show the signed-in customer their own review of a product and whether they may write one.
+
+| | |
+| --- | --- |
+| Access | Signed in |
+| Authentication | Signed session cookie |
+| View | `reviews.views.MyProductReviewView` |
+| Services | `reviews.services.can_review` |
+| Related tables | `catalog.Product`, `orders.Order`, `orders.OrderLine`, `reviews.ProductReview` |
+| Called by | `frontend/src/services/reviews.ts` |
+
+**Parameters**
+
+| Name | In | Type | Required | Notes |
+| --- | --- | --- | --- | --- |
+| `slug` | path | string | Yes | — |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
+
+Example 200 response (`MyReview`):
+
+```json
+{
+  "can_review": true,
+  "review": {
+    "rating": 1,
+    "title": "text",
+    "body": "text",
+    "status": "pending"
+  }
 }
 ```
 

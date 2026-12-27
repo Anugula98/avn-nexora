@@ -240,6 +240,32 @@ def test_each_number_on_the_home_page_is_the_length_of_its_list(boss: Client) ->
     assert "Needs attention" in boss.get(reverse("admin:index")).content.decode()
 
 
+def test_variants_nobody_entered_stock_for_are_reported(boss: Client) -> None:
+    missing, zero, plenty = _variant(), _variant("000998-01", "Zero"), _variant("000999-01", "Full")
+    hidden = _variant("000997-01", "Hidden")
+    Product.objects.filter(pk=hidden.product_id).update(is_active=False)
+    house = Warehouse.objects.create(name="Main", code="W1", city="BLR", state="KA", pin_code="1")
+    InventoryLevel.objects.create(variant_id=zero.pk, warehouse=house)
+    InventoryLevel.objects.create(variant_id=plenty.pk, warehouse=house, quantity_on_hand=500)
+
+    assert _shown(boss, ProductVariant, stock="missing") == [missing]
+    assert set(_shown(boss, ProductVariant, stock="restock")) == {missing, zero}
+    assert _shown(boss, Product, stock="missing") == [missing.product]
+
+    home = boss.get(reverse("admin:index"))
+    items = {i["label"]: i for i in home.context["avn_attention"]}
+    item = items["Variants for sale with no stock entered"]
+    assert item["count"] == 1
+    card = next(k for k in home.context["avn_kpis"] if k["label"] == "Low or No Stock")
+    assert card["value"] == "2"
+    assert boss.get(card["href"]).context["cl"].result_count == 2
+
+    request = RequestFactory().get("/admin/")
+    request.user = _staff(ROLE_INVENTORY_MANAGER)
+    link = next(i["href"] for i in attention_items(request) if "no stock entered" in i["label"])
+    assert link.startswith(reverse("admin:inventory_inventorylevel_changelist"))
+
+
 def test_the_work_list_shows_each_role_only_its_own_work() -> None:
     late = _order(status=Order.STATUS_PAID)
     Order.objects.filter(pk=late.pk).update(created_at=timezone.now() - timedelta(days=3))
