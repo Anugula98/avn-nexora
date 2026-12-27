@@ -69,5 +69,5 @@ Tests for all of this: `common/tests/test_permission_matrix.py`, `common/tests/t
 
 ## Known gaps
 
-- The person who creates a stock adjustment can approve it ([PROD-104](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-104)).
+- One person can change stock by up to 10 units at a time (`STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT`), and can record opening stock or a stock count of any size. Every other larger change needs a second person ([PROD-104](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-104)).
 - Statuses of orders, payments, returns, quotes, parcels, companies and tickets change only through actions that follow the rules, not by typing or CSV import.

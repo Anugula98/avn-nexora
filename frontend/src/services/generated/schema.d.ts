@@ -10752,6 +10752,14 @@ export interface operations {
                     "application/json": components["schemas"]["StockLevel"];
                 };
             };
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryAdjustment"];
+                };
+            };
         };
     };
     admin_inventory_supplier_products_list: {

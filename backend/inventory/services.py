@@ -34,6 +34,7 @@ from accounts.services import get_role_emails
 from audit.services import record_audit_event
 from common.services import is_enabled as is_flag_enabled
 from inventory.models import (
+    InventoryAdjustment,
     InventoryLevel,
     InventoryMovement,
     InventoryReservation,
@@ -414,22 +415,53 @@ def get_stock_per_warehouse_summary() -> list[dict[str, Any]]:
     ]
 
 
-def adjust_stock_by_warehouse_id(
+@transaction.atomic
+def request_stock_change(
     *,
     variant_id: int,
     warehouse_id: int,
     quantity_delta: int,
+    reorder_threshold: int | None = None,
     reason: str = "Manual stock adjustment",
     actor: Any = None,
-) -> InventoryLevel:
-    """Adjust stock using warehouse_id without requiring cross-app Warehouse model import."""
-    return adjust_stock(
+) -> InventoryLevel | InventoryAdjustment:
+    """A stock change typed by staff: applied now, or saved for a second person to approve.
+
+    Above ``STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT`` units it returns a pending adjustment and the
+    stock stays as it is (PROD-104). Staff screens call this, never ``adjust_stock``.
+    """
+    warehouse = Warehouse.objects.get(pk=warehouse_id)
+    if abs(quantity_delta) <= settings.STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT:
+        return adjust_stock(
+            variant_id=variant_id,
+            warehouse=warehouse,
+            quantity_delta=quantity_delta,
+            reorder_threshold=reorder_threshold,
+            reason=reason,
+            actor=actor,
+        )
+    if reorder_threshold is not None:
+        ReorderRule.objects.update_or_create(
+            variant_id=variant_id,
+            warehouse=warehouse,
+            defaults={"reorder_point": reorder_threshold},
+        )
+    adjustment = InventoryAdjustment.objects.create(
         variant_id=variant_id,
-        warehouse=Warehouse.objects.get(pk=warehouse_id),
-        quantity_delta=quantity_delta,
-        reason=reason,
-        actor=actor,
+        warehouse=warehouse,
+        adjustment_type="adjustment_in" if quantity_delta >= 0 else "adjustment_out",
+        quantity=quantity_delta,
+        reason=reason[:255],
+        requested_by=_actor_user(actor),
     )
+    record_audit_event(
+        action="create",
+        model_name="inventory.InventoryAdjustment",
+        object_id=str(adjustment.pk),
+        actor=actor,
+        new_values={"status": adjustment.status, "quantity": quantity_delta, "reason": reason},
+    )
+    return adjustment
 
 
 @transaction.atomic

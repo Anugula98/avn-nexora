@@ -466,11 +466,13 @@ export async function adminAdjustStock(payload: {
   warehouse_id: number;
   quantity_delta: number;
   reason?: string;
-}): Promise<unknown> {
-  return apiRequest("/admin/inventory/stock/", {
+}): Promise<"changed" | "waiting"> {
+  // A large change comes back as a pending adjustment: a second person has to approve it.
+  const change = await apiRequest<{ status?: string }>("/admin/inventory/stock/", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  return change.status === "pending" ? "waiting" : "changed";
 }
 
 /** Asks for one email when a sold-out variant is back in stock. */

@@ -64,10 +64,10 @@ from catalog.services import (
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
 from common.media_service import MediaService, MediaServiceError
 from inventory.services import (
-    adjust_stock_by_warehouse_id,
     get_in_stock_variant_ids,
     get_stock_status_map,
     list_active_warehouses,
+    request_stock_change,
 )
 from media_master.admin_forms import MediaLinkInline, ProductMediaLinkInline
 from media_master.models import MediaLink
@@ -1214,21 +1214,31 @@ class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 messages.error(request, "Warehouse and quantity delta must be valid integers.")
                 return None
             reason = (request.POST.get("reason") or "Admin quick restock").strip()
-            adjusted = 0
+            adjusted = waiting = 0
             for variant in queryset:
                 try:
-                    adjust_stock_by_warehouse_id(
+                    change = request_stock_change(
                         variant_id=variant.pk,
                         warehouse_id=warehouse_id,
                         quantity_delta=delta,
                         reason=reason,
                         actor=request.user,
                     )
-                    adjusted += 1
+                    if getattr(change, "status", "") == "pending":
+                        waiting += 1
+                    else:
+                        adjusted += 1
                 except Exception as exc:
                     messages.error(request, f"{variant.sku}: {exc}")
             if adjusted:
                 messages.success(request, f"Adjusted stock for {adjusted} variant(s).")
+            if waiting:
+                messages.warning(
+                    request,
+                    f"The stock of {waiting} variant(s) has not changed yet. A change of more than "
+                    f"{settings.STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT} units waits for a second "
+                    "person, who approves it under Stock Adjustments.",
+                )
             return None
         context = {
             **self.admin_site.each_context(request),
@@ -1236,6 +1246,7 @@ class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             "queryset": queryset.select_related("product"),
             "warehouses": list_active_warehouses(),
             "action_checkbox_name": ACTION_CHECKBOX_NAME,
+            "limit": settings.STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT,
             "title": "Quick Warehouse Stock Adjust",
         }
         return TemplateResponse(request, "admin/catalog/quick_stock_adjust.html", context)

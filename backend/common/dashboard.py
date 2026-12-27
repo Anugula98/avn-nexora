@@ -128,6 +128,14 @@ def attention_items(request: HttpRequest) -> list[dict[str, Any]]:
         else:
             place = ("inventory", "inventorylevel", "")
         add("Variants for sale with no stock entered", missing, *place)
+        pending = rows("inventory.InventoryAdjustment", status="pending")
+        add(
+            "Stock changes to approve",
+            pending,
+            "inventory",
+            "inventoryadjustment",
+            "status__exact=pending",
+        )
         low = len(low_stock_level_ids())
         add("Stock rows to reorder", low, "inventory", "inventorylevel", "stock=low")
     if request.user.is_superuser:

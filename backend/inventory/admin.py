@@ -333,6 +333,8 @@ class InventoryAdjustmentAdmin(CSVAdminMixin, ModelAdmin):
         "warehouse",
         "adjustment_type",
         "quantity",
+        "reason",
+        "requested_by",
         "status",
         "created_at",
     )

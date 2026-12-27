@@ -1614,6 +1614,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/StockLevel'
           description: ''
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryAdjustment'
+          description: ''
   /api/v1/admin/inventory/supplier-products/:
     get:
       operationId: admin_inventory_supplier_products_list
