@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**167 migrations** in 30 modules.
+**168 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -40,7 +40,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | checkout | 12 | `0012_number_prefix_length` |
 | cms | 2 | `0002_aboutsettings` |
 | common | 7 | `0007_notification_and_stock_flags` |
-| editorial | 5 | `0005_add_policy_and_about_pages` |
+| editorial | 6 | `0006_lists_start_empty` |
 | events | 1 | `0001_initial` |
 | inventory | 6 | `0006_f1_db_constraints` |
 | invoices | 8 | `0008_seller_required` |
