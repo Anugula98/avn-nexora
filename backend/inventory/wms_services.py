@@ -26,6 +26,7 @@ from inventory.models import (
     Warehouse,
     WarehouseLocation,
 )
+from inventory.services import _lock_variant
 
 
 @transaction.atomic
@@ -214,7 +215,8 @@ def dispatch_transfer(transfer: InventoryTransfer, *, actor: Any) -> InventoryTr
     transfer = InventoryTransfer.objects.select_for_update().get(pk=transfer.pk)
     if transfer.status != InventoryTransfer.STATUS_DRAFT:
         raise ValidationError("Only draft transfers can be dispatched.")
-    for item in transfer.items.all():
+    for item in transfer.items.order_by("variant_id", "pk"):  # lock order: inventory.services
+        _lock_variant(item.variant_id)
         rows = (
             InventoryLevel.objects.select_for_update()
             .filter(variant_id=item.variant_id, warehouse=transfer.source_warehouse)
@@ -263,7 +265,7 @@ def receive_transfer(transfer: InventoryTransfer, *, actor: Any) -> InventoryTra
     transfer = InventoryTransfer.objects.select_for_update().get(pk=transfer.pk)
     if transfer.status != InventoryTransfer.STATUS_IN_TRANSIT:
         raise ValidationError("Only in-transit transfers can be received.")
-    for item in transfer.items.all():
+    for item in transfer.items.order_by("variant_id", "pk"):  # lock order: inventory.services
         dst_level, _ = InventoryLevel.objects.select_for_update().get_or_create(
             variant_id=item.variant_id,
             warehouse=transfer.destination_warehouse,
@@ -325,6 +327,8 @@ def receive_goods_against_po(
             rows.append({**row, "accepted_quantity": accepted, "rejected_quantity": rejected})
     if not rows:
         raise ValidationError("Enter at least one quantity received.")
+    variant_of = dict(po.items.values_list("pk", "variant_id"))
+    rows.sort(key=lambda row: variant_of.get(int(row["po_item_id"]), 0))  # inventory.services
     if not receipt_number:
         receipt_number = f"GRN-{po.purchase_order_number}-{po.goods_receipts.count() + 1}"
 

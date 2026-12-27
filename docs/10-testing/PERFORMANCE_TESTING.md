@@ -21,6 +21,9 @@ Pages on a phone: Lighthouse performance at least 85.
 | 2026-12-11 | Windows PC, development server, 20 users, 2 minutes | No errors, 10.7 requests a second, half of the API calls within 0.9 s |
 | 2026-12-14 | Same kind of PC, Lighthouse, phone | Home 90, category 85, product 90 |
 | 2026-12-14 | Same, desktop | Home 87, category 99, product 100 |
+| 2026-12-27 | Windows PC with 4 cores that also ran the database and the visitors; API only, 3 processes with 4 threads; cart, checkout, fake payment | 25 visitors: 1 of 68 orders failed. 60: 8 of 165. 120: 34 of 234. Cause: database deadlocks between carts with several products (`commit_reservation` in cart order). Carts with one product, 60 visitors: no deadlock; 95% within 0.64 s for adding to the cart, 0.65 s for checkout |
+| 2026-12-27 | Same, 60 buyers at once for the last 20 pieces | Exactly 20 orders, nothing oversold. Every buyer was first told "out of stock" while holding a piece |
+| 2026-12-28 | Same PC, after the fix (one lock order for stock; a cart's own hold counts as in stock) | 25, 60 and 120 visitors: 368 orders, none failed, no deadlock. 60 buyers for 20 pieces: 20 orders at the first click. Old and new code side by side with 40 visitors: about the same speed. The PC was short of memory, so its times are not a measure of the shop |
 
 A development server on a PC says nothing about production. Raw files are in `docs/f3_baseline/`.
 
@@ -31,7 +34,7 @@ locust -f scripts/load/locustfile.py --host <staging address> --headless -u 20 -
 node scripts/lighthouse.mjs <address> out.json     # in frontend/
 ```
 
-`scripts/load/locustfile.py` is the current script. `scripts/loadtest_k6.js` and `scripts/locustfile.py` are older.
+`scripts/load/locustfile.py` is the current script for pages and API together. `scripts/load/checkout_load.py` tests only cart, checkout and payment, against local `checkout_server.py` processes with demo data. `scripts/loadtest_k6.js` and `scripts/locustfile.py` are older.
 
 Never run a load test against production with customers, or against Razorpay and the couriers.
 

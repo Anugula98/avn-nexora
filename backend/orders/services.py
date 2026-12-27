@@ -248,10 +248,14 @@ def create_order_from_cart(
             hsn_code=str(v["hsn_code"]),
             line_total_inr=unit_price * qty,
         )
+
+    # Not in cart order: two carts with the same products the other way round would block each
+    # other (lock order: inventory.services).
+    for item in sorted(items, key=lambda i: int(i["variant_id"])):
         commit_reservation(
             owner_key=owner_key,
-            variant_id=vid,
-            quantity=qty,
+            variant_id=int(item["variant_id"]),
+            quantity=int(item["quantity"]),
             reference_id=order.order_number,
         )
 
@@ -431,7 +435,7 @@ def cancel_order(
         return order
 
     order = transition(order.pk, Order.STATUS_CANCELLED, actor=actor, reason=reason)
-    for line in order.lines.all():
+    for line in order.lines.order_by("variant_id", "pk"):  # lock order: inventory.services
         if line.variant_id is None:  # quote/custom line: never took catalogue stock
             continue
         restore_committed_stock(

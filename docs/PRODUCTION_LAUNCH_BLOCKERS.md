@@ -521,7 +521,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | 95% under the targets at the expected number of visitors, under 1% errors |
 | Responsible role | Engineering lead |
 | Status | Open |
-| Resolution notes | 2026-12-26, Oracle server (2 cores), from a home connection, reading pages and the public API: first run, 919 requests: no errors, 95% within 0.8 s for pages and 1.2 s for the API at 25 visitors. Second run the same day, where each visitor kept the connection open as a browser does, 703 requests: no errors, 95% within 0.17 s at 25 visitors, inside the target of 300 ms ([NFR-001](02-product/NON_FUNCTIONAL_REQUIREMENTS.md)). Still open: cart and checkout under load, and the number of visitors to expect |
+| Resolution notes | 2026-12-26, Oracle server (2 cores), from a home connection, reading pages and the public API: first run, 919 requests: no errors, 95% within 0.8 s for pages and 1.2 s for the API at 25 visitors. Second run the same day, where each visitor kept the connection open as a browser does, 703 requests: no errors, 95% within 0.17 s at 25 visitors, inside the target of 300 ms ([NFR-001](02-product/NON_FUNCTIONAL_REQUIREMENTS.md)). 2026-12-27, cart and checkout on a Windows PC: stock, orders and invoices stayed correct, but carts with several products block each other in the database and up to 15% of orders failed at 120 visitors; the buyer of the last piece is told it is out of stock ([figures](10-testing/PERFORMANCE_TESTING.md#measured)). 2026-12-28: both fixed, and the same test ran without a failed order (`backend/checkout/tests/test_checkout_under_load.py`). Still open: cart and checkout under load on the server, and the number of visitors to expect |
 
 ### PROD-014
 

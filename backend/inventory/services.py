@@ -14,6 +14,11 @@ Ledger convention: on-hand changes are recorded with their signed quantity. Rese
 and reservation-release movements also carry the reserved quantity (negative / positive)
 but do not change on-hand; exclude ``reservation`` and ``reservation_release`` types when
 reconciling the ledger against ``quantity_on_hand``.
+
+Lock order: whoever changes several variants in one transaction goes through them by variant id,
+and the rows of one variant are locked by row id (``_lock_variant``). Two transactions that need
+the same rows then wait for each other; in different orders PostgreSQL stops one of them with
+"deadlock detected" (PROD-013).
 """
 
 from __future__ import annotations
@@ -74,8 +79,19 @@ def _sellable_levels() -> QuerySet[InventoryLevel]:
     )
 
 
+def _lock_variant(variant_id: int) -> None:
+    """Lock every stock row of a variant, always in the same order (see "Lock order" above)."""
+    list(
+        InventoryLevel.objects.select_for_update()
+        .filter(variant_id=variant_id)
+        .order_by("pk")
+        .values_list("pk", flat=True)
+    )
+
+
 def _lock_levels(variant_id: int) -> list[InventoryLevel]:
-    """Lock this variant's sellable rows (inventory rows only, not warehouses or bins)."""
+    """Lock this variant's rows and return the sellable ones, the fullest godown first."""
+    _lock_variant(variant_id)
     return list(
         _sellable_levels()
         .select_for_update(of=("self",))
@@ -127,6 +143,20 @@ def get_stock_status_map(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
     return result
 
 
+def get_held_quantities(owner_key: str) -> dict[int, int]:
+    """Pieces per variant that this cart holds. They are no longer available to anybody else."""
+    rows = (
+        InventoryReservation.objects.filter(
+            owner_key=owner_key,
+            status=InventoryReservation.STATUS_ACTIVE,
+            inventory_level__isnull=False,
+        )
+        .values("variant_id")
+        .annotate(held=Sum("quantity"))
+    )
+    return {int(row["variant_id"]): int(row["held"]) for row in rows}
+
+
 def get_in_stock_variant_ids() -> list[int]:
     """Return IDs of variants with positive available-to-sell stock."""
     rows = _sellable_levels().values("variant_id").annotate(ats=Sum(_ats_expression()))
@@ -140,6 +170,7 @@ def _release_one(res: InventoryReservation, *, status: str, note: str) -> None:
         res.released_at = timezone.now()
         res.save(update_fields=["status", "released_at"])
         return
+    _lock_variant(res.variant_id)
     level = InventoryLevel.objects.select_for_update().get(pk=res.inventory_level_id)
     level.quantity_reserved = max(0, level.quantity_reserved - res.quantity)
     level.save(update_fields=["quantity_reserved", "updated_at"])
@@ -225,7 +256,7 @@ def release_reservation(*, owner_key: str, variant_id: int | None = None) -> int
     if variant_id is not None:
         qs = qs.filter(variant_id=variant_id)
     released = 0
-    for res in qs:
+    for res in qs.order_by("variant_id", "pk"):
         _release_one(
             res, status=InventoryReservation.STATUS_RELEASED, note="Cart reservation released"
         )
@@ -233,22 +264,31 @@ def release_reservation(*, owner_key: str, variant_id: int | None = None) -> int
     return released
 
 
-@transaction.atomic
 def release_expired_reservations() -> int:
-    """Release all expired active reservations and check low-stock thresholds."""
-    expired = list(
-        InventoryReservation.objects.select_for_update().filter(
-            status=InventoryReservation.STATUS_ACTIVE,
-            expires_at__lte=timezone.now(),
-            inventory_level__isnull=False,
-        )
+    """Release all expired active reservations and check low-stock thresholds.
+
+    Each in its own transaction, so that this job never keeps one customer's hold locked while it
+    waits for another's. A hold that a checkout is using right now is left to that checkout.
+    """
+    expired = InventoryReservation.objects.filter(
+        status=InventoryReservation.STATUS_ACTIVE,
+        expires_at__lte=timezone.now(),
+        inventory_level__isnull=False,
     )
-    for res in expired:
-        _release_one(
-            res, status=InventoryReservation.STATUS_EXPIRED, note="Expired reservation released"
-        )
+    released = 0
+    for pk in list(expired.order_by("pk").values_list("pk", flat=True)):
+        with transaction.atomic():
+            res = expired.select_for_update(skip_locked=True).filter(pk=pk).first()
+            if res is None:
+                continue
+            _release_one(
+                res,
+                status=InventoryReservation.STATUS_EXPIRED,
+                note="Expired reservation released",
+            )
+        released += 1
     check_low_stock_alerts()
-    return len(expired)
+    return released
 
 
 def low_stock_variant_ids() -> set[int]:

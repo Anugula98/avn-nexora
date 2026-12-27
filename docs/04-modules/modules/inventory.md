@@ -107,6 +107,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `report_stock_mismatches` | `inventory/reconciliation.py` | Log every mismatch and email the Inventory Managers. Returns how many there are. |
 | `get_available_to_sell` | `inventory/services.py` | Storefront available quantity for one variant (same figure the WMS views show). |
 | `get_stock_status_map` | `inventory/services.py` | Batch-fetch stock availability for a list of variant IDs. |
+| `get_held_quantities` | `inventory/services.py` | Pieces per variant that this cart holds. They are no longer available to anybody else. |
 | `get_in_stock_variant_ids` | `inventory/services.py` | Return IDs of variants with positive available-to-sell stock. |
 | `reserve_stock` | `inventory/services.py` | Atomically reserve stock for a cart/buyer using row-level locking. |
 | `release_reservation` | `inventory/services.py` | Release active reservations for an owner key. |
