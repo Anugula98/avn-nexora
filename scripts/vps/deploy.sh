@@ -16,7 +16,10 @@ DC=(docker compose -f docker-compose.yml -f docker-compose.vps.yml)
 ref="${1:-origin/main}"
 
 git fetch --quiet --tags origin
-previous="$(git rev-parse --short HEAD)"
+# The commit to go back to: the last one that went live. After a failed deploy the checkout (HEAD) is
+# the broken commit; deploy-unfinished then still names the live one. A deploy that succeeds removes it.
+[ -s deploy-unfinished ] || git rev-parse --short HEAD > deploy-unfinished
+previous="$(cat deploy-unfinished)"
 git checkout --quiet --detach "$ref"
 current="$(git rev-parse --short HEAD)"
 echo "deploy: $previous -> $current"
@@ -29,15 +32,26 @@ fi
 
 running() { [ -n "$("${DC[@]}" ps --status running -q "$1" 2>/dev/null)" ]; }
 
+# The containers that belong to a service. "ps -a" also lists what a "docker compose run" without --rm
+# left behind; counting one of those would start a container too many.
+containers() {
+  local id
+  for id in $("${DC[@]}" ps -aq "$1"); do
+    if [ "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.oneoff"}}' "$id")" != True ]; then
+      echo "$id"
+    fi
+  done
+}
+
 # Starts a new container of a service beside the old one and stops the old one when the new one is
 # healthy. nginx tries the other container when one does not answer (vps.conf).
 replace() {
-  local service="$1" old new state="" count
-  old="$("${DC[@]}" ps -aq "$service")"
+  local service="$1" already="$2" old new state="" count
+  old="$(containers "$service")"
   count="$(wc -w <<< "$old")"
   echo "deploy: $service: starting the new one beside the old one"
   "${DC[@]}" up -d --no-deps --no-recreate --scale "$service=$((count + 1))" "$service"
-  new="$("${DC[@]}" ps -aq "$service" | grep -vxF "$old")"
+  new="$(containers "$service" | grep -vxF "$old")"
   for _ in $(seq 1 "$HEALTH_TRIES"); do
     # A service without a health check (an older commit, on a rollback) counts once it runs.
     state="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$new")"
@@ -52,7 +66,7 @@ replace() {
       echo "deploy: FAILED, the new $service is '$state'. Its last lines:" >&2
       docker logs --tail 50 "$new" >&2 || true
       docker rm -f "$new" > /dev/null
-      echo "deploy: the old $service still serves, but the workers are new. Roll back: bash scripts/vps/deploy.sh $previous" >&2
+      echo "deploy: the old $service still serves, but $already are new. Roll back: bash scripts/vps/deploy.sh $previous" >&2
       return 1
       ;;
   esac
@@ -71,8 +85,8 @@ if running backend && running frontend && running nginx; then
   # Workers first: the new API may queue a job that the old worker does not know.
   mapfile -t others < <("${DC[@]}" config --services | grep -vxE 'migrate|backend|frontend|nginx')
   "${DC[@]}" up -d --no-deps "${others[@]}"
-  replace backend
-  replace frontend
+  replace backend "the database and the workers"
+  replace frontend "the database, the workers and the API"
   "${DC[@]}" up -d --no-deps --remove-orphans nginx
 else
   # The first deploy, or the stack is down: nothing to keep running.
@@ -91,6 +105,7 @@ fi
 echo "deploy: waiting for /readyz"
 for _ in $(seq 1 40); do
   if curl -fsSk -o /dev/null https://localhost/readyz; then
+    rm -f deploy-unfinished
     echo "deploy: $current is live"
     docker image prune -f > /dev/null
     exit 0

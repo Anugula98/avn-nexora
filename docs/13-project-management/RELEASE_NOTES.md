@@ -6,6 +6,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-27 (deploy script: leftovers and rollback)
+
+- **A leftover container no longer blocks deploys:** what a `docker compose run` without `--rm` left behind was counted as a copy of the API, so every deploy stopped and left two extra copies running.
+- **Rollback goes to the last commit that went live:** after a broken commit was deployed twice, the script and the empty *Rollback* box named that same commit.
+- **Clearer message** when only the new shop does not start: the API is new by then too.
+- No migrations.
+
 ### 2026-12-27 (deploys without a gap)
 
 - **The shop keeps answering during a deploy:** `scripts/vps/deploy.sh` stopped the API before the new one had started, so for about 30 seconds product pages showed an error (Sentry: *Product request failed (502)*). It now starts the new API and shop beside the old ones and stops the old ones once the new ones are healthy. If the new version does not start, the old one stays.
