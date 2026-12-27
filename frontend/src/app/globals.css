@@ -387,7 +387,8 @@ html:has(.menu-drawer[open]) { overflow: hidden; }
 
 .turntable { position: relative; width: 100%; height: 100%; }
 .turntable canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.4s; touch-action: pan-y; }
-.turntable-fallback { display: grid; place-items: center; width: 100%; height: 100%; transition: opacity 0.4s; }
+/* The fixed row lets max-height keep a tall picture inside the frame. */
+.turntable-fallback { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; transition: opacity 0.4s; }
 .turntable[data-ready="true"] canvas { opacity: 1; }
 .turntable[data-ready="true"] .turntable-fallback { opacity: 0; }
 .turntable[data-drag] { cursor: grab; user-select: none; touch-action: pan-y; }

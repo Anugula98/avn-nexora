@@ -31,7 +31,7 @@ export function VariantPicker() {
 
   let shown = all || variants.length <= FEW + 1 ? variants : variants.slice(0, FEW);
   if (!shown.includes(selected)) shown = [...shown.slice(0, -1), selected];
-  // "Transparent" needs more room than a quarter of a phone.
+  // "Transparent" needs more room than a quarter of a phone, or than the narrowest wide button.
   const isLong = card.variants.some((item) => /\S{10}/.test(item.name));
   const label = isColour ? "Colour" : "Option";
   return (
@@ -39,7 +39,9 @@ export function VariantPicker() {
       <p className="mb-2.5 text-[0.9375rem] text-muted-foreground">
         {label}: <strong className="font-semibold text-foreground">{isColour ? name : selected.title}</strong>
       </p>
-      <div className={isColour ? cn("grid gap-2.5 wide:grid-cols-[repeat(auto-fill,minmax(7.8rem,1fr))]", isLong ? "grid-cols-3" : "grid-cols-4") : "flex flex-wrap gap-2.5"}>
+      <div className={isColour ? cn("grid gap-2.5", isLong
+        ? "grid-cols-3 wide:grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))]"
+        : "grid-cols-4 wide:grid-cols-[repeat(auto-fill,minmax(7.8rem,1fr))]") : "flex flex-wrap gap-2.5"}>
         {shown.map((variant) => {
           const look = card.variants.find((item) => item.id === variant.id);
           const text = isColour && look ? look.name : variant.title;
