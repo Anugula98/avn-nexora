@@ -349,3 +349,12 @@ jobs:
             trivy --quiet --ignore-unfixed --exit-code 1 "$image" || failed=1
           done
           exit $failed
+
+  nginx-rules:
+    name: production server rules (nginx)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send requests through a real nginx with our rules
+        run: bash scripts/vps/test-nginx.sh
