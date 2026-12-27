@@ -68,7 +68,7 @@ class PublicPageDetailView(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request, slug: str) -> Response:
         preview = request.query_params.get("preview") == "true"
-        site_url = getattr(settings, "PUBLIC_SITE_URL", "http://localhost")
+        site_url = settings.FRONTEND_URL
         if policy := policy_page(slug):
             if policy.live or (preview and has_permission(request.user, "accounts.manage_content")):
                 return Response(policy_payload(policy, site_url=site_url))
@@ -138,10 +138,9 @@ class PublicAboutView(APIView):
 
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request: Request) -> Response:
-        site_url = getattr(settings, "PUBLIC_SITE_URL", "") or getattr(
-            settings, "FRONTEND_URL", "http://localhost"
+        return Response(
+            get_about_payload(site_url=settings.FRONTEND_URL), status=status.HTTP_200_OK
         )
-        return Response(get_about_payload(site_url=site_url), status=status.HTTP_200_OK)
 
 
 class PublicContactInquiryView(APIView):
