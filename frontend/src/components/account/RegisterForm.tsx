@@ -72,7 +72,7 @@ export function RegisterForm({ next, policies }: { next: string; policies: strin
   }
 
   const long = password.length >= 10;
-  const links = [["terms", "Terms"], ["privacy", "Privacy policy"]].filter(([slug]) => policies.includes(slug));
+  const links = [["terms", "Terms & Conditions"], ["privacy", "Privacy Policy"]].filter(([slug]) => policies.includes(slug));
   return (
     <>
       <form ref={form} onSubmit={handleSubmit} noValidate className="grid gap-4">

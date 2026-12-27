@@ -88,8 +88,8 @@ it("puts each reason of the shop next to its own box", async () => {
   expect(await screen.findByText("An account with this email already exists.")).toBeInTheDocument();
   expect(screen.getByLabelText("Email")).toHaveAccessibleDescription("An account with this email already exists.");
   expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("This password is too common.");
-  expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/legal/terms");
-  expect(screen.queryByRole("link", { name: "Privacy policy" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Terms & Conditions" })).toHaveAttribute("href", "/legal/terms");
+  expect(screen.queryByRole("link", { name: "Privacy Policy" })).not.toBeInTheDocument();
 });
 
 it("says the same after a reset request, whoever asks", async () => {

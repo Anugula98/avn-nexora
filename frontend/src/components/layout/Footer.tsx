@@ -24,11 +24,11 @@ const standardFooter: StorefrontLink[] = [
 ];
 
 const policies = [
-  { label: "Shipping", href: "/legal/shipping" },
-  { label: "Returns", href: "/legal/returns" },
-  { label: "Warranty", href: "/legal/warranty" },
-  { label: "Privacy", href: "/legal/privacy" },
-  { label: "Terms", href: "/legal/terms" },
+  { label: "Shipping Policy", href: "/legal/shipping" },
+  { label: "Returns & Refunds Policy", href: "/legal/returns" },
+  { label: "Warranty Policy", href: "/legal/warranty" },
+  { label: "Privacy Policy", href: "/legal/privacy" },
+  { label: "Terms & Conditions", href: "/legal/terms" },
 ];
 
 export function Footer({ groups, published, company }: {
