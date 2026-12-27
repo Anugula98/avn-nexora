@@ -165,6 +165,9 @@ class CSVAdminMixin(SoftLinkMixin):
     list_max_show_all = 10000
     csv_columns: list[str] = []
     csv_sample_row: list[str] = []
+    #: For an import whose columns differ from the export: what the template holds instead.
+    template_columns: list[str] = []
+    template_sample_row: list[str] = []
     csv_filename_prefix: str = ""
     # A unique field that finds the record to update when a row has no id. Empty: always add one.
     csv_match_field: str = ""
@@ -310,6 +313,13 @@ class CSVAdminMixin(SoftLinkMixin):
             for col in self.get_csv_columns()
         ]
 
+    def get_template_columns(self) -> list[str]:
+        """The columns the import reads. Set ``template_columns`` when the export has others."""
+        return self.template_columns or self.get_csv_columns()
+
+    def get_template_sample_row(self) -> list[str]:
+        return self.template_sample_row if self.template_columns else self.get_csv_sample_row()
+
     def _drop_template_example(
         self, header: list[str], rows: list[list[str]]
     ) -> tuple[list[list[str]], list[int], list[int]]:
@@ -319,7 +329,8 @@ class CSVAdminMixin(SoftLinkMixin):
         data, for example a stock count of 12 for a real SKU. Returns the rows to import, their row
         numbers in the file (the header is row 1) and the numbers of the rows left out.
         """
-        sample = dict(zip(self.get_csv_columns(), self.get_csv_sample_row(), strict=False))
+        example = self.get_template_sample_row()
+        sample = dict(zip(self.get_template_columns(), example, strict=False))
         if not any(v.strip() for v in sample.values()):
             return rows, list(range(2, len(rows) + 2)), []
         names = [h.strip() for h in header]
@@ -414,22 +425,26 @@ class CSVAdminMixin(SoftLinkMixin):
                 errors.append(f"Row {idx}: {exc}")
         return imported, errors
 
-    def _csv_response(self, filename: str, rows: list[list[str]]) -> HttpResponse:
+    def _csv_response(
+        self, filename: str, rows: list[list[str]], columns: list[str] | None = None
+    ) -> HttpResponse:
         buf = io.StringIO()
         writer = csv.writer(buf)
-        writer.writerow(self.get_csv_columns())
+        writer.writerow(columns or self.get_csv_columns())
         for row in rows:
             writer.writerow(row)
         resp = HttpResponse(buf.getvalue(), content_type="text/csv")
         resp["Content-Disposition"] = f'attachment; filename="{filename}"'
         return resp
 
-    def _xlsx_response(self, filename: str, rows: list[list[str]]) -> HttpResponse:
+    def _xlsx_response(
+        self, filename: str, rows: list[list[str]], columns: list[str] | None = None
+    ) -> HttpResponse:
         wb = openpyxl.Workbook()
         ws = wb.active
         if ws is not None:
             ws.title = self.get_csv_filename_prefix()[:31]
-            ws.append(self.get_csv_columns())
+            ws.append(columns or self.get_csv_columns())
             for row in rows:
                 ws.append(row)
         out = io.BytesIO()
@@ -465,15 +480,17 @@ class CSVAdminMixin(SoftLinkMixin):
 
     @action(description="CSV Template", url_path="csv-template", permissions=["view"])
     def download_template_action(self, request: HttpRequest) -> HttpResponse:
-        sample = self.get_csv_sample_row()
+        sample = self.get_template_sample_row()
         rows = [sample] if sample else []
-        return self._csv_response(f"{self.get_csv_filename_prefix()}_template.csv", rows)
+        columns = self.get_template_columns()
+        return self._csv_response(f"{self.get_csv_filename_prefix()}_template.csv", rows, columns)
 
     @action(description="Excel Template", url_path="xlsx-template", permissions=["view"])
     def download_xlsx_template_action(self, request: HttpRequest) -> HttpResponse:
-        sample = self.get_csv_sample_row()
+        sample = self.get_template_sample_row()
         rows = [sample] if sample else []
-        return self._xlsx_response(f"{self.get_csv_filename_prefix()}_template.xlsx", rows)
+        columns = self.get_template_columns()
+        return self._xlsx_response(f"{self.get_csv_filename_prefix()}_template.xlsx", rows, columns)
 
     @action(
         description="Import CSV / Excel", url_path="import-csv", permissions=["import_csv"]
@@ -539,9 +556,9 @@ class CSVAdminMixin(SoftLinkMixin):
                             return f"Row {numbers[at]}"
                         return f"Row {int(match.group(1)) + offset}"
 
-                    state["errors"] += [
-                        re.sub(r"^Row (\d+)", _offset_row, err) for err in errors
-                    ]
+                    found = [re.sub(r"^Row (\d+)", _offset_row, err) for err in errors]
+                    # A fault of the whole file comes back with every batch: say it once.
+                    state["errors"] += [err for err in found if err not in state["errors"]]
                     state["pos"] = end
                     if end < total:
                         request.session[state_key] = state
@@ -566,7 +583,7 @@ class CSVAdminMixin(SoftLinkMixin):
             "progress": progress,
             "opts": opts,
             "model_verbose_name_plural": opts.verbose_name_plural,
-            "columns_csv": ", ".join(self.get_csv_columns()),
+            "columns_csv": ", ".join(self.get_template_columns()),
             "template_url": template_url,
             "xlsx_template_url": xlsx_template_url,
             "changelist_url": changelist_url,
