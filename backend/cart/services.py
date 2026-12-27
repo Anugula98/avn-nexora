@@ -12,7 +12,12 @@ from django.utils import timezone
 from cart.models import Cart, CartItem, WishlistItem
 from catalog.services import get_variant_info, get_variant_pictures, get_variants_by_ids
 from integrations.shipping import delivery_estimate
-from inventory.services import get_stock_status_map, release_reservation, reserve_stock
+from inventory.services import (
+    get_held_quantities,
+    get_stock_status_map,
+    release_reservation,
+    reserve_stock,
+)
 
 MAX_ITEM_QUANTITY = 10
 
@@ -44,6 +49,7 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
     variant_ids = [item.variant_id for item in items]
     variants_map = get_variants_by_ids(variant_ids)
     stock_map = get_stock_status_map(variant_ids)
+    held = get_held_quantities(cart.owner_key()) if items else {}
 
     serialized_items: list[dict[str, Any]] = []
     warnings: list[str] = []
@@ -75,6 +81,8 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
             item.save(update_fields=["unit_price_snapshot"])
 
         s_info = stock_map.get(item.variant_id, {"status": "out_of_stock", "available": 0})
+        # The cart's own hold is not "available" any more, not even the last piece it holds itself.
+        holds_enough = held.get(item.variant_id, 0) >= item.quantity
         line_total = current_price * item.quantity
         subtotal += line_total
         if v_info.get("weight_grams"):
@@ -93,7 +101,7 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
                 "unit_price_inr": str(current_price),
                 "gst_rate": str(v_info["gst_rate"]),
                 "line_total_inr": str(line_total),
-                "stock_status": s_info["status"],
+                "stock_status": "in_stock" if holds_enough else s_info["status"],
             }
         )
 
@@ -154,7 +162,7 @@ def merge_guest_cart(*, session_key: str | None, user_id: int) -> None:
         return
 
     user_cart, _ = Cart.objects.get_or_create(user_id=user_id)
-    for g_item in list(guest_cart.items.all()):
+    for g_item in guest_cart.items.order_by("variant_id"):  # lock order: inventory.services
         existing = CartItem.objects.filter(cart=user_cart, variant_id=g_item.variant_id).first()
         new_qty = min(
             MAX_ITEM_QUANTITY,

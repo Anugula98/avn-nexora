@@ -278,7 +278,8 @@ def inspect_and_decide_return(
     credit_refund(refund, reason=notes or f"Return #{req.pk} {decision}")
 
     if restock_approved:
-        for item in req.items_json:
+        # Lock order: inventory.services.
+        for item in sorted(req.items_json, key=lambda i: int(i.get("variant_id") or 0)):
             if not item.get("variant_id"):  # quote/custom line: nothing to restock
                 continue
             restore_committed_stock(
