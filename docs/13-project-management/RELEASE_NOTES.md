@@ -6,6 +6,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-27 (deploys without a gap)
+
+- **The shop keeps answering during a deploy:** `scripts/vps/deploy.sh` stopped the API before the new one had started, so for about 30 seconds product pages showed an error (Sentry: *Product request failed (502)*). It now starts the new API and shop beside the old ones and stops the old ones once the new ones are healthy. If the new version does not start, the old one stays.
+- **The first deploy of this change still has the gap:** the server runs the old script once more.
+- **Migrations must now suit the version before them**, because it runs until it is replaced: [every later release](../11-devops/PRODUCTION_VPS.md#11-every-later-release).
+- No migrations.
+
 ### 2026-12-27 (stock import templates)
 
 - **Stock templates match their import:** *CSV Template* and *Excel Template* under Stock Levels, Inventory Batches, Serial Numbers, Reorder Rules, Supplier Products, Warehouse Locations and Stock Policies held the table's own columns (`variant_id`), while the import reads others (`variant_sku`, `warehouse_code`). A filled-in template was refused. They now hold the columns the import reads, and a test checks every template in Django admin.
