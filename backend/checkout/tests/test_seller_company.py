@@ -112,7 +112,8 @@ def test_the_shop_reads_the_seller_and_not_the_older_settings(seller) -> None:
 def test_policies_and_emails_use_the_seller(seller) -> None:
     text = "{{company_name}} ({{legal_name}}), {{company_address}}: {{company_email}}"
     assert fill_policy_values(text, html=True) == (
-        "Asha &amp; Co (Asha Rao), 1 Main Road, Bengaluru 560001: shop@example.com"
+        "Asha &amp; Co (Asha Rao), 1 Main Road, Bengaluru 560001: "
+        '<a href="mailto:shop@example.com">shop@example.com</a>'
     )
     assert fill_policy_values(text).startswith("Asha & Co (")
     dispatch_notification(event_key="order_placed", recipient_email="a@example.com", context=ORDER)

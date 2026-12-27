@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**170 migrations** in 30 modules.
+**172 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -40,7 +40,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | checkout | 14 | `0014_seller_details_from_about` |
 | cms | 2 | `0002_aboutsettings` |
 | common | 7 | `0007_notification_and_stock_flags` |
-| editorial | 6 | `0006_lists_start_empty` |
+| editorial | 8 | `0008_menu_services_social` |
 | events | 1 | `0001_initial` |
 | inventory | 6 | `0006_f1_db_constraints` |
 | invoices | 8 | `0008_seller_required` |
@@ -92,6 +92,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | common | `0006_label_management_flag` | Python | Yes |
 | common | `0007_notification_and_stock_flags` | Python | Yes |
 | editorial | `0005_add_policy_and_about_pages` | Python | Yes |
+| editorial | `0008_menu_services_social` | Python | Yes |
 | inventory | `0003_seed_default_warehouse_and_policies` | Python | Yes |
 | inventory | `0005_f1_merge_legacy_stock` | Python | Yes |
 | inventory | `0006_f1_db_constraints` | Python | Yes |

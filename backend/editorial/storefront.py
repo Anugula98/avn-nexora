@@ -9,13 +9,18 @@ from django.utils.html import strip_tags
 from django.views.decorators.http import require_safe
 from wagtail.models import Site
 
-from catalog.models import Category, Product
+from catalog.models import Brand, Category, Product
 from catalog.serializers import ProductListSerializer
 from catalog.services import public_products, search_products
 from common.cloudinary_storage import editorial_image_sources, resized_image_url
 from editorial.blocks import storefront_url
 from editorial.fields import StreamValues
-from editorial.models import EditorialBlogPostPage, EditorialHomePage, EditorialPage
+from editorial.models import (
+    EditorialBlogPostPage,
+    EditorialHomePage,
+    EditorialPage,
+    ServicesPage,
+)
 from inventory.services import get_stock_status_map
 from media_master.library import main_link
 from media_master.models import MediaLink
@@ -213,6 +218,32 @@ def dot_colour(colours, used):
     return best
 
 
+def brands_on_sale():
+    """Brands with at least one product in the shop, for "Top brands"."""
+    ids = public_products().order_by().values_list("brand_id", flat=True).distinct()
+    return [
+        {
+            "label": brand.name,
+            "href": f"/shop?brand={brand.slug}",
+            "description": brand.description,
+            "image_url": resized_image_url(brand.logo_url, "c_limit,w_320") or brand.logo_url,
+            "children": [],
+        }
+        for brand in Brand.objects.filter(is_active=True, pk__in=ids).order_by("name")
+    ]
+
+
+def with_brands(links, brands):
+    """Fill "Top brands" (/brands), and leave it out while the shop sells a single brand."""
+    shown = []
+    for item in links:
+        if item["href"] == "/brands" and len(brands) < 2:
+            continue
+        children = with_brands(item["children"], brands)
+        shown.append({**item, "children": children})
+    return shown
+
+
 def storefront_payload(home, request):
     categories = populated_categories()
     selected = {
@@ -321,7 +352,14 @@ def storefront_payload(home, request):
                 }
             )
 
-    navigation = serialize_links((item.value for item in home.navigation), categories)
+    brands = brands_on_sale()
+    navigation = with_brands(
+        serialize_links((item.value for item in home.navigation), categories), brands
+    )
+    navigation = [
+        {**item, "children": item["children"] or brands} if item["href"] == "/brands" else item
+        for item in navigation
+    ]
     if dynamic_category_links:
         non_category_nav = []
         for item in navigation:
@@ -379,7 +417,10 @@ def storefront_payload(home, request):
         ),
         "announcement": serialize_links((item.value for item in home.announcement), categories),
         "navigation": navigation,
-        "footer": serialize_links((item.value for item in home.footer), categories),
+        "footer": with_brands(
+            serialize_links((item.value for item in home.footer), categories), brands
+        ),
+        "brands": brands,
     }
 
 
@@ -430,3 +471,37 @@ def published_blog(request):
             .values("title", "slug", "intro", "published_date")[:60]
         )
     return JsonResponse({"items": rows})
+
+
+@require_safe
+def published_services(request):
+    from cms.wagtail_pages import page_picture
+
+    page = ServicesPage.objects.live().public().first()
+    if page is None:
+        return JsonResponse({"detail": "Page not found."}, status=404)
+    return JsonResponse(
+        {
+            "title": page.title,
+            "seoTitle": page.seo_title,
+            "seoDescription": page.search_description,
+            "heroTitle": page.hero_title,
+            "heroText": page.hero_text,
+            "heroPicture": page_picture(page.hero_picture, page.hero_picture_alt),
+            "services": [
+                {
+                    "title": block.value["title"],
+                    "text": block.value["text"],
+                    "link_label": block.value["link_label"],
+                    "href": block.value["href"],
+                    "picture": page_picture(block.value["picture"], ""),
+                }
+                for block in page.services
+                if block.value["visible"]
+            ],
+            "steps": [
+                {"title": block.value["title"], "text": block.value["text"]}
+                for block in page.steps
+            ],
+        }
+    )

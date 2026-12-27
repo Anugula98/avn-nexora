@@ -249,6 +249,24 @@ List or read published Wagtail pages.
 | 200 | Success |
 | 404 | Not found, not visible to this caller, or hidden by a feature flag |
 
+## API-401 · GET `/api/v2/cms/services/`
+
+Read the published Services page.
+
+| | |
+| --- | --- |
+| Access | Public (published content) |
+| Authentication | None needed |
+| View | `editorial.storefront.published_services` |
+| Related tables | `editorial.ServicesPage` |
+| Called by | No shop page found; staff tool, provider or API only |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+
 ## API-147 · GET `/api/v2/cms/storefront/`
 
 Read the published home page, header and footer.
@@ -259,7 +277,7 @@ Read the published home page, header and footer.
 | Authentication | None needed |
 | View | `editorial.storefront.published_storefront` |
 | Services | `editorial.storefront.storefront_payload` |
-| Related tables | `catalog.AttributeDefinition`, `catalog.AttributeValue`, `catalog.Category`, `catalog.Product`, `catalog.ProductVariant`, `common.FeatureFlag`, `editorial.EditorialHomePage`, `editorial.EditorialPage`, `inventory.InventoryLevel`, `inventory.ReorderRule`, `media_master.MediaLink` |
+| Related tables | `catalog.AttributeDefinition`, `catalog.AttributeValue`, `catalog.Brand`, `catalog.Category`, `catalog.Product`, `catalog.ProductVariant`, `common.FeatureFlag`, `editorial.EditorialHomePage`, `editorial.EditorialPage`, `inventory.InventoryLevel`, `inventory.ReorderRule`, `media_master.MediaLink` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Responses**

@@ -1,24 +1,25 @@
 import Link from "next/link";
-import { siteDetails } from "@/lib/site";
-import type { AboutContactInfo } from "@/services/about";
+import { ContactList } from "@/components/contact/ContactList";
+import { SocialLinks } from "@/components/contact/SocialLinks";
+import { buildContact, type AboutContactInfo } from "@/services/about";
 import type { StorefrontLink } from "@/services/storefront";
 import { Brand } from "./Brand";
 
 const standardFooter: StorefrontLink[] = [
   { label: "Shop", href: "/shop", children: [
+    { label: "Home", href: "/" },
     { label: "All products", href: "/shop" },
     { label: "Wishlist", href: "/wishlist" },
     { label: "Cart", href: "/cart" },
   ] },
-  { label: "Services", href: "/custom-print", children: [
+  { label: "Services", href: "/services", children: [
+    { label: "All services", href: "/services" },
     { label: "Custom 3D Printing", href: "/custom-print" },
     { label: "Corporate Orders", href: "/b2b" },
-    { label: "Compare Products", href: "/compare" },
   ] },
   { label: "Help", href: "/support", children: [
     { label: "Support", href: "/support" },
     { label: "My Quotations", href: "/quotes" },
-    { label: "Order History", href: "/orders" },
     { label: "About Us", href: "/about" },
   ] },
 ];
@@ -40,9 +41,7 @@ export function Footer({ groups, published, company }: {
 }) {
   const shown = policies.filter((item) => published?.includes(item.href.split("/").pop()!));
   const links = groups?.length ? groups : standardFooter;
-  const { social, ...site } = siteDetails();
-  const { email, phone, city, gstin } = company?.email ? company : site;
-  const place = company?.address || city;
+  const contact = company?.email ? company : buildContact();
   return (
     <footer className="store-footer">
       <div className="store-width">
@@ -51,13 +50,8 @@ export function Footer({ groups, published, company }: {
             <Brand />
             <p className="mb-3.5 text-muted-foreground">Imagine. Print. Create.</p>
             <p className="max-w-[18.75rem] text-[0.9375rem] text-muted-foreground">Pay by UPI, card, net banking or wallet through Razorpay.</p>
-            {(email || phone || place) && (
-              <address className="store-footer-row mt-3 text-[0.9375rem] text-muted-foreground">
-                {email && <a href={`mailto:${email}`}>{email}</a>}
-                {phone && <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a>}
-                {place && <span>{place}</span>}
-              </address>
-            )}
+            <ContactList contact={contact} className="mt-4" />
+            <SocialLinks items={contact.social} className="mt-5" />
           </div>
           <nav aria-label="Footer" className="store-footer-columns">
             {links.map((group) => (
@@ -78,22 +72,12 @@ export function Footer({ groups, published, company }: {
                 </ul>
               </div>
             )}
-            {!!social.length && (
-              <div>
-                <p className="store-footer-title">Follow us</p>
-                <ul aria-label="Social media">
-                  {social.map((item) => (
-                    <li key={item.label}><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}</a></li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </nav>
         </div>
         <div className="store-footer-bottom">
           <div className="store-footer-row">
             <p>© {new Date().getFullYear()} {company?.company_name || "AVN Nexora"}</p>
-            {gstin && <p>GSTIN: {gstin}</p>}
+            {contact.gstin && <p>GSTIN: {contact.gstin}</p>}
           </div>
         </div>
       </div>

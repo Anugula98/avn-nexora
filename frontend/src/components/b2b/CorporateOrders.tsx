@@ -18,6 +18,8 @@ import { apiRequest } from "@/services/api";
 import type { SpoolPrices } from "@/services/help";
 import type { OrgSummary } from "@/services/responses";
 import { SpoolPacks } from "./SpoolPacks";
+import { ContactList } from "@/components/contact/ContactList";
+import type { AboutContactInfo } from "@/services/about";
 
 type FormName = "registration" | "enquiry";
 
@@ -35,7 +37,7 @@ const steps = [
 ];
 const quantities = ["1 to 10", "11 to 50", "51 to 200", "More than 200"];
 
-export function CorporateOrders({ prices, contact }: { prices: SpoolPrices | null; contact: { email: string; hours: string } }) {
+export function CorporateOrders({ prices, contact }: { prices: SpoolPrices | null; contact: AboutContactInfo }) {
   const [form, setForm] = useState<FormName>("enquiry");
   const [orgData, setOrgData] = useState<OrgSummary | null>(null);
   // The form is in the pre-rendered HTML: keep it disabled until a submit can be handled.
@@ -246,9 +248,8 @@ export function CorporateOrders({ prices, contact }: { prices: SpoolPrices | nul
           </ol>
           {contact.email && (
             <div className="mt-7 border-t border-border pt-5">
-              <p className="text-muted-foreground">Prefer email?</p>
-              <a className="pg-link inline-flex min-h-11 items-center break-all" href={`mailto:${contact.email}`}>{contact.email}</a>
-              {contact.hours && <p className="text-muted-foreground">{contact.hours}</p>}
+              <p className="text-muted-foreground">Prefer to talk?</p>
+              <ContactList contact={contact} className="mt-2" />
             </div>
           )}
         </aside>

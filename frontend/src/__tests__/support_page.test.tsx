@@ -13,7 +13,7 @@ const ticket = (id: string, subject: string): SupportTicket => ({
   id, ticket_number: `SUP-${id}`, subject, category: "technical", status: "open", messages: [],
 });
 
-const contact = { email: "", hours: "" };
+const contact = { email: "", phone: "", city: "", address: "", gstin: "", support_hours: "", social: [] };
 const answer = (id: string, title: string, body: string, topic_name: string): HelpArticle => ({ id, title, body, topic_name, topic_icon: "help", category: "order", summary: "" });
 
 it("filters the answers by word and by topic", () => {

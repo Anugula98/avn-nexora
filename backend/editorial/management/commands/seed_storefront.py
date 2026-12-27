@@ -2,8 +2,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from wagtail.models import Site
 
-from editorial.content_pages import POLICIES, about_values, headings_html
-from editorial.models import AboutPage, EditorialHomePage, PolicyPage
+from editorial.content_pages import POLICIES, about_values, headings_html, services_values
+from editorial.models import AboutPage, EditorialHomePage, PolicyPage, ServicesPage
 
 
 def link(label, href, description=""):
@@ -38,7 +38,6 @@ class Command(BaseCommand):
 
         shop = link("Shop", "/shop")
         printing = link("Custom 3D Printing", "/custom-print")
-        personalised = link("Personalised Products", "/personalised")
         corporate = link("Corporate Orders", "/b2b")
         catalogue = [
             link("3D Printers", "/shop?product_type=printer", "FDM and resin hardware"),
@@ -49,11 +48,15 @@ class Command(BaseCommand):
         ]
         resources = link("Resources", "/support")
         resources["children"] = [
-            link("Compare Products", "/compare"),
             link("My Quotations", "/quotes"),
-            link("Order History", "/orders"),
             link("Support", "/support"),
+            link("About Us", "/about"),
         ]
+
+        home_link = link("Home", "/")
+        brands = link("Top Brands", "/brands")
+        services = link("Services", "/services")
+        offered = [link("Services", "/services"), printing, corporate]
 
         home = EditorialHomePage(
             title="AVN Nexora",
@@ -68,16 +71,16 @@ class Command(BaseCommand):
                 ("link", link("Have a project in mind? Request a 3D print quote", "/custom-print"))
             ],
             navigation=[
+                ("group", home_link),
                 ("group", dict(shop, children=catalogue)),
                 *[("group", item) for item in catalogue],
-                ("group", printing),
-                ("group", personalised),
-                ("group", corporate),
+                ("group", dict(services, children=offered)),
+                ("group", brands),
                 ("group", resources),
             ],
             footer=[
-                ("group", dict(shop, children=catalogue)),
-                ("group", dict(printing, children=[printing, personalised, corporate])),
+                ("group", dict(shop, children=[home_link, *catalogue, brands])),
+                ("group", dict(services, children=offered)),
                 ("group", resources),
             ],
             body=[
@@ -153,6 +156,7 @@ class Command(BaseCommand):
                 )
             )
         home.add_child(instance=AboutPage(**about_values()))
+        home.add_child(instance=ServicesPage(**services_values()))
         revision = home.save_revision()
         if options["publish"]:
             revision.publish()

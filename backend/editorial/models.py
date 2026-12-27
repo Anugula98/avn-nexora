@@ -1,16 +1,20 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
+from django.core.exceptions import ValidationError
 from django.db import models
 from wagtail import blocks
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.api import APIField
+from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import RichTextField, StreamField
 from wagtail.images.blocks import ImageBlock
 from wagtail.models import Page
 
 from banners.cloudinary_urls import validate_cloudinary_image
+from checkout.models import PHONE_VALIDATOR
 from editorial.blocks import (
     ColourBlock,
     NavigationGroupBlock,
@@ -171,6 +175,7 @@ class EditorialBlogPostPage(Page):
 
 
 POLICY_FEATURES = ["h2", "h3", "bold", "italic", "ol", "ul", "link", "hr"]
+HANDLE_HELP = "The name, such as @avnnexora, or the full link."
 PICTURE_HELP = "A Cloudinary picture link. Leave empty to use the shop's own picture."
 
 
@@ -184,6 +189,8 @@ class PolicyPage(Page):
         features=POLICY_FEATURES,
         help_text=(
             "Replace everything in [square brackets] and have it checked before you publish. "
+            "These show the current details of the seller: {{company_name}}, {{legal_name}}, "
+            "{{company_email}}, {{company_phone}}, {{company_address}} and {{support_hours}}. "
             "{{return_window_days}}, {{upload_retention_days}} and {{warranty_shipping}} show the "
             "current setting from Django admin."
         ),
@@ -208,8 +215,127 @@ class ServiceBlock(blocks.StructBlock):
         icon = "link"
 
 
+class OfferedServiceBlock(ServiceBlock):
+    visible = blocks.BooleanBlock(
+        default=True, required=False, help_text="Tick this only for a service you offer now."
+    )
+    text = blocks.CharBlock(max_length=300)
+
+    class Meta:
+        icon = "cog"
+
+
+class StepBlock(blocks.StructBlock):
+    title = blocks.CharBlock(max_length=60)
+    text = blocks.CharBlock(max_length=200)
+
+    class Meta:
+        icon = "list-ol"
+
+
+class ServicesPage(Page):
+    """The text and pictures of /services."""
+
+    template = "editorial/preview.html"
+    hero_title: Any = models.CharField("headline", max_length=90)
+    hero_text: Any = models.CharField("text", max_length=300, blank=True)
+    hero_picture: Any = models.CharField(
+        "picture", max_length=500, blank=True, validators=[validate_cloudinary_image],
+        help_text=PICTURE_HELP,
+    )
+    hero_picture_alt: Any = models.CharField("what the picture shows", max_length=160, blank=True)
+    services = StreamField(
+        [("service", OfferedServiceBlock())], blank=True, max_num=12, use_json_field=True,
+    )
+    steps = StreamField([("step", StepBlock())], blank=True, max_num=6, use_json_field=True)
+
+    content_panels = Page.content_panels + [
+        MultiFieldPanel(
+            [
+                FieldPanel("hero_title"),
+                FieldPanel("hero_text"),
+                FieldPanel("hero_picture"),
+                FieldPanel("hero_picture_alt"),
+            ],
+            heading="Top of the page",
+        ),
+        FieldPanel("services"),
+        FieldPanel("steps", heading="How it works"),
+    ]
+    parent_page_types = ["editorial.EditorialHomePage"]
+    subpage_types: list[str] = []
+    max_count = 1
+
+
+SOCIAL_NETWORKS = {
+    "instagram": ("Instagram", "https://www.instagram.com/{}"),
+    "youtube": ("YouTube", "https://www.youtube.com/@{}"),
+    "facebook": ("Facebook", "https://www.facebook.com/{}"),
+    "linkedin": ("LinkedIn", "https://www.linkedin.com/company/{}"),
+    "x": ("X", "https://x.com/{}"),
+}
+
+
+@register_setting(icon="group", order=100)
+class SocialSettings(BaseGenericSetting):
+    """WhatsApp and the social media pages. The shop shows only what is filled in."""
+
+    whatsapp_visible: Any = models.BooleanField(
+        "show the WhatsApp button", default=True,
+        help_text="A round button at the bottom of every shop page.",
+    )
+    whatsapp_number: Any = models.CharField(
+        "WhatsApp number", max_length=20, blank=True, validators=[PHONE_VALIDATOR],
+        help_text="Leave empty to use the mobile number of the seller (Dashboard, Seller, Edit).",
+    )
+    whatsapp_message: Any = models.CharField(
+        "first message", max_length=200, blank=True, default="Hi AVN Nexora, I have a question.",
+        help_text="Already typed when a customer opens the chat. They can change it.",
+    )
+    instagram: Any = models.CharField(max_length=200, blank=True, help_text=HANDLE_HELP)
+    youtube: Any = models.CharField(
+        "YouTube", max_length=200, blank=True,
+        help_text=f"{HANDLE_HELP} The link opens the channel with YouTube's Subscribe question.",
+    )
+    facebook: Any = models.CharField(max_length=200, blank=True, help_text=HANDLE_HELP)
+    linkedin: Any = models.CharField(
+        "LinkedIn", max_length=200, blank=True,
+        help_text="The company name in its address, or the full link.",
+    )
+    x: Any = models.CharField("X", max_length=200, blank=True, help_text=HANDLE_HELP)
+
+    panels = [
+        MultiFieldPanel(
+            [
+                FieldPanel("whatsapp_visible"),
+                FieldPanel("whatsapp_number"),
+                FieldPanel("whatsapp_message"),
+            ],
+            heading="WhatsApp",
+        ),
+        MultiFieldPanel([FieldPanel(name) for name in SOCIAL_NETWORKS], heading="Social media"),
+    ]
+
+    class Meta:
+        verbose_name = "WhatsApp and social media"
+
+    def clean(self) -> None:
+        super().clean()
+        errors = {}
+        for name, (label, address) in SOCIAL_NETWORKS.items():
+            value = getattr(self, name).strip()
+            handle = value.removeprefix("@")
+            if re.fullmatch(r"[\w.-]+", handle) and "." not in handle.rstrip(".")[-4:]:
+                value = address.format(handle)
+            elif value and not value.startswith("https://"):
+                errors[name] = f"Enter the {label} name, such as @avnnexora, or its https:// link."
+            setattr(self, name, value)
+        if errors:
+            raise ValidationError(errors)
+
+
 class AboutPage(Page):
-    """The text and pictures of /about. Contact details stay in Django admin, About Settings."""
+    """The text and pictures of /about. Contact details are in the seller."""
 
     template = "editorial/preview.html"
     hero_title: Any = models.CharField("headline", max_length=90)

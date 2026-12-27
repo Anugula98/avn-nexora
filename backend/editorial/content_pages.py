@@ -117,6 +117,100 @@ ABOUT: dict[str, Any] = {
 }
 
 
+SERVICES: dict[str, Any] = {
+    "title": "Services",
+    "slug": "services",
+    "hero_title": "From your idea to a part in your hand",
+    "hero_text": (
+        "Send a 3D model and we check it, tell you the price and print it. "
+        "One piece or a small batch, delivered across India."
+    ),
+    "services": [
+        {"type": "service", "value": {"picture": "", **value}}
+        for value in (
+            {
+                "visible": True,
+                "title": "Custom 3D printing",
+                "text": "Upload your model, choose the material and colour, and ask for a price. "
+                "We print it layer by layer in PLA, PETG, ABS or TPU.",
+                "link_label": "Upload a model",
+                "href": "/custom-print",
+            },
+            {
+                "visible": True,
+                "title": "Prototypes",
+                "text": "Check the shape, size and fit of a new product before you pay for "
+                "tooling. Change the design and print it again.",
+                "link_label": "Print a prototype",
+                "href": "/custom-print",
+            },
+            {
+                "visible": True,
+                "title": "Small batches",
+                "text": "The same part many times, for companies, schools and print farms. "
+                "Tell us the quantity and we send an offer.",
+                "link_label": "Ask for an offer",
+                "href": "/b2b",
+            },
+            {
+                "visible": True,
+                "title": "Models and miniatures",
+                "text": "Display models, figures and gifts printed from your file, in the colour "
+                "you choose.",
+                "link_label": "Send your file",
+                "href": "/custom-print",
+            },
+            {
+                "visible": False,
+                "title": "Resin printing (SLA)",
+                "text": "Fine detail and smooth surfaces for miniatures, jewellery patterns and "
+                "dental or engineering models.",
+                "link_label": "Ask us",
+                "href": "/support",
+            },
+            {
+                "visible": False,
+                "title": "3D scanning",
+                "text": "We scan a real object and give you a 3D model to print or change.",
+                "link_label": "Ask us",
+                "href": "/support",
+            },
+            {
+                "visible": False,
+                "title": "3D design",
+                "text": "No model yet? Send a sketch or photo with sizes, and we draw it for you.",
+                "link_label": "Ask us",
+                "href": "/support",
+            },
+            {
+                "visible": False,
+                "title": "Architectural models",
+                "text": "Scale models of buildings and sites from your drawings.",
+                "link_label": "Ask us",
+                "href": "/support",
+            },
+        )
+    ],
+    "steps": [
+        {"type": "step", "value": {"title": title, "text": text}}
+        for title, text in (
+            ("Send your file", "Upload an STL, 3MF, OBJ or STEP file and choose the material."),
+            ("Get the price", "We check the model and send you a quote."),
+            ("Accept and pay", "We start to print when you accept the quote."),
+            ("Receive it", "We pack the parts and send them to your address."),
+        )
+    ],
+}
+
+
+def services_values() -> dict[str, Any]:
+    """SERVICES with its lists as the JSON text that a StreamField reads."""
+    return {
+        key: json.dumps(value) if isinstance(value, list) else value
+        for key, value in SERVICES.items()
+    }
+
+
 def headings_html(headings: list[str]) -> str:
     return "".join(f"<h2>{escape(text)}</h2><p></p>" for text in headings)
 

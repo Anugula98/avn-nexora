@@ -105,7 +105,55 @@ Shipping, Returns, Privacy, Terms and Warranty in Wagtail.
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `page_ptr_id` | integer | No | — | primary key; → `wagtailcore.Page`, on delete CASCADE; index |
-| `policy_text` | text | No | — | Replace everything in [square brackets] and have it checked before you publish. {{return_window_days}}, {{upload_retention_days}} and {{warranty_shipping}} show the current setting from Django admin. |
+| `policy_text` | text | No | — | Replace everything in [square brackets] and have it checked before you publish. These show the current details of the seller: {{company_name}}, {{legal_name}}, {{company_email}}, {{company_phone}}, {{company_address}} and {{support_hours}}. {{return_window_days}}, {{upload_retention_days}} and {{warranty_shipping}} show the current setting from Django admin. |
+
+## DB-175 · editorial.ServicesPage
+
+Services, steps and pictures of the Services page in Wagtail.
+
+| | |
+| --- | --- |
+| Table | `editorial_servicespage` |
+| Primary key | `page_ptr_id` |
+| Owner | `editorial`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted. Wagtail keeps revisions |
+| Points to | `wagtailcore.Page` |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `page_ptr_id` | integer | No | — | primary key; → `wagtailcore.Page`, on delete CASCADE; index |
+| `hero_title` | varchar(90) | No | — | — |
+| `hero_text` | varchar(300) | No | — | — |
+| `hero_picture` | varchar(500) | No | — | A Cloudinary picture link. Leave empty to use the shop's own picture. |
+| `hero_picture_alt` | varchar(160) | No | — | — |
+| `services` | jsonb | No | — | — |
+| `steps` | jsonb | No | — | — |
+
+## DB-176 · editorial.SocialSettings
+
+WhatsApp button and social media pages, one row, edited in Wagtail.
+
+| | |
+| --- | --- |
+| Table | `editorial_socialsettings` |
+| Primary key | `id` |
+| Owner | `editorial`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
+| Points to | — |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `whatsapp_visible` | boolean | No | `True` | A round button at the bottom of every shop page. |
+| `whatsapp_number` | varchar(20) | No | — | Leave empty to use the mobile number of the seller (Dashboard, Seller, Edit). |
+| `whatsapp_message` | varchar(200) | No | `'Hi AVN Nexora, I have a question.'` | Already typed when a customer opens the chat. They can change it. |
+| `instagram` | varchar(200) | No | — | The name, such as @avnnexora, or the full link. |
+| `youtube` | varchar(200) | No | — | The name, such as @avnnexora, or the full link. The link opens the channel with YouTube's Subscribe question. |
+| `facebook` | varchar(200) | No | — | The name, such as @avnnexora, or the full link. |
+| `linkedin` | varchar(200) | No | — | The company name in its address, or the full link. |
+| `x` | varchar(200) | No | — | The name, such as @avnnexora, or the full link. |
 
 ## DB-171 · editorial.AboutPage
 
