@@ -9,6 +9,11 @@ urlpatterns = [
         name="product-reviews",
     ),
     path(
+        "catalog/products/<slug:slug>/reviews/mine/",
+        views.MyProductReviewView.as_view(),
+        name="my-product-review",
+    ),
+    path(
         "catalog/products/<slug:slug>/questions/",
         views.ProductQuestionListCreateView.as_view(),
         name="product-questions",

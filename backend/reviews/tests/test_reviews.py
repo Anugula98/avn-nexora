@@ -137,6 +137,23 @@ def test_the_shop_shows_a_review_only_after_staff_published_it(product: Product)
     assert ProductReview.objects.get().rating == 1
 
 
+def test_customers_see_their_own_review_and_whether_they_may_write_one(product: Product) -> None:
+    mine = f"{REVIEWS}mine/"
+    assert _api().get(mine).status_code in (401, 403)
+    stranger = User.objects.create_user(email="x@example.com", password="x")
+    assert _api(stranger).get(mine).json() == {"can_review": False, "review": None}
+    buyer = _buyer(product)
+    assert _api(buyer).get(mine).json() == {"can_review": True, "review": None}
+    _api(buyer).post(REVIEWS, {"rating": 4, "title": "Good"})
+    assert _api(buyer).get(mine).json()["review"] == {
+        "rating": 4,
+        "title": "Good",
+        "body": "",
+        "status": "pending",
+    }
+    assert _api(stranger).get(mine).json()["review"] is None
+
+
 def test_staff_reply_but_never_change_or_add_a_review(product: Product) -> None:
     buyer = _buyer(product)
     _api(buyer).post(REVIEWS, {"rating": 2, "body": "Late"})

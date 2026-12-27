@@ -118,8 +118,16 @@ def attention_items(request: HttpRequest) -> list[dict[str, Any]]:
             waiting = rows(f"reviews.{model}", status="pending")
             add(label, waiting, "reviews", model.lower(), "status__exact=pending")
     if _may(request, "accounts.manage_inventory"):
+        from catalog.services import variants_for_sale_without_stock
         from inventory.services import low_stock_level_ids
 
+        missing = variants_for_sale_without_stock().count()
+        # An inventory manager may not open the variant list: the stock list is where they enter it.
+        if _may(request, "accounts.manage_product"):
+            place = ("catalog", "productvariant", "stock=missing")
+        else:
+            place = ("inventory", "inventorylevel", "")
+        add("Variants for sale with no stock entered", missing, *place)
         low = len(low_stock_level_ids())
         add("Stock rows to reorder", low, "inventory", "inventorylevel", "stock=low")
     if request.user.is_superuser:
@@ -145,9 +153,9 @@ def dashboard_callback(request: HttpRequest, context: dict[str, Any]) -> dict[st
         status__in=("pending_payment", "paid", "processing")
     ).count()
 
-    from inventory.services import count_low_stock_variants
+    from catalog.services import variants_for_sale_without_stock
 
-    low_stock_skus = count_low_stock_variants()
+    low_stock_skus = variants_for_sale_without_stock(or_low=True).count()
 
     open_quotes = quote_model.objects.filter(
         status__in=("submitted", "under_review", "quoted", "revision_requested")
@@ -169,9 +177,13 @@ def dashboard_callback(request: HttpRequest, context: dict[str, Any]) -> dict[st
                     "href": "/admin/orders/order/?status__in=pending_payment,paid,processing",
                 },
                 {
-                    "label": "Low-Stock SKUs",
+                    "label": "Low or No Stock",
                     "value": str(low_stock_skus),
-                    "href": "/admin/inventory/inventorylevel/?stock=low",
+                    "href": (
+                        "/admin/catalog/productvariant/?stock=restock"
+                        if _may(request, "accounts.manage_product")
+                        else "/admin/inventory/inventorylevel/?stock=low"
+                    ),
                 },
                 {
                     "label": "Open Quotes",

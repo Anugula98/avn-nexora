@@ -55,7 +55,12 @@ from catalog.models import (
     VariantCompatibility,
     VerificationStatusChoices,
 )
-from catalog.services import PRODUCT_TEXT_COLUMNS, export_products_csv, import_products_csv
+from catalog.services import (
+    PRODUCT_TEXT_COLUMNS,
+    export_products_csv,
+    import_products_csv,
+    variants_for_sale_without_stock,
+)
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
 from common.media_service import MediaService, MediaServiceError
 from inventory.services import (
@@ -577,9 +582,19 @@ class StockFilter(admin.SimpleListFilter):
     parameter_name = "stock"
 
     def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
-        return [("in", "In stock"), ("out", "Out of stock")]
+        return [
+            ("in", "In stock"),
+            ("out", "Out of stock"),
+            ("missing", "For sale, but no stock entered"),
+            ("restock", "For sale, but low or none"),
+        ]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet[Any]) -> QuerySet[Any]:
+        if self.value() in ("missing", "restock"):
+            wanted = variants_for_sale_without_stock(or_low=self.value() == "restock")
+            if queryset.model is Product:
+                return queryset.filter(pk__in=wanted.values("product_id"))
+            return queryset.filter(pk__in=wanted.values("pk"))
         if self.value() not in ("in", "out"):
             return queryset
         ids: Any = get_in_stock_variant_ids()

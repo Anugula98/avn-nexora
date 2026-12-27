@@ -876,3 +876,17 @@ def get_cached_active_categories() -> list[dict[str, Any]]:
 
 def invalidate_catalog_cache() -> None:
     cache.delete(ACTIVE_CATEGORIES_CACHE_KEY)
+
+
+def variants_for_sale_without_stock(*, or_low: bool = False) -> QuerySet[ProductVariant]:
+    """Variants the shop shows as sold out because nobody entered their stock.
+
+    A low-stock count cannot find them: it reads stock rows, and these have none. ``or_low``
+    adds the variants at or below their reorder point.
+    """
+    from inventory.services import low_stock_variant_ids, stocked_variant_ids
+
+    wanted = ~Q(pk__in=stocked_variant_ids())
+    if or_low:
+        wanted |= Q(pk__in=low_stock_variant_ids())
+    return ProductVariant.objects.filter(wanted, is_active=True, product__is_active=True)

@@ -108,6 +108,7 @@
   "GET /api/v1/catalog/products/<slug:slug>/compatible/": 106,
   "GET /api/v1/catalog/products/<slug:slug>/questions/": 396,
   "GET /api/v1/catalog/products/<slug:slug>/reviews/": 398,
+  "GET /api/v1/catalog/products/<slug:slug>/reviews/mine/": 400,
   "GET /api/v1/catalog/search/suggestions/": 107,
   "GET /api/v1/catalog/spool-prices/": 395,
   "GET /api/v1/cms/about/": 355,

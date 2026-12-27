@@ -302,4 +302,5 @@ LabelVariableListView | List the names a label layout may use, with their labels
 VariantSearchView | Find variants by SKU, name or id to pick for a label job or a barcode.
 StockAlertCreateView | "Notify me": save an email address that gets one email when a sold-out variant is back in stock.
 ProductReviewListCreateView | GET=List the published reviews of a product with its average rating ; POST=Review a product that was delivered to the signed-in customer; staff publish it first
+MyProductReviewView | GET=Show the signed-in customer their own review of a product and whether they may write one
 ProductQuestionListCreateView | GET=List the answered questions of a product ; POST=Ask a question about a product; it shows after staff answer it

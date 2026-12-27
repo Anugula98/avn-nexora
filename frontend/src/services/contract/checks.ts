@@ -14,6 +14,7 @@ import type { MediaAsset } from "../media";
 import type { PersonalisedOrderDto, PersonalisedProductTypeDto } from "../personalised";
 import type { ModelConfigurationDto, ModelFileDto, PrinterProfileDto } from "../printing";
 import type { QuoteCheckoutResponse, QuoteRequestDto, QuoteStatusHistoryDto } from "../quotations";
+import type { MyReview, QuestionList, ReviewList } from "../reviews";
 import type {
   AdminOrder, ConfirmedCheckout, CouponItem, CustomerInvoice, CustomerOrder, CustomerReturn,
   GSTSummary, HelpArticle, OrgSummary, PaymentMismatch, PublicSeller, SupportTicket, TrackingResult,
@@ -51,6 +52,9 @@ export type Checks = [
   Expect<Agrees<ModelConfigurationDto, Schema["ModelConfiguration"]>>,
   Expect<Agrees<QuoteStatusHistoryDto, Schema["QuoteStatusHistory"]>>,
   Expect<Agrees<QuoteRequestDto, Schema["QuoteRequest"]>>,
+  Expect<Agrees<ReviewList, ResponseOf<"/api/v1/catalog/products/{slug}/reviews/">>>,
+  Expect<Agrees<MyReview, ResponseOf<"/api/v1/catalog/products/{slug}/reviews/mine/">>>,
+  Expect<Agrees<QuestionList, ResponseOf<"/api/v1/catalog/products/{slug}/questions/">>>,
   // Cart and checkout
   Expect<Agrees<CartSummary, ResponseOf<"/api/v1/cart/">>>,
   Expect<Agrees<CartSummary, ResponseOf<"/api/v1/cart/items/", "post">>>,

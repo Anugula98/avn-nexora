@@ -7,7 +7,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -18,6 +18,7 @@ from common.ratelimit import is_rate_limited
 from reviews import services
 from reviews.models import ModerationStatus, ProductQuestion, ProductReview
 from reviews.serializers import (
+    MyReviewSerializer,
     PublicQuestionSerializer,
     PublicReviewSerializer,
     QuestionInputSerializer,
@@ -80,6 +81,19 @@ class ProductReviewListCreateView(APIView):
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response({"status": review.status}, status=status.HTTP_201_CREATED)
+
+
+class MyProductReviewView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses=MyReviewSerializer)
+    def get(self, request: Request, slug: str) -> Response:
+        product = _product(slug)
+        review = ProductReview.objects.filter(
+            product=product, customer_id=request.user.pk
+        ).first()
+        data = {"can_review": services.can_review(request.user, product), "review": review}
+        return Response(MyReviewSerializer(data).data)
 
 
 class ProductQuestionListCreateView(APIView):

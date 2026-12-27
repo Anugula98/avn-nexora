@@ -250,6 +250,15 @@ def release_expired_reservations() -> int:
     return len(expired)
 
 
+def low_stock_variant_ids() -> set[int]:
+    return {lv.variant_id for lv, _, _ in _low_stock_rows()}
+
+
+def stocked_variant_ids() -> QuerySet[Any, Any]:
+    """Variants with a stock row in a godown that sells, also when it says zero."""
+    return _sellable_levels().order_by().values("variant_id").distinct()
+
+
 def _low_stock_rows() -> list[tuple[InventoryLevel, int, int]]:
     rows = list(_sellable_levels().select_related("warehouse"))
     rules = {
@@ -267,10 +276,6 @@ def _low_stock_rows() -> list[tuple[InventoryLevel, int, int]]:
 def low_stock_level_ids() -> list[int]:
     """Stock rows at or below their reorder point, for the admin list and its home page."""
     return [lv.pk for lv, _, _ in _low_stock_rows()]
-
-
-def count_low_stock_variants() -> int:
-    return len({lv.variant_id for lv, _, _ in _low_stock_rows()})
 
 
 def check_low_stock_alerts() -> int:

@@ -10,22 +10,24 @@ import { discountFromMrp, formatPrice, hasGst, priceWithGst } from "@/lib/price"
 import { packLine, featuresOf } from "@/lib/productDetails";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/services/catalog";
+import type { RatingSummary } from "@/services/reviews";
 import { DeliveryCheck } from "./DeliveryCheck";
 import { NotifyMe } from "./NotifyMe";
 import { ProductChoice, useOptionalChoice, useProductChoice } from "./ProductChoice";
 import { ProductPhotos } from "./ProductPhotos";
+import { reviewCount, Stars } from "./Stars";
 import { VariantPicker } from "./VariantPicker";
 
 /**
  * Pictures, variant choice and buying. The product page puts a `ProductChoice` around it and the
  * sections below; elsewhere it brings its own. `preview` is the smaller version in the quick view.
  */
-export function ProductInteractive({ product, preview = false }: { product: Product; preview?: boolean }) {
+export function ProductInteractive({ product, preview = false, rating }: { product: Product; preview?: boolean; rating?: RatingSummary }) {
   const shared = useOptionalChoice();
-  return shared ? <Buying /> : <ProductChoice product={product} preview={preview}><Buying /></ProductChoice>;
+  return shared ? <Buying rating={rating} /> : <ProductChoice product={product} preview={preview}><Buying rating={rating} /></ProductChoice>;
 }
 
-function Buying() {
+function Buying({ rating }: { rating?: RatingSummary }) {
   const choice = useProductChoice();
   const { product, preview, selected, inStock, minimum, quantity, busy, cannotBuy, added, error, wishlist, hydrated } = choice;
   const isSaved = Boolean(selected) && wishlist.saved.includes(selected!.id);
@@ -52,6 +54,12 @@ function Buying() {
           )}>
             {product.name}
           </Title>
+          {rating?.average != null && (
+            <a href="#reviews" className="mb-2 inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline">
+              <Stars value={rating.average} />
+              {rating.average.toFixed(1)} ({reviewCount(rating.count)})
+            </a>
+          )}
           {product.short_description && <p className="text-lg leading-normal text-muted-foreground">{product.short_description}</p>}
           {!preview && highlights.length > 0 && (
             <ul aria-label="Highlights" className="mt-4 grid gap-2">
