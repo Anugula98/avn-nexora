@@ -92,6 +92,24 @@ export async function staffApi(page: Page, method: "POST" | "PATCH", path: strin
   return res.json();
 }
 
+/** Staff finds an order in the order cockpit and ships it. Returns the courier's tracking number. */
+export async function createShipment(staff: Page, orderNumber: string): Promise<string> {
+  await staff.goto("/admin/orders");
+  const rows = staff.getByRole("row");
+  const row = rows.filter({ hasText: orderNumber });
+  await expect(row).toBeVisible();
+  await staff.getByPlaceholder(/Search order/i).fill(orderNumber);
+  await staff.getByRole("button", { name: "Filter" }).click();
+  // Wait for the heading row and this order alone: the row moves when the list arrives, and a click
+  // made at that moment misses the button.
+  await expect(rows).toHaveCount(2);
+  const created = staff.waitForResponse((r) => r.url().includes("/admin/shipping/shipments/") && r.request().method() === "POST");
+  await row.getByRole("button", { name: "Create Shipment" }).click();
+  const { awb_number } = await (await created).json();
+  expect(awb_number).toBeTruthy();
+  return awb_number;
+}
+
 /** Plays the courier: a signed status webhook, as Shiprocket would send it. */
 export async function courierUpdate(request: APIRequestContext, awb: string, currentStatus: string) {
   const res = await request.post("/api/v1/shipping/webhook/", {

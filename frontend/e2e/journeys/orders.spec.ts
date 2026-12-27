@@ -1,16 +1,10 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { courierUpdate, demoBuyer, demoUser, staffApi, totp, DEMO_PASSWORD, rolePage as staffPage, useRole } from "../support/helpers";
+import { courierUpdate, createShipment, demoBuyer, demoUser, staffApi, totp, DEMO_PASSWORD, rolePage as staffPage, useRole } from "../support/helpers";
 import { guestCheckout, payWithTestCheckout } from "../support/shop";
 
 async function shipAndDeliver(browser: Browser, request: Page["request"], orderNumber: string) {
   const staff = await staffPage(browser, "orders");
-  await staff.goto("/admin/orders");
-  await staff.getByPlaceholder(/Search order/i).fill(orderNumber);
-  await staff.getByRole("button", { name: "Filter" }).click();
-  const created = staff.waitForResponse((r) => r.url().includes("/admin/shipping/shipments/") && r.request().method() === "POST");
-  await staff.getByRole("row").filter({ hasText: orderNumber }).getByRole("button", { name: "Create Shipment" }).click();
-  const { awb_number } = await (await created).json();
-  await courierUpdate(request, awb_number, "Delivered");
+  await courierUpdate(request, await createShipment(staff, orderNumber), "Delivered");
   return staff;
 }
 

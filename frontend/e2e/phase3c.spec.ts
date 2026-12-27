@@ -26,13 +26,15 @@ test.describe("Phase 3C – Custom Print Upload, Preview & Configure", () => {
       "utf-8"
     );
 
+    // The viewer also has the name in its text for screen readers, so look for the one on screen.
+    const shownName = page.locator(".pg-stage-name");
     await page.locator("#model-file-input").setInputFiles({
       name: "test-cube.stl",
       mimeType: "model/stl",
       buffer: asciiStl,
     });
 
-    await expect(page.getByText("test-cube.stl", { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(shownName).toHaveText("test-cube.stl", { timeout: 15000 });
     await page.getByRole("button", { name: "PETG" }).click();
     await page.getByRole("button", { name: "Request a quotation" }).click();
     await page.locator("form").getByRole("link", { name: "Sign in" }).click();
@@ -42,7 +44,7 @@ test.describe("Phase 3C – Custom Print Upload, Preview & Configure", () => {
     await page.getByLabel("Password", { exact: true }).fill(DEMO_PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
     await page.waitForURL("**/custom-print");
-    await expect(page.getByText("test-cube.stl", { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(shownName).toHaveText("test-cube.stl", { timeout: 15000 });
     await expect(page.getByRole("button", { name: "PETG" })).toHaveAttribute("aria-pressed", "true");
   });
 });
