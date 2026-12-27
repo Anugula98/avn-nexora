@@ -73,6 +73,15 @@ def get_or_create_template(event_key: str) -> EmailTemplate:
     return tpl
 
 
+def _signature() -> str:
+    """Who sent the email and how to reach them, from the seller details."""
+    from checkout.sellers import public_company
+
+    company = public_company()
+    reach = " | ".join(value for value in (company["email"], company["phone"]) if value)
+    return f"\n\n{company['company_name']}\n{reach}" if reach else ""
+
+
 def dispatch_notification(
     *,
     event_key: str,
@@ -100,7 +109,7 @@ def dispatch_notification(
     try:
         send_mail(
             subject=subject,
-            message=body,
+            message=body + _signature(),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[recipient_email],
             fail_silently=False,
@@ -167,7 +176,7 @@ def send_queued_email(log_id: int) -> str:
             if tpl is None or tpl.is_active:
                 send_mail(
                     subject=log.subject,
-                    message=log.body,
+                    message=log.body + (_signature() if tpl is not None else ""),
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     recipient_list=[log.recipient],
                     fail_silently=False,

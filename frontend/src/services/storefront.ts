@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { AboutContactInfo } from "./about";
 import { getServerApiBase, type Product } from "./catalog";
 
 export interface StorefrontLink {
@@ -118,17 +119,17 @@ export const getPublishedPolicies = cache(async (): Promise<string[] | null> => 
     return null;
   }
 });
-/** The support address for the footer, or "" when the API does not answer. Cached, unlike getContact(). */
-export const getContactEmail = cache(async (): Promise<string> => {
+/** The company as the seller details give it, for the footer. Null when the API does not answer. Cached, unlike getContact(). */
+export const getCompany = cache(async (): Promise<AboutContactInfo | null> => {
   try {
     const response = await fetch(`${getServerApiBase()}/cms/about/`, {
       signal: AbortSignal.timeout(3500),
       next: { revalidate: 30 },
     });
-    if (!response.ok) return "";
-    return ((await response.json()) as { contact?: { email?: string } }).contact?.email ?? "";
+    if (!response.ok) return null;
+    return ((await response.json()) as { contact?: AboutContactInfo }).contact ?? null;
   } catch {
-    return "";
+    return null;
   }
 });
 /** Open Graph and Twitter settings with the link-preview picture, if there is one. */

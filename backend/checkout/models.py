@@ -41,6 +41,15 @@ class Seller(models.Model):
     later without touching old records.
     """
 
+    ACCOUNT_CURRENT = "current"
+    ACCOUNT_SAVINGS = "savings"
+    ACCOUNT_OVERDRAFT = "overdraft"
+    ACCOUNT_TYPES = [
+        (ACCOUNT_CURRENT, "Current account"),
+        (ACCOUNT_SAVINGS, "Savings account"),
+        (ACCOUNT_OVERDRAFT, "Overdraft or cash credit"),
+    ]
+
     legal_name = models.CharField(max_length=200, default="AVN Nexora")
     trade_name = models.CharField(max_length=200, blank=True, default="")
     gstin = models.CharField(
@@ -60,7 +69,44 @@ class Seller(models.Model):
         max_length=4, default="29", help_text="Two-digit GST state code. Decides CGST/SGST or IGST."
     )
     address = models.TextField(blank=True, default="")
-    bank_details = models.TextField(blank=True, default="")
+    city = models.CharField(max_length=120, blank=True, default="")
+    contact_email = models.EmailField(blank=True, default="")
+    contact_phone = models.CharField(
+        max_length=20,
+        blank=True,
+        default="",
+        validators=[
+            RegexValidator(
+                r"^\+?[0-9](?:[ -]?[0-9]){7,14}$", "Enter a phone number such as +91 98765 43210."
+            )
+        ],
+    )
+    support_hours = models.CharField(max_length=120, blank=True, default="")
+    bank_ifsc = models.CharField(
+        max_length=11,
+        blank=True,
+        default="",
+        validators=[
+            RegexValidator(r"^[A-Z]{4}0[A-Z0-9]{6}$", "Enter an IFSC such as ABCD0123456.")
+        ],
+    )
+    bank_name = models.CharField(max_length=120, blank=True, default="")
+    bank_city = models.CharField(max_length=120, blank=True, default="")
+    bank_branch = models.CharField(max_length=120, blank=True, default="")
+    bank_account_name = models.CharField(max_length=200, blank=True, default="")
+    bank_account_number = models.CharField(
+        max_length=18,
+        blank=True,
+        default="",
+        validators=[RegexValidator(r"^[0-9]{9,18}$", "Enter the 9 to 18 digits only.")],
+    )
+    bank_account_type = models.CharField(
+        max_length=10, blank=True, default="", choices=ACCOUNT_TYPES
+    )
+    bank_effective_date = models.DateField(null=True, blank=True)
+    bank_details = models.TextField(
+        blank=True, default="", help_text="Written from the bank fields when they are filled in."
+    )
     invoice_prefix = models.CharField(
         max_length=3,  # INV/26-27/000001 is 16 characters, the most a GST invoice number may have
         unique=True,
@@ -120,10 +166,43 @@ class Seller(models.Model):
             errors["gstin"] = "The GSTIN belongs to another state than the state code."
         elif self.gstin[2:12] != self.pan:
             errors["pan"] = "The PAN does not match the one inside the GSTIN."
+        errors.update(self._bank_errors())
         if errors:
             raise ValidationError(errors)
 
+    def _bank_errors(self) -> dict[str, str]:
+        """Bank details are complete or empty: half an account cannot be paid into."""
+        self.bank_ifsc = (self.bank_ifsc or "").strip().upper()
+        needed = {
+            "bank_ifsc": "Enter the IFSC.",
+            "bank_name": "Enter the bank name.",
+            "bank_account_name": "Enter the name on the account.",
+            "bank_account_number": "Enter the account number.",
+        }
+        others = ("bank_city", "bank_branch", "bank_account_type", "bank_effective_date")
+        if not any(getattr(self, name) for name in (*needed, *others)):
+            return {}
+        return {name: text for name, text in needed.items() if not getattr(self, name)}
+
+    @property
+    def company_name(self) -> str:
+        """The name customers see. The legal name stays on invoices."""
+        return self.trade_name or self.legal_name
+
+    def _bank_text(self) -> str:
+        lines = [
+            ("Account name", self.bank_account_name),
+            ("Account number", self.bank_account_number),
+            ("Account type", dict(self.ACCOUNT_TYPES).get(self.bank_account_type, "")),
+            ("IFSC", self.bank_ifsc),
+            ("Bank", self.bank_name),
+            ("Branch", ", ".join(v for v in (self.bank_branch, self.bank_city) if v)),
+        ]
+        return "\n".join(f"{label}: {value}" for label, value in lines if value)
+
     def save(self, *args: Any, **kwargs: Any) -> None:
+        if self.bank_account_number:
+            self.bank_details = self._bank_text()
         # There is always a default: the first seller becomes it, and the only one stays it.
         if not self.is_default:
             others = Seller.objects.filter(is_default=True).exclude(pk=self.pk)

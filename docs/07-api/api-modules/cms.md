@@ -1188,7 +1188,7 @@ List published legal pages.
 | Authentication | None needed |
 | View | `cms.views.PublicLegalListView` |
 | Services | `cms.policy_values.fill_policy_values`, `cms.wagtail_pages.policy_pages`, `cms.wagtail_pages.policy_payload` |
-| Related tables | `cms.Page`, `editorial.PolicyPage`, `printing.PrintingStorageSettings`, `returns.ReturnPolicySettings` |
+| Related tables | `checkout.Seller`, `cms.Page`, `editorial.PolicyPage`, `printing.PrintingStorageSettings`, `returns.ReturnPolicySettings` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Responses**
@@ -1270,7 +1270,7 @@ Read one published page.
 | Authentication | None needed |
 | View | `cms.views.PublicPageDetailView` |
 | Services | `accounts.rbac.has_permission`, `cms.policy_values.fill_policy_values`, `cms.services.build_page_structured_data`, `cms.services.get_public_page`, `cms.wagtail_pages.policy_page`, `cms.wagtail_pages.policy_payload` |
-| Related tables | `cms.Page`, `editorial.PolicyPage`, `printing.PrintingStorageSettings`, `returns.ReturnPolicySettings` |
+| Related tables | `checkout.Seller`, `cms.Page`, `editorial.PolicyPage`, `printing.PrintingStorageSettings`, `returns.ReturnPolicySettings` |
 | Called by | `frontend/src/app/legal/[slug]/page.tsx`, `frontend/src/app/pages/[slug]/page.tsx` |
 
 **Parameters**

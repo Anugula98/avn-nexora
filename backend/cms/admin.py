@@ -47,5 +47,14 @@ class RedirectRuleAdmin(CSVAdminMixin, ModelAdmin):
 @admin.register(AboutSettings)
 class AboutSettingsAdmin(CSVAdminMixin, ModelAdmin):
     csv_match_field = "title"
-    list_display = ("title", "contact_email", "contact_city", "updated_at")
-    search_fields = ("title", "contact_email", "contact_city")
+    list_display = ("title", "updated_at")
+    search_fields = ("title",)
+    #: Kept in the seller now (Dashboard > Seller > Edit), so they are not asked twice.
+    exclude = (
+        "contact_email",
+        "contact_phone",
+        "contact_city",
+        "contact_address",
+        "gstin",
+        "support_hours",
+    )

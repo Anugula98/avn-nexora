@@ -60,7 +60,7 @@ describe("seller details", () => {
   it("names the seller and GSTIN on an order", async () => {
     mockApi([{ path: "/orders/AVN-1/", body: order }]);
     render(<OrderDetails number="AVN-1" />);
-    expect(await screen.findByText(/Sold by DEMO Shop \(DEMO Legal Pvt Ltd\)/)).toHaveTextContent("GSTIN 29ABCDE1234F1Z5");
+    expect(await screen.findByText(/Sold by DEMO Shop/)).toHaveTextContent("GSTIN 29ABCDE1234F1Z5");
   });
 
   it("adds the seller's address, date and total on an invoice", async () => {
