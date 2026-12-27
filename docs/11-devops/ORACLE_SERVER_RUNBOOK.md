@@ -211,7 +211,7 @@ Do it in this order. Steps marked **you** need your accounts or passwords.
 
 7. **Deploy** (rebuilds the shop with the domain): `bash scripts/vps/deploy.sh`.
 8. **you**: create the admin account again ([step 4](#4-your-admin-account)), fill in the seller
-   details, turn on `courier_delhivery`, import the catalogue.
+   details (email `info@<domain>`: the shop, policies and invoices show the seller's email), turn on `courier_delhivery`, import the catalogue.
 9. **you, in Razorpay Live mode** > *Webhooks*: `https://api.<domain>/api/v1/payments/webhook/` with the
    secret from `grep '^RAZORPAY_WEBHOOK_SECRET=' /opt/avn/.env`, events `payment.captured`,
    `payment.failed`, `refund.processed`, `refund.failed` (as in [Render, step 6](PRODUCTION_RENDER.md#6-connect-the-outside-services)).
