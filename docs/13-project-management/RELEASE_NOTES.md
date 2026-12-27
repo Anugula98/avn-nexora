@@ -6,6 +6,15 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-27 (company, contact and bank details in the seller)
+
+- **Bank form:** *Dashboard > Seller > Edit* has a field each for IFSC, bank, city, branch, company name on the account, account number (typed twice), account type and effective date, instead of one text box. The values are checked, never logged and never shown to customers.
+- **One place for the company:** company name, email, mobile number, address, city and support hours are in the seller too. The footer, the About, Support and Corporate pages, order emails and new invoices read them. The migration copies what the About settings held, and those fields are gone from that form.
+- **Company name first:** orders and the invoice list say *Sold by* with the company name. A new invoice prints the company name with the legal name after it, the address and the contact details. Invoices already issued keep their text.
+- **Policies can use the details:** `{{company_name}}`, `{{legal_name}}`, `{{company_email}}`, `{{company_phone}}`, `{{company_address}}` and `{{support_hours}}` in a policy page are filled in from the seller.
+- **After the deploy:** fill in the legal name, mobile number and address; the shop shows no address until then.
+- Migrations: checkout 0013 (new columns) and 0014 (copies the About details). Both suit the version before.
+
 ### 2026-12-27 (deploy script: leftovers and rollback)
 
 - **A leftover container no longer blocks deploys:** what a `docker compose run` without `--rm` left behind was counted as a copy of the API, so every deploy stopped and left two extra copies running.

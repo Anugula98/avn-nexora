@@ -11,7 +11,17 @@ from audit.services import record_audit_event
 from checkout.models import Seller
 
 #: Edited values that must not be copied into the audit log.
-PRIVATE_FIELDS = ("bank_details",)
+PRIVATE_FIELDS = (
+    "bank_ifsc",
+    "bank_name",
+    "bank_city",
+    "bank_branch",
+    "bank_account_name",
+    "bank_account_number",
+    "bank_account_type",
+    "bank_effective_date",
+    "bank_details",
+)
 AUDITED_FIELDS = (
     "legal_name",
     "trade_name",
@@ -20,7 +30,11 @@ AUDITED_FIELDS = (
     "state_name",
     "state_code",
     "address",
-    "bank_details",
+    "city",
+    "contact_email",
+    "contact_phone",
+    "support_hours",
+    *PRIVATE_FIELDS,
     "invoice_prefix",
     "credit_note_prefix",
     "invoice_footer",
@@ -50,6 +64,9 @@ def seller_overview() -> dict[str, Any]:
     seller = get_default_seller()
     return {
         "pk": seller.pk,
+        "company_name": seller.company_name,
+        "email": seller.contact_email,
+        "phone": seller.contact_phone,
         "legal_name": seller.legal_name,
         "trade_name": seller.trade_name,
         "registered": bool(seller.gstin),
@@ -57,7 +74,24 @@ def seller_overview() -> dict[str, Any]:
         "has_pan": bool(seller.pan),
         "has_bank_details": bool(seller.bank_details.strip()),
         "state": seller.state_name,
-        "missing": _placeholders(),
+        "missing": [name.replace("_", " ") for name in _placeholders()],
+    }
+
+
+def public_company() -> dict[str, str]:
+    """The company as customers see it, for pages, policies and emails. Read-only."""
+    seller = Seller.objects.filter(is_default=True).first() or Seller()
+    return {
+        "company_name": seller.company_name,
+        "legal_name": seller.legal_name,
+        "email": seller.contact_email,
+        "phone": seller.contact_phone,
+        "city": seller.city,
+        "address": ", ".join(
+            line.strip(" ,") for line in seller.address.splitlines() if line.strip(" ,")
+        ),
+        "gstin": seller.gstin,
+        "support_hours": seller.support_hours,
     }
 
 
@@ -86,6 +120,8 @@ def seller_snapshot(seller: Seller) -> dict[str, Any]:
         "state_name": seller.state_name,
         "state_code": seller.state_code,
         "address": seller.address,
+        "contact_email": seller.contact_email,
+        "contact_phone": seller.contact_phone,
         "bank_details": seller.bank_details,
         "invoice_footer": seller.invoice_footer,
         "requires_professional_review": seller.requires_professional_review,

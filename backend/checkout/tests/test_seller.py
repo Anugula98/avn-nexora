@@ -217,7 +217,7 @@ def test_a_series_that_started_with_a_long_prefix_keeps_its_format() -> None:
 
 def test_the_migration_shortens_long_prefixes_only() -> None:
     before = [("checkout", "0010_alter_seller_address_alter_seller_bank_details_and_more")]
-    after = [("checkout", "0012_number_prefix_length")]
+    after = [("checkout", "0014_seller_details_from_about")]  # the newest: later tests need it
     get_default_seller()
     second = Seller.objects.create(**{**SECOND, "invoice_prefix": "S2"})
     executor = MigrationExecutor(connection)
@@ -295,7 +295,12 @@ def test_finance_edits_in_admin_are_audited_and_the_default_flag_is_locked(clien
     data = {k: v or "" for k, v in page.context["adminform"].form.initial.items()}
     data.update(
         legal_name="Admin Ltd",
-        bank_details="A/C 999888777",
+        trade_name="Admin Shop",
+        bank_ifsc="abcd0123456",
+        bank_name="Test Bank",
+        bank_account_name="Admin Shop",
+        bank_account_number="999888777",
+        confirm_account_number="999888777",
         is_default="",
         tax_registration="pan",
     )

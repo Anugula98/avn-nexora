@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import io
 import logging
+import textwrap
 import threading
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
@@ -84,6 +85,26 @@ def _write_private_pdf(rel_name: str, pdf_bytes: bytes) -> str:
     return str(dest)
 
 
+def _seller_name(seller: dict[str, Any]) -> str:
+    """The company name first, with the legal name an invoice must carry."""
+    legal, company = str(seller["legal_name"]), str(seller.get("trade_name") or "")
+    # Invoices from before the seller had contact details keep their old text.
+    if "contact_email" not in seller or company in ("", legal):
+        return legal
+    return f"{company} ({legal})"
+
+
+def _seller_contact_lines(seller: dict[str, Any]) -> list[str]:
+    if "contact_email" not in seller:
+        return []
+    address = ", ".join(p.strip(" ,") for p in str(seller["address"]).splitlines() if p.strip(" ,"))
+    contact = " | ".join(v for v in (seller["contact_email"], seller["contact_phone"]) if v)
+    return [
+        *(textwrap.wrap(f"Address: {address}", 90) if address else []),
+        *([f"Contact: {contact}"] if contact else []),
+    ]
+
+
 def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
     """The invoice as a PDF, from the stored record only, so it can be made again unchanged."""
     seller = invoice.seller_snapshot
@@ -92,8 +113,9 @@ def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
     lines = [
         f"{'TAX INVOICE' if with_gst else 'INVOICE'}: {invoice.invoice_number}",
         f"Order Reference: {order_number} | FY: {invoice.financial_year}",
-        f"Seller: {seller['legal_name']} | "
+        f"Seller: {_seller_name(seller)} | "
         + (f"GSTIN: {seller['gstin']}" if seller["gstin"] else "not registered for GST"),
+        *_seller_contact_lines(seller),
         f"Place of Supply: {invoice.place_of_supply} | "
         f"Buyer GSTIN: {invoice.buyer_gstin or 'Unregistered'}",
         f"Buyer: {invoice.buyer_snapshot['recipient_name']} ({invoice.customer_email})",

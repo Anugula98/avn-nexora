@@ -10162,6 +10162,16 @@ components:
         * `rejected` - Rejected
         * `converted_to_order` - Converted to Order
         * `cancelled` - Cancelled
+    BankAccountTypeEnum:
+      enum:
+      - current
+      - savings
+      - overdraft
+      type: string
+      description: |-
+        * `current` - Current account
+        * `savings` - Savings account
+        * `overdraft` - Overdraft or cash credit
     Banner:
       type: object
       properties:
@@ -15027,8 +15037,51 @@ components:
           maxLength: 4
         address:
           type: string
+        city:
+          type: string
+          maxLength: 120
+        contact_email:
+          type: string
+          format: email
+          maxLength: 254
+        contact_phone:
+          type: string
+          pattern: ^\+?[0-9](?:[ -]?[0-9]){7,14}$
+          maxLength: 20
+        support_hours:
+          type: string
+          maxLength: 120
+        bank_ifsc:
+          type: string
+          pattern: ^[A-Z]{4}0[A-Z0-9]{6}$
+          maxLength: 11
+        bank_name:
+          type: string
+          maxLength: 120
+        bank_city:
+          type: string
+          maxLength: 120
+        bank_branch:
+          type: string
+          maxLength: 120
+        bank_account_name:
+          type: string
+          maxLength: 200
+        bank_account_number:
+          type: string
+          pattern: ^[0-9]{9,18}$
+          maxLength: 18
+        bank_account_type:
+          oneOf:
+          - $ref: '#/components/schemas/BankAccountTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        bank_effective_date:
+          type: string
+          format: date
+          nullable: true
         bank_details:
           type: string
+          description: Written from the bank fields when they are filled in.
         invoice_prefix:
           type: string
           minLength: 1
@@ -18386,8 +18439,51 @@ components:
           maxLength: 4
         address:
           type: string
+        city:
+          type: string
+          maxLength: 120
+        contact_email:
+          type: string
+          format: email
+          maxLength: 254
+        contact_phone:
+          type: string
+          pattern: ^\+?[0-9](?:[ -]?[0-9]){7,14}$
+          maxLength: 20
+        support_hours:
+          type: string
+          maxLength: 120
+        bank_ifsc:
+          type: string
+          pattern: ^[A-Z]{4}0[A-Z0-9]{6}$
+          maxLength: 11
+        bank_name:
+          type: string
+          maxLength: 120
+        bank_city:
+          type: string
+          maxLength: 120
+        bank_branch:
+          type: string
+          maxLength: 120
+        bank_account_name:
+          type: string
+          maxLength: 200
+        bank_account_number:
+          type: string
+          pattern: ^[0-9]{9,18}$
+          maxLength: 18
+        bank_account_type:
+          oneOf:
+          - $ref: '#/components/schemas/BankAccountTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        bank_effective_date:
+          type: string
+          format: date
+          nullable: true
         bank_details:
           type: string
+          description: Written from the bank fields when they are filled in.
         invoice_prefix:
           type: string
           description: 'Up to 3 characters. Used from the next financial year: a year
@@ -18410,6 +18506,18 @@ components:
       - state_name
       - state_code
       - address
+      - city
+      - contact_email
+      - contact_phone
+      - support_hours
+      - bank_ifsc
+      - bank_name
+      - bank_city
+      - bank_branch
+      - bank_account_name
+      - bank_account_number
+      - bank_account_type
+      - bank_effective_date
       - bank_details
       - invoice_prefix
       - credit_note_prefix

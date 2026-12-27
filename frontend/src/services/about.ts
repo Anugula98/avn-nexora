@@ -21,6 +21,8 @@ export interface AboutStat {
 }
 
 export interface AboutContactInfo {
+  /** From the seller details. Missing while an older API still answers. */
+  company_name?: string;
   email: string;
   phone: string;
   city: string;

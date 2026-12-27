@@ -40,7 +40,7 @@ def policy_payload(page: PolicyPage, *, site_url: str = "") -> dict[str, Any]:
         "slug": page.slug,
         "page_type": "legal",
         "body": "",
-        "body_html": fill_policy_values(expand_db_html(page.policy_text)),
+        "body_html": fill_policy_values(expand_db_html(page.policy_text), html=True),
         "status": "published" if page.live else "draft",
         "seo_title": seo_title,
         "seo_description": page.search_description,
