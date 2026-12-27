@@ -35,6 +35,10 @@ export default function AdminOrdersPage() {
   const [selected, setSelected] = useState<AdminOrder | null>(null);
   const [denied, setDenied] = useState<DeniedStatus | null>(null);
   const [loaded, setLoaded] = useState(false);
+  // While a new list is on its way the row buttons wait: the rows are about to move, and a click
+  // could be lost or land on another order.
+  const [refreshing, setRefreshing] = useState(false);
+  const latestLoad = useRef(0);
   const detailModal = useRef<HTMLDialogElement>(null);
 
   // Editable OMS fields inside the detail modal
@@ -50,21 +54,26 @@ export default function AdminOrdersPage() {
   const [transitionReason, setTransitionReason] = useState("");
 
   async function load(q = query, st = statusFilter) {
+    const turn = ++latestLoad.current;
+    setRefreshing(true);
     try {
       const next = await apiRequest<AdminOrder[]>(withQuery("/admin/orders/", { q, status: st }));
+      if (turn !== latestLoad.current) return; // a newer search replaced this one
       setOrders(next);
       if (selected) {
         const refreshed = next.find((o) => o.id === selected.id) ?? null;
         setSelected(refreshed);
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Order Manager role required.");
+      if (turn === latestLoad.current) setError(err instanceof ApiError ? err.message : "Order Manager role required.");
+    } finally {
+      if (turn === latestLoad.current) setRefreshing(false);
     }
   }
 
   useEffect(() => {
     apiRequest<AdminOrder[]>("/admin/orders/")
-      .then(setOrders)
+      .then((first) => { if (latestLoad.current === 0) setOrders(first); })
       .catch((err) => {
         const status = accessDeniedStatus(err);
         if (status) setDenied(status);
@@ -231,7 +240,7 @@ export default function AdminOrdersPage() {
                 <td colSpan={6} role="status" className="p-3 text-muted-foreground">Loading orders…</td>
               </tr>
             )}
-            {loaded && !error && orders.length === 0 && (
+            {loaded && !refreshing && !error && orders.length === 0 && (
               <tr>
                 <td colSpan={6} className="p-3 text-muted-foreground">No orders found.</td>
               </tr>
@@ -259,11 +268,11 @@ export default function AdminOrdersPage() {
                 <td className="p-3 font-semibold tabular-nums">{formatPrice(o.total_inr)}</td>
                 <td className="p-3">
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="outline" onClick={() => openDetails(o)}>
+                    <Button size="sm" variant="outline" disabled={refreshing} onClick={() => openDetails(o)}>
                       Manage
                     </Button>
                     {(o.status === "paid" || o.status === "processing") && (
-                      <Button size="sm" loading={shippingId === o.id} onClick={() => void handleShip(o.id)}>
+                      <Button size="sm" loading={shippingId === o.id} disabled={refreshing} onClick={() => void handleShip(o.id)}>
                         {shippingId === o.id ? "Shipping…" : "Create Shipment"}
                       </Button>
                     )}

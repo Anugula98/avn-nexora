@@ -1,7 +1,18 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { demoBuyer } from "./helpers";
 
 type Buyer = ReturnType<typeof demoBuyer>;
+
+/**
+ * Checkout fills in a signed-in customer's details by itself. When they arrive while `fill` is
+ * working, the text lands behind them and the box holds both: then fill it again.
+ */
+async function fillIn(box: Locator, text: string) {
+  await expect(async () => {
+    await box.fill(text);
+    await expect(box).toHaveValue(text, { timeout: 500 });
+  }).toPass();
+}
 
 /** Browse → product → add to cart → checkout totals → confirmed order with payment step. */
 export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", product: RegExp = /eSUN PLA\+/i) {
@@ -19,13 +30,13 @@ export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", produ
 
   await page.goto("/cart");
   await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
-  await page.getByLabel("Email").fill(buyer.email);
-  await page.getByLabel("Recipient Name").fill(buyer.name);
-  await page.getByLabel("Phone").fill(buyer.phone);
-  await page.getByLabel("Address", { exact: true }).fill(buyer.line1);
-  await page.getByLabel("City").fill(buyer.city);
+  await fillIn(page.getByLabel("Email"), buyer.email);
+  await fillIn(page.getByLabel("Recipient Name"), buyer.name);
+  await fillIn(page.getByLabel("Phone"), buyer.phone);
+  await fillIn(page.getByLabel("Address", { exact: true }), buyer.line1);
+  await fillIn(page.getByLabel("City"), buyer.city);
   await page.getByLabel("State").selectOption(buyer.state);
-  await page.getByLabel("PIN Code").fill(buyer.pin);
+  await fillIn(page.getByLabel("PIN Code"), buyer.pin);
   if (coupon) await page.getByLabel(/Coupon Code/i).fill(coupon);
   await page.getByRole("button", { name: /Calculate total/i }).click();
   const confirm = page.getByRole("button", { name: /Confirm Order/i });
