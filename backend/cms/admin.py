@@ -49,7 +49,8 @@ class AboutSettingsAdmin(CSVAdminMixin, ModelAdmin):
     csv_match_field = "title"
     list_display = ("title", "updated_at")
     search_fields = ("title",)
-    #: Kept in the seller now (Dashboard > Seller > Edit), so they are not asked twice.
+    #: Asked elsewhere now: the seller (Dashboard > Seller > Edit) and, for the social pages,
+    #: Wagtail (Settings > WhatsApp and social media).
     exclude = (
         "contact_email",
         "contact_phone",
@@ -57,4 +58,5 @@ class AboutSettingsAdmin(CSVAdminMixin, ModelAdmin):
         "contact_address",
         "gstin",
         "support_hours",
+        "social_links",
     )

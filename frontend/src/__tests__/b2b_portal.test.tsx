@@ -11,7 +11,7 @@ const ORG = {
   membership: { role: "owner" },
 };
 
-const contact = { email: "", hours: "" };
+const contact = { email: "", phone: "", city: "", address: "", gstin: "", support_hours: "", social: [] };
 const prices = {
   label: "PLA+", spool_size: "1 kg", rows: [
     { spools: 1, price_inr: "599.00", each_inr: "599.00", saving_inr: "0.00", name: "PLA+", slug: "pla" },

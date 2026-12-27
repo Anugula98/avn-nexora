@@ -50,8 +50,8 @@ def test_public_about_reads_env_fallback_and_live_catalog_stats(monkeypatch):
     assert data["contact"]["phone"] == "+91 98765 43210"
     assert data["contact"]["city"] == "Bengaluru, India"
     assert data["contact"]["gstin"] == "29ABCDE1234F1Z5"
-    assert data["contact"]["social"] == [
-        {"label": "LinkedIn", "href": "https://linkedin.com/company/avn-nexora"}
+    assert [(row["kind"], row["href"]) for row in data["contact"]["social"]] == [
+        ("linkedin", "https://linkedin.com/company/avn-nexora")
     ]
     assert data["capabilities"] == []
     assert data["highlights"] == []
@@ -119,8 +119,8 @@ def test_public_about_reads_dynamic_about_settings_and_admin_endpoint():
     assert data["contact"]["email"] == "studio@avnnexora.example"
     assert data["contact"]["address"] == "Plot 42, Tech Park"
     assert data["contact"]["support_hours"] == "Mon-Fri, 10 AM - 6 PM"
-    assert data["contact"]["social"] == [
-        {"label": "YouTube", "href": "https://youtube.com/@avnnexora"}
+    assert [(row["kind"], row["href"]) for row in data["contact"]["social"]] == [
+        ("youtube", "https://youtube.com/@avnnexora")
     ]
     assert len(data["capabilities"]) == 1
     assert data["capabilities"][0]["title"] == "Industrial Printers"

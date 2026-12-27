@@ -58,6 +58,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | DB-151 | [`editorial.EditorialBlogIndexPage`](../../06-database/tables/editorial.md#db-151--editorialeditorialblogindexpage) | The blog overview in Wagtail |
 | DB-152 | [`editorial.EditorialBlogPostPage`](../../06-database/tables/editorial.md#db-152--editorialeditorialblogpostpage) | Blog posts in Wagtail |
 | DB-170 | [`editorial.PolicyPage`](../../06-database/tables/editorial.md#db-170--editorialpolicypage) | Shipping, Returns, Privacy, Terms and Warranty in Wagtail |
+| DB-175 | [`editorial.ServicesPage`](../../06-database/tables/editorial.md#db-175--editorialservicespage) | Services, steps and pictures of the Services page in Wagtail |
+| DB-176 | [`editorial.SocialSettings`](../../06-database/tables/editorial.md#db-176--editorialsocialsettings) | WhatsApp button and social media pages, one row, edited in Wagtail |
 | DB-171 | [`editorial.AboutPage`](../../06-database/tables/editorial.md#db-171--editorialaboutpage) | Text and pictures of the About page in Wagtail |
 
 ### Functions
@@ -66,9 +68,12 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- | --- |
 | `storefront_url` | `editorial/blocks.py` | — |
 | `check_hex` | `editorial/blocks.py` | — |
+| `services_values` | `editorial/content_pages.py` | SERVICES with its lists as the JSON text that a StreamField reads. |
 | `headings_html` | `editorial/content_pages.py` | — |
 | `text_to_html` | `editorial/content_pages.py` | A policy text from Django admin (“1. Heading”, “- item”, lines) as rich text. |
 | `about_values` | `editorial/content_pages.py` | ABOUT with its lists as the JSON text that a StreamField reads. |
+| `social_links` | `editorial/social.py` | The pages set in Wagtail. ``older`` counts only until someone has saved that setting. |
+| `whatsapp_link` | `editorial/social.py` | The number for wa.me and the first message, or None when there is nothing to show. |
 | `safe_url` | `editorial/storefront.py` | — |
 | `image_payload` | `editorial/storefront.py` | — |
 | `tile_image` | `editorial/storefront.py` | — |
@@ -79,10 +84,13 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `editorial_sections` | `editorial/storefront.py` | — |
 | `filament_types` | `editorial/storefront.py` | The filaments on sale, for the moving strip on the home page. Spool packs repeat them. |
 | `dot_colour` | `editorial/storefront.py` | One of the product's colours: a bright one if it has any, and unlike the dots before it. |
+| `brands_on_sale` | `editorial/storefront.py` | Brands with at least one product in the shop, for "Top brands". |
+| `with_brands` | `editorial/storefront.py` | Fill "Top brands" (/brands), and leave it out while the shop sells a single brand. |
 | `storefront_payload` | `editorial/storefront.py` | — |
 | `published_storefront` | `editorial/storefront.py` | — |
 | `published_editorial` | `editorial/storefront.py` | — |
 | `published_blog` | `editorial/storefront.py` | — |
+| `published_services` | `editorial/storefront.py` | — |
 | `publish_scheduled_pages_task` | `editorial/tasks.py` | Publish and expire Wagtail pages whose date has come. |
 
 ### Scheduled jobs
@@ -107,6 +115,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | [API-144](../../07-api/api-modules/cms-v2.md#api-144--get-apiv2cmspages) | GET `/api/v2/cms/pages/` | Public |
 | [API-145](../../07-api/api-modules/cms-v2.md#api-145--get-apiv2cmspagesintpk) | GET `/api/v2/cms/pages/<int:pk>/` | Public |
 | [API-146](../../07-api/api-modules/cms-v2.md#api-146--get-apiv2cmspagesfind) | GET `/api/v2/cms/pages/find/` | Public |
+| [API-401](../../07-api/api-modules/cms-v2.md#api-401--get-apiv2cmsservices) | GET `/api/v2/cms/services/` | Public (published content) |
 | [API-147](../../07-api/api-modules/cms-v2.md#api-147--get-apiv2cmsstorefront) | GET `/api/v2/cms/storefront/` | Public (published content) |
 
 ### Commands
@@ -115,8 +124,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [banners](banners.md), [catalog](catalog.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
+- **Uses:** [banners](banners.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
 - **Used by:** [banners](banners.md), [cms](cms.md)
-- **Tests** in `backend/editorial/tests/`: `test_editor_blank_rows.py`, `test_home_3d.py`, `test_policy_and_about_pages.py`, `test_scheduled_pages.py`, `test_storefront.py`, `test_wagtail_cms.py`
+- **Tests** in `backend/editorial/tests/`: `test_editor_blank_rows.py`, `test_home_3d.py`, `test_policy_and_about_pages.py`, `test_scheduled_pages.py`, `test_services_social_menu.py`, `test_storefront.py`, `test_wagtail_cms.py`
 
 <!-- generated:end -->

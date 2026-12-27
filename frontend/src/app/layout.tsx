@@ -4,6 +4,7 @@ import "./pages.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
 import { Toaster } from "@/components/ui/toast";
 import { bannerAnnouncement, getBanners } from "@/services/banners";
 import { getCompany, getPublishedPolicies, getStorefront, shareMetadata } from "@/services/storefront";
@@ -31,6 +32,7 @@ export default async function RootLayout({
           <Header navigation={storefront?.navigation} productTypes={storefront?.productTypes} announcement={bannerAnnouncement(banners) ?? storefront?.announcement[0]} />
           <main id="main-content" tabIndex={-1} className="store-width flex-1 w-full py-8">{children}</main>
           <Footer groups={storefront?.footer} published={policies} company={company} />
+          <WhatsAppButton chat={company?.whatsapp} siteUrl={process.env.NEXT_PUBLIC_SITE_URL} />
           <Toaster />
         </ThemeProvider>
       </body>

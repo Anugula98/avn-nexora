@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from decimal import Decimal
 from typing import Any
 
@@ -78,6 +79,18 @@ def seller_overview() -> dict[str, Any]:
     }
 
 
+def show_phone(value: str) -> str:
+    """An Indian number as people read it: +91 98765 43210. Any other number stays as typed."""
+    digits = re.sub(r"\D", "", value)
+    if len(digits) == 11 and digits.startswith("0"):
+        digits = digits[1:]
+    if len(digits) == 10 and digits[0] in "6789":
+        digits = f"91{digits}"
+    if len(digits) == 12 and digits.startswith("91"):
+        return f"+91 {digits[2:7]} {digits[7:]}"
+    return value.strip()
+
+
 def public_company() -> dict[str, str]:
     """The company as customers see it, for pages, policies and emails. Read-only."""
     seller = Seller.objects.filter(is_default=True).first() or Seller()
@@ -85,7 +98,7 @@ def public_company() -> dict[str, str]:
         "company_name": seller.company_name,
         "legal_name": seller.legal_name,
         "email": seller.contact_email,
-        "phone": seller.contact_phone,
+        "phone": show_phone(seller.contact_phone),
         "city": seller.city,
         "address": ", ".join(
             line.strip(" ,") for line in seller.address.splitlines() if line.strip(" ,")

@@ -61,7 +61,7 @@ def policy_payload(page: PolicyPage, *, site_url: str = "") -> dict[str, Any]:
     return data
 
 
-def _picture(url: str, alt: str) -> dict[str, str] | None:
+def page_picture(url: str, alt: str) -> dict[str, str] | None:
     if not url:
         return None
     return {
@@ -92,10 +92,10 @@ def about_page_payload() -> dict[str, Any]:
         "seo_description": page.search_description,
         "hero_title": page.hero_title,
         "hero_text": page.hero_text,
-        "hero_picture": _picture(page.hero_picture, page.hero_picture_alt),
+        "hero_picture": page_picture(page.hero_picture, page.hero_picture_alt),
         "who_title": page.who_title,
         "who_html": expand_db_html(page.who_text),
-        "who_picture": _picture(page.who_picture, page.who_picture_alt),
+        "who_picture": page_picture(page.who_picture, page.who_picture_alt),
         "points": [str(block.value) for block in page.points],
         "services": [
             {
@@ -103,7 +103,7 @@ def about_page_payload() -> dict[str, Any]:
                 "text": block.value["text"],
                 "link_label": block.value["link_label"],
                 "href": block.value["href"],
-                "picture": _picture(block.value["picture"], ""),
+                "picture": page_picture(block.value["picture"], ""),
             }
             for block in page.services
         ],

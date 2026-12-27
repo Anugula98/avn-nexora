@@ -27,7 +27,7 @@ export function viewAll(item: StorefrontLink): StorefrontLink {
 export function helpLink(item: StorefrontLink) {
   return item.href === "/shop"
     ? { question: "Need a part made for you?", label: "Get a custom 3D print", href: "/custom-print" }
-    : { question: "Not sure which one to buy?", label: `Compare ${inSentence(item.label)}`, href: "/compare" };
+    : { question: "Not sure which one to buy?", label: "Ask us", href: "/support" };
 }
 
 /** The links of a list. The group's own page comes first, unless staff put it in the list. */
@@ -42,5 +42,9 @@ const listIcons: Record<string, { icon: LucideIcon; tint: string } | undefined> 
   "/orders": { icon: icons.orders, tint: "blue" },
   "/quotes": { icon: icons.quotations, tint: "indigo" },
   "/compare": { icon: icons.compare, tint: "violet" },
+  "/services": { icon: icons.model, tint: "cyan" },
+  "/custom-print": { icon: icons.customPrint, tint: "blue" },
+  "/b2b": { icon: icons.corporate, tint: "indigo" },
+  "/brands": { icon: icons.category, tint: "violet" },
 };
 export const listIcon = (href: string) => listIcons[href] ?? { icon: icons.info, tint: "slate" };

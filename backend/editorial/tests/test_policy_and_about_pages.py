@@ -57,7 +57,7 @@ def test_migration_copies_drafts_and_keeps_them_hidden_until_published() -> None
     assert PolicyPage.objects.count() == 4
     assert WagtailPage.find_problems() == ([], [], [], [], [])
     home.refresh_from_db()
-    assert home.numchild == home.get_children().count() == 5
+    assert home.numchild == home.get_children().count() == 6  # with Services
     assert legal("returns") == 403
     assert legal("terms") == 200  # it was public before
     returns = PolicyPage.objects.get(slug="returns")

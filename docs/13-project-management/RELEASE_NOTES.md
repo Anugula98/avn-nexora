@@ -6,6 +6,16 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-28 (services, WhatsApp, social pages, menu)
+
+- **Services page** at `/services`: text, pictures and steps in Wagtail (*Pages > Services*). A service shows only while *visible* is ticked; resin printing, scanning, design and architectural models are prepared and hidden.
+- **WhatsApp:** a round button on every shop page except the checkout opens a chat with the first message typed. On a product page the message holds its link. The number is the seller's mobile number, unless Wagtail (*Settings > WhatsApp and social media*) has another; the button can be switched off there.
+- **Social pages** are in the same Wagtail setting, as a name (`@avnnexora`) or a link, and show as icons in the footer and on About. The YouTube link adds `sub_confirmation=1`, which makes YouTube ask to subscribe. No network lets a link follow by itself.
+- **Contact details are links everywhere:** email, phone (shown as +91 and two groups of five digits), WhatsApp and a map for the address. In policy pages, emails and Indian phone numbers become links by themselves.
+- **Menu and footer:** Home, Services and Top Brands are new; Custom 3D Printing and Corporate Orders are under Services; Compare Products and Order History are gone (products still link to Compare, the account to orders). *Top Brands* shows once a second brand has a product on sale.
+- **New package:** react-icons, for the networks' marks.
+- Migrations: editorial 0007 (new tables) and 0008 (menu, footer, Services page, social pages from the About settings). Both suit the version before.
+
 ### 2026-12-27 (company, contact and bank details in the seller)
 
 - **Bank form:** *Dashboard > Seller > Edit* has a field each for IFSC, bank, city, branch, company name on the account, account number (typed twice), account type and effective date, instead of one text box. The values are checked, never logged and never shown to customers.

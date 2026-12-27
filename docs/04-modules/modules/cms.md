@@ -70,6 +70,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Function | File | What it does |
 | --- | --- | --- |
+| `link_contacts` | `cms/policy_values.py` | Email addresses and Indian phone numbers in a page become links, except inside a link. |
 | `fill_policy_values` | `cms/policy_values.py` | ``html``: the body is HTML, so the values are escaped. |
 | `seed_default_legal_pages` | `cms/services.py` | Create editable legal page templates marked as requiring professional review. |
 | `publish_page` | `cms/services.py` | — |
@@ -84,6 +85,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `policy_pages` | `cms/wagtail_pages.py` | — |
 | `policy_page` | `cms/wagtail_pages.py` | The page that decides about this policy: the live one if there are several. |
 | `policy_payload` | `cms/wagtail_pages.py` | — |
+| `page_picture` | `cms/wagtail_pages.py` | — |
 | `about_page_payload` | `cms/wagtail_pages.py` | The About page from Wagtail, or the starting text while there is no live page. |
 
 ### API operations
@@ -133,7 +135,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [banners](banners.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [editorial](editorial.md), [printing](printing.md), [returns](returns.md), [support](support.md)
-- **Used by:** no other module
+- **Used by:** [editorial](editorial.md)
 - **Tests** in `backend/cms/tests/`: `test_about_contact.py`, `test_cms_seo_legal.py`, `test_policy_page_drafts.py`
 
 <!-- generated:end -->

@@ -20,11 +20,13 @@ import { useTheme } from "./ThemeProvider";
 import { signInHref } from "@/lib/safeNext";
 
 const standardNavigation: StorefrontLink[] = [
+  { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
-  { label: "Custom 3D Printing", href: "/custom-print" },
+  { label: "Services", href: "/services", children: [
+    { label: "Custom 3D Printing", href: "/custom-print" },
+    { label: "Corporate Orders", href: "/b2b" },
+  ] },
   // "Personalised Products" (/personalised) returns once it has a price and payment (PROD-099).
-  { label: "Corporate Orders", href: "/b2b" },
-  { label: "Compare", href: "/compare" },
   { label: "My Quotes", href: "/quotes" },
   { label: "About", href: "/about" },
   { label: "Support", href: "/support" },
