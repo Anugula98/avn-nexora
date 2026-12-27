@@ -40,7 +40,7 @@ SECRETS = {
         r"\b[\w.+-]+@(?!example\.|demo\.|2x\b)[\w-]+\.(?:com|in|net|org|co)\b"
     ),
 }
-ALLOWED_MAIL = re.compile(r"@(?:avnnexora\.in|example\.com|company\.com)$|^git@github\.com$")
+ALLOWED_MAIL = re.compile(r"@(?:avnnexora\.(?:in|com)|example\.com|company\.com)$|^git@github\.com$")
 # Where each kind of ID is defined, and what a definition looks like.
 DEFINED = {
     "BR": ("01-business/BRD.md", r"^\| (BR-\d{3}) \|"),
