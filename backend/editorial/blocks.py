@@ -35,8 +35,10 @@ class StorefrontLinkBlock(blocks.StructBlock):
     )
 
 
+# default=[] on every optional list: without it Wagtail opens an empty list with one blank row,
+# and the page cannot be published until someone deletes it.
 class NavigationGroupBlock(StorefrontLinkBlock):
-    children = blocks.ListBlock(StorefrontLinkBlock(), required=False, max_num=16)
+    children = blocks.ListBlock(StorefrontLinkBlock(), required=False, max_num=16, default=[])
 
 
 SECTION_KINDS = [
@@ -78,11 +80,12 @@ class StorefrontSectionBlock(blocks.StructBlock):
         help_text="Optional public Cloudinary URL or site asset path.",
     )
     image_alt = blocks.CharBlock(max_length=200, required=False)
-    links = blocks.ListBlock(StorefrontLinkBlock(), required=False, max_num=16)
+    links = blocks.ListBlock(StorefrontLinkBlock(), required=False, max_num=16, default=[])
     products = blocks.ListBlock(
         blocks.RegexBlock(regex=r"^[a-z0-9_-]+$", max_length=200, label="Product slug"),
         required=False,
         max_num=12,
+        default=[],
     )
     background = blocks.ChoiceBlock(
         choices=[("surface", "Surface"), ("muted", "Muted"), ("graphite", "Graphite")],
