@@ -41,6 +41,14 @@ describe("footer", () => {
     expect(screen.getByText(`© ${new Date().getFullYear()} AVN Nexora`)).toBeInTheDocument();
   });
 
+  it("links the warranty policy once it is published", () => {
+    const { unmount } = render(<Footer groups={groups} published={["returns"]} />);
+    expect(screen.queryByRole("link", { name: "Warranty" })).not.toBeInTheDocument();
+    unmount();
+    render(<Footer groups={groups} published={["returns", "warranty"]} />);
+    expect(screen.getByRole("link", { name: "Warranty" })).toHaveAttribute("href", "/legal/warranty");
+  });
+
   it("shows business details only when they are configured", () => {
     const { unmount } = render(<Footer groups={groups} />);
     expect(screen.queryByText(/GSTIN/)).not.toBeInTheDocument();
