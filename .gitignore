@@ -62,3 +62,4 @@ data/private/
 
 # VPS deploy log (scripts/vps/deploy.sh)
 deploy-history.log
+deploy-unfinished

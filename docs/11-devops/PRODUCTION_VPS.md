@@ -303,7 +303,8 @@ Extra for the VPS:
 3. Open the shop, sign in, look at `dc logs --tail 50 backend celery_worker` and Sentry.
 
 **If the new version does not start**, the script removes it and stops with `FAILED`. The old API and
-shop keep serving, but the workers and the database are already new: roll back or fix it soon.
+shop keep serving, but the workers and the database are already new (and the API, if only the shop
+failed): roll back or fix it soon.
 
 **Migrations must suit the old code too.** The old version runs on the migrated database until it is
 replaced (a minute or two). Adding a table or an optional column is safe. Do these in two releases:
@@ -316,7 +317,7 @@ replaced (a minute or two). Adding a table or an optional column is safe. Do the
 
 If a change cannot be split, stop the shop first: `dc stop nginx`, then deploy by hand.
 
-**Rolling back.** The script prints the previous commit. `bash scripts/vps/deploy.sh <that commit>`
+**Rolling back.** The script prints the last commit that went live. `bash scripts/vps/deploy.sh <that commit>`
 puts the old code back. It does not undo database changes. If the new version changed the database
 in a way the old code cannot read, restore the backup the deploy took:
 
