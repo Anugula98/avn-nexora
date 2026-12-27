@@ -59,6 +59,11 @@
         </div>
       </div>
 
+      <p class="text-sm text-base-600 dark:text-base-400">
+        A change of more than {{ limit }} units per variant waits until a second person approves it
+        under Stock Adjustments.
+      </p>
+
       <ul class="max-h-48 overflow-y-auto rounded border border-base-200 p-3 text-xs dark:border-base-700">
         {% for v in queryset %}
         <li class="py-1">{{ v.sku }} — {{ v.product.name }} ({{ v.title }})</li>

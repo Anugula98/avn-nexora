@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-27 (stock changes)
+
+- **The second person can no longer be skipped (PROD-104):** the staff stock page and *Quick adjust warehouse stock* changed stock by any amount at once. A change of more than 10 units from either now waits under *Stock Adjustments*, and the admin home shows *Stock changes to approve*. Opening stock and stock counts are still exempt.
+- No migrations.
+
 ### 2026-12-22 (import templates)
 
 - **Template example rows are never imported:** every *CSV Template* and *Excel Template* in Django admin starts with an example row. An import now leaves out a row exactly like it and says *Row 2 is the template's example row; it was not imported.* Before, an unchanged stock recount template set `AVN-PLAP-001` to 12, and the attribute template added the finish *Matte* ([PROD-071](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-071)). Error messages keep the row numbers of the uploaded file.

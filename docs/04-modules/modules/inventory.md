@@ -31,6 +31,7 @@ Stock per warehouse, holds, ledger, transfers, suppliers and purchase orders.
 - A cart hold lasts 15 minutes by default ([BR-R10](../../01-business/BUSINESS_RULES.md)).
 - Stock in a bin marked not sellable is never sold ([BR-R11](../../01-business/BUSINESS_RULES.md)).
 - The ledger cannot be changed.
+- A change of more than 10 units (`STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT`) typed on the staff stock page, in *Quick adjust warehouse stock* or as a stock adjustment waits until someone other than its asker approves it under *Stock Adjustments*. Opening stock and stock counts are exempt.
 
 ### Stock figures
 
@@ -119,7 +120,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `list_active_warehouses` | `inventory/services.py` | Return (id, code, name) tuples for active warehouses. |
 | `get_stock_by_warehouse` | `inventory/services.py` | Read only: one row per godown that holds the variant, for staff screens (scanner). |
 | `get_stock_per_warehouse_summary` | `inventory/services.py` | Read only: units on hand and variants held per active godown, for the seller dashboard. |
-| `adjust_stock_by_warehouse_id` | `inventory/services.py` | Adjust stock using warehouse_id without requiring cross-app Warehouse model import. |
+| `request_stock_change` | `inventory/services.py` | A stock change typed by staff: applied now, or saved for a second person to approve. |
 | `consume_spool_from_inventory` | `inventory/services.py` | Deduct 1 spool unit from inventory and return the InventoryMovement ID. |
 | `commit_reservation` | `inventory/services.py` | Convert an active reservation into a committed sale; returns the warehouse ID. |
 | `restore_committed_stock` | `inventory/services.py` | Put committed stock back (order cancelled before shipment, or an approved return). |

@@ -15,6 +15,7 @@ export default function AdminInventoryPage() {
   const [warehouseId, setWarehouseId] = useState("");
   const [delta, setDelta] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
   const [denied, setDenied] = useState<DeniedStatus | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -40,12 +41,18 @@ export default function AdminInventoryPage() {
   async function handleAdjust(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setNotice("");
     try {
-      await adminAdjustStock({
+      const result = await adminAdjustStock({
         variant_id: Number(variantId),
         warehouse_id: Number(warehouseId),
         quantity_delta: Number(delta),
       });
+      setNotice(
+        result === "waiting"
+          ? "The stock has not changed yet. A second person must approve a change this large, under Stock Adjustments in admin."
+          : "Stock changed."
+      );
       setDelta("");
       await load();
     } catch (err) {
@@ -63,6 +70,7 @@ export default function AdminInventoryPage() {
           {error}
         </div>
       )}
+      <p role="status" className="font-semibold empty:hidden">{notice}</p>
       <Card className="p-4">
         <form onSubmit={handleAdjust} className="grid gap-3 md:grid-cols-4 items-end">
           <div>

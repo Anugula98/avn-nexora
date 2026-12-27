@@ -1035,8 +1035,8 @@ Adjust the stock of a variant in a warehouse.
 | Access | Staff: `accounts.manage_inventory` |
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `inventory.views.AdminStockListAdjustView` |
-| Services | `inventory.services.adjust_stock` |
-| Related tables | `audit.AuditLog`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.ReorderRule`, `inventory.Warehouse` |
+| Services | `inventory.services.request_stock_change` |
+| Related tables | `audit.AuditLog`, `inventory.InventoryAdjustment`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.ReorderRule`, `inventory.Warehouse` |
 | Called by | `frontend/src/services/catalog.ts` |
 
 **Request body**: the schema does not describe it. The code reads `variant_id`, `warehouse_id`, `quantity_delta`, `reorder_threshold`, `reason`.
@@ -1058,6 +1058,7 @@ Example request:
 | Status | Meaning |
 | --- | --- |
 | 200 | Success |
+| 202 | Accepted |
 | 400 | The input is invalid, or a business rule refuses the request |
 | 403 | Not signed in, not allowed, or the CSRF token is missing |
 | 404 | Not found, not visible to this caller, or hidden by a feature flag |
@@ -1078,6 +1079,26 @@ Example 200 response (`StockLevel`):
   "available_quantity": 1,
   "reorder_threshold": 1,
   "updated_at": "2026-12-17T10:30:00+05:30"
+}
+```
+
+Example 202 response (`InventoryAdjustment`):
+
+```json
+{
+  "id": 1,
+  "variant_id": 1,
+  "adjustment_type": "text",
+  "quantity": 1,
+  "reason": "text",
+  "status": "pending",
+  "approved_at": "2026-12-17T10:30:00+05:30",
+  "created_at": "2026-12-17T10:30:00+05:30",
+  "warehouse": 1,
+  "warehouse_location": 1,
+  "batch": 1,
+  "requested_by": 1,
+  "approved_by": 1
 }
 ```
 

@@ -14,13 +14,20 @@ from accounts.rbac import RBACPermission
 from audit.services import record_audit_event
 from common.ratelimit import get_client_ip
 from inventory import services
-from inventory.models import InventoryLevel, InventoryMovement, Supplier, Warehouse
+from inventory.models import (
+    InventoryAdjustment,
+    InventoryLevel,
+    InventoryMovement,
+    Supplier,
+    Warehouse,
+)
 from inventory.serializers import (
     StockLevelSerializer,
     StockMovementSerializer,
     SupplierSerializer,
     WarehouseSerializer,
 )
+from inventory.wms_serializers import InventoryAdjustmentSerializer
 
 
 class AdminWarehouseListCreateView(APIView):
@@ -82,7 +89,10 @@ class AdminStockListAdjustView(APIView):
         levels = InventoryLevel.objects.select_related("warehouse").all()
         return Response(StockLevelSerializer(levels, many=True).data)
 
-    @extend_schema(request=OpenApiTypes.OBJECT, responses=StockLevelSerializer)
+    @extend_schema(
+        request=OpenApiTypes.OBJECT,
+        responses={200: StockLevelSerializer, 202: InventoryAdjustmentSerializer},
+    )
     def post(self, request: Request) -> Response:
         try:
             variant_id = int(request.data["variant_id"])
@@ -97,9 +107,9 @@ class AdminStockListAdjustView(APIView):
         reorder_raw = request.data.get("reorder_threshold")
         reorder_threshold = int(reorder_raw) if reorder_raw is not None else None
         try:
-            level = services.adjust_stock(
+            change = services.request_stock_change(
                 variant_id=variant_id,
-                warehouse=warehouse,
+                warehouse_id=warehouse.pk,
                 quantity_delta=quantity_delta,
                 reorder_threshold=reorder_threshold,
                 reason=str(request.data.get("reason", "Admin stock adjustment")),
@@ -107,7 +117,11 @@ class AdminStockListAdjustView(APIView):
             )
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(StockLevelSerializer(level).data, status=status.HTTP_200_OK)
+        if isinstance(change, InventoryAdjustment):  # too large for one person: it waits
+            return Response(
+                InventoryAdjustmentSerializer(change).data, status=status.HTTP_202_ACCEPTED
+            )
+        return Response(StockLevelSerializer(change).data, status=status.HTTP_200_OK)
 
 
 class AdminStockMovementListView(APIView):

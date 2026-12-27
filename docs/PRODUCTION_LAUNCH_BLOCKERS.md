@@ -2476,7 +2476,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Behaviour matches the decision |
 | Responsible role | Owner |
 | Status | Resolved |
-| Resolution notes | 2026-12-21, owner: above a limit. A stock adjustment of more than `STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT` units (10) must be approved by someone other than the person who asked for it, superusers included; one without a known asker always needs a second person. Changes written by a stock count are exempt. Tested in `inventory/tests/test_adjustment_second_person.py`. |
+| Resolution notes | 2026-12-21, owner: above a limit. A stock adjustment of more than `STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT` units (10) must be approved by someone other than the person who asked for it, superusers included; one without a known asker always needs a second person. Changes written by a stock count are exempt. 2026-12-27: the staff stock page and *Quick adjust warehouse stock* skipped the rule; larger changes from both now wait too. Tested in `inventory/tests/test_adjustment_second_person.py`. |
 
 ### PROD-105
 
