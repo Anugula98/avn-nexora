@@ -25,6 +25,7 @@ const standardFooter: StorefrontLink[] = [
 const policies = [
   { label: "Shipping", href: "/legal/shipping" },
   { label: "Returns", href: "/legal/returns" },
+  { label: "Warranty", href: "/legal/warranty" },
   { label: "Privacy", href: "/legal/privacy" },
   { label: "Terms", href: "/legal/terms" },
 ];
