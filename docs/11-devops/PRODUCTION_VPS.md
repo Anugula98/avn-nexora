@@ -294,9 +294,27 @@ Extra for the VPS:
 
 1. Push to `main`. Wait for CI to be green.
 2. On the server: `cd /opt/avn && bash scripts/vps/deploy.sh`. It backs up first, builds while the
-   old version keeps serving, then switches over. **The switch takes about 30 seconds**, so deploy
-   at a quiet hour.
+   old version keeps serving, migrates, restarts the workers, then replaces the API and the shop one
+   at a time: the new container starts beside the old one, and the old one stops only once the new
+   one is healthy. **The shop keeps answering.** Two exceptions: about a second when a file in
+   `infrastructure/nginx/` changed, and a short gap when Postgres or Redis itself changes.
+   A request that arrives in the instant the old API closes can still fail; nginx does not send an
+   order or payment a second time.
 3. Open the shop, sign in, look at `dc logs --tail 50 backend celery_worker` and Sentry.
+
+**If the new version does not start**, the script removes it and stops with `FAILED`. The old API and
+shop keep serving, but the workers and the database are already new: roll back or fix it soon.
+
+**Migrations must suit the old code too.** The old version runs on the migrated database until it is
+replaced (a minute or two). Adding a table or an optional column is safe. Do these in two releases:
+
+| Change | First release | Next release |
+| --- | --- | --- |
+| Remove a column or table | Stop using it | Remove it |
+| Rename a column | Add the new one, write both | Remove the old one |
+| New required column | Add it with a database default (`db_default`) or optional | Make it required |
+
+If a change cannot be split, stop the shop first: `dc stop nginx`, then deploy by hand.
 
 **Rolling back.** The script prints the previous commit. `bash scripts/vps/deploy.sh <that commit>`
 puts the old code back. It does not undo database changes. If the new version changed the database

@@ -84,7 +84,7 @@ Then open `https://<shop address>/admin/` and:
 | You changed | Run | Why |
 | --- | --- | --- |
 | A `NEXT_PUBLIC_...` value (address, contact details, social links, free-shipping threshold) | `bash /opt/avn/scripts/vps/deploy.sh` | They are built into the shop's pages; only a rebuild changes them |
-| Anything else (mail, Razorpay, Delhivery, Sentry, Django) | `dc up -d` | Recreates every service whose settings changed; about 30 seconds of downtime for the API |
+| Anything else (mail, Razorpay, Delhivery, Sentry, Django) | `dc up -d` | Recreates every service whose settings changed; about 30 seconds of downtime for the API. Without a gap: deploy the live commit again (`bash scripts/vps/deploy.sh <commit>`) |
 
 5. Check: `dc ps` (all Up) and `dc exec backend python manage.py check --deploy`.
 
@@ -123,7 +123,7 @@ Once section 12 is set up, the **Deploy** button in GitHub does all of this with
    ```
 
    It backs up first, builds the new images while the old ones keep serving, runs the database
-   migrations, switches over (about 30 seconds) and ends with `deploy: <commit> is live`. A deploy
+   migrations, replaces the API and the shop without a gap and ends with `deploy: <commit> is live`. A deploy
    that changes the shop takes 5–15 minutes on this server. Deploy at a quiet hour.
 3. Check: open the shop, sign in, `dc ps`, `dc logs --tail 50 backend celery_worker`.
 

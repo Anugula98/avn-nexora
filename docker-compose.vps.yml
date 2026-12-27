@@ -30,6 +30,8 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.production
 
+  # --preload: loads the shop before it opens its port. A deploy starts the new API beside the old
+  # one; without it, visitors would wait in the new one's queue while it loads.
   backend:
     <<: *production
     environment:
@@ -37,7 +39,7 @@ services:
       CLIENT_IP_HEADER: X-Real-IP # nginx overwrites it with the visitor's address
     command: >-
       gunicorn config.wsgi:application --bind 0.0.0.0:8000
-      --workers 3 --threads 4 --timeout 60
+      --preload --workers 3 --threads 4 --timeout 60
     healthcheck:
       # Production redirects plain http to https; the check says it came over https, as nginx does.
       # "localhost" must be in DJANGO_ALLOWED_HOSTS.
@@ -92,6 +94,17 @@ services:
 
   frontend:
     <<: *production
+    # deploy.sh stops the old shop once this passes. robots.txt needs no API.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/robots.txt').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   nginx:
     <<: *production
