@@ -48,18 +48,18 @@ batch-corporate-manufacturing,Batch & Corporate Manufacturing,3d-printing-servic
 3d-scanning-reverse-engineering,3D Scanning & Reverse Engineering,3d-printing-services,6,,Scanning of real parts into 3D models,true,C-0054
 rapid-prototyping,Rapid Prototyping,3d-printing-services,7,,Quick prototypes for testing a design,true,C-0055
 painting-finishing,Painting & Finishing,3d-printing-services,8,,"Sanding, priming and painting of printed parts",true,C-0056
-3d-printed-products,3D Printed Products,,8,,Ready-to-buy and personalised 3D printed items,true,C-0057
-god-idols-statues,God Idols & Statues,3d-printed-products,1,,3D printed idols and statues,true,C-0058
-personalised-gifts,Personalised Gifts,3d-printed-products,2,,"Gifts printed with a name, date or photo",true,C-0059
-keychains,Keychains,3d-printed-products,3,,Printed and personalised keychains,true,C-0060
-home-decor,Home Decor,3d-printed-products,4,,Printed decor for the home,true,C-0061
-nameplates-signage,Nameplates & Signage,3d-printed-products,5,,Nameplates and signs for homes and offices,true,C-0062
-miniatures-figurines,Miniatures & Figurines,3d-printed-products,6,,Detailed miniatures and figurines,true,C-0063
-educational-models,Educational Models,3d-printed-products,7,,Models for schools and training,true,C-0064
-functional-parts,Functional Parts,3d-printed-products,8,,"Printed brackets, mounts and replacement parts",true,C-0065
-corporate-gifts,Corporate Gifts,3d-printed-products,9,,Branded gifts for companies and events,true,C-0066
-lithophane-photo-gifts,Lithophane & Photo Gifts,3d-printed-products,10,,Photos that appear when lit from behind,true,C-0067
-toys-articulated-models,Toys & Articulated Models,3d-printed-products,11,,Printed toys and moving models,true,C-0068
+3d-printed-products,3D Models & Miniatures,,8,,"3D printed idols, miniatures, gifts and decor",false,C-0057
+god-idols-statues,God Idols & Statues,3d-printed-products,1,,3D printed idols and statues,false,C-0058
+personalised-gifts,Personalised Gifts,3d-printed-products,3,,"Gifts printed with a name, date or photo",false,C-0059
+keychains,Keychains & Magnets,3d-printed-products,4,,Printed keychains and fridge magnets,false,C-0060
+home-decor,Home & Desk Decor,3d-printed-products,5,,"Vases, planters, coasters and desk organisers",false,C-0061
+nameplates-signage,Nameplates & Signage,3d-printed-products,7,,Nameplates and signs for homes and offices,false,C-0062
+miniatures-figurines,Miniatures & Figurines,3d-printed-products,2,,"Detailed miniatures of monuments, buildings and figures",false,C-0063
+educational-models,Educational Models,3d-printed-products,8,,Models for schools and training,false,C-0064
+functional-parts,Functional Parts,3d-printed-products,9,,"Printed brackets, mounts and replacement parts",false,C-0065
+corporate-gifts,Corporate Gifts,3d-printed-products,10,,Branded gifts for companies and events,false,C-0066
+lithophane-photo-gifts,Lithophane & Photo Gifts,3d-printed-products,11,,Photos that appear when lit from behind,false,C-0067
+toys-articulated-models,Toys & Articulated Models,3d-printed-products,6,,Printed toys and moving models,false,C-0068
 diy-electronics,DIY & Electronics,,9,,Components for DIY printer builds and electronics,true,C-0069
 diy-3d-printer-kits,DIY 3D Printer Kits,diy-electronics,1,,Printer kits to build yourself,true,C-0070
 motors-drivers,Motors & Drivers,diy-electronics,2,,Stepper motors and motor drivers,true,C-0071

@@ -61,6 +61,13 @@ def test_blank_cells_keep_category_and_brand_pictures_and_texts() -> None:
     assert (brand.logo_url, brand.description) == (PICTURE, "Text")
 
 
+def test_a_new_category_marked_inactive_stays_hidden() -> None:
+    text = "slug,name,is_active\ntoys,Toys,false\ngifts,Gifts,true\n"
+    assert _import(Category, text) == (2, [])
+    assert not Category.objects.get(slug="toys").is_active
+    assert Category.objects.get(slug="gifts").is_active
+
+
 def test_unknown_parent_category_is_reported() -> None:
     count, errors = _import(Category, "slug,name,parent_slug\nnozzles,Nozzles,missing\n")
     assert count == 0
