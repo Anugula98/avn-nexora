@@ -101,7 +101,7 @@ The secrets marked *generated* were made on the server and must stay as they are
 | `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`, `METRICS_TOKEN`, `SHIPROCKET_WEBHOOK_TOKEN`, `SUPPORT_INBOUND_WEBHOOK_SECRET` | generated | unchanged | nobody |
 | `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `PUBLIC_API_ORIGIN`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `INTERNAL_API_URL` | the sslip.io address | the domain ([step 8](#8-launch-day-from-the-rehearsal-address-to-the-real-domain)) | one `sed` command |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS` | `smtp.gmail.com`, `587`, `True` | `smtp.hostinger.com`, `587`, `True` | step 8 |
-| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | the Gmail address and its app password | the Hostinger mailbox (for example `orders@` the domain) and its password | you |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | the Gmail address and its app password | the Hostinger mailbox `info@avnnexora.com` and its password | you |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | `rzp_test_...` keys | `rzp_live_...` keys (Razorpay dashboard in Live mode > *API Keys*) | you |
 | `RAZORPAY_WEBHOOK_SECRET` | generated; enter the same value in the Razorpay test webhook | enter it in the live webhook too (or set the live webhook's secret here) | you, in Razorpay |
 | `DELHIVERY_API_KEY`, `DELHIVERY_PICKUP_LOCATION` | test key and test pickup name | live key and the pickup name exactly as in Delhivery's live panel | you |
@@ -147,25 +147,30 @@ way the old code cannot read, restore the backup the deploy took just before, as
 
 Do it in this order. Steps marked **you** need your accounts or passwords.
 
+`<domain>` is `avnnexora.com`: the shop. `api.avnnexora.com` is the backend: staff sign in at
+`https://api.avnnexora.com/admin/`.
+
 1. **you, at Hostinger** (*Domains* > the domain > *DNS / Nameservers*): delete any existing `A`
-   record for `@` and `www` (Hostinger adds parking records), then add:
+   record for `@` and any record for `www` (Hostinger adds parking records), then add:
 
    | Type | Name | Points to | TTL |
    | --- | --- | --- | --- |
    | A | `@` | `<server IP>` | 3600 |
    | A | `www` | `<server IP>` | 3600 |
+   | A | `api` | `<server IP>` | 3600 |
 
-   Add Hostinger's mail records too: *Emails* > the domain > *DNS settings* shows the MX, SPF
+   Leave the mail records (MX, SPF, DKIM, DMARC) alone: they were in place on 2026-12-28. If they are
+   ever lost: *Emails* > the domain > *DNS settings* shows the MX, SPF
    (`TXT`), DKIM (`CNAME` or `TXT`) and DMARC (`TXT`) records; Hostinger can add them for you with
    one button when the domain is in the same account.
 2. **Wait** until the domain answers with the server's address. On your PC:
-   `nslookup <domain>` shows `<server IP>`. Usually minutes, at most a day.
+   `nslookup <domain>` and `nslookup api.<domain>` show `<server IP>`. Usually minutes, at most a day.
 3. **Stop the rehearsal** (as `avn`): `dc stop nginx`.
 4. **New certificate** (as `ubuntu`; port 80 must be free, which step 3 did). It replaces the
    rehearsal certificate under the same name:
 
    ```sh
-   sudo certbot certonly --standalone --cert-name shop -d <domain> -d www.<domain>
+   sudo certbot certonly --standalone --cert-name shop -d <domain> -d www.<domain> -d api.<domain>
    ```
 
    If it asks whether to change the names of the certificate, answer yes.
@@ -174,15 +179,26 @@ Do it in this order. Steps marked **you** need your accounts or passwords.
    ```sh
    cd /opt/avn
    sed -i 's/<server IP with dashes>\.sslip\.io/<domain>/g' .env
+   # The backend's own address
+   sed -i 's/^DJANGO_ALLOWED_HOSTS=.*/DJANGO_ALLOWED_HOSTS=<domain>,www.<domain>,api.<domain>,localhost/' .env
+   sed -i 's#^CSRF_TRUSTED_ORIGINS=.*#CSRF_TRUSTED_ORIGINS=https://<domain>,https://api.<domain>#' .env
+   sed -i 's#^CORS_ALLOWED_ORIGINS=.*#CORS_ALLOWED_ORIGINS=https://<domain>#' .env
+   sed -i 's#^PUBLIC_API_ORIGIN=.*#PUBLIC_API_ORIGIN=https://api.<domain>#' .env
+   sed -i 's#^WAGTAILADMIN_BASE_URL=.*#WAGTAILADMIN_BASE_URL=https://api.<domain>#' .env
+   sed -i 's#^INTERNAL_API_URL=.*#INTERNAL_API_URL=https://api.<domain>/api/v1#' .env
+   # Mail and rehearsal settings
    sed -i '/^ALLOW_FAKE_COURIER=/d; s/^DELHIVERY_TEST_MODE=.*/DELHIVERY_TEST_MODE=false/' .env
    sed -i 's/^EMAIL_HOST=.*/EMAIL_HOST=smtp.hostinger.com/' .env
+   sed -i 's/^EMAIL_HOST_USER=.*/EMAIL_HOST_USER=info@<domain>/; s/^DEFAULT_FROM_EMAIL=.*/DEFAULT_FROM_EMAIL=info@<domain>/' .env
+   sed -i 's/^NEXT_PUBLIC_CONTACT_EMAIL=.*/NEXT_PUBLIC_CONTACT_EMAIL=info@<domain>/' .env
    grep -c sslip .env      # 0
+   grep -c 'api\.<domain>' .env   # 5; a missing line has to be added with nano
    ```
 
    Then **you** put in the live values with `nano .env` ([step 5](#5-change-a-setting-a-variable-in-env)):
-   `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`, `RAZORPAY_KEY_ID` and
+   `EMAIL_HOST_PASSWORD` (of the mailbox `info@<domain>`), `RAZORPAY_KEY_ID` and
    `RAZORPAY_KEY_SECRET` (live), `DELHIVERY_API_KEY` and `DELHIVERY_PICKUP_LOCATION` (live),
-   `SENTRY_DSN`, the `NEXT_PUBLIC_CONTACT_*` values.
+   `SENTRY_DSN`, the other `NEXT_PUBLIC_CONTACT_*` values.
 6. **Wipe the rehearsal data**, so test orders, test customers and test invoice numbers do not reach
    production. This deletes the database and the uploaded files for good; take a last backup first
    in case you want to look at it later:
@@ -196,7 +212,7 @@ Do it in this order. Steps marked **you** need your accounts or passwords.
 7. **Deploy** (rebuilds the shop with the domain): `bash scripts/vps/deploy.sh`.
 8. **you**: create the admin account again ([step 4](#4-your-admin-account)), fill in the seller
    details, turn on `courier_delhivery`, import the catalogue.
-9. **you, in Razorpay Live mode** > *Webhooks*: `https://<domain>/api/v1/payments/webhook/` with the
+9. **you, in Razorpay Live mode** > *Webhooks*: `https://api.<domain>/api/v1/payments/webhook/` with the
    secret from `grep '^RAZORPAY_WEBHOOK_SECRET=' /opt/avn/.env`, events `payment.captured`,
    `payment.failed`, `refund.processed`, `refund.failed` (as in [Render, step 6](PRODUCTION_RENDER.md#6-connect-the-outside-services)).
 10. Check: `dc exec backend python manage.py check --deploy` shows no `avn.W003` and no `avn.W005`;
