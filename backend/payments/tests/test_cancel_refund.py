@@ -83,6 +83,23 @@ def test_customer_cancelling_a_paid_order_is_refunded_in_full() -> None:
     assert not ReconciliationMismatch.objects.exists()
 
 
+def test_the_customer_sees_the_refund_but_not_a_failed_one() -> None:
+    order = _paid_order()
+    url = f"/api/v1/orders/{order.order_number}/?token={order.lookup_token}"
+    assert APIClient().get(url).json()["refunds"] == []
+
+    cancel_order(order.pk)
+    refund = Refund.objects.get()
+    for status in (Refund.STATUS_PENDING, Refund.STATUS_PROCESSED):
+        Refund.objects.filter(pk=refund.pk).update(status=status)
+        [shown] = APIClient().get(url).json()["refunds"]
+        assert set(shown) == {"amount_inr", "status", "created_at"}  # no payment ids or reasons
+        assert (shown["amount_inr"], shown["status"]) == ("1180.00", status)
+
+    Refund.objects.filter(pk=refund.pk).update(status=Refund.STATUS_FAILED)
+    assert APIClient().get(url).json()["refunds"] == []
+
+
 def _paid_order_without_invoice() -> Order:
     with mock.patch("payments.services.enqueue"):  # no worker: the invoice job never runs
         return _paid_order()

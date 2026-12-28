@@ -94,7 +94,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [audit](audit.md), [catalog](catalog.md), [common](common.md), [orders](orders.md)
-- **Used by:** [accounts](accounts.md)
+- **Used by:** [accounts](accounts.md), [notifications](notifications.md)
 - **Tests** in `backend/reviews/tests/`: `test_reviews.py`
 
 <!-- generated:end -->

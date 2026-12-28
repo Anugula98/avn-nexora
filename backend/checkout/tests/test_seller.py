@@ -217,10 +217,10 @@ def test_a_series_that_started_with_a_long_prefix_keeps_its_format() -> None:
 
 def test_the_migration_shortens_long_prefixes_only() -> None:
     before = [("checkout", "0010_alter_seller_address_alter_seller_bank_details_and_more")]
-    after = [("checkout", "0014_seller_details_from_about")]  # the newest: later tests need it
     get_default_seller()
     second = Seller.objects.create(**{**SECOND, "invoice_prefix": "S2"})
     executor = MigrationExecutor(connection)
+    after = executor.loader.graph.leaf_nodes("checkout")  # the newest: later tests need it
     executor.migrate(before)
     try:
         old = executor.loader.project_state(before).apps.get_model("checkout", "Seller")

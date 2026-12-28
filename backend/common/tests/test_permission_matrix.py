@@ -46,6 +46,9 @@ PUBLIC: dict[str, set[str]] = {
     "api/v2/cms/landing/<slug:slug>/": {"get"},
     "api/v2/cms/blog/": {"get"},
     "api/v2/cms/blog/<slug:slug>/": {"get"},
+    # Unsubscribe link in an email: the signed address in it is the permission. It shows only that
+    # address, which the reader of the email has, and can only stop optional emails.
+    "api/email/unsubscribe/<str:token>/": {"get"},
     # Live homepage banners: text, links and public Cloudinary addresses.
     "api/banners/": {"get"},
     # OpenAPI schema and Swagger UI (decision recorded in docs/SECURITY.md).

@@ -4,6 +4,7 @@ from typing import Any
 
 from celery import shared_task
 
+from notifications.reminders import send_reminders
 from notifications.services import dispatch_notification, send_queued_email, unsent_email_ids
 
 
@@ -36,3 +37,9 @@ def send_queued_email_task(log_id: int) -> str:
 def send_unsent_emails_task() -> int:
     """Send saved emails whose job was lost with Redis, or which the mail server refused."""
     return sum(send_queued_email(pk) == "sent" for pk in unsent_email_ids())
+
+
+@shared_task
+def send_reminder_emails_task() -> int:
+    """Review requests, cart and quote reminders, and news of late deliveries."""
+    return send_reminders()

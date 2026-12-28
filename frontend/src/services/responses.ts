@@ -38,6 +38,12 @@ export interface CustomerOrder {
   status_history: { to_status: string; created_at: string }[];
 }
 
+/** One order, read by its number. A list of orders comes without the refunds. */
+export interface CustomerOrderDetail extends CustomerOrder {
+  /** Oldest first. A failed refund is left out. */
+  refunds: { amount_inr: string; status: "pending" | "processed"; created_at: string }[];
+}
+
 export interface OrderAddress {
   recipient_name: string;
   phone: string;
