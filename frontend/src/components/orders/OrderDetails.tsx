@@ -15,7 +15,7 @@ import { EmptyState, ErrorState } from "@/components/ui/states";
 import { ReturnRequestForm } from "@/components/storefront/ReturnRequestForm";
 import { SoldBy } from "@/components/storefront/SoldBy";
 import { usePolling } from "@/hooks/usePolling";
-import { ACCOUNT_POLL_MS, canCancel, countItems, isFinished } from "@/lib/accountRecords";
+import { ACCOUNT_POLL_MS, canCancel, countItems, isFinished, orderSteps } from "@/lib/accountRecords";
 import { formatDate, formatDateTime } from "@/lib/date";
 import { formatPrice } from "@/lib/price";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,12 @@ import { ItemPicture } from "./ItemPicture";
 type Shipment = NonNullable<TrackingResult["shipment"]>;
 
 const CARD = "rounded-xl border border-slate-800/80 bg-[#151E2B]";
+
+/** The way of an order that is not cancelled or sent back. */
+const STAGES = ["pending_payment", "paid", "processing", "shipped", "delivered"];
+
+/** Only these orders are still to be delivered; a cancelled or returned one has no delivery date. */
+const isOnItsWay = (order: { status: string }) => STAGES.slice(0, -1).includes(order.status);
 
 /** Five-stage customer stepper mapped cleanly from backend order statuses. */
 interface StepNode {
@@ -44,19 +50,13 @@ function buildOrderStepper(order: CustomerOrder): StepNode[] {
       : order.status_history.findLast((e) => e.to_status === status)?.created_at ?? "";
 
   const shortExpected = order.expected_delivery_date ? formatDate(order.expected_delivery_date) : "";
-  const isCancelled = order.status === "cancelled";
 
-  if (isCancelled) {
-    return [
-      { label: "Order placed", at: order.created_at, state: "done" },
-      ...(when("paid") ? [{ label: "Payment confirmed", at: when("paid"), state: "done" as const }] : []),
-      { label: "Cancelled", at: when("cancelled"), state: "stopped" },
-    ];
+  // Cancelled, returned or refunded: the steps it made, and none to come.
+  if (!STAGES.includes(order.status)) {
+    return orderSteps(order).map(({ label, at, state }) => ({ label, at, state: state === "next" ? "upcoming" : state }));
   }
 
-  const stageOrder = ["pending_payment", "paid", "processing", "shipped", "delivered"];
-  const idx = stageOrder.indexOf(order.status);
-  const currentIdx = idx >= 0 ? idx : 1;
+  const currentIdx = STAGES.indexOf(order.status);
 
   const defs = [
     { key: "pending_payment", label: "Order placed", subtext: "Order received" },
@@ -77,7 +77,7 @@ function buildOrderStepper(order: CustomerOrder): StepNode[] {
     return {
       label: def.label,
       at: "",
-      expected: i >= 3 && shortExpected ? `Expected: ${shortExpected}` : undefined,
+      expected: def.key === "delivered" && shortExpected ? `Expected: ${shortExpected}` : undefined,
       state: "upcoming",
     };
   });
@@ -101,15 +101,12 @@ const DELHIVERY_TRACK_URL = (
 const SHIPROCKET_TRACK_URL = (
   process.env.NEXT_PUBLIC_SHIPROCKET_TRACK_URL || "https://shiprocket.co/tracking/"
 ).replace(/\/?$/, "/");
-const DEFAULT_COURIER = process.env.NEXT_PUBLIC_DEFAULT_COURIER || "Delhivery";
-const ORIGIN_HUB_NAME = process.env.NEXT_PUBLIC_ORIGIN_HUB_NAME || "AVN Bengaluru Hub";
-const DELIVERY_WINDOW = process.env.NEXT_PUBLIC_DELIVERY_WINDOW || "10:00 AM – 4:00 PM";
 
+/** The courier's own page for a parcel; empty for a courier whose address we do not know. */
 function courierTrackingUrl(courier: string, awb: string): string {
-  const base = courier.toLowerCase().includes("shiprocket")
-    ? SHIPROCKET_TRACK_URL
-    : DELHIVERY_TRACK_URL;
-  return `${base}${encodeURIComponent(awb)}`;
+  const name = courier.toLowerCase();
+  const base = name.includes("shiprocket") ? SHIPROCKET_TRACK_URL : name.includes("delhivery") ? DELHIVERY_TRACK_URL : "";
+  return base && awb ? `${base}${encodeURIComponent(awb)}` : "";
 }
 
 /** One order of the signed-in customer. Guests use the tracking page. */
@@ -127,7 +124,6 @@ export function OrderDetails({ number }: { number: string }) {
   const [reorderError, setReorderError] = useState("");
   const router = useRouter();
   const question = useRef<HTMLDialogElement>(null);
-  const notShippedModal = useRef<HTMLDialogElement>(null);
 
   const load = useCallback((signal?: AbortSignal) => Promise.all([
     apiRequest<CustomerOrder>(path, { signal, cache: "no-store" }),
@@ -243,14 +239,14 @@ export function OrderDetails({ number }: { number: string }) {
   const items = countItems(order);
   const address = order.shipping_address;
   const saved = Number(order.discount_inr);
-  const expectedShort = order.expected_delivery_date ? formatDate(order.expected_delivery_date) : "";
-  const expectedLong = order.expected_delivery_date
+  const onItsWay = isOnItsWay(order);
+  const expectedLong = onItsWay && order.expected_delivery_date
     ? new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" }).format(new Date(order.expected_delivery_date))
     : "";
   const stepper = buildOrderStepper(order);
-  const courierName = shipment?.courier || DEFAULT_COURIER;
-  const trackingId = shipment?.awb_number || "";
-  const delhiveryUrl = trackingId ? courierTrackingUrl(courierName, trackingId) : "";
+  const courierName = shipment?.courier ?? "";
+  const trackingId = shipment?.awb_number ?? "";
+  const courierUrl = courierTrackingUrl(courierName, trackingId);
   const paidAt = order.status_history.findLast((e) => e.to_status === "paid")?.created_at;
 
   // Build activity feed from courier events when available, else from order status history.
@@ -263,17 +259,15 @@ export function OrderDetails({ number }: { number: string }) {
     : [
         ...order.status_history.slice().reverse().map((h) => ({
           title: stageName(h.to_status),
-          description: `Order status updated to ${statusLabel(h.to_status).toLowerCase()}`,
+          description: "",
           at: h.created_at,
         })),
         {
           title: "Order placed",
-          description: "Order placed successfully",
+          description: "",
           at: order.created_at,
         },
       ];
-
-  const latestStatusText = activityFeed[0]?.description || activityFeed[0]?.title || "Order received";
 
   return (
     <div className="dark space-y-6 rounded-2xl bg-[#0B111A] p-4 text-slate-100 sm:p-6">
@@ -284,7 +278,7 @@ export function OrderDetails({ number }: { number: string }) {
           {live && (
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.2)]">
               <span aria-hidden="true" className="size-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
-              LIVE: Auto-updates in real-time
+              Updates by itself
             </span>
           )}
         </div>
@@ -306,12 +300,6 @@ export function OrderDetails({ number }: { number: string }) {
 
           <div className="flex flex-col items-start gap-1.5 sm:items-end">
             <StatusBadge status={order.status} />
-            {expectedLong && !isFinished(order) && (
-              <p className="text-xs text-slate-400">
-                Expected Delivery: <span className="text-slate-200">{expectedLong}</span>{" "}
-                <span className="font-medium text-emerald-400">• On Time</span>
-              </p>
-            )}
           </div>
         </div>
 
@@ -323,41 +311,21 @@ export function OrderDetails({ number }: { number: string }) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
         {/* 2. Left Column — Items and delivery */}
         <section aria-labelledby="order-items" className="min-w-0 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="order-items" className="text-xl font-bold text-white">Items and delivery</h2>
-            {live && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-400">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
-                Live updates active
-              </span>
-            )}
-          </div>
+          <h2 id="order-items" className="text-xl font-bold text-white">Items and delivery</h2>
 
-          {/* Expected Delivery Highlight Banner */}
-          {!isFinished(order) && (
-            <div className={cn(CARD, "flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5")}>
-              <div className="flex items-center gap-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
-                  <icons.delivery size={20} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-base font-bold text-white sm:text-lg">
-                    {expectedLong ? `Expected Delivery: ${expectedLong}` : "Delivery schedule pending"}
-                  </p>
-                  <p className="text-xs text-slate-400 sm:text-sm">
-                    {order.estimated_days
-                      ? `Estimated arrival by 4:00 PM • Arriving in ${order.estimated_days} days (On Schedule)`
-                      : "Delivery estimate updates as soon as courier dispatches"}
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-col items-start gap-1 sm:items-end">
-                <p className="text-xs text-slate-400">
-                  Stage: <span className="font-semibold text-slate-200">{stageName(order.status)}</span>
+          {/* Expected delivery: the date of the order or the courier, never a promise of a time */}
+          {onItsWay && (
+            <div className={cn(CARD, "flex items-center gap-4 p-4 sm:p-5")}>
+              <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
+                <icons.delivery size={20} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-base font-bold text-white sm:text-lg">
+                  {expectedLong ? `Expected delivery: ${expectedLong}` : "No delivery date yet"}
                 </p>
-                <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
-                  On Time
-                </span>
+                <p className="text-xs text-slate-400 sm:text-sm">
+                  {expectedLong ? "This is an estimate and can change." : "The date appears here once it is known."}
+                </p>
               </div>
             </div>
           )}
@@ -415,104 +383,45 @@ export function OrderDetails({ number }: { number: string }) {
             </ol>
           </div>
 
-          {/* Real-time Tracking & Courier Details Card */}
+          {/* What happened so far: the courier's reports, or else the order's own history */}
           <div className={cn(CARD, "space-y-4 p-5")}>
-            <h3 className="text-base font-bold text-white">Real-time Tracking &amp; Courier Details</h3>
-            <div className="grid gap-6 md:grid-cols-2">
-              {/* Left: Mini Route Map & Courier */}
-              <div className="space-y-3">
-                <div className="relative overflow-hidden rounded-lg border border-slate-800 bg-[#0F172A] p-4">
-                  <svg viewBox="0 0 320 150" className="h-36 w-full" role="img" aria-label="Delivery route map">
-                    <defs>
-                      <pattern id="route-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.08)" strokeWidth="1" />
-                      </pattern>
-                    </defs>
-                    <rect width="320" height="150" fill="url(#route-grid)" />
-                    <path
-                      d="M 48 44 Q 150 22, 162 84 T 268 106"
-                      fill="none"
-                      stroke="#10B981"
-                      strokeWidth="2.5"
-                      strokeDasharray="6 5"
-                    />
-                    <circle cx="48" cy="44" r="6" fill="#10B981" />
-                    <circle cx="268" cy="106" r="6" fill="#14B8A6" />
-                    <circle cx="162" cy="84" r="14" fill="rgba(16,185,129,0.22)" />
-                    <circle cx="162" cy="84" r="7" fill="#10B981" />
-                  </svg>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-                    <span>{ORIGIN_HUB_NAME}</span>
-                    <span>{address ? `${address.city}, ${address.state}` : "Destination"}</span>
-                  </div>
-                </div>
-                <p className="text-xs text-slate-400">
+            <h3 className="text-base font-bold text-white">Order updates</h3>
+            {trackingId ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="min-w-0 break-words text-sm text-slate-400">
                   Courier: <span className="font-medium text-slate-200">{courierName}</span>
                   {" • "}
-                  {trackingId ? `Tracking number ${trackingId}` : "Tracking ID: Pending assignment"}
+                  Tracking number {trackingId}
                 </p>
-                {delhiveryUrl ? (
+                {courierUrl && (
                   <a
-                    href={delhiveryUrl}
+                    href={courierUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={buttonVariants({ variant: "outline", className: "w-full border-slate-700 bg-transparent text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800/60" })}
+                    className={buttonVariants({ variant: "outline", className: "border-slate-700 bg-transparent text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800/60" })}
                   >
-                    Track Live on Map <icons.external size={16} aria-hidden="true" />
+                    Track on {courierName} <icons.external size={16} aria-hidden="true" />
                   </a>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full border-slate-700 bg-transparent text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800/60"
-                    onClick={() => notShippedModal.current?.showModal()}
-                  >
-                    Track Live on Map
-                  </Button>
                 )}
               </div>
-
-              {/* Right: Live Activity Feed */}
-              <div className="flex flex-col justify-between space-y-4">
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-xs text-slate-400">Status:</p>
-                    <p className="text-sm font-semibold text-white">{latestStatusText}</p>
-                  </div>
-                  <ol aria-label="Delivery updates" className="max-h-56 space-y-4 overflow-y-auto border-l border-slate-800 pl-4 text-xs" tabIndex={0}>
-                    {activityFeed.map((event, index) => (
-                      <li key={`${event.title}-${index}`} className="relative">
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "absolute -left-[1.3125rem] top-1 size-2.5 rounded-full",
-                            index === 0 ? "bg-teal-400 shadow-[0_0_8px_rgba(20,184,166,0.8)] motion-safe:animate-pulse" : "bg-slate-600",
-                          )}
-                        />
-                        <p className="font-semibold text-slate-200">{event.title}</p>
-                        {event.description && <p className="text-slate-400">{event.description}</p>}
-                        {formatDateTime(event.at) && (
-                          <time dateTime={event.at} className="text-slate-400">{formatDateTime(event.at)}</time>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 border-t border-slate-800 pt-3 text-xs">
-                  <div>
-                    <p className="text-slate-400">Expected Delivery:</p>
-                    <p className="font-semibold text-slate-200">
-                      {expectedShort ? `${expectedShort} (${DELIVERY_WINDOW})` : "Pending"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-slate-400">OTP Required on Delivery:</p>
-                    <p className="font-semibold text-slate-200">{trackingId ? "Shared via SMS" : "On dispatch"}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            ) : onItsWay && (
+              <p className="text-sm text-slate-400">The courier and tracking number appear here once your order ships.</p>
+            )}
+            <ol aria-label="Delivery updates" className="max-h-56 space-y-4 overflow-y-auto pl-5 text-xs" tabIndex={0}>
+              {activityFeed.map((event, index) => (
+                <li key={`${event.title}-${index}`} className="relative">
+                  <span
+                    aria-hidden="true"
+                    className={cn("absolute -left-5 top-1 size-2.5 rounded-full", index === 0 ? "bg-teal-400" : "bg-slate-600")}
+                  />
+                  <p className="font-semibold text-slate-200">{event.title}</p>
+                  {event.description && <p className="text-slate-400">{event.description}</p>}
+                  {formatDateTime(event.at) && (
+                    <time dateTime={event.at} className="text-slate-400">{formatDateTime(event.at)}</time>
+                  )}
+                </li>
+              ))}
+            </ol>
           </div>
 
           {/* Order Item Card */}
@@ -531,9 +440,6 @@ export function OrderDetails({ number }: { number: string }) {
                         ) : line.name}
                       </p>
                       <p className="text-sm text-slate-400">{line.variant_title && `${line.variant_title} · `}Qty {line.quantity}</p>
-                      {expectedLong && !isFinished(order) && (
-                        <p className="text-xs font-medium text-emerald-400">Expected Delivery: {expectedLong}</p>
-                      )}
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2">
@@ -561,7 +467,7 @@ export function OrderDetails({ number }: { number: string }) {
           {address && (
             <section aria-labelledby="order-address" className="space-y-3">
               <h2 id="order-address" className="text-lg font-bold text-white">Delivery address</h2>
-              <div className={cn(CARD, "space-y-4 p-5 text-sm")}>
+              <div className={cn(CARD, "p-5 text-sm")}>
                 <address className="break-words not-italic text-slate-300">
                   <span className="block font-semibold text-white">{address.recipient_name}</span>
                   <span className="block">{address.line1}</span>
@@ -569,17 +475,6 @@ export function OrderDetails({ number }: { number: string }) {
                   <span className="block">{address.city}, {address.state} {address.pin_code}</span>
                   <span className="mt-2 block text-slate-400">Phone {address.phone}</span>
                 </address>
-                <div className="space-y-1 border-t border-slate-800 pt-3 text-xs">
-                  {expectedShort && (
-                    <p className="text-slate-300">
-                      <span className="text-slate-400">Expected Delivery:</span>{" "}
-                      <span className="font-semibold text-white">{expectedShort}</span>
-                    </p>
-                  )}
-                  <p className="text-slate-400">
-                    Instructions: <span className="text-slate-300">Leave with security if unavailable</span>
-                  </p>
-                </div>
               </div>
             </section>
           )}
@@ -601,32 +496,13 @@ export function OrderDetails({ number }: { number: string }) {
               </dl>
               {paidAt && (
                 <p className="mt-3 text-xs text-slate-400">
-                  Paid via Razorpay ({formatDateTime(paidAt)})
+                  Paid on {formatDateTime(paidAt)}
                 </p>
               )}
             </div>
           </section>
 
           <div className="space-y-3">
-            {delhiveryUrl ? (
-              <a
-                href={delhiveryUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonVariants({ variant: "outline", className: "w-full border-slate-700 bg-[#151E2B] text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800" })}
-              >
-                Track on {courierName} <icons.external size={16} aria-hidden="true" />
-              </a>
-            ) : (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full border-slate-700 bg-[#151E2B] text-slate-200 hover:border-emerald-500/50 hover:bg-slate-800"
-                onClick={() => notShippedModal.current?.showModal()}
-              >
-                Track on {courierName} <icons.external size={16} aria-hidden="true" />
-              </Button>
-            )}
             {!["pending_payment", "cancelled"].includes(order.status) && order.lines.some((line) => line.variant_id !== null) && (
               <>
                 <Button
@@ -662,16 +538,6 @@ export function OrderDetails({ number }: { number: string }) {
           </div>
         </div>
       </div>
-
-      <Modal ref={notShippedModal} title="Shipment not dispatched yet">
-        <p className="text-muted-foreground">
-          Once your product is shipped, we will update your live tracking and {courierName} map link here.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-end gap-3">
-          <Button variant="outline" onClick={() => notShippedModal.current?.close()}>Close</Button>
-          <Link href="/orders" className={buttonVariants()}>Return to Orders</Link>
-        </div>
-      </Modal>
 
       <Modal ref={question} title="Cancel this order?">
         <p className="text-muted-foreground">
