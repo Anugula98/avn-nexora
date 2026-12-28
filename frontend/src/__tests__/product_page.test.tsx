@@ -216,6 +216,13 @@ describe("product page", () => {
     expect(screen.getByRole("cell", { name: "420 g" })).toBeInTheDocument();
   });
 
+  it("names the origin and the manufacturer, and leaves out what is empty", () => {
+    page({ ...tpu, country_of_origin: "India", manufacturer: "AVN Nexora, Bengaluru", packer_importer: "" });
+    expect(screen.getByRole("row", { name: "Country of origin India" })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: "Manufacturer AVN Nexora, Bengaluru" })).toBeInTheDocument();
+    expect(screen.queryByText("Packed or imported by")).not.toBeInTheDocument();
+  });
+
   it("does not show one colour's picture under another colour", () => {
     page({ ...tpu, product_type: "printed_product", media: [
       picture(7, 0, "Main", { variant_id: null, is_primary: true, image_url: "/white.webp" }),

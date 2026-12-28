@@ -1619,6 +1619,9 @@ Create a product.
 | `min_order_quantity` | integer | No | at least 0; at most 2147483647 |
 | `weight_grams` | integer | No | at least 0; at most 2147483647 |
 | `dimensions_cm` | string | No | at most 64 characters |
+| `country_of_origin` | string | No | at most 60 characters |
+| `manufacturer` | string | No | at most 300 characters |
+| `packer_importer` | string | No | at most 300 characters |
 | `is_featured` | boolean | No | — |
 | `is_active` | boolean | No | — |
 | `is_bundle` | boolean | No | — |
@@ -1769,6 +1772,9 @@ Change a product.
 | `min_order_quantity` | integer | No | at least 0; at most 2147483647 |
 | `weight_grams` | integer | No | at least 0; at most 2147483647 |
 | `dimensions_cm` | string | No | at most 64 characters |
+| `country_of_origin` | string | No | at most 60 characters |
+| `manufacturer` | string | No | at most 300 characters |
+| `packer_importer` | string | No | at most 300 characters |
 | `is_featured` | boolean | No | — |
 | `is_active` | boolean | No | — |
 | `is_bundle` | boolean | No | — |
