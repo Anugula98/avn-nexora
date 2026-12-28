@@ -182,7 +182,7 @@ def _phone(raw: str) -> str:
     return digits
 
 
-def _box_size(raw: str) -> tuple[float, float, float]:
+def box_size(raw: str) -> tuple[float, float, float]:
     sizes = [float(n) for n in re.findall(r"\d+(?:\.\d+)?", raw)]
     if len(sizes) != 3 or min(sizes) <= 0.5:
         raise ShippingProviderError(
@@ -349,7 +349,7 @@ class ShiprocketShippingProvider(ShippingProvider):
 
     def _parcel(self, reference: str, payload: dict[str, Any]) -> dict[str, Any]:
         """The fields that outgoing and return orders share."""
-        length, breadth, height = _box_size(str(payload["dimensions_cm"]))
+        length, breadth, height = box_size(str(payload["dimensions_cm"]))
         return {
             "order_id": reference,
             "order_date": timezone.localtime(payload["order_date"]).strftime("%Y-%m-%d %H:%M"),
@@ -668,7 +668,7 @@ class DelhiveryShippingProvider(ShippingProvider):
                 "send. Book this parcel in Delhivery itself."
             )
         phone = _phone(address["phone"])
-        length, breadth, height = _box_size(str(payload["dimensions_cm"]))
+        length, breadth, height = box_size(str(payload["dimensions_cm"]))
         if self._pin(address["pin_code"]).get("pickup" if is_return else "pre_paid") != "Y":
             raise ShippingProviderError(
                 f"Delhivery does not {'collect from' if is_return else 'deliver to'} "

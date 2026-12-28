@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (real box size and weight for the courier)
+
+- **Fixed:** a parcel booked without a box size went to the courier as 20x20x20 cm. Stocked products such as filament now use the box size of the product, stacked flat for several pieces. Orders with a printed product still need the size typed in.
+- **Fixed:** a size with its own weight is now booked with that weight, the same as the checkout uses for the delivery price.
+- **Staff:** what you type in when booking still counts first.
+
 ### 2026-12-29 (no cart reminders while ordering is paused)
 
 - **Fixed:** customers no longer get the *You left something in your cart* email while ordering is paused. When ordering opens again, carts left in the last 24 to 72 hours are reminded as before.

@@ -19,6 +19,7 @@ from integrations.shipping import (
     COURIERS,
     ShippingProvider,
     ShippingProviderError,
+    box_size,
     delivery_price_for_weight,
     get_shipping_provider,
 )
@@ -31,6 +32,7 @@ from shipping.models import Shipment, ShipmentItem, TrackingEvent
 logger = logging.getLogger(__name__)
 
 DEFAULT_WEIGHT_GRAMS = 1000
+DEFAULT_BOX_CM = "20x20x20"
 
 COURIER_TO_ORDER_STATUS: dict[str, str] = {
     "picked_up": Order.STATUS_SHIPPED,
@@ -52,11 +54,33 @@ def catalogue_weight_grams(parcel: list[tuple[OrderLine, int]]) -> int | None:
     """Weight of these (line, quantity) pairs, or None when the catalogue lacks one."""
     total = 0
     for line, quantity in parcel:
-        weight = line.variant.product.weight_grams if line.variant else None
+        weight = line.variant.shipping_weight_grams if line.variant else None
         if not weight:
             return None
         total += weight * quantity
     return total or None
+
+
+def catalogue_box_cm(parcel: list[tuple[OrderLine, int]]) -> str:
+    """The boxes of these (line, quantity) pairs stacked flat, or "" when the catalogue lacks one.
+
+    An estimate for the courier: staff who pack in another box enter its size. Printed products
+    have the size of the item in the catalogue, not of its box, so they count as lacking one.
+    """
+    length = breadth = height = 0.0
+    for line, quantity in parcel:
+        variant = line.variant
+        if variant is None or variant.product.made_to_order:
+            return ""
+        try:
+            low, middle, high = sorted(
+                box_size(variant.dimensions_cm or variant.product.dimensions_cm)
+            )
+        except ShippingProviderError:  # empty, or not three sizes
+            return ""
+        length, breadth = max(length, high), max(breadth, middle)
+        height += low * quantity
+    return f"{length:g}x{breadth:g}x{height:g}" if parcel else ""
 
 
 def courier_payload(
@@ -125,9 +149,9 @@ def create_shipment_for_order(
 
     A company order on credit is shipped before it is paid.
 
-    Without a weight, the catalogue's weights are used, else 1 kg. A courier that gives no tracking
-    number raises, and the order is not marked shipped. ``last_error`` on a created shipment is
-    something staff still have to do, such as booking the pickup.
+    Without a weight or box size, the catalogue's are used, else 1 kg and 20x20x20 cm. A courier
+    that gives no tracking number raises, and the order is not marked shipped. ``last_error`` on a
+    created shipment is something staff still have to do, such as booking the pickup.
     """
     with transaction.atomic():
         order = (
@@ -153,7 +177,7 @@ def create_shipment_for_order(
                 "weight_grams": weight_grams
                 or catalogue_weight_grams(parcel)
                 or DEFAULT_WEIGHT_GRAMS,
-                "dimensions_cm": dimensions_cm or "20x20x20",
+                "dimensions_cm": dimensions_cm or catalogue_box_cm(parcel) or DEFAULT_BOX_CM,
                 "courier": courier,
                 "status": Shipment.STATUS_PENDING,
             },
