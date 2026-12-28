@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**176 migrations** in 30 modules.
+**177 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -39,7 +39,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | catalog | 21 | `0021_product_made_to_order` |
 | checkout | 14 | `0014_seller_details_from_about` |
 | cms | 2 | `0002_aboutsettings` |
-| common | 7 | `0007_notification_and_stock_flags` |
+| common | 8 | `0008_ordering_paused_flag` |
 | editorial | 11 | `0011_service_active_and_more_photos` |
 | events | 1 | `0001_initial` |
 | inventory | 6 | `0006_f1_db_constraints` |
@@ -91,6 +91,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | common | `0005_courier_flags` | Python | Yes |
 | common | `0006_label_management_flag` | Python | Yes |
 | common | `0007_notification_and_stock_flags` | Python | Yes |
+| common | `0008_ordering_paused_flag` | Python | Yes |
 | editorial | `0005_add_policy_and_about_pages` | Python | Yes |
 | editorial | `0008_menu_services_social` | Python | Yes |
 | editorial | `0010_longer_services` | Python | Yes |

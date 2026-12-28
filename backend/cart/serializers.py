@@ -33,6 +33,8 @@ class CartBadgesSerializer(serializers.Serializer):
     authenticated = serializers.BooleanField()
     cart_count = serializers.IntegerField()
     wishlist_count = serializers.IntegerField()
+    # The shop hides its buy buttons while this is true (common/ordering.py).
+    ordering_paused = serializers.BooleanField()
 
 
 class WishlistItemSerializer(serializers.Serializer):

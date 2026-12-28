@@ -54,7 +54,7 @@ Start or resume the payment of an order.
 | Authentication | None needed; with a session, also the `X-CSRFToken` header |
 | View | `payments.views.InitiatePaymentView` |
 | Services | `integrations.payment.get_checkout_provider`, `orders.services.get_order_for_lookup`, `payments.services.initiate_payment` |
-| Related tables | `orders.Order`, `payments.Payment` |
+| Related tables | `common.FeatureFlag`, `orders.Order`, `payments.Payment` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Parameters**

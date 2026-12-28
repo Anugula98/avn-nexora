@@ -5,6 +5,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/dialog";
 import { icons } from "@/components/ui/icons";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useOrderingPaused } from "@/hooks/useOrderingPaused";
+import { ORDERING_PAUSED_MESSAGE } from "@/lib/ordering";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CART_CHANGED, getCartBadges } from "@/services/catalog";
@@ -44,6 +46,7 @@ export function Header({
   const hydrated = useHydrated(); // a click before this would be lost
   const [mobile, setMobile] = useState(false);
   const [badges, setBadges] = useState<Awaited<ReturnType<typeof getCartBadges>>>();
+  const orderingPaused = useOrderingPaused();
   const pathname = usePathname();
   const menu = useRef<HTMLDialogElement>(null);
   const links = tidyMenu(navigation?.length ? navigation : standardNavigation);
@@ -73,6 +76,7 @@ export function Header({
 
   return (
     <header className="store-header">
+      {orderingPaused && <div role="status"><AnnouncementBar item={{ label: ORDERING_PAUSED_MESSAGE, href: "" }} /></div>}
       {announcement && <AnnouncementBar item={announcement} />}
       <Streaks />
       <div className="store-masthead store-width">

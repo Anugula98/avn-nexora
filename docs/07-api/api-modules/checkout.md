@@ -150,7 +150,7 @@ Calculate a checkout: address, shipping, coupon, tax and total.
 | Authentication | None needed; with a session, also the `X-CSRFToken` header |
 | View | `checkout.views.CheckoutSessionCreateView` |
 | Services | `cart.services.get_or_create_cart`, `checkout.services.create_checkout_session` |
-| Related tables | `cart.Cart`, `catalog.ProductVariant`, `checkout.CheckoutSession`, `checkout.Seller`, `promotions.Coupon`, `promotions.CouponRedemption`, `shipping.DeliveryArea` |
+| Related tables | `cart.Cart`, `catalog.ProductVariant`, `checkout.CheckoutSession`, `checkout.Seller`, `common.FeatureFlag`, `promotions.Coupon`, `promotions.CouponRedemption`, `shipping.DeliveryArea` |
 | Called by | `frontend/src/app/checkout/page.tsx` |
 
 **Request body**: the schema does not describe it. The code reads `customer_email`, `address`, `coupon_code`.
@@ -203,7 +203,7 @@ Place the order of a checkout session and start its payment.
 | Authentication | None needed; with a session, also the `X-CSRFToken` header |
 | View | `checkout.views.CheckoutSessionConfirmView` |
 | Services | `accounts.services.remember_delivery_address`, `cart.services.get_or_create_cart`, `checkout.services.confirm_checkout_session`, `integrations.payment.get_checkout_provider`, `payments.services.checkout_payment_payload`, `payments.services.initiate_payment` |
-| Related tables | `accounts.Address`, `accounts.User`, `audit.AuditLog`, `cart.Cart`, `cart.CartItem`, `catalog.ProductVariant`, `checkout.CheckoutSession`, `checkout.Seller`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `orders.Order`, `orders.OrderAddress`, `orders.OrderLine`, `orders.OrderStatusHistory`, `orders.SalesChannel`, `payments.Payment`, `promotions.Coupon`, `promotions.CouponRedemption`, `shipping.DeliveryArea` |
+| Related tables | `accounts.Address`, `accounts.User`, `audit.AuditLog`, `cart.Cart`, `cart.CartItem`, `catalog.ProductVariant`, `checkout.CheckoutSession`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `orders.Order`, `orders.OrderAddress`, `orders.OrderLine`, `orders.OrderStatusHistory`, `orders.SalesChannel`, `payments.Payment`, `promotions.Coupon`, `promotions.CouponRedemption`, `shipping.DeliveryArea` |
 | Called by | `frontend/src/app/checkout/page.tsx` |
 
 **Parameters**

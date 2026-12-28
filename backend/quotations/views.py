@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
 from accounts.services import remember_delivery_address
+from common.ordering import refuse_while_paused
 from printing.services import ModelFilePermissionError, ModelFileStateError
 from quotations.models import QuoteRequest
 from quotations.serializers import (
@@ -136,6 +137,7 @@ class CustomerQuoteCheckoutView(APIView):
 
     @extend_schema(request=QuoteAddressSerializer, responses=QuoteCheckoutSerializer)
     def post(self, request: Request, quote_id: str) -> Response:
+        refuse_while_paused(request.user)
         quote = get_object_or_404(QuoteRequest, id=quote_id)
         serializer = QuoteAddressSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

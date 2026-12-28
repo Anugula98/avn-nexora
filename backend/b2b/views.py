@@ -64,6 +64,7 @@ from b2b.services import (
     submit_rfq,
     verify_organisation,
 )
+from common.ordering import refuse_while_paused
 
 
 class RegisterOrganisationView(APIView):
@@ -351,6 +352,7 @@ class OrganisationPOConvertView(APIView):
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     def post(self, request: Request, org_id: str, po_id: str) -> Response:
+        refuse_while_paused(request.user)
         po = get_object_or_404(PurchaseOrder, id=po_id, organisation_id=org_id)
         shipping_address = request.data.get("shipping_address")
         try:

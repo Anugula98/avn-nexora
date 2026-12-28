@@ -19,6 +19,7 @@ from checkout.sellers import get_default_seller, save_seller
 from checkout.serializers import CheckoutSessionSerializer, SellerSettingsSerializer
 from common import counters
 from common.addresses import clean_delivery_address
+from common.ordering import refuse_while_paused
 from integrations.payment import get_checkout_provider
 from orders.serializers import OrderSerializer
 from payments.services import checkout_payment_payload, initiate_payment
@@ -29,6 +30,7 @@ class CheckoutSessionCreateView(APIView):
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses={201: CheckoutSessionSerializer})
     def post(self, request: Request) -> Response:
+        refuse_while_paused(request.user)
         cart = get_or_create_cart(request._request)
         customer_email = str(request.data.get("customer_email", "")).strip()
         address_data = request.data.get("address") or {}
@@ -70,6 +72,7 @@ class CheckoutSessionConfirmView(APIView):
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=ConfirmedCheckoutSerializer)
     def post(self, request: Request, session_token: str) -> Response:
+        refuse_while_paused(request.user)
         provider = get_checkout_provider()
         if provider is None:
             return Response(

@@ -63,7 +63,7 @@ Read the number of cart and wishlist items for the header.
 | Authentication | None needed |
 | View | `cart.views.CartBadgeView` |
 | Services | `cart.services.get_existing_cart` |
-| Related tables | `cart.Cart`, `cart.WishlistItem` |
+| Related tables | `cart.Cart`, `cart.WishlistItem`, `common.FeatureFlag` |
 | Called by | `frontend/src/services/catalog.ts` |
 
 **Responses**
@@ -78,7 +78,8 @@ Example 200 response (`CartBadges`):
 {
   "authenticated": true,
   "cart_count": 1,
-  "wishlist_count": 1
+  "wishlist_count": 1,
+  "ordering_paused": true
 }
 ```
 

@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { useOrderingPaused } from "@/hooks/useOrderingPaused";
 import { discountFromMrp, formatPrice, hasGst, priceWithGst } from "@/lib/price";
 import { keepClear } from "@/lib/keepClear";
 import { packLine, featuresOf } from "@/lib/productDetails";
@@ -30,6 +31,7 @@ export function ProductInteractive({ product, preview = false, rating }: { produ
 
 function Buying({ rating }: { rating?: RatingSummary }) {
   const choice = useProductChoice();
+  const orderingPaused = useOrderingPaused();
   const { product, preview, selected, inStock, minimum, quantity, busy, cannotBuy, added, error, wishlist, hydrated } = choice;
   const isSaved = Boolean(selected) && wishlist.saved.includes(selected!.id);
   const Title = preview ? "h2" : "h1";
@@ -96,7 +98,7 @@ function Buying({ rating }: { rating?: RatingSummary }) {
                   <icons.wishlist size={24} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
                 </button>
               </div>
-              {!preview && (
+              {!preview && !orderingPaused && (
                 <Button variant="buy" className="h-14 text-[1.0625rem]" loading={busy === "buy"} disabled={cannotBuy} onClick={() => void choice.add("buy")}>
                   Buy now
                 </Button>

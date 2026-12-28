@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
+import { useOrderingPaused } from "@/hooks/useOrderingPaused";
 import { formatPrice } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError, apiRequest } from "@/services/api";
@@ -86,6 +87,7 @@ export default function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const router = useRouter();
+  const orderingPaused = useOrderingPaused();
   const [saveAddress, setSaveAddress] = useState(true);
   const edited = useRef(false);
   const emailEdited = useRef(false);
@@ -241,6 +243,16 @@ export default function CheckoutPage() {
             <Link href="/shop" className={buttonVariants({ variant: "ghost" })}>Continue shopping</Link>
           </div>
         </Card>
+      </div>
+    );
+  }
+
+  if (orderingPaused) {
+    return (
+      <div className="mx-auto max-w-xl space-y-6 py-4">
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Checkout</h1>
+        <Alert tone="info">Ordering is paused for now. Your cart stays as it is. Please come back soon.</Alert>
+        <Link href="/shop" className={buttonVariants({ variant: "outline" })}>Continue shopping</Link>
       </div>
     );
   }

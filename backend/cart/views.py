@@ -17,6 +17,7 @@ from cart.serializers import (
     CartSummarySerializer,
     WishlistItemSerializer,
 )
+from common.ordering import ordering_paused
 
 
 class CartView(APIView):
@@ -45,6 +46,7 @@ class CartBadgeView(APIView):
                     WishlistItem.objects.filter(user_id=request.user.pk).count()
                     if request.user.is_authenticated else 0
                 ),
+                "ordering_paused": ordering_paused(request.user),
             },
             headers={"Cache-Control": "private, no-store"},
         )
