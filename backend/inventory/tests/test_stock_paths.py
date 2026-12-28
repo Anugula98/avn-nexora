@@ -429,6 +429,7 @@ def test_admin_reservations_are_view_only(admin_client: Client) -> None:
     variant, wh = make_variant(), _warehouse()
     adjust_stock(variant_id=variant.pk, warehouse=wh, quantity_delta=5)
     hold = reserve_stock(variant_id=variant.pk, owner_key="session:x", quantity=2)
+    assert hold is not None
     _post_form(admin_client, hold, quantity=1, status="released")
     admin_client.post(
         reverse("admin:inventory_inventoryreservation_delete", args=[hold.pk]), {"post": "yes"}

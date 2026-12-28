@@ -1615,6 +1615,7 @@ Create a product.
 | `highlights` | any | No | — |
 | `warranty_months` | integer | No | at least 0; at most 2147483647 |
 | `lead_time_days` | integer | No | at least 0; at most 2147483647 |
+| `made_to_order` | boolean | No | — |
 | `min_order_quantity` | integer | No | at least 0; at most 2147483647 |
 | `weight_grams` | integer | No | at least 0; at most 2147483647 |
 | `dimensions_cm` | string | No | at most 64 characters |
@@ -1764,6 +1765,7 @@ Change a product.
 | `highlights` | any | No | — |
 | `warranty_months` | integer | No | at least 0; at most 2147483647 |
 | `lead_time_days` | integer | No | at least 0; at most 2147483647 |
+| `made_to_order` | boolean | No | — |
 | `min_order_quantity` | integer | No | at least 0; at most 2147483647 |
 | `weight_grams` | integer | No | at least 0; at most 2147483647 |
 | `dimensions_cm` | string | No | at most 64 characters |
@@ -2131,7 +2133,7 @@ Download the catalogue as CSV.
 | Authentication | Signed session cookie |
 | View | `catalog.views.AdminProductCSVExportView` |
 | Services | `catalog.services.export_products_csv` |
-| Related tables | `catalog.ProductVariant` |
+| Related tables | `catalog.Product`, `catalog.ProductVariant` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Responses**

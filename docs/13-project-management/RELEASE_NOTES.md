@@ -6,6 +6,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-28 (products printed to order)
+
+- **Printed to order:** a tick on a product (*Products > Shipping & Warranty*). The product then never sells out and needs no stock: carts hold nothing, orders take nothing, cancelling puts nothing back, and it is not in the low-stock lists. The shop says *Printed to order* on the card and *Printed after you order. Ready to send in ... business days* on its page.
+- **Product file:** new columns at the end: `key_features`, `dimensions_cm`, `weight_grams`, `lead_time_days`, `made_to_order` and `is_active`. `is_active` = `true` puts a product and its SKU on sale and needs a price; an empty cell changes nothing. Files saved before still fit.
+- **Fixed:** the product import made a second category when the slug of a category does not follow its name (*3D Models & Miniatures*). It now looks for the name first, then the slug.
+- Migration: catalog 0021 (new column). It suits the version before.
+
 ### 2026-12-28 (Services page: a section for every service)
 
 - **New layout of `/services`:** a question form at the top, then a section for every service with its text, short labels, a button and a row of photos. The form makes a support ticket, like the one on About.

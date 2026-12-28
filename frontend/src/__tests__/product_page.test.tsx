@@ -176,6 +176,12 @@ describe("product page", () => {
     const { container } = render(<KeyFacts facts={[]} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("says that a printed-to-order product is made after the order", () => {
+    page({ ...tpu, made_to_order: true, lead_time_days: 5 });
+    expect(screen.getByText("Printed after you order. Ready to send in 5 business days.")).toBeInTheDocument();
+    expect(screen.queryByText(/^In stock/)).not.toBeInTheDocument();
+  });
 });
 
 describe("product details", () => {

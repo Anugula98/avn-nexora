@@ -88,7 +88,7 @@ def test_two_carts_with_the_same_products_the_other_way_round(
     seen = threading.local()
     real = order_services.commit_reservation
 
-    def commit_then_meet(**kwargs: Any) -> int:
+    def commit_then_meet(**kwargs: Any) -> int | None:
         result = real(**kwargs)
         if not getattr(seen, "met", False):
             seen.met = True

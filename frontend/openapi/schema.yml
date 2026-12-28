@@ -9460,6 +9460,11 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+        made_to_order:
+          type: boolean
+          title: Printed to order
+          description: You print it after the order, so it never sells out and needs
+            no stock. The shop shows the lead time instead.
         min_order_quantity:
           type: integer
           maximum: 2147483647
@@ -14638,6 +14643,11 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+        made_to_order:
+          type: boolean
+          title: Printed to order
+          description: You print it after the order, so it never sells out and needs
+            no stock. The shop shows the lead time instead.
         min_order_quantity:
           type: integer
           maximum: 2147483647
@@ -16457,6 +16467,11 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+        made_to_order:
+          type: boolean
+          title: Printed to order
+          description: You print it after the order, so it never sells out and needs
+            no stock. The shop shows the lead time instead.
         min_order_quantity:
           type: integer
           maximum: 2147483647
@@ -16569,6 +16584,7 @@ components:
       - is_featured
       - warranty_months
       - lead_time_days
+      - made_to_order
       - min_order_quantity
       - is_demo
       - is_bundle
@@ -16671,6 +16687,11 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+        made_to_order:
+          type: boolean
+          title: Printed to order
+          description: You print it after the order, so it never sells out and needs
+            no stock. The shop shows the lead time instead.
         min_order_quantity:
           type: integer
           maximum: 2147483647
@@ -16708,6 +16729,7 @@ components:
       - is_featured
       - warranty_months
       - lead_time_days
+      - made_to_order
       - min_order_quantity
       - is_demo
       - is_bundle

@@ -105,6 +105,8 @@ export interface Product {
   key_features?: string;
   warranty_months?: number;
   lead_time_days?: number;
+  /** Printed after the order, so it never sells out. */
+  made_to_order?: boolean;
   min_order_quantity?: number;
   weight_grams?: number | null;
   /** Delivery for one item at its weight; null when the courier prices only at checkout. */

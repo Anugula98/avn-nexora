@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**175 migrations** in 30 modules.
+**176 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -36,7 +36,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | b2b | 6 | `0006_f1_db_constraints` |
 | banners | 1 | `0001_initial` |
 | cart | 2 | `0002_f1_db_constraints` |
-| catalog | 20 | `0020_category_menu_pictures` |
+| catalog | 21 | `0021_product_made_to_order` |
 | checkout | 14 | `0014_seller_details_from_about` |
 | cms | 2 | `0002_aboutsettings` |
 | common | 7 | `0007_notification_and_stock_flags` |

@@ -189,6 +189,15 @@ class Product(models.Model):
     highlights = models.JSONField(default=list, blank=True)
     warranty_months = models.PositiveIntegerField(default=12)
     lead_time_days = models.PositiveIntegerField(default=2)
+    made_to_order = models.BooleanField(
+        "printed to order",
+        default=False,
+        db_default=False,  # the version before this one adds products without it
+        help_text=(
+            "You print it after the order, so it never sells out and needs no stock. The shop "
+            "shows the lead time instead."
+        ),
+    )
     min_order_quantity = models.PositiveIntegerField(default=1)
     weight_grams = models.PositiveIntegerField(null=True, blank=True)
     dimensions_cm = models.CharField(max_length=64, blank=True, default="")
