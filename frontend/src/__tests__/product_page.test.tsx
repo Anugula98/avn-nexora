@@ -216,6 +216,17 @@ describe("product page", () => {
     expect(screen.getByRole("cell", { name: "420 g" })).toBeInTheDocument();
   });
 
+  it("does not show one colour's picture under another colour", () => {
+    page({ ...tpu, product_type: "printed_product", media: [
+      picture(7, 0, "Main", { variant_id: null, is_primary: true, image_url: "/white.webp" }),
+      picture(8, 1, "White vase", { image_url: "/white.webp" }), picture(9, 2, "Red vase", { image_url: "/red.webp" }),
+    ] });
+    expect(screen.queryByRole("group", { name: "Pictures" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Red" }));
+    expect(screen.getByRole("img", { name: "Red vase" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Pictures" })).not.toBeInTheDocument();
+  });
+
   it("says that a printed-to-order product is made after the order", () => {
     page({ ...tpu, made_to_order: true, lead_time_days: 5 });
     expect(screen.getByText("Printed after you order. Ready to send in 5 business days.")).toBeInTheDocument();

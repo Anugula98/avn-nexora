@@ -77,6 +77,7 @@ NOT_PRIVATE = {
     "pk",  # published CMS pages, images and documents
     "variant_id",  # catalogue variant; cart and wishlist rows are looked up by the signed-in user
     "session_token",  # checkout session: the random token is the key, as for a guest
+    "token",  # unsubscribe link: the signed address in it is the key
 }
 
 

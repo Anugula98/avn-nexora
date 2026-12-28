@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from checkout.serializers import PublicSellerSerializer
@@ -100,6 +101,34 @@ class OrderSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = fields
+
+
+class OrderRefundSerializer(serializers.Serializer):
+    amount_inr = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
+    status = serializers.ChoiceField(choices=["pending", "processed"], read_only=True)
+    created_at = serializers.DateTimeField(read_only=True)
+
+
+class OrderDetailSerializer(OrderSerializer):
+    """One order with its refunds. Lists leave them out: they would cost a query per order."""
+
+    refunds = serializers.SerializerMethodField()
+
+    class Meta(OrderSerializer.Meta):
+        fields = [*OrderSerializer.Meta.fields, "refunds"]
+        read_only_fields = fields
+
+    @extend_schema_field(OrderRefundSerializer(many=True))
+    def get_refunds(self, order: Order) -> list[dict]:
+        """Oldest first. A failed refund is left out: the customer did not get that money."""
+        from payments.models import Refund
+
+        refunds = (
+            Refund.objects.filter(payment__order_id=order.pk)
+            .exclude(status=Refund.STATUS_FAILED)
+            .order_by("created_at", "pk")
+        )
+        return list(OrderRefundSerializer(refunds, many=True).data)
 
 
 class AdminOrderAddressUpdateSerializer(serializers.Serializer):

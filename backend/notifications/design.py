@@ -45,15 +45,31 @@ HEADINGS = {
     EmailTemplate.EVENT_RETURN_REJECTED: "About your return",
     EmailTemplate.EVENT_REFUND_ISSUED: "Your refund is on its way",
     EmailTemplate.EVENT_INVOICE_READY: "Your invoice",
+    EmailTemplate.EVENT_DELIVERY_DELAYED: "Your order is running late",
+    EmailTemplate.EVENT_REVIEW_REQUEST: "How is your order?",
+    EmailTemplate.EVENT_CART_REMINDER: "You left something in your cart",
+    EmailTemplate.EVENT_QUOTE_EXPIRING: "Your quote ends soon",
+    EmailTemplate.EVENT_WELCOME: "Welcome",
+    EmailTemplate.EVENT_ORDER_ALERT: "You have a new order",
 }
 #: Emails that repeat neither the products nor the amounts.
-SHORT = {EmailTemplate.EVENT_INVOICE_READY}
+SHORT = {EmailTemplate.EVENT_INVOICE_READY, EmailTemplate.EVENT_REVIEW_REQUEST}
+#: Emails to the shop itself: no greeting to the customer and no "need help".
+TO_THE_SHOP = {EmailTemplate.EVENT_ORDER_ALERT}
 #: Emails that say where the parcel goes.
 WITH_ADDRESS = {
     EmailTemplate.EVENT_ORDER_PAID,
     EmailTemplate.EVENT_ORDER_PROCESSING,
     EmailTemplate.EVENT_ORDER_SHIPPED,
     EmailTemplate.EVENT_OUT_FOR_DELIVERY,
+    EmailTemplate.EVENT_ORDER_ALERT,
+}
+
+#: Emails that are not about one order.
+WITHOUT_ORDER = {
+    EmailTemplate.EVENT_CART_REMINDER,
+    EmailTemplate.EVENT_QUOTE_EXPIRING,
+    EmailTemplate.EVENT_WELCOME,
 }
 
 
@@ -163,7 +179,13 @@ def sample_order() -> dict[str, Any]:
 
 
 def html_email(
-    *, event_key: str, subject: str, body: str, order: dict[str, Any] | None = None
+    *,
+    event_key: str,
+    subject: str,
+    body: str,
+    order: dict[str, Any] | None = None,
+    name: str = "",
+    unsubscribe: str = "",
 ) -> str:
     from checkout.sellers import public_company
 
@@ -184,6 +206,9 @@ def html_email(
             if done
             else [],
             "order": order,
+            "name": "" if event_key in TO_THE_SHOP else (order or {}).get("name") or name,
+            "to_the_shop": event_key in TO_THE_SHOP,
+            "unsubscribe": unsubscribe,
             "show_lines": bool(order) and event_key not in SHORT,
             "show_address": bool(order) and event_key in WITH_ADDRESS,
         },

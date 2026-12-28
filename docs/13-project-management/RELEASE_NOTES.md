@@ -13,6 +13,22 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Fixed:** a visitor who chose light mode saw the dark page for a moment on every visit.
 - Migration: banners 0002 (two new columns). It suits the version before.
 
+### 2026-12-28 (3D files can be uploaded again)
+
+- **Fixed:** since the move to avnnexora.com, browsers blocked the upload of 3D files for custom prints. The shop now allows the API's own address (`PUBLIC_API_ORIGIN`), which is fixed when the shop is built: press **Deploy**.
+- No migrations, no settings to change.
+
+### 2026-12-28 (reminders, order alert and welcome email)
+
+- **Review request:** 5 days after delivery, to customers with an account, for products they have not reviewed. At most one in 14 days.
+- **Cart reminder:** 24 hours after the last change, to signed-in customers with a confirmed address, for products in stock. At most one in 30 days, and not after an order.
+- **Delivery delayed:** the day after the expected date, once per order. **Quote ends soon:** within 48 hours of its end. **Welcome:** after the customer confirms the address.
+- **New order alert to the shop** for every paid order and every company order on credit. Choose the addresses under *Seller > New order alerts to*; empty means the seller's email. An answer goes to the customer.
+- **Unsubscribe:** review requests and cart reminders have a link. It asks first, because mail scanners open links. Addresses are in Django admin under *Unsubscribed addresses*. Order emails go on.
+- Reminders go out between 10 am and 7 pm. Each kind can be switched off under *Email templates*.
+- **For the privacy page:** name the review requests, the cart reminders and how to stop them.
+- Migrations: checkout 0015, notifications 0006.
+
 ### 2026-12-28 (designed emails, and an email for every step)
 
 - **Design:** customer emails have the shop's name, the progress of the order, the products, the amounts in rupees, the address, one button and the contact details. The plain text goes along for old mail programs. Inboxes show the shop's name as the sender, and answers go to the seller's email.

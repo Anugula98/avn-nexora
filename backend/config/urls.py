@@ -19,6 +19,7 @@ from editorial.storefront import (
     published_storefront,
 )
 from labels.scan import scan_view
+from notifications.unsubscribe import unsubscribe_view
 from orders.oms import oms_detail_view, oms_list_view
 
 urlpatterns = [
@@ -49,6 +50,9 @@ urlpatterns = [
     path("api/banners/", include("banners.urls")),
     path("api/schema/", ApiSchemaView.as_view(), name="api-schema"),
     path("api/docs/", ApiDocsView.as_view(url_name="api-schema"), name="api-docs"),
+    path(
+        "api/email/unsubscribe/<str:token>/", unsubscribe_view, name="email-unsubscribe"
+    ),
     path("api/v1/", include("accounts.urls")),
     path("api/v1/", include("catalog.urls")),
     path("api/v1/", include("tax.urls")),

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Email settings | {{ company.company_name }}</title>
+</head>
+<body style="margin:0;padding:48px 16px;background-color:#eef3f6;color:#10202b;font-family:Arial,Helvetica,sans-serif;line-height:1.5;">
+<main style="max-width:480px;margin:0 auto;padding:28px 24px;background-color:#ffffff;border:1px solid #c9d6dd;border-radius:12px;">
+{% if done %}<h1 style="margin:0 0 12px;font-size:24px;">You are unsubscribed</h1>
+<p>{{ email }} gets no more review requests or cart reminders from us. We still email you about your orders, returns and quotes.</p>
+{% elif email %}<h1 style="margin:0 0 12px;font-size:24px;">Stop these emails?</h1>
+<p>{{ email }} will get no more review requests or cart reminders. We still email you about your orders, returns and quotes.</p>
+<form method="post"><button type="submit" style="min-height:48px;padding:0 24px;border:0;border-radius:8px;background-color:#087a99;color:#ffffff;font-size:16px;font-weight:bold;cursor:pointer;">Unsubscribe</button></form>
+{% else %}<h1 style="margin:0 0 12px;font-size:24px;">This link does not work</h1>
+<p>Please open the link in the email again, or write to us{% if company.email %} at <a href="mailto:{{ company.email }}" style="color:#076f8c;">{{ company.email }}</a>{% endif %}.</p>
+{% endif %}<p style="margin-bottom:0;"><a href="{{ shop_url }}" style="color:#076f8c;">Go to the shop</a></p>
+</main>
+</body>
+</html>

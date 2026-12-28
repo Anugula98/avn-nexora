@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { contentSecurityPolicy } from "./src/lib/csp";
 
 const backend = process.env.INTERNAL_API_URL?.replace(/\/$/, "");
+// Where browsers send 3D files: the API's own address, if it has one (backend: PUBLIC_API_ORIGIN).
+const uploads = process.env.PUBLIC_API_ORIGIN || backend;
 const nextConfig: NextConfig = {
   output: "standalone",
   // Django routes end in "/". Without this, Next strips the slash, Django redirects back to it,
@@ -18,8 +20,7 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          // Report only for now (PROD-103): the browser tests fail on any report.
-          { key: "Content-Security-Policy", value: contentSecurityPolicy(backend, process.env.NEXT_PUBLIC_SENTRY_DSN) },
+          { key: "Content-Security-Policy", value: contentSecurityPolicy(uploads, process.env.NEXT_PUBLIC_SENTRY_DSN) },
         ],
       },
     ];
