@@ -124,7 +124,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Screen | Own actions |
 | --- | --- |
-| media assets | Activate selected; Deactivate / Archive selected |
+| media assets | Activate selected; Deactivate / Archive selected; Mark as 3D preview (not a photo); Mark as photo |
 | media links | Activate selected; Deactivate / Archive selected |
 
 ### Commands
