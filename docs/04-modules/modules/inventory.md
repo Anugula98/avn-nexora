@@ -210,7 +210,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md), [events](events.md)
-- **Used by:** [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [labels](labels.md), [manufacturing](manufacturing.md), [orders](orders.md), [returns](returns.md)
+- **Used by:** [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [labels](labels.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [returns](returns.md)
 - **Tests** in `backend/inventory/tests/`: `test_adjustment_second_person.py`, `test_inventory.py`, `test_receive_goods.py`, `test_stock_paths.py`, `test_stock_reconciliation.py`, `test_stock_recount.py`, `test_stock_single_source.py`, `test_unsellable_bins.py`, `test_wms_procurement.py`
 
 <!-- generated:end -->

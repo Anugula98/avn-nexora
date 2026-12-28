@@ -341,7 +341,7 @@ Read one order: its owner, or a guest with the order's email or token.
 | 200 | Success |
 | 404 | Not found, not visible to this caller, or hidden by a feature flag |
 
-Example 200 response (`Order`):
+Example 200 response (`OrderDetail`):
 
 ```json
 {

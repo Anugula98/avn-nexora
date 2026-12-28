@@ -25,6 +25,11 @@ FIELD_TEXTS = {
         "The registered owner, as on the PAN. A sole proprietor enters their own name. "
         "Printed on invoices next to the company name.",
     ),
+    "order_alert_emails": (
+        "New order alerts to",
+        "Gets an email for every new order. Several addresses: put a comma between them. "
+        "Empty: the email above.",
+    ),
     "contact_email": ("Email", "Shown on the shop and in the policies."),
     "contact_phone": ("Mobile number", "Shown on the shop, for example +91 98765 43210."),
     "address": ("Address", "The full address with PIN code. Shown on the shop and on invoices."),
@@ -134,6 +139,7 @@ class SellerAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin)
                 "fields": (
                     ("trade_name", "legal_name"),
                     ("contact_email", "contact_phone"),
+                    "order_alert_emails",
                     "address",
                     ("city", "support_hours"),
                     ("state_name", "state_code"),

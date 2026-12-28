@@ -33,6 +33,7 @@ AUDITED_FIELDS = (
     "address",
     "city",
     "contact_email",
+    "order_alert_emails",
     "contact_phone",
     "support_hours",
     *PRIVATE_FIELDS,
@@ -106,6 +107,15 @@ def public_company() -> dict[str, str]:
         "gstin": seller.gstin,
         "support_hours": seller.support_hours,
     }
+
+
+def order_alert_recipients() -> list[str]:
+    """Who hears about a new order: the addresses in the seller's details, or its contact email."""
+    seller = Seller.objects.filter(is_default=True).first()
+    if seller is None:
+        return []
+    chosen = [part.strip() for part in seller.order_alert_emails.split(",") if part.strip()]
+    return list(dict.fromkeys(chosen)) or [seller.contact_email]
 
 
 def charges_gst() -> bool:
