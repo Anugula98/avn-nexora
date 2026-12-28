@@ -56,3 +56,34 @@ describe("prices before and with GST", () => {
     expect(gstSuffix("0.00")).toBe("");
   });
 });
+
+// E-Commerce Rules 2020, rule 4(13): a reduction is shown with the lowest price of the 30 days before it.
+describe("the lowest price beside a discount", () => {
+  const show = (values: object) => {
+    const product = {
+      id: 1, name: "PLA+", slug: "pla", product_type: "filament", brand_name: "AVN", category_name: "PLA",
+      short_description: "", media: [],
+      variants: [{
+        id: 1, sku: "P1", title: "Black", price_inr: "649.00", mrp_inr: "1299.00", gst_rate: "0.00",
+        hsn_code: "3916", colour: "Black", colour_hex: "", material: "PLA+", is_active: true,
+        stock_status: "in_stock", low_stock_count: null, ...values,
+      }],
+    } as unknown as Product;
+    render(<><ProductCard product={product} /><ProductInteractive product={product} /></>);
+  };
+
+  it("names the earlier price on the card and the product page", () => {
+    show({ prior_price_inr: "799.00" });
+    expect(screen.getAllByText("Lowest price in the 30 days before: ₹799")).toHaveLength(2);
+  });
+
+  it("names the price itself when it never changed", () => {
+    show({ prior_price_inr: null });
+    expect(screen.getAllByText("Lowest price in the last 30 days: ₹649")).toHaveLength(2);
+  });
+
+  it("says nothing without a discount", () => {
+    show({ mrp_inr: null, prior_price_inr: "799.00" });
+    expect(screen.queryByText(/Lowest price/)).not.toBeInTheDocument();
+  });
+});

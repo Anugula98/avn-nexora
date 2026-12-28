@@ -2118,11 +2118,11 @@ Example 201 response (`ProductVariant`):
   "sale_starts_at": "2026-12-17T10:30:00+05:30",
   "sale_ends_at": "2026-12-17T10:30:00+05:30",
   "effective_price_inr": 1.0,
+  "prior_price_inr": "499.00",
   "gst_rate": "499.00",
   "hsn_code": "text",
   "colour": "text",
-  "colour_hex": "text",
-  "material": "text"
+  "colour_hex": "text"
 }
 ```
 

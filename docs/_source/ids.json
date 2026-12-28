@@ -442,6 +442,7 @@
   "catalog.StockAlert": 167,
   "catalog.VariantAttributeValue": 53,
   "catalog.VariantCompatibility": 7,
+  "catalog.VariantPrice": 178,
   "checkout.CheckoutSession": 95,
   "checkout.Seller": 43,
   "cms.AboutSettings": 153,

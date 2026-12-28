@@ -24,6 +24,8 @@ export interface CardVariant {
   price: number;
   gstRate: number;
   mrp: number | null;
+  /** The lowest price in the 30 days before this one, or null when it never changed. */
+  prior: number | null;
   discount: number;
   inStock: boolean;
   photo: CardPhoto | null;
@@ -113,6 +115,7 @@ function mapVariant(variant: ProductVariant, product: Product, repeated: Set<str
     price: Number(variant.price_inr),
     gstRate: Number(variant.gst_rate),
     mrp: discount > 0 ? Number(variant.mrp_inr) : null,
+    prior: variant.prior_price_inr ? Number(variant.prior_price_inr) : null,
     discount,
     inStock: variant.stock_status === "in_stock",
     photo: photoOf(product.media.find((media) => media.variant_id === variant.id)),

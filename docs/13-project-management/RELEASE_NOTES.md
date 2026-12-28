@@ -13,6 +13,15 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Fixed:** a visitor who chose light mode saw the dark page for a moment on every visit.
 - Migration: banners 0002 (two new columns). It suits the version before.
 
+### 2026-12-28 (lowest price of 30 days beside every discount)
+
+- **Shop:** a product with a discount from MRP also shows *Lowest price in the 30 days before: ₹799*, on cards, product pages and quick view. When the price never changed it says *Lowest price in the last 30 days* with the price itself. For the E-Commerce Rules, rule 4(13), from 1 January 2027.
+- **How it counts:** the lowest price in the 30 days before the present price began. After an increase it can be lower than the present price.
+- **Price history:** the shop now keeps every selling price with its date, however it was changed (*Catalog > Earlier prices*).
+- **To do after the deploy:** older changes were not kept, so the present price counts from the day a product was made. If a price changed in the last 30 days, a superuser adds the earlier price under *Earlier prices*.
+- **Open for the lawyer:** whether "50% off" MRP may stay as it is beside the lowest price ([PROD-006](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-006)).
+- Migrations: catalog 0023.
+
 ### 2026-12-28 (3D files can be uploaded again)
 
 - **Fixed:** since the move to avnnexora.com, browsers blocked the upload of 3D files for custom prints. The shop now allows the API's own address (`PUBLIC_API_ORIGIN`), which is fixed when the shop is built: press **Deploy**.

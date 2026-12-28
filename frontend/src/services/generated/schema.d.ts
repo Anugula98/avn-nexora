@@ -7744,6 +7744,8 @@ export interface components {
              */
             readonly effective_price_inr: number;
             /** Format: decimal */
+            readonly prior_price_inr: string | null;
+            /** Format: decimal */
             gst_rate: string;
             hsn_code: string;
             colour: string;

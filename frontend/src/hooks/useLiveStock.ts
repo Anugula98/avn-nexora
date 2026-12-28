@@ -20,7 +20,7 @@ export function useLiveStock(slug: string | null, initial: ProductVariant[]): Pr
   return initial.map((variant) => {
     const now = live.variants.find((item) => item.id === variant.id);
     if (!now) return { ...variant, stock_status: "out_of_stock", low_stock_count: null }; // withdrawn
-    const { stock_status, low_stock_count, price_inr, mrp_inr } = now;
-    return { ...variant, stock_status, low_stock_count, price_inr, mrp_inr };
+    const { stock_status, low_stock_count, price_inr, mrp_inr, prior_price_inr } = now;
+    return { ...variant, stock_status, low_stock_count, price_inr, mrp_inr, prior_price_inr };
   });
 }

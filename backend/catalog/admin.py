@@ -53,6 +53,7 @@ from catalog.models import (
     StockAlert,
     VariantAttributeValue,
     VariantCompatibility,
+    VariantPrice,
     VerificationStatusChoices,
 )
 from catalog.services import (
@@ -1862,6 +1863,52 @@ class ProtectedTagAdmin(TagAdmin):
         if not self.has_merge_permission(request):
             raise PermissionDenied
         return super().merge_tags_view(request)
+
+
+class VariantPriceForm(forms.ModelForm):
+    def clean(self) -> dict[str, Any]:
+        data = super().clean() or {}
+        variant, since = data.get("variant"), data.get("since")
+        if variant and since:
+            now = variant.selling_prices.first()
+            if now is not None and since >= now.since:
+                raise forms.ValidationError(
+                    "Enter a day before the present price began. To change the present price, "
+                    "edit the product."
+                )
+        return data
+
+
+@admin.register(VariantPrice)
+class VariantPriceAdmin(ModelAdmin):
+    """The shop writes it. A superuser can add an earlier price that it does not know of."""
+
+    form = VariantPriceForm
+    list_display = ("variant", "price_inr", "since")
+    list_filter = ("since",)
+    list_select_related = ("variant",)
+    search_fields = ("variant__sku", "variant__product__name")
+    autocomplete_fields = ("variant",)
+
+    def has_change_permission(self, request: HttpRequest, obj: object = None) -> bool:
+        return False
+
+    def has_delete_permission(self, request: HttpRequest, obj: object = None) -> bool:
+        return False
+
+    def save_model(self, request: HttpRequest, obj: VariantPrice, form: Any, change: bool) -> None:
+        super().save_model(request, obj, form, change)
+        record_audit_event(  # transaction-ok: Django admin's own transaction
+            action="create",
+            model_name="catalog.VariantPrice",
+            object_id=str(obj.pk),
+            actor=request.user,
+            new_values={
+                "sku": obj.variant.sku,
+                "price_inr": str(obj.price_inr),
+                "since": obj.since.isoformat(),
+            },
+        )
 
 
 @admin.register(StockAlert)

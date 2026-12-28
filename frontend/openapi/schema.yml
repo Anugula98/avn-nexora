@@ -17150,6 +17150,12 @@ components:
           description: Return active flash sale price if currently within window,
             else regular price.
           readOnly: true
+        prior_price_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
         gst_rate:
           type: string
           format: decimal
@@ -17202,6 +17208,7 @@ components:
       - sale_starts_at
       - sale_ends_at
       - effective_price_inr
+      - prior_price_inr
       - gst_rate
       - hsn_code
       - colour

@@ -145,6 +145,7 @@ VIEW_ONLY_MODELS: frozenset[str] = frozenset(
         "accounting.AccountingExport",
         "audit.AuditLog",
         "catalog.StockAlert",
+        "catalog.VariantPrice",
         "checkout.CheckoutSession",
         "events.DomainEvent",
         "inventory.InventoryMovement",
