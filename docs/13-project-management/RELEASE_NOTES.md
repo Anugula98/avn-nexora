@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-28 (3D files can be uploaded again)
+
+- **Fixed:** since the move to avnnexora.com, browsers blocked the upload of 3D files for custom prints. The shop now allows the API's own address (`PUBLIC_API_ORIGIN`), which is fixed when the shop is built: press **Deploy**.
+- No migrations, no settings to change.
+
 ### 2026-12-28 (reminders, order alert and welcome email)
 
 - **Review request:** 5 days after delivery, to customers with an account, for products they have not reviewed. At most one in 14 days.
