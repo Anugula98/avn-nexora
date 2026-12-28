@@ -7,7 +7,8 @@ import { PagePicture, ownPictures } from "@/components/ui/page-picture";
 import { WhatsAppIcon } from "@/components/ui/social-icons";
 import { getCompany, getServices } from "@/services/storefront";
 
-export const revalidate = 30;
+/** Not made during the build: the API is away then, and the first visitor after a deploy got "Page not found". */
+export const dynamic = "force-dynamic";
 
 /** An icon for a service without a picture, by the page it leads to. */
 const serviceIcons = { "/custom-print": icons.customPrint, "/b2b": icons.corporate, "/shop": icons.filaments, "/support": icons.support };

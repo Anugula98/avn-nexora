@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   description: "Shop 3D printing products by brand.",
   alternates: { canonical: "/brands" },
 };
-export const revalidate = 30;
+/** Not made during the build: the API is away then, and the first visitor after a deploy got "Page not found". */
+export const dynamic = "force-dynamic";
 
 export default async function BrandsPage() {
   const brands = (await getStorefront())?.brands ?? [];
