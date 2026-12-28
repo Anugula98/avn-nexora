@@ -10,7 +10,7 @@ const python = process.env.E2E_PYTHON ? `"${path.resolve(process.env.E2E_PYTHON)
 const stackScript = `"${path.resolve(__dirname, "..", "scripts", "e2e_stack.py")}"`;
 
 // Key journeys repeated in every browser and at every width.
-const keyJourneys = /journeys[\\/](purchase|support|custom-print)\.spec\.ts|security\.spec\.ts/;
+const keyJourneys = /zz_diag|journeys[\\/](purchase|support|custom-print)\.spec\.ts|security\.spec\.ts/;
 const tablet = { width: 820, height: 1180 };
 const phone = { width: 390, height: 844 };
 
@@ -27,9 +27,9 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["github"], ["html", { open: "never" }], ["json", { outputFile: "test-results/results.json" }]] : "list",
   use: {
     baseURL,
-    trace: "retain-on-failure",
+    trace: "off",
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    video: "off",
   },
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
