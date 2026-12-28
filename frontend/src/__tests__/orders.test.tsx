@@ -125,6 +125,46 @@ describe("one order", () => {
     expect(screen.queryByRole("button", { name: "Cancel Order" })).not.toBeInTheDocument();
   });
 
+  const invented = /4:00|OTP|security|Hub|On Time|On Schedule|Live on Map/i;
+  const shown = async (value: CustomerOrder, shipment: object | null = null) => {
+    mockApi([{ path: "/orders/AVN-1/", body: value }, tracking(shipment)]);
+    const { container } = render(<OrderDetails number="AVN-1" />);
+    await screen.findByRole("heading", { level: 1, name: "Order AVN-1" });
+    return container;
+  };
+
+  it("promises no more than the order's own delivery date", async () => {
+    const page = await shown(order({ expected_delivery_date: "2026-12-31", estimated_days: 3 }));
+    expect(screen.getByText(/^Expected delivery: .*31 Dec/)).toBeInTheDocument();
+    expect(page).not.toHaveTextContent(invented);
+    expect(screen.getAllByText(/^Expected: 31 Dec/)).toHaveLength(1); // the delivery, not the shipping
+    expect(page).not.toHaveTextContent("Delhivery"); // no courier has the parcel yet
+    expect(screen.queryByRole("link", { name: /Track on/ })).not.toBeInTheDocument();
+  });
+
+  it.each(["cancelled", "return_requested", "returned", "refunded", "delivered"])("shows no delivery date for a %s order", async (status) => {
+    const page = await shown(order({ status, expected_delivery_date: "2026-12-31", estimated_days: 3 }));
+    expect(page).not.toHaveTextContent(/expected|delivery date|once your order ships/i);
+    expect(page).not.toHaveTextContent(invented);
+  });
+
+  it("shows a returned order as returned, not as just paid", async () => {
+    const at = "2026-12-20T10:00:00Z";
+    await shown(order({ status: "returned", status_history: ["paid", "shipped", "delivered", "returned"].map((to_status) => ({ to_status, created_at: at })) }));
+    const steps = within(screen.getByRole("list", { name: "Order progress" })).getAllByRole("listitem");
+    expect(steps.at(-1)).toHaveTextContent("Returned");
+    expect(steps).toHaveLength(5);
+  });
+
+  it.each([
+    ["Delhivery", "https://www.delhivery.com/track-v2/package/DEMO123"],
+    ["DEMO Courier", null], // we do not know its address
+  ])("links to the parcel at %s only when its page is known", async (courier, href) => {
+    await shown(order({ status: "shipped" }), { awb_number: "DEMO123", courier, status: "in_transit", events: [] });
+    const link = screen.queryByRole("link", { name: /Track on/ });
+    expect(link?.getAttribute("href") ?? null).toBe(href);
+  });
+
   it("still shows the order when the courier's updates fail", async () => {
     mockApi([{ path: "/orders/AVN-1/", body: order() }, { path: "/orders/AVN-1/tracking/", status: 503 }]);
     render(<OrderDetails number="AVN-1" />);
