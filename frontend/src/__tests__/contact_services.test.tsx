@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ServicesPage from "@/app/services/page";
+import { ServiceEnquiryForm } from "@/components/services/ServiceEnquiryForm";
 import { ContactList } from "@/components/contact/ContactList";
 import { SocialLinks } from "@/components/contact/SocialLinks";
 import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
@@ -9,7 +10,7 @@ import { helpLink } from "@/components/layout/menu";
 
 let path = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => path, notFound: () => { throw new Error("not found"); } }));
-afterEach(() => { path = "/"; vi.unstubAllGlobals(); });
+afterEach(() => { path = "/"; vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 const chat = { href: "https://wa.me/919876543210?text=Hi", number: "919876543210", message: "Hi" };
 const contact = {
@@ -78,21 +79,52 @@ describe("WhatsApp button", () => {
 });
 
 it("shows the services that staff offer", async () => {
+  vi.stubEnv("NEXT_PUBLIC_API_URL", "https://shop.example/api/v1");
   vi.stubGlobal("fetch", vi.fn(async (url: string) => ({
     ok: true, status: 200,
     json: async () => url.includes("/services/") ? {
       title: "Services", seoTitle: "", seoDescription: "", heroTitle: "Parts from your idea", heroText: "", heroPicture: null,
-      services: [{ title: "Prototypes", text: "Check the fit.", link_label: "Print one", href: "/custom-print", picture: null }],
+      services: [{ title: "Prototypes", text: "Check the fit.", link_label: "Print one", href: "/custom-print", picture: null }, {
+        title: "Small batches", text: "Many of one.\n\nFor teams.", link_label: "Ask", href: "/b2b", picture: null, materials: ["PETG"],
+        pictures: [{ src: "/media/a.jpg", srcset: "/media/a.jpg 960w", alt: "Twelve grey brackets" }],
+      }],
       steps: [{ title: "Send your file", text: "STL or STEP." }],
     } : { contact },
   })));
   render(await ServicesPage());
   expect(screen.getByRole("heading", { level: 1, name: "Parts from your idea" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /Prototypes/ })).toHaveAttribute("href", "/custom-print");
+  expect(screen.getByRole("link", { name: "Print one: Prototypes" })).toHaveAttribute("href", "/custom-print");
+  expect(screen.getByRole("link", { name: "Small batches" })).toHaveAttribute("href", "#small-batches");
+  expect(screen.getByText("For teams.")).toBeInTheDocument();
+  expect(screen.getByText("PETG")).toBeInTheDocument();
+  expect(screen.getByRole("img", { name: "Twelve grey brackets" })).toHaveAttribute("srcset", "https://shop.example/media/a.jpg 960w");
+  expect(screen.getAllByRole("heading", { name: "Our prints" })).toHaveLength(1);
   expect(screen.getByRole("link", { name: "Ask on WhatsApp" })).toHaveAttribute("href", chat.href);
   expect(screen.getByText("Send your file")).toBeInTheDocument();
 });
 
 it("no longer sends visitors of a category to Compare", () => {
   expect(helpLink({ label: "Filaments", href: "/categories/filaments" }).href).toBe("/support");
+});
+
+it("sends a question about a service as a support ticket", async () => {
+  const post = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => new Response(
+    JSON.stringify({ ticket_number: "T-1", status: "open", message: "Received." }),
+    { status: 201, headers: { "Content-Type": "application/json" } },
+  ));
+  vi.stubGlobal("fetch", post);
+  render(<ServiceEnquiryForm services={["Small batches"]} />);
+  const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  type("Your name", "Demo Buyer");
+  type("Email", "buyer@example.com");
+  type("Company (optional)", "Demo Works");
+  type("Service", "Small batches");
+  type("Message", "Twelve brackets in PETG, please.");
+  fireEvent.submit(screen.getByRole("form", { name: "Ask about your project" }));
+  await waitFor(() => expect(screen.getByText("Received. Reference: T-1")).toBeInTheDocument());
+  const call = post.mock.calls.find(([url]) => url.includes("/cms/contact/"))!;
+  expect(JSON.parse(String(call[1]?.body))).toMatchObject({
+    topic: "custom_print", subject: "Service: Small batches", message: "Company: Demo Works\n\nTwelve brackets in PETG, please.",
+  });
+  expect(screen.getByLabelText("Message")).toHaveValue("");
 });

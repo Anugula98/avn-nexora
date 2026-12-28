@@ -29,10 +29,6 @@ main:has(> .h3d) { max-width: none; padding: 0; }
 .h3d-filters button { min-height: 2.75rem; padding: 0 1.05rem; border: 1px solid var(--border-input); border-radius: var(--radius-button); color: var(--text-muted); font-size: 0.9375rem; font-weight: 600; }
 .h3d-filters button:hover { border-color: var(--accent-text); color: var(--text-primary); }
 .h3d-filters button[aria-pressed="true"] { border-color: var(--accent-text); background: var(--bg-selected); color: var(--text-primary); }
-.rail-arrows { display: flex; gap: 0.5rem; }
-.rail-arrows button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--border-input); border-radius: 50%; background: var(--bg-surface); }
-.rail-arrows button:hover { border-color: var(--accent-text); }
-.rail-arrows button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 .h3d-section > .rail-arrows { justify-content: flex-end; margin-top: 1rem; }
 .h3d-text-link { color: var(--accent-text); font-weight: 600; text-underline-offset: 4px; }
 .h3d-text-link:hover { text-decoration: underline; }

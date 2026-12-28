@@ -16,7 +16,10 @@ export function PagePicture({ picture, own, alt = "", sizes, first = false, clas
 }) {
   const src = picture ? editorialImageUrl(picture.src) : own;
   if (!src) return null;
-  const srcSet = picture?.srcset.split(", ").map((item) => editorialImageUrl(item)).join(", ");
+  const srcSet = picture?.srcset.split(", ").map((item) => {
+    const [url, width] = item.split(" "); // the width stays outside the address, or it is encoded into it
+    return width ? `${editorialImageUrl(url)} ${width}` : editorialImageUrl(item);
+  }).join(", ");
   return (
     // eslint-disable-next-line @next/next/no-img-element -- already resized by Wagtail, or a small file of our own
     <img

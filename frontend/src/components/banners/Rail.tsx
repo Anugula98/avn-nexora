@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { icons } from "@/components/ui/icons";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import "./banners.css";
 
 /**
  * For a list that scrolls sideways: the ref and scroll handler of the list, and buttons that move

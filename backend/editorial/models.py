@@ -219,7 +219,20 @@ class OfferedServiceBlock(ServiceBlock):
     visible = blocks.BooleanBlock(
         default=True, required=False, help_text="Tick this only for a service you offer now."
     )
-    text = blocks.CharBlock(max_length=300)
+    text = blocks.TextBlock(
+        max_length=900, rows=5, help_text="An empty line starts a new paragraph."
+    )
+    materials = blocks.ListBlock(
+        blocks.CharBlock(max_length=40), required=False, max_num=8, default=[],
+        help_text="Short labels under the text, such as PLA or PETG.",
+    )
+    pictures = blocks.ListBlock(
+        ImageBlock(), required=False, max_num=12, default=[], label="Our prints",
+        help_text=(
+            "Photos of parts that you made. Do not use pictures from other shops: customers take "
+            "these as your work. Describe each part in the alt text."
+        ),
+    )
 
     class Meta:
         icon = "cog"

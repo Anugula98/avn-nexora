@@ -258,6 +258,7 @@ Read the published Services page.
 | Access | Public (published content) |
 | Authentication | None needed |
 | View | `editorial.storefront.published_services` |
+| Services | `editorial.storefront.gallery_picture` |
 | Related tables | `editorial.ServicesPage` |
 | Called by | No shop page found; staff tool, provider or API only |
 
