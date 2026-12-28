@@ -19,6 +19,14 @@
 .bn-printer canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; touch-action: pan-y; cursor: grab; }
 .bn-printer canvas[data-ready="true"] { opacity: 1; }
 .bn-printer canvas:not([data-ready="true"]) { pointer-events: none; }
+/* The first frame of the printer: as high as the canvas, its middle where the canvas has it (70%). They swap at once. */
+.bn-still { display: none; }
+@media (min-width: 901px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bn-still { display: block; }
+  .bn-still img { position: absolute; top: 0; left: 70%; width: auto; max-width: none; height: 100%; transform: translateX(-56.962%); }
+  [data-hero3d="ready"] > .bn-still { visibility: hidden; }
+  .bn-still + canvas { transition: none; }
+}
 .bn-poster, .bn-poster :is(picture, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bn-poster img { object-fit: cover; object-position: 100% 50%; border-radius: 0; }
 .bn-text .h3d-panel { width: fit-content; max-width: 100%; margin-top: 1.5rem; color: #f3f8ff; }
