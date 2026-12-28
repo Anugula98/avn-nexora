@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 4 P0 and 19 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 3 P0 and 19 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -9,23 +9,23 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 34 |
-| Open P0 | 4 |
+| Open | 33 |
+| Open P0 | 3 |
 | Open P1 | 19 |
 | Open P2 | 7 |
 | Open P3 | 4 |
-| Open, confirmed blockers | 23 |
+| Open, confirmed blockers | 22 |
 | Open, potential blockers that need a check | 5 |
 | Open, non-blocking improvements | 6 |
-| Resolved | 79 |
+| Resolved | 80 |
 | Readiness areas not verified | 3 of 19 |
-| Readiness | 37% (7 of 19 areas pass) |
+| Readiness | 42% (8 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
 ### Why NO-GO
 
-1. The shop runs on its own domain, but the live payment and courier keys are not proven ([PROD-060](#prod-060)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
+1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund, email or parcel has gone through the system.
 3. The server's `.env` is in no backup ([PROD-008](#prod-008)), and nobody is told when the whole server is down ([PROD-011](#prod-011)).
 4. The stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
@@ -34,7 +34,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 ```mermaid
 flowchart LR
-    A[Accounts: mail, Cloudinary, courier, Razorpay live] --> B[Production on Render: PROD-060]
+    A[Accounts: mail, Cloudinary, courier, Razorpay live] --> B[Production on Oracle Cloud: done]
     B --> C[Worker, scanner, storage, mail]
     C --> D[Seller, stock, policy pages]
     D --> E[Live payment, parcel, refund]
@@ -70,8 +70,8 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
 | Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
-| Infrastructure | FAIL | The Oracle server runs every service, but only as a rehearsal with test keys and no domain ([PROD-060](#prod-060)) |
-| Deployment | FAIL | The blueprint has never been built ([PROD-060](#prod-060)); rollback not tried on Render ([PROD-010](#prod-010)) |
+| Infrastructure | PASS | Checked 2026-12-29: all 9 services of the Oracle server run at avnnexora.com and api.avnnexora.com, `/readyz` answers 200. The live keys count under third-party integrations |
+| Deployment | FAIL | Deploys to the Oracle server work, last `36b0612` on 2026-12-29; going back to an older version is not rehearsed ([PROD-010](#prod-010)) |
 | Performance | NOT VERIFIED | Reading pages meets the target at 25 visitors (2026-12-26); cart and checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Sentry mails errors since 2026-12-26; no outside check of the server ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
@@ -94,7 +94,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-001](#prod-001) | No real payment has been taken | Confirmed blocker | Blocked | Owner |
 | [PROD-004](#prod-004) | No production email | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-030](#prod-030) | No background worker | Confirmed blocker | Blocked | Owner |
-| [PROD-060](#prod-060) | Production does not exist | Confirmed blocker | Open | Owner |
 
 ### P1: Must be solved before launch
 
@@ -180,6 +179,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-057](#prod-057) | Choose where to deliver | P3 | Decided 2026-12-21 |
 | [PROD-058](#prod-058) | No second confirmation email | P2 | Fixed 2026-12-15 |
 | [PROD-059](#prod-059) | Production could start without email | P1 | Fixed 2026-12-15 |
+| [PROD-060](#prod-060) | Production does not exist | P0 | Fixed 2026-12-29 |
 | [PROD-062](#prod-062) | Large 3D files in production | P1 | Fixed 2026-12-28 |
 | [PROD-063](#prod-063) | Memory for checking 3D files | P1 | Measured on the production server 2026-12-22: 69% of the limit with two checks at once |
 | [PROD-073](#prod-073) | Policy pages are missing | P1 | Fixed 2026-12-28 |
@@ -313,11 +313,11 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Root cause | Provider not chosen |
 | Recommended resolution | Choose a provider with port 587, set the six mail settings on API and worker, add the DNS records |
 | Dependencies | [PROD-027](#prod-027) |
-| Required testing | [TC-104](10-testing/TEST_CASES.md) |
+| Required testing | Sign up, reset the password and pay an order with a real address |
 | Acceptance criteria | Sign-up, reset, payment and invoice mails arrive in a real inbox, not in spam |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | The owner arranges this (2026-12-15) 2026-12-28: MX, SPF, DKIM and DMARC of avnnexora.com are in public DNS (Hostinger). Still open: proof that the mails arrive. The server uses this mailbox since 2026-12-28 (`smtp.hostinger.com`, port 587). |
+| Resolution notes | The owner arranges this (2026-12-15) 2026-12-28: MX, SPF, DKIM and DMARC of avnnexora.com are in public DNS (Hostinger). Still open: proof that the mails arrive. The server uses this mailbox since 2026-12-28 (`smtp.hostinger.com`, port 587). 2026-12-29: the DNS records answer as expected; the shop's email log is empty, so there is no proof of a delivery yet. |
 
 ### PROD-005
 
@@ -915,7 +915,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Invoice and email follow within a minute; the scheduler logs every 5 minutes |
 | Responsible role | Owner |
 | Status | Blocked |
-| Resolution notes | The owner arranges it (2026-12-15). 2026-12-26: worker and scheduler run on the Oracle server and publish events every minute. Still open: a test order whose invoice and email follow by themselves 2026-12-28: worker and scheduler are running. |
+| Resolution notes | The owner arranges it (2026-12-15). 2026-12-26: worker and scheduler run on the Oracle server and publish events every minute. Still open: a test order whose invoice and email follow by themselves 2026-12-28: worker and scheduler are running. 2026-12-29: in one hour the worker finished about 130 scheduled tasks without a failure, those due every 5 minutes each time. |
 
 ### PROD-031
 
@@ -1591,7 +1591,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Production does not exist |
 | Priority | P0 |
 | Category | Infrastructure |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | No service, database, domain or account of production has been created. |
 | Business impact | No launch |
 | Technical impact | Every production check is open |
@@ -1604,8 +1604,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Steps 4 and 7 |
 | Acceptance criteria | All services are live, `/readyz` answers 200 |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | 2026-12-22: production is on Oracle Cloud instead ([Oracle guide](PRODUCTION_ORACLE_CLOUD.md)). The server runs every service as a rehearsal at a free sslip.io address with Razorpay and Delhivery test keys and a test mailbox: certificate, first deploy, `/readyz` 200, nightly backups ([runbook](11-devops/ORACLE_SERVER_RUNBOOK.md)). Open until the domain, the live keys and the shop's mailbox are in 2026-12-28: live at avnnexora.com and api.avnnexora.com, `/readyz` 200. Still open: the live Razorpay and Delhivery keys. |
+| Status | Resolved |
+| Resolution notes | 2026-12-22: production is on Oracle Cloud instead ([Oracle guide](PRODUCTION_ORACLE_CLOUD.md)). The server runs every service as a rehearsal at a free sslip.io address with Razorpay and Delhivery test keys and a test mailbox: certificate, first deploy, `/readyz` 200, nightly backups ([runbook](11-devops/ORACLE_SERVER_RUNBOOK.md)). Open until the domain, the live keys and the shop's mailbox are in 2026-12-28: live at avnnexora.com and api.avnnexora.com, `/readyz` 200. 2026-12-29: all 9 services run, `/readyz` answers 200. The live Razorpay and Delhivery keys are not in yet (`avn.W005`, `avn.W003`); they belong to [PROD-001](#prod-001) and [PROD-022](#prod-022). |
 
 ### PROD-061
 
