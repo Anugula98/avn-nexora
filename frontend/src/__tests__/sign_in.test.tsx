@@ -37,7 +37,8 @@ describe("sign in", () => {
     type("Email", "a@example.com");
     type("Password", "right-password");
     click("Sign in");
-    expect(await screen.findByLabelText("6-digit code")).toHaveFocus();
+    const code = await screen.findByLabelText("6-digit code");
+    await vi.waitFor(() => expect(code).toHaveFocus());
     type("6-digit code", "123 456");
     click("Verify and sign in");
     await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/cart"));
@@ -51,7 +52,7 @@ describe("sign in", () => {
     type("Password", "wrong");
     click("Sign in");
     const message = await screen.findByText("Email or password is not right.");
-    expect(message.closest("[data-form-message]")).toHaveFocus();
+    await vi.waitFor(() => expect(message.closest("[data-form-message]")).toHaveFocus());
     expect(screen.getByLabelText("Email")).toHaveValue("a@example.com");
     expect(screen.getByLabelText("Password")).toHaveValue("");
   });
