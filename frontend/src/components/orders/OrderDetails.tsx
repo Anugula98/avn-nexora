@@ -21,7 +21,7 @@ import { formatPrice } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError, apiRequest, resolvePublicBackendUrl } from "@/services/api";
 import { addToCart } from "@/services/catalog";
-import type { CustomerInvoice, CustomerOrder, TrackingResult } from "@/services/responses";
+import type { CustomerInvoice, CustomerOrder, CustomerOrderDetail, TrackingResult } from "@/services/responses";
 import { ItemPicture } from "./ItemPicture";
 
 type Shipment = NonNullable<TrackingResult["shipment"]>;
@@ -112,7 +112,7 @@ function courierTrackingUrl(courier: string, awb: string): string {
 /** One order of the signed-in customer. Guests use the tracking page. */
 export function OrderDetails({ number }: { number: string }) {
   const path = `/orders/${encodeURIComponent(number)}/` as const;
-  const [order, setOrder] = useState<CustomerOrder | null>(null);
+  const [order, setOrder] = useState<CustomerOrderDetail | null>(null);
   const [shipment, setShipment] = useState<Shipment | null>(null);
   const [problem, setProblem] = useState<"missing" | "failed" | null>(null);
   const [error, setError] = useState("");
@@ -126,7 +126,7 @@ export function OrderDetails({ number }: { number: string }) {
   const question = useRef<HTMLDialogElement>(null);
 
   const load = useCallback((signal?: AbortSignal) => Promise.all([
-    apiRequest<CustomerOrder>(path, { signal, cache: "no-store" }),
+    apiRequest<CustomerOrderDetail>(path, { signal, cache: "no-store" }),
     // The order is worth showing without the courier's updates.
     apiRequest<TrackingResult>(`${path}tracking/`, { signal, cache: "no-store" }).catch(() => null),
   ]).then(([latest, tracking]) => {
@@ -499,6 +499,13 @@ export function OrderDetails({ number }: { number: string }) {
                   Paid on {formatDateTime(paidAt)}
                 </p>
               )}
+              {order.refunds?.map((refund) => (
+                <p key={refund.created_at} className="mt-2 text-sm font-semibold text-emerald-300">
+                  {refund.status === "processed"
+                    ? `${formatPrice(refund.amount_inr)} refunded on ${formatDateTime(refund.created_at)}`
+                    : `Refund of ${formatPrice(refund.amount_inr)} started on ${formatDateTime(refund.created_at)}`}
+                </p>
+              ))}
             </div>
           </section>
 
