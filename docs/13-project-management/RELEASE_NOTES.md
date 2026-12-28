@@ -6,6 +6,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (no cart reminders while ordering is paused)
+
+- **Fixed:** customers no longer get the *You left something in your cart* email while ordering is paused. When ordering opens again, carts left in the last 24 to 72 hours are reminded as before.
+
 ### 2026-12-28 (origin and manufacturer on product pages)
 
 - **Shop:** *Product details* shows the country of origin, the manufacturer and the packer or importer, when they are filled in.

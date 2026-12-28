@@ -84,7 +84,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `notify_out_for_delivery` | `notifications/events.py` | Once a day at most, and only for news of today: couriers repeat and send updates late. |
 | `queue_email` | `notifications/events.py` | Queue an email with its own text, one per recipient, once the transaction commits. |
 | `send_review_requests` | `notifications/reminders.py` | Customers with an account: only they can write a review. |
-| `send_cart_reminders` | `notifications/reminders.py` | — |
+| `send_cart_reminders` | `notifications/reminders.py` | Not while ordering is paused: nobody could buy what is in the cart. |
 | `send_delay_notices` | `notifications/reminders.py` | — |
 | `send_quote_reminders` | `notifications/reminders.py` | Not for a quote of the last day: that one was only just emailed. |
 | `send_reminders` | `notifications/reminders.py` | Everything that is due now. One kind that fails does not hold up the others. |

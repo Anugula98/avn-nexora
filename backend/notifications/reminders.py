@@ -17,6 +17,7 @@ from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
+from common.flags import is_enabled
 from notifications.events import notify_customer, notify_order
 from notifications.models import EmailTemplate, NotificationLog
 from notifications.unsubscribe import has_opted_out
@@ -166,9 +167,10 @@ def _remind_of_cart(cart_id: int, now: datetime) -> bool:
 
 
 def send_cart_reminders(now: datetime) -> int:
+    """Not while ordering is paused: nobody could buy what is in the cart."""
     from cart.models import Cart
 
-    if _switched_off(EmailTemplate.EVENT_CART_REMINDER):
+    if is_enabled("ordering_paused") or _switched_off(EmailTemplate.EVENT_CART_REMINDER):
         return 0
     due = (
         Cart.objects.filter(user_id__isnull=False)
