@@ -118,6 +118,11 @@ export interface Product {
   /** Delivery for one item of the lightest variant; null when the courier prices only at checkout. */
   delivery_from_inr?: string | null;
   dimensions_cm?: string;
+  country_of_origin?: string;
+  /** Name and address. */
+  manufacturer?: string;
+  /** Name and address, when that is not the manufacturer. */
+  packer_importer?: string;
   is_featured?: boolean;
   meta_title?: string;
   meta_description?: string;

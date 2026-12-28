@@ -202,6 +202,30 @@ class Product(models.Model):
     min_order_quantity = models.PositiveIntegerField(default=1)
     weight_grams = models.PositiveIntegerField(null=True, blank=True)
     dimensions_cm = models.CharField(max_length=64, blank=True, default="")
+    country_of_origin = models.CharField(
+        max_length=60,
+        blank=True,
+        default="",
+        db_default="",  # the version before this one adds products without it
+        help_text="Where it was made, such as India. The product page shows it.",
+    )
+    manufacturer = models.CharField(
+        max_length=300,
+        blank=True,
+        default="",
+        db_default="",
+        help_text="Name and full address of who made it. The product page shows it.",
+    )
+    packer_importer = models.CharField(
+        "packer or importer",
+        max_length=300,
+        blank=True,
+        default="",
+        db_default="",
+        help_text=(
+            "Name and full address of who packed or imported it, when that is not the manufacturer."
+        ),
+    )
     is_featured = models.BooleanField(default=False, db_index=True)
     is_active = models.BooleanField(default=True, db_index=True)
     is_demo = models.BooleanField(default=False)

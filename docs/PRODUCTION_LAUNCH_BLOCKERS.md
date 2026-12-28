@@ -2801,7 +2801,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Every product on sale shows the agreed details |
 | Responsible role | Owner, lawyer |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-28: the fields are built and the product page shows them. Open: fill them in, and the lawyer's yes. |
 
 ### PROD-119
 

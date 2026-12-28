@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-28 (origin and manufacturer on product pages)
+
+- **Shop:** *Product details* shows the country of origin, the manufacturer and the packer or importer, when they are filled in.
+- **Staff:** the fields are on the product's *Shipping & Warranty* tab. The product file has them at the end: `country_of_origin`, `manufacturer`, `packer_importer`; a blank cell keeps what is stored.
+- **To do after the deploy:** fill them in for every product on sale. The lawyer confirms which details are needed ([PROD-118](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-118)).
+- Migrations: catalog 0024.
 ### 2026-12-28 (banners for light mode)
 
 - **Home page:** the banners are light in light mode. The live 3D printer changes by itself; a banner with a picture needs a light picture, and stays dark without one.

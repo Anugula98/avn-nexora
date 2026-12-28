@@ -9477,6 +9477,21 @@ components:
         dimensions_cm:
           type: string
           maxLength: 64
+        country_of_origin:
+          type: string
+          description: Where it was made, such as India. The product page shows it.
+          maxLength: 60
+        manufacturer:
+          type: string
+          description: Name and full address of who made it. The product page shows
+            it.
+          maxLength: 300
+        packer_importer:
+          type: string
+          title: Packer or importer
+          description: Name and full address of who packed or imported it, when that
+            is not the manufacturer.
+          maxLength: 300
         is_featured:
           type: boolean
         is_active:
@@ -14817,6 +14832,21 @@ components:
         dimensions_cm:
           type: string
           maxLength: 64
+        country_of_origin:
+          type: string
+          description: Where it was made, such as India. The product page shows it.
+          maxLength: 60
+        manufacturer:
+          type: string
+          description: Name and full address of who made it. The product page shows
+            it.
+          maxLength: 300
+        packer_importer:
+          type: string
+          title: Packer or importer
+          description: Name and full address of who packed or imported it, when that
+            is not the manufacturer.
+          maxLength: 300
         is_featured:
           type: boolean
         is_active:
@@ -16689,6 +16719,21 @@ components:
         dimensions_cm:
           type: string
           maxLength: 64
+        country_of_origin:
+          type: string
+          description: Where it was made, such as India. The product page shows it.
+          maxLength: 60
+        manufacturer:
+          type: string
+          description: Name and full address of who made it. The product page shows
+            it.
+          maxLength: 300
+        packer_importer:
+          type: string
+          title: Packer or importer
+          description: Name and full address of who packed or imported it, when that
+            is not the manufacturer.
+          maxLength: 300
         meta_title:
           type: string
           maxLength: 160
@@ -16758,6 +16803,9 @@ components:
       - highlights
       - weight_grams
       - dimensions_cm
+      - country_of_origin
+      - manufacturer
+      - packer_importer
       - meta_title
       - meta_description
       - attributes

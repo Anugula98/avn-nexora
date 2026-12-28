@@ -145,6 +145,14 @@ export function specTables(product: Product, variant: ProductVariant | undefined
   const size = variant?.dimensions_cm || product.dimensions_cm;
   if (weight) end.push({ code: "weight", name: "Shipping weight", value: `${weight.toLocaleString("en-IN")} g` });
   if (size) end.push({ code: "size", name: "Package size (cm)", value: size });
+  const origin = [
+    ["country_of_origin", "Country of origin", product.country_of_origin],
+    ["manufacturer", "Manufacturer", product.manufacturer],
+    ["packer_importer", "Packed or imported by", product.packer_importer],
+  ];
+  for (const [code, name, value] of origin) {
+    if (code && name && value && !all.some((item) => item.code === code)) end.push({ code, name, value });
+  }
   if (product.warranty_months !== undefined) end.push({ code: "warranty", name: "Warranty", value: warrantyText(product.warranty_months) });
 
   let tables: SpecTable[];

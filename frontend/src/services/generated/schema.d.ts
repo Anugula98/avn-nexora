@@ -4873,6 +4873,15 @@ export interface components {
             min_order_quantity?: number;
             weight_grams?: number | null;
             dimensions_cm?: string;
+            /** @description Where it was made, such as India. The product page shows it. */
+            country_of_origin?: string;
+            /** @description Name and full address of who made it. The product page shows it. */
+            manufacturer?: string;
+            /**
+             * Packer or importer
+             * @description Name and full address of who packed or imported it, when that is not the manufacturer.
+             */
+            packer_importer?: string;
             is_featured?: boolean;
             is_active?: boolean;
             is_bundle?: boolean;
@@ -6887,6 +6896,15 @@ export interface components {
             min_order_quantity?: number;
             weight_grams?: number | null;
             dimensions_cm?: string;
+            /** @description Where it was made, such as India. The product page shows it. */
+            country_of_origin?: string;
+            /** @description Name and full address of who made it. The product page shows it. */
+            manufacturer?: string;
+            /**
+             * Packer or importer
+             * @description Name and full address of who packed or imported it, when that is not the manufacturer.
+             */
+            packer_importer?: string;
             is_featured?: boolean;
             is_active?: boolean;
             is_bundle?: boolean;
@@ -7593,6 +7611,15 @@ export interface components {
             highlights: unknown;
             weight_grams: number | null;
             dimensions_cm: string;
+            /** @description Where it was made, such as India. The product page shows it. */
+            country_of_origin: string;
+            /** @description Name and full address of who made it. The product page shows it. */
+            manufacturer: string;
+            /**
+             * Packer or importer
+             * @description Name and full address of who packed or imported it, when that is not the manufacturer.
+             */
+            packer_importer: string;
             meta_title: string;
             meta_description: string;
             readonly attributes: components["schemas"]["AttributeValue"][];
