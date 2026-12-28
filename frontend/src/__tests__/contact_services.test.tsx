@@ -4,6 +4,7 @@ import ServicesPage from "@/app/services/page";
 import { ContactList } from "@/components/contact/ContactList";
 import { SocialLinks } from "@/components/contact/SocialLinks";
 import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
+import { keepClear } from "@/lib/keepClear";
 import { helpLink } from "@/components/layout/menu";
 
 let path = "/";
@@ -36,6 +37,26 @@ it("asks to subscribe on YouTube and only opens the page elsewhere", () => {
 });
 
 describe("WhatsApp button", () => {
+  it("steps aside while the buy buttons are behind it", () => {
+    let report: (entries: { isIntersecting: boolean }[]) => void = () => {};
+    const disconnect = vi.fn();
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: typeof report) { report = callback; }
+      observe() {}
+      disconnect = disconnect;
+    });
+    const stop = keepClear(document.createElement("div"));
+    report([{ isIntersecting: true }]);
+    expect(document.body).toHaveAttribute("data-buying");
+    report([{ isIntersecting: true }, { isIntersecting: false }]);
+    expect(document.body).not.toHaveAttribute("data-buying");
+    report([{ isIntersecting: true }]);
+    stop?.();
+    expect(disconnect).toHaveBeenCalled();
+    expect(document.body).not.toHaveAttribute("data-buying");
+    vi.unstubAllGlobals();
+  });
+
   it("names the product on a product page", () => {
     path = "/products/pla";
     render(<WhatsAppButton chat={chat} siteUrl="https://shop.example" />);

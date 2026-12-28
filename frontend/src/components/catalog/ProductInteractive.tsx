@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { discountFromMrp, formatPrice, hasGst, priceWithGst } from "@/lib/price";
+import { keepClear } from "@/lib/keepClear";
 import { packLine, featuresOf } from "@/lib/productDetails";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/services/catalog";
@@ -78,7 +79,7 @@ function Buying({ rating }: { rating?: RatingSummary }) {
 
         {selected && (inStock ? (
           <>
-            <div className="flex flex-col gap-3">
+            <div ref={preview ? undefined : keepClear} className="flex flex-col gap-3">
               <div className="flex gap-3">
                 <QuantityStepper
                   label="Quantity" value={quantity} onChange={choice.setQuantity} min={minimum} max={Math.max(100, minimum)}

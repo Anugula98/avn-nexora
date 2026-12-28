@@ -501,10 +501,17 @@ html:has(.menu-drawer[open]) { overflow: hidden; }
 .social-links a:hover { border-color: var(--accent-primary); color: var(--accent-text); }
 .whatsapp-button { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #0b7a43; color: #fff; box-shadow: 0 6px 20px #0006; transition: transform 0.2s; }
 .whatsapp-button:hover { transform: scale(1.06); }
+/* Product pages: the buy buttons are on the right, so it stands under the pictures. */
+@media (min-width: 901px) {
+  .whatsapp-button[data-product] { right: auto; left: max(1rem, env(safe-area-inset-left)); }
+  body:has(.whatsapp-button[data-product]) .store-footer-bottom { padding-right: 0; padding-left: 4.5rem; }
+}
 body:has(.whatsapp-button) .store-footer-bottom { padding-right: 4.5rem; }
 body:has(.whatsapp-button) .toaster { bottom: 5.25rem; }
 @media (max-width: 900px) {
   body:has(.buy-bar) .whatsapp-button { bottom: 5.75rem; }
+  /* On a phone they are full width: it steps aside while they pass (lib/keepClear.ts). */
+  body[data-buying] .whatsapp-button { visibility: hidden; }
   body:has(.buy-bar):has(.whatsapp-button) .toaster { bottom: 10rem; }
 }
 .brand-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 1rem; }
