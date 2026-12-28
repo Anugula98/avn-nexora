@@ -192,6 +192,28 @@ describe("product page", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("lets a buyer choose size and finish apart, with the weight of that size", () => {
+    const sized = (id: number, title: string, weight_grams: number | null) =>
+      variant(id, "", { title, sku: `K-${id}`, weight_grams });
+    page({
+      ...tpu, product_type: "printed_product", media: [], weight_grams: 250, variants: [
+        sized(1, "10 cm / Unpainted", 150), sized(2, "10 cm / Hand painted", 150),
+        sized(3, "15 cm / Unpainted", null), sized(4, "15 cm / Hand painted", null), sized(5, "20 cm / Unpainted", 420),
+      ],
+    });
+    const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    const pressed = (group: string) => within(screen.getByRole("group", { name: group })).getByRole("button", { pressed: true });
+    expect(pressed("Size")).toHaveTextContent("10 cm");
+    press("Hand painted");
+    press("15 cm");
+    expect(pressed("Finish")).toHaveTextContent("Hand painted");
+    expect(screen.getByRole("cell", { name: "K-4" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "250 g" })).toBeInTheDocument();
+    press("20 cm"); // not made hand painted
+    expect(pressed("Finish")).toHaveTextContent("Unpainted");
+    expect(screen.getByRole("cell", { name: "420 g" })).toBeInTheDocument();
+  });
+
   it("says that a printed-to-order product is made after the order", () => {
     page({ ...tpu, made_to_order: true, lead_time_days: 5 });
     expect(screen.getByText("Printed after you order. Ready to send in 5 business days.")).toBeInTheDocument();

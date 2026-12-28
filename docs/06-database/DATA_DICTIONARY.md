@@ -189,7 +189,7 @@ and allowed values, is on the page of its module:
 | `destination_reference` | varchar(120) | `inventory_movements` |
 | `destination_warehouse_id` | bigint | `inventory_transfers` |
 | `dimensions_cm` | varchar(40) | `manufacturing_packingchecklist` |
-| `dimensions_cm` | varchar(64) | `catalog_product`, `shipping_shipment` |
+| `dimensions_cm` | varchar(64) | `catalog_product`, `catalog_productvariant`, `shipping_shipment` |
 | `direction` | varchar(16) | `support_ticketmessage` |
 | `discount_inr` | numeric(12, 2) | `orders_order`, `promotions_couponredemption`, `checkout_checkoutsession`, `invoices_invoice` |
 | `discount_percent` | numeric(5, 2) | `pricing_quantitybreak` |
@@ -820,7 +820,7 @@ and allowed values, is on the page of its module:
 | `warranty_start_date` | date | `serial_numbers` |
 | `wastage_percent` | numeric(5, 2) | `pricing_pricingconfigversion` |
 | `wasted_grams` | numeric(10, 4) | `manufacturing_printjob` |
-| `weight_grams` | integer | `catalog_product`, `shipping_shipment` |
+| `weight_grams` | integer | `catalog_product`, `catalog_productvariant`, `shipping_shipment` |
 | `whatsapp_message` | varchar(200) | `editorial_socialsettings` |
 | `whatsapp_number` | varchar(20) | `editorial_socialsettings` |
 | `whatsapp_visible` | boolean | `editorial_socialsettings` |

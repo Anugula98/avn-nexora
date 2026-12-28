@@ -138,8 +138,10 @@ export function specTables(product: Product, variant: ProductVariant | undefined
   add("brand", "Brand", product.brand_name);
   for (const item of own.values()) add(item.code, item.name, shown(item));
   const end: Row[] = [];
-  if (product.weight_grams) end.push({ code: "weight", name: "Shipping weight", value: `${product.weight_grams.toLocaleString("en-IN")} g` });
-  if (product.dimensions_cm) end.push({ code: "size", name: "Package size (cm)", value: product.dimensions_cm });
+  const weight = variant?.weight_grams || product.weight_grams;
+  const size = variant?.dimensions_cm || product.dimensions_cm;
+  if (weight) end.push({ code: "weight", name: "Shipping weight", value: `${weight.toLocaleString("en-IN")} g` });
+  if (size) end.push({ code: "size", name: "Package size (cm)", value: size });
   if (product.warranty_months !== undefined) end.push({ code: "warranty", name: "Warranty", value: warrantyText(product.warranty_months) });
 
   let tables: SpecTable[];

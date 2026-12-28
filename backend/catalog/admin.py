@@ -58,9 +58,11 @@ from catalog.models import (
 from catalog.services import (
     PRODUCT_ORDER_COLUMNS,
     PRODUCT_TEXT_COLUMNS,
+    VARIANT_SHIPPING_COLUMNS,
     export_products_csv,
     import_products_csv,
     product_order_cells,
+    variant_shipping_cells,
     variants_for_sale_without_stock,
 )
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
@@ -704,6 +706,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         *PRODUCT_TEXT_COLUMNS,
         "colour_hex",
         *PRODUCT_ORDER_COLUMNS,
+        *VARIANT_SHIPPING_COLUMNS,
     ]
     csv_sample_row = [
         "bambu-lab-p1s",
@@ -733,6 +736,9 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "2",
         "false",
         "true",
+        "",
+        "",
+        "",
     ]
     csv_filename_prefix = "products"
     fieldsets = (
@@ -837,6 +843,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             *(getattr(obj, column) for column in PRODUCT_TEXT_COLUMNS),
             v.colour_hex if v else "",
             *product_order_cells(obj, v),
+            *variant_shipping_cells(v),
         ]
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
@@ -903,6 +910,8 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                     colour=var.colour,
                     colour_hex=var.colour_hex,
                     material=var.material,
+                    weight_grams=var.weight_grams,
+                    dimensions_cm=var.dimensions_cm,
                     is_active=var.is_active,
                 )
             copy.media_links.all().delete()  # made from image_url; the gallery below has it too

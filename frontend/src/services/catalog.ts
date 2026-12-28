@@ -33,6 +33,9 @@ export interface ProductVariant {
   colour: string;
   colour_hex: string;
   material: string;
+  /** Packed weight and size, only when they differ from the product's. */
+  weight_grams?: number | null;
+  dimensions_cm?: string;
   is_active: boolean;
   stock_status: "in_stock" | "out_of_stock";
   low_stock_count: number | null;
@@ -110,7 +113,7 @@ export interface Product {
   made_to_order?: boolean;
   min_order_quantity?: number;
   weight_grams?: number | null;
-  /** Delivery for one item at its weight; null when the courier prices only at checkout. */
+  /** Delivery for one item of the lightest variant; null when the courier prices only at checkout. */
   delivery_from_inr?: string | null;
   dimensions_cm?: string;
   is_featured?: boolean;

@@ -267,6 +267,18 @@ class ProductVariant(models.Model):
     colour = models.CharField(max_length=64, blank=True, default="", db_index=True)
     colour_hex = models.CharField(max_length=7, blank=True, default="")
     material = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    weight_grams = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        help_text="Packed weight, only if it differs from the product's, as for another size.",
+    )
+    dimensions_cm = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+        db_default="",
+        help_text="Package size, only if it differs from the product's.",
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -312,6 +324,11 @@ class ProductVariant(models.Model):
         if self.sale_ends_at and now > self.sale_ends_at:
             return self.price_inr
         return self.sale_price_inr
+
+    @property
+    def shipping_weight_grams(self) -> int | None:
+        """Its own packed weight, else the product's."""
+        return self.weight_grams or self.product.weight_grams
 
     def picture_url(self) -> str:
         """A small picture of this variant, else the product's main one. Empty without a picture.

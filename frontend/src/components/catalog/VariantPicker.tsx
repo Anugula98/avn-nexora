@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { choiceRows, partOf, withPart } from "@/lib/variantChoices";
 import { useProductChoice } from "./ProductChoice";
 
 const FEW = 12;
@@ -21,13 +22,47 @@ function Dot({ hex, soldOut }: { hex: string | null; soldOut: boolean }) {
   );
 }
 
-/** One button for every colour. Variants that a colour does not tell apart show their title. */
+/** One button for every colour. Without colours: a row per part of the titles, or one of whole titles. */
 export function VariantPicker() {
   const { card, variants, selected, select, name } = useProductChoice();
   const [all, setAll] = useState(false);
   if (!selected) return null;
   const isColour = card.hasColours && new Set(variants.map((variant) => variant.colour)).size === variants.length;
   if (!isColour && variants.length < 2) return null;
+
+  const rows = card.hasColours ? null : choiceRows(variants);
+  if (rows) {
+    return (
+      <div className="grid min-w-0 gap-5">
+        {rows.map(({ label, values }, column) => (
+          <div key={label} role="group" aria-label={label} className="min-w-0">
+            <p className="mb-2.5 text-[0.9375rem] text-muted-foreground">
+              {label}: <strong className="font-semibold text-foreground">{partOf(selected, column)}</strong>
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              {values.map((value) => {
+                const target = withPart(variants, selected, column, value);
+                if (!target) return null;
+                const soldOut = target.stock_status !== "in_stock";
+                return (
+                  <button
+                    key={value} type="button" aria-pressed={value === partOf(selected, column)}
+                    aria-label={soldOut ? `${value}, out of stock` : value} onClick={() => select(target.id)}
+                    className={cn(choiceClass, "px-3.5 py-2 text-left")}
+                  >
+                    <span className="min-w-0 max-w-full [overflow-wrap:anywhere]">
+                      {value}{" "}
+                      {soldOut && <span className="block text-[0.8125rem] font-normal text-muted-foreground">Out of stock</span>}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   let shown = all || variants.length <= FEW + 1 ? variants : variants.slice(0, FEW);
   if (!shown.includes(selected)) shown = [...shown.slice(0, -1), selected];
