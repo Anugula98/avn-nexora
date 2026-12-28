@@ -119,6 +119,19 @@ describe("large banners", () => {
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
   });
 
+  it("shows the still of the printer until the printer runs, in the standard colour only", async () => {
+    const printer = [banner(1, { media: "printer", image: null })];
+    const { container, unmount } = render(<HomeBanners banners={printer} />);
+    const still = container.querySelector(".bn-still")!;
+    expect(still.querySelector("source")).toHaveAttribute("srcset", "/storefront/printer.webp");
+    expect(still.querySelector("img")).toHaveAttribute("alt", "");
+    await waitFor(() => expect(container.querySelector('[data-hero3d="ready"] > .bn-still')).not.toBeNull()); // CSS hides it here.
+    unmount();
+    const other = render(<HomeBanners banners={printer} colours={[{ name: "Red", hex: "#ff0000" }]} />);
+    expect(other.container.querySelector(".bn-still")).toBeNull();
+    await act(async () => {});
+  });
+
   it("downloads the 3D printer only when its banner shows, and stops it afterwards", async () => {
     render(<HomeBanners banners={[banner(1), banner(2, { media: "printer", image: null })]} poster={<i>Poster</i>} />);
     await act(async () => {});

@@ -9,7 +9,7 @@ import { whenIdle } from "@/lib/whenIdle";
 import type { StorefrontColour } from "@/services/storefront";
 import type { PrinterScene } from "@/three/printerScene";
 
-const standardColours: StorefrontColour[] = [
+export const standardColours: StorefrontColour[] = [
   { name: "Sky blue", hex: "#35b8d8" }, { name: "Orange", hex: "#f08a24" }, { name: "Red", hex: "#d3262f" },
   { name: "Mint", hex: "#8fdcb4" }, { name: "White", hex: "#f1f3f4" }, { name: "Grey", hex: "#555d64" },
 ];
