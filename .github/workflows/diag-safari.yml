@@ -15,9 +15,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - suite: webkit
+          - suite: part-0
             browsers: chromium webkit
-            args: zz_diag --project=setup --project='webkit*' --repeat-each=16 --max-failures=0 --reporter=line
+            args: zz_diag --project=setup --project=webkit --repeat-each=40 --max-failures=0 --reporter=line
+          - suite: part-1
+            browsers: chromium webkit
+            args: zz_diag --project=setup --project=webkit --repeat-each=40 --max-failures=0 --reporter=line
+          - suite: part-2
+            browsers: chromium webkit
+            args: zz_diag --project=setup --project=webkit-mobile --repeat-each=40 --max-failures=0 --reporter=line
+          - suite: part-3
+            browsers: chromium webkit
+            args: zz_diag --project=setup --project=webkit-mobile --repeat-each=40 --max-failures=0 --reporter=line
     services:
       postgres:
         image: postgres:16-alpine

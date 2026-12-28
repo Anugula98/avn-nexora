@@ -1,4 +1,4 @@
-import { test, type Page } from "@playwright/test";
+import { test } from "@playwright/test";
 import { useRole } from "./support/helpers";
 /** Records every change of a text field's value and who made it. */
 const spy = () => {
@@ -17,21 +17,17 @@ const spy = () => {
     window.addEventListener(type, (e) => { const n = e.target as HTMLInputElement; if (n.closest?.("main form")) say(`  after ${type} ${n.nodeName} "${n.value}"`); });
   }
 };
-async function once(page: Page, path: string, labels: string[], gap: number) {
-  await page.goto(path, { waitUntil: "commit" });
-  for (const [i, label] of labels.entries()) { if (i === labels.length - 1) await page.waitForTimeout(gap); await page.getByLabel(label, { exact: true }).fill(label === "Email" ? `typed${i}@demo.invalid` : `typed ${i}`); }
-  await page.waitForTimeout(600);
-  const got: string[] = []; for (const label of labels) got.push(await page.getByLabel(label, { exact: true }).inputValue());
-  return got.every((v) => v.startsWith("typed")) ? null : got;
-}
-const forms: [string, string[]][] = [["/support", ["Subject", "What happened?"]], ["/about", ["Your name", "Email", "Subject", "Message"]]];
-for (const [path, labels] of forms) test(`typing ${path}`, async ({ page }, info) => {
+test("exact steps", async ({ page }, info) => {
   await useRole(page, "customer"); await page.addInitScript(spy);
-  let bad = 0;
-  for (let i = 0; i < 25; i++) {
-    const gap = (i * 12 + info.repeatEachIndex * 3) % 300;
-    const got = await once(page, path, labels, gap);
-    if (got) { bad++; if (bad <= 2) console.log(`DIAG-FAIL ${path} gap=${gap} got=${JSON.stringify(got)}\n${(await page.evaluate(() => (window as unknown as { __v: string[] }).__v)).join("\n")}\nDIAG-END`); }
+  let bad = 0; const LOADS = 25;
+  for (let i = 0; i < LOADS; i++) {
+    await page.goto("/support");
+    await page.getByRole("combobox", { name: "Topic" }).selectOption("technical");
+    await page.getByLabel("Subject").fill("DEMO printer jams");
+    await page.getByLabel("What happened?").fill("DEMO: the extruder clicks after 10 minutes.");
+    await page.waitForTimeout(250);
+    const got = [await page.getByRole("combobox", { name: "Topic" }).inputValue(), await page.getByLabel("Subject").inputValue(), await page.getByLabel("What happened?").inputValue()];
+    if (got.some((v) => !v) || got[0] !== "technical") { bad++; if (bad <= 2) console.log(`DIAG-FAIL got=${JSON.stringify(got)}\n${(await page.evaluate(() => (window as unknown as { __v: string[] }).__v)).join("\n")}\nDIAG-END`); }
   }
-  console.log(`DIAG-COUNT ${info.project.name} ${path} lost ${bad} of 25`);
+  console.log(`DIAG-COUNT ${info.project.name} lost ${bad} of ${LOADS}`);
 });
