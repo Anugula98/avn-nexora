@@ -27,8 +27,8 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 1. The shop runs on its own domain, but the live payment and courier keys are not proven ([PROD-060](#prod-060)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund, email or parcel has gone through the system.
-3. No backup has been restored from the copy off the server ([PROD-008](#prod-008)), and nobody is told when the whole server is down ([PROD-011](#prod-011)).
-4. Seller details are placeholders, stock is not counted, and the published policy pages have no professional review ([PROD-006](#prod-006)).
+3. The server's `.env` is in no backup ([PROD-008](#prod-008)), and nobody is told when the whole server is down ([PROD-011](#prod-011)).
+4. Seller details are placeholders, the stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
 
@@ -75,10 +75,10 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Performance | NOT VERIFIED | Reading pages meets the target at 25 visitors (2026-12-26); cart and checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Sentry mails errors since 2026-12-26; no outside check of the server ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
-| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, not yet restored from there ([PROD-008](#prod-008)) |
+| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the server's `.env` is in no backup ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
-| Operational readiness | FAIL | Guides exist; no named people, stock not counted ([PROD-072](#prod-072)) |
+| Operational readiness | FAIL | Guides exist; no named people, count not yet compared with the shelf ([PROD-072](#prod-072)) |
 | Domain, SSL, DNS | PASS | Checked from outside 2026-12-28: avnnexora.com and api.avnnexora.com answer over HTTPS, http redirects, HSTS is on |
 | Email and notifications | FAIL | Provider chosen (Hostinger); delivery to a real inbox not proven ([PROD-004](#prod-004)) |
 | Third-party integrations | FAIL | No live call to Razorpay or Delhivery by the app ([PROD-001](#prod-001), [PROD-003](#prod-003)) |
@@ -409,7 +409,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A restore from an hour ago was compared and the owner read the result |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. Still open: a restore from that copy, a safe copy of the server's `.env` (it is in no backup), and the owner reading the result |
+| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. Still open: a safe copy of the server's `.env` (it is in no backup), and the owner reading the result |
 
 ### PROD-009
 
@@ -1697,7 +1697,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Product page, cart and checkout agree |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | Display fixed in code 2026-12-16. 2026-12-26: all 7 price lists in production exclude tax. Still open: compare cart and checkout, which needs stock |
+| Resolution notes | Display fixed in code 2026-12-16. 2026-12-26: all 7 price lists in production exclude tax. 2026-12-28, live shop: 13 products of both kinds have the same price on the product page and in the cart, without GST, and the subtotal adds up. Still open: compare the checkout, which is closed while ordering is paused |
 
 ### PROD-071
 
@@ -1743,7 +1743,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Shop and shelf agree |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | The import fault was fixed 2026-12-16 |
+| Resolution notes | The import fault was fixed 2026-12-16. 2026-12-29: the owner's count was imported (`count_ref` `2026-12-29-owner-count`: 17 options with 66 spools, 76 options with 0). The live shop shows the same: 17 filament options in stock, 76 sold out; printed products are printed to order. Still open: the owner compares 10 products with the shelf |
 
 ### PROD-073
 
@@ -2801,7 +2801,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Every product on sale shows the agreed details |
 | Responsible role | Owner, lawyer |
 | Status | Open |
-| Resolution notes | 2026-12-28: the fields are built and the product page shows them. Open: fill them in, and the lawyer's yes. |
+| Resolution notes | 2026-12-28: the fields are built and the product page shows them. Open: fill them in, and the lawyer's yes. 2026-12-29: the owner says that their own business makes all products, filaments too, in India; all 55 products on sale are of the brand AVN Nexora. Next: deploy the fields, then fill in every product with the name and address of the seller record. Those stay out of this public repository |
 
 ### PROD-119
 
