@@ -12,7 +12,7 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **In Wagtail** (*Pages > Services*): every service has *Materials* (labels) and *Our prints* (up to 30 photos, uploaded there, in a row that scrolls). Without photos the shop shows its own illustration, or only the text. Use only photos of parts that the shop made.
 - **Eleven services are written:** prototyping, FDM, small batches and models show. SLA, SLS, vacuum casting, 3D scanning, architectural models, product design and 3D modelling are there but not active: staff tick *Active*, the first field of a service, and publish.
 - **Fixed:** the addresses of the smaller sizes of an uploaded picture were wrong.
-- Migrations: editorial 0009 (fields of a service) and 0010 (the texts, only on a page that staff have not edited). Both suit the version before.
+- Migrations: editorial 0009 and 0011 (fields of a service) and 0010 (the texts, only on a page that staff have not edited). All suit the version before.
 
 ### 2026-12-28 (services, WhatsApp, social pages, menu)
 
