@@ -12,6 +12,7 @@
 | Return photos, ticket files | Kept | Open |
 | Guest carts, checkout sessions | Deleted after 30 days without change (`RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS`) | Open (30 days for now, owner 2026-12-21) |
 | "Notify me" email addresses | Kept; deleted with the account of that address | Open |
+| Unsubscribed email addresses | Kept, so that they stay unsubscribed | Open |
 | Support tickets | Kept | Open |
 | Audit log with internet addresses | Kept | Open |
 | Business events | Kept | Open |

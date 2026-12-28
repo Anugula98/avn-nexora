@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from common.services import is_enabled as is_flag_enabled
 from integrations.sms import get_sms_provider
-from notifications.design import html_email, order_facts
+from notifications.design import TO_THE_SHOP, html_email, order_facts
 from notifications.models import EmailTemplate, NotificationLog
 
 logger = logging.getLogger(__name__)
@@ -91,6 +91,38 @@ DEFAULT_TEMPLATES: dict[str, tuple[str, str]] = {
         "Your invoice {invoice_number} is attached to this email as a PDF.\n\n"
         "See your order: {order_link}",
     ),
+    EmailTemplate.EVENT_DELIVERY_DELAYED: (
+        "Your order {order_number} is running late",
+        "We are sorry: your order should have reached you by {expected_date} and is taking longer. "
+        "You do not have to do anything. Reply to this email if you need it by a certain day.\n\n"
+        "Track your order: {order_link}",
+    ),
+    EmailTemplate.EVENT_REVIEW_REQUEST: (
+        "How is your order from {shop_name}?",
+        "You have had your order for a few days now. Would you tell other customers how it is? "
+        "A sentence or two helps them choose.\n\n{review_links}\n\n"
+        "Is something wrong with it? Reply to this email and we will help.",
+    ),
+    EmailTemplate.EVENT_CART_REMINDER: (
+        "You left something in your cart",
+        "These are still in your cart:\n\n{cart_items}\n\n"
+        "We cannot keep them aside, so they may sell out.\n\nGo to your cart: {cart_link}",
+    ),
+    EmailTemplate.EVENT_QUOTE_EXPIRING: (
+        "Your quote {quote_number} ends soon",
+        "Your custom print quote {quote_number} for ₹{total_inr} is valid until {valid_until}. "
+        "After that we have to work out the price again.\n\nSee your quote: {quote_link}",
+    ),
+    EmailTemplate.EVENT_WELCOME: (
+        "Welcome to {shop_name}",
+        "Your email address is confirmed and your account is ready. You can follow your orders, "
+        "save products for later and ask for a quote for your own 3D model.\n\n"
+        "Go to the shop: {shop_link}",
+    ),
+    EmailTemplate.EVENT_ORDER_ALERT: (
+        "New order {order_number}: ₹{total_inr}",
+        "Customer: {customer_name}\nEmail: {customer_email}\n\nOpen the order: {admin_link}",
+    ),
 }
 #: For the preview in Django admin, and the names a template may use.
 SAMPLE_CONTEXT = {
@@ -104,6 +136,17 @@ SAMPLE_CONTEXT = {
     "return_awb": "9876543210",
     "refund_amount_inr": "748.00",
     "invoice_number": "INV/26-27/000000",
+    "shop_name": "AVN Nexora",
+    "customer_name": "Asha",
+    "customer_email": "asha@example.com",
+    "expected_date": "24 December 2026",
+    "review_links": "Review PLA+ Filament: https://example.com/products/pla#reviews",
+    "cart_items": "1 x PLA+ Filament, Jet Black",
+    "cart_link": "https://example.com/cart",
+    "quote_number": "Q-20261228-SAMPLE",
+    "valid_until": "30 December 2026, 18:00",
+    "quote_link": "https://example.com/quotes",
+    "admin_link": "https://example.com/admin",
 }
 
 
@@ -136,6 +179,12 @@ def _signature() -> str:
     return f"\n\n{company['company_name']}\n{reach}" if reach else ""
 
 
+def _shop_name() -> str:
+    from checkout.sellers import public_company
+
+    return " ".join(public_company()["company_name"].split())
+
+
 class _Context(dict[str, str]):
     """An email saved by an older version may lack a name that the words use now."""
 
@@ -148,6 +197,7 @@ def _context(values: dict[str, Any]) -> _Context:
     # Emails saved before the link existed still have a place to point to.
     context.setdefault("order_link", f"{settings.FRONTEND_URL}/tracking")
     context.setdefault("shop_link", f"{settings.FRONTEND_URL}/shop")
+    context.setdefault("shop_name", _shop_name())
     return context
 
 
@@ -165,10 +215,8 @@ def template_problem(text: str) -> str:
 
 def sender() -> str:
     """The shop's name with its address, so that inboxes show "AVN Nexora" and not "info"."""
-    from checkout.sellers import public_company
-
     name, address = parseaddr(settings.DEFAULT_FROM_EMAIL)
-    return formataddr((name or " ".join(public_company()["company_name"].split()), address))
+    return formataddr((name or _shop_name(), address))
 
 
 def send_email(
@@ -178,17 +226,26 @@ def send_email(
     message: str,
     html: str = "",
     attachments: list[tuple[str, bytes, str]] | None = None,
+    reply_to: str = "",
+    unsubscribe: str = "",
 ) -> None:
     """Send one email as plain text and, when given, as a designed page. Raises when it fails."""
     from checkout.sellers import public_company
 
-    answers_to = public_company()["email"].strip()
+    answers_to = reply_to or public_company()["email"].strip()
     email = EmailMultiAlternatives(
         subject=subject,
         body=message,
         from_email=sender(),
         to=[recipient],
         reply_to=[answers_to] if answers_to else None,
+        # Mail programs show their own unsubscribe button with these two (RFC 8058).
+        headers={
+            "List-Unsubscribe": f"<{unsubscribe}>",
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        }
+        if unsubscribe
+        else None,
     )
     if html:
         email.attach_alternative(html, "text/html")
@@ -211,6 +268,32 @@ def _invoice_file(event_key: str, context: dict[str, str]) -> list[tuple[str, by
     if invoice is None:
         return []
     return [(f"{number.replace('/', '_')}.pdf", read_invoice_pdf(invoice), "application/pdf")]
+
+
+def _send_from_template(
+    event_key: str, recipient: str, subject: str, body: str, context: dict[str, str]
+) -> None:
+    from notifications.unsubscribe import OPTIONAL, unsubscribe_url
+
+    stop = unsubscribe_url(recipient) if event_key in OPTIONAL else ""
+    to_shop = event_key in TO_THE_SHOP
+    message = body if to_shop else body + _signature()
+    send_email(
+        recipient=recipient,
+        subject=subject,
+        message=f"{message}\n\nUnsubscribe: {stop}" if stop else message,
+        html=html_email(
+            event_key=event_key,
+            subject=subject,
+            body=body,
+            order=order_facts(context.get("order_number", "")),
+            name=context.get("customer_name", ""),
+            unsubscribe=stop,
+        ),
+        attachments=_invoice_file(event_key, context),
+        reply_to=context.get("customer_email", "") if to_shop else "",
+        unsubscribe=stop,
+    )
 
 
 def dispatch_notification(
@@ -237,18 +320,7 @@ def dispatch_notification(
         )
 
     try:
-        send_email(
-            recipient=recipient_email,
-            subject=subject,
-            message=body + _signature(),
-            html=html_email(
-                event_key=event_key,
-                subject=subject,
-                body=body,
-                order=order_facts(values["order_number"]),
-            ),
-            attachments=_invoice_file(event_key, values),
-        )
+        _send_from_template(event_key, recipient_email, subject, body, values)
         log = NotificationLog.objects.create(
             channel=NotificationLog.CHANNEL_EMAIL,
             event_key=event_key,
@@ -284,6 +356,8 @@ def dispatch_notification(
 
 def send_queued_email(log_id: int) -> str:
     """Send a saved email once; returns its new status. Failures are saved, not raised."""
+    from notifications.unsubscribe import OPTIONAL, has_opted_out
+
     with transaction.atomic():
         log = (
             NotificationLog.objects.select_for_update(skip_locked=True)
@@ -306,19 +380,21 @@ def send_queued_email(log_id: int) -> str:
             if tpl is not None:
                 log.subject = tpl.subject_template.format_map(context)[:200]
                 log.body = tpl.body_template.format_map(context)
-            if tpl is None or tpl.is_active:
-                send_email(
-                    recipient=log.recipient,
-                    subject=log.subject,
-                    message=log.body + (_signature() if tpl is not None else ""),
-                    html=html_email(
-                        event_key=log.event_key,
+            unwanted = log.event_key in OPTIONAL and has_opted_out(log.recipient)
+            if (tpl is None or tpl.is_active) and not unwanted:
+                if tpl is not None:
+                    _send_from_template(
+                        log.event_key, log.recipient, log.subject, log.body, context
+                    )
+                else:
+                    send_email(
+                        recipient=log.recipient,
                         subject=log.subject,
-                        body=log.body,
-                        order=order_facts(context["order_number"]) if tpl is not None else None,
-                    ),
-                    attachments=_invoice_file(log.event_key, context),
-                )
+                        message=log.body,
+                        html=html_email(
+                            event_key=log.event_key, subject=log.subject, body=log.body
+                        ),
+                    )
                 log.status = NotificationLog.STATUS_SENT
             else:
                 log.status = NotificationLog.STATUS_SKIPPED

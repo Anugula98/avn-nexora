@@ -25,7 +25,8 @@ from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, role_group, user_requires_mf
 from audit.services import record_audit_event
 from common.services import is_enabled as is_flag_enabled
 from notifications.design import html_email
-from notifications.events import queue_email
+from notifications.events import notify_customer, queue_email
+from notifications.models import EmailTemplate
 from notifications.services import send_email
 
 logger = logging.getLogger(__name__)
@@ -182,6 +183,7 @@ def verify_email_token(
         user.save(update_fields=["is_email_verified"])
         # Guest orders with this address join the account now that the customer owns it.
         setattr(user, "guest_orders_added", attach_guest_orders(user=user))  # noqa: B010
+        notify_customer(EmailTemplate.EVENT_WELCOME, user.email, customer_name=user.full_name)
         record_audit_event(
             action="update",
             model_name="accounts.User",

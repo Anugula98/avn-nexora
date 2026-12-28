@@ -1,6 +1,7 @@
 from typing import Any
 
 from django import forms
+from django.conf import settings
 from django.contrib import admin
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
@@ -10,9 +11,10 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 from unfold.admin import ModelAdmin
 
 from common.admin_mixins import CSVAdminMixin
-from notifications.design import html_email, sample_order
-from notifications.models import EmailTemplate, NotificationLog
+from notifications.design import WITHOUT_ORDER, html_email, sample_order
+from notifications.models import EmailOptOut, EmailTemplate, NotificationLog
 from notifications.services import SAMPLE_CONTEXT, template_problem
+from notifications.unsubscribe import OPTIONAL
 
 NAMES = ", ".join("{" + name + "}" for name in SAMPLE_CONTEXT)
 
@@ -74,7 +76,12 @@ class EmailTemplateAdmin(CSVAdminMixin, ModelAdmin):
             return HttpResponse("These words have a mistake in a {name}.", status=200)
         return HttpResponse(
             html_email(
-                event_key=template.event_key, subject=subject, body=body, order=sample_order()
+                event_key=template.event_key,
+                subject=subject,
+                body=body,
+                order=None if template.event_key in WITHOUT_ORDER else sample_order(),
+                name=SAMPLE_CONTEXT["customer_name"],
+                unsubscribe=settings.FRONTEND_URL if template.event_key in OPTIONAL else "",
             )
         )
 
@@ -100,3 +107,9 @@ class NotificationLogAdmin(CSVAdminMixin, ModelAdmin):
     list_display = ("channel", "event_key", "recipient", "subject", "status", "attempts")
     list_filter = ("channel", "status", "event_key")
     search_fields = ("recipient", "subject", "event_key")
+
+
+@admin.register(EmailOptOut)
+class EmailOptOutAdmin(CSVAdminMixin, ModelAdmin):
+    list_display = ("email", "created_at")
+    search_fields = ("email",)

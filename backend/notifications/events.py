@@ -16,6 +16,7 @@ from typing import Any
 
 from django.conf import settings
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
 
 from notifications.models import EmailTemplate, NotificationLog
@@ -54,22 +55,44 @@ def order_link(order: Any) -> str:
 
 def notify_order(event_key: str, order: Any, **extra: Any) -> None:
     """Queue `event_key` for the order's customer once the current transaction commits."""
-    recipient = str(getattr(order, "customer_email", "") or "").strip()
-    if not recipient:
+    notify_customer(
+        event_key,
+        str(getattr(order, "customer_email", "") or ""),
+        order_number=order.order_number,
+        total_inr=order.total_inr,
+        order_link=order_link(order),
+        **extra,
+    )
+
+
+def notify_customer(event_key: str, recipient: str, **context: Any) -> None:
+    """Queue `event_key` with these names filled in once the current transaction commits."""
+    if not recipient.strip():
         return
-    context = {
-        "order_number": str(order.order_number),
-        "total_inr": str(order.total_inr),
-        "order_link": order_link(order),
-        **{key: str(value) for key, value in extra.items()},
-    }
     log = NotificationLog.objects.create(
         event_key=event_key,
-        recipient=recipient,
+        recipient=recipient.strip(),
         status=NotificationLog.STATUS_QUEUED,
-        context=context,
+        context={key: str(value) for key, value in context.items()},
     )
-    transaction.on_commit(lambda: _enqueue(log.pk))
+    transaction.on_commit(partial(_enqueue, log.pk))
+
+
+def alert_shop(order: Any) -> None:
+    """Tell the shop about an order it can start on."""
+    from checkout.sellers import order_alert_recipients
+
+    path = reverse("admin:orders_order_change", args=[order.pk])
+    for recipient in order_alert_recipients():
+        notify_customer(
+            EmailTemplate.EVENT_ORDER_ALERT,
+            recipient,
+            order_number=order.order_number,
+            total_inr=order.total_inr,
+            customer_name=order.customer_name or "(no name)",
+            customer_email=order.customer_email,
+            admin_link=f"{settings.PUBLIC_API_ORIGIN or settings.FRONTEND_URL}{path}",
+        )
 
 
 def _parcel(order: Any) -> dict[str, str]:
@@ -97,6 +120,9 @@ def _refund_note(order: Any) -> str:
 def notify_order_status(
     order: Any, to_status: str, *, from_status: str = "", reason: str = ""
 ) -> None:
+    # Paid, or a company order on credit that starts without a payment.
+    if from_status == "pending_payment" and to_status in ("paid", "processing"):
+        alert_shop(order)
     event_key = STATUS_EVENTS.get(to_status)
     if event_key is None:
         return
