@@ -102,6 +102,18 @@ def test_subcategories_get_home_cards_after_the_main_categories(client):
 
 
 @pytest.mark.django_db
+def test_a_thirteenth_category_is_on_the_home_page(client):
+    Category.objects.all().delete()
+    for n in range(1, 14):
+        Category.objects.create(name=f"C{n}", slug=f"c{n}", position=n)
+    site, _home = publish_home(body=[CATEGORIES])
+    section = next(
+        item for item in storefront(client, site)["sections"] if item["kind"] == "categories"
+    )
+    assert [link["label"] for link in section["links"]] == [f"C{n}" for n in range(1, 14)]
+
+
+@pytest.mark.django_db
 def test_existing_categories_receive_the_built_in_models():
     Category.objects.all().delete()
     Model3D.objects.all().delete()

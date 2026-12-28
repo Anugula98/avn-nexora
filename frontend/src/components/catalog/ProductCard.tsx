@@ -100,6 +100,7 @@ export function ProductCard({ product, compact = false, list = false, simple = f
             className={card.fillFrame ? "object-cover" : "object-contain p-3"}
           />
         ) : noPicture}
+        {!show3D && card.printed && photo?.illustration && <span className="preview-tag">3D preview</span>}
         {!simple && heart("product-card-save")}
         {!simple && photo && card.model && can3D && (
           <button type="button" className="product-card-3d" aria-pressed={show3D} onClick={() => setWants3D(!wants3D)}>

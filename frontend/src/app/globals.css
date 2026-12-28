@@ -403,6 +403,7 @@ html:has(.menu-drawer[open]) { overflow: hidden; }
 .product-card-body .swatches, .product-card-view button, .product-card-side :is(a, button) { position: relative; z-index: 1; }
 .product-card-view { position: relative; display: grid; place-items: center; aspect-ratio: 8 / 7; overflow: hidden; color: var(--text-muted); background: var(--stage); }
 .product-card-view > :is(img, .turntable) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.preview-tag { position: absolute; left: 0.5rem; top: 0.5rem; padding: 0.2rem 0.55rem; border-radius: var(--radius); background: var(--bg-surface); color: var(--text-primary); font-size: 0.75rem; font-weight: 600; pointer-events: none; }
 .product-card-body { padding: 0.9rem 0.9rem 0; }
 .product-card-side { padding: 0.75rem 0.9rem 0.6rem; }
 .product-card-view .product-card-save, .product-card-view .product-card-3d { position: absolute; right: 0.5rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-width: 2.75rem; height: 2.75rem; border-radius: var(--radius); background: var(--bg-surface); color: var(--text-primary); font-size: 0.875rem; font-weight: 600; }
