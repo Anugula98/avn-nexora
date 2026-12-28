@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**181 migrations** in 30 modules.
+**182 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -36,7 +36,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | b2b | 6 | `0006_f1_db_constraints` |
 | banners | 1 | `0001_initial` |
 | cart | 2 | `0002_f1_db_constraints` |
-| catalog | 22 | `0022_variant_weight_and_package` |
+| catalog | 23 | `0023_variant_price` |
 | checkout | 15 | `0015_order_alert_emails` |
 | cms | 2 | `0002_aboutsettings` |
 | common | 8 | `0008_ordering_paused_flag` |
@@ -79,6 +79,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | catalog | `0011_seed_compatibility_types` | Python | Yes |
 | catalog | `0013_f1_db_constraints` | Python | Yes |
 | catalog | `0017_fill_3d_models` | Python | Yes |
+| catalog | `0023_variant_price` | Python | Yes |
 | checkout | `0003_f1_prepare_foreign_keys` | Python | Yes |
 | checkout | `0004_f1_foreign_key_constraints` | Python | Yes |
 | checkout | `0005_f1_db_constraints` | Python | Yes |

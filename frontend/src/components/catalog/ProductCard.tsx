@@ -127,7 +127,7 @@ export function ProductCard({ product, compact = false, list = false, simple = f
       {simple ? (
         <div className="product-card-side">
           {cheapest
-            ? <Price amount={cheapest.price} gstRate={cheapest.gstRate} mrp={cheapest.mrp} from={manyPrices} />
+            ? <Price amount={cheapest.price} gstRate={cheapest.gstRate} mrp={cheapest.mrp} prior={cheapest.prior} from={manyPrices} />
             : <p className="text-sm text-muted-foreground">Price unavailable</p>}
           {!inStock && <p className="product-card-stock">Out of stock</p>}
           <div className="product-card-actions">
@@ -143,7 +143,7 @@ export function ProductCard({ product, compact = false, list = false, simple = f
           {cheapest ? (
             <div>
               <Price
-                amount={cheapest.price} gstRate={cheapest.gstRate} mrp={cheapest.mrp}
+                amount={cheapest.price} gstRate={cheapest.gstRate} mrp={cheapest.mrp} prior={cheapest.prior}
                 from={manyPrices}
               />
               <p className="product-card-stock" data-in-stock={inStock} aria-live="polite">

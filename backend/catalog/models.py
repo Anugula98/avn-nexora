@@ -1,13 +1,14 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
 from django.conf import settings
 from django.contrib.postgres.search import SearchVectorField
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -343,8 +344,61 @@ class ProductVariant(models.Model):
         picture = (own or shared)[0]
         return str(picture.thumb_url or picture.image_url)
 
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        """Every price change passes here, so that the shop can show what it cost before."""
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            fields = kwargs.get("update_fields")
+            if fields is None or "price_inr" in fields:
+                price = Decimal(str(self.price_inr)).quantize(Decimal("0.01"))
+                last = VariantPrice.objects.filter(variant_id=self.pk).first()
+                if last is None or last.price_inr != price:
+                    VariantPrice.objects.create(variant_id=self.pk, price_inr=price)
+
+    @property
+    def prior_price_inr(self) -> Decimal | None:
+        """The lowest price in the 30 days before the present price began; None without one.
+
+        E-Commerce Rules 2020, rule 4(13), from 1 January 2027: a price reduction is shown with
+        this price. Prefetch ``selling_prices`` when reading several variants.
+        """
+        history = list(self.selling_prices.all())  # newest first
+        if not history:
+            return None
+        start = history[0].since - PRIOR_PRICE_DAYS
+        lowest, until = None, history[0].since
+        for row in history[1:]:
+            if until <= start:
+                break
+            lowest = row.price_inr if lowest is None else min(lowest, row.price_inr)
+            until = row.since
+        return lowest
+
     def __str__(self) -> str:
         return f"{self.sku} ({self.title})"
+
+
+PRIOR_PRICE_DAYS = timedelta(days=30)
+
+
+class VariantPrice(models.Model):
+    """A selling price and since when it applies; it ends where the next row begins."""
+
+    variant = models.ForeignKey(
+        ProductVariant, on_delete=models.CASCADE, related_name="selling_prices"
+    )
+    price_inr = models.DecimalField("price", max_digits=12, decimal_places=2)
+    since = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-since", "-id"]
+        verbose_name = "earlier price"
+        verbose_name_plural = "earlier prices"
+        indexes = [models.Index(fields=["variant", "-since"], name="variant_price_since_idx")]
+        constraints = [*dbc.non_negative("variantprice", "price_inr")]
+
+    def __str__(self) -> str:
+        return f"{self.variant}: {self.price_inr}"
 
 
 class ProductKeyFact(models.Model):

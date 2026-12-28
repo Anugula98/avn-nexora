@@ -141,7 +141,7 @@ A sellable SKU with price, MRP, HSN code and GST rate.
 | Owner | `catalog`: other modules go through its services |
 | Lifecycle | Setup data. Kept; switched off or archived instead of deleted. Orders protect a sold variant from deletion |
 | Points to | [`catalog.Product`](catalog.md#db-045--catalogproduct) |
-| Used by | [`catalog.StockAlert`](catalog.md#db-167--catalogstockalert), [`catalog.VariantAttributeValue`](catalog.md#db-053--catalogvariantattributevalue), [`catalog.VariantCompatibility`](catalog.md#db-007--catalogvariantcompatibility), [`catalog.BundleItem`](catalog.md#db-051--catalogbundleitem), [`tax.VariantTaxMapping`](tax.md#db-054--taxvarianttaxmapping), [`pricing.PriceListItem`](pricing.md#db-055--pricingpricelistitem), [`pricing.CostPrice`](pricing.md#db-056--pricingcostprice), [`pricing.PriceHistory`](pricing.md#db-018--pricingpricehistory), [`media_master.MediaLink`](media_master.md#db-046--media_mastermedialink) |
+| Used by | [`catalog.VariantPrice`](catalog.md#db-178--catalogvariantprice), [`catalog.StockAlert`](catalog.md#db-167--catalogstockalert), [`catalog.VariantAttributeValue`](catalog.md#db-053--catalogvariantattributevalue), [`catalog.VariantCompatibility`](catalog.md#db-007--catalogvariantcompatibility), [`catalog.BundleItem`](catalog.md#db-051--catalogbundleitem), [`tax.VariantTaxMapping`](tax.md#db-054--taxvarianttaxmapping), [`pricing.PriceListItem`](pricing.md#db-055--pricingpricelistitem), [`pricing.CostPrice`](pricing.md#db-056--pricingcostprice), [`pricing.PriceHistory`](pricing.md#db-018--pricingpricehistory), [`media_master.MediaLink`](media_master.md#db-046--media_mastermedialink) |
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -172,6 +172,30 @@ A sellable SKU with price, MRP, HSN code and GST rate.
 - `variant_gst_rate_0_100`: CHECK (AND: ('gst_rate__gte', Decimal('0')), ('gst_rate__lte', Decimal('100')))
 - `variant_sale_price_inr_lte_price_inr`: CHECK (AND: ('sale_price_inr__lte', F(price_inr)))
 - `variant_price_inr_lte_mrp_inr`: CHECK (AND: ('price_inr__lte', F(mrp_inr)))
+
+## DB-178 · catalog.VariantPrice
+
+Selling prices with the day each began, for the lowest price of 30 days.
+
+| | |
+| --- | --- |
+| Table | `catalog_variantprice` |
+| Primary key | `id` |
+| Owner | `catalog`: other modules go through its services |
+| Lifecycle | Append-only. The model refuses changes and deletion. Written with each price change; a superuser can add an earlier price |
+| Points to | [`catalog.ProductVariant`](catalog.md#db-049--catalogproductvariant) |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `variant_id` | bigint | No | — | → [`catalog.ProductVariant`](catalog.md#db-049--catalogproductvariant), on delete CASCADE; index |
+| `price_inr` | numeric(12, 2) | No | — | — |
+| `since` | timestamp with time zone | No | `now()` | — |
+
+**Constraints**
+
+- `variantprice_price_inr_gte0`: CHECK (AND: ('price_inr__gte', Decimal('0')))
 
 ## DB-165 · catalog.ProductKeyFact
 

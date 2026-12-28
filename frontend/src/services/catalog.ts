@@ -28,6 +28,8 @@ export interface ProductVariant {
   title: string;
   price_inr: string;
   mrp_inr?: string | null;
+  /** The lowest price in the 30 days before the present one; null when it never changed. */
+  prior_price_inr?: string | null;
   gst_rate: string;
   hsn_code: string;
   colour: string;

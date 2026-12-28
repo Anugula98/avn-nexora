@@ -44,6 +44,7 @@ Diagrams: [entity relationship diagram](ENTITY_RELATIONSHIP_DIAGRAM.md).
 | [`catalog.Product`](tables/catalog.md#db-045--catalogproduct) | `brand_id` | [`catalog.Brand`](tables/catalog.md#db-044--catalogbrand) | many-to-one, required | PROTECT |
 | [`catalog.Product`](tables/catalog.md#db-045--catalogproduct) | `category_id` | [`catalog.Category`](tables/catalog.md#db-048--catalogcategory) | many-to-one, required | PROTECT |
 | [`catalog.ProductVariant`](tables/catalog.md#db-049--catalogproductvariant) | `product_id` | [`catalog.Product`](tables/catalog.md#db-045--catalogproduct) | many-to-one, required | CASCADE |
+| [`catalog.VariantPrice`](tables/catalog.md#db-178--catalogvariantprice) | `variant_id` | [`catalog.ProductVariant`](tables/catalog.md#db-049--catalogproductvariant) | many-to-one, required | CASCADE |
 | [`catalog.ProductKeyFact`](tables/catalog.md#db-165--catalogproductkeyfact) | `product_id` | [`catalog.Product`](tables/catalog.md#db-045--catalogproduct) | many-to-one, required | CASCADE |
 | [`catalog.ProductFitNote`](tables/catalog.md#db-166--catalogproductfitnote) | `product_id` | [`catalog.Product`](tables/catalog.md#db-045--catalogproduct) | many-to-one, required | CASCADE |
 | [`catalog.StockAlert`](tables/catalog.md#db-167--catalogstockalert) | `variant_id` | [`catalog.ProductVariant`](tables/catalog.md#db-049--catalogproductvariant) | many-to-one, required | CASCADE |
