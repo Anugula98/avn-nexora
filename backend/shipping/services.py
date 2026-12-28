@@ -200,6 +200,8 @@ def create_shipment_for_order(
         )
         raise ValidationError(f"Shipment provider error: {exc}") from exc
 
+    from notifications.events import SHIPS_AT_ONCE
+
     with transaction.atomic():
         shipment = Shipment.objects.select_for_update().get(pk=shipment.pk)
         if shipment.status not in (Shipment.STATUS_PENDING, Shipment.STATUS_FAILED):
@@ -215,7 +217,7 @@ def create_shipment_for_order(
         order = Order.objects.select_for_update().get(pk=order_id)
         if order.status in (Order.STATUS_PAID, Order.STATUS_PENDING_PAYMENT):
             order = transition(
-                order.pk, Order.STATUS_PROCESSING, actor=actor, reason="Shipment preparing"
+                order.pk, Order.STATUS_PROCESSING, actor=actor, reason=SHIPS_AT_ONCE
             )
         if order.status == Order.STATUS_PROCESSING:
             transition(
@@ -286,6 +288,11 @@ def record_tracking_event(
                         )
                     except ValidationError:
                         pass
+                if normalized == "out_for_delivery":
+                    from notifications.events import notify_out_for_delivery
+
+                    order.refresh_from_db(fields=["status"])
+                    notify_out_for_delivery(order, event.occurred_at)
             return event, True
     except IntegrityError:
         return None, False

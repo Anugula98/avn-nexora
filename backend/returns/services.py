@@ -116,6 +116,10 @@ def create_return_request(
         req,
         {"order_id": order_id, "order_number": order_data["order_number"], "lines": len(items)},
     )
+    from notifications.events import notify_order
+    from notifications.models import EmailTemplate
+
+    notify_order(EmailTemplate.EVENT_RETURN_REQUESTED, Order.objects.get(pk=order_id))
     return req
 
 
@@ -256,6 +260,11 @@ def inspect_and_decide_return(
         transition(
             req.order_id, Order.STATUS_DELIVERED, actor=actor, reason=f"Return #{req.pk} rejected"
         )
+        from notifications.events import notify_order
+        from notifications.models import EmailTemplate
+
+        # decision_notes are for staff: the email asks the customer to reply instead.
+        notify_order(EmailTemplate.EVENT_RETURN_REJECTED, Order.objects.get(pk=req.order_id))
         return req
 
     if decision not in ("full_refund", "partial_refund"):

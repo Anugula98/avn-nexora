@@ -14,13 +14,15 @@ Quote, workshop and support emails use the same queue with their own text (`queu
 
 ## Features
 
-- Emails for paid, shipped, delivered, return approved, refund and invoice
-- Editable templates
+- Emails for paid, being prepared, shipped, out for delivery, delivered, cancelled, payment not completed, return requested, approved and not accepted, refund, and invoice with its PDF
+- One design for all customer emails (`notifications/design.py`); staff edit the words and see a preview
 - A log of every email
 
 ## Rules
 
-- A placed but unpaid order sends no email, because unpaid orders are cancelled after 30 minutes.
+- A placed but unpaid order sends no email, because unpaid orders are cancelled after 30 minutes. That cancellation is told.
+- *Out for delivery* is told once a day at most, and only on the day itself.
+- Reasons and notes of staff are never in an email.
 
 ## Screens
 
@@ -64,11 +66,19 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Function | File | What it does |
 | --- | --- | --- |
+| `rupees` | `notifications/design.py` | An amount as people write it in India: ₹1,23,456.00. |
+| `order_facts` | `notifications/design.py` | What the email shows of the order; None when there is no such order any more. |
+| `sample_order` | `notifications/design.py` | A made-up order for the preview in Django admin. |
+| `html_email` | `notifications/design.py` | — |
 | `order_link` | `notifications/events.py` | Where the email's link opens the order. |
 | `notify_order` | `notifications/events.py` | Queue `event_key` for the order's customer once the current transaction commits. |
 | `notify_order_status` | `notifications/events.py` | — |
+| `notify_out_for_delivery` | `notifications/events.py` | Once a day at most, and only for news of today: couriers repeat and send updates late. |
 | `queue_email` | `notifications/events.py` | Queue an email with its own text, one per recipient, once the transaction commits. |
 | `get_or_create_template` | `notifications/services.py` | — |
+| `template_problem` | `notifications/services.py` | Why an email with these words could not be sent; "" when they are fine. |
+| `sender` | `notifications/services.py` | The shop's name with its address, so that inboxes show "AVN Nexora" and not "info". |
+| `send_email` | `notifications/services.py` | Send one email as plain text and, when given, as a designed page. Raises when it fails. |
 | `dispatch_notification` | `notifications/services.py` | Render admin-editable template, send email (and optional SMS), and log. |
 | `send_queued_email` | `notifications/services.py` | Send a saved email once; returns its new status. Failures are saved, not raised. |
 | `unsent_email_ids` | `notifications/services.py` | Saved emails that should have been sent by now. |
@@ -99,8 +109,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [integrations](integrations.md), [shipping](shipping.md)
-- **Used by:** [catalog](catalog.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [orders](orders.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [support](support.md)
-- **Tests** in `backend/notifications/tests/`: `test_direct_emails.py`, `test_email_outbox.py`, `test_notifications_and_2h.py`, `test_order_email_link.py`, `test_order_emails.py`
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [integrations](integrations.md), [invoices](invoices.md), [orders](orders.md), [payments](payments.md), [shipping](shipping.md)
+- **Used by:** [accounts](accounts.md), [catalog](catalog.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [orders](orders.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [shipping](shipping.md), [support](support.md)
+- **Tests** in `backend/notifications/tests/`: `test_designed_emails.py`, `test_direct_emails.py`, `test_email_outbox.py`, `test_notifications_and_2h.py`, `test_order_email_link.py`, `test_order_emails.py`
 
 <!-- generated:end -->

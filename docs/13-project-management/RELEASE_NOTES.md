@@ -6,6 +6,17 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-28 (designed emails, and an email for every step)
+
+- **Design:** customer emails have the shop's name, the progress of the order, the products, the amounts in rupees, the address, one button and the contact details. The plain text goes along for old mail programs. Inboxes show the shop's name as the sender, and answers go to the seller's email.
+- **New emails:** order being prepared, out for delivery, order cancelled (with what happens to the money), payment not completed, return requested, return not accepted, password changed.
+- **Invoice:** the PDF is attached.
+- **Better words** in the confirmation, shipped, delivered, return, refund, quote, custom print, verify and password emails. A text that staff changed in Django admin stays.
+- **Fixed:** a refused return sent the customer a second *Delivered* email.
+- **In Django admin** (*Notifications > Email templates*): every email has a row, a preview, and a tick to switch it off. A mistake such as `{ordernumber}` is refused instead of stopping the email later.
+- **For staff:** the note on a refused return is not in the email.
+- Migrations: notifications 0005 (new kinds of email and their words). While the deploy runs, an email sent by the old version may wait a few minutes.
+
 ### 2026-12-28 (all categories on the home page, "3D preview" on pictures)
 
 - **Home page:** *Shop by category* shows up to 24 categories instead of 12. With 13, the second main category is as large as the first, so that no row has gaps.

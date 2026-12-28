@@ -58,7 +58,7 @@ Change the text of an email template.
 | Access | Staff: `accounts.manage_content` |
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `notifications.views.AdminEmailTemplateDetailView` |
-| Services | `audit.services.record_audit_event` |
+| Services | `audit.services.record_audit_event`, `notifications.services.template_problem` |
 | Related tables | `audit.AuditLog`, `notifications.EmailTemplate` |
 | Called by | No shop page found; staff tool, provider or API only |
 
@@ -85,6 +85,7 @@ Example request:
 | Status | Meaning |
 | --- | --- |
 | 200 | Success |
+| 400 | The input is invalid, or a business rule refuses the request |
 | 403 | Not signed in, not allowed, or the CSRF token is missing |
 | 404 | Not found, not visible to this caller, or hidden by a feature flag |
 

@@ -53,7 +53,7 @@ def test_an_email_queued_while_redis_is_down_is_sent_later(
 def test_an_email_is_sent_after_the_mail_server_recovers(
     order, django_capture_on_commit_callbacks
 ):
-    with mock.patch("notifications.services.send_mail", side_effect=OSError("SMTP down")):
+    with mock.patch("notifications.services.send_email", side_effect=OSError("SMTP down")):
         _notify(order, django_capture_on_commit_callbacks)
     assert NotificationLog.objects.get(recipient=TO).status == "failed"
     _age(10)

@@ -10,11 +10,13 @@ from __future__ import annotations
 import logging
 import urllib.parse
 from collections.abc import Iterable
+from datetime import datetime, timedelta
 from functools import partial
 from typing import Any
 
 from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 
 from notifications.models import EmailTemplate, NotificationLog
 from notifications.services import DIRECT_EMAIL
@@ -25,9 +27,15 @@ logger = logging.getLogger(__name__)
 # checkouts are cancelled after 30 minutes, so the payment confirmation is the order confirmation.
 STATUS_EVENTS = {
     "paid": EmailTemplate.EVENT_ORDER_PAID,
+    "processing": EmailTemplate.EVENT_ORDER_PROCESSING,
     "shipped": EmailTemplate.EVENT_ORDER_SHIPPED,
     "delivered": EmailTemplate.EVENT_ORDER_DELIVERED,
+    "cancelled": EmailTemplate.EVENT_ORDER_CANCELLED,
 }
+#: The reason with which payments.expire_unpaid_orders cancels an order.
+UNPAID_EXPIRED = "Unpaid order expired"
+#: The reason with which shipping prepares an order in the same moment as it ships it.
+SHIPS_AT_ONCE = "Shipment preparing"
 
 
 def order_link(order: Any) -> str:
@@ -64,19 +72,61 @@ def notify_order(event_key: str, order: Any, **extra: Any) -> None:
     transaction.on_commit(lambda: _enqueue(log.pk))
 
 
-def notify_order_status(order: Any, to_status: str) -> None:
+def _parcel(order: Any) -> dict[str, str]:
+    from shipping.models import Shipment
+
+    shipment = Shipment.objects.filter(order_id=order.pk).first()
+    courier = shipment.courier.strip() if shipment else ""
+    return {
+        "awb_number": (shipment.awb_number if shipment else "") or "to follow",
+        "courier": f" ({courier})" if courier else "",
+    }
+
+
+def _refund_note(order: Any) -> str:
+    """What a customer who cancelled hears about the money."""
+    from payments.services import paid_by_bank, paid_order_ids
+
+    if not paid_order_ids().filter(order_id=order.pk).exists():
+        return "You were not charged."
+    if paid_by_bank(order.pk):
+        return f"We will pay ₹{order.total_inr} back by bank transfer."
+    return f"We are refunding ₹{order.total_inr} to the payment method you used."
+
+
+def notify_order_status(
+    order: Any, to_status: str, *, from_status: str = "", reason: str = ""
+) -> None:
     event_key = STATUS_EVENTS.get(to_status)
     if event_key is None:
         return
+    if to_status == "processing" and reason == SHIPS_AT_ONCE:
+        return  # the shipped email follows in the same moment
+    if to_status == "delivered" and from_status == "return_requested":
+        return  # a refused return, not a delivery: returns.services tells the customer
     extra: dict[str, Any] = {}
     if to_status == "shipped":
-        from shipping.models import Shipment
-
-        extra["awb_number"] = (
-            Shipment.objects.filter(order_id=order.pk).values_list("awb_number", flat=True).first()
-            or "to follow"
-        )
+        extra = _parcel(order)
+    elif to_status == "cancelled":
+        if reason == UNPAID_EXPIRED:
+            event_key = EmailTemplate.EVENT_PAYMENT_EXPIRED
+        else:
+            extra["refund_note"] = _refund_note(order)
     notify_order(event_key, order, **extra)
+
+
+def notify_out_for_delivery(order: Any, occurred_at: datetime) -> None:
+    """Once a day at most, and only for news of today: couriers repeat and send updates late."""
+    now = timezone.now()
+    if order.status != "shipped" or timezone.localdate(occurred_at) != timezone.localdate(now):
+        return
+    today = NotificationLog.objects.filter(
+        event_key=EmailTemplate.EVENT_OUT_FOR_DELIVERY,
+        created_at__gte=now - timedelta(hours=12),
+        context__order_number=order.order_number,
+    )
+    if not today.exists():
+        notify_order(EmailTemplate.EVENT_OUT_FOR_DELIVERY, order, **_parcel(order))
 
 
 def queue_email(*, recipients: Iterable[str], subject: str, body: str) -> None:

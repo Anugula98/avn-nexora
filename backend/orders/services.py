@@ -153,7 +153,7 @@ def transition(
         )
     from notifications.events import notify_order_status
 
-    notify_order_status(order, to_status)
+    notify_order_status(order, to_status, from_status=from_status, reason=reason)
     return order
 
 

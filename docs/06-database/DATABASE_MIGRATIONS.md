@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**177 migrations** in 30 modules.
+**178 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -48,7 +48,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | labels | 2 | `0002_print_event_output` |
 | manufacturing | 9 | `0009_printjob_cancelled_status` |
 | media_master | 7 | `0007_mediaasset_is_illustration` |
-| notifications | 4 | `0004_order_emails_link_to_the_order` |
+| notifications | 5 | `0005_designed_emails` |
 | orders | 13 | `0013_ordernote` |
 | payments | 8 | `0008_p15_backfill_captured_at` |
 | pricing | 4 | `0004_f1_db_constraints` |
@@ -113,6 +113,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | media_master | `0006_remove_old_media_tables` | Python | Yes |
 | notifications | `0002_invoice_email_without_gst` | Python | Yes |
 | notifications | `0004_order_emails_link_to_the_order` | Python | Yes |
+| notifications | `0005_designed_emails` | Python | Yes |
 | orders | `0003_f1_prepare_foreign_keys` | Python | Yes |
 | orders | `0004_f1_foreign_key_constraints` | Python | Yes |
 | orders | `0005_f1_db_constraints` | Python | Yes |
