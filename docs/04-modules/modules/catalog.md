@@ -79,6 +79,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | DB-048 | [`catalog.Category`](../../06-database/tables/catalog.md#db-048--catalogcategory) | The shop's category tree |
 | DB-045 | [`catalog.Product`](../../06-database/tables/catalog.md#db-045--catalogproduct) | A product page: text, pictures, type, warranty and weight |
 | DB-049 | [`catalog.ProductVariant`](../../06-database/tables/catalog.md#db-049--catalogproductvariant) | A sellable SKU with price, MRP, HSN code and GST rate |
+| DB-178 | [`catalog.VariantPrice`](../../06-database/tables/catalog.md#db-178--catalogvariantprice) | Selling prices with the day each began, for the lowest price of 30 days |
 | DB-165 | [`catalog.ProductKeyFact`](../../06-database/tables/catalog.md#db-165--catalogproductkeyfact) | The short facts with icons on a product page |
 | DB-166 | [`catalog.ProductFitNote`](../../06-database/tables/catalog.md#db-166--catalogproductfitnote) | The lines of "Will it work on your printer?" on a product page |
 | DB-167 | [`catalog.StockAlert`](../../06-database/tables/catalog.md#db-167--catalogstockalert) | Visitors who asked for one email when a variant is back in stock |
@@ -236,6 +237,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | categories | Activate selected; Deactivate / Archive selected |
 | products | Activate selected; Deactivate / Archive selected; Duplicate selected products & variants |
 | product variants | Activate selected; Deactivate / Archive selected; Apply percentage discount from MRP / adjust prices; Quick adjust warehouse stock |
+| earlier prices | — |
 | stock alerts | — |
 | attribute groups | — |
 | attribute definitions | — |
@@ -257,6 +259,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [integrations](integrations.md), [inventory](inventory.md), [media_master](media_master.md), [notifications](notifications.md)
 - **Used by:** [accounts](accounts.md), [b2b](b2b.md), [cart](cart.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [editorial](editorial.md), [inventory](inventory.md), [labels](labels.md), [media_master](media_master.md), [notifications](notifications.md), [orders](orders.md), [pricing](pricing.md), [returns](returns.md), [reviews](reviews.md), [tax](tax.md)
-- **Tests** in `backend/catalog/tests/`: `test_admin_product_code.py`, `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_category_menu_pictures.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`, `test_printed_to_order.py`, `test_product_page.py`, `test_spools.py`, `test_variant_sizes.py`
+- **Tests** in `backend/catalog/tests/`: `test_admin_product_code.py`, `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_category_menu_pictures.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`, `test_printed_to_order.py`, `test_prior_price.py`, `test_product_page.py`, `test_spools.py`, `test_variant_sizes.py`
 
 <!-- generated:end -->

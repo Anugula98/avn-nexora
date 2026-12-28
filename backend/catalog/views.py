@@ -115,6 +115,7 @@ class ProductDetailView(APIView):
             .select_related("brand", "category")
             .prefetch_related(
                 "variants__attribute_values__attribute__group",
+                "variants__selling_prices",
                 "media_links__media_asset",
                 "attributes__definition__group",
                 "key_facts",
@@ -336,7 +337,9 @@ class AdminProductListCreateView(APIView):
     def get(self, request: Request) -> Response:
         qs = (
             Product.objects.select_related("brand", "category")
-            .prefetch_related("variants", "media_links__media_asset", "attributes__definition")
+            .prefetch_related(
+                "variants__selling_prices", "media_links__media_asset", "attributes__definition"
+            )
             .all()
         )
         paginator = PageNumberPagination()

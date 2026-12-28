@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { useOrderingPaused } from "@/hooks/useOrderingPaused";
+import { LowestPrice } from "@/components/ui/price";
 import { discountFromMrp, formatPrice, hasGst, priceWithGst } from "@/lib/price";
 import { keepClear } from "@/lib/keepClear";
 import { packLine, featuresOf } from "@/lib/productDetails";
@@ -131,7 +132,7 @@ function Buying({ rating }: { rating?: RatingSummary }) {
 
 function PriceLines() {
   const { product, preview, selected } = useProductChoice();
-  const { price_inr: price, gst_rate: rate, mrp_inr: mrp } = selected!;
+  const { price_inr: price, gst_rate: rate, mrp_inr: mrp, prior_price_inr: prior } = selected!;
   const discount = discountFromMrp(price, rate, mrp);
   const pack = packLine(product, selected!);
   const delivery = product.delivery_from_inr;
@@ -148,6 +149,7 @@ function PriceLines() {
         )}
       </p>
       {hasGst(rate) && <p className="mt-2 text-[0.9375rem] text-muted-foreground">{formatPrice(priceWithGst(price, rate))} incl. GST</p>}
+      {discount > 0 && <LowestPrice amount={price} prior={prior} gstRate={rate} className="mt-2 text-[0.9375rem]" />}
       {(pack || delivery) && (
         <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">
           {[pack, delivery && `Delivery from ${formatPrice(delivery)}`].filter(Boolean).map((text) => `${text}.`).join(" ")}

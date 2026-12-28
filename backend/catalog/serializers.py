@@ -103,6 +103,9 @@ class ProductVariantSerializer(serializers.ModelSerializer):
     stock_status = serializers.SerializerMethodField()
     low_stock_count = serializers.SerializerMethodField()
     resolved_attributes = serializers.SerializerMethodField()
+    prior_price_inr = serializers.DecimalField(
+        max_digits=12, decimal_places=2, read_only=True, allow_null=True
+    )
 
     class Meta:
         model = ProductVariant
@@ -116,6 +119,7 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "sale_starts_at",
             "sale_ends_at",
             "effective_price_inr",
+            "prior_price_inr",
             "gst_rate",
             "hsn_code",
             "colour",

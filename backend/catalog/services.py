@@ -239,6 +239,7 @@ def search_products(params: dict[str, Any]) -> QuerySet[Product]:
         .select_related("brand", "category")
         .prefetch_related(
             Prefetch("variants", queryset=ProductVariant.objects.filter(is_active=True)),
+            "variants__selling_prices",
             "media_links__media_asset",
             "attributes__definition",
         )

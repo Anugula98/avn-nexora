@@ -164,7 +164,7 @@ def test_search_filters_and_bounded_queries(django_assert_max_num_queries, setti
     assert any("Nexora" in item["name"] for item in sug.json())
 
     # Bounded query count (no N+1)
-    with django_assert_max_num_queries(10):
+    with django_assert_max_num_queries(11):
         list_res = client.get("/api/v1/catalog/products/")
         assert list_res.status_code == 200
 
