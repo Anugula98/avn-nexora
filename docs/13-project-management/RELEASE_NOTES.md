@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-28 (3D files can be uploaded again)
+
+- **Fixed:** since the move to avnnexora.com, browsers blocked the upload of 3D files for custom prints. The shop now allows the API's own address (`PUBLIC_API_ORIGIN`), which is fixed when the shop is built: press **Deploy**.
+- No migrations, no settings to change.
+
 ### 2026-12-28 (designed emails, and an email for every step)
 
 - **Design:** customer emails have the shop's name, the progress of the order, the products, the amounts in rupees, the address, one button and the contact details. The plain text goes along for old mail programs. Inboxes show the shop's name as the sender, and answers go to the seller's email.

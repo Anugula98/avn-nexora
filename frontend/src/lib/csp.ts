@@ -3,7 +3,8 @@
  * mode first: the browser tests and a Razorpay test payment on the live shop showed no reports.
  * The browser tests still fail on any violation.
  *
- * `apiUrl` is INTERNAL_API_URL: 3D files are uploaded straight to the API's own address.
+ * `apiUrl` is PUBLIC_API_ORIGIN, or else INTERNAL_API_URL: 3D files are uploaded straight to the
+ * API's own address. Without it the browser blocks every upload (PROD-117).
  * `sentryDsn` is NEXT_PUBLIC_SENTRY_DSN: error reports go to its address.
  */
 export function contentSecurityPolicy(apiUrl?: string, sentryDsn?: string): string {

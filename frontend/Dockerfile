@@ -12,6 +12,10 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 # which are written into the build (routes-manifest.json). Empty = no rewrites (nginx in compose).
 ARG INTERNAL_API_URL=
 ENV INTERNAL_API_URL=$INTERNAL_API_URL
+# Also read at build time: the API's own address, where browsers send 3D files. The content security
+# policy must allow it (PROD-117). Empty = the shop's own address.
+ARG PUBLIC_API_ORIGIN=
+ENV PUBLIC_API_ORIGIN=$PUBLIC_API_ORIGIN
 ARG NEXT_PUBLIC_SITE_URL=
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 # Where errors in the visitor's browser are reported. Empty = nowhere (src/lib/reportError.ts).

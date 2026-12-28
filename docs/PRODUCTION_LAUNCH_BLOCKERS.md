@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-26). Production runs only as a rehearsal (Oracle server, test keys, no domain), and 6 P0 and 22 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-28). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 5 P0 and 22 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -8,16 +8,16 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 
 | | Number |
 | --- | --- |
-| Findings in total | 110 |
+| Findings in total | 113 |
 | Open | 38 |
-| Open P0 | 6 |
+| Open P0 | 5 |
 | Open P1 | 22 |
-| Open P2 | 6 |
+| Open P2 | 7 |
 | Open P3 | 4 |
 | Open, confirmed blockers | 26 |
-| Open, potential blockers that need a check | 8 |
-| Open, non-blocking improvements | 4 |
-| Resolved | 72 |
+| Open, potential blockers that need a check | 7 |
+| Open, non-blocking improvements | 5 |
+| Resolved | 75 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 32% (6 of 19 areas pass) |
 
@@ -25,10 +25,10 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 ### Why NO-GO
 
-1. Production exists only as a rehearsal: the Oracle server runs every service with test keys, a test mailbox and no domain ([PROD-060](#prod-060)).
+1. The shop runs on its own domain, but the live payment and courier keys are not proven ([PROD-060](#prod-060)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund, email or parcel has gone through the system.
 3. Backups stay on the server itself (no copy elsewhere) and nobody is told when the whole server is down.
-4. Seller details are placeholders, stock is not counted, and the policy pages are drafts without a review.
+4. Seller details are placeholders, stock is not counted, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
 
@@ -63,7 +63,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 
 | Area | Result | Evidence |
 | --- | --- | --- |
-| Application functionality | PASS | Main journeys work in tests; staff workflows in Django admin ([PROD-081](#prod-081)) and role permissions ([PROD-080](#prod-080)) resolved on 2026-12-18 |
+| Application functionality | FAIL | Customers cannot upload 3D files on the live shop since the move to avnnexora.com ([PROD-117](#prod-117)). The other main journeys work in tests; staff workflows ([PROD-081](#prod-081)) and role permissions ([PROD-080](#prod-080)) resolved on 2026-12-18 |
 | Security | FAIL | Tests for rights and access pass. Open: test key in the history ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
 | API reliability | NOT VERIFIED | Tests and local drills pass; no outside check of the server yet ([PROD-011](#prod-011)) |
@@ -79,8 +79,8 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people, stock not counted ([PROD-072](#prod-072)) |
-| Domain, SSL, DNS | FAIL | No production domain is set up ([PROD-060](#prod-060)) |
-| Email and notifications | FAIL | No provider ([PROD-004](#prod-004)) |
+| Domain, SSL, DNS | PASS | Checked from outside 2026-12-28: avnnexora.com and api.avnnexora.com answer over HTTPS, http redirects, HSTS is on |
+| Email and notifications | FAIL | Provider chosen (Hostinger); delivery to a real inbox not proven ([PROD-004](#prod-004)) |
 | Third-party integrations | FAIL | No live call to Razorpay or Delhivery by the app ([PROD-001](#prod-001), [PROD-003](#prod-003)) |
 
 ## Open findings
@@ -93,7 +93,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | --- | --- | --- | --- | --- |
 | [PROD-001](#prod-001) | No real payment has been taken | Confirmed blocker | Blocked | Owner |
 | [PROD-004](#prod-004) | No production email | Confirmed blocker | Blocked | Infrastructure lead |
-| [PROD-027](#prod-027) | Mail provider not chosen | Confirmed blocker | Blocked | Owner |
 | [PROD-030](#prod-030) | No background worker | Confirmed blocker | Blocked | Owner |
 | [PROD-060](#prod-060) | Production does not exist | Confirmed blocker | Open | Owner |
 | [PROD-075](#prod-075) | Seller details are placeholders (code default GSTIN removed; owner details pending) | Confirmed blocker | Open | Owner |
@@ -117,13 +116,13 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-025](#prod-025) | Staging is incomplete | Confirmed blocker | Open | Owner, engineering |
 | [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | Potential blocker requiring verification | Open | Owner |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
-| [PROD-051](#prod-051) | File limit of the production Cloudinary account | Potential blocker requiring verification | Open | Owner |
 | [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-062](#prod-062) | Large 3D files in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-070](#prod-070) | Prices without GST in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
-| [PROD-073](#prod-073) | Policy pages are missing | Confirmed blocker | Open | Owner, lawyer |
 | [PROD-074](#prod-074) | Cloudinary address in production | Potential blocker requiring verification | Open | Owner |
+| [PROD-117](#prod-117) | Browsers block the upload of 3D files | Confirmed blocker | Open | Engineering |
+| [PROD-118](#prod-118) | Product pages do not name origin or manufacturer | Confirmed blocker | Open | Owner, lawyer |
 
 ### P2: Solve soon after launch, or before the feature is used
 
@@ -135,6 +134,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
 | [PROD-071](#prod-071) | Sample data in the shop | Potential blocker requiring verification | Open | Owner |
 | [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
+| [PROD-119](#prod-119) | Filaments have no photos | Non-blocking improvement | Open | Owner |
 
 ### P3: Improvement
 
@@ -157,6 +157,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-021](#prod-021) | List of API routes was public | P3 | Fixed 2026-12-16 |
 | [PROD-023](#prod-023) | The virus scanner was never tried for real | P1 | Fixed 2026-12-26 |
 | [PROD-026](#prod-026) | No virus scanner service | P0 | Fixed 2026-12-26 |
+| [PROD-027](#prod-027) | Mail provider not chosen | P0 | Fixed 2026-12-28 |
 | [PROD-028](#prod-028) | Order emails were never sent | P1 | Fixed 2026-12-11 |
 | [PROD-029](#prod-029) | Part refund closes the order as refunded | P2 | Fixed 2026-12-21 |
 | [PROD-032](#prod-032) | The API sleeps on the free plan | P1 | Fixed 2026-12-26 |
@@ -175,6 +176,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-048](#prod-048) | Company orders take no stock | P2 | Fixed 2026-12-21 |
 | [PROD-049](#prod-049) | Stock in a blocked bin was sold | P2 | Fixed 2026-12-16 |
 | [PROD-050](#prod-050) | No screen to receive supplier goods | P2 | Fixed 2026-12-21 |
+| [PROD-051](#prod-051) | File limit of the production Cloudinary account | P1 | Fixed 2026-12-28 |
 | [PROD-052](#prod-052) | Order emails were lost with Redis | P1 | Fixed 2026-12-16. Other mails: [PROD-097](#prod-097) |
 | [PROD-053](#prod-053) | Company admins cannot add members | P3 | Decided 2026-12-21 |
 | [PROD-055](#prod-055) | Admin login skipped two-step login | P0 | Fixed 2026-12-14 |
@@ -183,6 +185,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-058](#prod-058) | No second confirmation email | P2 | Fixed 2026-12-15 |
 | [PROD-059](#prod-059) | Production could start without email | P1 | Fixed 2026-12-15 |
 | [PROD-063](#prod-063) | Memory for checking 3D files | P1 | Measured on the production server 2026-12-22: 69% of the limit with two checks at once |
+| [PROD-073](#prod-073) | Policy pages are missing | P1 | Fixed 2026-12-28 |
 | [PROD-076](#prod-076) | Customer 3D files were never deleted | P1 | Fixed 2026-12-16. Needs the worker. Other files: [PROD-095](#prod-095) |
 | [PROD-077](#prod-077) | Allowed returns were refused | P2 | Fixed 2026-12-16 |
 | [PROD-078](#prod-078) | Who pays shipping for a warranty claim | P3 | Built 2026-12-16 |
@@ -245,7 +248,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A live order is paid, has an invoice and an email, and the daily comparison shows no difference |
 | Responsible role | Owner |
 | Status | Blocked |
-| Resolution notes | The owner checks this personally |
+| Resolution notes | The owner checks this personally 2026-12-28: the production server still has Razorpay test keys (`avn.W005`). |
 
 ### PROD-002
 
@@ -314,7 +317,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Sign-up, reset, payment and invoice mails arrive in a real inbox, not in spam |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | The owner arranges this (2026-12-15) |
+| Resolution notes | The owner arranges this (2026-12-15) 2026-12-28: MX, SPF, DKIM and DMARC of avnnexora.com are in public DNS (Hostinger). Still open: proof that the mails arrive. The server uses this mailbox since 2026-12-28 (`smtp.hostinger.com`, port 587). |
 
 ### PROD-005
 
@@ -406,7 +409,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A restore from an hour ago was compared and the owner read the result |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. Still open: a copy off the server ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)) and the owner reading this result |
+| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. Still open: a copy off the server ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)) and the owner reading this result 2026-12-28: backups run nightly and before each deploy; the log still warns that the copies are only on this server. |
 
 ### PROD-009
 
@@ -728,7 +731,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | No `avn.E003` |
 | Responsible role | Operations lead |
 | Status | Blocked |
-| Resolution notes | — |
+| Resolution notes | 2026-12-28: the production server still uses the fake courier (`avn.W003`) and Delhivery's test mode. |
 
 ### PROD-023
 
@@ -829,7 +832,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Mail provider not chosen |
 | Priority | P0 |
 | Category | Email |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Decision behind [PROD-004](#prod-004). |
 | Business impact | As [PROD-004](#prod-004) |
 | Technical impact | — |
@@ -842,8 +845,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | — |
 | Acceptance criteria | Account exists and the domain is verified |
 | Responsible role | Owner |
-| Status | Blocked |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-28: Hostinger, mailbox info@avnnexora.com (SMTP on port 587). Seen in public DNS the same day: MX, SPF, DKIM and DMARC of avnnexora.com. That mails really arrive is still [PROD-004](#prod-004); support by incoming mail is [PROD-017](#prod-017) |
 
 ### PROD-028
 
@@ -912,7 +915,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Invoice and email follow within a minute; the scheduler logs every 5 minutes |
 | Responsible role | Owner |
 | Status | Blocked |
-| Resolution notes | The owner arranges it (2026-12-15). 2026-12-26: worker and scheduler run on the Oracle server and publish events every minute. Still open: a test order whose invoice and email follow by themselves |
+| Resolution notes | The owner arranges it (2026-12-15). 2026-12-26: worker and scheduler run on the Oracle server and publish events every minute. Still open: a test order whose invoice and email follow by themselves 2026-12-28: worker and scheduler are running. |
 
 ### PROD-031
 
@@ -1381,7 +1384,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | File limit of the production Cloudinary account |
 | Priority | P1 |
 | Category | Infrastructure |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | Staging's account takes 10 MB; production's is unknown. |
 | Business impact | Uploads fail |
 | Technical impact | The limit of the shop is 10 MB |
@@ -1394,8 +1397,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Step 7 of production on Render |
 | Acceptance criteria | It ends with *ok* or *warning* |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | Limit lowered in code 2026-12-16 |
+| Status | Resolved |
+| Resolution notes | Limit lowered in code 2026-12-16 2026-12-28, production: an STL of 10,396,684 bytes (limit 10,485,760) sent to the API as a guest was stored, scanned and checked with *ok*. In a browser the upload is still blocked: [PROD-117](#prod-117) |
 
 ### PROD-052
 
@@ -1602,7 +1605,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | All services are live, `/readyz` answers 200 |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | 2026-12-22: production is on Oracle Cloud instead ([Oracle guide](PRODUCTION_ORACLE_CLOUD.md)). The server runs every service as a rehearsal at a free sslip.io address with Razorpay and Delhivery test keys and a test mailbox: certificate, first deploy, `/readyz` 200, nightly backups ([runbook](11-devops/ORACLE_SERVER_RUNBOOK.md)). Open until the domain, the live keys and the shop's mailbox are in |
+| Resolution notes | 2026-12-22: production is on Oracle Cloud instead ([Oracle guide](PRODUCTION_ORACLE_CLOUD.md)). The server runs every service as a rehearsal at a free sslip.io address with Razorpay and Delhivery test keys and a test mailbox: certificate, first deploy, `/readyz` 200, nightly backups ([runbook](11-devops/ORACLE_SERVER_RUNBOOK.md)). Open until the domain, the live keys and the shop's mailbox are in 2026-12-28: live at avnnexora.com and api.avnnexora.com, `/readyz` 200. Still open: the live Razorpay and Delhivery keys. |
 
 ### PROD-061
 
@@ -1648,7 +1651,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A file just under 10 MB works, 11 MB is refused clearly |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server through its public HTTPS address (home broadband): a 10,399,984-byte STL (limit 10,485,760) uploaded in 2.9 s through nginx to the API and was scanned and analysed; an 11 MB file is refused at the start with *File exceeds maximum allowed size of 10 MB.*; a client that declares 9 MB and sends 11 MB is refused while sending (400, *Uploaded file exceeds maximum allowed size of 10 MB.*); a valid STL carrying the EICAR test string is quarantined (*File rejected by malware scan (EICAR-Test-File).*). Still to do: one upload from a phone on mobile data |
+| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server through its public HTTPS address (home broadband): a 10,399,984-byte STL (limit 10,485,760) uploaded in 2.9 s through nginx to the API and was scanned and analysed; an 11 MB file is refused at the start with *File exceeds maximum allowed size of 10 MB.*; a client that declares 9 MB and sends 11 MB is refused while sending (400, *Uploaded file exceeds maximum allowed size of 10 MB.*); a valid STL carrying the EICAR test string is quarantined (*File rejected by malware scan (EICAR-Test-File).*). Still to do: one upload from a phone on mobile data 2026-12-28 at the new address: 10,396,684 bytes work and 11 MB is refused when sent by a script, but browsers block the upload ([PROD-117](#prod-117)). Repeat in a browser and on mobile data after that fix is deployed. |
 
 ### PROD-063
 
@@ -1749,7 +1752,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Policy pages are missing |
 | Priority | P1 |
 | Category | Legal |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Terms, privacy, shipping, returns and warranty are hidden drafts. |
 | Business impact | Not legal to sell; customers do not know the rules |
 | Technical impact | The footer links show "not found" |
@@ -1762,8 +1765,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Open the 4 footer links |
 | Acceptance criteria | All pages are public without brackets |
 | Responsible role | Owner, lawyer |
-| Status | Open |
-| Resolution notes | Private details stay out of the public repository |
+| Status | Resolved |
+| Resolution notes | 2026-12-28, production: terms, privacy, shipping, returns and warranty are public at avnnexora.com, each with text and without a [bracket]. The lawyer's review is still [PROD-006](#prod-006) |
 
 ### PROD-074
 
@@ -2753,6 +2756,75 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Responsible role | Engineering |
 | Status | Open |
 | Resolution notes | 2026-12-22: ignore approved by the owner. Never ignore another ID this way without the owner's OK and an entry here |
+
+### PROD-117
+
+| | |
+| --- | --- |
+| Title | Browsers block the upload of 3D files |
+| Priority | P1 |
+| Category | Frontend |
+| Classification | Confirmed blocker |
+| Description | The shop's content security policy does not allow api.avnnexora.com, where the browser sends 3D files. |
+| Business impact | No customer can order a custom print |
+| Technical impact | The server's part works, so only a browser shows the fault |
+| Evidence | Live shop 2026-12-28: `connect-src` has no API address, and a PUT to it from the page ends in a policy violation |
+| Affected module | storefront, printing |
+| Affected file paths | `frontend/next.config.ts`, `frontend/Dockerfile`, `docker-compose.yml` |
+| Root cause | The policy used `INTERNAL_API_URL`, which the Docker build never gets. It did not show while shop and API shared one address |
+| Recommended resolution | Give the build `PUBLIC_API_ORIGIN` and use it in the policy; deploy |
+| Dependencies | — |
+| Required testing | Upload a file in a browser on the live shop |
+| Acceptance criteria | The upload ends with a checked file |
+| Responsible role | Engineering |
+| Status | Open |
+| Resolution notes | 2026-12-28: fixed in code, tested in `frontend/src/__tests__/next_config_csp.test.ts`. Open until deployed and seen in a browser |
+
+### PROD-118
+
+| | |
+| --- | --- |
+| Title | Product pages do not name origin or manufacturer |
+| Priority | P1 |
+| Category | Legal |
+| Classification | Confirmed blocker |
+| Description | No product page shows the country of origin or the manufacturer, packer or importer. |
+| Business impact | Indian rules for online shops generally ask for these details; the lawyer confirms which |
+| Technical impact | Products have no field for them; only the label templates do |
+| Evidence | All 55 product pages read on 2026-12-28 |
+| Affected module | catalog, storefront |
+| Affected file paths | `backend/catalog/models.py` |
+| Root cause | Never built |
+| Recommended resolution | Ask the lawyer which details are needed, add the fields, fill them in, show them on the page |
+| Dependencies | [PROD-006](#prod-006) |
+| Required testing | Open products of both kinds |
+| Acceptance criteria | Every product on sale shows the agreed details |
+| Responsible role | Owner, lawyer |
+| Status | Open |
+| Resolution notes | — |
+
+### PROD-119
+
+| | |
+| --- | --- |
+| Title | Filaments have no photos |
+| Priority | P2 |
+| Category | Content |
+| Classification | Non-blocking improvement |
+| Description | All 16 filament products show a drawn spool instead of a photo. |
+| Business impact | Customers buy less without a real picture |
+| Technical impact | The page says *Illustration, not the exact product* |
+| Evidence | Live catalogue 2026-12-28: 39 printed products have a picture that loads, 16 filaments have none |
+| Affected module | catalog |
+| Affected file paths | — |
+| Root cause | Photos have not been taken |
+| Recommended resolution | Take photos and add them in Django admin |
+| Dependencies | — |
+| Required testing | Open each filament |
+| Acceptance criteria | Every filament has a real photo |
+| Responsible role | Owner |
+| Status | Open |
+| Resolution notes | — |
 
 ## Keeping this file up to date
 
