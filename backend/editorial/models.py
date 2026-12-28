@@ -201,6 +201,9 @@ class PolicyPage(Page):
     subpage_types: list[str] = []
 
 
+MOST_PICTURES = 30
+
+
 class ServiceBlock(blocks.StructBlock):
     title = blocks.CharBlock(max_length=60)
     text = blocks.CharBlock(max_length=180)
@@ -215,10 +218,12 @@ class ServiceBlock(blocks.StructBlock):
         icon = "link"
 
 
-class OfferedServiceBlock(ServiceBlock):
+class OfferedServiceBlock(blocks.StructBlock):
     visible = blocks.BooleanBlock(
-        default=True, required=False, help_text="Tick this only for a service you offer now."
+        default=True, required=False, label="Active",
+        help_text="Ticked: the shop shows this service. Not ticked: it stays here, hidden.",
     )
+    title = blocks.CharBlock(max_length=60)
     text = blocks.TextBlock(
         max_length=900, rows=5, help_text="An empty line starts a new paragraph."
     )
@@ -227,15 +232,23 @@ class OfferedServiceBlock(ServiceBlock):
         help_text="Short labels under the text, such as PLA or PETG.",
     )
     pictures = blocks.ListBlock(
-        ImageBlock(), required=False, max_num=12, default=[], label="Our prints",
+        ImageBlock(), required=False, max_num=MOST_PICTURES, default=[], label="Our prints",
         help_text=(
-            "Photos of parts that you made. Do not use pictures from other shops: customers take "
-            "these as your work. Describe each part in the alt text."
+            f"Up to {MOST_PICTURES} photos, in a row that scrolls sideways. Use photos of parts "
+            "that you made, not pictures from other shops: customers take these as your work. "
+            "Describe each part in the alt text."
         ),
+    )
+    link_label = blocks.CharBlock(max_length=40)
+    href = blocks.CharBlock(max_length=300, validators=[storefront_url])
+    picture = blocks.CharBlock(
+        max_length=500, required=False, validators=[validate_cloudinary_image],
+        help_text="A Cloudinary picture link. The shop shows it while there are no photos above.",
     )
 
     class Meta:
         icon = "cog"
+        label_format = "{title}"
 
 
 class StepBlock(blocks.StructBlock):
@@ -258,7 +271,8 @@ class ServicesPage(Page):
     )
     hero_picture_alt: Any = models.CharField("what the picture shows", max_length=160, blank=True)
     services = StreamField(
-        [("service", OfferedServiceBlock())], blank=True, max_num=12, use_json_field=True,
+        [("service", OfferedServiceBlock())], blank=True, max_num=20, collapsed=True,
+        use_json_field=True,
     )
     steps = StreamField([("step", StepBlock())], blank=True, max_num=6, use_json_field=True)
 
