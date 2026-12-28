@@ -61,6 +61,24 @@ describe("large banners", () => {
     expect(current()).toBe("Title 1");
   });
 
+  it("has a light picture for light mode, and stays dark there without one", () => {
+    const light = { src: "https://res.cloudinary.com/a/light.jpg", srcset: "", mobileSrcset: "" };
+    const both = banner(1);
+    const { container } = render(<HomeBanners banners={[{ ...both, image: { ...both.image!, light } }, banner(2)]} />);
+    const [first, second] = container.querySelectorAll(".bn-slide");
+    expect(first).not.toHaveClass("dark");
+    expect(first.querySelector(".bn-on-light img")).toHaveAttribute("src", light.src);
+    // Dark is the standard theme: its first picture loads at once, the light one only where it shows.
+    expect(first.querySelector(".bn-on-dark img")).toHaveAttribute("loading", "eager");
+    expect(first.querySelector(".bn-on-light img")).toHaveAttribute("loading", "lazy");
+    expect(second).toHaveClass("dark");
+    expect(second.querySelectorAll("img")).toHaveLength(1);
+    const controls = container.querySelector(".bn-controls")!;
+    expect(controls).not.toHaveClass("dark");
+    fireEvent.animationEnd(clock(container));
+    expect(controls).toHaveClass("dark");
+  });
+
   it("stands still under the mouse, in a hidden tab and after Pause", () => {
     const { container } = render(<HomeBanners banners={[banner(1), banner(2)]} />);
     const region = screen.getByRole("region", { name: "Banners" });
@@ -122,7 +140,8 @@ describe("large banners", () => {
   it("shows the still of the printer until the printer runs, in the standard colour only", async () => {
     const printer = [banner(1, { media: "printer", image: null })];
     const { container, unmount } = render(<HomeBanners banners={printer} />);
-    const still = container.querySelector(".bn-still")!;
+    const still = container.querySelector(".bn-still.bn-on-dark")!;
+    expect(container.querySelector(".bn-still.bn-on-light source")).toHaveAttribute("srcset", "/storefront/printer-light.webp");
     expect(still.querySelector("source")).toHaveAttribute("srcset", "/storefront/printer.webp");
     expect(still.querySelector("img")).toHaveAttribute("alt", "");
     await waitFor(() => expect(container.querySelector('[data-hero3d="ready"] > .bn-still')).not.toBeNull()); // CSS hides it here.

@@ -1,7 +1,7 @@
 "use client";
 
 import { FallbackImage } from "@/components/media/FallbackImage";
-import type { Banner } from "@/services/banners";
+import { staysDark, type Banner } from "@/services/banners";
 import { useRail } from "./Rail";
 import { SiteLink } from "./SiteLink";
 import "./banners.css";
@@ -11,17 +11,18 @@ export function PromoRail({ banners, label = "Offers and services" }: { banners:
   const { list, onScroll, arrows } = useRail("offers");
   return (
     <section className="store-width h3d-section" aria-label={label}>
-      <ul className="bn-promos dark" ref={list} onScroll={onScroll}>
+      <ul className="bn-promos" ref={list} onScroll={onScroll}>
         {banners.map((banner) => {
           const button = banner.buttons[0];
+          const light = staysDark(banner) ? null : banner.image?.light;
           const content = (
             <>
-              {banner.image && (
+              {[{ of: banner.image, on: light ? "bn-on-dark" : undefined }, { of: light, on: "bn-on-light" }].map(({ of, on }) => of && (
                 <FallbackImage
-                  src={banner.image.src} srcSet={banner.image.srcset} alt={banner.image.alt}
+                  key={of.src} className={on} src={of.src} srcSet={of.srcset} alt={banner.image!.alt}
                   sizes="(max-width: 900px) 220vw, 960px" loading="lazy" decoding="async"
                 />
-              )}
+              ))}
               <span className="bn-shade" aria-hidden="true" />
               <span className="bn-promo-text">
                 <strong>{banner.title}</strong>
@@ -31,7 +32,7 @@ export function PromoRail({ banners, label = "Offers and services" }: { banners:
             </>
           );
           return (
-            <li key={banner.id}>
+            <li key={banner.id} className={staysDark(banner) ? "dark" : undefined}>
               {button
                 ? <SiteLink className="bn-promo" href={button.link}>{content}</SiteLink>
                 : <div className="bn-promo">{content}</div>}

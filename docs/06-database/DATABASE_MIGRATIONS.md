@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**182 migrations** in 30 modules.
+**183 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -34,7 +34,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | accounts | 6 | `0006_user_mfa_last_used_step` |
 | audit | 1 | `0001_initial` |
 | b2b | 6 | `0006_f1_db_constraints` |
-| banners | 1 | `0001_initial` |
+| banners | 2 | `0002_light_pictures` |
 | cart | 2 | `0002_f1_db_constraints` |
 | catalog | 23 | `0023_variant_price` |
 | checkout | 15 | `0015_order_alert_emails` |

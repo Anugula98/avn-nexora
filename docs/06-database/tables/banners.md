@@ -37,4 +37,6 @@ Home page banners, edited in Wagtail.
 | `desktop_image` | varchar(500) | No | — | 1920 x 760 px. Keep the product on the right: the text sits on the left. |
 | `mobile_image` | varchar(500) | No | — | 900 x 1100 px, product near the top. If empty, the computer picture is used. |
 | `image_alt` | varchar(160) | No | — | Say what the picture shows, for people who cannot see it. |
+| `light_desktop_image` | varchar(500) | No | — | 1920 x 760 px, light background. If empty, the banner stays dark in light mode. |
+| `light_mobile_image` | varchar(500) | No | — | 900 x 1100 px. If empty, the computer picture for light mode is used. |
 | `video` | varchar(500) | No | — | Short, no sound, under 10 seconds. Also add a computer picture: it shows first. |
