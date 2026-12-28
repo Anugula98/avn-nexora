@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (real box size and weight for the courier)
+
+- **Fixed:** a parcel booked without a box size went to the courier as 20x20x20 cm. Stocked products such as filament now use the box size of the product, stacked flat for several pieces. Orders with a printed product still need the size typed in.
+- **Fixed:** a size with its own weight is now booked with that weight, the same as the checkout uses for the delivery price.
+- **Staff:** what you type in when booking still counts first.
+
 ### 2026-12-29 (delivery dates count the time to print and pack)
 
 - **Fixed:** checkout and orders gave only the courier's days. A product printed in 5 business days was promised in 3 days, and the *Delivery delayed* email would have followed. The date now starts when the slowest product of the cart is ready.

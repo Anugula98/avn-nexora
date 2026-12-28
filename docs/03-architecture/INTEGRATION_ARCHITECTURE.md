@@ -89,7 +89,7 @@ in that session on PostgreSQL 17.4.
 - **After an error or a lost answer**, run *Create shipment* again. It continues with the order Shiprocket already has, so nothing is booked twice. An order cancelled inside Shiprocket cannot be reused: book that parcel in Shiprocket.
 - **If only the pickup booking fails**, the shipment keeps its number and Django admin shows "Book the pickup in Shiprocket".
 - **Returns** are collected from the customer's address and go to the pickup location. If the courier refuses, the return stays *Requested* and can be approved again. Follow the return parcel in Shiprocket; the app does not track it.
-- **Weight:** what staff enter, else the products' weights from the catalogue, else 1 kg. Box size: what staff enter, else 20x20x20 cm. A wrong weight can cost extra at the courier, so fill in product weights.
+- **Weight:** what staff enter, else the products' weights from the catalogue, else 1 kg. A size or colour with its own weight counts with that. Box size: what staff enter, else the catalogue's boxes stacked flat (stocked products only: printed products have the size of the item there), else 20x20x20 cm. A wrong weight can cost extra at the courier, so fill in product weights.
 - **Set in production:**
   - `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`: an API user, made in Shiprocket under Settings > API.
   - `SHIPROCKET_PICKUP_LOCATION`: the exact name of a saved pickup location. **All** parcels leave from this one place, whichever warehouse holds the stock.
