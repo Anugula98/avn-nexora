@@ -91,11 +91,13 @@ export function photoOf(media?: Product["media"][number]): CardPhoto | null {
 
 /**
  * The pictures to show for a variant: its own, then the ones of the whole product. A picture of
- * another colour is shown only for products without a 3D stand-in.
+ * another colour is shown only for products without a 3D stand-in. A main picture that is also the
+ * picture of one variant belongs to that variant.
  */
 export function picturesOf(product: Product, variantId?: number): Product["media"] {
   const own = product.media.filter((item) => item.variant_id && item.variant_id === variantId);
-  const shared = product.media.filter((item) => !item.variant_id)
+  const ofVariants = new Set(product.media.filter((item) => item.variant_id).map((item) => item.image_url));
+  const shared = product.media.filter((item) => !item.variant_id && !(own.length && ofVariants.has(item.image_url)))
     .sort((a, b) => Number(b.is_primary) - Number(a.is_primary));
   const list = [...own, ...shared];
   return list.length || MODELS[product.product_type] ? list : product.media;

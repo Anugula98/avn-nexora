@@ -739,6 +739,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "",
         "",
         "",
+        "",
     ]
     csv_filename_prefix = "products"
     fieldsets = (
