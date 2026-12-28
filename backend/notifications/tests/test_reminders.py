@@ -16,6 +16,7 @@ from accounts.models import User
 from accounts.services import generate_email_verification_token, verify_email_token
 from cart.models import Cart, CartItem
 from checkout.models import Seller
+from common.flags import set_flag
 from common.testing import give_stock, make_order, make_variant
 from notifications.models import EmailOptOut, EmailTemplate, NotificationLog
 from notifications.reminders import send_reminders
@@ -133,6 +134,16 @@ def test_no_cart_reminder_too_early_or_too_late(run, user, hours):
 def test_no_cart_reminder_for_what_is_sold_out(run, user):
     _cart(user, stock=0)
     assert run() == []
+
+
+def test_no_cart_reminder_while_ordering_is_paused(run, user):
+    _cart(user)
+    set_flag("ordering_paused", True)
+    try:
+        assert run() == []
+    finally:
+        set_flag("ordering_paused", False)  # the cache outlives the test's database
+    assert len(run()) == 1  # still told once ordering is open again, if the cart is recent
 
 
 def test_no_cart_reminder_after_an_order(run, user):
