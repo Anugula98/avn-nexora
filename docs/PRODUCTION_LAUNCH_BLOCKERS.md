@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-28). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 5 P0 and 19 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 4 P0 and 19 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 35 |
-| Open P0 | 5 |
+| Open | 34 |
+| Open P0 | 4 |
 | Open P1 | 19 |
 | Open P2 | 7 |
 | Open P3 | 4 |
-| Open, confirmed blockers | 25 |
+| Open, confirmed blockers | 23 |
 | Open, potential blockers that need a check | 5 |
-| Open, non-blocking improvements | 5 |
-| Resolved | 78 |
+| Open, non-blocking improvements | 6 |
+| Resolved | 79 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 37% (7 of 19 areas pass) |
 
@@ -28,7 +28,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 1. The shop runs on its own domain, but the live payment and courier keys are not proven ([PROD-060](#prod-060)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund, email or parcel has gone through the system.
 3. The server's `.env` is in no backup ([PROD-008](#prod-008)), and nobody is told when the whole server is down ([PROD-011](#prod-011)).
-4. No invoice has been checked with the real seller details ([PROD-075](#prod-075)), the stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
+4. The stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
 
@@ -95,7 +95,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-004](#prod-004) | No production email | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-030](#prod-030) | No background worker | Confirmed blocker | Blocked | Owner |
 | [PROD-060](#prod-060) | Production does not exist | Confirmed blocker | Open | Owner |
-| [PROD-075](#prod-075) | Seller details are placeholders (entered 2026-12-29; invoice not checked yet) | Confirmed blocker | Open | Owner |
 
 ### P1: Must be solved before launch
 
@@ -126,7 +125,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | ID | Finding | Classification | Status | Responsible |
 | --- | --- | --- | --- | --- |
 | [PROD-017](#prod-017) | Support by email is not connected | Confirmed blocker | Blocked | Support lead |
-| [PROD-033](#prod-033) | GST on delivery charges | Confirmed blocker | Open | Accountant |
+| [PROD-033](#prod-033) | GST on delivery charges (only once there is a GSTIN) | Non-blocking improvement | Open | Accountant |
 | [PROD-035](#prod-035) | Which document for a refund without an invoice? | Confirmed blocker | Open | Accountant |
 | [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
 | [PROD-071](#prod-071) | Sample data in the shop | Potential blocker requiring verification | Open | Owner |
@@ -185,6 +184,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-063](#prod-063) | Memory for checking 3D files | P1 | Measured on the production server 2026-12-22: 69% of the limit with two checks at once |
 | [PROD-073](#prod-073) | Policy pages are missing | P1 | Fixed 2026-12-28 |
 | [PROD-074](#prod-074) | Cloudinary address in production | P1 | Fixed 2026-12-28 |
+| [PROD-075](#prod-075) | Seller details are placeholders | P0 | Fixed 2026-12-29 |
 | [PROD-076](#prod-076) | Customer 3D files were never deleted | P1 | Fixed 2026-12-16. Needs the worker. Other files: [PROD-095](#prod-095) |
 | [PROD-077](#prod-077) | Allowed returns were refused | P2 | Fixed 2026-12-16 |
 | [PROD-078](#prod-078) | Who pays shipping for a warranty claim | P3 | Built 2026-12-16 |
@@ -363,7 +363,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Both checklists are signed with name and date |
 | Responsible role | Owner |
 | Status | Blocked |
-| Resolution notes | — |
+| Resolution notes | 2026-12-29: the owner sells with the PAN until there is a GSTIN. Ask the accountant first whether goods may be sold to other states without GST registration: section 24 of the CGST Act names sellers between states among those who must register whatever their turnover. The shop takes orders from every state |
 
 ### PROD-007
 
@@ -970,7 +970,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | GST on delivery charges |
 | Priority | P2 |
 | Category | Tax |
-| Classification | Confirmed blocker |
+| Classification | Non-blocking improvement |
 | Description | Delivery is charged without GST. With goods it usually has the rate of the goods. |
 | Business impact | Wrong tax after registration |
 | Technical impact | The rule is fixed in the checkout |
@@ -984,7 +984,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | The accountant agrees with a sample invoice |
 | Responsible role | Accountant |
 | Status | Open |
-| Resolution notes | Has no effect while there is no GSTIN |
+| Resolution notes | Has no effect while there is no GSTIN. 2026-12-29, decision of the owner: no launch blocker. Settle it before a GSTIN is entered |
 
 ### PROD-034
 
@@ -1798,7 +1798,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Seller details are placeholders |
 | Priority | P0 |
 | Category | Tax |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | A new database has a sample seller with a sample GSTIN. With any GSTIN the shop charges GST, although the business is not registered. |
 | Business impact | GST taken without the right to; invoices with a wrong name |
 | Technical impact | The seller record decides |
@@ -1811,8 +1811,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | [TC-101](10-testing/TEST_CASES.md) |
 | Acceptance criteria | Invoice shows the real name and no GST |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | 2026-12-18: Removed sample GSTIN (`29AABCA0000A1Z5`) and placeholder defaults from `Seller` (`checkout/models.py`, `checkout/sellers.py`, `checkout/checks.py`, migration `0010`); `charges_gst()` now returns `False` when `gstin` is empty (`checkout/tests/test_seller_without_gst.py`, 8 passed). 2026-12-29: the owner entered legal name, PAN, full address and bank details in Django admin; the GSTIN is empty, and the policy pages and the footer show the new address. Still open: an invoice from a test order that shows the real name and no GST. Never enter an invented GSTIN. |
+| Status | Resolved |
+| Resolution notes | 2026-12-18: Removed sample GSTIN (`29AABCA0000A1Z5`) and placeholder defaults from `Seller` (`checkout/models.py`, `checkout/sellers.py`, `checkout/checks.py`, migration `0010`); `charges_gst()` now returns `False` when `gstin` is empty (`checkout/tests/test_seller_without_gst.py`, 8 passed). 2026-12-29: the owner entered legal name, PAN, full address and bank details in Django admin; the GSTIN is empty, and the policy pages and the footer show the new address. Decision of the owner: sell with the PAN until there is a GSTIN; a missing GSTIN is no launch blocker. The seller form asks for one of the two, and entering a GSTIN switches GST on. The invoice of the first real order is looked at in [PROD-001](#prod-001). Never enter an invented GSTIN. |
 
 ### PROD-076
 
