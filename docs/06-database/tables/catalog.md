@@ -111,6 +111,7 @@ A product page: text, pictures, type, warranty and weight.
 | `highlights` | jsonb | No | `list()` | — |
 | `warranty_months` | integer | No | `12` | — |
 | `lead_time_days` | integer | No | `2` | — |
+| `made_to_order` | boolean | No | `False` | You print it after the order, so it never sells out and needs no stock. The shop shows the lead time instead. |
 | `min_order_quantity` | integer | No | `1` | — |
 | `weight_grams` | integer | Yes | — | — |
 | `dimensions_cm` | varchar(64) | No | `''` | — |

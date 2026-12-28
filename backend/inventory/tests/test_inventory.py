@@ -69,6 +69,7 @@ def test_expired_reservation_released_and_low_stock_alert_sent() -> None:
 
     var, wh = _setup_variant_with_stock(qty=2, threshold=2)
     res = reserve_stock(variant_id=var.pk, owner_key="buyer-exp", quantity=1)
+    assert res is not None
     InventoryReservation.objects.filter(pk=res.pk).update(
         expires_at=timezone.now() - timedelta(minutes=1)
     )

@@ -4865,6 +4865,11 @@ export interface components {
             highlights?: unknown;
             warranty_months?: number;
             lead_time_days?: number;
+            /**
+             * Printed to order
+             * @description You print it after the order, so it never sells out and needs no stock. The shop shows the lead time instead.
+             */
+            made_to_order?: boolean;
             min_order_quantity?: number;
             weight_grams?: number | null;
             dimensions_cm?: string;
@@ -6823,6 +6828,11 @@ export interface components {
             highlights?: unknown;
             warranty_months?: number;
             lead_time_days?: number;
+            /**
+             * Printed to order
+             * @description You print it after the order, so it never sells out and needs no stock. The shop shows the lead time instead.
+             */
+            made_to_order?: boolean;
             min_order_quantity?: number;
             weight_grams?: number | null;
             dimensions_cm?: string;
@@ -7500,6 +7510,11 @@ export interface components {
             is_featured: boolean;
             warranty_months: number;
             lead_time_days: number;
+            /**
+             * Printed to order
+             * @description You print it after the order, so it never sells out and needs no stock. The shop shows the lead time instead.
+             */
+            made_to_order: boolean;
             min_order_quantity: number;
             is_demo: boolean;
             is_bundle: boolean;
@@ -7564,6 +7579,11 @@ export interface components {
             is_featured: boolean;
             warranty_months: number;
             lead_time_days: number;
+            /**
+             * Printed to order
+             * @description You print it after the order, so it never sells out and needs no stock. The shop shows the lead time instead.
+             */
+            made_to_order: boolean;
             min_order_quantity: number;
             is_demo: boolean;
             is_bundle: boolean;

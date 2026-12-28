@@ -34,6 +34,8 @@ export interface CardProduct {
   url: string;
   text: string;
   minQuantity: number;
+  /** Printed after the order: it never sells out. */
+  madeToOrder: boolean;
   /** The 3D stand-in, or null for products that have none. */
   model: "spool" | "resin" | null;
   /** Spools in one pack: 1 for a single spool. */
@@ -126,6 +128,7 @@ export function mapProduct(product: Product): CardProduct {
     title: product.name,
     url: `/products/${product.slug}`,
     text: product.short_description,
+    madeToOrder: Boolean(product.made_to_order),
     minQuantity: Math.max(1, product.min_order_quantity ?? 1),
     model: MODELS[product.product_type] ?? null,
     spools: spoolsIn(product.variants[0]?.title),

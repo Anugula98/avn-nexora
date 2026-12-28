@@ -56,9 +56,11 @@ from catalog.models import (
     VerificationStatusChoices,
 )
 from catalog.services import (
+    PRODUCT_ORDER_COLUMNS,
     PRODUCT_TEXT_COLUMNS,
     export_products_csv,
     import_products_csv,
+    product_order_cells,
     variants_for_sale_without_stock,
 )
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
@@ -701,6 +703,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "is_featured",
         *PRODUCT_TEXT_COLUMNS,
         "colour_hex",
+        *PRODUCT_ORDER_COLUMNS,
     ]
     csv_sample_row = [
         "bambu-lab-p1s",
@@ -724,6 +727,12 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "",
         "",
         "",
+        "",
+        "38.9 x 38.9 x 45.8",
+        "12950",
+        "2",
+        "false",
+        "true",
     ]
     csv_filename_prefix = "products"
     fieldsets = (
@@ -761,7 +770,8 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             {
                 "classes": ("tab",),
                 "fields": (
-                    ("warranty_months", "lead_time_days", "min_order_quantity"),
+                    ("made_to_order", "lead_time_days"),
+                    ("warranty_months", "min_order_quantity"),
                     ("weight_grams", "dimensions_cm"),
                 ),
             },
@@ -826,6 +836,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             "true" if obj.is_featured else "false",
             *(getattr(obj, column) for column in PRODUCT_TEXT_COLUMNS),
             v.colour_hex if v else "",
+            *product_order_cells(obj, v),
         ]
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
@@ -860,6 +871,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 highlights=list(src.highlights or []),
                 warranty_months=src.warranty_months,
                 lead_time_days=src.lead_time_days,
+                made_to_order=src.made_to_order,
                 min_order_quantity=src.min_order_quantity,
                 weight_grams=src.weight_grams,
                 dimensions_cm=src.dimensions_cm,
@@ -984,6 +996,8 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         variant_ids = [v.pk for v in obj.variants.all()]
         if not variant_ids:
             return _render_stock_badge(0)
+        if obj.made_to_order:
+            return "Printed to order"
         stock_map = get_stock_status_map(variant_ids)
         available = sum(int(stock_map.get(vid, {}).get("available", 0)) for vid in variant_ids)
         return _render_stock_badge(available)
@@ -1263,6 +1277,8 @@ class ProductVariantAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
 
     @admin.display(description="Stock")
     def live_stock(self, obj: ProductVariant) -> str:
+        if obj.product.made_to_order:
+            return "Printed to order"
         stock_map = get_stock_status_map([obj.pk])
         avail = int(stock_map.get(obj.pk, {}).get("available", 0))
         return _render_stock_badge(avail)

@@ -58,7 +58,8 @@ export function DeliveryCheck() {
   return (
     <div className="rounded-lg border border-border bg-surface px-[1.375rem] py-[1.125rem]">
       <p aria-live="polite" className="mb-3 font-semibold text-success">
-        In stock.{!!days && ` Ready to send in ${days} business ${days === 1 ? "day" : "days"}.`}
+        {product.made_to_order ? "Printed after you order." : "In stock."}
+        {!!days && ` Ready to send in ${days} business ${days === 1 ? "day" : "days"}.`}
         {selected?.low_stock_count != null && <span className="block text-warning">Only {selected.low_stock_count} left in stock</span>}
       </p>
       <form noValidate onSubmit={(event) => void check(event)} className="flex flex-wrap items-center gap-x-3 gap-y-2.5">

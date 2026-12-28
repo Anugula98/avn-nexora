@@ -4,6 +4,7 @@ import csv
 import io
 import re
 import uuid
+from collections.abc import Iterable
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
@@ -555,6 +556,50 @@ def upload_product_media(
 
 
 PRODUCT_TEXT_COLUMNS = ("short_description", "description", "meta_title", "meta_description")
+# At the end of the file, so that a file saved before they existed still fits.
+PRODUCT_ORDER_COLUMNS = (
+    "key_features",
+    "dimensions_cm",
+    "weight_grams",
+    "lead_time_days",
+    "made_to_order",
+    "is_active",
+)
+_TRUE_CELLS = {"1", "true", "yes"}
+_FALSE_CELLS = {"0", "false", "no"}
+
+
+def product_order_cells(product: Product, variant: ProductVariant | None) -> list[str]:
+    active = product.is_active and (variant is None or variant.is_active)
+    return [
+        product.key_features,
+        product.dimensions_cm,
+        "" if product.weight_grams is None else str(product.weight_grams),
+        str(product.lead_time_days),
+        "true" if product.made_to_order else "false",
+        "true" if active else "false",
+    ]
+
+
+def _order_values(row: dict[str, Any]) -> dict[str, Any]:
+    """The filled-in PRODUCT_ORDER_COLUMNS of a row that belong to the product."""
+    values: dict[str, Any] = {}
+    for column in ("key_features", "dimensions_cm"):
+        if text := (row.get(column) or "").strip():
+            values[column] = text
+    if len(values.get("dimensions_cm", "")) > 64:
+        raise ValueError("dimensions_cm is longer than 64 characters.")
+    for column in ("weight_grams", "lead_time_days"):
+        if cell := (row.get(column) or "").strip():
+            number = _parse_decimal_cell(cell, column)
+            if number < 0 or number != number.to_integral_value():
+                raise ValueError(f"{column} must be a whole number (got {cell!r}).")
+            values[column] = int(number)
+    if cell := (row.get("made_to_order") or "").strip().lower():
+        if cell not in _TRUE_CELLS | _FALSE_CELLS:
+            raise ValueError(f"made_to_order must be true or false (got {cell!r}).")
+        values["made_to_order"] = cell in _TRUE_CELLS
+    return values
 
 
 def export_products_csv() -> str:
@@ -581,6 +626,7 @@ def export_products_csv() -> str:
             "is_featured",
             *PRODUCT_TEXT_COLUMNS,
             "colour_hex",
+            *PRODUCT_ORDER_COLUMNS,
         ]
     )
     variants = ProductVariant.objects.select_related(
@@ -607,6 +653,7 @@ def export_products_csv() -> str:
                 "true" if v.product.is_featured else "false",
                 *(getattr(v.product, column) for column in PRODUCT_TEXT_COLUMNS),
                 v.colour_hex,
+                *product_order_cells(v.product, v),
             ]
         )
     return output.getvalue()
@@ -662,11 +709,17 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                     f"Use one of: {', '.join(sorted(valid_types))}."
                 )
             is_draft = sku.upper().startswith("AVN-DRAFT") or (
-                (row.get("is_active") or "").strip().lower() in {"0", "false", "no"}
+                (row.get("is_active") or "").strip().lower() in _FALSE_CELLS
             )
+            put_on_sale = not is_draft and (
+                (row.get("is_active") or "").strip().lower() in _TRUE_CELLS
+            )
+            order_values = _order_values(row)
             existing = ProductVariant.objects.filter(sku=sku).first()
             if not price_raw and existing is not None:
                 price_inr = existing.price_inr
+                if put_on_sale and price_inr <= 0:
+                    raise ValueError("price_inr is required before this can go on sale.")
             elif not price_raw and is_draft:
                 price_inr = Decimal("0.00")
             else:
@@ -705,9 +758,13 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                     brand_cache[brand_key] = brand
                 category = category_cache.get(category_name.lower())
                 if category is None:
-                    category, _ = Category.objects.get_or_create(
-                        slug=slugify(category_name),
-                        defaults={"name": category_name},
+                    # By name first: a category can have a slug that does not follow its name.
+                    category = (
+                        Category.objects.filter(name__iexact=category_name).order_by("pk").first()
+                        or Category.objects.filter(slug=category_name.lower()).first()
+                        or Category.objects.get_or_create(
+                            slug=slugify(category_name), defaults={"name": category_name}
+                        )[0]
                     )
                     category_cache[category_name.lower()] = category
                 prod_slug = (row.get("product_slug") or "").strip() or slugify(name)
@@ -723,6 +780,7 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                         "is_featured": is_featured,
                         "is_active": not is_draft,
                         **texts,
+                        **order_values,
                     },
                 )
                 if not created:
@@ -736,8 +794,10 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                     if featured_raw and product.is_featured != is_featured:
                         product.is_featured = is_featured
                         changed_fields.append("is_featured")
-                    for column, text in texts.items():
-                        if text and getattr(product, column) != text:
+                    if put_on_sale:
+                        order_values["is_active"] = True
+                    for column, text in {**texts, **order_values}.items():
+                        if text != "" and getattr(product, column) != text:
                             setattr(product, column, text)
                             changed_fields.append(column)
                     if changed_fields:
@@ -878,6 +938,14 @@ def invalidate_catalog_cache() -> None:
     cache.delete(ACTIVE_CATEGORIES_CACHE_KEY)
 
 
+def made_to_order_variant_ids(variant_ids: Iterable[int] | None = None) -> set[int]:
+    """Variants of products that are printed after the order: they have no stock to run out of."""
+    variants = ProductVariant.objects.filter(product__made_to_order=True)
+    if variant_ids is not None:
+        variants = variants.filter(pk__in=list(variant_ids))
+    return set(variants.values_list("pk", flat=True))
+
+
 def variants_for_sale_without_stock(*, or_low: bool = False) -> QuerySet[ProductVariant]:
     """Variants the shop shows as sold out because nobody entered their stock.
 
@@ -889,4 +957,6 @@ def variants_for_sale_without_stock(*, or_low: bool = False) -> QuerySet[Product
     wanted = ~Q(pk__in=stocked_variant_ids())
     if or_low:
         wanted |= Q(pk__in=low_stock_variant_ids())
-    return ProductVariant.objects.filter(wanted, is_active=True, product__is_active=True)
+    return ProductVariant.objects.filter(
+        wanted, is_active=True, product__is_active=True, product__made_to_order=False
+    )

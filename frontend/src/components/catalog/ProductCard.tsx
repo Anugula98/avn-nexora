@@ -146,7 +146,7 @@ export function ProductCard({ product, compact = false, list = false, simple = f
                 from={manyPrices}
               />
               <p className="product-card-stock" data-in-stock={inStock} aria-live="polite">
-                {inStock ? "In stock" : "Out of stock"}
+                {!inStock ? "Out of stock" : card.madeToOrder ? "Printed to order" : "In stock"}
               </p>
             </div>
           ) : <p className="text-sm text-muted-foreground">Price unavailable</p>}

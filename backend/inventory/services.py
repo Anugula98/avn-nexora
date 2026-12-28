@@ -60,6 +60,16 @@ def _get_variant_lock(variant_id: int) -> threading.Lock:
         return _sqlite_variant_locks[variant_id]
 
 
+# What a printed-to-order variant counts as available. Nothing is ever taken from it.
+MADE_TO_ORDER_PIECES = 999
+
+
+def _made_to_order(variant_ids: list[int] | None = None) -> set[int]:
+    from catalog.services import made_to_order_variant_ids
+
+    return made_to_order_variant_ids(variant_ids)
+
+
 def _ats_expression() -> Any:
     return Greatest(
         F("quantity_on_hand")
@@ -106,6 +116,8 @@ def _actor_user(actor: Any) -> Any:
 
 def get_available_to_sell(variant_id: int) -> int:
     """Storefront available quantity for one variant (same figure the WMS views show)."""
+    if _made_to_order([variant_id]):
+        return MADE_TO_ORDER_PIECES
     row = _sellable_levels().filter(variant_id=variant_id).aggregate(ats=Sum(_ats_expression()))
     return int(row["ats"] or 0)
 
@@ -140,6 +152,12 @@ def get_stock_status_map(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
             "available": avail,
             "low_stock_count": low_count,
         }
+    for vid in _made_to_order(variant_ids):
+        result[vid] = {
+            "status": "in_stock",
+            "available": MADE_TO_ORDER_PIECES,
+            "low_stock_count": None,
+        }
     return result
 
 
@@ -160,7 +178,8 @@ def get_held_quantities(owner_key: str) -> dict[int, int]:
 def get_in_stock_variant_ids() -> list[int]:
     """Return IDs of variants with positive available-to-sell stock."""
     rows = _sellable_levels().values("variant_id").annotate(ats=Sum(_ats_expression()))
-    return [int(r["variant_id"]) for r in rows if int(r["ats"] or 0) > 0]
+    stocked = {int(r["variant_id"]) for r in rows if int(r["ats"] or 0) > 0}
+    return sorted(stocked | _made_to_order())
 
 
 def _release_one(res: InventoryReservation, *, status: str, note: str) -> None:
@@ -195,10 +214,16 @@ def reserve_stock(
     owner_key: str,
     quantity: int,
     ttl_minutes: int = 15,
-) -> InventoryReservation:
-    """Atomically reserve stock for a cart/buyer using row-level locking."""
+) -> InventoryReservation | None:
+    """Atomically reserve stock for a cart/buyer using row-level locking.
+
+    None for a printed-to-order variant: there is nothing to hold.
+    """
     if quantity <= 0:
         raise ValidationError("Quantity must be greater than zero.")
+    if _made_to_order([variant_id]):
+        release_reservation(owner_key=owner_key, variant_id=variant_id)  # from before the switch
+        return None
 
     def _do_reserve() -> InventoryReservation:
         with transaction.atomic():
@@ -301,7 +326,9 @@ def stocked_variant_ids() -> QuerySet[Any, Any]:
 
 
 def _low_stock_rows() -> list[tuple[InventoryLevel, int, int]]:
-    rows = list(_sellable_levels().select_related("warehouse"))
+    rows = list(
+        _sellable_levels().exclude(variant_id__in=_made_to_order()).select_related("warehouse")
+    )
     rules = {
         (r.variant_id, r.warehouse_id): r.reorder_point
         for r in ReorderRule.objects.filter(is_active=True)
@@ -531,8 +558,14 @@ def commit_reservation(
     variant_id: int,
     quantity: int,
     reference_id: str,
-) -> int:
-    """Convert an active reservation into a committed sale; returns the warehouse ID."""
+) -> int | None:
+    """Convert an active reservation into a committed sale; returns the warehouse ID.
+
+    None for a printed-to-order variant: the sale takes nothing out of stock.
+    """
+    if _made_to_order([variant_id]):
+        release_reservation(owner_key=owner_key, variant_id=variant_id)
+        return None
     res = (
         InventoryReservation.objects.select_for_update()
         .filter(
@@ -602,8 +635,8 @@ def restore_committed_stock(
     )
     if sale is not None:
         warehouse = Warehouse.objects.get(pk=sale.warehouse_id)
-    elif movement_type == "sale_cancel":
-        return  # the order never took stock (converted B2B purchase order): nothing to put back
+    elif movement_type == "sale_cancel" or _made_to_order([variant_id]):
+        return  # the order never took stock (printed to order, or a converted B2B purchase order)
     else:
         existing = _sellable_levels().filter(variant_id=variant_id).first()
         if existing is not None:
