@@ -28,7 +28,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 1. The shop runs on its own domain, but the live payment and courier keys are not proven ([PROD-060](#prod-060)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund, email or parcel has gone through the system.
 3. The server's `.env` is in no backup ([PROD-008](#prod-008)), and nobody is told when the whole server is down ([PROD-011](#prod-011)).
-4. Seller details are placeholders, the stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
+4. No invoice has been checked with the real seller details ([PROD-075](#prod-075)), the stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
 
@@ -95,7 +95,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-004](#prod-004) | No production email | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-030](#prod-030) | No background worker | Confirmed blocker | Blocked | Owner |
 | [PROD-060](#prod-060) | Production does not exist | Confirmed blocker | Open | Owner |
-| [PROD-075](#prod-075) | Seller details are placeholders (code default GSTIN removed; owner details pending) | Confirmed blocker | Open | Owner |
+| [PROD-075](#prod-075) | Seller details are placeholders (entered 2026-12-29; invoice not checked yet) | Confirmed blocker | Open | Owner |
 
 ### P1: Must be solved before launch
 
@@ -119,7 +119,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-070](#prod-070) | Prices without GST in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
-| [PROD-118](#prod-118) | Product pages do not name origin or manufacturer | Confirmed blocker | Open | Owner, lawyer |
+| [PROD-118](#prod-118) | Product pages do not name origin or manufacturer (filled in 2026-12-29; lawyer's yes pending) | Confirmed blocker | Open | Owner, lawyer |
 
 ### P2: Solve soon after launch, or before the feature is used
 
@@ -1812,7 +1812,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Invoice shows the real name and no GST |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | 2026-12-18: Removed sample GSTIN (`29AABCA0000A1Z5`) and placeholder defaults from `Seller` (`checkout/models.py`, `checkout/sellers.py`, `checkout/checks.py`, migration `0010`); `charges_gst()` now returns `False` when `gstin` is empty (`checkout/tests/test_seller_without_gst.py`, 8 passed). Owner must still enter real legal name, PAN, address, and bank details in Django admin before launch. Never enter an invented GSTIN. |
+| Resolution notes | 2026-12-18: Removed sample GSTIN (`29AABCA0000A1Z5`) and placeholder defaults from `Seller` (`checkout/models.py`, `checkout/sellers.py`, `checkout/checks.py`, migration `0010`); `charges_gst()` now returns `False` when `gstin` is empty (`checkout/tests/test_seller_without_gst.py`, 8 passed). 2026-12-29: the owner entered legal name, PAN, full address and bank details in Django admin; the GSTIN is empty, and the policy pages and the footer show the new address. Still open: an invoice from a test order that shows the real name and no GST. Never enter an invented GSTIN. |
 
 ### PROD-076
 
@@ -2801,7 +2801,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Every product on sale shows the agreed details |
 | Responsible role | Owner, lawyer |
 | Status | Open |
-| Resolution notes | 2026-12-28: the fields are built and the product page shows them. Open: fill them in, and the lawyer's yes. 2026-12-29: the owner says that their own business makes all products, filaments too, in India; all 55 products on sale are of the brand AVN Nexora. Next: deploy the fields, then fill in every product with the name and address of the seller record. Those stay out of this public repository |
+| Resolution notes | 2026-12-28: the fields are built and the product page shows them. 2026-12-29: the owner says that their own business makes all products, filaments too, in India; all 55 products on sale are of the brand AVN Nexora. The fields are live at `36b0612` and filled in: all 55 products on sale give India and the same manufacturer, no packer or importer. A later change of the seller record does not reach the products by itself. Still open: the lawyer's yes, also for the spool labels and boxes |
 
 ### PROD-119
 
