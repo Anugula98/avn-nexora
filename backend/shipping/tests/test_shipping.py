@@ -20,6 +20,7 @@ from orders.services import transition
 from shipping.models import Shipment, TrackingEvent
 from shipping.services import (
     create_shipment_for_order,
+    days_until_sent,
     poll_active_shipments,
     record_tracking_event,
 )
@@ -159,7 +160,7 @@ def test_checkout_degrades_gracefully_on_shipping_provider_timeout() -> None:
         shipping_provider=timeout_prov,
     )
     assert session.shipping_inr == Decimal("149.00")
-    assert session.estimated_days == 5
+    assert session.estimated_days == 5 + days_until_sent(prod.lead_time_days)
 
 
 def test_a_late_courier_update_does_not_undo_a_delivery() -> None:
