@@ -9,7 +9,7 @@ import { ApiError, apiRequest, withQuery } from "@/services/api";
 import type { DeliveryEstimate } from "@/services/responses";
 import { useProductChoice } from "./ProductChoice";
 
-type Answer = { tone: "good" | "bad"; text: string; quantity: number };
+type Answer = { tone: "good" | "bad"; text: string; load: string };
 
 function describe(estimate: DeliveryEstimate): string {
   const { expected_delivery_date: date, estimated_days: days, shipping_inr: cost } = estimate;
@@ -26,13 +26,15 @@ export function DeliveryCheck() {
   const [checking, setChecking] = useState(false);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const days = product.lead_time_days;
-  // The shipping cost follows the weight, so an answer for another quantity is not shown.
-  const current = answer?.quantity === quantity ? answer : null;
+  // The shipping cost follows the weight, so an answer for another quantity or size is not shown.
+  const weight = selected?.weight_grams || product.weight_grams;
+  const load = `${quantity} x ${weight}`;
+  const current = answer?.load === load ? answer : null;
 
   async function check(event: FormEvent) {
     event.preventDefault();
     if (!/^\d{6}$/.test(pin)) {
-      setAnswer({ tone: "bad", text: "Enter all 6 digits of your PIN code.", quantity });
+      setAnswer({ tone: "bad", text: "Enter all 6 digits of your PIN code.", load });
       return;
     }
     setChecking(true);
@@ -40,14 +42,14 @@ export function DeliveryCheck() {
       const estimate = await apiRequest<DeliveryEstimate>(withQuery("/shipping/estimate/", {
         pin_code: pin,
         lead_time_days: product.lead_time_days || 0,
-        weight_grams: product.weight_grams ? product.weight_grams * quantity : undefined,
+        weight_grams: weight ? weight * quantity : undefined,
       }));
       setAnswer(estimate.serviceable
-        ? { tone: "good", text: describe(estimate), quantity }
-        : { tone: "bad", text: estimate.reason || `We cannot deliver to ${pin}.`, quantity });
+        ? { tone: "good", text: describe(estimate), load }
+        : { tone: "bad", text: estimate.reason || `We cannot deliver to ${pin}.`, load });
     } catch (failure) {
       setAnswer({
-        tone: "bad", quantity,
+        tone: "bad", load,
         text: failure instanceof ApiError ? failure.message : "Could not check delivery for this PIN code.",
       });
     } finally {

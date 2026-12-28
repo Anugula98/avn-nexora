@@ -51,6 +51,7 @@ from common.queueing import enqueue
 from common.upload_checks import UploadRejectedError, check_picture
 from media_master.library import asset_for_url
 from media_master.models import MediaLink
+from media_master.services import validate_remote_url
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
@@ -119,7 +120,7 @@ def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
             "parent_category_slug": (
                 v.product.category.parent.slug if v.product.category.parent else ""
             ),
-            "weight_grams": v.product.weight_grams,
+            "weight_grams": v.shipping_weight_grams,
         }
         for v in variants
     }
@@ -565,6 +566,8 @@ PRODUCT_ORDER_COLUMNS = (
     "made_to_order",
     "is_active",
 )
+# One size or finish can weigh, measure and look different from the rest of its product.
+VARIANT_SHIPPING_COLUMNS = ("variant_weight_grams", "variant_dimensions_cm", "variant_image_url")
 _TRUE_CELLS = {"1", "true", "yes"}
 _FALSE_CELLS = {"0", "false", "no"}
 
@@ -581,6 +584,52 @@ def product_order_cells(product: Product, variant: ProductVariant | None) -> lis
     ]
 
 
+def variant_shipping_cells(variant: ProductVariant | None) -> list[str]:
+    """Prefetch ``product__media_links__media_asset`` when reading several variants."""
+    if variant is None:
+        return ["", "", ""]
+    own = next(
+        (link for link in variant.product.gallery() if link.variant_id == variant.pk), None
+    )
+    return [
+        "" if variant.weight_grams is None else str(variant.weight_grams),
+        variant.dimensions_cm,
+        own.media_asset.secure_url if own else "",
+    ]
+
+
+def _whole_number(cell: str, column: str) -> int:
+    number = _parse_decimal_cell(cell, column)
+    if number < 0 or number != number.to_integral_value():
+        raise ValueError(f"{column} must be a whole number (got {cell!r}).")
+    return int(number)
+
+
+def _variant_shipping_values(row: dict[str, Any]) -> dict[str, Any]:
+    values: dict[str, Any] = {}
+    if cell := (row.get("variant_weight_grams") or "").strip():
+        values["weight_grams"] = _whole_number(cell, "variant_weight_grams")
+    if text := (row.get("variant_dimensions_cm") or "").strip():
+        if len(text) > 64:
+            raise ValueError("variant_dimensions_cm is longer than 64 characters.")
+        values["dimensions_cm"] = text
+    return values
+
+
+def _set_variant_picture(variant: ProductVariant, url: str) -> None:
+    """Make the address the variant's main picture; the library entry is reused if it exists."""
+    links = MediaLink.objects.filter(variant=variant)
+    if links.filter(is_active=True, media_asset__secure_url=url).exists():
+        return
+    validate_remote_url(url, require_allowed_cloudinary_domain=False)
+    asset = asset_for_url(url, name=f"{variant.product.name}: {variant.title}")
+    link = links.filter(is_active=True).order_by("-is_primary", "position", "pk").first()
+    if link is None:
+        link = MediaLink(variant=variant, media_role="gallery")
+    link.media_asset = asset
+    link.save()
+
+
 def _order_values(row: dict[str, Any]) -> dict[str, Any]:
     """The filled-in PRODUCT_ORDER_COLUMNS of a row that belong to the product."""
     values: dict[str, Any] = {}
@@ -591,10 +640,7 @@ def _order_values(row: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("dimensions_cm is longer than 64 characters.")
     for column in ("weight_grams", "lead_time_days"):
         if cell := (row.get(column) or "").strip():
-            number = _parse_decimal_cell(cell, column)
-            if number < 0 or number != number.to_integral_value():
-                raise ValueError(f"{column} must be a whole number (got {cell!r}).")
-            values[column] = int(number)
+            values[column] = _whole_number(cell, column)
     if cell := (row.get("made_to_order") or "").strip().lower():
         if cell not in _TRUE_CELLS | _FALSE_CELLS:
             raise ValueError(f"made_to_order must be true or false (got {cell!r}).")
@@ -627,11 +673,12 @@ def export_products_csv() -> str:
             *PRODUCT_TEXT_COLUMNS,
             "colour_hex",
             *PRODUCT_ORDER_COLUMNS,
+            *VARIANT_SHIPPING_COLUMNS,
         ]
     )
     variants = ProductVariant.objects.select_related(
         "product", "product__brand", "product__category"
-    ).all()
+    ).prefetch_related("product__media_links__media_asset")
     for v in variants:
         writer.writerow(
             [
@@ -654,6 +701,7 @@ def export_products_csv() -> str:
                 *(getattr(v.product, column) for column in PRODUCT_TEXT_COLUMNS),
                 v.colour_hex,
                 *product_order_cells(v.product, v),
+                *variant_shipping_cells(v),
             ]
         )
     return output.getvalue()
@@ -715,6 +763,8 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                 (row.get("is_active") or "").strip().lower() in _TRUE_CELLS
             )
             order_values = _order_values(row)
+            shipping_values = _variant_shipping_values(row)
+            variant_picture = (row.get("variant_image_url") or "").strip()
             existing = ProductVariant.objects.filter(sku=sku).first()
             if not price_raw and existing is not None:
                 price_inr = existing.price_inr
@@ -813,6 +863,7 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                     "colour_hex": colour_hex,
                     "material": (row.get("material") or "").strip(),
                     "is_active": not is_draft,
+                    **shipping_values,
                 }
                 if existing is not None:
                     given = {
@@ -829,7 +880,9 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                     for column, cell in given.items():
                         if not cell:
                             del values[column]
-                ProductVariant.objects.update_or_create(sku=sku, defaults=values)
+                variant, _ = ProductVariant.objects.update_or_create(sku=sku, defaults=values)
+                if variant_picture:
+                    _set_variant_picture(variant, variant_picture)
                 update_product_search_vector(product.pk)
                 created_count += 1
         except (ValueError, InvalidOperation, Exception) as exc:

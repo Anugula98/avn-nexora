@@ -159,6 +159,8 @@ A sellable SKU with price, MRP, HSN code and GST rate.
 | `colour` | varchar(64) | No | `''` | index |
 | `colour_hex` | varchar(7) | No | `''` | — |
 | `material` | varchar(64) | No | `''` | index |
+| `weight_grams` | integer | Yes | — | Packed weight, only if it differs from the product's, as for another size. |
+| `dimensions_cm` | varchar(64) | No | `''` | Package size, only if it differs from the product's. |
 | `is_active` | boolean | No | `True` | — |
 | `created_at` | timestamp with time zone | No | now | — |
 

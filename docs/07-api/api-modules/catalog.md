@@ -2071,6 +2071,8 @@ Create a variant (SKU) of a product.
 | `colour` | string | No | at most 64 characters |
 | `colour_hex` | string | No | at most 7 characters |
 | `material` | string | No | at most 64 characters |
+| `weight_grams` | integer | No | at least 0; at most 2147483647 |
+| `dimensions_cm` | string | No | at most 64 characters |
 | `is_active` | boolean | No | — |
 
 Example request:
@@ -2089,7 +2091,8 @@ Example request:
   "colour": "text",
   "colour_hex": "text",
   "material": "text",
-  "is_active": true
+  "weight_grams": 1,
+  "dimensions_cm": "text"
 }
 ```
 
@@ -2155,7 +2158,7 @@ Create or update products and variants from a CSV file.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `catalog.views.AdminProductCSVImportView` |
 | Services | `catalog.services.import_products_csv` |
-| Related tables | `audit.AuditLog`, `catalog.Brand`, `catalog.Category`, `catalog.Product`, `catalog.ProductVariant` |
+| Related tables | `audit.AuditLog`, `catalog.Brand`, `catalog.Category`, `catalog.Product`, `catalog.ProductVariant`, `media_master.MediaAsset`, `media_master.MediaLink` |
 | Called by | `frontend/src/services/catalog.ts` |
 
 **Request body**: the schema does not describe it. The code reads `csv`.

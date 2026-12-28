@@ -9584,6 +9584,17 @@ components:
         material:
           type: string
           maxLength: 64
+        weight_grams:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Packed weight, only if it differs from the product's, as for
+            another size.
+        dimensions_cm:
+          type: string
+          description: Package size, only if it differs from the product's.
+          maxLength: 64
         is_active:
           type: boolean
       required:
@@ -17012,6 +17023,17 @@ components:
         material:
           type: string
           maxLength: 64
+        weight_grams:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Packed weight, only if it differs from the product's, as for
+            another size.
+        dimensions_cm:
+          type: string
+          description: Package size, only if it differs from the product's.
+          maxLength: 64
         is_active:
           type: boolean
         stock_status:
@@ -17042,6 +17064,8 @@ components:
       - colour
       - colour_hex
       - material
+      - weight_grams
+      - dimensions_cm
       - is_active
       - stock_status
       - low_stock_count

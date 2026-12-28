@@ -135,6 +135,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `compare_products` | `catalog/services.py` | Compare 2 to 4 products of the same product_type with aligned attribute rows. |
 | `upload_product_media` | `catalog/services.py` | Validate and store product image in Cloudinary or local media, then trigger resizing. |
 | `product_order_cells` | `catalog/services.py` | — |
+| `variant_shipping_cells` | `catalog/services.py` | Prefetch ``product__media_links__media_asset`` when reading several variants. |
 | `export_products_csv` | `catalog/services.py` | Export all products and variants to CSV. |
 | `import_products_csv` | `catalog/services.py` | Import products/variants from CSV, rejecting bad rows with clear errors. |
 | `set_product_attribute` | `catalog/services.py` | — |
@@ -256,6 +257,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [checkout](checkout.md), [common](common.md), [integrations](integrations.md), [inventory](inventory.md), [media_master](media_master.md), [notifications](notifications.md)
 - **Used by:** [accounts](accounts.md), [b2b](b2b.md), [cart](cart.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [editorial](editorial.md), [inventory](inventory.md), [labels](labels.md), [media_master](media_master.md), [orders](orders.md), [pricing](pricing.md), [returns](returns.md), [reviews](reviews.md), [tax](tax.md)
-- **Tests** in `backend/catalog/tests/`: `test_admin_product_code.py`, `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_category_menu_pictures.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`, `test_printed_to_order.py`, `test_product_page.py`, `test_spools.py`
+- **Tests** in `backend/catalog/tests/`: `test_admin_product_code.py`, `test_catalog.py`, `test_catalogue_import_keeps_data.py`, `test_category_menu_pictures.py`, `test_compatibility.py`, `test_demo_visibility.py`, `test_dynamic_attributes.py`, `test_model_3d_url.py`, `test_printed_to_order.py`, `test_product_page.py`, `test_spools.py`, `test_variant_sizes.py`
 
 <!-- generated:end -->

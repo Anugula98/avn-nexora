@@ -121,6 +121,8 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "colour",
             "colour_hex",
             "material",
+            "weight_grams",
+            "dimensions_cm",
             "is_active",
             "stock_status",
             "low_stock_count",
@@ -533,8 +535,10 @@ class ProductDetailSerializer(ProductListSerializer):
         serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)
     )
     def get_delivery_from_inr(self, obj: Any) -> str | None:
-        """Delivery for one item at its weight; null when the courier prices only at checkout."""
-        price = delivery_estimate(obj.weight_grams)
+        """Delivery for one of the lightest variant; null if priced only at checkout."""
+        weights = [v.weight_grams or obj.weight_grams for v in obj.variants.all() if v.is_active]
+        lightest = min((weight for weight in weights if weight), default=obj.weight_grams)
+        price = delivery_estimate(lightest)
         return None if price is None else str(price)
 
     @extend_schema_field(SpecificationGroupSchemaSerializer(many=True))
@@ -601,6 +605,8 @@ class AdminVariantWriteSerializer(serializers.ModelSerializer):
             "colour",
             "colour_hex",
             "material",
+            "weight_grams",
+            "dimensions_cm",
             "is_active",
         ]
 

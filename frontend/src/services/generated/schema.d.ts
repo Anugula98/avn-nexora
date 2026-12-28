@@ -4916,6 +4916,10 @@ export interface components {
             colour?: string;
             colour_hex?: string;
             material?: string;
+            /** @description Packed weight, only if it differs from the product's, as for another size. */
+            weight_grams?: number | null;
+            /** @description Package size, only if it differs from the product's. */
+            dimensions_cm?: string;
             is_active?: boolean;
         };
         Agent: {
@@ -7699,6 +7703,10 @@ export interface components {
             colour: string;
             colour_hex: string;
             material: string;
+            /** @description Packed weight, only if it differs from the product's, as for another size. */
+            weight_grams: number | null;
+            /** @description Package size, only if it differs from the product's. */
+            dimensions_cm: string;
             is_active: boolean;
             readonly stock_status: components["schemas"]["StockStatusEnum"];
             readonly low_stock_count: number | null;
