@@ -10,6 +10,8 @@ const HEX = /^#[0-9a-f]{6}$/i;
 export interface CardPhoto {
   src: string;
   srcSet?: string;
+  /** A drawing or 3D render, not a photo. */
+  illustration?: boolean;
 }
 
 export interface CardVariant {
@@ -47,6 +49,8 @@ export interface CardProduct {
   photo: CardPhoto | null;
   /** Lifestyle photos, illustrations and finished prints fill the frame; product shots show the whole item. */
   fillFrame: boolean;
+  /** Finished prints: their renders are marked "3D preview", because buyers expect a photo. */
+  printed: boolean;
   hasColours: boolean;
   variants: CardVariant[];
 }
@@ -78,6 +82,7 @@ export function photoOf(media?: Product["media"][number]): CardPhoto | null {
   if (!media) return null;
   const { thumb_url: small, medium_url: medium, image_url: full } = media;
   return {
+    illustration: Boolean(media.is_illustration),
     src: resolvePublicBackendUrl(medium || full),
     srcSet: small && medium && small !== medium
       ? `${resolvePublicBackendUrl(small)} 300w, ${resolvePublicBackendUrl(medium)} 800w` : undefined,
@@ -138,6 +143,7 @@ export function mapProduct(product: Product): CardProduct {
     photo: photoOf(main) ?? (plainPhoto ? { src: resolvePublicBackendUrl(plainPhoto) } : null),
     fillFrame: ["printed_product", "service"].includes(product.product_type) || Boolean(main?.is_illustration)
       || /lifestyle/i.test(`${main?.image_url ?? plainPhoto} ${main?.alt_text ?? ""}`),
+    printed: product.product_type === "printed_product",
     hasColours: product.variants.some((variant) => variant.colour),
     variants: product.variants.map((variant) => mapVariant(variant, product, repeated)),
   };

@@ -102,6 +102,9 @@ main:has(> .h3d) { max-width: none; padding: 0; }
 /* Five or six cards leave empty places in the last row. */
 .h3d-categories li:last-child:nth-child(6) { grid-column: span 2; }
 .h3d-categories li:last-child:nth-child(5) { grid-column: span 3; }
+/* Thirteen cards: the second main category is as large as the first, and the last fills the row. */
+.h3d-categories li:nth-child(2):has(~ li:last-child:nth-child(13)) { grid-area: span 2 / span 2; }
+.h3d-categories li:last-child:nth-child(13) { grid-column: span 2; }
 .h3d-category { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; overflow: hidden; border: 1px solid var(--h3d-card-line); border-radius: 1.25rem; background: var(--h3d-card); transition: transform 0.2s, border-color 0.2s; }
 .h3d-category:hover { transform: translateY(-5px); border-color: var(--accent-text); }
 .h3d-category-view { flex: 1 0 auto; min-height: 11rem; background: none; }
@@ -119,6 +122,7 @@ main:has(> .h3d) { max-width: none; padding: 0; }
 .h3d-category-text p { display: -webkit-box; overflow: hidden; color: var(--text-muted); font-size: 0.875rem; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
 .h3d-categories li:first-child .h3d-category-text { padding: 1.25rem 1.5rem 1.4rem; }
 .h3d-categories li:first-child h3 { font-size: 1.6rem; }
+@media (min-width: 901px) { .h3d-categories li:nth-child(2):has(~ li:last-child:nth-child(13)) h3 { font-size: 1.6rem; } }
 .h3d-category:hover h3 { color: var(--accent-text); }
 
 /* Products */
@@ -166,7 +170,8 @@ main:has(> .h3d) { max-width: none; padding: 0; }
   .h3d-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
   .h3d-categories li:first-child { grid-area: span 1 / span 2; }
   .h3d-categories li:first-child .h3d-category-view { min-height: clamp(17rem, 46vw, 24rem); }
-  .h3d-categories li:last-child:nth-child(5) { grid-column: auto; }
+  .h3d-categories li:last-child:is(:nth-child(5), :nth-child(13)) { grid-column: auto; }
+  .h3d-categories li:nth-child(2):has(~ li:last-child:nth-child(13)) { grid-area: auto; }
   .h3d-studio-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {

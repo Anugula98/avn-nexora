@@ -6,6 +6,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-28 (all categories on the home page, "3D preview" on pictures)
+
+- **Home page:** *Shop by category* shows up to 24 categories instead of 12. With 13, the second main category is as large as the first, so that no row has gaps.
+- **"3D preview"** is written on the picture of a printed product, on its card and its page, when that picture is marked as an illustration. A picture at a new address starts as a photo, without the label.
+- **In Django admin** (*Media > Media assets*): the actions *Mark as 3D preview (not a photo)* and *Mark as photo* change many pictures at once, and the list shows and filters the mark.
+- No migrations.
+
 ### 2026-12-28 (products printed to order)
 
 - **Printed to order:** a tick on a product (*Products > Shipping & Warranty*). The product then never sells out and needs no stock: carts hold nothing, orders take nothing, cancelling puts nothing back, and it is not in the low-stock lists. The shop says *Printed to order* on the card and *Printed after you order. Ready to send in ... business days* on its page.

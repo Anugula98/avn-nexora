@@ -2,12 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest
 from unfold.admin import ModelAdmin
 
+from audit.services import record_audit_event
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
 from media_master.admin_forms import (
     MediaAssetForm,
@@ -48,9 +49,12 @@ class MediaAssetAdmin(SavePicturesMixin, MediaCSVAdminMixin, ModelAdmin):
 
     media_csv_type = "media_assets"
     form = MediaAssetForm
-    list_display = ("preview", "name", "used_in", "width", "height", "is_active")
+    actions = [*SavePicturesMixin.actions, "mark_as_illustration", "mark_as_photo"]
+    list_display = (
+        "preview", "name", "used_in", "is_illustration", "width", "height", "is_active",
+    )
     list_display_links = ("preview", "name")
-    list_filter = ("is_active", "resource_type", "provider")
+    list_filter = ("is_active", "is_illustration", "resource_type", "provider")
     search_fields = ("asset_code", "name", "alt_text", "public_id", "secure_url")
     readonly_fields = ("preview_large", "used_in", "width", "height", "original_filename")
     fields = (
@@ -73,6 +77,29 @@ class MediaAssetAdmin(SavePicturesMixin, MediaCSVAdminMixin, ModelAdmin):
                 "links__product", "links__variant", "links__category", "links__brand"
             )
         )
+
+    def _set_illustration(
+        self, request: HttpRequest, queryset: QuerySet[MediaAsset], value: bool
+    ) -> None:
+        pks = [str(pk) for pk in queryset.values_list("pk", flat=True)]
+        with transaction.atomic():
+            queryset.update(is_illustration=value)
+            record_audit_event(
+                action="update",
+                model_name="media_master.MediaAsset",
+                object_id=pks[0] if len(pks) == 1 else "bulk",
+                actor=request.user,
+                new_values={"is_illustration": value, "ids": pks},
+            )
+        messages.success(request, f"Changed {len(pks)} picture(s).")
+
+    @admin.action(description="Mark as 3D preview (not a photo)", permissions=["change"])
+    def mark_as_illustration(self, request: HttpRequest, queryset: QuerySet[MediaAsset]) -> None:
+        self._set_illustration(request, queryset, True)
+
+    @admin.action(description="Mark as photo", permissions=["change"])
+    def mark_as_photo(self, request: HttpRequest, queryset: QuerySet[MediaAsset]) -> None:
+        self._set_illustration(request, queryset, False)
 
     @admin.display(description="Preview")
     def preview(self, obj: MediaAsset) -> str:

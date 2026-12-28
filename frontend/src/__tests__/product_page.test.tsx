@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BuyBar } from "@/components/catalog/BuyBar";
 import { PrintSettings } from "@/components/catalog/PrintSettings";
+import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductChoice } from "@/components/catalog/ProductChoice";
 import { ProductDescription } from "@/components/catalog/ProductDescription";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
@@ -64,6 +65,20 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("product page", () => {
+  it("writes 3D preview on the render of a printed product, on its page and its card, but not on a photo", () => {
+    const media = [picture(9, 0, "Vase", { variant_id: null, is_primary: true })];
+    const vase = { ...tpu, product_type: "printed_product", media } as Product;
+    const { unmount } = page(vase);
+    expect(screen.getByText("3D preview")).toBeInTheDocument();
+    unmount();
+    const card = render(<ProductCard product={vase} />);
+    expect(screen.getByText("3D preview")).toBeInTheDocument();
+    card.rerender(<ProductCard product={{ ...vase, media: [{ ...media[0], is_illustration: false }] }} />);
+    expect(screen.queryByText("3D preview")).toBeNull();
+    card.rerender(<ProductCard product={{ ...vase, product_type: "filament" }} />);
+    expect(screen.queryByText("3D preview")).toBeNull();
+  });
+
   it("changes pictures, price, SKU, description picture and address with the colour", () => {
     page();
     expect(within(buy()).getByText("₹1,499")).toBeInTheDocument();

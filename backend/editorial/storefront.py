@@ -317,7 +317,7 @@ def storefront_payload(home, request):
         Category.objects.filter(is_active=True, show_on_home=True)
         .exclude(parent__is_active=False)
         .select_related("model_3d")
-        .order_by(IsNull(F("parent"), True).desc(), "position", "name")[:12]
+        .order_by(IsNull(F("parent"), True).desc(), "position", "name")[:24]
     )
     home_category_links = [
         {

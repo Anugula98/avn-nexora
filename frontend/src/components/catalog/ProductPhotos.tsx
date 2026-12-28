@@ -86,6 +86,7 @@ export function ProductPhotos() {
                 fallback={<icons.noImage size={24} className="mx-auto" aria-hidden="true" />}
                 className={cn("h-full w-full", card.fillFrame || active?.role === "lifestyle" ? "object-cover" : "object-contain")}
               />
+              {card.printed && active?.is_illustration && <span className="preview-tag">3D preview</span>}
             </button>
           ) : <icons.noImage size={24} aria-hidden="true" />}
         </div>

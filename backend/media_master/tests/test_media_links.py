@@ -215,6 +215,16 @@ def test_bulk_deactivate_updates_the_catalogue(staff: Client, product: Product) 
         assert bool(url_of(product.category)) is shown
 
 
+def test_staff_mark_many_pictures_as_a_3d_preview_and_back(staff: Client) -> None:
+    pictures = [picture("vase"), picture("frog")]
+    page = reverse("admin:media_master_mediaasset_changelist")
+    for action, expected in (("mark_as_illustration", True), ("mark_as_photo", False)):
+        staff.post(page, {"action": action, "_selected_action": [p.pk for p in pictures]})
+        for item in pictures:
+            item.refresh_from_db()
+            assert item.is_illustration is expected
+
+
 def test_picture_screens_open(staff: Client, product: Product) -> None:
     MediaLink.objects.create(product=product, media_asset=picture("a"), is_primary=True)
     for name in ("media_master_mediaasset", "media_master_medialink", "catalog_product"):
