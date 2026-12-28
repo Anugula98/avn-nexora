@@ -21,7 +21,7 @@ Editable text of order emails.
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `id` | bigint | No | — | primary key |
-| `event_key` | varchar(40) | No | — | unique; one of `order_placed`, `order_paid`, `order_processing`, `order_shipped`, `out_for_delivery`, `order_delivered`, `order_cancelled`, `payment_expired`, `return_requested`, `return_approved`, `return_rejected`, `refund_issued`, `invoice_ready` |
+| `event_key` | varchar(40) | No | — | unique; one of `order_placed`, `order_paid`, `order_processing`, `order_shipped`, `out_for_delivery`, `order_delivered`, `order_cancelled`, `payment_expired`, `return_requested`, `return_approved`, `return_rejected`, `refund_issued`, `invoice_ready`, `delivery_delayed`, `review_request`, `cart_reminder`, `quote_expiring`, `welcome`, `order_alert` |
 | `subject_template` | varchar(200) | No | — | — |
 | `body_template` | text | No | — | — |
 | `is_active` | boolean | No | `True` | — |
@@ -53,4 +53,23 @@ Order emails waiting, sent, failed or skipped.
 | `context` | jsonb | Yes | — | — |
 | `attempts` | smallint | No | `0` | — |
 | `last_attempt_at` | timestamp with time zone | Yes | — | — |
+| `created_at` | timestamp with time zone | No | now | — |
+
+## DB-177 · notifications.EmailOptOut
+
+Addresses that want no review requests or cart reminders.
+
+| | |
+| --- | --- |
+| Table | `notifications_emailoptout` |
+| Primary key | `id` |
+| Owner | `notifications`: other modules go through its services |
+| Lifecycle | Business record. Kept; no automatic deletion exists. Kept so that they stay unsubscribed; staff can delete a row |
+| Points to | — |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `email` | varchar(254) | No | — | unique |
 | `created_at` | timestamp with time zone | No | now | — |

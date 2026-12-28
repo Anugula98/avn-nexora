@@ -13,6 +13,7 @@ Defined in `CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. `common/
 | `expire-unpaid-orders` | 5 min | `payments.tasks.expire_unpaid_orders_task` | Cancels orders unpaid for 30 minutes, prepaid company orders after 7 days; never company orders on credit |
 | `catch-up-payments` | 5 min | `payments.tasks.catch_up_payments_task` | Processes saved payment messages and issues missing invoices, up to 7 days back |
 | `send-unsent-emails` | 5 min | `notifications.tasks.send_unsent_emails_task` | Sends saved emails that are still waiting, for two days |
+| `send-reminder-emails` | 1 hour | `notifications.tasks.send_reminder_emails_task` | Between 10 am and 7 pm: review requests, forgotten carts, late deliveries, quotes that end soon |
 | `publish-scheduled-pages` | 5 min | `editorial.tasks.publish_scheduled_pages_task` | Publishes and ends Wagtail pages whose date has come |
 | `check-support-deadlines` | 15 min | `support.tasks.check_support_sla_breaches` | Marks tickets past their deadline and emails support |
 | `poll-shipment-tracking` | 15 min | `shipping.tasks.poll_shipment_tracking_task` | Reads the status of open parcels from their courier |

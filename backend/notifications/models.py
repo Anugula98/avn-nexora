@@ -17,6 +17,12 @@ class EmailTemplate(models.Model):
     EVENT_RETURN_REJECTED = "return_rejected"
     EVENT_REFUND_ISSUED = "refund_issued"
     EVENT_INVOICE_READY = "invoice_ready"
+    EVENT_DELIVERY_DELAYED = "delivery_delayed"
+    EVENT_REVIEW_REQUEST = "review_request"
+    EVENT_CART_REMINDER = "cart_reminder"
+    EVENT_QUOTE_EXPIRING = "quote_expiring"
+    EVENT_WELCOME = "welcome"
+    EVENT_ORDER_ALERT = "order_alert"
 
     EVENT_CHOICES = [
         (EVENT_ORDER_PLACED, "Order Placed"),
@@ -32,6 +38,12 @@ class EmailTemplate(models.Model):
         (EVENT_RETURN_REJECTED, "Return Not Accepted"),
         (EVENT_REFUND_ISSUED, "Refund Issued"),
         (EVENT_INVOICE_READY, "Invoice Ready"),
+        (EVENT_DELIVERY_DELAYED, "Delivery Delayed"),
+        (EVENT_REVIEW_REQUEST, "Review Request"),
+        (EVENT_CART_REMINDER, "Cart Reminder"),
+        (EVENT_QUOTE_EXPIRING, "Quote Expiring Soon"),
+        (EVENT_WELCOME, "Welcome"),
+        (EVENT_ORDER_ALERT, "New Order (to the shop)"),
     ]
 
     event_key = models.CharField(max_length=40, unique=True, choices=EVENT_CHOICES)
@@ -69,3 +81,18 @@ class NotificationLog(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-id"]
+
+
+class EmailOptOut(models.Model):
+    """An address that wants no review requests or cart reminders. Delete the row to allow them."""
+
+    email = models.EmailField(unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "unsubscribed address"
+        verbose_name_plural = "unsubscribed addresses"
+
+    def __str__(self) -> str:
+        return self.email

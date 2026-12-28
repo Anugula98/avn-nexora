@@ -89,6 +89,7 @@ returns.ReturnPhoto | Photos of a returned item, in private storage | T Not cove
 returns.WarrantyRegistration | A serial number registered for warranty | T
 returns.WarrantyClaim | A claim under warranty | T
 notifications.EmailTemplate | Editable text of order emails | S
+notifications.EmailOptOut | Addresses that want no review requests or cart reminders | T Kept so that they stay unsubscribed; staff can delete a row
 notifications.NotificationLog | Order emails waiting, sent, failed or skipped | T Unsent emails are tried for two days
 printing.PrintingStorageSettings | Upload size limit and storage periods of 3D files | S One row
 printing.ModelFile | A customer's 3D file and the result of its check | X The file is deleted after the storage period (30 days by default) unless an open quote, order or print job needs it; the row stays as "expired"

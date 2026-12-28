@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Any
 
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
+from django.core.validators import RegexValidator, validate_email
 from django.db import models
 from django.db.models import F, Q
 
@@ -37,6 +37,17 @@ def generate_session_token() -> str:
 PHONE_VALIDATOR = RegexValidator(
     r"^\+?[0-9](?:[ -]?[0-9]){7,14}$", "Enter a phone number such as +91 98765 43210."
 )
+
+
+def validate_email_list(value: str) -> None:
+    """Email addresses with commas between them."""
+    for part in value.split(","):
+        try:
+            validate_email(part.strip())
+        except ValidationError as exc:
+            raise ValidationError(
+                f"\"{part.strip()}\" is not an email address. Put a comma between two addresses."
+            ) from exc
 
 
 class Seller(models.Model):
@@ -76,6 +87,9 @@ class Seller(models.Model):
     address = models.TextField(blank=True, default="")
     city = models.CharField(max_length=120, blank=True, default="")
     contact_email = models.EmailField(blank=True, default="")
+    order_alert_emails = models.CharField(
+        max_length=500, blank=True, default="", validators=[validate_email_list]
+    )
     contact_phone = models.CharField(
         max_length=20,
         blank=True,

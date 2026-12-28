@@ -671,7 +671,7 @@ Confirm an email address with the emailed token.
 | Authentication | None needed; with a session, also the `X-CSRFToken` header |
 | View | `accounts.views.VerifyEmailView` |
 | Services | `accounts.services.verify_email_token` |
-| Related tables | `accounts.User`, `audit.AuditLog` |
+| Related tables | `accounts.User`, `audit.AuditLog`, `notifications.EmailTemplate`, `notifications.NotificationLog` |
 | Called by | `frontend/src/services/auth.ts` |
 
 **Request body** (`application/json`)

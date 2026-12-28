@@ -75,6 +75,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `seller_overview` | `checkout/sellers.py` | For the seller dashboard: who sells, the GST choice and which details are still missing. |
 | `show_phone` | `checkout/sellers.py` | An Indian number as people read it: +91 98765 43210. Any other number stays as typed. |
 | `public_company` | `checkout/sellers.py` | The company as customers see it, for pages, policies and emails. Read-only. |
+| `order_alert_recipients` | `checkout/sellers.py` | Who hears about a new order: the addresses in the seller's details, or its contact email. |
 | `charges_gst` | `checkout/sellers.py` | Whether the shop adds GST: a seller without a GSTIN is not registered and may not (L-75). |
 | `sales_gst_rate` | `checkout/sellers.py` | The GST rate to charge and show for a stored rate. ``gst`` saves the lookup in a list. |
 | `seller_snapshot` | `checkout/sellers.py` | What an invoice keeps, so that later edits of the seller never change it. |

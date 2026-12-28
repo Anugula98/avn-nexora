@@ -56,6 +56,7 @@ AdminSafeDeleteAssetView | Delete a media asset only when nothing uses it.
 AdminRegisterAssetView | Add an uploaded file to the media library.
 AdminSignedUploadView | Get a signature for a direct upload to Cloudinary.
 AdminMediaReportView | Read the media library report.
+unsubscribe_view | Page of the unsubscribe link in an email: GET asks, POST stops review requests and cart reminders.
 AdminNotificationLogListView | List sent, failed and waiting emails.
 AdminEmailTemplateListView | List email templates.
 AdminEmailTemplateDetailView | Change the text of an email template.

@@ -284,6 +284,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "notifications.tasks.send_unsent_emails_task",
         "schedule": 300.0,
     },
+    # Reviews, forgotten carts, late deliveries and ending quotes, by day only.
+    "send-reminder-emails": {
+        "task": "notifications.tasks.send_reminder_emails_task",
+        "schedule": 3600.0,
+    },
     # "Notify me" on the product page: one email when the variant is back in stock.
     "send-stock-alerts": {
         "task": "catalog.tasks.send_stock_alerts_task",
