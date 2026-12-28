@@ -14,7 +14,11 @@ from rest_framework.views import APIView
 from accounts.rbac import RBACPermission
 from orders import services
 from orders.models import Order
-from orders.serializers import AdminOrderUpdateSerializer, OrderSerializer
+from orders.serializers import (
+    AdminOrderUpdateSerializer,
+    OrderDetailSerializer,
+    OrderSerializer,
+)
 
 
 class CustomerOrderListView(APIView):
@@ -60,7 +64,7 @@ class AdminOrderListView(APIView):
 class OrderDetailLookupView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(responses=OrderSerializer)
+    @extend_schema(responses=OrderDetailSerializer)
     def get(self, request: Request, order_number: str) -> Response:
         email = str(request.query_params.get("email", ""))
         token = str(request.query_params.get("token", ""))
@@ -75,7 +79,7 @@ class OrderDetailLookupView(APIView):
                 {"detail": "Order not found or access denied."},
                 status=status.HTTP_404_NOT_FOUND,
             )
-        return Response(OrderSerializer(order).data)
+        return Response(OrderDetailSerializer(order).data)
 
 
 class OrderCancelView(APIView):

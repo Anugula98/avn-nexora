@@ -6506,6 +6506,39 @@ export interface components {
             readonly state: string;
             readonly pin_code: string;
         };
+        /** @description One order with its refunds. Lists leave them out: they would cost a query per order. */
+        OrderDetail: {
+            readonly id: number;
+            readonly order_number: string;
+            readonly lookup_token: string;
+            readonly customer_name: string;
+            /** Format: email */
+            readonly customer_email: string;
+            readonly channel: string;
+            readonly seller: components["schemas"]["PublicSeller"];
+            readonly status: components["schemas"]["OrderStatusEnum"];
+            /** Format: decimal */
+            readonly subtotal_inr: string;
+            /** Format: decimal */
+            readonly discount_inr: string;
+            /** Format: decimal */
+            readonly tax_inr: string;
+            /** Format: decimal */
+            readonly shipping_inr: string;
+            /** Format: decimal */
+            readonly total_inr: string;
+            readonly estimated_days: number | null;
+            /** Format: date */
+            readonly expected_delivery_date: string | null;
+            readonly lines: components["schemas"]["OrderLine"][];
+            readonly shipping_address: components["schemas"]["OrderAddress"];
+            readonly status_history: components["schemas"]["OrderStatusHistory"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly refunds: components["schemas"]["OrderRefund"][];
+        };
         /** @description The line as it was sold, plus the product's page and picture as they are now. */
         OrderLine: {
             readonly id: number;
@@ -6526,6 +6559,19 @@ export interface components {
             readonly product_type: string;
             readonly image_url: string;
         };
+        OrderRefund: {
+            /** Format: decimal */
+            readonly amount_inr: string;
+            readonly status: components["schemas"]["OrderRefundStatusEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `pending` - pending
+         *     * `processed` - processed
+         * @enum {string}
+         */
+        OrderRefundStatusEnum: "pending" | "processed";
         /**
          * @description * `pending_payment` - Pending Payment
          *     * `paid` - Paid
@@ -16175,7 +16221,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Order"];
+                    "application/json": components["schemas"]["OrderDetail"];
                 };
             };
         };

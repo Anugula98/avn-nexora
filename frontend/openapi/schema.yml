@@ -6866,7 +6866,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/OrderDetail'
           description: ''
   /api/v1/orders/{order_number}/cancel/:
     post:
@@ -13873,6 +13873,121 @@ components:
       - city
       - state
       - pin_code
+    OrderDetail:
+      type: object
+      description: 'One order with its refunds. Lists leave them out: they would cost
+        a query per order.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        lookup_token:
+          type: string
+          readOnly: true
+        customer_name:
+          type: string
+          readOnly: true
+        customer_email:
+          type: string
+          format: email
+          readOnly: true
+        channel:
+          type: string
+          readOnly: true
+        seller:
+          allOf:
+          - $ref: '#/components/schemas/PublicSeller'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
+        subtotal_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        discount_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        tax_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        shipping_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        total_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        estimated_days:
+          type: integer
+          readOnly: true
+          nullable: true
+        expected_delivery_date:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+          readOnly: true
+        shipping_address:
+          allOf:
+          - $ref: '#/components/schemas/OrderAddress'
+          readOnly: true
+        status_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderStatusHistory'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        refunds:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderRefund'
+          readOnly: true
+      required:
+      - id
+      - order_number
+      - lookup_token
+      - customer_name
+      - customer_email
+      - channel
+      - seller
+      - status
+      - subtotal_inr
+      - discount_inr
+      - tax_inr
+      - shipping_inr
+      - total_inr
+      - estimated_days
+      - expected_delivery_date
+      - lines
+      - shipping_address
+      - status_history
+      - created_at
+      - updated_at
+      - refunds
     OrderLine:
       type: object
       description: The line as it was sold, plus the product's page and picture as
@@ -13940,6 +14055,34 @@ components:
       - product_slug
       - product_type
       - image_url
+    OrderRefund:
+      type: object
+      properties:
+        amount_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderRefundStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount_inr
+      - status
+      - created_at
+    OrderRefundStatusEnum:
+      enum:
+      - pending
+      - processed
+      type: string
+      description: |-
+        * `pending` - pending
+        * `processed` - processed
     OrderStatusEnum:
       enum:
       - pending_payment

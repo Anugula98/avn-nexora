@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import OrdersPage from "@/app/orders/page";
 import { OrderDetails } from "@/components/orders/OrderDetails";
 import { orderSteps } from "@/lib/accountRecords";
-import type { CustomerOrder, CustomerOrderLine } from "@/services/responses";
+import type { CustomerOrder, CustomerOrderDetail, CustomerOrderLine } from "@/services/responses";
 import { mockApi } from "@/test/mockApi";
 
 const push = vi.fn();
@@ -13,12 +13,13 @@ const line = (id: number, changes: Partial<CustomerOrderLine> = {}): CustomerOrd
   id, variant_id: id, name: `DEMO spool ${id}`, variant_title: "Black", quantity: 1, line_total_inr: "599.00",
   product_slug: `spool-${id}`, product_type: "filament", image_url: "", ...changes,
 });
-const order = (changes: Partial<CustomerOrder> = {}): CustomerOrder => ({
+const order = (changes: Partial<CustomerOrderDetail> = {}): CustomerOrderDetail => ({
   id: 1, order_number: "AVN-1", status: "paid", discount_inr: "100.00", tax_inr: "0.00", shipping_inr: "149.00",
   total_inr: "1247.00", created_at: "2026-12-14T10:00:00Z", seller: { legal_name: "DEMO Shop" },
   lines: [line(1), line(2, { quantity: 2 })],
   shipping_address: { recipient_name: "DEMO Buyer", phone: "9876543210", line1: "1 DEMO Road", city: "Bengaluru", state: "Karnataka", pin_code: "560001" },
   status_history: [{ to_status: "paid", created_at: "2026-12-14T10:05:00Z" }],
+  refunds: [],
   ...changes,
 });
 const tracking = (shipment: object | null = null) => ({ path: "/orders/AVN-1/tracking/", body: { order_number: "AVN-1", order_status: "paid", shipment } });
@@ -146,6 +147,24 @@ describe("one order", () => {
     const page = await shown(order({ status, expected_delivery_date: "2026-12-31", estimated_days: 3 }));
     expect(page).not.toHaveTextContent(/expected|delivery date|once your order ships/i);
     expect(page).not.toHaveTextContent(invented);
+  });
+
+  it("shows what was refunded and when, or that a refund has started", async () => {
+    const created_at = "2026-12-28T12:46:57Z";
+    await shown(order({
+      status: "cancelled",
+      refunds: [
+        { amount_inr: "748.00", status: "processed", created_at },
+        { amount_inr: "499.00", status: "pending", created_at: "2026-12-29T05:00:00Z" },
+      ],
+    }));
+    expect(screen.getByText(/^₹748 refunded on 28 Dec 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/^Refund of ₹499 started on 29 Dec 2026/)).toBeInTheDocument();
+  });
+
+  it("says nothing about a refund when there is none", async () => {
+    await shown(order({ status: "cancelled" }));
+    expect(screen.getByRole("region", { name: "Payment details" })).not.toHaveTextContent(/refund/i);
   });
 
   it("shows a returned order as returned, not as just paid", async () => {

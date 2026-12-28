@@ -16,7 +16,7 @@ import type { ModelConfigurationDto, ModelFileDto, PrinterProfileDto } from "../
 import type { QuoteCheckoutResponse, QuoteRequestDto, QuoteStatusHistoryDto } from "../quotations";
 import type { MyReview, QuestionList, ReviewList } from "../reviews";
 import type {
-  AdminOrder, ConfirmedCheckout, CouponItem, CustomerInvoice, CustomerOrder, CustomerReturn,
+  AdminOrder, ConfirmedCheckout, CouponItem, CustomerInvoice, CustomerOrder, CustomerOrderDetail, CustomerReturn,
   GSTSummary, HelpArticle, OrgSummary, PaymentMismatch, PublicSeller, SupportTicket, TrackingResult,
 } from "../responses";
 import type { Agrees, Expect, ResponseOf, RowOf, Schema } from "./agreement";
@@ -70,7 +70,7 @@ export type Checks = [
   Expect<Agrees<QuoteCheckoutResponse, ResponseOf<"/api/v1/quotations/{quote_id}/checkout/", "post">>>,
   // Orders, invoices and returns
   Expect<Agrees<CustomerOrder, RowOf<"/api/v1/orders/">>>,
-  Expect<Agrees<CustomerOrder, ResponseOf<"/api/v1/orders/{order_number}/">>>,
+  Expect<Agrees<CustomerOrderDetail, ResponseOf<"/api/v1/orders/{order_number}/">>>,
   Expect<Agrees<OrderLine, Schema["OrderLine"]>>,
   Expect<Agrees<PublicSeller, Schema["PublicSeller"]>>,
   Expect<Agrees<AdminOrder, RowOf<"/api/v1/admin/orders/">>>,

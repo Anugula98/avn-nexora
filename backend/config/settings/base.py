@@ -1133,6 +1133,7 @@ SPECTACULAR_SETTINGS = {
         # InventoryAdjustment.status and MediaAsset.verification_status share this set.
         "ApprovalStatusEnum": "inventory.models.InventoryAdjustment.STATUS_CHOICES",
         "PublishStatusEnum": "cms.models.Page.STATUS_CHOICES",
+        "OrderStatusEnum": "orders.models.Order.STATUS_CHOICES",
         "SupportTicketStatusEnum": "support.models.SupportTicket.STATUS_CHOICES",
         "ServiceRequestStatusEnum": "support.models.ServiceRequest.STATUS_CHOICES",
         "GoodsReceiptStatusEnum": "inventory.models.GoodsReceipt.STATUS_CHOICES",
