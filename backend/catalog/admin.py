@@ -58,6 +58,7 @@ from catalog.models import (
 )
 from catalog.services import (
     PRODUCT_ORDER_COLUMNS,
+    PRODUCT_ORIGIN_COLUMNS,
     PRODUCT_TEXT_COLUMNS,
     VARIANT_SHIPPING_COLUMNS,
     export_products_csv,
@@ -708,6 +709,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "colour_hex",
         *PRODUCT_ORDER_COLUMNS,
         *VARIANT_SHIPPING_COLUMNS,
+        *PRODUCT_ORIGIN_COLUMNS,
     ]
     csv_sample_row = [
         "bambu-lab-p1s",
@@ -740,6 +742,9 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "",
         "",
         "",
+        "",
+        "China",
+        "Bambu Lab, Shenzhen, China",
         "",
     ]
     csv_filename_prefix = "products"
@@ -781,6 +786,9 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                     ("made_to_order", "lead_time_days"),
                     ("warranty_months", "min_order_quantity"),
                     ("weight_grams", "dimensions_cm"),
+                    "country_of_origin",
+                    "manufacturer",
+                    "packer_importer",
                 ),
             },
         ),
@@ -884,6 +892,9 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 min_order_quantity=src.min_order_quantity,
                 weight_grams=src.weight_grams,
                 dimensions_cm=src.dimensions_cm,
+                country_of_origin=src.country_of_origin,
+                manufacturer=src.manufacturer,
+                packer_importer=src.packer_importer,
                 is_featured=False,
                 is_active=False,
                 is_bundle=src.is_bundle,

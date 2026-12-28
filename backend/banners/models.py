@@ -86,6 +86,20 @@ class Banner(models.Model):
         blank=True,
         help_text="Say what the picture shows, for people who cannot see it.",
     )
+    light_desktop_image = models.URLField(
+        "Computer picture for light mode (Cloudinary link)",
+        max_length=500,
+        blank=True,
+        validators=[validate_cloudinary_image],
+        help_text="1920 x 760 px, light background. If empty, the banner stays dark in light mode.",
+    )
+    light_mobile_image = models.URLField(
+        "Phone picture for light mode (Cloudinary link)",
+        max_length=500,
+        blank=True,
+        validators=[validate_cloudinary_image],
+        help_text="900 x 1100 px. If empty, the computer picture for light mode is used.",
+    )
     video = models.URLField(
         "Video (Cloudinary link)",
         max_length=500,
@@ -120,6 +134,8 @@ class Banner(models.Model):
                 FieldPanel("media"),
                 FieldPanel("desktop_image"),
                 FieldPanel("mobile_image"),
+                FieldPanel("light_desktop_image"),
+                FieldPanel("light_mobile_image"),
                 FieldPanel("image_alt"),
                 FieldPanel("video"),
             ],
@@ -149,6 +165,10 @@ class Banner(models.Model):
         if self.placement != self.Placement.ANNOUNCEMENT:
             if self.media != self.Media.PRINTER and not self.desktop_image:
                 errors["desktop_image"] = "Add a picture for this banner."
+            if self.light_desktop_image and not self.desktop_image:
+                errors["desktop_image"] = "Add the picture for dark mode too."
+            if self.light_mobile_image and not self.light_desktop_image:
+                errors["light_desktop_image"] = "Add the computer picture for light mode too."
             if self.media == self.Media.VIDEO and not self.video:
                 errors["video"] = "Add the video link."
             if self.placement == self.Placement.PROMO and self.media != self.Media.IMAGE:
@@ -167,7 +187,14 @@ class Banner(models.Model):
                 "srcset": srcset(self.desktop_image, wide),
                 "mobileSrcset": srcset(self.mobile_image, phone),
                 "alt": self.image_alt,
+                "light": None,
             }
+            if self.light_desktop_image:
+                image["light"] = {
+                    "src": resized(self.light_desktop_image, wide[1]),
+                    "srcset": srcset(self.light_desktop_image, wide),
+                    "mobileSrcset": srcset(self.light_mobile_image, phone),
+                }
         buttons = [
             {"text": label, "link": link}
             for label, link in (

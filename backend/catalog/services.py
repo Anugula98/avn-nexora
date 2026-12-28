@@ -574,6 +574,7 @@ VARIANT_SHIPPING_COLUMNS = (
     "variant_image_url",
     "variant_image_is_illustration",
 )
+PRODUCT_ORIGIN_COLUMNS = ("country_of_origin", "manufacturer", "packer_importer")
 _TRUE_CELLS = {"1", "true", "yes"}
 _FALSE_CELLS = {"0", "false", "no"}
 
@@ -686,6 +687,7 @@ def export_products_csv() -> str:
             "colour_hex",
             *PRODUCT_ORDER_COLUMNS,
             *VARIANT_SHIPPING_COLUMNS,
+            *PRODUCT_ORIGIN_COLUMNS,
         ]
     )
     variants = ProductVariant.objects.select_related(
@@ -714,6 +716,7 @@ def export_products_csv() -> str:
                 v.colour_hex,
                 *product_order_cells(v.product, v),
                 *variant_shipping_cells(v),
+                *(getattr(v.product, column) for column in PRODUCT_ORIGIN_COLUMNS),
             ]
         )
     return output.getvalue()
@@ -756,7 +759,10 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
             gst_raw = (row.get("gst_rate") or "").strip()
             hsn_code = (row.get("hsn_code") or "").strip()
             colour_hex = (row.get("colour_hex") or "").strip()
-            texts = {c: (row.get(c) or "").strip() for c in PRODUCT_TEXT_COLUMNS}
+            texts = {
+                c: (row.get(c) or "").strip()
+                for c in (*PRODUCT_TEXT_COLUMNS, *PRODUCT_ORIGIN_COLUMNS)
+            }
             image_url = (row.get("image_url") or "").strip()
             warranty_raw = (row.get("warranty_months") or "").strip()
             featured_raw = (row.get("is_featured") or "").strip().lower()

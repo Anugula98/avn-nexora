@@ -13,11 +13,13 @@ One Wagtail snippet. The shop reads the live banners with the page on the server
 ## Features
 
 - Large banner with a picture, a short video or the live 3D printer, a small banner, and the message above the header
+- An optional second picture for light mode
 - Order, start and end time, and a switch that hides a banner
 
 ## Rules
 
 - Links may only be pages of the shop or https addresses. Pictures and videos must come from Cloudinary.
+- A banner with a picture for light mode follows the theme of the shop. Without one, and with a video, it stays dark in light mode. The live 3D printer follows the theme.
 - Without a live large banner, or when the request fails, the home page shows its hero. Without a live message, the announcement of the Wagtail home page shows.
 - A change shows within about 90 seconds: the shop keeps the answer and the page for 30 seconds each.
 - `cms.Banner` is an older table that the shop does not use.

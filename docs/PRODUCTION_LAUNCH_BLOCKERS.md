@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-28). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 5 P0 and 22 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-28). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 5 P0 and 19 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -9,17 +9,17 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 38 |
+| Open | 35 |
 | Open P0 | 5 |
-| Open P1 | 22 |
+| Open P1 | 19 |
 | Open P2 | 7 |
 | Open P3 | 4 |
-| Open, confirmed blockers | 26 |
-| Open, potential blockers that need a check | 7 |
+| Open, confirmed blockers | 25 |
+| Open, potential blockers that need a check | 5 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 75 |
+| Resolved | 78 |
 | Readiness areas not verified | 3 of 19 |
-| Readiness | 32% (6 of 19 areas pass) |
+| Readiness | 37% (7 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -27,7 +27,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 1. The shop runs on its own domain, but the live payment and courier keys are not proven ([PROD-060](#prod-060)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund, email or parcel has gone through the system.
-3. Backups stay on the server itself (no copy elsewhere) and nobody is told when the whole server is down.
+3. No backup has been restored from the copy off the server ([PROD-008](#prod-008)), and nobody is told when the whole server is down ([PROD-011](#prod-011)).
 4. Seller details are placeholders, stock is not counted, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
@@ -63,7 +63,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 
 | Area | Result | Evidence |
 | --- | --- | --- |
-| Application functionality | FAIL | Customers cannot upload 3D files on the live shop since the move to avnnexora.com ([PROD-117](#prod-117)). The other main journeys work in tests; staff workflows ([PROD-081](#prod-081)) and role permissions ([PROD-080](#prod-080)) resolved on 2026-12-18 |
+| Application functionality | PASS | Main journeys work in tests; upload of a 3D file seen in a browser on the live shop 2026-12-28 ([PROD-117](#prod-117)); staff workflows ([PROD-081](#prod-081)) and role permissions ([PROD-080](#prod-080)) resolved on 2026-12-18 |
 | Security | FAIL | Tests for rights and access pass. Open: test key in the history ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
 | API reliability | NOT VERIFIED | Tests and local drills pass; no outside check of the server yet ([PROD-011](#prod-011)) |
@@ -75,7 +75,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Performance | NOT VERIFIED | Reading pages meets the target at 25 visitors (2026-12-26); cart and checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Sentry mails errors since 2026-12-26; no outside check of the server ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
-| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; no copy off the server ([PROD-008](#prod-008)) |
+| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, not yet restored from there ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people, stock not counted ([PROD-072](#prod-072)) |
@@ -117,11 +117,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | Potential blocker requiring verification | Open | Owner |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
 | [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
-| [PROD-062](#prod-062) | Large 3D files in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-070](#prod-070) | Prices without GST in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
-| [PROD-074](#prod-074) | Cloudinary address in production | Potential blocker requiring verification | Open | Owner |
-| [PROD-117](#prod-117) | Browsers block the upload of 3D files | Confirmed blocker | Open | Engineering |
 | [PROD-118](#prod-118) | Product pages do not name origin or manufacturer | Confirmed blocker | Open | Owner, lawyer |
 
 ### P2: Solve soon after launch, or before the feature is used
@@ -184,8 +181,10 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-057](#prod-057) | Choose where to deliver | P3 | Decided 2026-12-21 |
 | [PROD-058](#prod-058) | No second confirmation email | P2 | Fixed 2026-12-15 |
 | [PROD-059](#prod-059) | Production could start without email | P1 | Fixed 2026-12-15 |
+| [PROD-062](#prod-062) | Large 3D files in production | P1 | Fixed 2026-12-28 |
 | [PROD-063](#prod-063) | Memory for checking 3D files | P1 | Measured on the production server 2026-12-22: 69% of the limit with two checks at once |
 | [PROD-073](#prod-073) | Policy pages are missing | P1 | Fixed 2026-12-28 |
+| [PROD-074](#prod-074) | Cloudinary address in production | P1 | Fixed 2026-12-28 |
 | [PROD-076](#prod-076) | Customer 3D files were never deleted | P1 | Fixed 2026-12-16. Needs the worker. Other files: [PROD-095](#prod-095) |
 | [PROD-077](#prod-077) | Allowed returns were refused | P2 | Fixed 2026-12-16 |
 | [PROD-078](#prod-078) | Who pays shipping for a warranty claim | P3 | Built 2026-12-16 |
@@ -224,6 +223,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-113](#prod-113) | Company orders are cancelled after 30 minutes | P2 | Fixed 2026-12-21 |
 | [PROD-114](#prod-114) | Bank payments are refunded outside the system | P3 | Fixed 2026-12-21 |
 | [PROD-115](#prod-115) | Company invoice may leave out the GSTIN | P2 | Fixed 2026-12-21 |
+| [PROD-117](#prod-117) | Browsers block the upload of 3D files | P1 | Fixed 2026-12-28 |
 
 ## Details
 
@@ -409,7 +409,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A restore from an hour ago was compared and the owner read the result |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. Still open: a copy off the server ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)) and the owner reading this result 2026-12-28: backups run nightly and before each deploy; the log still warns that the copies are only on this server. |
+| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. Still open: a restore from that copy, a safe copy of the server's `.env` (it is in no backup), and the owner reading the result |
 
 ### PROD-009
 
@@ -1637,7 +1637,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Large 3D files in production |
 | Priority | P1 |
 | Category | API |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | Files above 2.5 MB failed before. The browser now sends them straight to the API. |
 | Business impact | Custom print fails |
 | Technical impact | Needs the right API address |
@@ -1650,8 +1650,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Step 7 |
 | Acceptance criteria | A file just under 10 MB works, 11 MB is refused clearly |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server through its public HTTPS address (home broadband): a 10,399,984-byte STL (limit 10,485,760) uploaded in 2.9 s through nginx to the API and was scanned and analysed; an 11 MB file is refused at the start with *File exceeds maximum allowed size of 10 MB.*; a client that declares 9 MB and sends 11 MB is refused while sending (400, *Uploaded file exceeds maximum allowed size of 10 MB.*); a valid STL carrying the EICAR test string is quarantined (*File rejected by malware scan (EICAR-Test-File).*). Still to do: one upload from a phone on mobile data 2026-12-28 at the new address: 10,396,684 bytes work and 11 MB is refused when sent by a script, but browsers block the upload ([PROD-117](#prod-117)). Repeat in a browser and on mobile data after that fix is deployed. |
+| Status | Resolved |
+| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server through its public HTTPS address (home broadband): a 10,399,984-byte STL (limit 10,485,760) uploaded in 2.9 s through nginx to the API and was scanned and analysed; an 11 MB file is refused at the start with *File exceeds maximum allowed size of 10 MB.*; a client that declares 9 MB and sends 11 MB is refused while sending (400, *Uploaded file exceeds maximum allowed size of 10 MB.*); a valid STL carrying the EICAR test string is quarantined (*File rejected by malware scan (EICAR-Test-File).*). Still to do: one upload from a phone on mobile data. 2026-12-28 at the new address: 10,396,684 bytes work and 11 MB is refused when sent by a script, but browsers block the upload ([PROD-117](#prod-117)). After the fix, live shop at `0fbac3e`: a 10,396,684-byte STL chosen on `/custom-print` in a browser was uploaded and checked (*Analysis: Ok*), with no browser error. Not tried on mobile data |
 
 ### PROD-063
 
@@ -1775,7 +1775,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Cloudinary address in production |
 | Priority | P1 |
 | Category | Infrastructure |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | On staging the address had no key, and every upload failed. |
 | Business impact | Custom print fails |
 | Technical impact | `avn.E002` now stops the start |
@@ -1788,8 +1788,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | `check --deploy` and one upload |
 | Acceptance criteria | No `avn.E002`; the upload works |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | Check added 2026-12-16 |
+| Status | Resolved |
+| Resolution notes | Check added 2026-12-16. 2026-12-28, production: `check --deploy` shows no `avn.E002`, and uploads are stored and checked ([PROD-117](#prod-117)) |
 
 ### PROD-075
 
@@ -2764,7 +2764,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Browsers block the upload of 3D files |
 | Priority | P1 |
 | Category | Frontend |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The shop's content security policy does not allow api.avnnexora.com, where the browser sends 3D files. |
 | Business impact | No customer can order a custom print |
 | Technical impact | The server's part works, so only a browser shows the fault |
@@ -2777,8 +2777,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Upload a file in a browser on the live shop |
 | Acceptance criteria | The upload ends with a checked file |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | 2026-12-28: fixed in code, tested in `frontend/src/__tests__/next_config_csp.test.ts`. Open until deployed and seen in a browser |
+| Status | Resolved |
+| Resolution notes | 2026-12-28: fixed in code, tested in `frontend/src/__tests__/next_config_csp.test.ts`. 2026-12-28, live shop at `0fbac3e`: a 10,396,684-byte STL chosen on `/custom-print` in a browser was uploaded and checked (*Analysis: Ok*), with no browser error |
 
 ### PROD-118
 
@@ -2801,7 +2801,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Every product on sale shows the agreed details |
 | Responsible role | Owner, lawyer |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-28: the fields are built and the product page shows them. Open: fill them in, and the lawyer's yes. |
 
 ### PROD-119
 

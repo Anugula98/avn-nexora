@@ -27,6 +27,8 @@ export default async function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-background text-foreground antialiased">
+        {/* Before the first paint, so that light mode does not start dark and then change. */}
+        <script dangerouslySetInnerHTML={{ __html: 'try{if(localStorage.getItem("avn-theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}' }} />
         <ThemeProvider>
           <a className="skip-link" href="#main-content">Skip to content</a>
           <Header navigation={storefront?.navigation} productTypes={storefront?.productTypes} announcement={bannerAnnouncement(banners) ?? storefront?.announcement[0]} />
