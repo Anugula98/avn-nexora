@@ -88,3 +88,9 @@ a.bn-promo:hover em { text-decoration: underline; }
   /* The slider gets a row of its own, beside the pause button. */
   .bn-text .h3d-layers { flex: 1 1 calc(100% - 4.5rem); }
 }
+
+/* The buttons of a row that scrolls sideways (Rail.tsx). */
+.rail-arrows { display: flex; gap: 0.5rem; }
+.rail-arrows button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--border-input); border-radius: 50%; background: var(--bg-surface); }
+.rail-arrows button:hover { border-color: var(--accent-text); }
+.rail-arrows button[aria-disabled="true"] { opacity: 0.4; cursor: default; }

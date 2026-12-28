@@ -76,6 +76,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `whatsapp_link` | `editorial/social.py` | The number for wa.me and the first message, or None when there is nothing to show. |
 | `safe_url` | `editorial/storefront.py` | — |
 | `image_payload` | `editorial/storefront.py` | — |
+| `gallery_picture` | `editorial/storefront.py` | — |
 | `tile_image` | `editorial/storefront.py` | — |
 | `menu_pictures` | `editorial/storefront.py` | The still and the 11-angle strip on the category's menu card, or "" where there is none. |
 | `share_image` | `editorial/storefront.py` | The picture shown when a page is shared, or None when staff have not set one. |

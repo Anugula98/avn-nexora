@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ServiceEnquiryForm } from "@/components/services/ServiceEnquiryForm";
+import { ServiceGallery } from "@/components/services/ServiceGallery";
 import { buttonVariants } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
-import { PagePicture, ownPictures } from "@/components/ui/page-picture";
+import { PagePicture } from "@/components/ui/page-picture";
 import { WhatsAppIcon } from "@/components/ui/social-icons";
 import { getCompany, getServices } from "@/services/storefront";
 
 /** Not made during the build: the API is away then, and the first visitor after a deploy got "Page not found". */
 export const dynamic = "force-dynamic";
 
-/** An icon for a service without a picture, by the page it leads to. */
-const serviceIcons = { "/custom-print": icons.customPrint, "/b2b": icons.corporate, "/shop": icons.filaments, "/support": icons.support };
+/** Our own illustrations, until staff add photos in Wagtail. */
+const illustrations: Record<string, { src: string; alt: string } | undefined> = {
+  "rapid-prototyping": { src: "/storefront/pages/phone-case.webp", alt: "Red phone case with a honeycomb back" },
+  "fdm-3d-printing": { src: "/storefront/print-head.webp", alt: "Print head building a blue impeller" },
+  "small-batches": { src: "/storefront/pages/corp.webp", alt: "Rows of printed gears in white, blue and orange" },
+  "models-and-miniatures": { src: "/storefront/pages/family.webp", alt: "Printed vase and gear in front of filament spools" },
+};
+
+const anchor = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getServices();
@@ -28,12 +37,19 @@ export default async function ServicesPage() {
   const chat = company?.whatsapp;
   return (
     <div className="pg pg-wide">
-      <section className="pg-hero">
-        <PagePicture picture={page.heroPicture} own={ownPictures.hero} alt="3D printer building a blue vase from a spool of filament" sizes="100vw" first />
+      <section className="pg-services-top">
+        <PagePicture picture={page.heroPicture} sizes="100vw" first />
         <div className="store-width">
-          <div>
+          <div className="grid justify-items-start gap-5">
             <h1>{page.heroTitle}</h1>
             {page.heroText && <p className="pg-lead">{page.heroText}</p>}
+            {!!page.services.length && (
+              <nav aria-label="Services on this page">
+                <ul className="flex flex-wrap gap-2">
+                  {page.services.map(({ title }) => <li key={title}><a href={`#${anchor(title)}`} className="pg-tag">{title}</a></li>)}
+                </ul>
+              </nav>
+            )}
             <div className="pg-actions">
               <Link href="/custom-print" className={buttonVariants({ size: "lg", variant: "cart" })}>Upload a model</Link>
               {chat && (
@@ -43,32 +59,36 @@ export default async function ServicesPage() {
               )}
             </div>
           </div>
+          <ServiceEnquiryForm services={page.services.map(({ title }) => title)} />
         </div>
       </section>
 
-      {!!page.services.length && (
-        <section className="store-width pg-section" aria-labelledby="our-services">
-          <h2 id="our-services" className="mb-6">What we can do for you</h2>
-          <ul className="pg-two">
-            {page.services.map((service) => {
-              const Icon = serviceIcons[service.href as keyof typeof serviceIcons] ?? icons.model;
-              return (
-                <li key={service.title}>
-                  <Link href={service.href} className="pg-box pg-lift flex h-full flex-col overflow-hidden">
-                    {service.picture && <PagePicture picture={service.picture} sizes="(max-width: 900px) 100vw, 640px" className="aspect-[16/9] w-full object-cover" />}
-                    <span className="flex flex-1 flex-col gap-2 p-6">
-                      {!service.picture && <Icon size={24} className="mb-2 text-primary" aria-hidden="true" />}
-                      <strong className="font-display text-xl font-bold">{service.title}</strong>
-                      <span className="flex-1 text-muted-foreground">{service.text}</span>
-                      <span className="pg-link mt-2 inline-flex items-center gap-2">{service.link_label}<icons.next size={16} aria-hidden="true" /></span>
-                    </span>
+      {page.services.map((service) => {
+        const id = anchor(service.title);
+        const photos = service.pictures ?? [];
+        const own = illustrations[id];
+        const picture = !photos.length && (service.picture || own);
+        return (
+          <section key={service.title} id={id} aria-labelledby={`${id}-title`} className="pg-service">
+            <div className="store-width">
+              <div className={picture ? "pg-service-row" : undefined}>
+                <div className="grid justify-items-start gap-4">
+                  <h2 id={`${id}-title`}>{service.title}</h2>
+                  {service.text.split(/\n\s*\n/).map((paragraph) => <p key={paragraph} className="pg-mute max-w-3xl text-lg">{paragraph}</p>)}
+                  {!!service.materials?.length && (
+                    <ul className="flex flex-wrap gap-2">{service.materials.map((name) => <li key={name} className="pg-tag">{name}</li>)}</ul>
+                  )}
+                  <Link href={service.href} aria-label={`${service.link_label}: ${service.title}`} className={buttonVariants({ size: "lg", variant: "outline", className: "mt-2" })}>
+                    {service.link_label}<icons.next size={20} aria-hidden="true" />
                   </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+                </div>
+                {picture && <PagePicture picture={service.picture} own={own?.src} alt={own?.alt} sizes="(max-width: 900px) 100vw, 640px" className="pg-picture" />}
+              </div>
+              {!!photos.length && <ServiceGallery service={service.title} pictures={photos} />}
+            </div>
+          </section>
+        );
+      })}
 
       {!!page.steps.length && (
         <section className="store-width pg-section" aria-labelledby="how-it-works">

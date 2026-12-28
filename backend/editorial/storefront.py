@@ -50,6 +50,16 @@ def image_payload(image, external="", alt=""):
     return None
 
 
+def gallery_picture(image):
+    renditions = image.get_renditions("width-480", "width-960")
+    small, large = renditions["width-480"], renditions["width-960"]
+    return {
+        "src": large.url,
+        "srcset": f"{small.url} {small.width}w, {large.url} {large.width}w",
+        "alt": image.contextual_alt_text or "",
+    }
+
+
 def tile_image(url):
     return resized_image_url(url, "c_fill,w_480,h_480") or url
 
@@ -495,6 +505,11 @@ def published_services(request):
                     "link_label": block.value["link_label"],
                     "href": block.value["href"],
                     "picture": page_picture(block.value["picture"], ""),
+                    "materials": list(block.value["materials"]),
+                    # None where staff have deleted the image since.
+                    "pictures": [
+                        gallery_picture(image) for image in block.value["pictures"] if image
+                    ],
                 }
                 for block in page.services
                 if block.value["visible"]

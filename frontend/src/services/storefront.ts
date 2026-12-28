@@ -79,7 +79,11 @@ export interface ServicesContent {
   heroTitle: string;
   heroText: string;
   heroPicture: AboutPicture | null;
-  services: { title: string; text: string; link_label: string; href: string; picture: AboutPicture | null }[];
+  services: {
+    title: string; text: string; link_label: string; href: string; picture: AboutPicture | null;
+    /** Short labels, and photos of our own prints. Missing while an older API still answers. */
+    materials?: string[]; pictures?: AboutPicture[];
+  }[];
   steps: { title: string; text: string }[];
 }
 

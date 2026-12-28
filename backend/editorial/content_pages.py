@@ -117,6 +117,112 @@ ABOUT: dict[str, Any] = {
 }
 
 
+# (offered from the start, title, text, labels, button, where it leads). Staff tick the others in
+# Wagtail once the shop offers them.
+SERVICE_ROWS: tuple[tuple[bool, str, str, list[str], str, str], ...] = (
+    (
+        True,
+        "Rapid prototyping",
+        "Hold your design before you pay for tooling. Check the shape, the size and the fit, "
+        "change the model and print it again.\n\n"
+        "Good for product teams, students and inventors who want to test an idea.",
+        ["Fit checks", "Enclosures", "Brackets"],
+        "Print a prototype",
+        "/custom-print",
+    ),
+    (
+        True,
+        "FDM 3D printing",
+        "A heated nozzle lays down plastic one layer at a time until the part is complete. It "
+        "is the most affordable way to print and gives strong, useful parts.\n\n"
+        "You choose the material, the colour, the layer height and how solid the part is.",
+        ["PLA", "PETG", "ABS", "TPU"],
+        "Upload a model",
+        "/custom-print",
+    ),
+    (
+        True,
+        "Small batches",
+        "The same part many times, without the cost of a mould. Tell us the quantity and the "
+        "date you need it, and we send an offer.\n\n"
+        "For companies, schools, events and print farms.",
+        ["Spare parts", "Jigs", "Giveaways"],
+        "Ask for an offer",
+        "/b2b",
+    ),
+    (
+        True,
+        "Models and miniatures",
+        "Display models, figures, name plates and gifts, printed from your file in the colour "
+        "you choose.",
+        ["Figures", "Gifts", "Decor"],
+        "Send your file",
+        "/custom-print",
+    ),
+    (
+        False,
+        "SLA resin printing",
+        "A light source hardens liquid resin layer by layer. The surface is smooth and small "
+        "details stay sharp, so it suits miniatures, jewellery patterns and dental models.",
+        ["Fine detail", "Smooth surface"],
+        "Ask us",
+        "/support",
+    ),
+    (
+        False,
+        "SLS 3D printing",
+        "A laser joins nylon powder into a solid part. The loose powder holds the part while it "
+        "prints, so complex shapes need no supports and parts are strong in every direction.",
+        ["Nylon", "Moving parts"],
+        "Ask us",
+        "/support",
+    ),
+    (
+        False,
+        "Vacuum casting",
+        "We make a silicone mould from a printed master and cast copies in polyurethane. The "
+        "copies look and feel close to moulded plastic, at a sensible price for small numbers.",
+        ["Polyurethane", "Silicone moulds"],
+        "Ask us",
+        "/support",
+    ),
+    (
+        False,
+        "3D scanning and reverse engineering",
+        "No drawing of the part? We scan the real object and build a 3D model from it, ready to "
+        "print, repair or improve.",
+        ["Old spare parts", "Measurements"],
+        "Ask us",
+        "/support",
+    ),
+    (
+        False,
+        "Architectural models",
+        "Scale models of buildings, interiors and sites from your drawings, for clients, "
+        "exhibitions and college reviews.",
+        ["Buildings", "Site plans"],
+        "Ask us",
+        "/support",
+    ),
+    (
+        False,
+        "Product design",
+        "Start with a sketch, a photo or only an idea. We work out the shape with you, print "
+        "samples and improve them until the product is ready.",
+        ["Concept", "Samples"],
+        "Ask us",
+        "/support",
+    ),
+    (
+        False,
+        "3D modelling",
+        "Send a sketch or a photo with the sizes, and we draw a 3D model that is ready to print.",
+        ["STL", "STEP"],
+        "Ask us",
+        "/support",
+    ),
+)
+
 SERVICES: dict[str, Any] = {
     "title": "Services",
     "slug": "services",
@@ -126,70 +232,20 @@ SERVICES: dict[str, Any] = {
         "One piece or a small batch, delivered across India."
     ),
     "services": [
-        {"type": "service", "value": {"picture": "", **value}}
-        for value in (
-            {
-                "visible": True,
-                "title": "Custom 3D printing",
-                "text": "Upload your model, choose the material and colour, and ask for a price. "
-                "We print it layer by layer in PLA, PETG, ABS or TPU.",
-                "link_label": "Upload a model",
-                "href": "/custom-print",
+        {
+            "type": "service",
+            "value": {
+                "visible": visible,
+                "title": title,
+                "text": text,
+                "link_label": label,
+                "href": href,
+                "picture": "",
+                "materials": names,
+                "pictures": [],
             },
-            {
-                "visible": True,
-                "title": "Prototypes",
-                "text": "Check the shape, size and fit of a new product before you pay for "
-                "tooling. Change the design and print it again.",
-                "link_label": "Print a prototype",
-                "href": "/custom-print",
-            },
-            {
-                "visible": True,
-                "title": "Small batches",
-                "text": "The same part many times, for companies, schools and print farms. "
-                "Tell us the quantity and we send an offer.",
-                "link_label": "Ask for an offer",
-                "href": "/b2b",
-            },
-            {
-                "visible": True,
-                "title": "Models and miniatures",
-                "text": "Display models, figures and gifts printed from your file, in the colour "
-                "you choose.",
-                "link_label": "Send your file",
-                "href": "/custom-print",
-            },
-            {
-                "visible": False,
-                "title": "Resin printing (SLA)",
-                "text": "Fine detail and smooth surfaces for miniatures, jewellery patterns and "
-                "dental or engineering models.",
-                "link_label": "Ask us",
-                "href": "/support",
-            },
-            {
-                "visible": False,
-                "title": "3D scanning",
-                "text": "We scan a real object and give you a 3D model to print or change.",
-                "link_label": "Ask us",
-                "href": "/support",
-            },
-            {
-                "visible": False,
-                "title": "3D design",
-                "text": "No model yet? Send a sketch or photo with sizes, and we draw it for you.",
-                "link_label": "Ask us",
-                "href": "/support",
-            },
-            {
-                "visible": False,
-                "title": "Architectural models",
-                "text": "Scale models of buildings and sites from your drawings.",
-                "link_label": "Ask us",
-                "href": "/support",
-            },
-        )
+        }
+        for visible, title, text, names, label, href in SERVICE_ROWS
     ],
     "steps": [
         {"type": "step", "value": {"title": title, "text": text}}

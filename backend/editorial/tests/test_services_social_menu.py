@@ -9,6 +9,8 @@ import pytest
 from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from wagtail.images import get_image_model
+from wagtail.images.tests.utils import get_test_image_file
 from wagtail.models import Site
 
 from catalog.models import Brand
@@ -16,9 +18,11 @@ from checkout.sellers import get_default_seller, show_phone
 from cms.models import AboutSettings
 from cms.policy_values import fill_policy_values
 from common.testing import make_variant
+from editorial.content_pages import SERVICE_ROWS
 from editorial.models import EditorialHomePage, ServicesPage, SocialSettings
 from editorial.social import social_links, whatsapp_link
 
+Image = get_image_model()
 pytestmark = pytest.mark.django_db
 MOVE = import_module("editorial.migrations.0008_menu_services_social")
 
@@ -101,7 +105,7 @@ def test_a_new_shop_has_the_services_page_and_menu(client) -> None:
     page.save_revision().publish()
     data = client.get("/api/v2/cms/services/").json()
     titles = [service["title"] for service in data["services"]]
-    assert "Prototypes" in titles and "3D scanning" not in titles  # not offered yet
+    assert "Rapid prototyping" in titles and "Vacuum casting" not in titles  # not offered yet
     assert len(data["steps"]) == 4
     navigation = _storefront(client)["navigation"]
     assert navigation[0]["href"] == "/"
@@ -166,3 +170,45 @@ def test_migration_tidies_the_live_menu_and_the_draft() -> None:
 def test_an_empty_menu_stays_empty() -> None:
     assert MOVE.tidy([], footer=False) == []
     assert json.dumps(MOVE.tidy([], footer=True)) == "[]"
+
+
+def test_a_service_shows_its_labels_and_our_photos(client) -> None:
+    call_command("seed_storefront", publish=True)
+    page = ServicesPage.objects.get()
+    photo = Image.objects.create(title="Bracket", file=get_test_image_file())
+    rows = list(page.services.raw_data)
+    rows[0]["value"]["pictures"] = [
+        {"image": pk, "alt_text": "A grey bracket", "decorative": False}
+        for pk in (photo.pk, 999_999)  # the second was deleted
+    ]
+    page.services = json.dumps(rows)
+    page.save()
+
+    shown = client.get("/api/v2/cms/services/", HTTP_HOST="localhost").json()["services"]
+
+    assert [row["title"] for row in shown] == [row[1] for row in SERVICE_ROWS if row[0]]
+    assert shown[0]["materials"] == SERVICE_ROWS[0][3]
+    assert [picture["alt"] for picture in shown[0]["pictures"]] == ["A grey bracket"]
+    assert shown[0]["pictures"][0]["srcset"].count("w") >= 2
+    assert shown[1]["pictures"] == []
+
+
+def test_the_longer_texts_leave_an_edited_page_alone() -> None:
+    lengthen = import_module("editorial.migrations.0010_longer_services")
+    call_command("seed_storefront")
+    page = ServicesPage.objects.get()
+
+    def write(titles):
+        blank = {"text": "Old", "link_label": "Go", "href": "/shop", "visible": True}
+        page.services = json.dumps(
+            [{"type": "service", "value": {**blank, "title": title}} for title in titles]
+        )
+        page.save()
+        lengthen.lengthen(apps, None)
+        page.refresh_from_db()
+        return [block.value["title"] for block in page.services]
+
+    assert write(["My own service"]) == ["My own service"]
+    assert write(lengthen.FIRST_TITLES) == [row[1] for row in SERVICE_ROWS]
+    page.save_revision()
+    assert write(lengthen.FIRST_TITLES) == lengthen.FIRST_TITLES

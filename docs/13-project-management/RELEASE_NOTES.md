@@ -6,6 +6,14 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-28 (Services page: a section for every service)
+
+- **New layout of `/services`:** a question form at the top, then a section for every service with its text, short labels, a button and a row of photos. The form makes a support ticket, like the one on About.
+- **In Wagtail** (*Pages > Services*): every service has *Materials* (labels) and *Our prints* (up to 12 photos, uploaded there). Without photos the shop shows its own illustration, or only the text. Use only photos of parts that the shop made.
+- **Eleven services are written:** prototyping, FDM, small batches and models show. SLA, SLS, vacuum casting, 3D scanning, architectural models, product design and 3D modelling are hidden until staff tick *visible*.
+- **Fixed:** the addresses of the smaller sizes of an uploaded picture were wrong.
+- Migrations: editorial 0009 (fields of a service) and 0010 (the texts, only on a page that staff have not edited). Both suit the version before.
+
 ### 2026-12-28 (services, WhatsApp, social pages, menu)
 
 - **Services page** at `/services`: text, pictures and steps in Wagtail (*Pages > Services*). A service shows only while *visible* is ticked; resin printing, scanning, design and architectural models are prepared and hidden.
