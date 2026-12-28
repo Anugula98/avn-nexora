@@ -101,3 +101,13 @@ def test_delivery_uses_the_weight_of_the_size(product: Product) -> None:
     data = APIClient().get("/api/v1/catalog/products/krishna/").json()
     weights = {v["sku"]: v["weight_grams"] for v in data["variants"]}
     assert weights == {"K-10": 150, "K-15": None}
+
+
+def test_import_marks_a_render_and_a_photo(product: Product) -> None:
+    header = HEADER.replace("variant_image_url", "variant_image_url,variant_image_is_illustration")
+    for cell, expected in (("true", True), ("", True), ("false", False)):
+        row = ROW.format("K-15", "", "", "", "", f"{PICTURE},{cell}")
+        assert import_products_csv(csv_text=header + row, actor=None)["errors"] == []
+        assert MediaLink.objects.get(variant__sku="K-15").is_illustration is expected
+    bad = ROW.format("K-15", "", "", "", "", f"{PICTURE},maybe")
+    assert import_products_csv(csv_text=header + bad, actor=None)["imported"] == 0

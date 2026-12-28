@@ -567,7 +567,12 @@ PRODUCT_ORDER_COLUMNS = (
     "is_active",
 )
 # One size or finish can weigh, measure and look different from the rest of its product.
-VARIANT_SHIPPING_COLUMNS = ("variant_weight_grams", "variant_dimensions_cm", "variant_image_url")
+VARIANT_SHIPPING_COLUMNS = (
+    "variant_weight_grams",
+    "variant_dimensions_cm",
+    "variant_image_url",
+    "variant_image_is_illustration",
+)
 _TRUE_CELLS = {"1", "true", "yes"}
 _FALSE_CELLS = {"0", "false", "no"}
 
@@ -587,7 +592,7 @@ def product_order_cells(product: Product, variant: ProductVariant | None) -> lis
 def variant_shipping_cells(variant: ProductVariant | None) -> list[str]:
     """Prefetch ``product__media_links__media_asset`` when reading several variants."""
     if variant is None:
-        return ["", "", ""]
+        return ["", "", "", ""]
     own = next(
         (link for link in variant.product.gallery() if link.variant_id == variant.pk), None
     )
@@ -595,6 +600,7 @@ def variant_shipping_cells(variant: ProductVariant | None) -> list[str]:
         "" if variant.weight_grams is None else str(variant.weight_grams),
         variant.dimensions_cm,
         own.media_asset.secure_url if own else "",
+        ("true" if own.is_illustration else "false") if own else "",
     ]
 
 
@@ -616,13 +622,18 @@ def _variant_shipping_values(row: dict[str, Any]) -> dict[str, Any]:
     return values
 
 
-def _set_variant_picture(variant: ProductVariant, url: str) -> None:
+def _set_variant_picture(
+    variant: ProductVariant, url: str, is_illustration: bool | None = None
+) -> None:
     """Make the address the variant's main picture; the library entry is reused if it exists."""
-    links = MediaLink.objects.filter(variant=variant)
-    if links.filter(is_active=True, media_asset__secure_url=url).exists():
-        return
     validate_remote_url(url, require_allowed_cloudinary_domain=False)
     asset = asset_for_url(url, name=f"{variant.product.name}: {variant.title}")
+    if is_illustration is not None and asset.is_illustration != is_illustration:
+        asset.is_illustration = is_illustration
+        asset.save(update_fields=["is_illustration", "updated_at"])
+    links = MediaLink.objects.filter(variant=variant)
+    if links.filter(is_active=True, media_asset=asset).exists():
+        return
     link = links.filter(is_active=True).order_by("-is_primary", "position", "pk").first()
     if link is None:
         link = MediaLink(variant=variant, media_role="gallery")
@@ -765,6 +776,13 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
             order_values = _order_values(row)
             shipping_values = _variant_shipping_values(row)
             variant_picture = (row.get("variant_image_url") or "").strip()
+            illustration_raw = (row.get("variant_image_is_illustration") or "").strip().lower()
+            if illustration_raw not in _TRUE_CELLS | _FALSE_CELLS | {""}:
+                raise ValueError(
+                    "variant_image_is_illustration must be true or false "
+                    f"(got {illustration_raw!r})."
+                )
+            is_illustration = illustration_raw in _TRUE_CELLS if illustration_raw else None
             existing = ProductVariant.objects.filter(sku=sku).first()
             if not price_raw and existing is not None:
                 price_inr = existing.price_inr
@@ -882,7 +900,7 @@ def import_products_csv(*, csv_text: str, actor: Any) -> dict[str, Any]:
                             del values[column]
                 variant, _ = ProductVariant.objects.update_or_create(sku=sku, defaults=values)
                 if variant_picture:
-                    _set_variant_picture(variant, variant_picture)
+                    _set_variant_picture(variant, variant_picture, is_illustration)
                 update_product_search_vector(product.pk)
                 created_count += 1
         except (ValueError, InvalidOperation, Exception) as exc:
