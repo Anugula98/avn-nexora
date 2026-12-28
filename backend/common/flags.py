@@ -26,6 +26,11 @@ DEFAULT_FLAGS: tuple[tuple[str, str], ...] = (
     ("fx_exchange_rates_api", "Exchange-rate admin API (no price calculation reads FX yet)"),
     ("sms_notifications", "Also send order messages by SMS (no SMS provider is connected yet)"),
     ("show_low_stock_count", "Show customers how many pieces are left when stock is low"),
+    # Checked in common/ordering.py.
+    (
+        "ordering_paused",
+        "Pause ordering: customers can look around but not buy. Signed-in staff can still order",
+    ),
     # ABMS: barcodes and label printing for staff (docs/abms).
     ("label_management", "Staff API for barcodes and label printing (off until staff use it)"),
 )

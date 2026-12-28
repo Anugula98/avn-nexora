@@ -5274,6 +5274,7 @@ export interface components {
             authenticated: boolean;
             cart_count: number;
             wishlist_count: number;
+            ordering_paused: boolean;
         };
         CartItem: {
             variant_id: number;

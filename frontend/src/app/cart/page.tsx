@@ -9,6 +9,7 @@ import { icons } from "@/components/ui/icons";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
+import { useOrderingPaused } from "@/hooks/useOrderingPaused";
 import { formatPrice, hasGst } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
@@ -23,6 +24,7 @@ export default function CartPage() {
   const [notice, setNotice] = useState<{ text: string; wishlist?: boolean } | null>(null);
   const [moving, setMoving] = useState<number | null>(null);
   const [counting, setCounting] = useState(false);
+  const orderingPaused = useOrderingPaused();
   const heading = useRef<HTMLHeadingElement>(null);
   const change = useRef(0);
 
@@ -159,7 +161,9 @@ export default function CartPage() {
             <p className="text-sm text-muted-foreground">
               {cartDeliveryNote(cart, cart.items.some((item) => hasGst(item.gst_rate)))}
             </p>
-            <Link href="/checkout" className={buttonVariants({ size: "lg", className: "w-full" })}>Proceed to Checkout</Link>
+            {orderingPaused
+              ? <Alert tone="info">Ordering is paused for now. Your cart stays here.</Alert>
+              : <Link href="/checkout" className={buttonVariants({ size: "lg", className: "w-full" })}>Proceed to Checkout</Link>}
             <Link href="/shop" className={buttonVariants({ variant: "outline", className: "w-full" })}>Continue shopping</Link>
           </Card>
         </div>

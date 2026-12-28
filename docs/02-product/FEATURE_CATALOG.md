@@ -12,6 +12,7 @@ Status words are explained in the [documentation standards](../DOCUMENTATION_STA
 | Shop | Exact number of pieces left | Implemented, off by default | `show_low_stock_count` (staff must add it) |
 | Cart | Holds, guest cart, wishlist | Implemented | — |
 | Checkout | GST, coupons, delivery areas, guest checkout | Implemented | — |
+| Checkout | Pause ordering: customers can look around but not buy; signed-in staff still can | Implemented, off by default | `ordering_paused` (off) |
 | Payment | Razorpay: pay, retry, refund | Implemented, not used live | — |
 | Delivery | Delhivery | Implemented, not used live | `courier_delhivery` (on) |
 | Delivery | Shiprocket | Implemented, not used live | `courier_shiprocket` (off) |

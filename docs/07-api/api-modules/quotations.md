@@ -216,7 +216,7 @@ Create the order of an accepted quote and start its payment.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `quotations.views.CustomerQuoteCheckoutView` |
 | Services | `accounts.services.remember_delivery_address`, `quotations.services.checkout_accepted_quote` |
-| Related tables | `accounts.Address`, `accounts.User`, `audit.AuditLog`, `orders.Order`, `orders.OrderAddress`, `orders.OrderLine`, `orders.OrderStatusHistory`, `orders.SalesChannel`, `payments.Payment`, `printing.ModelConfiguration`, `quotations.QuoteRequest`, `shipping.DeliveryArea` |
+| Related tables | `accounts.Address`, `accounts.User`, `audit.AuditLog`, `common.FeatureFlag`, `orders.Order`, `orders.OrderAddress`, `orders.OrderLine`, `orders.OrderStatusHistory`, `orders.SalesChannel`, `payments.Payment`, `printing.ModelConfiguration`, `quotations.QuoteRequest`, `shipping.DeliveryArea` |
 | Called by | `frontend/src/services/quotations.ts` |
 
 **Parameters**

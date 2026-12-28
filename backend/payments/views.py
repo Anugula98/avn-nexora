@@ -17,6 +17,7 @@ from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
 from common import counters
+from common.ordering import refuse_while_paused
 from common.queueing import QUEUE_ERRORS
 from integrations.payment import get_checkout_provider
 from orders.services import get_order_for_lookup
@@ -45,6 +46,7 @@ class InitiatePaymentView(APIView):
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=InitiatedPaymentSerializer)
     def post(self, request: Request, order_number: str) -> Response:
+        refuse_while_paused(request.user)
         # Ownership is checked for every provider (F4): the order's owner, its email or its token.
         order = get_order_for_lookup(
             order_number=order_number,

@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { usePolling } from "@/hooks/usePolling";
 import { ACCOUNT_POLL_MS, isQuoteOpen, quoteSteps } from "@/lib/accountRecords";
 import { formatDate, formatDateTime } from "@/lib/date";
+import { useOrderingPaused } from "@/hooks/useOrderingPaused";
 import { formatPrice } from "@/lib/price";
 import { ApiError } from "@/services/api";
 import {
@@ -41,6 +42,7 @@ export default function QuoteDetailPage() {
   const [error, setError] = useState("");
   const [revisionNotes, setRevisionNotes] = useState("");
   const [busy, setBusy] = useState(false);
+  const orderingPaused = useOrderingPaused();
   const [checkoutInfo, setCheckoutInfo] = useState<QuoteCheckoutResponse | null>(null);
 
   const [address, setAddress] = useState<DeliveryAddress>({
@@ -198,6 +200,8 @@ export default function QuoteDetailPage() {
                   </div>
                   <PaymentCheckout payment={checkoutInfo.payment} />
                 </div>
+              ) : orderingPaused ? (
+                <Alert tone="info">Payment is paused for now. Your quotation stays accepted. Please come back soon.</Alert>
               ) : (
                 <form onSubmit={handlePay} onChange={() => { edited.current = true; }} className="space-y-4">
                   <h2 className="text-xl font-bold">Delivery address</h2>

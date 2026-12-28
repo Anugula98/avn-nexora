@@ -1,3 +1,4 @@
+import { setOrderingPaused } from "@/lib/ordering";
 import { formatPrice } from "@/lib/price";
 import { apiRequest, apiUrl } from "./api";
 
@@ -188,6 +189,7 @@ export interface CartBadges {
   authenticated?: boolean;
   cart_count: number;
   wishlist_count: number;
+  ordering_paused?: boolean;
 }
 
 export interface WishlistItem {
@@ -388,11 +390,13 @@ export async function getCart(): Promise<CartSummary> {
 
 export const CART_CHANGED = "avn-cart-changed";
 
-export function getCartBadges(signal?: AbortSignal) {
-  return apiRequest<CartBadges>(
+export async function getCartBadges(signal?: AbortSignal) {
+  const badges = await apiRequest<CartBadges>(
     "/cart/badges/",
     { signal },
   );
+  setOrderingPaused(badges.ordering_paused === true);
+  return badges;
 }
 
 function announceCartChange() {

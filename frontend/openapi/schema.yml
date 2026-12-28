@@ -10583,10 +10583,13 @@ components:
           type: integer
         wishlist_count:
           type: integer
+        ordering_paused:
+          type: boolean
       required:
       - authenticated
       - cart_count
       - wishlist_count
+      - ordering_paused
     CartItem:
       type: object
       properties:

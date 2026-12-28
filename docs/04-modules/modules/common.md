@@ -23,6 +23,7 @@ Shared building blocks without business rules of their own: feature flags with a
 
 ## Rules
 
+- While `ordering_paused` is on, the API refuses new orders and new payments with 503 (`common/ordering.py`), except from signed-in staff. A payment already made still reaches its order.
 - Production refuses to start without a virus scanner, working file storage, a courier login and a mail server.
 
 ## Screens
@@ -120,6 +121,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `precheck_constraints` | `common/migration_utils.py` | Fail before AddConstraint if existing rows would violate any listed constraint. |
 | `with_precheck` | `common/migration_utils.py` | Insert a precheck covering every AddConstraint, just before the first of them. |
 | `mark_response_fields_required` | `common/openapi.py` | Mark every readable property of a *response* component as required. |
+| `ordering_paused` | `common/ordering.py` | Whether this visitor cannot order. Staff still can, to try a payment before reopening. |
+| `refuse_while_paused` | `common/ordering.py` | Call first in every view where a customer places an order or starts a payment. |
 | `sum_cap_trigger` | `common/pg_triggers.py` | `exclude=(column, value)` leaves child rows with that value out of the sum. |
 | `existing_sum_violations` | `common/pg_triggers.py` | — |
 | `private_file_link` | `common/private_files.py` | — |
@@ -172,6 +175,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [checkout](checkout.md), [events](events.md), [integrations](integrations.md), [inventory](inventory.md), [labelprint](labelprint.md), [labels](labels.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [support](support.md), [tax](tax.md)
 - **Used by:** [accounting](accounting.md), [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [integrations](integrations.md), [inventory](inventory.md), [invoices](invoices.md), [labelprint](labelprint.md), [labels](labels.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [promotions](promotions.md), [quotations](quotations.md), [returns](returns.md), [reviews](reviews.md), [shipping](shipping.md), [support](support.md), [tax](tax.md)
-- **Tests** in `backend/common/tests/`: `test_access_by_role.py`, `test_admin_filters.py`, `test_admin_mixins.py`, `test_admin_permissions.py`, `test_admin_search.py`, `test_admin_site_link.py`, `test_api_docs_setting.py`, `test_beat_schedule.py`, `test_client_ip.py`, `test_common.py`, `test_database_settings.py`, `test_f1_schema_integrity.py`, `test_f1_scope_flags.py`, `test_flag_list.py`, `test_hosting_settings.py`, `test_import_skips_template_example.py`, `test_import_templates_match.py`, `test_lock_pattern_guard.py`, `test_locked_statuses.py`, `test_mail_settings.py`, `test_media_service.py`, `test_observability_phase6d.py`, `test_openapi_schema_portable.py`, `test_outages.py`, `test_performance_reliability_phase6c.py`, `test_permission_matrix.py`, `test_private_files.py`, `test_production_cookies.py`, `test_production_redirect.py`, `test_repair_command.py`, `test_response_contract.py`, `test_seller_dashboard.py`, `test_starter_imports.py`, `test_state_list.py`, `test_transaction_guard.py`, `test_unconnected_price_screens.py`, `test_webhook_secret_check.py`
+- **Tests** in `backend/common/tests/`: `test_access_by_role.py`, `test_admin_filters.py`, `test_admin_mixins.py`, `test_admin_permissions.py`, `test_admin_search.py`, `test_admin_site_link.py`, `test_api_docs_setting.py`, `test_beat_schedule.py`, `test_client_ip.py`, `test_common.py`, `test_database_settings.py`, `test_f1_schema_integrity.py`, `test_f1_scope_flags.py`, `test_flag_list.py`, `test_hosting_settings.py`, `test_import_skips_template_example.py`, `test_import_templates_match.py`, `test_lock_pattern_guard.py`, `test_locked_statuses.py`, `test_mail_settings.py`, `test_media_service.py`, `test_observability_phase6d.py`, `test_openapi_schema_portable.py`, `test_ordering_paused.py`, `test_outages.py`, `test_performance_reliability_phase6c.py`, `test_permission_matrix.py`, `test_private_files.py`, `test_production_cookies.py`, `test_production_redirect.py`, `test_repair_command.py`, `test_response_contract.py`, `test_seller_dashboard.py`, `test_starter_imports.py`, `test_state_list.py`, `test_transaction_guard.py`, `test_unconnected_price_screens.py`, `test_webhook_secret_check.py`
 
 <!-- generated:end -->

@@ -8,6 +8,7 @@ import { Drawer } from "@/components/ui/dialog";
 import { icons } from "@/components/ui/icons";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useOrderingPaused } from "@/hooks/useOrderingPaused";
 import { formatPrice, hasGst } from "@/lib/price";
 import { cartDeliveryNote, getCart, type CartSummary } from "@/services/catalog";
 
@@ -16,6 +17,7 @@ export function MiniCart({ count }: { count: number | undefined }) {
   const [open, setOpen] = useState(false);
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [error, setError] = useState(false);
+  const orderingPaused = useOrderingPaused();
   const hydrated = useHydrated(); // a click before this would be lost
   const close = () => panel.current?.close();
 
@@ -75,7 +77,7 @@ export function MiniCart({ count }: { count: number | undefined }) {
           </div>
         )}
         <div className="mt-2 grid gap-3">
-          {!!cart?.items.length && <Link href="/checkout" className={buttonVariants({ size: "lg" })} onClick={close}>Checkout</Link>}
+          {!!cart?.items.length && !orderingPaused && <Link href="/checkout" className={buttonVariants({ size: "lg" })} onClick={close}>Checkout</Link>}
           <Link href="/cart" className={buttonVariants({ variant: "outline", size: "lg" })} onClick={close}>View cart</Link>
         </div>
       </Drawer>
