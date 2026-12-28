@@ -10,7 +10,6 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.tokens import default_token_generator
 from django.core import signing
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.db import DatabaseError, transaction
 from django.db.models import Q, QuerySet
 from django.http import HttpRequest
@@ -25,6 +24,9 @@ from accounts.models import Address, User
 from accounts.rbac import ALL_ROLES, ROLE_CUSTOMER, role_group, user_requires_mfa
 from audit.services import record_audit_event
 from common.services import is_enabled as is_flag_enabled
+from notifications.design import html_email
+from notifications.events import queue_email
+from notifications.services import send_email
 
 logger = logging.getLogger(__name__)
 
@@ -82,16 +84,18 @@ def _send_verification_email(user: User) -> str:
     """Send the link that confirms the address. Raises OSError when the mail server fails."""
     token = generate_email_verification_token(user)
     verify_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
-    send_mail(
-        subject="Verify your AVN Nexora email",
-        message=(
-            f"Welcome to AVN Nexora (Imagine. Print. Create).\n\n"
-            f"Verify your email address using this link:\n{verify_url}\n\n"
-            f"Token: {token}"
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=False,
+    subject = "Verify your AVN Nexora email"
+    words = (
+        "Welcome to AVN Nexora. Imagine. Print. Create.\n\n"
+        "Please confirm that this is your email address. The link works for 24 hours.\n\n"
+        f"Verify my email: {verify_url}\n\n"
+        "If you did not open an account with us, you can ignore this email."
+    )
+    send_email(
+        recipient=user.email,
+        subject=subject,
+        message=f"{words}\n\nToken: {token}",
+        html=html_email(event_key="", subject=subject, body=words),
     )
     return token
 
@@ -345,15 +349,18 @@ def request_password_reset(*, email: str) -> tuple[str, str] | None:
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
     reset_url = f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
+    subject = "Reset your AVN Nexora password"
+    words = (
+        "Somebody, hopefully you, asked for a new password for your account.\n\n"
+        f"Choose a new password: {reset_url}\n\n"
+        "If it was not you, ignore this email. Your password stays as it is."
+    )
     try:
-        send_mail(
-            subject="Reset your AVN Nexora password",
-            message=(
-                f"Reset your password using this link:\n{reset_url}\n\nUID: {uid}\nToken: {token}"
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-            fail_silently=False,
+        send_email(
+            recipient=user.email,
+            subject=subject,
+            message=f"{words}\n\nUID: {uid}\nToken: {token}",
+            html=html_email(event_key="", subject=subject, body=words),
         )
     except OSError:
         # Not shown to the visitor: an error only for known addresses would reveal who has one.
@@ -393,6 +400,15 @@ def confirm_password_reset(
         new_values={**_user_snapshot(user), "password_reset": True},
         ip_address=ip_address,
         user_agent=user_agent,
+    )
+    queue_email(
+        recipients=[user.email],
+        subject="Your AVN Nexora password was changed",
+        body=(
+            "The password of your account was changed just now.\n\n"
+            "If it was not you, choose a new password at once and reply to this email.\n\n"
+            f"Choose a new password: {settings.FRONTEND_URL}/forgot-password"
+        ),
     )
     return user
 

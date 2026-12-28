@@ -586,7 +586,7 @@ Set a new password with the link from the email.
 | Authentication | None needed; with a session, also the `X-CSRFToken` header |
 | View | `accounts.views.PasswordResetConfirmView` |
 | Services | `accounts.services.confirm_password_reset` |
-| Related tables | `accounts.User`, `audit.AuditLog` |
+| Related tables | `accounts.User`, `audit.AuditLog`, `notifications.NotificationLog` |
 | Called by | `frontend/src/services/auth.ts` |
 
 **Request body** (`application/json`)

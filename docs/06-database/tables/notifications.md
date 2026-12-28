@@ -21,7 +21,7 @@ Editable text of order emails.
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `id` | bigint | No | — | primary key |
-| `event_key` | varchar(40) | No | — | unique; one of `order_placed`, `order_paid`, `order_shipped`, `order_delivered`, `return_approved`, `refund_issued`, `invoice_ready` |
+| `event_key` | varchar(40) | No | — | unique; one of `order_placed`, `order_paid`, `order_processing`, `order_shipped`, `out_for_delivery`, `order_delivered`, `order_cancelled`, `payment_expired`, `return_requested`, `return_approved`, `return_rejected`, `refund_issued`, `invoice_ready` |
 | `subject_template` | varchar(200) | No | — | — |
 | `body_template` | text | No | — | — |
 | `is_active` | boolean | No | `True` | — |

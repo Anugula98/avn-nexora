@@ -1,16 +1,19 @@
 from __future__ import annotations
 
 import logging
+import string
 from datetime import timedelta
+from email.utils import formataddr, parseaddr
 from typing import Any
 
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
 from django.utils import timezone
 
 from common.services import is_enabled as is_flag_enabled
 from integrations.sms import get_sms_provider
+from notifications.design import html_email, order_facts
 from notifications.models import EmailTemplate, NotificationLog
 
 logger = logging.getLogger(__name__)
@@ -20,36 +23,87 @@ RETRY_FIRST = timedelta(minutes=5)
 RETRY_MAX = timedelta(hours=4)
 RETRY_FOR = timedelta(days=2)
 
+#: The words of each email. A line "Words: {order_link}" becomes a button in the designed email.
 DEFAULT_TEMPLATES: dict[str, tuple[str, str]] = {
     EmailTemplate.EVENT_ORDER_PLACED: (
-        "AVN Nexora Order {order_number} Placed",
-        "Your order {order_number} for INR {total_inr} has been placed.",
+        "We have your order {order_number}",
+        "Your order for ₹{total_inr} is placed. We start on it as soon as it is paid.\n\n"
+        "See your order: {order_link}",
     ),
     EmailTemplate.EVENT_ORDER_PAID: (
-        "Payment Confirmed for Order {order_number}",
-        "Payment received for order {order_number} (INR {total_inr}).\n\n"
+        "Order confirmed: {order_number}",
+        "We have received your payment of ₹{total_inr} and your order is confirmed. "
+        "We will email you again when it ships.\n\nSee your order: {order_link}",
+    ),
+    EmailTemplate.EVENT_ORDER_PROCESSING: (
+        "We are preparing your order {order_number}",
+        "Your order is being prepared. The next email has the tracking number.\n\n"
         "See your order: {order_link}",
     ),
     EmailTemplate.EVENT_ORDER_SHIPPED: (
-        "Order {order_number} Shipped",
-        "Your order {order_number} has been shipped. AWB: {awb_number}.\n\nTrack it: {order_link}",
+        "Shipped: your order {order_number}",
+        "Your order is with the courier{courier}.\nTracking number (AWB): {awb_number}\n\n"
+        "Track your order: {order_link}",
+    ),
+    EmailTemplate.EVENT_OUT_FOR_DELIVERY: (
+        "Arriving today: your order {order_number}",
+        "The courier is bringing your order today. Please keep your phone at hand.\n"
+        "Tracking number (AWB): {awb_number}\n\nTrack your order: {order_link}",
     ),
     EmailTemplate.EVENT_ORDER_DELIVERED: (
-        "Order {order_number} Delivered",
-        "Your order {order_number} has been delivered.\n\nSee your order: {order_link}",
+        "Delivered: your order {order_number}",
+        "The courier has delivered your order. If anything is missing or damaged, reply to this "
+        "email with a photo.\n\nSee your order: {order_link}",
+    ),
+    EmailTemplate.EVENT_ORDER_CANCELLED: (
+        "Cancelled: your order {order_number}",
+        "Your order is cancelled. {refund_note}\n\nSee your order: {order_link}",
+    ),
+    EmailTemplate.EVENT_PAYMENT_EXPIRED: (
+        "Payment not completed for order {order_number}",
+        "We did not receive the payment for this order in time, so we have cancelled it. If money "
+        "did leave your account, it is refunded.\n\nStill want it? Order again in the shop.\n\n"
+        "Go to the shop: {shop_link}",
+    ),
+    EmailTemplate.EVENT_RETURN_REQUESTED: (
+        "Return request received for order {order_number}",
+        "We have your return request and will check it. We will email you when it is decided. "
+        "Please keep the product and its packing until then.\n\nSee your order: {order_link}",
     ),
     EmailTemplate.EVENT_RETURN_APPROVED: (
-        "Return Approved for Order {order_number}",
-        "Your return request for order {order_number} is approved. Return AWB: {return_awb}.",
+        "Return approved for order {order_number}",
+        "Your return is approved and the courier will collect it. Please pack the product in its "
+        "original box.\nReturn tracking number (AWB): {return_awb}\n\n"
+        "See your order: {order_link}",
+    ),
+    EmailTemplate.EVENT_RETURN_REJECTED: (
+        "About your return for order {order_number}",
+        "We have inspected the product you sent back and cannot accept this return. Reply to this "
+        "email if you want to know more or do not agree.\n\nSee your order: {order_link}",
     ),
     EmailTemplate.EVENT_REFUND_ISSUED: (
-        "Refund Issued for Order {order_number}",
-        "A refund of INR {refund_amount_inr} has been issued for order {order_number}.",
+        "Refund of ₹{refund_amount_inr} for order {order_number}",
+        "We have refunded ₹{refund_amount_inr} to the payment method you used. Your bank decides "
+        "how soon it shows on your statement.\n\nSee your order: {order_link}",
     ),
     EmailTemplate.EVENT_INVOICE_READY: (
-        "Invoice Ready for Order {order_number}",
-        "Your invoice {invoice_number} for order {order_number} is ready.",
+        "Invoice {invoice_number} for order {order_number}",
+        "Your invoice {invoice_number} is attached to this email as a PDF.\n\n"
+        "See your order: {order_link}",
     ),
+}
+#: For the preview in Django admin, and the names a template may use.
+SAMPLE_CONTEXT = {
+    "order_number": "AVN-20261228-SAMPLE",
+    "total_inr": "748.00",
+    "order_link": "https://example.com/orders/AVN-20261228-SAMPLE",
+    "shop_link": "https://example.com/shop",
+    "awb_number": "1234567890",
+    "courier": " (Delhivery)",
+    "refund_note": "We are refunding ₹748.00 to the payment method you used.",
+    "return_awb": "9876543210",
+    "refund_amount_inr": "748.00",
+    "invoice_number": "INV/26-27/000000",
 }
 
 
@@ -82,6 +136,83 @@ def _signature() -> str:
     return f"\n\n{company['company_name']}\n{reach}" if reach else ""
 
 
+class _Context(dict[str, str]):
+    """An email saved by an older version may lack a name that the words use now."""
+
+    def __missing__(self, key: str) -> str:
+        return ""
+
+
+def _context(values: dict[str, Any]) -> _Context:
+    context = _Context({key: str(value) for key, value in values.items()})
+    # Emails saved before the link existed still have a place to point to.
+    context.setdefault("order_link", f"{settings.FRONTEND_URL}/tracking")
+    context.setdefault("shop_link", f"{settings.FRONTEND_URL}/shop")
+    return context
+
+
+def template_problem(text: str) -> str:
+    """Why an email with these words could not be sent; "" when they are fine."""
+    try:
+        names = [name for _, name, _, _ in string.Formatter().parse(text) if name is not None]
+    except ValueError:
+        return "A curly bracket is not closed or not opened. Write names like {order_number}."
+    unknown = sorted({name for name in names if name not in SAMPLE_CONTEXT})
+    if unknown:
+        return f"Unknown name: {', '.join('{' + name + '}' for name in unknown)}."
+    return ""
+
+
+def sender() -> str:
+    """The shop's name with its address, so that inboxes show "AVN Nexora" and not "info"."""
+    from checkout.sellers import public_company
+
+    name, address = parseaddr(settings.DEFAULT_FROM_EMAIL)
+    return formataddr((name or " ".join(public_company()["company_name"].split()), address))
+
+
+def send_email(
+    *,
+    recipient: str,
+    subject: str,
+    message: str,
+    html: str = "",
+    attachments: list[tuple[str, bytes, str]] | None = None,
+) -> None:
+    """Send one email as plain text and, when given, as a designed page. Raises when it fails."""
+    from checkout.sellers import public_company
+
+    answers_to = public_company()["email"].strip()
+    email = EmailMultiAlternatives(
+        subject=subject,
+        body=message,
+        from_email=sender(),
+        to=[recipient],
+        reply_to=[answers_to] if answers_to else None,
+    )
+    if html:
+        email.attach_alternative(html, "text/html")
+    for name, content, content_type in attachments or []:
+        email.attach(name, content, content_type)
+    email.send(fail_silently=False)
+
+
+def _invoice_file(event_key: str, context: dict[str, str]) -> list[tuple[str, bytes, str]]:
+    """The invoice as a PDF. When its file cannot be read the email waits and is tried again."""
+    number = context.get("invoice_number", "")
+    if event_key != EmailTemplate.EVENT_INVOICE_READY or not number:
+        return []
+    from invoices.models import Invoice
+    from invoices.services import read_invoice_pdf
+
+    invoice = Invoice.objects.filter(
+        invoice_number=number, order__order_number=context.get("order_number", "")
+    ).first()
+    if invoice is None:
+        return []
+    return [(f"{number.replace('/', '_')}.pdf", read_invoice_pdf(invoice), "application/pdf")]
+
+
 def dispatch_notification(
     *,
     event_key: str,
@@ -91,10 +222,9 @@ def dispatch_notification(
 ) -> NotificationLog:
     """Render admin-editable template, send email (and optional SMS), and log."""
     tpl = get_or_create_template(event_key)
-    safe_ctx = {k: str(v) for k, v in context.items()}
-    safe_ctx.setdefault("order_link", f"{settings.FRONTEND_URL}/tracking")
-    subject = tpl.subject_template.format_map({**{k: "" for k in safe_ctx}, **safe_ctx})
-    body = tpl.body_template.format_map({**{k: "" for k in safe_ctx}, **safe_ctx})
+    values = _context(context)
+    subject = tpl.subject_template.format_map(values)
+    body = tpl.body_template.format_map(values)
 
     if not tpl.is_active:
         return NotificationLog.objects.create(
@@ -107,12 +237,17 @@ def dispatch_notification(
         )
 
     try:
-        send_mail(
+        send_email(
+            recipient=recipient_email,
             subject=subject,
             message=body + _signature(),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[recipient_email],
-            fail_silently=False,
+            html=html_email(
+                event_key=event_key,
+                subject=subject,
+                body=body,
+                order=order_facts(values["order_number"]),
+            ),
+            attachments=_invoice_file(event_key, values),
         )
         log = NotificationLog.objects.create(
             channel=NotificationLog.CHANNEL_EMAIL,
@@ -163,9 +298,7 @@ def send_queued_email(log_id: int) -> str:
             return ""
         direct = log.event_key == DIRECT_EMAIL
         tpl = None if direct else get_or_create_template(log.event_key)
-        context = {key: str(value) for key, value in (log.context or {}).items()}
-        # Emails saved before the link existed still have a place to point to.
-        context.setdefault("order_link", f"{settings.FRONTEND_URL}/tracking")
+        context = _context(log.context or {})
         log.attempts += 1
         log.last_attempt_at = timezone.now()
         log.error_message = ""
@@ -174,12 +307,17 @@ def send_queued_email(log_id: int) -> str:
                 log.subject = tpl.subject_template.format_map(context)[:200]
                 log.body = tpl.body_template.format_map(context)
             if tpl is None or tpl.is_active:
-                send_mail(
+                send_email(
+                    recipient=log.recipient,
                     subject=log.subject,
                     message=log.body + (_signature() if tpl is not None else ""),
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[log.recipient],
-                    fail_silently=False,
+                    html=html_email(
+                        event_key=log.event_key,
+                        subject=log.subject,
+                        body=log.body,
+                        order=order_facts(context["order_number"]) if tpl is not None else None,
+                    ),
+                    attachments=_invoice_file(log.event_key, context),
                 )
                 log.status = NotificationLog.STATUS_SENT
             else:

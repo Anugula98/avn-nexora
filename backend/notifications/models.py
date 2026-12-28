@@ -6,18 +6,30 @@ from django.db import models
 class EmailTemplate(models.Model):
     EVENT_ORDER_PLACED = "order_placed"
     EVENT_ORDER_PAID = "order_paid"
+    EVENT_ORDER_PROCESSING = "order_processing"
     EVENT_ORDER_SHIPPED = "order_shipped"
+    EVENT_OUT_FOR_DELIVERY = "out_for_delivery"
     EVENT_ORDER_DELIVERED = "order_delivered"
+    EVENT_ORDER_CANCELLED = "order_cancelled"
+    EVENT_PAYMENT_EXPIRED = "payment_expired"
+    EVENT_RETURN_REQUESTED = "return_requested"
     EVENT_RETURN_APPROVED = "return_approved"
+    EVENT_RETURN_REJECTED = "return_rejected"
     EVENT_REFUND_ISSUED = "refund_issued"
     EVENT_INVOICE_READY = "invoice_ready"
 
     EVENT_CHOICES = [
         (EVENT_ORDER_PLACED, "Order Placed"),
         (EVENT_ORDER_PAID, "Order Paid"),
+        (EVENT_ORDER_PROCESSING, "Order Being Prepared"),
         (EVENT_ORDER_SHIPPED, "Order Shipped"),
+        (EVENT_OUT_FOR_DELIVERY, "Out for Delivery"),
         (EVENT_ORDER_DELIVERED, "Order Delivered"),
+        (EVENT_ORDER_CANCELLED, "Order Cancelled"),
+        (EVENT_PAYMENT_EXPIRED, "Payment Not Completed"),
+        (EVENT_RETURN_REQUESTED, "Return Requested"),
         (EVENT_RETURN_APPROVED, "Return Approved"),
+        (EVENT_RETURN_REJECTED, "Return Not Accepted"),
         (EVENT_REFUND_ISSUED, "Refund Issued"),
         (EVENT_INVOICE_READY, "Invoice Ready"),
     ]

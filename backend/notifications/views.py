@@ -13,6 +13,7 @@ from accounts.rbac import RBACPermission
 from audit.services import record_audit_event
 from common.ratelimit import get_client_ip
 from notifications.models import EmailTemplate, NotificationLog
+from notifications.services import template_problem
 
 
 class AdminEmailTemplateListView(APIView):
@@ -49,6 +50,9 @@ class AdminEmailTemplateDetailView(APIView):
             tpl.subject_template = str(request.data["subject_template"])
         if "body_template" in request.data:
             tpl.body_template = str(request.data["body_template"])
+        for name in ("subject_template", "body_template"):
+            if problem := template_problem(getattr(tpl, name)):
+                return Response({name: [problem]}, status=status.HTTP_400_BAD_REQUEST)
         if "is_active" in request.data:
             tpl.is_active = bool(request.data["is_active"])
         tpl.save()

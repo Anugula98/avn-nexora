@@ -130,7 +130,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [common](common.md), [events](events.md), [integrations](integrations.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [promotions](promotions.md), [quotations](quotations.md)
-- **Used by:** [accounting](accounting.md), [checkout](checkout.md), [common](common.md), [orders](orders.md), [quotations](quotations.md), [returns](returns.md)
+- **Used by:** [accounting](accounting.md), [checkout](checkout.md), [common](common.md), [notifications](notifications.md), [orders](orders.md), [quotations](quotations.md), [returns](returns.md)
 - **Tests** in `backend/payments/tests/`: `test_cancel_refund.py`, `test_e2e_checkout.py`, `test_initiate_access.py`, `test_payments.py`, `test_refund_idempotency.py`, `test_refund_status.py`, `test_webhook_idempotency.py`
 
 <!-- generated:end -->

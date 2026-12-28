@@ -26,7 +26,7 @@ from support.services import create_ticket, reply_to_ticket
 
 pytestmark = pytest.mark.django_db
 TO = "waiting@demo.invalid"
-DOWN = "notifications.services.send_mail"
+DOWN = "notifications.services.send_email"
 
 
 @pytest.fixture

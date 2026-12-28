@@ -5,6 +5,7 @@ from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -918,10 +919,11 @@ def _notify_customer_job_milestone(job: PrintJob, label: str) -> None:
         return
     queue_email(
         recipients=[summary["customer_email"]],
-        subject=f"Production Update for {summary['quote_number']}: {label}",
+        subject=f"Your custom print {summary['quote_number']}: {label}",
         body=(
-            f"Your custom print job {job.job_number} is now: {label}.\n"
-            f"Order reference: #{job.order_id}"
+            f"There is news about your custom print.\n\nNow: {label}\n"
+            f"Print job: {job.job_number}\n\n"
+            f"See your quote: {settings.FRONTEND_URL}/quotes/{summary['quote_id']}"
         ),
     )
 

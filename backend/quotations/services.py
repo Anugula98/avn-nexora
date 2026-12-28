@@ -4,6 +4,7 @@ from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -249,13 +250,19 @@ def send_manual_quote(
         actor=actor,
         reason=f"Quoted INR {total}",
     )
+    valid_until = ""
+    if updated.expires_at:
+        valid_until = f"\nValid until: {timezone.localtime(updated.expires_at):%d %B %Y}"
     queue_email(
         recipients=[updated.customer_email],
-        subject=f"Your AVN Nexora Quote {updated.quote_number} is Ready",
-        body=(
-            f"Your custom print quote {updated.quote_number} is ready for review.\n"
-            f"Total: INR {updated.final_total_inr} (valid until {updated.expires_at}).\n"
-            f"Notes: {updated.staff_notes or 'None'}"
+        subject=f"Your AVN Nexora quote {updated.quote_number} is ready",
+        body="\n\n".join(
+            [
+                f"Your custom print quote {updated.quote_number} is ready for you to look at.",
+                f"Total: ₹{updated.final_total_inr}{valid_until}",
+                *([updated.staff_notes] if updated.staff_notes else []),
+                f"See your quote: {settings.FRONTEND_URL}/quotes/{updated.pk}",
+            ]
         ),
     )
     return updated

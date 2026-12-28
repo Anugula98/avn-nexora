@@ -355,6 +355,7 @@ def expire_unpaid_orders(*, expiry_minutes: int = 30) -> int:
     A prepaid company order waits for COMPANY_PAYMENT_WINDOW; one on credit is never cancelled here.
     """
     from b2b.services import company_order_ids
+    from notifications.events import UNPAID_EXPIRED
 
     cutoff = timezone.now() - timedelta(minutes=expiry_minutes)
     stale_orders = list(
@@ -375,7 +376,7 @@ def expire_unpaid_orders(*, expiry_minutes: int = 30) -> int:
             order = Order.objects.select_for_update().get(pk=stale.pk)
             if order.status != Order.STATUS_PENDING_PAYMENT:
                 continue
-            cancel_order(order.pk, reason="Unpaid order expired")
+            cancel_order(order.pk, reason=UNPAID_EXPIRED)
             release_coupon_redemption(order_id=order.pk)
         count += 1
     return count

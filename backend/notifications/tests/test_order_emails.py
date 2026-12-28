@@ -13,6 +13,7 @@ import pytest
 from django.core import mail
 from django.db import transaction
 
+from invoices.models import Invoice
 from notifications.models import NotificationLog
 from orders.models import Order
 from orders.services import transition
@@ -42,15 +43,17 @@ def order_flow(tmp_path, settings, django_capture_on_commit_callbacks):
 def test_paid_invoice_shipped_and_delivered_emails(order_flow):
     order, _ = order_flow
     n = order.order_number
+    invoice = f"Invoice {Invoice.objects.get(order=order).invoice_number} for order {n}"
     assert subjects() == [
-        f"Payment Confirmed for Order {n}",
-        f"Invoice Ready for Order {n}",
-        f"Order {n} Shipped",
-        f"Order {n} Delivered",
+        f"Order confirmed: {n}",
+        invoice,
+        f"We are preparing your order {n}",
+        f"Shipped: your order {n}",
+        f"Delivered: your order {n}",
     ]
     assert all(m.to == [CUSTOMER] for m in mail.outbox)
     assert "1180.00" in mail.outbox[0].body
-    assert NotificationLog.objects.filter(recipient=CUSTOMER, status="sent").count() == 4
+    assert NotificationLog.objects.filter(recipient=CUSTOMER, status="sent").count() == 5
 
 
 def test_shipped_email_names_the_awb(tmp_path, settings, django_capture_on_commit_callbacks):
@@ -62,7 +65,7 @@ def test_shipped_email_names_the_awb(tmp_path, settings, django_capture_on_commi
     mail.outbox.clear()
     with django_capture_on_commit_callbacks(execute=True):
         transition(order.pk, Order.STATUS_SHIPPED)
-    assert subjects() == [f"Order {order.order_number} Shipped"]
+    assert subjects() == [f"Shipped: your order {order.order_number}"]
     assert "AWB-TEST-123" in mail.outbox[0].body
 
 
@@ -89,9 +92,13 @@ def test_return_approved_and_refund_issued_emails(order_flow, django_capture_on_
         approved = approve_return_request(return_id=ret.pk)
         issue_refund(order_id=order.pk, amount_inr=Decimal("500.00"), idempotency_key="mail-1")
     n = order.order_number
-    assert subjects() == [f"Return Approved for Order {n}", f"Refund Issued for Order {n}"]
-    assert approved.return_awb in mail.outbox[0].body
-    assert "500.00" in mail.outbox[1].body
+    assert subjects() == [
+        f"Return request received for order {n}",
+        f"Return approved for order {n}",
+        f"Refund of ₹500.00 for order {n}",
+    ]
+    assert approved.return_awb in mail.outbox[1].body
+    assert "500.00" in mail.outbox[2].body
 
 
 def test_rolled_back_change_sends_nothing(order_flow, django_capture_on_commit_callbacks):
@@ -111,7 +118,7 @@ def test_mail_failure_does_not_undo_the_order_change(
     tmp_path, settings, django_capture_on_commit_callbacks
 ):
     settings.MEDIA_ROOT = tmp_path
-    with mock.patch("notifications.services.send_mail", side_effect=OSError("SMTP down")):
+    with mock.patch("notifications.services.send_email", side_effect=OSError("SMTP down")):
         with django_capture_on_commit_callbacks(execute=True):
             order, _, _ = _setup_delivered_order("printer")
     order.refresh_from_db()
