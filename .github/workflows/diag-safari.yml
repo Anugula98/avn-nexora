@@ -17,10 +17,7 @@ jobs:
         include:
           - suite: webkit
             browsers: chromium webkit
-            args: zz_diag --project=setup --project='webkit*' --repeat-each=60 --max-failures=0 --reporter=line
-          - suite: webkit-cold
-            browsers: chromium webkit
-            args: purchase support --project=setup --project='webkit*' --repeat-each=4 --max-failures=0 --reporter=line
+            args: zz_diag --project=setup --project='webkit*' --repeat-each=16 --max-failures=0 --reporter=line
     services:
       postgres:
         image: postgres:16-alpine

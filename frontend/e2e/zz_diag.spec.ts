@@ -1,48 +1,37 @@
-import { expect, test, type Page } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 import { useRole } from "./support/helpers";
-function record(page: Page) {
-  const t0 = Date.now(); const log: string[] = []; const add = (s: string) => log.push(`${Date.now() - t0} ${s}`);
-  const short = (u: string) => u.replace("http://localhost:3000", "").slice(0, 110);
-  const skip = (u: string) => /\/_next\/static\/(css|media)|\/_next\/image|\.(png|jpg|svg|webp|woff2)/.test(u);
-  page.on("request", (r) => { if (!skip(r.url())) add(`> ${r.method()} ${short(r.url())}`); });
-  page.on("response", (r) => { if (!skip(r.url())) add(`< ${r.status()} ${short(r.url())}`); });
-  page.on("requestfailed", (r) => add(`X ${r.method()} ${short(r.url())} ${r.failure()?.errorText}`));
-  page.on("console", (m) => add(`console ${m.type()} ${m.text().slice(0, 300)}`));
-  page.on("pageerror", (e) => add(`pageerror ${String(e).slice(0, 300)}`));
-  page.on("framenavigated", (f) => add(`nav ${short(f.url())}`));
-  return { add, log };
-}
-const inPage = () => {
-  const w = window as unknown as { __ev: string[] }; w.__ev = [];
-  for (const type of ["mousedown", "mouseup", "click", "submit", "invalid", "touchend"]) window.addEventListener(type, (e) => {
-    const n = e.target as HTMLElement; w.__ev.push(`${Math.round(performance.now())} ${type} ${n.nodeName} ${(n.textContent ?? "").slice(0, 40)}`);
-    setTimeout(() => w.__ev.push(`   prevented=${e.defaultPrevented}`), 0);
-  }, true);
+/** Records every change of a text field's value and who made it. */
+const spy = () => {
+  const w = window as unknown as { __v: string[] }; w.__v = [];
+  const say = (s: string) => w.__v.push(`${performance.now().toFixed(1)} ${s}`);
+  const who = () => (new Error().stack ?? "").split("\n").slice(2, 9).map((l) => l.replace(/http:\/\/localhost:3000\/_next\/static\/chunks\//, "").slice(0, 60)).join(" < ");
+  for (const [P, tag] of [[HTMLTextAreaElement, "TA"], [HTMLInputElement, "IN"]] as const) for (const prop of ["value", "defaultValue"]) {
+    const d = Object.getOwnPropertyDescriptor(P.prototype, prop)!;
+    Object.defineProperty(P.prototype, prop, { ...d, set(v) {
+      if ((this as HTMLElement).closest?.("main form")) { const was = this.value; d.set!.call(this, v); say(`${tag}#${this.id} ${prop}= "${v}" was "${was}" now "${this.value}" :: ${who()}`); } else d.set!.call(this, v);
+    } });
+  }
+  for (const type of ["focusin", "beforeinput", "input", "change"]) {
+    const log = (e: Event) => { const n = e.target as HTMLInputElement; if (n.closest?.("main form")) say(`event ${type} ${n.nodeName}#${n.id} "${n.value}" react=${Object.keys(n).some((k) => k.startsWith("__react"))}`); };
+    window.addEventListener(type, log, true);
+    window.addEventListener(type, (e) => { const n = e.target as HTMLInputElement; if (n.closest?.("main form")) say(`  after ${type} ${n.nodeName} "${n.value}"`); });
+  }
 };
-async function dump(name: string, page: Page, r: { log: string[] }, err: unknown) {
-  const state = await page.evaluate(() => ({ url: location.href, ready: document.readyState, y: scrollY, active: document.activeElement?.outerHTML.slice(0, 160), ev: (window as unknown as { __ev: string[] }).__ev, fields: [...document.querySelectorAll("main input, main select, main textarea")].map((x) => (x as HTMLInputElement).value) })).catch((e) => String(e));
-  console.log(`DIAG-FAIL ${name}\n${String(err).slice(0, 300)}\n${JSON.stringify(state, null, 1)}\n${r.log.join("\n")}\nARIA\n${(await page.locator("main").ariaSnapshot().catch(String)).slice(0, 2500)}\nDIAG-END`);
+async function once(page: Page, path: string, labels: string[], gap: number) {
+  await page.goto(path, { waitUntil: "commit" });
+  for (const [i, label] of labels.entries()) { if (i === labels.length - 1) await page.waitForTimeout(gap); await page.getByLabel(label, { exact: true }).fill(label === "Email" ? `typed${i}@demo.invalid` : `typed ${i}`); }
+  await page.waitForTimeout(600);
+  const got: string[] = []; for (const label of labels) got.push(await page.getByLabel(label, { exact: true }).inputValue());
+  return got.every((v) => v.startsWith("typed")) ? null : got;
 }
-test("shop click", async ({ page }) => {
-  await page.addInitScript(inPage); const r = record(page);
-  try {
-    await page.goto("/shop", { waitUntil: "domcontentloaded" }); r.add("domcontentloaded");
-    const link = page.getByRole("link", { name: /eSUN PLA\+/i }).first();
-    await expect(link).toBeVisible({ timeout: 20_000 }); r.add("clicking"); await link.click(); r.add("clicked");
-    await expect(page.getByRole("heading", { level: 1, name: /eSUN PLA\+/i })).toBeVisible();
-  } catch (e) { await dump("shop", page, r, e); throw e; }
-});
-test("support send", async ({ page }) => {
-  await useRole(page, "customer"); await page.addInitScript(inPage); const r = record(page);
-  // Answered here, so that a hundred runs do not reach the limit for messages.
-  await page.route("**/support/tickets/", (route) => route.request().method() === "POST"
-    ? route.fulfill({ status: 201, json: { id: 1, ticket_number: "T-1", subject: "x", status: "open", category: "technical", messages: [] } }) : route.continue());
-  try {
-    await page.goto("/support"); r.add("loaded");
-    await page.getByRole("combobox", { name: "Topic" }).selectOption("technical");
-    await page.getByLabel("Subject").fill("DEMO printer jams");
-    await page.getByLabel("What happened?").fill("DEMO: the extruder clicks after 10 minutes."); r.add("filled");
-    const sent = page.waitForRequest((q) => q.method() === "POST" && q.url().endsWith("/support/tickets/"), { timeout: 15_000 });
-    await Promise.all([sent, page.getByRole("button", { name: "Send to support" }).click({ timeout: 15_000 }).then(() => r.add("clicked"))]);
-  } catch (e) { await dump("support", page, r, e); throw e; }
+const forms: [string, string[]][] = [["/support", ["Subject", "What happened?"]], ["/about", ["Your name", "Email", "Subject", "Message"]]];
+for (const [path, labels] of forms) test(`typing ${path}`, async ({ page }, info) => {
+  await useRole(page, "customer"); await page.addInitScript(spy);
+  let bad = 0;
+  for (let i = 0; i < 25; i++) {
+    const gap = (i * 12 + info.repeatEachIndex * 3) % 300;
+    const got = await once(page, path, labels, gap);
+    if (got) { bad++; if (bad <= 2) console.log(`DIAG-FAIL ${path} gap=${gap} got=${JSON.stringify(got)}\n${(await page.evaluate(() => (window as unknown as { __v: string[] }).__v)).join("\n")}\nDIAG-END`); }
+  }
+  console.log(`DIAG-COUNT ${info.project.name} ${path} lost ${bad} of 25`);
 });
