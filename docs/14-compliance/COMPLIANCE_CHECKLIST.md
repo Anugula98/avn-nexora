@@ -6,6 +6,7 @@ Nothing here is ticked yet. Write name and date next to each tick.
 
 - [ ] Seller details and bank details on the invoice
 - [ ] Sales without GST until registration; what changes on the day of registration
+- [ ] Sales to other states without GST registration: allowed, or only inside Karnataka? (CGST Act, section 24)
 - [ ] GST rates and HSN codes of the catalogue
 - [ ] Invoice number format and length ([PROD-047](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-047))
 - [ ] GST on delivery charges ([PROD-033](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-033))
