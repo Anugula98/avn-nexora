@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from catalog.models import ProductVariant
 from common.testing import make_variant
 from orders.models import Order, OrderLine
 from shipping.services import catalogue_box_cm, catalogue_weight_grams, create_shipment_for_order
@@ -12,11 +13,18 @@ from shipping.tests.test_shiprocket import _paid_order
 pytestmark = pytest.mark.django_db
 
 
+def _variant(order: Order) -> ProductVariant:
+    variant = order.lines.get().variant
+    assert variant is not None
+    return variant
+
+
 def _order(size: str = "21x21x7.5", quantity: int = 1) -> Order:
     order = _paid_order(weight_grams=1297)
     line = order.lines.get()
-    line.variant.product.dimensions_cm = size
-    line.variant.product.save()
+    product = _variant(order).product
+    product.dimensions_cm = size
+    product.save()
     OrderLine.objects.filter(pk=line.pk).update(
         quantity=quantity, line_total_inr=line.unit_price_inr * quantity
     )
@@ -54,7 +62,7 @@ def test_mixed_products_are_stacked_and_one_without_a_size_gives_no_box() -> Non
 
 def test_the_size_of_a_printed_item_is_not_its_box() -> None:
     order = _order("16x9x14")
-    product = order.lines.get().variant.product
+    product = _variant(order).product
     product.made_to_order = True
     product.save()
     assert catalogue_box_cm(_parcel(Order.objects.get(pk=order.pk))) == ""
@@ -62,7 +70,7 @@ def test_the_size_of_a_printed_item_is_not_its_box() -> None:
 
 def test_the_size_that_was_bought_counts_before_the_product() -> None:
     order = _order()
-    variant = order.lines.get().variant
+    variant = _variant(order)
     variant.weight_grams, variant.dimensions_cm = 400, "10x8x6"
     variant.save()
     parcel = _parcel(Order.objects.get(pk=order.pk))
