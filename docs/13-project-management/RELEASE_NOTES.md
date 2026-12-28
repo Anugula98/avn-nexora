@@ -12,6 +12,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Fixed:** a size with its own weight is now booked with that weight, the same as the checkout uses for the delivery price.
 - **Staff:** what you type in when booking still counts first.
 
+### 2026-12-29 (delivery dates count the time to print and pack)
+
+- **Fixed:** checkout and orders gave only the courier's days. A product printed in 5 business days was promised in 3 days, and the *Delivery delayed* email would have followed. The date now starts when the slowest product of the cart is ready.
+- **Fixed:** the PIN code check counted business days as calendar days. Sundays no longer count as a working day; public holidays still do.
+- Orders placed before keep their date. No migrations, no settings to change.
+
 ### 2026-12-29 (no cart reminders while ordering is paused)
 
 - **Fixed:** customers no longer get the *You left something in your cart* email while ordering is paused. When ordering opens again, carts left in the last 24 to 72 hours are reminded as before.

@@ -121,6 +121,7 @@ def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
                 v.product.category.parent.slug if v.product.category.parent else ""
             ),
             "weight_grams": v.shipping_weight_grams,
+            "lead_time_days": v.product.lead_time_days,
         }
         for v in variants
     }

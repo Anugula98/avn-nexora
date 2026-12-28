@@ -80,6 +80,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `get_courier_delivered_at` | `shipping/services.py` | When the courier says it delivered the order's parcel, or None. |
 | `sync_shipment_tracking` | `shipping/services.py` | Fetch live tracking from the shipment's courier and persist events + expected delivery. |
 | `poll_active_shipments` | `shipping/services.py` | Fallback polling task for active shipments. |
+| `order_lead_time_days` | `shipping/services.py` | Business days until the slowest product of an order can be sent; 0 once it has left. |
+| `days_until_sent` | `shipping/services.py` | Calendar days in which that many business days pass. The shop works Monday to Saturday. |
 | `estimate_delivery_for_pin` | `shipping/services.py` | Return serviceability, shipping rate, and expected delivery date for a PIN code. |
 | `get_order_tracking` | `shipping/services.py` | — |
 | `poll_shipment_tracking_task` | `shipping/tasks.py` | — |
@@ -114,6 +116,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [common](common.md), [events](events.md), [integrations](integrations.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md)
 - **Used by:** [checkout](checkout.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [quotations](quotations.md), [returns](returns.md)
-- **Tests** in `backend/shipping/tests/`: `test_delhivery.py`, `test_delivery_areas.py`, `test_shipping.py`, `test_shiprocket.py`
+- **Tests** in `backend/shipping/tests/`: `test_delhivery.py`, `test_delivery_areas.py`, `test_delivery_dates.py`, `test_shipping.py`, `test_shiprocket.py`
 
 <!-- generated:end -->

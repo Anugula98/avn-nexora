@@ -8,6 +8,7 @@ from typing import Any
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Max
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
@@ -33,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_WEIGHT_GRAMS = 1000
 DEFAULT_BOX_CM = "20x20x20"
+SUNDAY = 6
 
 COURIER_TO_ORDER_STATUS: dict[str, str] = {
     "picked_up": Order.STATUS_SHIPPED,
@@ -426,6 +428,26 @@ def poll_active_shipments(*, provider: ShippingProvider | None = None) -> int:
     return recorded
 
 
+def order_lead_time_days(order: Order) -> int:
+    """Business days until the slowest product of an order can be sent; 0 once it has left."""
+    if order.status == Order.STATUS_SHIPPED:
+        return 0
+    slowest = order.lines.aggregate(days=Max("variant__product__lead_time_days"))["days"]
+    return int(slowest or 0)
+
+
+def days_until_sent(business_days: int, start: date | None = None) -> int:
+    """Calendar days in which that many business days pass. The shop works Monday to Saturday."""
+    first = start or timezone.localdate()
+    day = first
+    left = max(0, business_days)
+    while left:
+        day += timedelta(days=1)
+        if day.weekday() != SUNDAY:
+            left -= 1
+    return (day - first).days
+
+
 def estimate_delivery_for_pin(
     pin_code: str,
     *,
@@ -470,7 +492,7 @@ def estimate_delivery_for_pin(
         carrier = "Standard"
         reason = "Estimated standard delivery"
 
-    total_days = max(1, transit_days + max(0, lead_time_days))
+    total_days = max(1, transit_days + days_until_sent(min(lead_time_days, 365)))
     return {
         "pin_code": cleaned,
         "serviceable": True,

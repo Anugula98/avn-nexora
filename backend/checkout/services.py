@@ -23,7 +23,7 @@ from promotions.services import (
     redeem_coupon,
 )
 from shipping.areas import delivery_area_problem
-from shipping.services import DEFAULT_WEIGHT_GRAMS
+from shipping.services import DEFAULT_WEIGHT_GRAMS, days_until_sent
 
 
 class CheckoutChangedError(Exception):
@@ -82,6 +82,9 @@ def _compute_session_totals(
         # Graceful degradation: fall back to configured flat-rate shipping when provider is down
         shipping_inr = Decimal("149.00")
         estimated_days = 5
+    # The parcel leaves when the slowest product is ready.
+    slowest = max(int(variants_map[int(i["variant_id"])]["lead_time_days"]) for i in items)
+    estimated_days += days_until_sent(slowest)
 
     promo_lines = [
         CartLineInput(

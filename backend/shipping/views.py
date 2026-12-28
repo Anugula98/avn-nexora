@@ -153,7 +153,9 @@ class OrderTrackingView(APIView):
             addr = getattr(order, "shipping_address", None)
             pin = getattr(addr, "postal_code", "") if addr is not None else ""
             if pin:
-                est = services.estimate_delivery_for_pin(pin)
+                est = services.estimate_delivery_for_pin(
+                    pin, lead_time_days=services.order_lead_time_days(order)
+                )
                 if est.get("expected_delivery_date") is not None:
                     order.estimated_days = est.get("estimated_days")
                     order.expected_delivery_date = est["expected_delivery_date"]
