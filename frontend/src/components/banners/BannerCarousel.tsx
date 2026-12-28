@@ -5,7 +5,7 @@ import { FallbackImage } from "@/components/media/FallbackImage";
 import { icons } from "@/components/ui/icons";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import type { Banner } from "@/services/banners";
+import { staysDark, type Banner } from "@/services/banners";
 import { SiteLink } from "./SiteLink";
 import "./banners.css";
 
@@ -18,20 +18,24 @@ export type RenderPrinter = (options: {
   layout: (picture: ReactNode, controls: ReactNode) => ReactNode;
 }) => ReactNode;
 
-function Picture({ banner: { image }, first }: { banner: Banner; first: boolean }) {
+function Picture({ banner, first }: { banner: Banner; first: boolean }) {
+  const { image } = banner;
   if (!image) return null;
-  return (
-    <picture>
+  const light = staysDark(banner) ? null : image.light;
+  // CSS shows the one of the theme. "lazy" keeps the browser from downloading the other one; only the
+  // first dark picture loads at once, because dark is the standard theme.
+  return [{ of: image, on: light ? "bn-on-dark" : undefined }, { of: light, on: "bn-on-light" }].map(({ of, on }) => of && (
+    <picture key={of.src} className={on}>
       {/* Phones only: on a tablet the tall picture would lose its lower half. */}
-      {image.mobileSrcset && <source media="(max-width: 620px)" srcSet={image.mobileSrcset} sizes="100vw" />}
+      {of.mobileSrcset && <source media="(max-width: 620px)" srcSet={of.mobileSrcset} sizes="100vw" />}
       <FallbackImage
-        className="bn-media" src={image.src} srcSet={image.srcset} alt={image.alt} width={1920} height={760}
+        className="bn-media" src={of.src} srcSet={of.srcset} alt={image.alt} width={1920} height={760}
         // On phones the wide picture is cropped to its height, so it is drawn wider than the screen.
         sizes="(max-width: 900px) 220vw, 100vw"
-        loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} decoding="async"
+        loading={first && of === image ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} decoding="async"
       />
     </picture>
-  );
+  ));
 }
 
 function Video({ banner, first, playing }: { banner: Banner; first: boolean; playing: boolean }) {
@@ -130,7 +134,7 @@ export function BannerCarousel({ banners, renderPrinter, label = "Banners" }: {
   const PlayIcon = playing ? icons.pause : icons.play;
   return (
     <section
-      ref={section} className="bn dark" aria-roledescription="carousel" aria-label={label}
+      ref={section} className="bn" aria-roledescription="carousel" aria-label={label}
       // A tap also "enters" on a phone and would hold the banners for good, so only a mouse counts.
       onPointerEnter={(event) => { if (event.pointerType === "mouse") setPointed(true); }}
       onPointerLeave={() => setPointed(false)}
@@ -143,7 +147,7 @@ export function BannerCarousel({ banners, renderPrinter, label = "Banners" }: {
           const first = at === 0;
           return (
             <div
-              key={banner.id} className="bn-slide" role="group" aria-roledescription="slide" inert={!active}
+              key={banner.id} className={staysDark(banner) ? "bn-slide dark" : "bn-slide"} role="group" aria-roledescription="slide" inert={!active}
               data-printer={banner.media === "printer" || undefined}
               aria-label={`${at + 1} of ${count}: ${banner.name}`}
             >
@@ -163,7 +167,9 @@ export function BannerCarousel({ banners, renderPrinter, label = "Banners" }: {
         })}
       </div>
       {(count > 1 || hasVideo) && (
-        <div className="store-width bn-controls" data-alone={count === 1 || undefined}>
+        <div
+          className={`store-width bn-controls${banners[index] && staysDark(banners[index]) ? " dark" : ""}`}
+          data-alone={count === 1 || undefined}>
           {(moves || hasVideo) && (
             <button
               type="button" className="bn-round" aria-label={playing ? "Pause banners" : "Play banners"}

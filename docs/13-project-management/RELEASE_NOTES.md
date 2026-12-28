@@ -6,6 +6,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-28 (banners for light mode)
+
+- **Home page:** the banners are light in light mode. The live 3D printer changes by itself; a banner with a picture needs a light picture, and stays dark without one.
+- **In Wagtail** (*Banners*): two new optional fields, *Computer picture for light mode* and *Phone picture for light mode*.
+- **Fixed:** a visitor who chose light mode saw the dark page for a moment on every visit.
+- Migration: banners 0002 (two new columns). It suits the version before.
+
 ### 2026-12-28 (designed emails, and an email for every step)
 
 - **Design:** customer emails have the shop's name, the progress of the order, the products, the amounts in rupees, the address, one button and the contact details. The plain text goes along for old mail programs. Inboxes show the shop's name as the sender, and answers go to the seller's email.

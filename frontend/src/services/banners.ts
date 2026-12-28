@@ -2,6 +2,8 @@ import { cache } from "react";
 import { getServerApiBase } from "./catalog";
 import type { StorefrontLink } from "./storefront";
 
+interface BannerPicture { src: string; srcset: string; mobileSrcset: string }
+
 /** One banner as /api/banners/ sends it. Staff edit banners in Wagtail. */
 export interface Banner {
   id: number;
@@ -10,7 +12,8 @@ export interface Banner {
   title: string;
   text: string;
   buttons: { text: string; link: string }[];
-  image: { src: string; srcset: string; mobileSrcset: string; alt: string } | null;
+  /** `light` is the picture for light mode. Without one the banner stays dark there. */
+  image: BannerPicture & { alt: string; light?: BannerPicture | null } | null;
   video: string;
 }
 
@@ -34,6 +37,11 @@ export const getBanners = cache(async (): Promise<Banners> => {
     return NONE;
   }
 });
+
+/** Whether this banner looks dark in light mode too: its picture or video has no light version. */
+export function staysDark({ media, image }: Banner): boolean {
+  return media === "video" || (!!image && !image.light);
+}
 
 /** The first live message bar banner. Its button, if any, is the link of the whole bar. */
 export function bannerAnnouncement({ announcement: [first] }: Banners): StorefrontLink | undefined {

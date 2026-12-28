@@ -62,6 +62,9 @@ class BannerRules(TestCase):
             {"button_text": "x", "button_link": "//evil.example"},
             {"media": "video"},
             {"placement": "promo", "media": "printer"},
+            {"media": "printer", "desktop_image": "", "light_desktop_image": IMG},
+            {"light_mobile_image": IMG},
+            {"light_desktop_image": "https://evil.example/a.jpg"},
             {"starts_at": now, "ends_at": now - timedelta(days=1)},
         ):
             with self.subTest(kw), self.assertRaises(ValidationError):
@@ -85,6 +88,17 @@ class ApiTests(TestCase):
         self.assertEqual([b["name"] for b in data["promo"]], ["small"])
         self.assertEqual(data["announcement"], [])
         self.assertIn("w_1920", data["hero"][0]["image"]["srcset"])
+
+    def test_light_picture_is_optional(self):
+        light = IMG.replace("packs", "packs-light")
+        make(name="dark only", order=1).save()
+        make(name="both", order=2, light_desktop_image=light).save()
+        dark_only, both = self.client.get(reverse("banner-list")).json()["hero"]
+        self.assertIsNone(dark_only["image"]["light"])
+        self.assertIn("packs-light.jpg", both["image"]["light"]["src"])
+        self.assertIn("w_1920", both["image"]["light"]["srcset"])
+        self.assertEqual(both["image"]["light"]["mobileSrcset"], "")
+        self.assertIn("packs.jpg", both["image"]["src"])
 
     def test_edit_shows_at_once(self):
         b = make()
