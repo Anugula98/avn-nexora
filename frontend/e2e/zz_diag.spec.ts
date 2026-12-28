@@ -17,10 +17,11 @@ const spy = () => {
     window.addEventListener(type, (e) => { const n = e.target as HTMLInputElement; if (n.closest?.("main form")) say(`  after ${type} ${n.nodeName} "${n.value}"`); });
   }
 };
-test("exact steps", async ({ page }, info) => {
-  await useRole(page, "customer"); await page.addInitScript(spy);
+test("exact steps", async ({ browser }, info) => {
   let bad = 0; const LOADS = 25;
   for (let i = 0; i < LOADS; i++) {
+    const context = await browser.newContext(info.project.use as object); const page = await context.newPage();
+    await useRole(page, "customer"); await page.addInitScript(spy);
     await page.goto("/support");
     await page.getByRole("combobox", { name: "Topic" }).selectOption("technical");
     await page.getByLabel("Subject").fill("DEMO printer jams");
@@ -28,6 +29,7 @@ test("exact steps", async ({ page }, info) => {
     await page.waitForTimeout(250);
     const got = [await page.getByRole("combobox", { name: "Topic" }).inputValue(), await page.getByLabel("Subject").inputValue(), await page.getByLabel("What happened?").inputValue()];
     if (got.some((v) => !v) || got[0] !== "technical") { bad++; if (bad <= 2) console.log(`DIAG-FAIL got=${JSON.stringify(got)}\n${(await page.evaluate(() => (window as unknown as { __v: string[] }).__v)).join("\n")}\nDIAG-END`); }
+    await context.close();
   }
-  console.log(`DIAG-COUNT ${info.project.name} lost ${bad} of ${LOADS}`);
+  console.log(`DIAG-COUNT ${process.env.ARM} ${info.project.name} lost ${bad} of ${LOADS}`);
 });

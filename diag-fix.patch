@@ -1,0 +1,47 @@
+diff --git a/frontend/src/components/support/SupportCenter.tsx b/frontend/src/components/support/SupportCenter.tsx
+index ac72d49..d48580b 100644
+--- a/frontend/src/components/support/SupportCenter.tsx
++++ b/frontend/src/components/support/SupportCenter.tsx
+@@ -36,7 +36,6 @@ export function SupportCenter({ answers, contact }: { answers: HelpArticle[]; co
+   const [tickets, setTickets] = useState<SupportTicket[]>([]);
+   const [subject, setSubject] = useState("");
+   const [category, setCategory] = useState("order");
+-  const [body, setBody] = useState("");
+   const [feedback, setFeedback] = useState<string | null>(null);
+   const [error, setError] = useState<string | null>(null);
+   const [sending, setSending] = useState(false);
+@@ -82,20 +81,22 @@ export function SupportCenter({ answers, contact }: { answers: HelpArticle[]; co
+     if (!signal.aborted) setTickets((shown) => withLatest(shown, latest));
+   }, live, false, ACCOUNT_POLL_MS);
+ 
+-  async function handleCreateTicket(e: FormEvent) {
++  async function handleCreateTicket(e: FormEvent<HTMLFormElement>) {
+     e.preventDefault();
++    // Read from the box itself: React never writes to it, so it cannot empty what was typed early.
++    const box = e.currentTarget.elements.namedItem("body") as HTMLTextAreaElement;
+     setError(null);
+     setFeedback(null);
+     setSending(true);
+     try {
+       const created = await apiRequest<SupportTicket>("/support/tickets/", {
+         method: "POST",
+-        body: JSON.stringify({ subject, category, body }),
++        body: JSON.stringify({ subject, category, body: box.value }),
+       });
+       setTickets((prev) => [created, ...prev]);
+       setFeedback(`Ticket ${created.ticket_number} created. You can follow it below.`);
+       setSubject("");
+-      setBody("");
++      box.value = "";
+       setSuggestions([]);
+     } catch (err) {
+       setError(err instanceof Error ? err.message : "Could not send your message. Try again.");
+@@ -196,7 +197,7 @@ export function SupportCenter({ answers, contact }: { answers: HelpArticle[]; co
+               </Alert>
+             )}
+             <Field label="What happened?">
+-              <Textarea rows={5} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Add the order number if you have one" required />
++              <Textarea rows={5} name="body" placeholder="Add the order number if you have one" required />
+             </Field>
+             {error && <Alert>{error}</Alert>}
+             {feedback && <Alert tone="success">{feedback}</Alert>}

@@ -15,18 +15,38 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - suite: part-0
+          - suite: now-0
+            arm: now
             browsers: chromium webkit
-            args: zz_diag --project=setup --project=webkit --repeat-each=40 --max-failures=0 --reporter=line
-          - suite: part-1
+            args: zz_diag --project=setup --project=webkit --repeat-each=30 --max-failures=0 --reporter=line
+          - suite: now-1
+            arm: now
             browsers: chromium webkit
-            args: zz_diag --project=setup --project=webkit --repeat-each=40 --max-failures=0 --reporter=line
-          - suite: part-2
+            args: zz_diag --project=setup --project=webkit-mobile --repeat-each=30 --max-failures=0 --reporter=line
+          - suite: now-2
+            arm: now
             browsers: chromium webkit
-            args: zz_diag --project=setup --project=webkit-mobile --repeat-each=40 --max-failures=0 --reporter=line
-          - suite: part-3
+            args: zz_diag --project=setup --project=webkit --repeat-each=30 --max-failures=0 --reporter=line
+          - suite: now-3
+            arm: now
             browsers: chromium webkit
-            args: zz_diag --project=setup --project=webkit-mobile --repeat-each=40 --max-failures=0 --reporter=line
+            args: zz_diag --project=setup --project=webkit-mobile --repeat-each=30 --max-failures=0 --reporter=line
+          - suite: fix-0
+            arm: fix
+            browsers: chromium webkit
+            args: zz_diag --project=setup --project=webkit --repeat-each=30 --max-failures=0 --reporter=line
+          - suite: fix-1
+            arm: fix
+            browsers: chromium webkit
+            args: zz_diag --project=setup --project=webkit-mobile --repeat-each=30 --max-failures=0 --reporter=line
+          - suite: fix-2
+            arm: fix
+            browsers: chromium webkit
+            args: zz_diag --project=setup --project=webkit --repeat-each=30 --max-failures=0 --reporter=line
+          - suite: fix-3
+            arm: fix
+            browsers: chromium webkit
+            args: zz_diag --project=setup --project=webkit-mobile --repeat-each=30 --max-failures=0 --reporter=line
     services:
       postgres:
         image: postgres:16-alpine
@@ -51,6 +71,7 @@ jobs:
         ports:
           - 6379:6379
     env:
+      ARM: ${{ matrix.arm }}
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_HOST: localhost
@@ -59,6 +80,8 @@ jobs:
       CI: "true"
     steps:
       - uses: actions/checkout@v4
+      - if: matrix.arm == 'fix'
+        run: git apply diag-fix.patch
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
