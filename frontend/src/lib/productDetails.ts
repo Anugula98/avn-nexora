@@ -1,3 +1,4 @@
+import { startsWithSize } from "@/lib/variantChoices";
 import { warrantyText } from "@/lib/warranty";
 import type { Product, ProductAttribute, ProductVariant } from "@/services/catalog";
 
@@ -34,9 +35,10 @@ function groupsOf(product: Product) {
     : product.attributes?.length ? [{ code: "all", name: "Specifications", position: 0, attributes: product.attributes }] : [];
 }
 
-/** "1 kg" of "Red / 1 kg". Empty when the title is only a colour. */
+/** "1 kg" of "Red / 1 kg", "15 cm, Unpainted" of "15 cm / Unpainted". Empty when the title is only a colour. */
 export function packOf(variant: ProductVariant): string {
   const parts = variant.title.split(" / ");
+  if (startsWithSize(variant)) return parts.join(", ");
   return parts.length > 1 ? parts[parts.length - 1].trim() : "";
 }
 
@@ -129,7 +131,8 @@ export function specTables(product: Product, variant: ProductVariant | undefined
     if (value && !all.some((item) => item.code === code)) details.push({ code, name, value });
   };
   if (variant) {
-    add("pack_size", "Pack size", packOf(variant));
+    if (startsWithSize(variant)) add("size_choice", "Size and finish", packOf(variant));
+    else add("pack_size", "Pack size", packOf(variant));
     add("colour", "Colour", variant.colour);
     add("sku", "SKU", variant.sku);
     add("hsn", "HSN", variant.hsn_code);
