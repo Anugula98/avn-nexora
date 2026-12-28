@@ -209,6 +209,8 @@ describe("product page", () => {
     expect(pressed("Finish")).toHaveTextContent("Hand painted");
     expect(screen.getByRole("cell", { name: "K-4" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "250 g" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "15 cm, Hand painted" })).toBeInTheDocument();
+    expect(screen.queryByRole("row", { name: /Pack size/ })).not.toBeInTheDocument();
     press("20 cm"); // not made hand painted
     expect(pressed("Finish")).toHaveTextContent("Unpainted");
     expect(screen.getByRole("cell", { name: "420 g" })).toBeInTheDocument();

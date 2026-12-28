@@ -27,6 +27,9 @@ export function choiceRows(variants: ProductVariant[]): ChoiceRow[] | null {
   return new Set(rows.map((row) => row.label)).size === rows.length ? rows : null;
 }
 
+/** True for "15 cm / Hand painted", where the first part is a size and not a colour. */
+export const startsWithSize = (variant: ProductVariant) => MEASURE.test(variant.title) && variant.title.includes(SEPARATOR);
+
 export const partOf = (variant: ProductVariant, column: number) => partsOf(variant)[column];
 
 /** The variant with this value that keeps most of what is chosen now. */
