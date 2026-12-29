@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 from accounts.rbac import RBACPermission, has_permission
 from audit.services import record_audit_event
 from cms.models import AboutSettings, Banner, BlogPost, NavigationItem, Page, RedirectRule
-from cms.policy_values import fill_policy_values
+from cms.policy_values import fill_policy_values, policy_values
 from cms.serializers import (
     AboutSettingsSerializer,
     BannerSerializer,
@@ -95,8 +95,9 @@ class PublicLegalListView(APIView):
         qs = Page.objects.filter(
             page_type=Page.TYPE_LEGAL, status=Page.STATUS_PUBLISHED
         ).exclude(slug__in=[page.slug for page in in_wagtail])
-        pages = [policy_payload(page) for page in in_wagtail if page.live] + [
-            {**page, "body": fill_policy_values(page["body"])}
+        values = policy_values()
+        pages = [policy_payload(page, values=values) for page in in_wagtail if page.live] + [
+            {**page, "body": fill_policy_values(page["body"], values=values)}
             for page in PageSerializer(qs, many=True).data
         ]
         return Response(pages, status=status.HTTP_200_OK)

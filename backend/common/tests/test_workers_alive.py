@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 from django.core.cache import cache
+from django.core.management import call_command
 
 from common import tasks
 
@@ -40,6 +41,20 @@ def test_a_silent_file_worker_is_reported_until_it_works_again(caplog: Any) -> N
 
     tasks.file_worker_alive_task()
     assert tasks.report_alive_task() == "ok"
+
+
+def test_a_missing_backup_is_reported_once_a_day(caplog: Any) -> None:
+    def reports() -> int:
+        caplog.clear()
+        with caplog.at_level(logging.ERROR, logger="common.tasks"):
+            assert tasks.report_alive_task() == "ok"  # the workers are fine
+        return caplog.text.count("No backup has succeeded")
+
+    assert reports() == 0  # a server without the backup script
+    call_command("note_backup")
+    assert reports() == 0
+    cache.set(tasks.BACKUP_DONE, time.time() - 31 * 3600, timeout=None)
+    assert (reports(), reports()) == (1, 0)
 
 
 @pytest.mark.parametrize(("silent_minutes", "status"), [(0, "ok"), (30, "error")])

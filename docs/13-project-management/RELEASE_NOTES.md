@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (fewer database queries, alert for a missing backup)
+
+- **Customers:** carts with several products and product pages with many colours load with fewer database queries (PROD-013). A cart of five products needs 11 instead of 19, a product with five colours 19 instead of 31, and neither grows any more. Prices are the same.
+- **Staff:** Sentry mails the owner when no backup has succeeded for 30 hours.
+
 ### 2026-12-29 (scheduled jobs in the admin)
 
 - **Staff:** the admin has a page *Scheduled jobs* with every background job, its last and next run and the result. Admins can change the times, within limits that protect payments, stock and the privacy promises. See [monitoring](../11-devops/MONITORING_AND_LOGGING.md#scheduled-jobs-in-the-admin).

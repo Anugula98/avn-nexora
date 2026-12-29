@@ -31,7 +31,9 @@ def _date(page: WagtailPage) -> str:
     return changed.isoformat() if changed else ""
 
 
-def policy_payload(page: PolicyPage, *, site_url: str = "") -> dict[str, Any]:
+def policy_payload(
+    page: PolicyPage, *, site_url: str = "", values: dict[str, str] | None = None
+) -> dict[str, Any]:
     path = f"/legal/{page.slug}"
     seo_title = page.seo_title or f"{page.title} | AVN Nexora"
     data: dict[str, Any] = {
@@ -40,7 +42,9 @@ def policy_payload(page: PolicyPage, *, site_url: str = "") -> dict[str, Any]:
         "slug": page.slug,
         "page_type": "legal",
         "body": "",
-        "body_html": fill_policy_values(expand_db_html(page.policy_text), html=True),
+        "body_html": fill_policy_values(
+            expand_db_html(page.policy_text), html=True, values=values
+        ),
         "status": "published" if page.live else "draft",
         "seo_title": seo_title,
         "seo_description": page.search_description,

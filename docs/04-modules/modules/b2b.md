@@ -91,6 +91,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `assert_organisation_access` | `b2b/services.py` | — |
 | `add_organisation_member` | `b2b/services.py` | — |
 | `get_effective_unit_price` | `b2b/services.py` | Apply bulk price tiers and verified organisation negotiated prices cleanly. |
+| `get_effective_unit_prices` | `b2b/services.py` | The lowest of base price, bulk tier and negotiated price for each line of a cart. |
 | `get_organisation_price_list` | `b2b/services.py` | — |
 | `get_organisation_orders` | `b2b/services.py` | — |
 | `submit_rfq` | `b2b/services.py` | — |

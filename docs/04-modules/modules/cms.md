@@ -72,6 +72,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- | --- |
 | `link_contacts` | `cms/policy_values.py` | Email addresses and Indian phone numbers in a page become links, except inside a link. |
 | `fill_policy_values` | `cms/policy_values.py` | ``html``: the body is HTML, so the values are escaped. |
+| `policy_values` | `cms/policy_values.py` | — |
 | `seed_default_legal_pages` | `cms/services.py` | Create editable legal page templates marked as requiring professional review. |
 | `publish_page` | `cms/services.py` | — |
 | `publish_blog_post` | `cms/services.py` | — |

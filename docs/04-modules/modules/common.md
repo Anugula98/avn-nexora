@@ -183,7 +183,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Commands
 
-`python manage.py repair_cloudinary_urls`, `python manage.py schema_precheck`, `python manage.py seed_e2e`.
+`python manage.py note_backup`, `python manage.py repair_cloudinary_urls`, `python manage.py schema_precheck`, `python manage.py seed_e2e`.
 
 ### Dependencies and tests
 

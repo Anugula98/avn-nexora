@@ -274,20 +274,51 @@ def _scale(definition: AttributeDefinition) -> tuple[float | None, float | None]
     return bound("min"), bound("max")
 
 
-def resolve_product_attributes(
-    product: Product,
-    variant: ProductVariant | None = None,
-) -> list[dict[str, Any]]:
-    """Resolve attributes for a product and optional variant with inheritance."""
-    type_mappings = list(
+def type_attributes(product_type: str) -> list[ProductTypeAttribute]:
+    return list(
         ProductTypeAttribute.objects.filter(
-            product_type=product.product_type,
+            product_type=product_type,
             is_active=True,
             attribute__is_active=True,
         )
         .select_related("attribute__group")
         .order_by("position", "attribute__position", "attribute__sort_order", "attribute__name")
     )
+
+
+def _prefetched(record: Product | ProductVariant, name: str) -> list[Any] | None:
+    found = getattr(record, "_prefetched_objects_cache", {}).get(name)
+    return None if found is None else list(found)
+
+
+def resolve_loaded_attributes(
+    product: Product,
+    variant: ProductVariant | None,
+    type_mappings: list[ProductTypeAttribute],
+) -> list[dict[str, Any]]:
+    """``resolve_product_attributes`` for a page whose view has prefetched all the values.
+
+    One product page needs this once per colour; without the loaded values each colour would
+    ask the database three times.
+    """
+    product_values = _prefetched(product, "attributes")
+    variant_values = [] if variant is None else _prefetched(variant, "attribute_values")
+    if product_values is None or variant_values is None:
+        return resolve_product_attributes(product, variant)
+    return _resolve(
+        product,
+        variant,
+        type_mappings,
+        {av.definition_id: av for av in product_values},
+        {vv.attribute_id: vv for vv in variant_values},
+    )
+
+
+def resolve_product_attributes(
+    product: Product,
+    variant: ProductVariant | None = None,
+) -> list[dict[str, Any]]:
+    """Resolve attributes for a product and optional variant with inheritance."""
     product_values = {
         av.definition_id: av
         for av in AttributeValue.objects.filter(product=product)
@@ -302,7 +333,18 @@ def resolve_product_attributes(
                 "attribute__group"
             )
         }
+    return _resolve(
+        product, variant, type_attributes(product.product_type), product_values, variant_values
+    )
 
+
+def _resolve(
+    product: Product,
+    variant: ProductVariant | None,
+    type_mappings: list[ProductTypeAttribute],
+    product_values: dict[int, AttributeValue],
+    variant_values: dict[int, VariantAttributeValue],
+) -> list[dict[str, Any]]:
     ordered_defs: list[tuple[AttributeDefinition, int, bool]] = []
     seen_ids: set[int] = set()
     for mapping in type_mappings:

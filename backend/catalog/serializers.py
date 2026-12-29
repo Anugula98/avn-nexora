@@ -7,7 +7,9 @@ from rest_framework import serializers
 
 from catalog.attribute_services import (
     group_resolved_attributes,
+    resolve_loaded_attributes,
     resolve_product_attributes,
+    type_attributes,
     validate_attribute_value,
 )
 from catalog.compatibility_services import validate_rule_conditions
@@ -99,6 +101,18 @@ class CategorySerializer(serializers.ModelSerializer):
         ]
 
 
+def _attributes(
+    context: dict[str, Any], product: Product, variant: ProductVariant | None = None
+) -> list[dict[str, Any]]:
+    """On the public product page: from the values the view has loaded, not once per colour."""
+    if not context.get("include_variant_attributes"):
+        return resolve_product_attributes(product, variant)
+    mappings = context.setdefault("type_attributes", {})
+    if product.product_type not in mappings:
+        mappings[product.product_type] = type_attributes(product.product_type)
+    return resolve_loaded_attributes(product, variant, mappings[product.product_type])
+
+
 class ProductVariantSerializer(serializers.ModelSerializer):
     stock_status = serializers.SerializerMethodField()
     low_stock_count = serializers.SerializerMethodField()
@@ -144,7 +158,7 @@ class ProductVariantSerializer(serializers.ModelSerializer):
     def get_resolved_attributes(self, obj: ProductVariant) -> list[dict[str, Any]]:
         if not self.context.get("include_variant_attributes"):
             return []
-        return resolve_product_attributes(obj.product, obj)
+        return _attributes(self.context, obj.product, obj)
 
     @extend_schema_field(STOCK_STATUS_FIELD)
     def get_stock_status(self, obj: ProductVariant) -> str:
@@ -550,7 +564,7 @@ class ProductDetailSerializer(ProductListSerializer):
 
     @extend_schema_field(SpecificationGroupSchemaSerializer(many=True))
     def get_grouped_specifications(self, obj: Product) -> list[dict[str, Any]]:
-        resolved = resolve_product_attributes(obj)
+        resolved = _attributes(self.context, obj)
         return group_resolved_attributes(resolved)
 
 
