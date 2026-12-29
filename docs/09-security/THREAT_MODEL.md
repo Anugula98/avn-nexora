@@ -54,7 +54,7 @@ flowchart LR
 | Request from another site (CSRF) | Token on every change | Cookies are `SameSite=None` in production ([PROD-102](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-102)) |
 | Stolen staff session | Secure cookies | No list of open sessions |
 | Dishonest staff member | Named permissions, audit log | No second person for refunds or stock |
-| Leaked key | Keys only in the environment | Test key in git history ([PROD-024](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-024)) |
+| Leaked key | Keys only in the environment | Test key in git history, its secret expired 2026-12-30 ([PROD-024](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-024)) |
 | Forged support email | Shared secret | Sender is not compared with the ticket's customer ([PROD-105](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-105)) |
 | Broken library | Audits in CI | No lock file for Python ([PROD-090](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-090)) |
 

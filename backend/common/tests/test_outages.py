@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import io
 import json
+import logging
 import re
 from datetime import timedelta
 from pathlib import Path
@@ -389,3 +390,44 @@ def test_sentry_receives_errors_without_personal_data(monkeypatch: Any) -> None:
     everything = json.dumps(sent)
     for private in (EMAIL, STREET, SECRET):
         assert private not in everything
+
+
+def test_an_alarm_in_the_log_reaches_sentry() -> None:
+    """Payment outage of 2026-12-30: the alarm was in the log, but Sentry never got it."""
+    import sentry_sdk
+
+    from common import alarms
+    from config.sentry import init_sentry
+
+    sent: list[Any] = []
+
+    class Transport(sentry_sdk.transport.Transport):
+        def capture_envelope(self, envelope: Any) -> None:
+            sent.extend((item.type, item.payload.json) for item in envelope.items)
+
+    cache.clear()
+    try:
+        init_sentry("https://public@sentry.invalid/1", transport=Transport, traces_sample_rate=0)
+        alarms.payment_provider_failed(TimeoutError("slow"))
+        alarms.payment_provider_failed(TimeoutError("slow"))  # once an hour is enough
+        try:
+            raise ValueError(f"{EMAIL} was refused")
+        except ValueError:
+            logging.getLogger("accounts.services").exception("No email to %s", EMAIL)
+        logging.getLogger("common.views").error("Readiness database check failed")
+        logging.getLogger("shipping.services").warning("An ordinary line")
+        logging.getLogger("celery.app.trace").info("An ordinary line")
+        sentry_sdk.flush()
+    finally:
+        sentry_sdk.get_client().close()
+        sentry_sdk.get_global_scope().set_client(None)
+        cache.clear()
+
+    events = [content for kind, content in sent if kind == "event"]
+    assert [event["logentry"]["formatted"] for event in events] == [
+        "Customers cannot pay: Razorpay does not answer",
+        "No email to <email>",
+    ]
+    assert {event["level"] for event in events} == {"error"}
+    assert EMAIL not in json.dumps(events)
+    assert not [kind for kind, _ in sent if kind == "log"]
