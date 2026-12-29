@@ -4,8 +4,10 @@ import "./pages.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { TestSiteNotice } from "@/components/layout/TestSiteNotice";
 import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
 import { Toaster } from "@/components/ui/toast";
+import { isTestSite } from "@/lib/testSite";
 import { bannerAnnouncement, getBanners } from "@/services/banners";
 import { getCompany, getPublishedPolicies, getStorefront, shareMetadata } from "@/services/storefront";
 
@@ -31,6 +33,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: 'try{if(localStorage.getItem("avn-theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}' }} />
         <ThemeProvider>
           <a className="skip-link" href="#main-content">Skip to content</a>
+          {isTestSite() && <TestSiteNotice />}
           <Header navigation={storefront?.navigation} productTypes={storefront?.productTypes} announcement={bannerAnnouncement(banners) ?? storefront?.announcement[0]} />
           <main id="main-content" tabIndex={-1} className="store-width flex-1 w-full py-8">{children}</main>
           <Footer groups={storefront?.footer} published={policies} company={company} />

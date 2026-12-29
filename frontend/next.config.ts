@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { contentSecurityPolicy } from "./src/lib/csp";
+import { isTestSite } from "./src/lib/testSite";
 
 const backend = process.env.INTERNAL_API_URL?.replace(/\/$/, "");
 // Where browsers send 3D files: the API's own address, if it has one (backend: PUBLIC_API_ORIGIN).
@@ -21,6 +22,7 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Content-Security-Policy", value: contentSecurityPolicy(uploads, process.env.NEXT_PUBLIC_SENTRY_DSN) },
+          ...(isTestSite() ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
         ],
       },
     ];
