@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** The name of the shop, with its mark in the header. */
+/** The name of the shop; in the header with its mark and the tagline below the name. */
 export function Brand({ mark = false }: { mark?: boolean }) {
   return (
     <Link href="/" className="store-brand">
@@ -17,7 +17,10 @@ export function Brand({ mark = false }: { mark?: boolean }) {
           />
         </svg>
       )}
-      <span>AVN <strong>Nexora</strong></span>
+      <span>
+        AVN <strong>Nexora</strong>
+        {mark && <span className="store-tagline">Imagine. Print. Create.</span>}
+      </span>
     </Link>
   );
 }

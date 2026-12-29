@@ -212,3 +212,49 @@ export function featuresOf(product: Product): { highlights: string[]; features: 
   const rest = [...featureLines(product.key_features), ...highlights.slice(TOP_HIGHLIGHTS)];
   return { highlights: top, features: [...new Set(rest)].filter((line) => !top.includes(line)) };
 }
+
+export interface QuickFact { code: string; name: string; value: string; section: "print-settings" | "specifications" }
+
+const QUICK_FACTS: [string, string, QuickFact["section"]][] = [
+  ["nozzle_temperature", "Nozzle", "print-settings"], ["bed_temperature", "Bed", "print-settings"],
+  ["max_print_speed", "Max speed", "print-settings"], ["heat_resistance", "Heat up to", "specifications"],
+];
+
+/** Up to four numbers under the picture of a filament. Each opens the section it comes from. */
+export function quickFacts(product: Product): QuickFact[] {
+  if (product.product_type !== "filament") return [];
+  const settings = printSettings(product);
+  const all = groupsOf(product).flatMap((group) => group.attributes);
+  return QUICK_FACTS.flatMap(([code, name, section]) => {
+    const setting = settings.find((item) => item.code === code);
+    const other = all.find((item) => item.code === code);
+    const value = setting ? setting.bar && setting.value.replace(/^up to /i, "") : other && shown(other);
+    return value && value.length <= 16 ? [{ code, name, value, section }] : [];
+  });
+}
+
+export interface CommonQuestion { question: string; answer: string }
+
+const COMMON: [string, string][] = [
+  ["bambu_ams", "Does it work with Bambu Lab AMS?"], ["nozzle_type", "Which nozzle do I need?"],
+  ["dry_before_use", "Do I need to dry it before use?"], ["bed_temperature", "What bed temperature should I use?"],
+  ["enclosure", "Do I need an enclosure?"],
+];
+
+/** Questions that many buyers of filament ask, answered with the product's own specifications. */
+export function commonQuestions(product: Product): CommonQuestion[] {
+  if (product.product_type !== "filament") return [];
+  const all = groupsOf(product).flatMap((group) => group.attributes);
+  return COMMON.flatMap(([code, question]) => {
+    const found = all.find((item) => item.code === code);
+    const text = found ? shown(found).trim() : "";
+    return text ? [{ question, answer: `${text[0].toUpperCase()}${text.slice(1)}${/[.!?]$/.test(text) ? "" : "."}` }] : [];
+  }).slice(0, 4);
+}
+
+/** What a buyer can write about when nobody has reviewed the product yet. */
+export function reviewIdeas(product: Product): string[] {
+  return product.product_type === "filament"
+    ? ["How smooth did your print come out?", "Does the colour match the picture?", "Which printer and settings did you use?", "Did the spool arrive safely packed?"]
+    : ["Does it look like the pictures?", "How is the quality?", "Did it arrive safely packed?"];
+}

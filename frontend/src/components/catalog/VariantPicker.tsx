@@ -6,25 +6,27 @@ import { choiceRows, partOf, withPart } from "@/lib/variantChoices";
 import { useProductChoice } from "./ProductChoice";
 
 const FEW = 12;
+/** With more colours than this the buttons are dots, all of them in view; the chosen name stands above. */
+const NAMED_COLOURS = 6;
 const choiceClass =
   "flex min-h-[3.375rem] items-center rounded-button border-2 border-border bg-field text-[0.9375rem] font-semibold leading-tight hover:border-input aria-pressed:border-primary aria-pressed:bg-selected";
 
-function Dot({ hex, soldOut }: { hex: string | null; soldOut: boolean }) {
+function Dot({ hex, soldOut, large = false }: { hex: string | null; soldOut: boolean; large?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="relative grid size-[1.625rem] shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgba(150,175,205,.8)]"
+      className={cn("relative grid shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1px_rgba(150,175,205,.8)]", large ? "size-8" : "size-[1.625rem]")}
       // Without a colour value, such as "Transparent": a chequered circle.
       style={{ background: hex ?? "repeating-conic-gradient(#d3dfe8 0 25%, #ffffff 0 50%) 0 0 / 12px 12px" }}
     >
-      {soldOut && <span className="absolute h-0.5 w-8 -rotate-45 bg-foreground shadow-[0_0_0_1px_var(--bg-field)]" />}
+      {soldOut && <span className="absolute h-0.5 w-9 -rotate-45 bg-foreground shadow-[0_0_0_1px_var(--bg-field)]" />}
     </span>
   );
 }
 
 /** One button for every colour. Without colours: a row per part of the titles, or one of whole titles. */
 export function VariantPicker() {
-  const { card, variants, selected, select, name } = useProductChoice();
+  const { card, preview, variants, selected, select, name } = useProductChoice();
   const [all, setAll] = useState(false);
   if (!selected) return null;
   const isColour = card.hasColours && new Set(variants.map((variant) => variant.colour)).size === variants.length;
@@ -60,6 +62,37 @@ export function VariantPicker() {
             </div>
           </div>
         ))}
+      </div>
+    );
+  }
+
+  if (isColour && variants.length > NAMED_COLOURS) {
+    return (
+      <div role="group" aria-label="Colour" className="min-w-0">
+        <p className="mb-1.5 text-[0.9375rem] text-muted-foreground">
+          Colour: <strong className="font-semibold text-foreground">{name}</strong>
+        </p>
+        <div className={cn("grid grid-cols-6", !preview && "sm:grid-cols-10")}>
+          {variants.map((variant) => {
+            const look = card.variants.find((item) => item.id === variant.id);
+            const text = look?.name ?? variant.title;
+            const soldOut = variant.stock_status !== "in_stock";
+            const label = soldOut ? `${text}, out of stock` : text;
+            return (
+              <button
+                key={variant.id} type="button" aria-pressed={variant.id === selected.id} aria-label={label} title={label}
+                onClick={() => select(variant.id)} className="group grid h-12 place-items-center rounded-md focus-visible:outline-offset-[-2px]"
+              >
+                <span className="rounded-full p-[3px] ring-primary group-hover:ring-2 group-aria-pressed:ring-[3px]">
+                  <Dot hex={look?.hex ?? null} soldOut={soldOut} large />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          {variants.length} colours.{variants.some((variant) => variant.stock_status !== "in_stock") && " A line through a colour means it is out of stock."}
+        </p>
       </div>
     );
   }

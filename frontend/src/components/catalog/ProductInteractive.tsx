@@ -41,11 +41,11 @@ function Buying({ rating }: { rating?: RatingSummary }) {
   return (
     <section
       aria-label="Product"
-      className={cn("grid items-start gap-7", preview ? "md:grid-cols-2" : "wide:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)] wide:gap-12")}
+      className={cn("grid", preview ? "items-start gap-7 md:grid-cols-2" : "gap-px bg-border wide:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]")}
     >
       <ProductPhotos />
 
-      <div className="flex min-w-0 flex-col gap-[1.375rem]">
+      <div className={cn("flex min-w-0 flex-col gap-[1.375rem]", !preview && "bg-surface px-4 py-6 wide:px-8 wide:py-7")}>
         <div>
           {product.category_name && (
             <Link href={`/categories/${product.category_slug}`} className="inline-flex min-h-6 items-center text-[0.9375rem] font-semibold text-primary hover:underline">
@@ -66,14 +66,17 @@ function Buying({ rating }: { rating?: RatingSummary }) {
           )}
           {product.short_description && <p className="text-lg leading-normal text-muted-foreground">{product.short_description}</p>}
           {!preview && highlights.length > 0 && (
-            <ul aria-label="Highlights" className="mt-4 grid gap-2">
-              {highlights.map((line) => (
-                <li key={line} className="flex gap-2.5 leading-snug">
-                  <icons.check size={20} className="shrink-0 text-success" aria-hidden="true" />
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{line}</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <h2 id="highlights-title" className="mb-2 mt-4 text-lg font-bold">Highlights</h2>
+              <ul aria-labelledby="highlights-title" className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
+                {highlights.map((line) => (
+                  <li key={line} className="flex gap-2.5 leading-snug">
+                    <icons.check size={20} className="shrink-0 text-success" aria-hidden="true" />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
 
@@ -116,15 +119,9 @@ function Buying({ rating }: { rating?: RatingSummary }) {
           </>
         ))}
 
-        <nav aria-label="Help with this product" className="flex flex-wrap gap-x-7 text-[0.9375rem] font-semibold text-primary">
-          <Link href={`/compare?ids=${product.id}`} className="flex min-h-11 items-center hover:underline">Compare</Link>
-          {!preview && (
-            <>
-              <Link href="/b2b#enterprise-enquiry" className="flex min-h-11 items-center hover:underline">Send a bulk enquiry</Link>
-              <Link href="/support" className="flex min-h-11 items-center hover:underline">Ask support</Link>
-            </>
-          )}
-        </nav>
+        {preview && (
+          <Link href={`/compare?ids=${product.id}`} className="flex min-h-11 items-center self-start text-[0.9375rem] font-semibold text-primary hover:underline">Compare</Link>
+        )}
       </div>
     </section>
   );

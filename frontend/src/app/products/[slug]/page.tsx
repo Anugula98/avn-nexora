@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { priceWithGst } from "@/lib/price";
-import { featuresOf, printSettings } from "@/lib/productDetails";
+import { commonQuestions, featuresOf, printSettings, reviewIdeas } from "@/lib/productDetails";
 import { goesWith, pickSuggestions } from "@/lib/suggestions";
-import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { BuyBar } from "@/components/catalog/BuyBar";
@@ -14,9 +13,9 @@ import { ProductInteractive } from "@/components/catalog/ProductInteractive";
 import { ProductRow } from "@/components/catalog/ProductRow";
 import { ProductQuestions } from "@/components/catalog/ProductQuestions";
 import { ProductReviews } from "@/components/catalog/ProductReviews";
+import { ProductTabs, type ProductTab } from "@/components/catalog/ProductTabs";
 import { KeyFacts, KeyFeatures, PrinterFit } from "@/components/catalog/ProductSections";
 import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
-import { SectionLinks } from "@/components/catalog/SectionLinks";
 import { SpecTables } from "@/components/catalog/SpecTables";
 import {
   CompatibleAccessories,
@@ -28,6 +27,7 @@ import { PrinterCompatibilitySelector } from "@/components/compatibility/Printer
 import { ProductCompatibilityTable } from "@/components/compatibility/ProductCompatibilityTable";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { buttonVariants } from "@/components/ui/button";
+import { factIcons, icons, type LucideIcon } from "@/components/ui/icons";
 import {
   fetchProductBySlug,
   fetchProductCompatibilityBundle,
@@ -59,6 +59,8 @@ export async function generateMetadata({
     alternates: { canonical: `/products/${slug}` },
   };
 }
+
+const helpLink = "flex min-h-[3.25rem] items-center justify-center bg-surface px-2 py-2 hover:bg-muted focus-visible:outline-offset-[-3px]";
 
 export default async function ProductDetailPage({
   params,
@@ -119,14 +121,14 @@ export default async function ProductDetailPage({
   const fit = product.printer_fit ?? [];
   const hasDescription = Boolean(product.description?.trim());
   const { features } = featuresOf(product);
-  const sections = [
-    features.length > 0 && { id: "key-features", label: "Key features" },
-    hasDescription && { id: "description", label: "Description" },
-    fit.length > 0 && { id: "printer-fit", label: "Printer fit" },
-    settings.length > 0 && { id: "print-settings", label: "Print settings" },
-    { id: "specifications", label: "Specifications" },
-    { id: "reviews", label: "Reviews" },
-    { id: "questions", label: "Questions" },
+  const tab = (id: string, label: string, hint: string, Icon: LucideIcon, content: ReactNode): ProductTab =>
+    ({ id, label, hint, icon: <Icon size={24} aria-hidden="true" />, content });
+  const tabs = [
+    features.length > 0 && tab("key-features", "Key features", "What makes it useful", icons.rating, <KeyFeatures lines={features} />),
+    hasDescription && tab("description", "Description", product.description_heading || "About this product", icons.info, <ProductDescription />),
+    fit.length > 0 && tab("printer-fit", "Printer fit", "Will it work on yours?", icons.printers, <PrinterFit lines={fit} />),
+    settings.length > 0 && tab("print-settings", "Print settings", "Ready to copy", factIcons.heat!, <PrintSettings name={product.name} settings={settings} />),
+    tab("specifications", "Specifications", "Material, size and origin", icons.list, <SpecTables />),
   ].filter((item) => item !== false);
   const documents = [
     { label: "Technical datasheet", url: product.datasheet_url },
@@ -137,81 +139,79 @@ export default async function ProductDetailPage({
   return (
     <ProductChoice key={product.id} product={product}>
       {/* The page starts and ends closer to the header and footer than other pages. */}
-      <div className="-mb-8 -mt-6 wide:mb-0">
+      <div className="-mb-8 -mt-6 wide:mb-0 wide:pb-2">
         <Breadcrumb parents items={[
           { label: "Home", href: "/" }, { label: "Shop", href: "/shop" },
           { label: product.category_name, href: `/categories/${product.category_slug}` },
         ]} />
-        <ProductInteractive product={product} rating={reviews?.summary} />
-        <KeyFacts facts={product.key_facts} />
-        <SectionLinks items={sections} />
-        {features.length > 0 && <KeyFeatures lines={features} />}
-        {(hasDescription || fit.length > 0) && (
-          <div className={cn("mt-5 grid gap-5", hasDescription && fit.length > 0 && "wide:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]")}>
-            {hasDescription && <ProductDescription />}
-            {fit.length > 0 && <PrinterFit lines={fit} />}
+        {/* Every part touches the next one, with a thin line between them. */}
+        <div className="product-sheet">
+          <ProductInteractive product={product} rating={reviews?.summary} />
+          <KeyFacts facts={product.key_facts} />
+          <ProductTabs items={tabs} />
+          <nav aria-label="Help with this product" className="grid grid-cols-3 gap-px bg-border text-center text-[0.9375rem] font-semibold text-primary">
+            <Link href={`/compare?ids=${product.id}`} className={helpLink}>Compare</Link>
+            <Link href="/b2b#enterprise-enquiry" className={helpLink}>Send a bulk enquiry</Link>
+            <Link href="/support" className={helpLink}>Ask support</Link>
+          </nav>
+          <div className="min-w-0 space-y-10 bg-surface px-4 py-6 empty:hidden wide:px-7">
+            {(!!documents.length || product.video_url) && (
+              <Section title={product.video_url ? "Documents and video" : "Documents"}>
+                {!!documents.length && (
+                  <div className="flex flex-wrap gap-3">
+                    {documents.map((item) => (
+                      <a key={item.label} href={item.url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
+                        {item.label}<span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {product.video_url && (youTube ? (
+                  <div className="aspect-video w-full max-w-3xl overflow-hidden rounded-xl border border-border">
+                    <iframe
+                      src={product.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
+                      title={`${product.name} demo video`} loading="lazy" className="h-full w-full" allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  <a href={product.video_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">
+                    Watch the product video
+                  </a>
+                ))}
+              </Section>
+            )}
+
+            {needsPrinterSelector && (
+              <PrinterCompatibilitySelector productSlug={product.slug} printers={printers} />
+            )}
+            {compatibility && (
+              <>
+                <CompatibleMaterials items={compatibility.materials} />
+                <CompatibleAccessories items={compatibility.accessories} />
+                <CompatibleSpareParts items={compatibility.spare_parts} />
+                <FrequentlyBoughtTogether items={compatibility.verified_compatible} />
+                <ProductCompatibilityTable bundle={compatibility} />
+              </>
+            )}
+            {!!product.compatible_with?.length && !compatibility && (
+              <Section title="Fits with">
+                <ul className="grid gap-3">
+                  {product.compatible_with.map((item) => (
+                    <li key={item.target_id} className="flex flex-wrap items-center justify-between gap-x-4 rounded-lg border border-border bg-surface p-4">
+                      <Link href={`/products/${item.target_slug}`} className="font-semibold text-primary hover:underline">{item.target_name}</Link>
+                      {item.notes && <span className="text-sm text-muted-foreground">{item.notes}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
           </div>
-        )}
-        {settings.length > 0 && <PrintSettings name={product.name} settings={settings} />}
-        <SpecTables />
 
-        <div className="mt-10 space-y-10 empty:hidden">
-      {(!!documents.length || product.video_url) && (
-        <Section title={product.video_url ? "Documents and video" : "Documents"}>
-          {!!documents.length && (
-            <div className="flex flex-wrap gap-3">
-              {documents.map((item) => (
-                <a key={item.label} href={item.url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
-                  {item.label}<span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              ))}
-            </div>
-          )}
-          {product.video_url && (youTube ? (
-            <div className="aspect-video w-full max-w-3xl overflow-hidden rounded-xl border border-border">
-              <iframe
-                src={product.video_url.replace("watch?v=", "embed/").replace("youtu.be/", "www.youtube.com/embed/")}
-                title={`${product.name} demo video`} loading="lazy" className="h-full w-full" allowFullScreen
-              />
-            </div>
-          ) : (
-            <a href={product.video_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">
-              Watch the product video
-            </a>
-          ))}
-        </Section>
-      )}
+          <div className="grid gap-px bg-border wide:grid-cols-2">
+            <ProductReviews slug={product.slug} first={reviews} ideas={reviewIdeas(product)} />
+            <ProductQuestions slug={product.slug} first={questions} common={commonQuestions(product)} />
+          </div>
 
-      {needsPrinterSelector && (
-        <PrinterCompatibilitySelector productSlug={product.slug} printers={printers} />
-      )}
-      {compatibility && (
-        <>
-          <CompatibleMaterials items={compatibility.materials} />
-          <CompatibleAccessories items={compatibility.accessories} />
-          <CompatibleSpareParts items={compatibility.spare_parts} />
-          <FrequentlyBoughtTogether items={compatibility.verified_compatible} />
-          <ProductCompatibilityTable bundle={compatibility} />
-        </>
-      )}
-      {!!product.compatible_with?.length && !compatibility && (
-        <Section title="Fits with">
-          <ul className="grid gap-3">
-            {product.compatible_with.map((item) => (
-              <li key={item.target_id} className="flex flex-wrap items-center justify-between gap-x-4 rounded-lg border border-border bg-surface p-4">
-                <Link href={`/products/${item.target_slug}`} className="font-semibold text-primary hover:underline">{item.target_name}</Link>
-                {item.notes && <span className="text-sm text-muted-foreground">{item.notes}</span>}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-        </div>
-
-        <ProductReviews slug={product.slug} first={reviews} />
-        <ProductQuestions slug={product.slug} first={questions} />
-
-        <div className="pb-12 wide:pb-10">
           <ProductRow id="related-title" title="Related products" products={related} viewAll={`/shop?product_type=${product.product_type}`} />
           <ProductRow id="more-title" title="You may also like" products={more} viewAll="/shop" />
           <RecentlyViewed slug={product.slug} />
@@ -239,7 +239,7 @@ async function suggestionsFor(product: Product) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-5 border-t border-border pt-8">
+    <section className="space-y-5 border-t border-border pt-8 first:border-0 first:pt-0">
       <h2 className="text-2xl font-bold">{title}</h2>
       {children}
     </section>

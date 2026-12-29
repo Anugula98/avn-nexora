@@ -7,9 +7,10 @@ import { ProductChoice } from "@/components/catalog/ProductChoice";
 import { ProductDescription } from "@/components/catalog/ProductDescription";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
 import { KeyFacts, KeyFeatures, PrinterFit } from "@/components/catalog/ProductSections";
+import { ProductTabs } from "@/components/catalog/ProductTabs";
 import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
 import { SpecTables } from "@/components/catalog/SpecTables";
-import { featureLines, featuresOf, packLine, printSettings, specTables } from "@/lib/productDetails";
+import { commonQuestions, featureLines, featuresOf, packLine, printSettings, quickFacts, specTables } from "@/lib/productDetails";
 import { pickSuggestions } from "@/lib/suggestions";
 import type { Product, ProductAttribute, ProductVariant } from "@/services/catalog";
 import { mockApi } from "@/test/mockApi";
@@ -55,6 +56,8 @@ const page = (product = tpu) => render(
     <ProductInteractive product={product} /><ProductDescription /><SpecTables /><BuyBar />
   </ProductChoice>,
 );
+/** The value beside a name in the specifications. */
+const spec = (name: string) => screen.queryByText(name, { selector: "dt" })?.nextElementSibling?.textContent;
 const buy = () => screen.getByRole("region", { name: "Product" });
 
 beforeEach(() => {
@@ -93,7 +96,7 @@ describe("product page", () => {
     expect(screen.getAllByAltText("Red spool")).toHaveLength(2); // the page and the enlarged view
     expect(screen.queryByText(/Pictures are 3D illustrations/)).not.toBeInTheDocument(); // this one is a photo
     expect(within(screen.getByRole("region", { name: "Made to bend" })).getByAltText("Red cover")).toBeInTheDocument();
-    expect(screen.getByRole("row", { name: "SKU TPU-2" })).toBeInTheDocument();
+    expect(spec("SKU")).toBe("TPU-2");
     expect(window.location.search).toBe("?sku=TPU-2");
   });
 
@@ -167,15 +170,45 @@ describe("product page", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/checkout"));
   });
 
-  it("shows few of many colours first, always with the chosen one", () => {
-    const many = Array.from({ length: 30 }, (_, index) => variant(index + 1, `Colour ${index + 1}`));
+  it("shows all of many colours at once, with the chosen name above and sold-out ones named", () => {
+    const many = Array.from({ length: 30 }, (_, index) =>
+      variant(index + 1, `Colour ${index + 1}`, index === 1 ? { stock_status: "out_of_stock" } : {}));
     window.history.replaceState(null, "", "/products/tpu?sku=TPU-30");
     page({ ...tpu, variants: many, media: [] });
-    const colours = () => within(screen.getByRole("group", { name: "Colour" })).getAllByRole("button", { name: /^Colour/ });
-    expect(colours()).toHaveLength(12);
-    expect(screen.getByRole("button", { name: "Colour 30" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Show all 30 colours" }));
-    expect(colours()).toHaveLength(30);
+    const group = screen.getByRole("group", { name: "Colour" });
+    expect(within(group).getAllByRole("button")).toHaveLength(30);
+    expect(within(group).getByText("Colour 30")).toBeInTheDocument();
+    expect(within(group).getByRole("button", { name: "Colour 30" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(group).getByRole("button", { name: "Colour 2, out of stock" }));
+    expect(screen.getByRole("heading", { name: "Colour 2 is out of stock" })).toBeInTheDocument();
+  });
+
+  it("opens one section at a time, and the section that a link names", async () => {
+    render(
+      <>
+        <a href="#two">Go to two</a>
+        <ProductTabs items={["one", "two"].map((id) => ({ id, label: `Tab ${id}`, hint: "", icon: null, content: `Text ${id}` }))} />
+      </>,
+    );
+    const tab = (name: string) => screen.getByRole("button", { name });
+    expect(tab("Tab one")).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Text one")).toBeVisible();
+    expect(document.getElementById("two")).toHaveAttribute("hidden");
+    fireEvent.click(screen.getByRole("link", { name: "Go to two" }));
+    await waitFor(() => expect(tab("Tab two")).toHaveAttribute("aria-expanded", "true"));
+    expect(document.getElementById("one")).toHaveAttribute("hidden");
+    fireEvent.click(tab("Tab two"));
+    expect(tab("Tab two")).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById("two")).toHaveAttribute("hidden");
+  });
+
+  it("shows one group of the specifications at a time when asked", () => {
+    page();
+    fireEvent.click(screen.getByRole("button", { name: "Material" }));
+    expect(spec("Diameter")).toBe("1.75 mm ± 0.03 mm");
+    expect(spec("SKU")).toBeUndefined();
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(spec("SKU")).toBe("TPU-1");
   });
 
   it("has no colour choice or empty parts for a plain product", () => {
@@ -186,7 +219,7 @@ describe("product page", () => {
     page(plain);
     expect(screen.queryByRole("group", { name: /Colour|Option/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/You save|MRP/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("row", { name: /HSN|Colour|Pack/ })).not.toBeInTheDocument();
+    for (const name of ["HSN", "Colour", "Pack size"]) expect(spec(name)).toBeUndefined();
     expect(printSettings(plain)).toEqual([]);
     const { container } = render(<KeyFacts facts={[]} />);
     expect(container).toBeEmptyDOMElement();
@@ -207,19 +240,19 @@ describe("product page", () => {
     press("Hand painted");
     press("15 cm");
     expect(pressed("Finish")).toHaveTextContent("Hand painted");
-    expect(screen.getByRole("cell", { name: "K-4" })).toBeInTheDocument();
-    expect(screen.getByRole("cell", { name: "250 g" })).toBeInTheDocument();
-    expect(screen.getByRole("cell", { name: "15 cm, Hand painted" })).toBeInTheDocument();
-    expect(screen.queryByRole("row", { name: /Pack size/ })).not.toBeInTheDocument();
+    expect(spec("SKU")).toBe("K-4");
+    expect(spec("Shipping weight")).toBe("250 g");
+    expect(spec("Size and finish")).toBe("15 cm, Hand painted");
+    expect(spec("Pack size")).toBeUndefined();
     press("20 cm"); // not made hand painted
     expect(pressed("Finish")).toHaveTextContent("Unpainted");
-    expect(screen.getByRole("cell", { name: "420 g" })).toBeInTheDocument();
+    expect(spec("Shipping weight")).toBe("420 g");
   });
 
   it("names the origin and the manufacturer, and leaves out what is empty", () => {
     page({ ...tpu, country_of_origin: "India", manufacturer: "AVN Nexora, Bengaluru", packer_importer: "" });
-    expect(screen.getByRole("row", { name: "Country of origin India" })).toBeInTheDocument();
-    expect(screen.getByRole("row", { name: "Manufacturer AVN Nexora, Bengaluru" })).toBeInTheDocument();
+    expect(spec("Country of origin")).toBe("India");
+    expect(spec("Manufacturer")).toBe("AVN Nexora, Bengaluru");
     expect(screen.queryByText("Packed or imported by")).not.toBeInTheDocument();
   });
 
@@ -289,6 +322,23 @@ describe("product details", () => {
     });
   });
 
+  it("takes the quick facts and common questions from the specifications, for filament only", () => {
+    const product: Product = { ...tpu, grouped_specifications: [{ code: "x", name: "X", position: 1, attributes: [
+      attribute("nozzle_temperature", "Nozzle temperature", "200–220 °C"), attribute("max_print_speed", "Max print speed", "Up to 300 mm/s"),
+      attribute("bed_temperature", "Bed temperature", "Warm"), attribute("heat_resistance", "Heat resistance", "60 °C"),
+      attribute("bambu_ams", "Bambu Lab AMS", "works with all AMS units"),
+    ] }] };
+    expect(quickFacts(product).map(({ name, value, section }) => [name, value, section])).toEqual([
+      ["Nozzle", "200–220 °C", "print-settings"], ["Max speed", "300 mm/s", "print-settings"], ["Heat up to", "60 °C", "specifications"],
+    ]);
+    expect(commonQuestions(product)).toEqual([
+      { question: "Does it work with Bambu Lab AMS?", answer: "Works with all AMS units." },
+      { question: "What bed temperature should I use?", answer: "Warm." },
+    ]);
+    expect(quickFacts({ ...product, product_type: "printer" })).toEqual([]);
+    expect(commonQuestions({ ...product, product_type: "printer" })).toEqual([]);
+  });
+
   it("names a pack of several spools", () => {
     expect(packLine(tpu, variant(1, "Black", { title: "Black / 10 x 1 kg" }))).toBe("10 x 1 kg spools, 1.75 mm");
     expect(packLine({ ...tpu, product_type: "printer" }, variant(1, "", { title: "Standard" }))).toBe("");
@@ -330,7 +380,7 @@ describe("features", () => {
     const { features } = featuresOf(product);
     expect(features).toEqual(["Hardness: 95A", "Six"]); // "Two" is already beside the price
     render(<KeyFeatures lines={features} />);
-    expect(within(screen.getByRole("region", { name: "Key features" })).getByText("Hardness:").tagName).toBe("STRONG");
+    expect(within(screen.getByRole("region", { name: "Key features" })).getByText("Hardness").tagName).toBe("STRONG");
   });
 
   it("shows no list without highlights", () => {
@@ -344,12 +394,12 @@ describe("suggestions", () => {
     ({ ...tpu, id, slug: `p${id}`, name: `Product ${id}`, product_type, variants: [variant(id * 10, "Red", { stock_status })] });
   const ids = (products: Product[]) => products.map((product) => product.id);
 
-  it("fills two rows without the product itself, repeats or sold-out extras", () => {
+  it("fills the rows without the product itself or repeats, what can be bought first", () => {
     const same = [tpu, item(11), item(12, "filament", "out_of_stock"), item(13), item(11), item(14), item(15), item(16, "filament", "out_of_stock"), item(17)];
     const other = [[item(21, "accessory"), item(22, "accessory")], [], [item(31, "spare_part", "out_of_stock")]];
     const { related, more } = pickSuggestions(tpu, same, other);
-    expect(ids(related)).toEqual([11, 12, 13, 14]);
-    expect(ids(more)).toEqual([21, 22, 15, 17]);
+    expect(ids(related)).toEqual([11, 13, 14, 15]);
+    expect(ids(more)).toEqual([21, 22, 17, 12, 16]);
     expect(pickSuggestions(tpu, [tpu], [])).toEqual({ related: [], more: [] });
   });
 
