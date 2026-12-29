@@ -157,7 +157,7 @@ def shown_legal_name(seller: Seller, place: str) -> str:
 
 
 def legal_name_warnings(
-    texts: Mapping[str | None, Iterable[str]], *, seller: Seller | None = None
+    texts: Mapping[Any, Iterable[str]], *, seller: Seller | None = None
 ) -> list[str]:
     """What to tell staff who saved a text with the legal name in it. Never stops the saving.
 

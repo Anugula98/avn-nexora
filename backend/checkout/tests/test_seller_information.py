@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+from typing import Any
 
 import pytest
 from bs4 import BeautifulSoup
@@ -219,7 +220,7 @@ def test_saving_a_page_in_wagtail_warns(admin_client, seller) -> None:
     assert "customers will see it here" in save(policy)
 
     # The browser draws the boxes of the About page, so here the step after saving runs alone.
-    request = RequestFactory().post("/")
+    request: Any = RequestFactory().post("/")
     request.session = {}
     request._messages = FallbackStorage(request)
     about.points = [("point", f"Printed by {LEGAL}")]
