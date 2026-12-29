@@ -12,6 +12,7 @@ from django.utils import timezone
 from audit.services import record_audit_event
 from cart.services import clear_cart_items, get_cart_summary
 from catalog.services import get_variants_by_ids
+from common.queueing import enqueue
 from events.models import EventType
 from events.services import emit
 from inventory.services import commit_reservation, restore_committed_stock
@@ -151,6 +152,13 @@ def transition(
             },
             actor=actor,
         )
+    if to_status == Order.STATUS_SHIPPED:
+        from b2b.services import is_credit_order
+
+        if is_credit_order(order.pk):  # others got their invoice when they paid (PROD-054)
+            from invoices.tasks import issue_invoice_for_order_task
+
+            enqueue(issue_invoice_for_order_task, order.pk)
     from notifications.events import notify_order_status
 
     notify_order_status(order, to_status, from_status=from_status, reason=reason)

@@ -332,13 +332,28 @@ def payments_without_invoice(*, older_than: timedelta) -> QuerySet[Payment]:
 
 
 def issue_missing_invoices(*, older_than: timedelta) -> int:
-    """Issue invoices whose job was lost. Orders cancelled in the meantime get none."""
+    """Issue invoices whose job was lost. Orders cancelled in the meantime get none.
+
+    A company order on credit is due one when it is shipped, before any payment.
+    """
+    from b2b.services import company_order_ids
+    from invoices.models import Invoice
     from invoices.services import issue_invoice_for_order
 
     since = timezone.now() - CATCH_UP_WINDOW
     done = 0
     missing = payments_without_invoice(older_than=older_than).filter(captured_at__gte=since)
-    for order_id in list(missing.values_list("order_id", flat=True)):
+    shipped_on_credit = Order.objects.filter(
+        pk__in=company_order_ids(on_credit=True),
+        status__in=(Order.STATUS_SHIPPED, Order.STATUS_DELIVERED),
+        updated_at__gte=since,
+        updated_at__lte=timezone.now() - older_than,
+    ).exclude(pk__in=Invoice.objects.values("order_id"))
+    order_ids = {
+        *missing.values_list("order_id", flat=True),
+        *shipped_on_credit.values_list("pk", flat=True),
+    }
+    for order_id in sorted(order_ids):
         if Order.objects.filter(pk=order_id, status=Order.STATUS_CANCELLED).exists():
             continue
         try:
@@ -705,9 +720,15 @@ def credit_refund(refund: Refund, *, reason: str) -> None:
 def _credit_cancelled_order(order: Order, refund: Refund) -> None:
     """Credit a cancelled order once, also when its first refund failed and was repeated."""
     from invoices.models import CreditNote
+    from invoices.services import get_invoice_id_for_order, send_refund_receipt
 
-    if not CreditNote.objects.filter(order_id=order.pk).exists():
-        credit_refund(refund, reason="Order cancelled")
+    if CreditNote.objects.filter(order_id=order.pk).exists():
+        return
+    if get_invoice_id_for_order(order.pk) is None and send_refund_receipt(
+        order, amount_inr=refund.amount_inr, reference=refund.provider_refund_id
+    ):
+        return  # nothing to credit, and the customer has a document
+    credit_refund(refund, reason="Order cancelled")
 
 
 @transaction.atomic

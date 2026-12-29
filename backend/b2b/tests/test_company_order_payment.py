@@ -9,18 +9,22 @@ from django.core.exceptions import ValidationError
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
+from rest_framework.test import APIClient
 
-from b2b.models import Organisation, PurchaseOrder, PurchaseOrderLineItem
+from b2b.models import Organisation, OrganisationMembership, PurchaseOrder, PurchaseOrderLineItem
 from b2b.services import convert_purchase_order_to_order
+from checkout.models import Seller
 from common.testing import give_stock, make_order, make_variant
 from integrations.shipping import FakeShippingProvider
 from inventory.models import InventoryMovement
 from invoices.models import CreditNote, Invoice
+from notifications.models import NotificationLog
 from orders.models import Order
 from orders.services import cancel_order, transition
 from payments.models import Payment, ReconciliationMismatch, Refund
 from payments.services import (
     expire_unpaid_orders,
+    issue_missing_invoices,
     issue_refund,
     reconcile_payments,
     record_bank_payment,
@@ -358,3 +362,72 @@ def test_a_full_refund_of_a_return_marks_the_order_refunded(
     )
     order.refresh_from_db()
     assert order.status == Order.STATUS_REFUNDED
+
+
+def _ask_for_invoice(po, order, boss):
+    url = f"/api/v1/b2b/organisations/{po.organisation_id}/orders/{order.pk}/invoice/"
+    client = APIClient()
+    client.force_authenticate(boss)
+    return client.post(url, {}, format="json")
+
+
+def test_a_prepaid_company_gets_its_invoice_only_after_paying(po, boss):
+    """PROD-054: before, a member could take the invoice of an unpaid order."""
+    OrganisationMembership.objects.create(organisation=po.organisation, user=boss, role="admin")
+    order = _order(po, boss, terms=PurchaseOrder.TERMS_PREPAID)
+    refused = _ask_for_invoice(po, order, boss)
+    assert (refused.status_code, Invoice.objects.count()) == (400, 0)
+    assert "once the order is paid" in refused.json()["detail"]
+    _pay(order, boss)
+    assert _ask_for_invoice(po, order, boss).status_code == 201
+
+
+def test_a_cancelled_company_order_gets_no_first_invoice(po, boss):
+    OrganisationMembership.objects.create(organisation=po.organisation, user=boss, role="admin")
+    order = _order(po, boss)
+    cancel_order(order.pk, actor=boss)
+    assert _ask_for_invoice(po, order, boss).status_code == 400
+    assert not Invoice.objects.exists()
+
+
+def test_an_order_on_credit_gets_its_invoice_when_it_ships(
+    po, boss, django_capture_on_commit_callbacks
+):
+    order = _order(po, boss)
+    with django_capture_on_commit_callbacks(execute=True):
+        create_shipment_for_order(order_id=order.pk, provider=FakeShippingProvider(), actor=boss)
+    invoice = Invoice.objects.get(order=order)
+    assert invoice.buyer_gstin == GSTIN
+    with django_capture_on_commit_callbacks(execute=True):
+        _pay(order, boss)  # the payment comes later and makes no second one
+    assert Invoice.objects.get() == invoice
+
+
+def test_a_lost_invoice_job_of_a_shipped_credit_order_is_caught_up(po, boss):
+    order = _order(po, boss)
+    assert issue_missing_invoices(older_than=timedelta()) == 0  # not shipped yet
+    create_shipment_for_order(order_id=order.pk, provider=FakeShippingProvider(), actor=boss)
+    assert not Invoice.objects.exists()  # the job never ran
+    assert issue_missing_invoices(older_than=timedelta()) == 1
+    assert Invoice.objects.get().order_id == order.pk
+
+
+@pytest.mark.parametrize("gstin", ["", "29AABCA0000A1ZT"])
+def test_refund_without_an_invoice_gives_a_receipt_unless_gst_applies(po, boss, gstin):
+    """PROD-035: a receipt for the customer; with GST finance makes a refund voucher."""
+    order = _order(po, boss, terms=PurchaseOrder.TERMS_PREPAID)
+    Seller.objects.update(gstin=gstin)
+    _pay(order, boss)
+    cancel_order(order.pk, actor=boss)
+    refund_cancelled_order(order_id=order.pk, actor=boss, bank_reference="UTR-BACK")
+    receipts = NotificationLog.objects.filter(subject__startswith="Refund receipt")
+    flags = ReconciliationMismatch.objects.filter(
+        provider_status="credit_note_missing", resolved=False
+    )
+    assert (receipts.count(), flags.count()) == ((0, 1) if gstin else (1, 0))
+    assert not CreditNote.objects.exists()
+    if not gstin:
+        receipt = receipts.get()
+        assert receipt.recipient == order.customer_email
+        for part in (order.order_number, f"₹{order.total_inr}", "UTR-BACK", "not registered"):
+            assert part in receipt.body

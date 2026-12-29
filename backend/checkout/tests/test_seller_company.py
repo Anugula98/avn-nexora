@@ -18,7 +18,7 @@ from checkout.models import Seller
 from checkout.sellers import get_default_seller, public_company, seller_snapshot
 from cms.models import AboutSettings
 from cms.policy_values import fill_policy_values
-from invoices.services import _seller_contact_lines, _seller_name
+from invoices.services import _seller_contact_lines, _seller_name, _seller_tax_number
 from notifications.services import dispatch_notification
 
 pytestmark = pytest.mark.django_db
@@ -130,6 +130,14 @@ def test_the_invoice_names_the_company_and_the_legal_seller(seller) -> None:
     for name in ("contact_email", "contact_phone"):  # an invoice from before
         kept.pop(name)
     assert (_seller_name(kept), _seller_contact_lines(kept)) == ("Asha Rao", [])
+
+
+def test_the_invoice_shows_the_pan_until_there_is_a_gstin(seller) -> None:
+    kept = seller_snapshot(seller)
+    assert _seller_tax_number(kept) == "PAN: AABCA0000A, not registered for GST"
+    assert _seller_tax_number({**kept, "gstin": "29AABCA0000A1ZT"}) == "GSTIN: 29AABCA0000A1ZT"
+    kept.pop("pan")  # an old record without one
+    assert _seller_tax_number(kept) == "not registered for GST"
 
 
 def test_the_migration_moves_the_about_details_once() -> None:

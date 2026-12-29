@@ -164,7 +164,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [inventory](inventory.md), [invoices](invoices.md), [orders](orders.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [inventory](inventory.md), [invoices](invoices.md), [orders](orders.md), [payments](payments.md)
 - **Used by:** [cart](cart.md), [invoices](invoices.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [shipping](shipping.md)
 - **Tests** in `backend/b2b/tests/`: `test_b2b_accounts_pricing.py`, `test_b2b_rfq_po.py`, `test_company_invoice_gstin.py`, `test_company_order_payment.py`, `test_convert_gst.py`
 

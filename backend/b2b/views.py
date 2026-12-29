@@ -450,6 +450,8 @@ class OrganisationOrderInvoiceView(APIView):
             inv = issue_b2b_invoice(organisation_id=org_id, order_id=order_id, user=request.user)
         except PermissionError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(inv, status=status.HTTP_201_CREATED)
 
 
