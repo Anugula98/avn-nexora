@@ -49,7 +49,11 @@ def post(client: Any, seller: Seller) -> Any:
 
     def send(**changes: Any) -> Any:
         form = client.get(url).context["adminform"].form
-        data = {k: v or "" for k, v in form.initial.items() if k != "signature"}
+        data = {
+            k: v if isinstance(v, list) else v or ""
+            for k, v in form.initial.items()
+            if k != "signature"
+        }
         response = client.post(url, {**data, "tax_registration": "pan", **changes})
         seller.refresh_from_db()
         return response

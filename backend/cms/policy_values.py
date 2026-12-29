@@ -11,7 +11,8 @@ import re
 from django.conf import settings
 from django.utils.html import escape
 
-from checkout.sellers import public_company
+from checkout.models import Seller
+from checkout.sellers import current_seller, hide_legal_name, public_company
 from printing.services import get_storage_settings
 from returns.services import get_return_policy
 
@@ -41,26 +42,44 @@ def link_contacts(html: str) -> str:
     return "".join(parts)
 
 
+class PolicyValues(dict[str, str]):
+    """The values by name, with the seller they come from."""
+
+    seller: Seller
+
+
 def fill_policy_values(
-    body: str, *, html: bool = False, values: dict[str, str] | None = None
+    body: str,
+    *,
+    html: bool = False,
+    values: PolicyValues | None = None,
+    place: str = Seller.PLACE_POLICIES,
 ) -> str:
-    """``html``: the body is HTML, so the values are escaped.
+    """The text as customers read it. The legal name shows only where the seller allows it.
+
+    ``html``: the body is HTML, so the values are escaped.
 
     ``values``: from ``policy_values()``, for a list of pages, so that they are read only once.
     """
     if "{{" in body:
-        for name, value in (values or policy_values()).items():
+        values = values or policy_values()
+        for name, value in values.items():
             body = body.replace("{{" + name + "}}", escape(value) if html else value)
+    if body:
+        seller = values.seller if values else current_seller()
+        body = hide_legal_name(body, seller, place, html=html)
     return link_contacts(body) if html else body
 
 
-def policy_values() -> dict[str, str]:
+def policy_values() -> PolicyValues:
     policy = get_return_policy()
     charge = policy.warranty_shipping_inr
-    company = public_company()
-    return {
+    seller = current_seller()
+    company = public_company(Seller.PLACE_POLICIES, seller=seller)
+    values = PolicyValues({
         "company_name": company["company_name"],
-        "legal_name": company["legal_name"],
+        # As it is: fill_policy_values hides it afterwards, together with "run by" around it.
+        "legal_name": seller.legal_name,
         "company_email": company["email"],
         "company_phone": company["phone"],
         "company_address": company["address"],
@@ -73,4 +92,6 @@ def policy_values() -> dict[str, str]:
             if charge
             else "We pay the shipping if the warranty covers the fault."
         ),
-    }
+    })
+    values.seller = seller
+    return values

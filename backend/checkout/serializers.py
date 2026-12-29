@@ -4,7 +4,27 @@ from typing import Any
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from checkout.models import CheckoutSession, Seller
+from checkout.models import SHOP_NAME, CheckoutSession, Seller
+from checkout.sellers import hide_legal_name
+
+
+def public_seller(details: dict[str, Any], seller: Seller) -> dict[str, Any]:
+    """``details`` for the order and invoice pages. The legal name only where staff allow it.
+
+    ``details`` can be older than ``seller``: an invoice keeps the names it was issued with.
+    """
+    names = Seller(
+        legal_name=details["legal_name"],
+        trade_name=details["trade_name"] or SHOP_NAME,
+        legal_name_places=seller.legal_name_places,
+    )
+    allowed = names.shows_legal_name(Seller.PLACE_ORDERS)
+    return {
+        **details,
+        "legal_name": details["legal_name"] if allowed else "",
+        "trade_name": names.company_name,
+        "address": hide_legal_name(details["address"], names, Seller.PLACE_ORDERS),
+    }
 
 
 class CheckoutSessionSerializer(serializers.ModelSerializer):
@@ -37,6 +57,9 @@ class PublicSellerSerializer(serializers.ModelSerializer):
         model = Seller
         fields = ["legal_name", "trade_name", "gstin", "state_name", "address"]
         read_only_fields = fields
+
+    def to_representation(self, instance: Seller) -> dict[str, Any]:
+        return public_seller(super().to_representation(instance), instance)
 
 
 class SellerSettingsSerializer(serializers.ModelSerializer):

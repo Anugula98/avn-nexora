@@ -64,7 +64,7 @@
 </td></tr>{% endif %}
 </table>
 {% if not to_the_shop %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;"><tr><td align="center" style="padding:20px 24px 4px;font-size:12px;line-height:19px;color:#465a67;">
-<strong style="color:#10202b;">{{ company.company_name }}</strong>{% if company.address %}<br>{{ company.address }}{% endif %}<br>
+<strong style="color:#10202b;">{{ company.company_name }}{% if company.legal_name %} ({{ company.legal_name }}){% endif %}</strong>{% if company.address %}<br>{{ company.address }}{% endif %}<br>
 {% if company.email %}<a href="mailto:{{ company.email }}" style="color:#076f8c;">{{ company.email }}</a> &nbsp;|&nbsp; {% endif %}<a href="{{ shop_url }}" style="color:#076f8c;">Visit the shop</a>
 {% if unsubscribe %}<br><br>You get this email because you shop with us. <a href="{{ unsubscribe }}" style="color:#076f8c;">Unsubscribe</a>{% endif %}
 </td></tr></table>{% endif %}

@@ -3,16 +3,11 @@ import type { AboutContactInfo } from "@/services/about";
 /**
  * Public business details and social-preview defaults. Every value is optional: a detail that is
  * not configured is left out of the page, never replaced by a placeholder. NEXT_PUBLIC_* values
- * are read at build time, so each one is also a build argument in the Dockerfile.
+ * are read at build time, so each one is also a build argument in the Dockerfile. Social media pages
+ * are not here: they come only from the backend.
  */
 function clean(value: string | undefined): string {
   return value?.trim() ?? "";
-}
-
-/** Only absolute web addresses are rendered as links. */
-function webUrl(value: string | undefined): string {
-  const url = clean(value);
-  return /^https?:\/\//i.test(url) ? url : "";
 }
 
 export function siteDetails() {
@@ -23,21 +18,14 @@ export function siteDetails() {
     city: clean(process.env.NEXT_PUBLIC_CONTACT_CITY),
     gstin: clean(process.env.NEXT_PUBLIC_GSTIN),
     freeShippingThreshold: Number.isFinite(threshold) && threshold > 0 ? threshold : null,
-    social: [
-      { label: "Instagram", href: webUrl(process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM) },
-      { label: "YouTube", href: webUrl(process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE) },
-      { label: "LinkedIn", href: webUrl(process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN) },
-      { label: "Facebook", href: webUrl(process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK) },
-      { label: "X", href: webUrl(process.env.NEXT_PUBLIC_SOCIAL_X) },
-    ].filter((item) => item.href),
   };
 }
 
 /** Organization and WebSite structured data for the home page. */
 export function siteJsonLd(siteUrl: string, description?: string, company?: AboutContactInfo | null) {
   const origin = new URL(siteUrl).origin;
-  const { social, ...site } = siteDetails();
-  const { email, phone, city } = company?.email ? company : site;
+  const { email, phone, city } = company?.email ? company : siteDetails();
+  const social = company?.social ?? [];
   const street = company?.address;
   return {
     "@context": "https://schema.org",
@@ -46,6 +34,7 @@ export function siteJsonLd(siteUrl: string, description?: string, company?: Abou
         "@type": "Organization",
         "@id": `${origin}/#organization`,
         name: company?.company_name || "AVN Nexora",
+        legalName: company?.legal_names?.search || undefined,
         url: origin,
         description: description || undefined,
         email: email || undefined,

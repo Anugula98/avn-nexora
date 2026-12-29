@@ -87,7 +87,7 @@ Only read while the `label_management` flag is on ([labelprint](../04-modules/mo
 | `NEXT_PUBLIC_API_URL` | API address for the browser: **the shop's own address** plus `/api/v1` |
 | `NEXT_PUBLIC_SITE_URL` | Address of the shop. Also needed on the API and worker for links in mails |
 | `INTERNAL_API_URL` | API address for the shop's server |
-| `NEXT_PUBLIC_CONTACT_*`, `NEXT_PUBLIC_SOCIAL_*`, `NEXT_PUBLIC_GSTIN` | Details shown on the pages; empty ones are left out |
+| `NEXT_PUBLIC_CONTACT_*`, `NEXT_PUBLIC_GSTIN` | Details shown on the pages; empty ones are left out. Social media pages are set in Django admin only |
 | `NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD` | Only shows a text. The checkout does not apply it |
 
 A change needs a new build, not just a restart.

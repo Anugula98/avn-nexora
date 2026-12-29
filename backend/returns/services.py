@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from audit.services import record_audit_event
 from catalog.services import get_variant_info
+from checkout.sellers import hide_legal_name
 from events.models import EventType
 from events.services import emit
 from integrations.shipping import ShippingProviderError, get_shipping_provider
@@ -219,8 +220,8 @@ def _send_it_back_text(order: Order, items: list[str]) -> str:
             *items,
             "",
             "Send it to:",
-            seller.trade_name or seller.legal_name,
-            seller.address.strip(),
+            seller.company_name,
+            hide_legal_name(seller.address.strip(), seller, seller.PLACE_EMAILS),
             *([f"Phone: {seller.contact_phone}"] if seller.contact_phone else []),
             "",
             "Pack the product in its original box and write the order number on the parcel. Then "

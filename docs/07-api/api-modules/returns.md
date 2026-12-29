@@ -17,7 +17,7 @@ Approve a return and book the reverse pickup with the courier.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `returns.views.AdminReturnApproveView` |
 | Services | `returns.services.approve_return_request` |
-| Related tables | `audit.AuditLog`, `events.DomainEvent`, `orders.Order`, `orders.OrderLine`, `orders.OrderStatusHistory`, `returns.ReturnRequest` |
+| Related tables | `audit.AuditLog`, `checkout.Seller`, `events.DomainEvent`, `orders.Order`, `orders.OrderLine`, `orders.OrderStatusHistory`, `returns.ReturnRequest` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Parameters**

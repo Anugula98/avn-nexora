@@ -112,6 +112,8 @@ Do not rely on a publish date in the future: nothing starts it.
 | Where we deliver | *Delivery Areas* | An empty list means everywhere the courier goes |
 | Return window, eligible types, warranty charge | *Return and Warranty Settings* | |
 | Seller, GSTIN | *Sellers* | With any GSTIN the shop charges GST |
+| Where customers may read the legal name | *Sellers*, *Show the legal name in* | Nothing ticked: only on invoices and refund receipts. The law may ask for it on the shop: ask the lawyer ([PROD-118](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-118)) |
+| WhatsApp button, social media pages | *CMS & Content* → *WhatsApp & Social Media* | Each page has an order and can be switched off |
 
 ## Staff accounts (Admin)
 

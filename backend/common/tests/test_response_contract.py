@@ -261,7 +261,7 @@ def test_customer_sees_the_seller_but_not_its_private_details(
     order = _order(customer, variant, status="paid")
     issue_invoice_for_order(order_id=order.pk)
     expected = {
-        "legal_name": seller.legal_name,
+        "legal_name": "",
         "trade_name": "DEMO Trade",
         "gstin": seller.gstin,
         "state_name": seller.state_name,
@@ -274,6 +274,12 @@ def test_customer_sees_the_seller_but_not_its_private_details(
     seller.trade_name = "DEMO Renamed"
     seller.save()
     assert client.get("/api/v1/invoices/").json()[0]["seller"] == expected
+
+    # The legal name is sent only once staff allow it for the order pages.
+    seller.legal_name_places = ["orders"]
+    seller.save()
+    for path in ("/api/v1/orders/", "/api/v1/invoices/"):
+        assert client.get(path).json()[0]["seller"]["legal_name"] == seller.legal_name
 
 
 def test_order_list_reads_sellers_without_one_query_per_order(

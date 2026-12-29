@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { Home3D } from "@/components/home3d/Home3D";
@@ -56,12 +56,30 @@ describe("footer", () => {
     vi.stubEnv("NEXT_PUBLIC_GSTIN", "TEST-GSTIN");
     vi.stubEnv("NEXT_PUBLIC_CONTACT_PHONE", "+91 00000 00000");
     vi.stubEnv("NEXT_PUBLIC_SOCIAL_YOUTUBE", "https://example.invalid/channel");
-    vi.stubEnv("NEXT_PUBLIC_SOCIAL_X", "javascript:alert(1)");
     render(<Footer groups={groups} />);
     expect(screen.getByText("GSTIN: TEST-GSTIN")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "+91 00000 00000" })).toHaveAttribute("href", "tel:+910000000000");
-    expect(screen.getByRole("link", { name: "YouTube" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "X" })).not.toBeInTheDocument();
+    // Social media pages come only from the backend.
+    expect(screen.queryByRole("list", { name: "Social media" })).not.toBeInTheDocument();
+  });
+
+  it("shows the social media pages of the backend, in its order, and the legal name only when it is sent", () => {
+    const company = {
+      company_name: "Demo Shop", email: "", phone: "", city: "", address: "", gstin: "", support_hours: "",
+      social: [
+        { kind: "telegram", label: "Telegram", href: "https://t.me/demo" },
+        { kind: "", label: "Our forum", href: "https://forum.example" },
+      ],
+      legal_names: { footer: "", about: "Demo Owner", search: "" },
+    };
+    const { unmount } = render(<Footer groups={groups} company={company} />);
+    const links = within(screen.getByRole("list", { name: "Social media" })).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("aria-label"))).toEqual(["Follow us on Telegram", "Our forum"]);
+    expect(screen.queryByText(/Demo Owner/)).not.toBeInTheDocument();
+    unmount();
+    render(<Footer groups={groups} company={{ ...company, social: [], legal_names: { ...company.legal_names, footer: "Demo Owner" } }} />);
+    expect(screen.getByText("Legal name: Demo Owner")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Social media" })).not.toBeInTheDocument();
   });
 });
 
@@ -103,6 +121,17 @@ describe("home page", () => {
     const [organization, website] = siteJsonLd("https://shop.example/api/v1")["@graph"];
     expect(organization.url).toBe("https://shop.example");
     expect(website["@type"]).toBe("WebSite");
+    expect(organization).toMatchObject({ sameAs: undefined, legalName: undefined });
+  });
+
+  it("gives search engines the active social media pages of the backend", () => {
+    const company = {
+      email: "", phone: "", city: "", address: "", gstin: "", support_hours: "",
+      social: [{ label: "X", href: "https://x.com/demo" }],
+      legal_names: { footer: "Demo Owner", about: "", search: "" },
+    };
+    const [organization] = siteJsonLd("https://shop.example", "", company)["@graph"];
+    expect(organization).toMatchObject({ sameAs: ["https://x.com/demo"], legalName: undefined });
   });
 });
 

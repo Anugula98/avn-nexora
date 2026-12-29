@@ -132,7 +132,7 @@ Services, steps and pictures of the Services page in Wagtail.
 
 ## DB-176 · editorial.SocialSettings
 
-WhatsApp button and social media pages, one row, edited in Wagtail.
+WhatsApp button, one row, edited in Django admin with the social media pages.
 
 | | |
 | --- | --- |
@@ -141,7 +141,7 @@ WhatsApp button and social media pages, one row, edited in Wagtail.
 | Owner | `editorial`: other modules go through its services |
 | Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
 | Points to | — |
-| Used by | — |
+| Used by | [`editorial.SocialLink`](editorial.md#db-180--editorialsociallink) |
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
@@ -154,6 +154,29 @@ WhatsApp button and social media pages, one row, edited in Wagtail.
 | `facebook` | varchar(200) | No | — | The name, such as @avnnexora, or the full link. |
 | `linkedin` | varchar(200) | No | — | The company name in its address, or the full link. |
 | `x` | varchar(200) | No | — | The name, such as @avnnexora, or the full link. |
+
+## DB-180 · editorial.SocialLink
+
+Social media pages of the shop: order, and active or not.
+
+| | |
+| --- | --- |
+| Table | `editorial_sociallink` |
+| Primary key | `id` |
+| Owner | `editorial`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
+| Points to | [`editorial.SocialSettings`](editorial.md#db-176--editorialsocialsettings) |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `settings_id` | bigint | No | — | → [`editorial.SocialSettings`](editorial.md#db-176--editorialsocialsettings), on delete CASCADE; index |
+| `network` | varchar(20) | No | — | one of `instagram`, `youtube`, `facebook`, `linkedin`, `x`, `pinterest`, `telegram`, `threads`, `other`; Decides the icon. |
+| `name` | varchar(40) | No | — | Read out for the icon. Empty: the name of the network. Needed for Other. |
+| `address` | varchar(200) | No | — | The name, such as @avnnexora, or the full https:// link. YouTube also asks the visitor to subscribe. |
+| `is_active` | boolean | No | `True` | Not ticked: it stays here, hidden from customers. |
+| `position` | integer | No | `0` | Lower numbers come first. 0 on a new link: last. |
 
 ## DB-171 · editorial.AboutPage
 

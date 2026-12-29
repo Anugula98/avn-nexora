@@ -29,7 +29,9 @@ class CustomerInvoiceListView(APIView):
     def get(self, request: Request) -> Response:
         services.ensure_invoices_for_user(request.user.pk)
         invoices = (
-            Invoice.objects.filter(user_id=request.user.pk).select_related("order").order_by("-pk")
+            Invoice.objects.filter(user_id=request.user.pk)
+            .select_related("order", "seller")
+            .order_by("-pk")
         )
         return Response(
             CustomerInvoiceSerializer(invoices, many=True).data,

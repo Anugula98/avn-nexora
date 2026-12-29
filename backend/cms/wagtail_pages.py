@@ -12,7 +12,7 @@ from wagtail.models import Page as WagtailPage
 from wagtail.rich_text import expand_db_html
 
 from banners.cloudinary_urls import resized, srcset
-from cms.policy_values import fill_policy_values
+from cms.policy_values import PolicyValues, fill_policy_values, policy_values
 from editorial.content_pages import ABOUT
 from editorial.models import AboutPage, PolicyPage
 
@@ -32,10 +32,14 @@ def _date(page: WagtailPage) -> str:
 
 
 def policy_payload(
-    page: PolicyPage, *, site_url: str = "", values: dict[str, str] | None = None
+    page: PolicyPage, *, site_url: str = "", values: PolicyValues | None = None
 ) -> dict[str, Any]:
+    values = values or policy_values()
     path = f"/legal/{page.slug}"
-    seo_title = page.seo_title or f"{page.title} | AVN Nexora"
+    seo_title = fill_policy_values(
+        page.seo_title or f"{page.title} | AVN Nexora", values=values
+    )
+    description = fill_policy_values(page.search_description, values=values)
     data: dict[str, Any] = {
         "id": str(page.pk),
         "title": page.title,
@@ -47,7 +51,7 @@ def policy_payload(
         ),
         "status": "published" if page.live else "draft",
         "seo_title": seo_title,
-        "seo_description": page.search_description,
+        "seo_description": description,
         "canonical_url": path,
         "requires_professional_review": False,
         "review_disclaimer": "",
@@ -58,7 +62,7 @@ def policy_payload(
             "@context": "https://schema.org",
             "@type": "WebPage",
             "name": seo_title,
-            "description": page.search_description,
+            "description": description,
             "url": f"{site_url.rstrip('/')}{path}",
             "dateModified": _date(page),
         }

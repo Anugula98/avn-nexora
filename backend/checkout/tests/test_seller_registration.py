@@ -31,7 +31,7 @@ def _post(client, **changes):
     """Send the seller form in Django admin as it is, with ``changes`` on top."""
     url = reverse("admin:checkout_seller_change", args=[get_default_seller().pk])
     form = client.get(url).context["adminform"].form
-    data = {k: v or "" for k, v in form.initial.items()}
+    data = {k: v if isinstance(v, list) else v or "" for k, v in form.initial.items()}
     data["tax_registration"] = form.fields["tax_registration"].initial
     data.update(changes)
     return client.post(url, data)
