@@ -140,7 +140,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `release-expired-stock-reservations` | `inventory.tasks.release_expired_reservations_task` | every 300 s |
 | `reconcile-stock-ledger` | `inventory.tasks.reconcile_stock_task` | daily at 04:05 (Indian time) |

@@ -30,6 +30,8 @@ REQUIRED = {
     "inventory.tasks.reconcile_stock_task": 24 * 3600,
     "events.tasks.publish_events_task": 60,
     "support.tasks.check_support_sla_breaches": 15 * 60,
+    "common.tasks.file_worker_alive_task": 5 * 60,
+    "common.tasks.report_alive_task": 5 * 60,
     "editorial.tasks.publish_scheduled_pages_task": 5 * 60,
     "catalog.tasks.send_stock_alerts_task": 15 * 60,
 }

@@ -97,7 +97,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `purge-old-ticket-files` | `support.tasks.purge_old_ticket_files_task` | daily at 04:30 (Indian time) |
 | `check-support-deadlines` | `support.tasks.check_support_sla_breaches` | every 900 s |

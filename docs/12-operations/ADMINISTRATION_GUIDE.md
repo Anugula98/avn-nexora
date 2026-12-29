@@ -107,6 +107,7 @@ Do not rely on a publish date in the future: nothing starts it.
 | Setting | Where | Careful |
 | --- | --- | --- |
 | Features on or off | *Feature Flags* | Works at once |
+| Times of background jobs | *Scheduled jobs* | Works within a minute; each job has limits |
 | Courier | `courier_delhivery`, `courier_shiprocket` | With both off, nothing ships |
 | Where we deliver | *Delivery Areas* | An empty list means everywhere the courier goes |
 | Return window, eligible types, warranty charge | *Return and Warranty Settings* | |

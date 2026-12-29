@@ -43,5 +43,9 @@ else
   echo "backup: WARNING no RCLONE_REMOTE, the copies are only on this server" >&2
 fi
 
+# For the alert when no backup succeeded for 30 hours (common/tasks.py). It must not fail a backup.
+"${DC[@]}" exec -T backend python manage.py note_backup < /dev/null \
+  || echo "backup: WARNING could not note this backup for the alert" >&2
+
 find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'db-*.dump' -o -name 'files-*.tgz' \) \
   -mtime +"$BACKUP_KEEP_DAYS" -delete

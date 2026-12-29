@@ -7,6 +7,8 @@ from typing import Any
 
 import pytest
 from django.contrib import admin
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
 from cms.models import Page
@@ -63,3 +65,30 @@ def test_a_page_states_how_long_customer_files_are_kept(db: None, settings: Any)
     settings.RETENTION_CUSTOMER_FILE_DAYS = 90
     text = "{{customer_file_retention_days}} days after the case ended."
     assert fill_policy_values(text) == "90 days after the case ended."
+
+
+@pytest.mark.django_db
+def test_the_list_reads_the_values_once_for_all_pages() -> None:
+    client = APIClient()
+
+    def queries() -> int:
+        with CaptureQueriesContext(connection) as seen:
+            pages = client.get("/api/v1/cms/legal/").json()
+        assert pages and all("{{" not in page["body"] for page in pages)
+        return len(seen)
+
+    def publish(slug: str) -> None:
+        Page.objects.create(
+            title=slug,
+            slug=slug,
+            page_type=Page.TYPE_LEGAL,
+            status=Page.STATUS_PUBLISHED,
+            body="{{return_window_days}} days, {{company_name}}",
+        )
+
+    publish("one")
+    queries()
+    few = queries()
+    publish("two")
+    publish("three")
+    assert queries() == few

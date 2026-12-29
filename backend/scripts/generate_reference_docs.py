@@ -481,7 +481,7 @@ def module_block(label: str) -> list[str]:
         lines += [
             "### Scheduled jobs",
             "",
-            "| Job | Task | Schedule |",
+            "| Job | Task | Normal time (staff can change it) |",
             "| --- | --- | --- |",
             *jobs,
             "",

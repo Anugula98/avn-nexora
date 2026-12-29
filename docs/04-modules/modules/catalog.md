@@ -104,6 +104,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `parse_multi_select` | `catalog/attribute_services.py` | — |
 | `validate_attribute_value` | `catalog/attribute_services.py` | Validate and normalize an attribute value according to definition.data_type and rules. |
 | `get_or_create_attribute_definition` | `catalog/attribute_services.py` | Resolve an existing shared or product-type definition, creating if absent. |
+| `type_attributes` | `catalog/attribute_services.py` | — |
+| `resolve_loaded_attributes` | `catalog/attribute_services.py` | ``resolve_product_attributes`` for a page whose view has prefetched all the values. |
 | `resolve_product_attributes` | `catalog/attribute_services.py` | Resolve attributes for a product and optional variant with inheritance. |
 | `group_resolved_attributes` | `catalog/attribute_services.py` | Group resolved attribute entries by AttributeGroup position and name. |
 | `validate_required_attributes` | `catalog/attribute_services.py` | Validate that all required attributes for product.product_type have values. |
@@ -159,7 +161,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `send-stock-alerts` | `catalog.tasks.send_stock_alerts_task` | every 300 s |
 

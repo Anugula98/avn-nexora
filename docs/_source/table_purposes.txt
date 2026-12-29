@@ -5,6 +5,7 @@
 # Read by backend/scripts/generate_reference_docs.py, which fails when a model has no line.
 common.FeatureFlag | Switches for optional features, changed by staff without a release | S Cached for 5 minutes; the admin clears the cache on save
 common.DeadLetterTask | Background jobs that failed for good, so that nothing is lost without a trace | T
+common.ScheduledJob | When each background job runs, as staff set it, and how its last run ended | S One row per job of the code, made by migrate
 accounts.User | Every person who signs in: customers and staff | T Deactivated, not deleted. No self-service erasure exists
 accounts.Address | A customer's saved delivery addresses | T The customer can delete an address; orders keep their own copy
 audit.AuditLog | Who changed what, when and from where | L
