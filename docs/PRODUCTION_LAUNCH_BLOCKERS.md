@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 3 P0 and 19 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 3 P0 and 18 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -9,17 +9,17 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 30 |
+| Open | 29 |
 | Open P0 | 3 |
-| Open P1 | 19 |
+| Open P1 | 18 |
 | Open P2 | 4 |
 | Open P3 | 4 |
-| Open, confirmed blockers | 20 |
+| Open, confirmed blockers | 19 |
 | Open, potential blockers that need a check | 4 |
 | Open, non-blocking improvements | 6 |
-| Resolved | 83 |
+| Resolved | 84 |
 | Readiness areas not verified | 3 of 19 |
-| Readiness | 42% (8 of 19 areas pass) |
+| Readiness | 47% (9 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -71,7 +71,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | PASS | Checked 2026-12-29: all 9 services of the Oracle server run at avnnexora.com and api.avnnexora.com, `/readyz` answers 200. The live keys count under third-party integrations |
-| Deployment | FAIL | Deploys to the Oracle server work, last `fc3e835` on 2026-12-29; going back to `36b0612` worked in about a minute the same day, the way forward again is still to be done ([PROD-010](#prod-010)) |
+| Deployment | PASS | 2026-12-29 on the Oracle server: deploy, rollback and deploy again each took under 3 minutes, last `a8be5f6` ([PROD-010](#prod-010)). Going back over a changed database is not rehearsed there |
 | Performance | NOT VERIFIED | Pages and the cart meet every target at 25 visitors on the live server (2026-12-29); checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Sentry mails errors since 2026-12-26; no outside check of the server ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
@@ -105,7 +105,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-007](#prod-007) | No data-protection review | Confirmed blocker | Blocked | Owner |
 | [PROD-008](#prod-008) | No backups and no restore of real size | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-009](#prod-009) | Outages were not rehearsed on a server | Confirmed blocker | Blocked | Infrastructure lead |
-| [PROD-010](#prod-010) | Rollback was not rehearsed on the server (back worked 2026-12-29, forward again is left) | Confirmed blocker | Open | Infrastructure lead |
 | [PROD-011](#prod-011) | Alerts reach nobody | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
@@ -142,6 +141,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | ID | Finding | Priority | Note |
 | --- | --- | --- | --- |
 | [PROD-005](#prod-005) | No production file storage | P0 | Fixed 2026-12-26 |
+| [PROD-010](#prod-010) | Rollback was not rehearsed on the server | P1 | Fixed 2026-12-29 |
 | [PROD-012](#prod-012) | Docker Compose cannot check 3D files | P2 | Fixed 2026-12-21 |
 | [PROD-015](#prod-015) | One-time codes could be used twice | P2 | Fixed 2026-12-14 |
 | [PROD-016](#prod-016) | Where do staff work? | P2 | What is still missing is [PROD-081](#prod-081) |
@@ -441,7 +441,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Rollback was not rehearsed on the server |
 | Priority | P1 |
 | Category | Deployment |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Rolling back ran only locally until 2026-12-29. |
 | Business impact | A bad release stays online longer |
 | Technical impact | — |
@@ -454,8 +454,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | [TC-108](10-testing/TEST_CASES.md) |
 | Acceptance criteria | Rollback and return worked within 10 minutes |
 | Responsible role | Infrastructure lead |
-| Status | Open |
-| Resolution notes | 2026-12-29, Oracle server, with ordering paused: *Deploy* put `fc3e835` live in 2 min 20 s, then *Rollback* with an empty box brought back `36b0612` in 1 min 7 s. Afterwards all 9 services ran, `/readyz` answered 200, and the main shop pages, the product list and the admin login opened. There were no migrations between the two versions, so going back over a changed database is not covered. Still open: deploy `main` again and check the shop |
+| Status | Resolved |
+| Resolution notes | 2026-12-29, Oracle server, with ordering paused: *Deploy* put `fc3e835` live in 2 min 20 s, then *Rollback* with an empty box brought back `36b0612` in 1 min 7 s. Afterwards all 9 services ran, `/readyz` answered 200, and the main shop pages, the product list and the admin login opened. There were no migrations between the two versions, so going back over a changed database is not covered. Then *Deploy* put `a8be5f6` live in 1 min 29 s, with the same checks passing ([run](https://github.com/Anugula98/avn-nexora/actions/runs/52476754118)) |
 
 ### PROD-011
 
