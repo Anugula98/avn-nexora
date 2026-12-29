@@ -73,6 +73,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- | --- |
 | `delivery_area_problem` | `shipping/areas.py` | Why we do not deliver to this PIN code, or "". No active area means no limit of ours. |
 | `catalogue_weight_grams` | `shipping/services.py` | Weight of these (line, quantity) pairs, or None when the catalogue lacks one. |
+| `catalogue_box_cm` | `shipping/services.py` | The boxes of these (line, quantity) pairs stacked flat, or "" when the catalogue lacks one. |
 | `courier_payload` | `shipping/services.py` | What a courier needs to know about a parcel with these (line, quantity) pairs. |
 | `mark_shipment_delivered` | `shipping/services.py` | For a locked shipment that is not delivered yet. |
 | `create_shipment_for_order` | `shipping/services.py` | Create or retry a shipment for a paid/processing order without duplicating. |
@@ -116,6 +117,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [common](common.md), [events](events.md), [integrations](integrations.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md)
 - **Used by:** [checkout](checkout.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [quotations](quotations.md), [returns](returns.md)
-- **Tests** in `backend/shipping/tests/`: `test_delhivery.py`, `test_delivery_areas.py`, `test_delivery_dates.py`, `test_shipping.py`, `test_shiprocket.py`
+- **Tests** in `backend/shipping/tests/`: `test_delhivery.py`, `test_delivery_areas.py`, `test_delivery_dates.py`, `test_parcel_size.py`, `test_shipping.py`, `test_shiprocket.py`
 
 <!-- generated:end -->

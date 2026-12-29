@@ -56,6 +56,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `get_payment_provider` | `integrations/payment.py` | — |
 | `get_checkout_provider` | `integrations/payment.py` | — |
 | `delivery_price_for_weight` | `integrations/shipping.py` | What the customer pays for delivery (PROD-112, owner 2026-12-21). |
+| `box_size` | `integrations/shipping.py` | — |
 | `server_courier` | `integrations/shipping.py` | DELIVERY_PROVIDER overrides the admin flags. Development sets it to "fake". |
 | `chosen_courier` | `integrations/shipping.py` | The courier for new shipments; empty when no flag is on. |
 | `courier_problem` | `integrations/shipping.py` | Why this courier cannot be used, for the start-up check and for staff. |
