@@ -1,10 +1,20 @@
 from __future__ import annotations
 
-from celery import shared_task
+from datetime import timedelta
 
-from support.services import flag_sla_breaches
+from celery import shared_task
+from django.conf import settings
+
+from support.services import flag_sla_breaches, purge_old_ticket_files
 
 
 @shared_task
 def check_support_sla_breaches() -> dict[str, int]:
     return flag_sla_breaches()
+
+
+@shared_task
+def purge_old_ticket_files_task() -> int:
+    return purge_old_ticket_files(
+        older_than=timedelta(days=settings.RETENTION_CUSTOMER_FILE_DAYS)
+    )

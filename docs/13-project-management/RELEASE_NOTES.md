@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (old customer files are deleted)
+
+- **Clean-up jobs (PROD-095):** photos of returns, files of support tickets and pictures of personalised orders are deleted 180 days after the case ended. The return, ticket or order itself stays. Files of open cases stay.
+- **Setting:** `RETENTION_CUSTOMER_FILE_DAYS`, 180 without it. No migrations.
+
 ### 2026-12-29 (company invoices and refund receipts)
 
 - **Companies:** the invoice of a prepaid order is ready once the order is paid. An order on credit gets its invoice when it ships, at the latest. A cancelled order gets no first invoice.

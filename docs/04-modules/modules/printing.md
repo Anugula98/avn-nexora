@@ -98,6 +98,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `cleanup_abandoned_uploads` | `printing/services.py` | Delete storage objects and mark expired for abandoned/expired ModelFile rows. |
 | `assert_model_file_available` | `printing/services.py` | Refuse new work on a file that was deleted after the retention period. |
 | `cleanup_expired_uploads` | `printing/services.py` | Delete finished uploads after the retention period, unless something still needs them. |
+| `purge_old_personalised_pictures` | `printing/services.py` | Delete photos, logos and previews of personalised orders that ended before ``older_than``. |
 | `mark_analysis_failure` | `printing/services.py` | — |
 | `run_model_analysis` | `printing/services.py` | Run ClamAV malware scan and Trimesh analysis on an uploaded ModelFile. |
 | `list_printer_profiles` | `printing/services.py` | — |
@@ -129,7 +130,9 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `read_local_object_bytes` | `printing/storage.py` | — |
 | `read_object_bytes` | `printing/storage.py` | Read full object bytes from private Cloudinary storage or local private storage. |
 | `delete_object` | `printing/storage.py` | — |
+| `purge_file_rows` | `printing/storage.py` | Delete each row's stored file and then the row (PROD-095). |
 | `cleanup_abandoned_model_files` | `printing/tasks.py` | Delete abandoned uploads, and finished uploads past the retention period. |
+| `purge_old_personalised_pictures_task` | `printing/tasks.py` | — |
 | `analyze_model_file` | `printing/tasks.py` | Scan and analyze an uploaded 3D model file in the isolated analysis queue. |
 | `validate_pre_upload` | `printing/validators.py` | Validate filename extension, declared MIME type, and size before issuing upload URL. |
 | `validate_file_content` | `printing/validators.py` | Validate actual uploaded size, dangerous signatures, and format magic bytes. |
@@ -139,6 +142,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Job | Task | Schedule |
 | --- | --- | --- |
+| `purge-old-personalised-pictures` | `printing.tasks.purge_old_personalised_pictures_task` | every 86400 s |
 | `cleanup-abandoned-model-files` | `printing.tasks.cleanup_abandoned_model_files` | every 3600 s |
 
 ### API operations

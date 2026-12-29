@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 29 |
+| Open | 26 |
 | Open P0 | 3 |
 | Open P1 | 18 |
-| Open P2 | 4 |
-| Open P3 | 4 |
-| Open, confirmed blockers | 19 |
+| Open P2 | 2 |
+| Open P3 | 3 |
+| Open, confirmed blockers | 17 |
 | Open, potential blockers that need a check | 4 |
-| Open, non-blocking improvements | 6 |
-| Resolved | 84 |
+| Open, non-blocking improvements | 5 |
+| Resolved | 87 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 47% (9 of 19 areas pass) |
 
@@ -122,9 +122,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 
 | ID | Finding | Classification | Status | Responsible |
 | --- | --- | --- | --- | --- |
-| [PROD-017](#prod-017) | Support by email is not connected | Confirmed blocker | Blocked | Support lead |
 | [PROD-033](#prod-033) | GST on delivery charges (only once there is a GSTIN) | Non-blocking improvement | Open | Accountant |
-| [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
 | [PROD-119](#prod-119) | Filaments have no photos | Non-blocking improvement | Open | Owner |
 
 ### P3: Improvement
@@ -132,7 +130,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | ID | Finding | Classification | Status | Responsible |
 | --- | --- | --- | --- | --- |
 | [PROD-018](#prod-018) | SMS is not built | Non-blocking improvement | Open | Product owner |
-| [PROD-020](#prod-020) | Two open choices for page speed | Non-blocking improvement | Open | Engineering lead |
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
 | [PROD-116](#prod-116) | CI ignores a Pillow advisory that has no fix yet | Non-blocking improvement | Open | Engineering |
 
@@ -145,7 +142,9 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-012](#prod-012) | Docker Compose cannot check 3D files | P2 | Fixed 2026-12-21 |
 | [PROD-015](#prod-015) | One-time codes could be used twice | P2 | Fixed 2026-12-14 |
 | [PROD-016](#prod-016) | Where do staff work? | P2 | What is still missing is [PROD-081](#prod-081) |
+| [PROD-017](#prod-017) | Support by email is not connected | P2 | Decided 2026-12-29 |
 | [PROD-019](#prod-019) | A test database was in git | P3 | Done 2026-12-11 |
+| [PROD-020](#prod-020) | Two open choices for page speed | P3 | Decided 2026-12-29 |
 | [PROD-021](#prod-021) | List of API routes was public | P3 | Fixed 2026-12-16 |
 | [PROD-023](#prod-023) | The virus scanner was never tried for real | P1 | Fixed 2026-12-26 |
 | [PROD-026](#prod-026) | No virus scanner service | P0 | Fixed 2026-12-26 |
@@ -204,6 +203,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-092](#prod-092) | Delivery price ignores the weight | P2 | Fixed 2026-12-20. The price steps and the unused table: [PROD-112](#prod-112) |
 | [PROD-093](#prod-093) | Price lists, tiers and tax mappings do not reach the checkout | P2 | Fixed 2026-12-21 |
 | [PROD-094](#prod-094) | Shipping opens after the first checked print | P2 | Fixed 2026-12-20 |
+| [PROD-095](#prod-095) | Old data is never removed | P2 | Fixed 2026-12-29 |
 | [PROD-096](#prod-096) | Compose for staging does not fit the code | P3 | Fixed 2026-12-21 |
 | [PROD-097](#prod-097) | Some emails can be lost | P2 | Fixed 2026-12-21 |
 | [PROD-098](#prod-098) | Files and lists that are out of date | P3 | Fixed 2026-12-21 |
@@ -602,7 +602,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Support by email is not connected |
 | Priority | P2 |
 | Category | Email |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Replies to ticket mails go nowhere. |
 | Business impact | Customers believe they answered |
 | Technical impact | Provider routing and the shared secret are missing |
@@ -615,8 +615,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Reply to a ticket mail |
 | Acceptance criteria | The reply appears in the ticket |
 | Responsible role | Support lead |
-| Status | Blocked |
-| Resolution notes | Until then, mails must not invite replies |
+| Status | Resolved |
+| Resolution notes | Until then, mails must not invite replies. 2026-12-29, decision of the owner: replies go to the mailbox info@avnnexora.com and staff answer from there. Every mail to a customer, ticket mails too, carries that address as its reply address (`notifications/services.py`, `send_email`); the live shop shows the same address. The way into the ticket itself stays built and unused |
 
 ### PROD-018
 
@@ -639,7 +639,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A decision is written down |
 | Responsible role | Product owner |
 | Status | Open |
-| Resolution notes | Not needed for launch |
+| Resolution notes | Not needed for launch. 2026-12-29, owner: launch with email only; SMS may follow after the launch and stays in this list |
 
 ### PROD-019
 
@@ -671,7 +671,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Two open choices for page speed |
 | Priority | P3 |
 | Category | Performance |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | Keep `experimental.inlineCss`? Cache product pages longer? |
 | Business impact | Small |
 | Technical impact | — |
@@ -684,8 +684,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Lighthouse |
 | Acceptance criteria | A decision is written down |
 | Responsible role | Engineering lead |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-29, decided after the load test: both stay as they are. At 25 and 50 visitors the product page answered 95% of requests within 110 and 216 ms, so a longer cache would only make prices and stock older; `inlineCss` stays, because it removed the request that held up the first view on phones (`docs/F3_REPORT.md`) |
 
 ### PROD-021
 
@@ -800,7 +800,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | An order on staging gets its invoice by itself |
 | Responsible role | Owner, engineering |
 | Status | Open |
-| Resolution notes | 2026-12-18: Full staging E2E passed in Chrome (`https://avn-nexora-vo5q.vercel.app/` → `https://avn-nexora-backend.onrender.com`): Storefront → PDP → Cart → Checkout (`POST /api/v1/checkout/sessions/` `201`) → Confirm (`200`, after initial >30s warmup timeouts) → Razorpay test payment (`pay_UDRX9JFigSTc3h`) → Order `AVN-20261218-C640B2FB` (`Paid`, `₹1,297`) visible on `/tracking` and `/orders/AVN-20261218-C640B2FB`. Delhivery test API configured (`AVNNEXORAB2C-B2C`). Still open for background worker (invoice generation), virus scanner, and mail on staging. |
+| Resolution notes | 2026-12-18: Full staging E2E passed in Chrome (`https://avn-nexora-vo5q.vercel.app/` → `https://avn-nexora-backend.onrender.com`): Storefront → PDP → Cart → Checkout (`POST /api/v1/checkout/sessions/` `201`) → Confirm (`200`, after initial >30s warmup timeouts) → Razorpay test payment (`pay_UDRX9JFigSTc3h`) → Order `AVN-20261218-C640B2FB` (`Paid`, `₹1,297`) visible on `/tracking` and `/orders/AVN-20261218-C640B2FB`. Delhivery test API configured (`AVNNEXORAB2C-B2C`). Still open for background worker (invoice generation), virus scanner, and mail on staging. 2026-12-29: production runs on the Oracle server, so this copy is only a test copy. It is still public, takes test payments, and names its own address as the official one to search engines, so customers can land there. Advice to the owner: switch the Render services and the Vercel redirect off; changes are then tested in CI and on a PC. Closed once they are off |
 
 ### PROD-026
 
@@ -2258,7 +2258,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Old data is never removed |
 | Priority | P2 |
 | Category | Data privacy |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Guest carts, checkout sessions, processed events, return photos, personalised pictures and ticket files stay for ever. |
 | Business impact | Privacy; growing cost |
 | Technical impact | No cleanup job |
@@ -2271,8 +2271,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Old test data |
 | Acceptance criteria | Data is gone after the period |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | 2026-12-21, owner's yes to 30/30/90 days until the review ([PROD-007](#prod-007)) decides: daily jobs delete guest carts untouched for 30 days (their stock holds are released), checkout sessions unchanged for 30 days, and handled payment webhooks older than 90 days; waiting webhooks stay. Periods: `RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS`, `RETENTION_PAYMENT_EVENT_DAYS`. Tested in `checkout/tests/test_retention.py`. Still open: return photos, personalised pictures and ticket files, which wait for the review |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner's yes to 30/30/90 days until the review ([PROD-007](#prod-007)) decides: daily jobs delete guest carts untouched for 30 days (their stock holds are released), checkout sessions unchanged for 30 days, and handled payment webhooks older than 90 days; waiting webhooks stay. Periods: `RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS`, `RETENTION_PAYMENT_EVENT_DAYS`. Tested in `checkout/tests/test_retention.py`. 2026-12-29, owner's yes to 180 days until the review decides: daily jobs delete return photos, ticket files and personalised pictures 180 days after the case ended (`RETENTION_CUSTOMER_FILE_DAYS`); the return, ticket or order stays. Tested in `support/tests/test_file_retention.py`. Live with the next deploy |
 
 ### PROD-096
 

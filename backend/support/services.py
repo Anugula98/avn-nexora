@@ -20,7 +20,12 @@ from accounts.services import get_role_emails
 from audit.services import record_audit_event
 from notifications.events import queue_email
 from printing.services import check_customer_file
-from printing.storage import read_object_bytes, save_private_object
+from printing.storage import (
+    delete_object,
+    purge_file_rows,
+    read_object_bytes,
+    save_private_object,
+)
 from printing.validators import ModelFileValidationError
 from support.models import (
     HelpArticle,
@@ -87,15 +92,37 @@ ATTACHMENT_SIGNATURES: dict[str, tuple[bytes, ...]] = {
 }
 
 
+def _old_attachment_path(storage_key: str) -> Path:
+    """A file saved before A3, under the media folder."""
+    root = (Path(settings.MEDIA_ROOT) / "private_support").resolve()
+    path = (root / storage_key).resolve()
+    if not path.is_relative_to(root):
+        raise FileNotFoundError("File not found in storage.")
+    return path
+
+
 def read_attachment(attachment: TicketAttachment) -> bytes:
     if attachment.storage_key.startswith("support/"):
         return read_object_bytes(attachment.storage_key)
-    # Saved before A3, under the media folder.
-    root = (Path(settings.MEDIA_ROOT) / "private_support").resolve()
-    path = (root / attachment.storage_key).resolve()
-    if not path.is_relative_to(root):
-        raise FileNotFoundError("File not found in storage.")
-    return path.read_bytes()
+    return _old_attachment_path(attachment.storage_key).read_bytes()
+
+
+def _delete_attachment_file(storage_key: str) -> None:
+    if storage_key.startswith("support/"):
+        delete_object(storage_key)
+    else:
+        _old_attachment_path(storage_key).unlink(missing_ok=True)
+
+
+def purge_old_ticket_files(*, older_than: timedelta) -> int:
+    """Delete the files of tickets that ended before ``older_than``; the ticket stays."""
+    return purge_file_rows(
+        TicketAttachment.objects.filter(
+            ticket__status__in=(SupportTicket.STATUS_RESOLVED, SupportTicket.STATUS_CLOSED),
+            ticket__updated_at__lt=timezone.now() - older_than,
+        ),
+        delete=_delete_attachment_file,
+    )
 
 
 def validate_ticket_attachment(*, file_name: str, payload: bytes) -> str:

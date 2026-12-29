@@ -24,7 +24,7 @@ from orders.services import (
 )
 from payments.services import amount_left_to_refund, credit_refund, issue_refund
 from printing.services import check_customer_file
-from printing.storage import save_private_object
+from printing.storage import purge_file_rows, save_private_object
 from printing.validators import ModelFileValidationError, validate_image_asset
 from returns.models import (
     ReturnPhoto,
@@ -144,6 +144,19 @@ def add_return_photo(*, return_id: int, file_name: str, payload: bytes) -> Retur
     return ReturnPhoto.objects.create(
         return_request=req, storage_key=key, file_name=name, content_type=content_type,
         size_bytes=len(payload),
+    )
+
+
+def purge_old_return_photos(*, older_than: timedelta) -> int:
+    """Delete the photos of returns that ended before ``older_than``; the return stays."""
+    return purge_file_rows(
+        ReturnPhoto.objects.filter(
+            return_request__status__in=(
+                ReturnRequest.STATUS_REFUNDED,
+                ReturnRequest.STATUS_REJECTED,
+            ),
+            return_request__updated_at__lt=timezone.now() - older_than,
+        )
     )
 
 

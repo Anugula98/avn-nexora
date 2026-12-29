@@ -238,6 +238,18 @@ CELERY_BEAT_SCHEDULE = {
         "task": "payments.tasks.purge_processed_payment_events_task",
         "schedule": 86400.0,
     },
+    "purge-old-return-photos": {
+        "task": "returns.tasks.purge_old_return_photos_task",
+        "schedule": 86400.0,
+    },
+    "purge-old-ticket-files": {
+        "task": "support.tasks.purge_old_ticket_files_task",
+        "schedule": 86400.0,
+    },
+    "purge-old-personalised-pictures": {
+        "task": "printing.tasks.purge_old_personalised_pictures_task",
+        "schedule": 86400.0,
+    },
     "cleanup-abandoned-model-files": {
         "task": "printing.tasks.cleanup_abandoned_model_files",
         "schedule": 3600.0,
@@ -350,6 +362,8 @@ STOCK_ADJUSTMENT_SELF_APPROVAL_LIMIT = int(
 RETENTION_GUEST_CART_DAYS = int(os.environ.get("RETENTION_GUEST_CART_DAYS", "30"))
 RETENTION_CHECKOUT_SESSION_DAYS = int(os.environ.get("RETENTION_CHECKOUT_SESSION_DAYS", "30"))
 RETENTION_PAYMENT_EVENT_DAYS = int(os.environ.get("RETENTION_PAYMENT_EVENT_DAYS", "90"))
+# Return photos, ticket files and personalised pictures, after the case ended (owner 2026-12-29).
+RETENTION_CUSTOMER_FILE_DAYS = int(os.environ.get("RETENTION_CUSTOMER_FILE_DAYS", "180"))
 REQUIRE_CLIENT_IP = False  # production: common/checks.py warns when these are missing
 
 # Shared secret the mail provider sends (X-Support-Webhook-Secret) to the inbound-email webhook.

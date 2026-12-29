@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 from celery import shared_task
@@ -10,6 +11,7 @@ from printing.services import (
     cleanup_abandoned_uploads,
     cleanup_expired_uploads,
     mark_analysis_failure,
+    purge_old_personalised_pictures,
     run_model_analysis,
 )
 from printing.storage import StorageUnavailableError
@@ -19,6 +21,13 @@ from printing.storage import StorageUnavailableError
 def cleanup_abandoned_model_files() -> int:
     """Delete abandoned uploads, and finished uploads past the retention period."""
     return cleanup_abandoned_uploads() + cleanup_expired_uploads()
+
+
+@shared_task
+def purge_old_personalised_pictures_task() -> int:
+    return purge_old_personalised_pictures(
+        older_than=timedelta(days=settings.RETENTION_CUSTOMER_FILE_DAYS)
+    )
 
 
 @shared_task(

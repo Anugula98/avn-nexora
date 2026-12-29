@@ -43,6 +43,7 @@ from printing.storage import (
     delete_object,
     generate_download_url,
     generate_upload_url,
+    purge_file_rows,
     read_object_bytes,
     read_object_head_and_stats,
     save_private_file,
@@ -466,6 +467,41 @@ def cleanup_expired_uploads() -> int:
         model_file.save(update_fields=["status", "updated_at"])
         cleaned += 1
     return cleaned
+
+
+def purge_old_personalised_pictures(*, older_than: timedelta) -> int:
+    """Delete photos, logos and previews of personalised orders that ended before ``older_than``.
+
+    Ended: the print job is packed or cancelled and its shop order is finished, or the design was
+    never approved and nobody touched the request since. An approved design without a print job
+    still waits for one, so its pictures stay.
+    """
+    before = timezone.now() - older_than
+    jobs = apps.get_model("manufacturing", "PrintJob").objects.filter(
+        personalised_order_id__isnull=False
+    )
+    ended_jobs = jobs.filter(status__in=("packed", "cancelled"), updated_at__lt=before).filter(
+        Q(order__isnull=True)
+        | Q(
+            order__status__in=("delivered", "returned", "refunded", "cancelled"),
+            order__updated_at__lt=before,
+        )
+    )
+    never_approved = Q(
+        personalised_order__status__in=(
+            PersonalisedOrder.STATUS_SUBMITTED,
+            PersonalisedOrder.STATUS_PREVIEW_UPLOADED,
+            PersonalisedOrder.STATUS_REVISION_REQUESTED,
+        )
+    ) & ~Q(personalised_order_id__in=jobs.values("personalised_order_id"))
+    return purge_file_rows(
+        PersonalisedAsset.objects.filter(
+            Q(personalised_order_id__in=ended_jobs.values("personalised_order_id"))
+            | never_approved,
+            personalised_order__updated_at__lt=before,
+            created_at__lt=before,
+        )
+    )
 
 
 def mark_analysis_failure(*, model_file_id: str, error: str) -> None:
