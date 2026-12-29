@@ -136,7 +136,7 @@ SERVICE_ROWS: tuple[tuple[bool, str, str, list[str], str, str], ...] = (
         "A heated nozzle lays down plastic one layer at a time until the part is complete. It "
         "is the most affordable way to print and gives strong, useful parts.\n\n"
         "You choose the material, the colour, the layer height and how solid the part is.",
-        ["PLA", "PETG", "ABS", "TPU"],
+        ["PLA+", "PETG"],
         "Upload a model",
         "/custom-print",
     ),

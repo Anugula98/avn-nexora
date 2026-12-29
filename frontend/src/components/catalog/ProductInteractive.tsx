@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { SignInLink } from "@/components/account/SignInLink";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
 import { icons } from "@/components/ui/icons";
+import { Input } from "@/components/ui/input";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { useOrderingPaused } from "@/hooks/useOrderingPaused";
 import { LowestPrice } from "@/components/ui/price";
@@ -85,6 +88,7 @@ function Buying({ rating }: { rating?: RatingSummary }) {
 
         {selected && (inStock ? (
           <>
+            <PersonalText />
             <div ref={preview ? undefined : keepClear} className="flex flex-col gap-3">
               <div className="flex gap-3">
                 <QuantityStepper
@@ -124,6 +128,30 @@ function Buying({ rating }: { rating?: RatingSummary }) {
         )}
       </div>
     </section>
+  );
+}
+
+/** The customer's own text for a personalised product, needed before it goes into the cart. */
+function PersonalText() {
+  const { product, personalText, setPersonalText, textMissing, hydrated } = useProductChoice();
+  const box = useRef<HTMLInputElement>(null);
+  // Every click on "Add to cart" without a text counts, so each one brings the customer here.
+  useEffect(() => {
+    if (textMissing) box.current?.focus();
+  }, [textMissing]);
+  if (!product.personal_text_label) return null;
+  const longest = product.personal_text_max ?? 40;
+  return (
+    <Field
+      label={product.personal_text_label}
+      hint={`Up to ${longest} characters. We print it exactly as you write it, on every piece. For a second text, choose another colour or place a second order.`}
+      error={textMissing ? "Write the text first." : undefined}
+    >
+      <Input
+        ref={box} value={personalText} maxLength={longest} required autoComplete="off" disabled={!hydrated}
+        onChange={(event) => setPersonalText(event.target.value)}
+      />
+    </Field>
   );
 }
 

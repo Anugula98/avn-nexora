@@ -84,3 +84,10 @@ def test_filters_offer_only_product_types_on_sale() -> None:
     assert types() == ["filament"]
     add("Nozzle", "99", product_type="accessory")
     assert types("?product_type=filament") == ["filament", "accessory"]
+
+
+def test_a_pack_says_whether_it_can_be_bought_now() -> None:
+    catalogue()
+    Product.objects.filter(name="AVN Nexora PLA+ Filament").update(made_to_order=True)
+    data = spool_prices()
+    assert data and [row["in_stock"] for row in data["rows"]] == [True, False, False]

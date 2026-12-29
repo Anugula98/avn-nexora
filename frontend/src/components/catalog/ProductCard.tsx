@@ -45,6 +45,8 @@ export function ProductCard({ product, compact = false, list = false, simple = f
   const selected = variants.find((variant) => variant.id === selectedId) ?? variants[0];
   // Without colours the card cannot say which variant it would add, so the choice is made on the product page.
   const mustChoose = !card.hasColours && variants.length > 1;
+  // A personalised product needs the customer's text, which only the product page asks for.
+  const needsText = Boolean(product.personal_text_label);
   const cheapest = mustChoose ? variants.reduce((low, variant) => variant.price < low.price ? variant : low) : selected;
   const manyPrices = mustChoose && variants.some((variant) => variant.price !== cheapest.price);
   const inStock = mustChoose ? variants.some((variant) => variant.inStock) : Boolean(selected?.inStock);
@@ -151,14 +153,14 @@ export function ProductCard({ product, compact = false, list = false, simple = f
               </p>
             </div>
           ) : <p className="text-sm text-muted-foreground">Price unavailable</p>}
-          {inStock && !mustChoose ? (
+          {inStock && !mustChoose && !needsText ? (
             <Button variant="cart" loading={busy} disabled={!hydrated} onClick={() => void add()}>
               {busy ? "Adding…" : "Add to cart"}
               <span className="sr-only"> {card.title}{card.hasColours && `, ${selected.name}`}</span>
             </Button>
           ) : (
             <Link className={buttonVariants({ variant: "accent" })} href={card.url}>
-              {inStock ? "View options" : "View details"}<span className="sr-only"> of {card.title}</span>
+              {!inStock ? "View details" : needsText ? "Personalise" : "View options"}<span className="sr-only"> of {card.title}</span>
             </Link>
           )}
         </div>

@@ -3,6 +3,7 @@ import { TrackingForm } from "./TrackingForm";
 
 export const metadata: Metadata = {
   title: "Track an Order | AVN Nexora",
+  description: "See where your AVN Nexora order is, with the order number and your email.",
   robots: { index: false, follow: false },
 };
 

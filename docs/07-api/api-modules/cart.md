@@ -18,7 +18,7 @@ Read the cart with current prices and stock.
 | View | `cart.views.CartView` |
 | Services | `cart.services.get_cart_summary`, `cart.services.get_or_create_cart` |
 | Related tables | `cart.Cart`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryReservation`, `inventory.ReorderRule` |
-| Called by | `frontend/src/app/checkout/page.tsx`, `frontend/src/app/wishlist/page.tsx`, `frontend/src/components/catalog/ProductCard.tsx`, `frontend/src/components/catalog/ProductChoice.tsx`, `frontend/src/components/catalog/ProductInteractive.tsx`, `frontend/src/components/compatibility/FrequentlyBoughtTogether.tsx`, `frontend/src/components/layout/Footer.tsx`, `frontend/src/components/layout/MiniCart.tsx`, `frontend/src/components/orders/OrderDetails.tsx`, `frontend/src/services/catalog.ts` |
+| Called by | `frontend/src/app/checkout/page.tsx`, `frontend/src/app/wishlist/page.tsx`, `frontend/src/components/catalog/ProductCard.tsx`, `frontend/src/components/catalog/ProductChoice.tsx`, `frontend/src/components/catalog/ProductInteractive.tsx`, `frontend/src/components/compatibility/FrequentlyBoughtTogether.tsx`, `frontend/src/components/contact/WhatsAppButton.tsx`, `frontend/src/components/layout/Footer.tsx`, `frontend/src/components/layout/MiniCart.tsx`, `frontend/src/components/orders/OrderDetails.tsx`, `frontend/src/services/catalog.ts` |
 
 **Responses**
 
@@ -42,7 +42,11 @@ Example 200 response (`CartSummary`):
       "unit_price_inr": "499.00",
       "gst_rate": "499.00",
       "line_total_inr": "499.00",
-      "stock_status": "text"
+      "stock_status": "text",
+      "product_type": "text",
+      "image_url": "text",
+      "colour_hex": "text",
+      "personal_text_label": "text"
     }
   ],
   "subtotal_inr": "499.00",
@@ -96,14 +100,15 @@ Add a variant to the cart or change its quantity.
 | Related tables | `cart.Cart`, `cart.CartItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `inventory.ReorderRule` |
 | Called by | `frontend/src/services/catalog.ts` |
 
-**Request body**: the schema does not describe it. The code reads `variant_id`, `quantity`.
+**Request body**: the schema does not describe it. The code reads `variant_id`, `quantity`, `personal_text`.
 
 Example request:
 
 ```json
 {
   "variant_id": "…",
-  "quantity": "…"
+  "quantity": "…",
+  "personal_text": "…"
 }
 ```
 
@@ -130,7 +135,11 @@ Example 200 response (`CartSummary`):
       "unit_price_inr": "499.00",
       "gst_rate": "499.00",
       "line_total_inr": "499.00",
-      "stock_status": "text"
+      "stock_status": "text",
+      "product_type": "text",
+      "image_url": "text",
+      "colour_hex": "text",
+      "personal_text_label": "text"
     }
   ],
   "subtotal_inr": "499.00",
@@ -182,7 +191,11 @@ Example 200 response (`CartSummary`):
       "unit_price_inr": "499.00",
       "gst_rate": "499.00",
       "line_total_inr": "499.00",
-      "stock_status": "text"
+      "stock_status": "text",
+      "product_type": "text",
+      "image_url": "text",
+      "colour_hex": "text",
+      "personal_text_label": "text"
     }
   ],
   "subtotal_inr": "499.00",
@@ -238,7 +251,11 @@ Example 200 response (`CartSummary`):
       "unit_price_inr": "499.00",
       "gst_rate": "499.00",
       "line_total_inr": "499.00",
-      "stock_status": "text"
+      "stock_status": "text",
+      "product_type": "text",
+      "image_url": "text",
+      "colour_hex": "text",
+      "personal_text_label": "text"
     }
   ],
   "subtotal_inr": "499.00",

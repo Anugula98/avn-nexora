@@ -65,9 +65,13 @@ class CartItemAddUpdateView(APIView):
                 {"detail": "variant_id and integer quantity are required."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        text = request.data.get("personal_text")
         cart = services.get_or_create_cart(request._request)
         try:
-            services.add_or_update_cart_item(cart=cart, variant_id=variant_id, quantity=quantity)
+            services.add_or_update_cart_item(
+                cart=cart, variant_id=variant_id, quantity=quantity,
+                personal_text=None if text is None else str(text),
+            )
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(services.get_cart_summary(cart), status=status.HTTP_200_OK)

@@ -1616,6 +1616,8 @@ Create a product.
 | `warranty_months` | integer | No | at least 0; at most 2147483647 |
 | `lead_time_days` | integer | No | at least 0; at most 2147483647 |
 | `made_to_order` | boolean | No | — |
+| `personal_text_label` | string | No | at most 80 characters |
+| `personal_text_max` | integer | No | at least 1; at most 120 |
 | `min_order_quantity` | integer | No | at least 0; at most 2147483647 |
 | `weight_grams` | integer | No | at least 0; at most 2147483647 |
 | `dimensions_cm` | string | No | at most 64 characters |
@@ -1769,6 +1771,8 @@ Change a product.
 | `warranty_months` | integer | No | at least 0; at most 2147483647 |
 | `lead_time_days` | integer | No | at least 0; at most 2147483647 |
 | `made_to_order` | boolean | No | — |
+| `personal_text_label` | string | No | at most 80 characters |
+| `personal_text_max` | integer | No | at least 1; at most 120 |
 | `min_order_quantity` | integer | No | at least 0; at most 2147483647 |
 | `weight_grams` | integer | No | at least 0; at most 2147483647 |
 | `dimensions_cm` | string | No | at most 64 characters |
@@ -3072,7 +3076,7 @@ Suggest products while the customer types.
 | Authentication | None needed |
 | View | `catalog.views.SearchSuggestionsView` |
 | Services | `catalog.services.search_category_suggestions`, `catalog.services.search_suggestions` |
-| Related tables | `catalog.Category`, `catalog.Product` |
+| Related tables | `catalog.Category`, `catalog.Product`, `catalog.ProductVariant` |
 | Called by | `frontend/src/services/catalog.ts` |
 
 **Parameters**
@@ -3100,7 +3104,7 @@ List what one spool costs, and what a pack saves.
 | Authentication | None needed |
 | View | `catalog.views.SpoolPricesView` |
 | Services | `catalog.spools.spool_prices` |
-| Related tables | `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductVariant` |
+| Related tables | `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductVariant`, `inventory.InventoryLevel` |
 | Called by | `frontend/src/services/help.ts` |
 
 **Responses**

@@ -88,7 +88,7 @@
           <ul>
             {% for line in order.lines.all %}
               <li style="display:flex;justify-content:space-between;gap:12px;">
-                <span>{{ line.name }} ({{ line.sku }}) &times; {{ line.quantity }}</span>
+                <span>{{ line.name }} ({{ line.sku }}) &times; {{ line.quantity }}{% if line.personal_text %}<br><strong>Customer’s text: {{ line.personal_text }}</strong>{% endif %}</span>
                 <strong>₹{{ line.line_total_inr }}</strong>
               </li>
             {% endfor %}

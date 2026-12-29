@@ -13,8 +13,9 @@ const spools = (count: number) => `${count} ${count === 1 ? "spool" : "spools"}`
 export function SpoolPacks({ prices, onAsk }: { prices: SpoolPrices; onAsk: () => void }) {
   const { rows, label, spool_size: size } = prices;
   const most = rows[rows.length - 1];
-  const [selected, setSelected] = useState(most.spools); // 0: more than the biggest pack
+  const [selected, setSelected] = useState((rows.filter((item) => item.in_stock !== false).pop() ?? most).spools); // 0: more than the biggest pack
   const row = rows.find((item) => item.spools === selected);
+  const soldOut = row?.in_stock === false;
   const saving = Number(row?.saving_inr ?? 0);
   return (
     <section className="store-width pg-section pg-bulk" aria-labelledby="spool-packs">
@@ -43,8 +44,9 @@ export function SpoolPacks({ prices, onAsk }: { prices: SpoolPrices; onAsk: () =
               {!row ? "Tell us how many spools you need"
                 : saving > 0 ? `You save ${formatPrice(row.saving_inr)} on ${row.spools} single spools` : "Single spool price"}
             </span>
+            {soldOut && <span className="block text-muted-foreground">Out of stock now. Ask us when it is back.</span>}
           </p>
-          {row
+          {row && !soldOut
             ? <Link href={`/products/${encodeURIComponent(row.slug)}`} className={buttonVariants({ size: "lg", variant: "cart" })}>{row.spools === 1 ? `View ${label}` : `View the ${row.spools} pack`}</Link>
             : <a href="#enterprise-enquiry" onClick={onAsk} className={buttonVariants({ size: "lg", variant: "cart" })}>Ask for an offer</a>}
         </div>

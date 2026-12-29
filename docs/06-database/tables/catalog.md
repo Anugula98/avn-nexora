@@ -112,6 +112,8 @@ A product page: text, pictures, type, warranty and weight.
 | `warranty_months` | integer | No | `12` | — |
 | `lead_time_days` | integer | No | `2` | — |
 | `made_to_order` | boolean | No | `False` | You print it after the order, so it never sells out and needs no stock. The shop shows the lead time instead. |
+| `personal_text_label` | varchar(80) | No | `''` | For a personalised product, such as “Name on the bookmark”. The customer must fill it in before the product goes into the cart, and you see it on the order. Leave it empty for no text box. |
+| `personal_text_max` | smallint | No | `40` | How many characters fit, counting spaces. At most 120. |
 | `min_order_quantity` | integer | No | `1` | — |
 | `weight_grams` | integer | Yes | — | — |
 | `dimensions_cm` | varchar(64) | No | `''` | — |
