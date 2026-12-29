@@ -786,6 +786,15 @@ class DelhiveryShippingProvider(ShippingProvider):
             }
             for d in details
         ]
+        # A parcel that is "Pending" again after it went out for delivery was not delivered.
+        for before, scan, event in zip(details, details[1:], events[1:], strict=False):
+            if (
+                event["status"] == "in_transit"
+                and str(scan.get("Scan", "")).strip().lower() == "pending"
+                and _delhivery_status(str(before.get("ScanType", "")), str(before.get("Scan", "")))
+                == "out_for_delivery"
+            ):
+                event["status"] = "undelivered"
         return {"events": events, "expected_delivery_date": edd}
 
     def track(self, awb: str) -> list[dict[str, str]]:

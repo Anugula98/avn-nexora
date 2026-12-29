@@ -47,6 +47,7 @@ COURIER_TO_ORDER_STATUS: dict[str, str] = {
     "picked_up": Order.STATUS_SHIPPED,
     "in_transit": Order.STATUS_SHIPPED,
     "out_for_delivery": Order.STATUS_SHIPPED,
+    "undelivered": Order.STATUS_SHIPPED,
     "delivered": Order.STATUS_DELIVERED,
 }
 
@@ -299,6 +300,8 @@ def record_tracking_event(
         raise ValidationError(f"Unknown AWB number: {awb_number}")
 
     normalized = courier_status.strip().lower().replace(" ", "_")
+    if normalized.startswith("undelivered"):  # Shiprocket: "undelivered-1st attempt" and others
+        normalized = "undelivered"
     mapped = COURIER_TO_ORDER_STATUS.get(normalized, "")
 
     try:
@@ -319,7 +322,7 @@ def record_tracking_event(
             if shipment.status != Shipment.STATUS_DELIVERED:
                 if normalized == "delivered":
                     mark_shipment_delivered(shipment)
-                elif normalized in ("picked_up", "in_transit", "out_for_delivery"):
+                elif normalized in ("picked_up", "in_transit", "out_for_delivery", "undelivered"):
                     shipment.status = Shipment.STATUS_IN_TRANSIT
                     shipment.save(update_fields=["status", "updated_at"])
 
@@ -339,6 +342,11 @@ def record_tracking_event(
 
                     order.refresh_from_db(fields=["status"])
                     notify_out_for_delivery(order, event.occurred_at)
+                elif normalized == "undelivered":
+                    from notifications.events import notify_failed_delivery
+
+                    order.refresh_from_db(fields=["status"])
+                    notify_failed_delivery(order, event.occurred_at, description)
             return event, True
     except IntegrityError:
         return None, False

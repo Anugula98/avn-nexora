@@ -431,6 +431,32 @@ def test_tracking_becomes_our_statuses(delhivery):
     assert order.status == Order.STATUS_DELIVERED
 
 
+def test_pending_after_going_out_for_delivery_is_a_failed_attempt(delhivery):
+    """Delhivery has no word for it: the parcel is simply "Pending" again."""
+    order = _paid_order()
+    shipment = create_shipment_for_order(order_id=order.pk)
+    delhivery.orders[order.order_number]["Scans"] = [
+        _scan("UD", "Pending", "2026-12-16T07:00:00"),
+        _scan("UD", "Dispatched", "2026-12-16T09:00:00"),
+        _scan("UD", "Pending", "2026-12-16T19:00:00"),
+        _scan("UD", "Pending", "2026-12-17T07:00:00"),
+        _scan("UD", "Dispatched", "2026-12-17T09:00:00"),
+        _scan("UD", "In Transit", "2026-12-17T10:00:00"),
+    ]
+    assert poll_active_shipments() == 6
+    events = TrackingEvent.objects.filter(shipment=shipment)
+    assert list(events.values_list("courier_status", flat=True)) == [
+        "in_transit",
+        "out_for_delivery",
+        "undelivered",
+        "in_transit",
+        "out_for_delivery",
+        "in_transit",
+    ]
+    order.refresh_from_db()
+    assert order.status == Order.STATUS_SHIPPED
+
+
 def test_parcel_coming_back_is_not_shown_as_on_its_way_or_delivered(delhivery):
     order = _paid_order()
     shipment = create_shipment_for_order(order_id=order.pk)
