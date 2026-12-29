@@ -105,7 +105,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `send-unsent-emails` | `notifications.tasks.send_unsent_emails_task` | every 300 s |
 | `send-reminder-emails` | `notifications.tasks.send_reminder_emails_task` | every 3600 s |

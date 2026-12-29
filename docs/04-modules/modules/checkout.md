@@ -88,7 +88,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `purge-old-shopping-data` | `checkout.tasks.purge_old_shopping_data_task` | daily at 04:15 (Indian time) |
 

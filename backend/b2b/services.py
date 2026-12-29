@@ -205,35 +205,35 @@ def get_effective_unit_price(
     user_id: int | None = None,
 ) -> Decimal:
     """Apply bulk price tiers and verified organisation negotiated prices cleanly."""
-    best = base_price_inr
+    return get_effective_unit_prices({variant_id: (quantity, base_price_inr)}, user_id=user_id)[
+        variant_id
+    ]
 
-    tier = (
-        BulkPriceTier.objects.filter(
-            variant_id=variant_id,
-            min_quantity__lte=quantity,
-            is_active=True,
-        )
-        .order_by("unit_price_inr")
-        .first()
+
+def get_effective_unit_prices(
+    lines: dict[int, tuple[int, Decimal]], *, user_id: int | None = None
+) -> dict[int, Decimal]:
+    """The lowest of base price, bulk tier and negotiated price for each line of a cart.
+
+    ``lines``: variant id -> (quantity, base price). Asks the database once, not once per line.
+    """
+    best = {variant_id: base for variant_id, (_, base) in lines.items()}
+    if not lines:
+        return best
+
+    offers = list(
+        BulkPriceTier.objects.filter(variant_id__in=lines, is_active=True)
+        .order_by()
+        .values_list("variant_id", "min_quantity", "unit_price_inr")
     )
-    if tier is not None and tier.unit_price_inr < best:
-        best = tier.unit_price_inr
-
     org = get_user_verified_organisation(user_id)
     if org is not None:
-        neg = (
-            OrganisationPriceListItem.objects.filter(
-                organisation=org,
-                variant_id=variant_id,
-                min_quantity__lte=quantity,
-                is_active=True,
-            )
-            .order_by("negotiated_unit_price_inr")
-            .first()
-        )
-        if neg is not None and neg.negotiated_unit_price_inr < best:
-            best = neg.negotiated_unit_price_inr
-
+        offers += OrganisationPriceListItem.objects.filter(
+            organisation=org, variant_id__in=lines, is_active=True
+        ).values_list("variant_id", "min_quantity", "negotiated_unit_price_inr")
+    for variant_id, min_quantity, price in offers:
+        if min_quantity <= lines[variant_id][0]:
+            best[variant_id] = min(best[variant_id], price)
     return best
 
 

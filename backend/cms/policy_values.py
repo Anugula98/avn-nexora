@@ -41,18 +41,24 @@ def link_contacts(html: str) -> str:
     return "".join(parts)
 
 
-def fill_policy_values(body: str, *, html: bool = False) -> str:
-    """``html``: the body is HTML, so the values are escaped."""
+def fill_policy_values(
+    body: str, *, html: bool = False, values: dict[str, str] | None = None
+) -> str:
+    """``html``: the body is HTML, so the values are escaped.
+
+    ``values``: from ``policy_values()``, for a list of pages, so that they are read only once.
+    """
     if "{{" in body:
-        body = _fill(body, html=html)
+        for name, value in (values or policy_values()).items():
+            body = body.replace("{{" + name + "}}", escape(value) if html else value)
     return link_contacts(body) if html else body
 
 
-def _fill(body: str, *, html: bool) -> str:
+def policy_values() -> dict[str, str]:
     policy = get_return_policy()
     charge = policy.warranty_shipping_inr
     company = public_company()
-    values = {
+    return {
         "company_name": company["company_name"],
         "legal_name": company["legal_name"],
         "company_email": company["email"],
@@ -68,6 +74,3 @@ def _fill(body: str, *, html: bool) -> str:
             else "We pay the shipping if the warranty covers the fault."
         ),
     }
-    for name, value in values.items():
-        body = body.replace("{{" + name + "}}", escape(value) if html else value)
-    return body

@@ -96,7 +96,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `publish-scheduled-pages` | `editorial.tasks.publish_scheduled_pages_task` | every 300 s |
 

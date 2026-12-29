@@ -140,7 +140,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `purge-old-personalised-pictures` | `printing.tasks.purge_old_personalised_pictures_task` | daily at 04:35 (Indian time) |
 | `cleanup-abandoned-model-files` | `printing.tasks.cleanup_abandoned_model_files` | every 3600 s |

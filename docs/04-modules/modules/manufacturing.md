@@ -108,7 +108,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `check-printer-maintenance-reminders` | `manufacturing.tasks.check_printer_maintenance_reminders_task` | daily at 08:00 (Indian time) |
 
