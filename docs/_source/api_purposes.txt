@@ -157,6 +157,7 @@ AdminPageDetailView | PATCH=Change a page ; DELETE=Delete a page
 AdminPagePublishView | Publish a page.
 AdminRedirectListCreateView | GET=List redirects ; POST=Create a redirect
 PublicBannerListView | List banners that are live now.
+PublicSellerInformationView | Who sells, for the Seller information page: names, address, contact details, GST registration and the complaints contact.
 PublicAboutView | Read public About & Contact page settings.
 PublicContactInquiryView | Submit a public contact inquiry.
 PublicBlogListView | List published blog posts.

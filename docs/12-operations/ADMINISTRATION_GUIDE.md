@@ -112,7 +112,9 @@ Do not rely on a publish date in the future: nothing starts it.
 | Where we deliver | *Delivery Areas* | An empty list means everywhere the courier goes |
 | Return window, eligible types, warranty charge | *Return and Warranty Settings* | |
 | Seller, GSTIN | *Sellers* | With any GSTIN the shop charges GST |
-| Where customers may read the legal name | *Sellers*, *Show the legal name in* | Nothing ticked: only on invoices and refund receipts. The law may ask for it on the shop: ask the lawyer ([PROD-118](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-118)) |
+| *Seller information* page (`/seller-information`, linked in the footer) | *Sellers* | It shows the company name, address, state, email, phone, support hours, GST status and, if filled in, the *Complaints contact* and *Email for complaints*. Never the PAN or the bank account |
+| Manufacturer on product pages | *Products*, *Made by us*; for many at once the actions *Made by us: tick for selected* and *untick for selected* | Ticked: name and address come from *Sellers* and follow it. Not ticked: the text in *Manufacturer* |
+| Where customers may read the legal name | *Sellers*, *Show the legal name in* | Nothing ticked: only on invoices and refund receipts. The law may ask for it on the shop: ask the lawyer ([PROD-118](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-118)). When you save a product, policy, About text or email with the name in it, a yellow message says whether customers will see it |
 | WhatsApp button, social media pages | *CMS & Content* → *WhatsApp & Social Media* | Each page has an order and can be switched off |
 
 ## Staff accounts (Admin)

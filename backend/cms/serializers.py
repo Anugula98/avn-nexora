@@ -163,3 +163,19 @@ class AboutSettingsSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["id", "updated_at"]
+
+
+class SellerInformationSerializer(serializers.Serializer):
+    """Empty texts are details that staff have not filled in, or chose not to show."""
+
+    company_name = serializers.CharField()
+    legal_name = serializers.CharField(allow_blank=True)
+    address = serializers.CharField(allow_blank=True)
+    state = serializers.CharField(allow_blank=True)
+    email = serializers.CharField(allow_blank=True)
+    phone = serializers.CharField(allow_blank=True)
+    support_hours = serializers.CharField(allow_blank=True)
+    gst_registered = serializers.BooleanField()
+    gstin = serializers.CharField(allow_blank=True)
+    complaints_name = serializers.CharField(allow_blank=True)
+    complaints_email = serializers.CharField(allow_blank=True)

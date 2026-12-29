@@ -229,6 +229,15 @@ class Product(models.Model):
         db_default="",  # the version before this one adds products without it
         help_text="Where it was made, such as India. The product page shows it.",
     )
+    made_by_us = models.BooleanField(
+        "made by us",
+        default=False,
+        db_default=False,
+        help_text=(
+            "Ticked: the product page names the company and address of the seller record as the "
+            "manufacturer, and follows it when it changes. Not ticked: it shows the text below."
+        ),
+    )
     manufacturer = models.CharField(
         max_length=300,
         blank=True,

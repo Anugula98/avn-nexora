@@ -120,6 +120,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | [API-131](../../07-api/api-modules/cms.md#api-131--get-apiv1cmsnavigation) | GET `/api/v1/cms/navigation/` | Public |
 | [API-132](../../07-api/api-modules/cms.md#api-132--get-apiv1cmspagesslugslug) | GET `/api/v1/cms/pages/<slug:slug>/` | Public |
 | [API-133](../../07-api/api-modules/cms.md#api-133--get-apiv1cmsredirectsresolve) | GET `/api/v1/cms/redirects/resolve/` | Public |
+| [API-403](../../07-api/api-modules/cms.md#api-403--get-apiv1cmsseller) | GET `/api/v1/cms/seller/` | Public |
 | [API-134](../../07-api/api-modules/cms.md#api-134--get-apiv1cmssitemap) | GET `/api/v1/cms/sitemap/` | Public |
 
 ### Django admin screens
