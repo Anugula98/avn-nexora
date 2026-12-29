@@ -445,6 +445,7 @@
   "catalog.VariantPrice": 178,
   "checkout.CheckoutSession": 95,
   "checkout.Seller": 43,
+  "checkout.SellerSignature": 180,
   "cms.AboutSettings": 153,
   "cms.Banner": 146,
   "cms.BlogPost": 39,

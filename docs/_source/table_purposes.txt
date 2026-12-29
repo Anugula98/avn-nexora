@@ -72,6 +72,7 @@ orders.OrderNote | Notes that staff leave each other about an order; the custome
 promotions.Coupon | Discount codes with limits and dates | S
 promotions.CouponRedemption | A coupon used on an order | T Released when the order is cancelled before payment
 checkout.Seller | The legal entity on invoices; an empty GSTIN means no GST is charged | S
+checkout.SellerSignature | Signature pictures shown on invoices and credit notes | T A new picture adds a row; invoices keep pointing at the old one
 checkout.CheckoutSession | A calculated checkout that waits for confirmation | X Not cleaned up automatically
 payments.Payment | A payment of an order at the provider | T
 payments.PaymentEvent | Provider webhooks, stored once each before processing | T

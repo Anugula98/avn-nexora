@@ -12,12 +12,15 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Staff, legal name:** *Sellers* has *Show the legal name in*, with seven places to tick. Nothing is ticked at first. The texts of products and policies stay as they were written; the API replaces the name when it sends them. It finds the name as the seller record spells it. An empty company name now shows as AVN Nexora, not as the legal name. The E-Commerce Rules 2020 appear to ask for the legal name on the shop, so ask the lawyer before launch.
 - **Staff, social media:** *CMS & Content > WhatsApp & Social Media* replaces the page in Wagtail. Add any number of pages, put them in order and switch each one on or off. New: Pinterest, Telegram, Threads and *Other*. The pages set before are copied over as active.
 - **Settings:** `NEXT_PUBLIC_SOCIAL_*` is no longer read; it can be removed. The details for Google on the home page now also take the social media pages from the admin.
-- **Technical:** migrations `checkout.0016` (one field) and `editorial.0013` (one table, copies the older links). The older fields stay.
+- **Technical:** migrations `checkout.0017` (one field) and `editorial.0013` (one table, copies the older links). The older fields stay.
 
 ### 2026-12-29 (new look of invoices, credit notes and emails)
 
 - **Customers:** invoices and credit notes have the shop's mark and colours, a table of products with unit price, and page numbers when there is more than one page. Every email has the matching design, on phones too.
-- **Staff:** the words of the emails did not change, and neither did changes made to them in Django admin. Documents issued before keep their old look. No migrations, no settings to change.
+- **Customers:** the phone menu no longer shows "Sign In" to a customer who is signed in, and the sign-in and register pages offer to continue instead of showing their form.
+- **Staff:** the words of the emails did not change, and neither did changes made to them in Django admin. Documents issued before keep their old look.
+- **Signature:** the seller page in Django admin (Invoices) takes a signature as an upload or an https link. The picture is copied into the database, never gets a public address, and appears on invoices and credit notes issued from then on. The heading of a document is the company name; the legal name is in small print below it.
+- **Migration:** `checkout.0016` adds an empty table and an empty column. No settings to change.
 
 ### 2026-12-29 (fixes from the test order)
 

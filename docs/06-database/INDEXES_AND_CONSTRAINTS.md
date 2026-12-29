@@ -653,6 +653,10 @@ makes for a foreign key or an indexed column.
 
 - `seller_one_default`: UNIQUE (is_default) WHERE (AND: ('is_default', True))
 
+| Index | Columns |
+| --- | --- |
+| (automatic) | `signature_id` |
+
 ### checkout.CheckoutSession
 
 - `chk_subtotal_inr_gte0`: CHECK (AND: ('subtotal_inr__gte', Decimal('0')))

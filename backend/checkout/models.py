@@ -60,6 +60,16 @@ def validate_legal_name_places(value: Any) -> None:
         raise ValidationError("Choose places from the list.")
 
 
+class SellerSignature(models.Model):
+    """A signature for invoices, as a PNG. Never changed or deleted: issued invoices show it."""
+
+    image = models.BinaryField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"Signature {self.pk}"
+
+
 class Seller(models.Model):
     """A legal entity that sells: its details go on invoices and decide the GST split.
 
@@ -170,6 +180,14 @@ class Seller(models.Model):
         max_length=255,
         blank=True,
         default="Subject to Bengaluru jurisdiction.",
+    )
+    signature = models.ForeignKey(
+        SellerSignature,
+        null=True,
+        blank=True,
+        editable=False,  # the form uploads one
+        on_delete=models.PROTECT,
+        related_name="+",
     )
     requires_professional_review = models.BooleanField(default=True)
     is_default = models.BooleanField(

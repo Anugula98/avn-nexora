@@ -5,6 +5,25 @@
 
 Module: [checkout](../../04-modules/modules/checkout.md).
 
+## DB-180 · checkout.SellerSignature
+
+Signature pictures shown on invoices and credit notes.
+
+| | |
+| --- | --- |
+| Table | `checkout_sellersignature` |
+| Primary key | `id` |
+| Owner | `checkout`: other modules go through its services |
+| Lifecycle | Business record. Kept; no automatic deletion exists. A new picture adds a row; invoices keep pointing at the old one |
+| Points to | — |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `image` | bytea | No | — | — |
+| `created_at` | timestamp with time zone | No | now | — |
+
 ## DB-043 · checkout.Seller
 
 The legal entity on invoices; an empty GSTIN means no GST is charged.
@@ -15,7 +34,7 @@ The legal entity on invoices; an empty GSTIN means no GST is charged.
 | Primary key | `id` |
 | Owner | `checkout`: other modules go through its services |
 | Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
-| Points to | — |
+| Points to | [`checkout.SellerSignature`](checkout.md#db-180--checkoutsellersignature) |
 | Used by | — |
 
 | Column | Type | Null | Default | Notes |
@@ -46,6 +65,7 @@ The legal entity on invoices; an empty GSTIN means no GST is charged.
 | `invoice_prefix` | varchar(3) | No | `'INV'` | unique; Up to 3 characters. Used from the next financial year: a year that has started keeps its series. |
 | `credit_note_prefix` | varchar(3) | No | `'CN'` | unique; As for the invoice prefix. |
 | `invoice_footer` | varchar(255) | No | `'Subject to Bengaluru jurisdiction.'` | — |
+| `signature_id` | bigint | Yes | — | → [`checkout.SellerSignature`](checkout.md#db-180--checkoutsellersignature), on delete PROTECT; index |
 | `requires_professional_review` | boolean | No | `True` | — |
 | `is_default` | boolean | No | `False` | The seller used for new orders. |
 | `updated_at` | timestamp with time zone | No | now | set on every save |

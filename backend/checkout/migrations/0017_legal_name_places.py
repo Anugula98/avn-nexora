@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("checkout", "0015_order_alert_emails"),
+        ("checkout", "0016_seller_signature"),
     ]
 
     operations = [

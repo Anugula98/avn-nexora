@@ -167,6 +167,7 @@ Diagrams: [entity relationship diagram](ENTITY_RELATIONSHIP_DIAGRAM.md).
 
 | From | Column | To | Kind | On delete |
 | --- | --- | --- | --- | --- |
+| [`checkout.Seller`](tables/checkout.md#db-043--checkoutseller) | `signature_id` | [`checkout.SellerSignature`](tables/checkout.md#db-180--checkoutsellersignature) | many-to-one, optional | PROTECT |
 | [`checkout.CheckoutSession`](tables/checkout.md#db-095--checkoutcheckoutsession) | `confirmed_order_id` | [`orders.Order`](tables/orders.md#db-089--ordersorder) | many-to-one, optional | PROTECT |
 
 ## payments

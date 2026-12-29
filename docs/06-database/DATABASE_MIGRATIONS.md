@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**192 migrations** in 30 modules.
+**193 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -37,7 +37,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | banners | 2 | `0002_light_pictures` |
 | cart | 3 | `0003_personal_text` |
 | catalog | 26 | `0026_ask_for_the_text` |
-| checkout | 16 | `0016_legal_name_places` |
+| checkout | 17 | `0017_legal_name_places` |
 | cms | 2 | `0002_aboutsettings` |
 | common | 9 | `0009_scheduled_jobs` |
 | editorial | 13 | `0013_social_links` |
