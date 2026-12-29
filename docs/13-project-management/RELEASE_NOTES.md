@@ -6,6 +6,14 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (fixes from the test order)
+
+- **Customers:** the invoice shows its date, the product names, the buyer's address and the total in words. The credit note also shows the seller, the buyer and the returned products. Documents issued before keep their old look.
+- **Customers:** courier updates use plain words, such as *Parcel registered with the courier* instead of *manifested*.
+- **Fixed:** a return could not be approved when the courier refused the pickup. Staff can now approve it for the customer to send back: the email gives the seller's address and says who pays.
+- **Fixed:** staff screens booked a parcel without a known box as 20x20x20 cm. They now ask for the weight and size on the order's OMS page.
+- **Staff:** the screen for a return names the products and what was paid for them. The seller's address must be filled in. No migrations, no settings to change.
+
 ### 2026-12-29 (daily jobs run at a fixed time)
 
 - **Fixed:** the ten daily jobs waited 24 hours from the last start of the scheduler, and every deploy started that wait again. With a deploy a day they never ran: the payment and stock checks and the clean-up of old data. They now run between 4:00 and 4:40 at night, the printer maintenance reminder at 8:00 (Indian time).

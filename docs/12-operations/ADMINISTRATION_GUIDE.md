@@ -33,7 +33,7 @@ Screens for money and history are read only. Use their actions instead.
 
 ## Orders
 
-**Ship an order.** *Orders* → tick the order → action *Create shipment (marks the order shipped)* → check weight and box → confirm. The tracking number appears and the customer gets an email. With Delhivery, print the label in its panel.
+**Ship an order.** *Orders* → tick the order → action *Create shipment (marks the order shipped)*. It books straight away when the catalogue has the weight and box of every product. Otherwise, such as for printed products, it asks you to open the order in the OMS (*Manage*): type the weight and size of the packed parcel, then *Create Shipment*. Use the same screen when your box differs from the catalogue. The tracking number appears and the customer gets an email. With Delhivery, print the label in its panel.
 
 - "The courier is not set up": the login is missing on the server.
 - "No print job has passed quality check": finish the print job first.
@@ -48,7 +48,7 @@ Screens for money and history are read only. Use their actions instead.
 ## Returns
 
 1. *Returns* → open the request and look at the photos.
-2. *Approve return (books reverse pickup)*. The courier collects the parcel.
+2. *Approve return (books reverse pickup)*. The courier collects the parcel. When the courier refuses the pickup: *Approve return (customer sends it back, no pickup)*. The customer gets an email with the seller's address and who pays, as in the returns policy.
 3. When it arrives: *Inspect and refund / reject*. Choose full, partial with an amount, or reject. Tick restock only if the item can be sold again.
 
 The refund leaves at once and cannot be undone. A partial refund also closes the order as *refunded*.

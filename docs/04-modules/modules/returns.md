@@ -75,6 +75,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `create_return_request` | `returns/services.py` | Validate return window & eligible product types, then create ReturnRequest. |
 | `add_return_photo` | `returns/services.py` | Store a customer's photo privately while the return is still waiting for a decision. |
 | `purge_old_return_photos` | `returns/services.py` | Delete the photos of returns that ended before ``older_than``; the return stays. |
+| `returned_items` | `returns/services.py` | What comes back, as (product and quantity, what the customer paid for it with GST). |
 | `approve_return_request` | `returns/services.py` | Approve return, schedule reverse pickup via ShippingProvider, and transition order. |
 | `inspect_and_decide_return` | `returns/services.py` | Record inspection, optionally restock, issue refund + credit note, and update order. |
 | `register_warranty` | `returns/services.py` | — |
@@ -107,7 +108,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Screen | Own actions |
 | --- | --- |
 | return policy settingss | — |
-| return requests | Approve return (books reverse pickup); Inspect and refund / reject |
+| return requests | Approve return (books reverse pickup); Approve return (customer sends it back, no pickup); Inspect and refund / reject |
 | warranty registrations | — |
 | warranty claims | Approve selected warranty claims; Reject selected warranty claims; Complete approved warranty claims |
 

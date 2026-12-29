@@ -49,7 +49,7 @@ Record the inspection of a return, and refund or reject it.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `returns.views.AdminReturnInspectView` |
 | Services | `returns.services.inspect_and_decide_return` |
-| Related tables | `audit.AuditLog`, `events.DomainEvent`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.Warehouse`, `orders.Order`, `orders.OrderStatusHistory`, `payments.Payment`, `payments.ReconciliationMismatch`, `payments.Refund`, `returns.ReturnRequest` |
+| Related tables | `audit.AuditLog`, `events.DomainEvent`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.Warehouse`, `orders.Order`, `orders.OrderLine`, `orders.OrderStatusHistory`, `payments.Payment`, `payments.ReconciliationMismatch`, `payments.Refund`, `returns.ReturnRequest` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Parameters**
