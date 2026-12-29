@@ -8,6 +8,7 @@ from typing import Any
 from django.conf import settings
 from django.contrib.postgres.search import SearchVectorField
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -198,6 +199,25 @@ class Product(models.Model):
             "You print it after the order, so it never sells out and needs no stock. The shop "
             "shows the lead time instead."
         ),
+    )
+    personal_text_label = models.CharField(
+        "text to ask for",
+        max_length=80,
+        blank=True,
+        default="",
+        db_default="",  # the version before this one adds products without it
+        help_text=(
+            "For a personalised product, such as “Name on the bookmark”. The customer must fill "
+            "it in before the product goes into the cart, and you see it on the order. Leave it "
+            "empty for no text box."
+        ),
+    )
+    personal_text_max = models.PositiveSmallIntegerField(
+        "longest text",
+        default=40,
+        db_default=40,
+        validators=[MinValueValidator(1), MaxValueValidator(120)],
+        help_text="How many characters fit, counting spaces. At most 120.",
     )
     min_order_quantity = models.PositiveIntegerField(default=1)
     weight_grams = models.PositiveIntegerField(null=True, blank=True)

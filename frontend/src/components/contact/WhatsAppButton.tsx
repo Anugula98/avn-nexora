@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 import { WhatsAppIcon } from "@/components/ui/social-icons";
 import type { WhatsAppChat } from "@/services/about";
 
-/** Not where it would cover a payment, and not on the staff pages. */
-const HIDDEN = ["/checkout", "/admin"];
+/** Not where it would cover the way to a payment, and not on the staff pages. */
+const HIDDEN = ["/cart", "/checkout", "/admin"];
 
 /** The round button at the bottom of every page. On a product page the message names the product. */
 export function WhatsAppButton({ chat, siteUrl }: { chat?: WhatsAppChat | null; siteUrl?: string }) {

@@ -43,6 +43,36 @@ def get_existing_cart(request: HttpRequest) -> Cart | None:
     return get_cart_for_owner(session_key=request.session.session_key)
 
 
+def _clean_personal_text(text: str | None, *, kept: str, v_info: dict[str, Any]) -> str:
+    """The text for a personalised product; ``None`` keeps the one the cart already has."""
+    label = v_info["personal_text_label"]
+    if not label:
+        return ""
+    cleaned = " ".join((kept if text is None else text).split())
+    if not cleaned:
+        raise ValidationError(
+            f"{v_info['product_name']} is made with your text. "
+            f"Open the product and fill in “{label}”."
+        )
+    longest = min(int(v_info["personal_text_max"]), 120)
+    if len(cleaned) > longest:
+        raise ValidationError(f"“{label}” can have at most {longest} characters.")
+    if not cleaned.isprintable():
+        raise ValidationError(f"“{label}” has a character that we cannot print.")
+    return cleaned
+
+
+def missing_personal_text(items: list[dict[str, Any]]) -> str:
+    """Why this cart cannot be ordered yet, or "" when every text is there."""
+    for item in items:
+        if item["personal_text_label"] and not item["personal_text"]:
+            return (
+                f"{item['product_name']} is made with your text. Open the product, fill in "
+                f"“{item['personal_text_label']}” and add it to your cart again."
+            )
+    return ""
+
+
 def get_cart_summary(cart: Cart) -> dict[str, Any]:
     """Read cart and re-validate current prices and stock availability."""
     items = list(cart.items.all())
@@ -50,6 +80,7 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
     variants_map = get_variants_by_ids(variant_ids)
     stock_map = get_stock_status_map(variant_ids)
     held = get_held_quantities(cart.owner_key()) if items else {}
+    pictures = get_variant_pictures(variant_ids) if items else {}
 
     serialized_items: list[dict[str, Any]] = []
     warnings: list[str] = []
@@ -104,8 +135,15 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
                 "gst_rate": str(v_info["gst_rate"]),
                 "line_total_inr": str(line_total),
                 "stock_status": "in_stock" if holds_enough else s_info["status"],
+                "colour_hex": v_info["colour_hex"],
+                "personal_text_label": v_info["personal_text_label"],
+                "personal_text": item.personal_text if v_info["personal_text_label"] else "",
+                **pictures[item.variant_id],
             }
         )
+
+    if problem := missing_personal_text(serialized_items):
+        warnings.append(problem)
 
     return {
         "cart_id": cart.pk,
@@ -123,13 +161,19 @@ def _delivery_from(weight: int, weight_missing: bool) -> str | None:
 
 
 @transaction.atomic
-def add_or_update_cart_item(*, cart: Cart, variant_id: int, quantity: int) -> CartItem:
+def add_or_update_cart_item(
+    *, cart: Cart, variant_id: int, quantity: int, personal_text: str | None = None
+) -> CartItem:
     if quantity <= 0 or quantity > MAX_ITEM_QUANTITY:
         raise ValidationError(f"Quantity must be between 1 and {MAX_ITEM_QUANTITY}.")
 
     v_info = get_variant_info(variant_id)
     if v_info is None:
         raise ValidationError("Variant not found or inactive.")
+    before = CartItem.objects.filter(cart=cart, variant_id=variant_id).first()
+    text = _clean_personal_text(
+        personal_text, kept=before.personal_text if before else "", v_info=v_info
+    )
 
     reserve_stock(
         variant_id=variant_id,
@@ -143,6 +187,7 @@ def add_or_update_cart_item(*, cart: Cart, variant_id: int, quantity: int) -> Ca
         defaults={
             "quantity": quantity,
             "unit_price_snapshot": Decimal(str(v_info["price_inr"])),
+            "personal_text": text,
         },
     )
     return item
@@ -176,6 +221,7 @@ def merge_guest_cart(*, session_key: str | None, user_id: int) -> None:
                 cart=user_cart,
                 variant_id=g_item.variant_id,
                 quantity=new_qty,
+                personal_text=g_item.personal_text or None,
             )
         except ValidationError:
             pass

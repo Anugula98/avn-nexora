@@ -17,7 +17,7 @@ const illustrations: Record<string, { src: string; alt: string } | undefined> = 
   "rapid-prototyping": { src: "/storefront/pages/phone-case.webp", alt: "Red phone case with a honeycomb back" },
   "fdm-3d-printing": { src: "/storefront/print-head.webp", alt: "Print head building a blue impeller" },
   "small-batches": { src: "/storefront/pages/corp.webp", alt: "Rows of printed gears in white, blue and orange" },
-  "models-and-miniatures": { src: "/storefront/pages/family.webp", alt: "Printed vase and gear in front of filament spools" },
+  "models-and-miniatures": { src: "/storefront/pages/miniatures.webp", alt: "Miniature of the Gateway of India" },
 };
 
 const anchor = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

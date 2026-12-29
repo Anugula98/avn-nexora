@@ -49,6 +49,7 @@ A variant and quantity in a cart.
 | `variant_id` | bigint | No | — | index |
 | `quantity` | integer | No | `1` | — |
 | `unit_price_snapshot` | numeric(12, 2) | No | — | — |
+| `personal_text` | varchar(120) | No | `''` | — |
 | `updated_at` | timestamp with time zone | No | now | set on every save |
 
 **Constraints**

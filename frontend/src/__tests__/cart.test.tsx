@@ -27,6 +27,14 @@ describe("cart page", () => {
     expect(screen.getByRole("link", { name: "Proceed to Checkout" })).toHaveAttribute("href", "/checkout");
   });
 
+  it("shows a picture of the product and the customer's own text", async () => {
+    mockApi([{ path: "/cart/", body: cart({ image_url: "/bookmark.webp", product_type: "printed_product", personal_text: "Kavya" } as never) }]);
+    render(<CartPage />);
+    const row = await screen.findByRole("listitem");
+    expect(row.querySelector("img")?.getAttribute("src")).toContain("bookmark.webp");
+    expect(row).toHaveTextContent("Your text: Kavya");
+  });
+
   it("does not mention GST when the seller charges none", async () => {
     mockApi([{ path: "/cart/", body: cart({ gst_rate: "0.00" }) }]);
     const { container } = render(<CartPage />);

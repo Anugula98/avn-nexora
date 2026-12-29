@@ -175,10 +175,11 @@ export default function PersonalisedProductsPage() {
       {notOffered ? (
         <EmptyState
           icon={icons.personalised}
-          title="Personalised products are not offered yet"
-          text="Send us your idea as a custom print request and we will quote a price."
+          title="Find our personalised gifts in the shop"
+          text="Name plates, bookmarks and more. For your own idea, ask us for a quote."
         >
-          <Link href="/custom-print" className={buttonVariants()}>Ask for a quote</Link>
+          <Link href="/categories/personalised-gifts" className={buttonVariants()}>See personalised gifts</Link>
+          <Link href="/custom-print" className={buttonVariants({ variant: "outline" })}>Ask for a quote</Link>
         </EmptyState>
       ) : typesFailed ? (
         <ErrorState title="The products could not be loaded" onRetry={() => window.location.reload()} />

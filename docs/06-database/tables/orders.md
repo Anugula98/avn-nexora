@@ -91,6 +91,7 @@ What was ordered, with price and tax at that moment.
 | `sku` | varchar(64) | No | — | — |
 | `name` | varchar(200) | No | — | — |
 | `variant_title` | varchar(150) | No | — | — |
+| `personal_text` | varchar(120) | No | `''` | Print this on every piece of the line. |
 | `quantity` | integer | No | — | — |
 | `unit_price_inr` | numeric(12, 2) | No | — | — |
 | `gst_rate` | numeric(5, 2) | No | — | — |

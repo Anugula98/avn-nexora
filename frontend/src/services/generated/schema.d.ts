@@ -4870,6 +4870,16 @@ export interface components {
              * @description You print it after the order, so it never sells out and needs no stock. The shop shows the lead time instead.
              */
             made_to_order?: boolean;
+            /**
+             * Text to ask for
+             * @description For a personalised product, such as “Name on the bookmark”. The customer must fill it in before the product goes into the cart, and you see it on the order. Leave it empty for no text box.
+             */
+            personal_text_label?: string;
+            /**
+             * Longest text
+             * @description How many characters fit, counting spaces. At most 120.
+             */
+            personal_text_max?: number;
             min_order_quantity?: number;
             weight_grams?: number | null;
             dimensions_cm?: string;
@@ -5303,6 +5313,11 @@ export interface components {
             /** Format: decimal */
             line_total_inr: string;
             stock_status: string;
+            product_type: string;
+            image_url: string;
+            colour_hex: string;
+            personal_text_label: string;
+            personal_text: string;
         };
         CartSummary: {
             cart_id: number;
@@ -6559,6 +6574,11 @@ export interface components {
             readonly sku: string;
             readonly name: string;
             readonly variant_title: string;
+            /**
+             * Customer's text
+             * @description Print this on every piece of the line.
+             */
+            readonly personal_text: string;
             readonly quantity: number;
             /** Format: decimal */
             readonly unit_price_inr: string;
@@ -6893,6 +6913,16 @@ export interface components {
              * @description You print it after the order, so it never sells out and needs no stock. The shop shows the lead time instead.
              */
             made_to_order?: boolean;
+            /**
+             * Text to ask for
+             * @description For a personalised product, such as “Name on the bookmark”. The customer must fill it in before the product goes into the cart, and you see it on the order. Leave it empty for no text box.
+             */
+            personal_text_label?: string;
+            /**
+             * Longest text
+             * @description How many characters fit, counting spaces. At most 120.
+             */
+            personal_text_max?: number;
             min_order_quantity?: number;
             weight_grams?: number | null;
             dimensions_cm?: string;
@@ -7584,6 +7614,16 @@ export interface components {
              * @description You print it after the order, so it never sells out and needs no stock. The shop shows the lead time instead.
              */
             made_to_order: boolean;
+            /**
+             * Text to ask for
+             * @description For a personalised product, such as “Name on the bookmark”. The customer must fill it in before the product goes into the cart, and you see it on the order. Leave it empty for no text box.
+             */
+            personal_text_label: string;
+            /**
+             * Longest text
+             * @description How many characters fit, counting spaces. At most 120.
+             */
+            personal_text_max: number;
             min_order_quantity: number;
             is_demo: boolean;
             is_bundle: boolean;
@@ -7662,6 +7702,16 @@ export interface components {
              * @description You print it after the order, so it never sells out and needs no stock. The shop shows the lead time instead.
              */
             made_to_order: boolean;
+            /**
+             * Text to ask for
+             * @description For a personalised product, such as “Name on the bookmark”. The customer must fill it in before the product goes into the cart, and you see it on the order. Leave it empty for no text box.
+             */
+            personal_text_label: string;
+            /**
+             * Longest text
+             * @description How many characters fit, counting spaces. At most 120.
+             */
+            personal_text_max: number;
             min_order_quantity: number;
             is_demo: boolean;
             is_bundle: boolean;
