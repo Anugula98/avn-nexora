@@ -53,7 +53,7 @@ export function Footer({ groups, published, company }: {
             <p className="mb-3.5 text-muted-foreground">Imagine. Print. Create.</p>
             <p className="max-w-[18.75rem] text-[0.9375rem] text-muted-foreground">Pay by UPI, card, net banking or wallet through Razorpay.</p>
             <ContactList contact={contact} className="mt-4" />
-            <SocialLinks items={company?.social ?? []} className="mt-5" />
+            <SocialLinks place="footer" items={company?.social ?? []} className="mt-5" />
           </div>
           <nav aria-label="Footer" className="store-footer-columns">
             {links.map((group) => (

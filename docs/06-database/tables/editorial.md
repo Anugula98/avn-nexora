@@ -176,7 +176,12 @@ Social media pages of the shop: order, and active or not.
 | `name` | varchar(40) | No | — | Read out for the icon. Empty: the name of the network. Needed for Other. |
 | `address` | varchar(200) | No | — | The name, such as @avnnexora, or the full https:// link. YouTube also asks the visitor to subscribe. |
 | `is_active` | boolean | No | `True` | Not ticked: it stays here, hidden from customers. |
+| `in_footer` | boolean | No | `True` | — |
+| `on_about` | boolean | No | `True` | — |
+| `on_support` | boolean | No | `False` | — |
 | `position` | integer | No | `0` | Lower numbers come first. 0 on a new link: last. |
+| `check_result` | varchar(10) | No | `''` | one of `opens`, `missing`, `unknown` |
+| `checked_at` | timestamp with time zone | Yes | — | — |
 
 ## DB-171 · editorial.AboutPage
 
