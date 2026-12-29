@@ -9465,6 +9465,19 @@ components:
           title: Printed to order
           description: You print it after the order, so it never sells out and needs
             no stock. The shop shows the lead time instead.
+        personal_text_label:
+          type: string
+          title: Text to ask for
+          description: For a personalised product, such as “Name on the bookmark”.
+            The customer must fill it in before the product goes into the cart, and
+            you see it on the order. Leave it empty for no text box.
+          maxLength: 80
+        personal_text_max:
+          type: integer
+          maximum: 120
+          minimum: 1
+          title: Longest text
+          description: How many characters fit, counting spaces. At most 120.
         min_order_quantity:
           type: integer
           maximum: 2147483647
@@ -10645,6 +10658,16 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
         stock_status:
           type: string
+        product_type:
+          type: string
+        image_url:
+          type: string
+        colour_hex:
+          type: string
+        personal_text_label:
+          type: string
+        personal_text:
+          type: string
       required:
       - variant_id
       - sku
@@ -10656,6 +10679,11 @@ components:
       - gst_rate
       - line_total_inr
       - stock_status
+      - product_type
+      - image_url
+      - colour_hex
+      - personal_text_label
+      - personal_text
     CartSummary:
       type: object
       properties:
@@ -14035,6 +14063,11 @@ components:
         variant_title:
           type: string
           readOnly: true
+        personal_text:
+          type: string
+          readOnly: true
+          title: Customer's text
+          description: Print this on every piece of the line.
         quantity:
           type: integer
           readOnly: true
@@ -14073,6 +14106,7 @@ components:
       - sku
       - name
       - variant_title
+      - personal_text
       - quantity
       - unit_price_inr
       - gst_rate
@@ -14820,6 +14854,19 @@ components:
           title: Printed to order
           description: You print it after the order, so it never sells out and needs
             no stock. The shop shows the lead time instead.
+        personal_text_label:
+          type: string
+          title: Text to ask for
+          description: For a personalised product, such as “Name on the bookmark”.
+            The customer must fill it in before the product goes into the cart, and
+            you see it on the order. Leave it empty for no text box.
+          maxLength: 80
+        personal_text_max:
+          type: integer
+          maximum: 120
+          minimum: 1
+          title: Longest text
+          description: How many characters fit, counting spaces. At most 120.
         min_order_quantity:
           type: integer
           maximum: 2147483647
@@ -16659,6 +16706,19 @@ components:
           title: Printed to order
           description: You print it after the order, so it never sells out and needs
             no stock. The shop shows the lead time instead.
+        personal_text_label:
+          type: string
+          title: Text to ask for
+          description: For a personalised product, such as “Name on the bookmark”.
+            The customer must fill it in before the product goes into the cart, and
+            you see it on the order. Leave it empty for no text box.
+          maxLength: 80
+        personal_text_max:
+          type: integer
+          maximum: 120
+          minimum: 1
+          title: Longest text
+          description: How many characters fit, counting spaces. At most 120.
         min_order_quantity:
           type: integer
           maximum: 2147483647
@@ -16787,6 +16847,8 @@ components:
       - warranty_months
       - lead_time_days
       - made_to_order
+      - personal_text_label
+      - personal_text_max
       - min_order_quantity
       - is_demo
       - is_bundle
@@ -16897,6 +16959,19 @@ components:
           title: Printed to order
           description: You print it after the order, so it never sells out and needs
             no stock. The shop shows the lead time instead.
+        personal_text_label:
+          type: string
+          title: Text to ask for
+          description: For a personalised product, such as “Name on the bookmark”.
+            The customer must fill it in before the product goes into the cart, and
+            you see it on the order. Leave it empty for no text box.
+          maxLength: 80
+        personal_text_max:
+          type: integer
+          maximum: 120
+          minimum: 1
+          title: Longest text
+          description: How many characters fit, counting spaces. At most 120.
         min_order_quantity:
           type: integer
           maximum: 2147483647
@@ -16935,6 +17010,8 @@ components:
       - warranty_months
       - lead_time_days
       - made_to_order
+      - personal_text_label
+      - personal_text_max
       - min_order_quantity
       - is_demo
       - is_bundle

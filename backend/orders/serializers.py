@@ -22,6 +22,7 @@ class OrderLineSerializer(serializers.ModelSerializer):
             "sku",
             "name",
             "variant_title",
+            "personal_text",
             "quantity",
             "unit_price_inr",
             "gst_rate",

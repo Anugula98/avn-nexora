@@ -157,6 +157,14 @@ class OrderLine(models.Model):
     sku = models.CharField(max_length=64)
     name = models.CharField(max_length=200)
     variant_title = models.CharField(max_length=150)
+    personal_text = models.CharField(
+        "customer's text",
+        max_length=120,
+        blank=True,
+        default="",
+        db_default="",  # the version before this one adds lines without it
+        help_text="Print this on every piece of the line.",
+    )
     quantity = models.PositiveIntegerField()
     unit_price_inr = models.DecimalField(max_digits=12, decimal_places=2)
     gst_rate = models.DecimalField(max_digits=5, decimal_places=2)

@@ -177,7 +177,7 @@ export function OrderDetails({ number }: { number: string }) {
     for (const line of order.lines) {
       if (line.variant_id === null) { missed.push(line.name); continue; }
       try {
-        await addToCart(line.variant_id, line.quantity);
+        await addToCart(line.variant_id, line.quantity, line.personal_text || undefined);
       } catch {
         missed.push(line.name);
       }
@@ -440,6 +440,7 @@ export function OrderDetails({ number }: { number: string }) {
                         ) : line.name}
                       </p>
                       <p className="text-sm text-slate-400">{line.variant_title && `${line.variant_title} · `}Qty {line.quantity}</p>
+                      {line.personal_text && <p className="break-words text-sm">Your text: <strong>{line.personal_text}</strong></p>}
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2">

@@ -66,6 +66,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- | --- |
 | `get_or_create_cart` | `cart/services.py` | — |
 | `get_existing_cart` | `cart/services.py` | — |
+| `missing_personal_text` | `cart/services.py` | Why this cart cannot be ordered yet, or "" when every text is there. |
 | `get_cart_summary` | `cart/services.py` | Read cart and re-validate current prices and stock availability. |
 | `add_or_update_cart_item` | `cart/services.py` | — |
 | `remove_cart_item` | `cart/services.py` | — |
@@ -104,6 +105,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [b2b](b2b.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [inventory](inventory.md)
 - **Used by:** [accounts](accounts.md), [checkout](checkout.md), [notifications](notifications.md), [orders](orders.md)
-- **Tests** in `backend/cart/tests/`: `test_cart.py`, `test_delivery_estimate.py`
+- **Tests** in `backend/cart/tests/`: `test_cart.py`, `test_delivery_estimate.py`, `test_personal_text.py`
 
 <!-- generated:end -->

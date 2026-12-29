@@ -21,6 +21,8 @@ class CartItem(models.Model):
     variant_id = models.PositiveBigIntegerField(db_index=True)
     quantity = models.PositiveIntegerField(default=1)
     unit_price_snapshot = models.DecimalField(max_digits=12, decimal_places=2)
+    # What the customer wants on a personalised product, the same on every piece of this line.
+    personal_text = models.CharField(max_length=120, blank=True, default="", db_default="")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

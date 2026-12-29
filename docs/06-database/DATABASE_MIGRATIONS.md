@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**184 migrations** in 30 modules.
+**189 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -35,12 +35,12 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | audit | 1 | `0001_initial` |
 | b2b | 6 | `0006_f1_db_constraints` |
 | banners | 2 | `0002_light_pictures` |
-| cart | 2 | `0002_f1_db_constraints` |
-| catalog | 24 | `0024_product_origin` |
+| cart | 3 | `0003_personal_text` |
+| catalog | 26 | `0026_ask_for_the_text` |
 | checkout | 15 | `0015_order_alert_emails` |
 | cms | 2 | `0002_aboutsettings` |
 | common | 8 | `0008_ordering_paused_flag` |
-| editorial | 11 | `0011_service_active_and_more_photos` |
+| editorial | 12 | `0012_materials_we_print` |
 | events | 1 | `0001_initial` |
 | inventory | 6 | `0006_f1_db_constraints` |
 | invoices | 8 | `0008_seller_required` |
@@ -49,7 +49,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | manufacturing | 9 | `0009_printjob_cancelled_status` |
 | media_master | 7 | `0007_mediaasset_is_illustration` |
 | notifications | 6 | `0006_reminder_emails` |
-| orders | 13 | `0013_ordernote` |
+| orders | 14 | `0014_personal_text` |
 | payments | 8 | `0008_p15_backfill_captured_at` |
 | pricing | 4 | `0004_f1_db_constraints` |
 | printing | 9 | `0009_printinfilloption_note_printlayerheight_note_and_more` |
@@ -80,6 +80,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | catalog | `0013_f1_db_constraints` | Python | Yes |
 | catalog | `0017_fill_3d_models` | Python | Yes |
 | catalog | `0023_variant_price` | Python | Yes |
+| catalog | `0026_ask_for_the_text` | Python | Yes |
 | checkout | `0003_f1_prepare_foreign_keys` | Python | Yes |
 | checkout | `0004_f1_foreign_key_constraints` | Python | Yes |
 | checkout | `0005_f1_db_constraints` | Python | Yes |
@@ -96,6 +97,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | editorial | `0005_add_policy_and_about_pages` | Python | Yes |
 | editorial | `0008_menu_services_social` | Python | Yes |
 | editorial | `0010_longer_services` | Python | Yes |
+| editorial | `0012_materials_we_print` | Python | Yes |
 | inventory | `0003_seed_default_warehouse_and_policies` | Python | Yes |
 | inventory | `0005_f1_merge_legacy_stock` | Python | Yes |
 | inventory | `0006_f1_db_constraints` | Python | Yes |

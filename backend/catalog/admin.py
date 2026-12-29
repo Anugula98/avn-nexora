@@ -784,6 +784,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 "classes": ("tab",),
                 "fields": (
                     ("made_to_order", "lead_time_days"),
+                    ("personal_text_label", "personal_text_max"),
                     ("warranty_months", "min_order_quantity"),
                     ("weight_grams", "dimensions_cm"),
                     "country_of_origin",
@@ -889,6 +890,8 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 warranty_months=src.warranty_months,
                 lead_time_days=src.lead_time_days,
                 made_to_order=src.made_to_order,
+                personal_text_label=src.personal_text_label,
+                personal_text_max=src.personal_text_max,
                 min_order_quantity=src.min_order_quantity,
                 weight_grams=src.weight_grams,
                 dimensions_cm=src.dimensions_cm,

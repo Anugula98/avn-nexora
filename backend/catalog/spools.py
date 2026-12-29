@@ -13,6 +13,7 @@ from django.db.models import Prefetch
 
 from catalog.models import AttributeValue, Product, ProductVariant
 from catalog.services import public_products
+from inventory.services import get_in_stock_variant_ids
 
 _PACK_WEIGHT = re.compile(r"\(\s*(\d+)\s*[×x]\s*([^)]+?)\s*spools?\s*\)", re.IGNORECASE)
 _PACK_NAME = re.compile(r"\s*\b\d+\s*(?:spools?\s*)?packs?\b", re.IGNORECASE)
@@ -76,6 +77,7 @@ def spool_prices() -> dict[str, Any] | None:
         return None
     label = min(ready, key=lambda name: (-len(ready[name]), ready[name][1][0], name))
     single, one = ready[label][1]
+    stocked = set(get_in_stock_variant_ids())
     return {
         "label": label,
         "spool_size": _net_weight(one),
@@ -87,6 +89,7 @@ def spool_prices() -> dict[str, Any] | None:
                 "saving_inr": str(max(single * spools - price, Decimal("0.00"))),
                 "name": product.name,
                 "slug": product.slug,
+                "in_stock": any(variant.pk in stocked for variant in product.variants.all()),
             }
             for spools, (price, product) in sorted(ready[label].items())
         ],

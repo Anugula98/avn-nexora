@@ -9,7 +9,7 @@ type Suggestion = { name: string; href: string; kind: "Category" | "Product"; ic
 
 /** The words of the box, in this order; a kind that is not on sale is left out. */
 const searchWords: [type: string, word: string][] = [
-  ["printer", "printers"], ["filament", "filament"], ["resin", "resin"], ["scanner", "scanners"],
+  ["printer", "printers"], ["filament", "filament"], ["printed_product", "3D prints"], ["resin", "resin"], ["scanner", "scanners"],
   ["accessory", "accessories"], ["spare_part", "spare parts"],
 ];
 
