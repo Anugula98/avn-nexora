@@ -6,6 +6,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (checkout when the courier is silent)
+
+- **Fixed:** when the courier did not answer, every customer waited up to 30 seconds, and a few of them could stop the shop for everyone. Now the first waits about 8 seconds and the next ones not at all; Sentry tells the owner.
+- **Fixed:** the checkout then charged INR 149 for heavy parcels too. It charges the price for the weight now, as the product page says.
+- **Fixed:** when the total changed between the summary and the payment, for example the delivery charge, the order was made with another total than the customer had seen. The customer is asked first now.
+- **Faster:** fewer database questions for a cart with several products. No migrations, no settings to change.
+
 ### 2026-12-29 (copies of the shop say that they are tests)
 
 - **Visitors:** a copy of the shop on Render or Vercel shows *This is a test shop* with a link to avnnexora.com, and search engines are asked to leave it out. The real shop is unchanged.

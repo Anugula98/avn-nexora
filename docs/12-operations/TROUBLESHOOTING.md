@@ -44,7 +44,7 @@ Read the last lines of the log.
 | "suspicious order/consignee" | Delhivery does not believe the address or phone | Check with the customer |
 | Value from INR 50,000 refused | E-way bill needed | Book it in Delhivery's panel |
 | Status does not change | Worker stopped, or pickup not done | Check the worker, then the courier's site |
-| Checkout always shows INR 149 | Courier does not answer | Look in the log |
+| Checkout never shows less than INR 149 for delivery | Courier does not answer | Look in the log |
 
 ## Files and pictures
 

@@ -84,6 +84,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `invalidate_tax_cache` | `tax/services.py` | — |
 | `validate_gstin_format` | `tax/services.py` | Validate 15-char Indian GSTIN format + checksum + state code (not live GSTN check). |
 | `resolve_tax_for_item` | `tax/services.py` | Resolve verified tax classification: Variant -> Product -> Legacy -> Unresolved. |
+| `resolve_jurisdiction` | `tax/services.py` | — |
 | `calculate_gst_breakdown` | `tax/services.py` | Compute Decimal-exact GST breakdown (inclusive/exclusive, CGST/SGST/UTGST/IGST, Cess). |
 | `verify_tax_object` | `tax/services.py` | — |
 | `get_missing_and_unverified_classifications` | `tax/services.py` | Return products/variants without verified active tax mappings. |
