@@ -6,6 +6,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (copies of the shop say that they are tests)
+
+- **Visitors:** a copy of the shop on Render or Vercel shows *This is a test shop* with a link to avnnexora.com, and search engines are asked to leave it out. The real shop is unchanged.
+
 ### 2026-12-29 (payment failures reach the owner)
 
 - **Alerts:** Sentry is told when Razorpay does not answer, refuses the keys or has none, when several webhooks are refused, and when a payment differs from Razorpay. Before, nobody heard of it ([what to do](../11-devops/MONITORING_AND_LOGGING.md)).

@@ -9,11 +9,13 @@ service log. Razorpay runs in **test mode** only.
 Status (2026-12-20): **deployed** by the owner as `avn-nexora-frontend` and `avn-nexora-backend`
 (names differ from `render.yaml`). Results of the first checks: "Staging checks" below.
 
+The real shop is https://avnnexora.com on the [Oracle server](ORACLE_SERVER_RUNBOOK.md). A shop on an address of Render or Vercel shows a notice that it is a test shop, sends `X-Robots-Tag: noindex, nofollow`, and names no sitemap (`frontend/src/lib/testSite.ts`). No setting is needed. An own domain for a copy must be added there.
+
 ## Current addresses (2026-12-20)
 
 | What | Address |
 | --- | --- |
-| Shop (main address, owner's choice) | https://avn-nexora-frontend.onrender.com |
+| Shop (test copy) | https://avn-nexora-frontend.onrender.com |
 | API and Django admin | https://avn-nexora-backend.onrender.com (admin: `/admin/`) |
 | Razorpay webhook (test mode) | `https://avn-nexora-backend.onrender.com/api/v1/payments/webhook/` |
 | Old Vercel shop | https://avn-nexora-vo5q.vercel.app sends every page to the same page on the Render shop (permanent, 308) |
