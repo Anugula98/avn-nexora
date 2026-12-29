@@ -187,7 +187,8 @@ Turn a cart into an order with the right total.
 **When something goes wrong**
 
 - PIN code outside the areas or not served: refused with the reason.
-- The courier does not answer: flat rate of INR 149.
+- The courier does not answer within about 8 seconds: our own price for the weight, at least INR 149. The courier is then left alone for a minute, so the next customers do not wait.
+- The total is no longer the one in the summary: the customer sees the new total and must accept it.
 
 ```mermaid
 sequenceDiagram

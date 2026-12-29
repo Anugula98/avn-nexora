@@ -1019,7 +1019,7 @@ Work out the price of a SKU for a quantity and customer group.
 | Authentication | None needed |
 | View | `pricing.master_views.SKUResolvePriceView` |
 | Services | `pricing.master_services.resolve_sku_price` |
-| Related tables | `catalog.Product`, `catalog.ProductVariant`, `checkout.Seller`, `pricing.CustomerPriceGroup`, `pricing.PriceListItem`, `pricing.PricingRule`, `pricing.QuantityPriceTier` |
+| Related tables | `catalog.Product`, `catalog.ProductVariant`, `checkout.Seller`, `pricing.CustomerPriceGroup`, `pricing.PriceListItem`, `pricing.PricingRule`, `pricing.QuantityPriceTier`, `tax.TaxJurisdiction` |
 | Called by | `frontend/src/services/pricing.ts` |
 
 **Parameters**

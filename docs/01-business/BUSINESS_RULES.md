@@ -15,7 +15,7 @@ Rules the software enforces today. "Setting" means staff can change the value in
 | BR-R09 | Reserved and allocated stock can never be more than the stock on hand | Database | `inventory/models.py` |
 | BR-R10 | Putting an item in the cart holds it for 15 minutes | Code | `inventory/services.py` |
 | BR-R11 | Stock in a bin marked not sellable, damaged or in quarantine is not sold | Setting: *Locations*, stock level | `inventory/services.py` |
-| BR-R12 | If the courier does not answer, shipping costs INR 149 and shows 5 days | Code | `checkout/services.py` |
+| BR-R12 | If the courier does not answer, shipping costs our own price for the weight, at least INR 149, and shows 5 days | Code | `shipping/services.py` |
 | BR-R13 | An order can only move along the allowed steps | Code | `orders/services.py` |
 | BR-R14 | An order is paid only after Razorpay confirms the payment and the amount | Code | `payments/services.py` |
 | BR-R15 | An order that is not paid within 30 minutes is cancelled and its stock released. A prepaid company order waits 7 days; one on credit is never cancelled this way | Code | `payments/services.py` |
