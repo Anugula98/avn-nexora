@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from reportlab.lib.colors import HexColor, linearlyInterpolatedColor
-from reportlab.lib.utils import simpleSplit
+from reportlab.lib.utils import ImageReader, simpleSplit
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
@@ -83,6 +83,9 @@ class Document:
     notes: Sequence[tuple[str, str]] = field(default_factory=tuple)
     thanks: str = ""
     contact: str = ""
+    #: A PNG, and the words below it.
+    signature: bytes | None = None
+    signed_by: str = ""
 
 
 def _printable(text: str) -> str:
@@ -324,9 +327,31 @@ class _Painter:
         self.text(RIGHT - 8, self.y - 4, value, size=13, font=BOLD, right=True)
         self.y -= 44
 
+    def signature(self, picture: bytes) -> None:
+        """At the right of the notes."""
+        image = ImageReader(io.BytesIO(picture))
+        width, height = image.getSize()
+        scale = min(150 / width, 52 / height)
+        width, height = width * scale, height * scale
+        middle, line = RIGHT - 90, self.y - 56
+        self.canvas.drawImage(image, middle - width / 2, line + 4, width, height)
+        self.rule(line, RIGHT - 180, RIGHT)
+        self.canvas.setFont(BOLD, 9)
+        self.canvas.setFillColor(INK)
+        name = _wrap(f"For {self.document.signed_by}", BOLD, 9, 180)[0]
+        self.canvas.drawCentredString(middle, line - 13, name)
+        self.canvas.setFont(REGULAR, 8.5)
+        self.canvas.setFillColor(SOFT)
+        self.canvas.drawCentredString(middle, line - 25, "Authorised signatory")
+
     def notes(self) -> None:
+        width = RIGHT - LEFT
+        if self.document.signature:
+            self.need(100)
+            self.signature(self.document.signature)
+            width -= 210
         for heading, value in self.document.notes:
-            lines = _wrap(value, REGULAR, 9, RIGHT - LEFT)
+            lines = _wrap(value, REGULAR, 9, width)
             self.need(30 + 12.6 * min(len(lines), 4))
             self.text(LEFT, self.y, heading, size=9.5, font=BOLD)
             self.y -= 14

@@ -5,14 +5,19 @@ The first real documents had no date, product names or buyer address, and "INR 1
 
 from __future__ import annotations
 
+import io
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
 from django.utils import timezone
+from PIL import Image
+from pypdf import PdfReader
 
+from checkout.models import SellerSignature
 from checkout.sellers import get_default_seller
+from checkout.signature import prepare_signature
 from common.testing import pdf_text
 from invoices.pdf import Column, Document, amount_to_inr_words, render_document
 from invoices.services import issue_credit_note, issue_invoice_for_order
@@ -115,3 +120,28 @@ def test_invoice_and_credit_note_name_the_day_the_products_and_the_buyer(
         "Changed mind",
     ):
         assert part in text
+
+
+@pytest.mark.django_db
+def test_documents_show_the_company_name_and_the_signature(tmp_path: Path, settings) -> None:
+    settings.PRIVATE_STORAGE_ROOT = tmp_path
+    out = io.BytesIO()
+    Image.new("RGB", (300, 90), "#101840").save(out, format="PNG")
+    signature = SellerSignature.objects.create(image=prepare_signature(out.getvalue()))
+    seller = get_default_seller()
+    seller.legal_name, seller.trade_name, seller.signature = "Asha Rao", "Demo Prints", signature
+    seller.save()
+    invoice = issue_invoice_for_order(order_id=_paid_order().pk)
+    note = issue_credit_note(invoice_id=invoice.pk, amount_inr=Decimal("599"), reason="Broken")
+    for path in (invoice.pdf_path, note.pdf_path):
+        content = Path(path).read_bytes()
+        text = pdf_text(content)
+        assert "Demo Prints" in text and "Demo Prints (" not in text
+        assert "Legal name: Asha Rao" in text  # the law asks for the seller's name
+        assert "For Demo Prints" in text and "Authorised signatory" in text
+        assert len(PdfReader(io.BytesIO(content)).pages[0].images) == 1
+
+    seller.signature = None
+    seller.save()
+    unsigned = issue_credit_note(invoice_id=invoice.pk, amount_inr=Decimal("1"), reason="Broken")
+    assert "Authorised signatory" not in pdf_text(Path(unsigned.pdf_path).read_bytes())

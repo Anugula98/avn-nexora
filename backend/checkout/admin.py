@@ -1,13 +1,22 @@
+import base64
 from typing import Any
 
 from django import forms
 from django.contrib import admin, messages
+from django.core.exceptions import ValidationError
 from django.http import HttpRequest
+from django.utils.html import format_html
 from unfold.admin import ModelAdmin
-from unfold.widgets import UnfoldAdminRadioSelectWidget, UnfoldAdminTextInputWidget
+from unfold.widgets import (
+    UnfoldAdminFileFieldWidget,
+    UnfoldAdminRadioSelectWidget,
+    UnfoldAdminTextInputWidget,
+    UnfoldBooleanWidget,
+)
 
-from checkout.models import CheckoutSession, Seller
-from checkout.sellers import AUDITED_FIELDS, save_seller
+from checkout.models import CheckoutSession, Seller, SellerSignature
+from checkout.sellers import AUDITED_FIELDS, save_seller, signature_image
+from checkout.signature import fetch_picture, prepare_signature
 from common.admin_mixins import CSVAdminMixin
 from common.admin_ops import LockedRecordsMixin, StaffRBACMixin
 
@@ -23,7 +32,7 @@ FIELD_TEXTS = {
     "legal_name": (
         "Legal name",
         "The registered owner, as on the PAN. A sole proprietor enters their own name. "
-        "Printed on invoices next to the company name.",
+        "Printed on invoices in small print below the company name.",
     ),
     "order_alert_emails": (
         "New order alerts to",
@@ -68,6 +77,26 @@ class SellerForm(forms.ModelForm):
         widget=UnfoldAdminTextInputWidget(attrs={"autocomplete": "off", "inputmode": "numeric"}),
         help_text="Type it again when you enter or change the account number.",
     )
+
+    signature_file = forms.FileField(
+        label="Upload a signature",
+        required=False,
+        widget=UnfoldAdminFileFieldWidget(attrs={"accept": "image/png,image/jpeg,image/webp"}),
+        help_text="A PNG, JPEG or WebP picture up to 3 MB: dark ink on white paper. Shown on new "
+        "invoices and credit notes; those already issued do not change.",
+    )
+    signature_url = forms.CharField(
+        label="Or a link to the picture",
+        required=False,
+        max_length=1000,
+        widget=UnfoldAdminTextInputWidget(attrs={"inputmode": "url", "autocomplete": "off"}),
+        help_text="Starts with https:// and opens the picture itself. It is copied once, when "
+        "you save.",
+    )
+    remove_signature = forms.BooleanField(
+        label="Remove the signature", required=False, widget=UnfoldBooleanWidget
+    )
+    new_signature: bytes | None = None
 
     class Meta:
         model = Seller
@@ -118,7 +147,21 @@ class SellerForm(forms.ModelForm):
         if "bank_account_number" in self.changed_data and "bank_account_number" in data:
             if number != confirmed:
                 self.add_error("confirm_account_number", "The two account numbers do not match.")
+        self._read_signature(data)
         return data
+
+    def _read_signature(self, data: dict[str, Any]) -> None:
+        upload, url = data.get("signature_file"), (data.get("signature_url") or "").strip()
+        if not upload and not url:
+            return
+        field = "signature_file" if upload else "signature_url"
+        if data.get("remove_signature") or (upload and url):
+            self.add_error(field, "Choose one: upload a picture, enter a link, or remove it.")
+            return
+        try:
+            self.new_signature = prepare_signature(upload.read() if upload else fetch_picture(url))
+        except ValidationError as exc:
+            self.add_error(field, exc)
 
 
 @admin.register(Seller)
@@ -171,6 +214,9 @@ class SellerAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin)
                     "invoice_prefix",
                     "credit_note_prefix",
                     "invoice_footer",
+                    "signature_preview",
+                    ("signature_file", "signature_url"),
+                    "remove_signature",
                     "requires_professional_review",
                     "is_default",
                     "updated_at",
@@ -179,11 +225,29 @@ class SellerAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin)
         ),
     )
 
+    def get_readonly_fields(self, request: HttpRequest | None, obj: Any = None) -> list[str]:
+        return [*super().get_readonly_fields(request, obj), "signature_preview"]
+
+    @admin.display(description="Signature on invoices")
+    def signature_preview(self, obj: Seller) -> str:
+        image = signature_image(obj.signature_id)
+        if image is None:
+            return "None"
+        return format_html(
+            '<img src="data:image/png;base64,{}" alt="Signature" '
+            'style="max-height:80px;max-width:260px;background:#fff;padding:6px;">',
+            base64.b64encode(image).decode("ascii"),
+        )
+
     @admin.display(description="Company", ordering="trade_name")
     def company(self, obj: Seller) -> str:
         return obj.company_name
 
     def save_model(self, request: HttpRequest, obj: Seller, form: Any, change: bool) -> None:
+        if form.new_signature is not None:
+            obj.signature = SellerSignature.objects.create(image=form.new_signature)
+        elif form.cleaned_data.get("remove_signature"):
+            obj.signature = None
         save_seller(obj, actor=request.user)  # audits the change without the bank details
         was_registered = bool(form.initial.get("gstin"))
         if was_registered != bool(obj.gstin):

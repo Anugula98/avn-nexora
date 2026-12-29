@@ -120,7 +120,9 @@ export function Header({
                   <icons.wishlist size={20} aria-hidden="true" />Wishlist{!!badges?.wishlist_count && ` (${badges.wishlist_count})`}
                 </Link>
               </div>
-              <Link href={signInHref(pathname)} onClick={closeMenu} className={buttonVariants({ size: "lg" })}>Sign In</Link>
+              {badges?.authenticated === false && (
+                <Link href={signInHref(pathname)} onClick={closeMenu} className={buttonVariants({ size: "lg" })}>Sign In</Link>
+              )}
               <button type="button" onClick={toggleTheme} className={buttonVariants({ variant: "outline", size: "lg" })}>
                 <ThemeIcon size={20} aria-hidden="true" />{themeLabel}
               </button>
