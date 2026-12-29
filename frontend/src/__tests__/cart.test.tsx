@@ -4,7 +4,7 @@ import CartPage from "@/app/cart/page";
 import { mockApi } from "@/test/mockApi";
 
 const item = {
-  variant_id: 7, sku: "PLA-BLK", title: "Black", product_name: "PLA+ Filament", product_slug: "pla-plus",
+  line_id: 70, variant_id: 7, sku: "PLA-BLK", title: "Black", product_name: "PLA+ Filament", product_slug: "pla-plus",
   quantity: 2, unit_price_inr: "1299.00", gst_rate: "18.00", line_total_inr: "2598.00", stock_status: "in_stock",
 };
 const cart = (overrides: Partial<typeof item> = {}, subtotal = "2598.00") => ({
@@ -35,6 +35,25 @@ describe("cart page", () => {
     expect(row).toHaveTextContent("Your text: Kavya");
   });
 
+  it("changes and removes one text without touching the other", async () => {
+    const kavya = { ...item, line_id: 71, personal_text: "Kavya", quantity: 1 };
+    const ravi = { ...item, line_id: 72, personal_text: "Ravi", quantity: 1 };
+    const both = { ...cart(), items: [kavya, ravi] };
+    const calls = mockApi([
+      { path: "/cart/", body: both },
+      { method: "POST", path: "/cart/items/", body: { ...both, items: [kavya, { ...ravi, quantity: 2 }] } },
+      { method: "DELETE", path: "/cart/items/7/", body: { ...both, items: [ravi] } },
+    ]);
+    render(<CartPage />);
+    const [, second] = await screen.findAllByRole("listitem");
+    fireEvent.click(within(second).getByRole("button", { name: "Increase quantity" }));
+    await waitFor(() => expect(calls.find((call) => call.method === "POST")?.body).toEqual({ variant_id: 7, line_id: 72, quantity: 2 }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remove: PLA+ Filament, Black, Kavya" }));
+    expect(await screen.findByText("PLA+ Filament “Kavya” removed from your cart.")).toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith("/cart/items/7/?line=71"))).toBe(true);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  });
+
   it("does not mention GST when the seller charges none", async () => {
     mockApi([{ path: "/cart/", body: cart({ gst_rate: "0.00" }) }]);
     const { container } = render(<CartPage />);
@@ -56,7 +75,7 @@ describe("cart page", () => {
     render(<CartPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Increase quantity" }));
     expect(await screen.findAllByText("₹3,897")).toHaveLength(2);
-    expect(calls.find((call) => call.method === "POST")?.body).toEqual({ variant_id: 7, quantity: 3 });
+    expect(calls.find((call) => call.method === "POST")?.body).toEqual({ variant_id: 7, line_id: 70, quantity: 3 });
   });
 
   it("goes back to the old quantity when the server refuses the new one", async () => {

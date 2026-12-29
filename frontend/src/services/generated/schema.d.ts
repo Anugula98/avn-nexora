@@ -5300,6 +5300,7 @@ export interface components {
             ordering_paused: boolean;
         };
         CartItem: {
+            line_id: number;
             variant_id: number;
             sku: string;
             title: string;
@@ -8270,6 +8271,8 @@ export interface components {
         ReturnLineInputRequest: {
             variant_id: number;
             quantity: number;
+            /** @description The order line, when an order has the product several times. */
+            line_id?: number;
         };
         ReturnPhoto: {
             readonly id: number;
@@ -13750,7 +13753,10 @@ export interface operations {
     };
     cart_items_destroy: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Only this line of the cart. Without it, every line of the product. */
+                line?: number;
+            };
             header?: never;
             path: {
                 variant_id: number;
@@ -13771,7 +13777,10 @@ export interface operations {
     };
     cart_items_save_create: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Only this line of the cart. Without it, every line of the product. */
+                line?: number;
+            };
             header?: never;
             path: {
                 variant_id: number;

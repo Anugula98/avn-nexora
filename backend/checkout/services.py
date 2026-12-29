@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from cart.services import get_cart_summary, missing_personal_text
+from cart.services import get_cart_summary, missing_personal_text, pieces_by_variant
 from catalog.services import get_variants_by_ids
 from checkout.models import CheckoutSession
 from checkout.sellers import get_default_seller
@@ -48,6 +48,37 @@ def _cart_weight_grams(
         else:
             incomplete = True
     return max(total, DEFAULT_WEIGHT_GRAMS) if incomplete else total
+
+
+def _totals_by_variant(items: list[dict[str, Any]]) -> dict[int, Decimal]:
+    totals: dict[int, Decimal] = {}
+    for item in items:
+        variant_id = int(item["variant_id"])
+        totals[variant_id] = totals.get(variant_id, Decimal("0.00")) + Decimal(
+            str(item["line_total_inr"])
+        )
+    return totals
+
+
+def _discounts_by_line(
+    items: list[dict[str, Any]], by_variant: dict[int, Decimal]
+) -> list[Decimal]:
+    """Each line's part of the discount that a coupon gives its product, to the paisa."""
+    value_left, discount_left = _totals_by_variant(items), dict(by_variant)
+    parts = []
+    for item in items:
+        variant_id, value = int(item["variant_id"]), Decimal(str(item["line_total_inr"]))
+        left = discount_left.get(variant_id, Decimal("0.00"))
+        # The last line of a product takes all that is left, so nothing is lost by rounding.
+        part = (
+            (left * value / value_left[variant_id]).quantize(Decimal("0.01"), ROUND_HALF_UP)
+            if value_left[variant_id]
+            else Decimal("0.00")
+        )
+        value_left[variant_id] -= value
+        discount_left[variant_id] = left - part
+        parts.append(part)
+    return parts
 
 
 def _compute_session_totals(
@@ -90,13 +121,13 @@ def _compute_session_totals(
 
     promo_lines = [
         CartLineInput(
-            variant_id=int(i["variant_id"]),
-            line_total_inr=Decimal(str(i["line_total_inr"])),
-            category_slug=variants_map[int(i["variant_id"])]["category_slug"],
-            parent_category_slug=variants_map[int(i["variant_id"])]["parent_category_slug"],
-            brand_slug=variants_map[int(i["variant_id"])]["brand_slug"],
+            variant_id=variant_id,
+            line_total_inr=line_total,
+            category_slug=variants_map[variant_id]["category_slug"],
+            parent_category_slug=variants_map[variant_id]["parent_category_slug"],
+            brand_slug=variants_map[variant_id]["brand_slug"],
         )
-        for i in items
+        for variant_id, line_total in _totals_by_variant(items).items()
     ]
 
     discount_inr = Decimal("0.00")
@@ -122,10 +153,10 @@ def _compute_session_totals(
         TaxLineInput(
             variant_id=int(i["variant_id"]),
             line_total_inr=Decimal(str(i["line_total_inr"])),
-            discount_inr=line_discounts.get(int(i["variant_id"]), Decimal("0.00")),
+            discount_inr=line_discount,
             gst_rate=Decimal(str(variants_map[int(i["variant_id"])]["gst_rate"])),
         )
-        for i in items
+        for i, line_discount in zip(items, _discounts_by_line(items, line_discounts), strict=True)
     ]
     seller = get_default_seller()
     tax = calculate_gst_for_lines(
@@ -136,11 +167,12 @@ def _compute_session_totals(
 
     subtotal_inr = Decimal(str(summary["subtotal_inr"]))
     total_inr = subtotal_inr - discount_inr + tax.total_tax_inr + shipping_inr
+    pieces = pieces_by_variant((int(i["variant_id"]), int(i["quantity"])) for i in items)
     snapshot = {
         str(i["variant_id"]): {
             "price_inr": str(i["unit_price_inr"]),
             "stock_status": str(i["stock_status"]),
-            "quantity": int(i["quantity"]),
+            "quantity": pieces[int(i["variant_id"])],
         }
         for i in items
     }

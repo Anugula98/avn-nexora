@@ -148,7 +148,8 @@ Example request:
   "items": [
     {
       "variant_id": 1,
-      "quantity": 1
+      "quantity": 1,
+      "line_id": 1
     }
   ],
   "reason": "text",

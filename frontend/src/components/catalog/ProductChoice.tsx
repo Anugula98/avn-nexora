@@ -112,7 +112,8 @@ export function ProductChoice({ product, preview = false, children }: {
     setBusy(from === "buy" ? "buy" : "cart");
     setError(null);
     setAdded(null);
-    const text = `Added ${[product.name, look?.name].filter(Boolean).join(", ")} to cart.`;
+    const own = product.personal_text_label ? `“${personalText.trim()}”` : "";
+    const text = `Added ${[product.name, look?.name, own].filter(Boolean).join(", ")} to cart.`;
     try {
       await addToCart(selected.id, quantity, product.personal_text_label ? personalText.trim() : undefined);
       if (from === "buy") router?.push("/checkout");

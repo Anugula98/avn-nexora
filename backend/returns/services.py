@@ -164,15 +164,22 @@ def purge_old_return_photos(*, older_than: timedelta) -> int:
 def _returned_lines(order: Order, items: list[dict[str, Any]]) -> list[tuple[OrderLine, int]]:
     """The order lines, with quantities, that a return's items refer to."""
     wanted: dict[int | None, int] = {}
+    by_line: dict[int, int] = {}
     for item in items:
+        if item.get("line_id"):  # the same product with another text is another line
+            line_id = int(item["line_id"])
+            by_line[line_id] = by_line.get(line_id, 0) + int(item["quantity"])
+            continue
         key = int(item["variant_id"]) if item.get("variant_id") else None
         wanted[key] = wanted.get(key, 0) + int(item["quantity"])
     found = []
     for line in order.lines.all():
-        quantity = min(wanted.get(line.variant_id, 0), line.quantity)
+        chosen = min(by_line.get(line.pk, 0), line.quantity)
+        quantity = min(wanted.get(line.variant_id, 0), line.quantity - chosen)
         if quantity:
             wanted[line.variant_id] -= quantity
-            found.append((line, quantity))
+        if chosen + quantity:
+            found.append((line, chosen + quantity))
     return found
 
 
@@ -186,6 +193,8 @@ def returned_items(req: ReturnRequest) -> list[tuple[str, Decimal]]:
             paid -= order.discount_inr * paid / order.subtotal_inr
         paid += paid * line.gst_rate / 100
         name = " - ".join(part for part in (line.name, line.variant_title) if part)
+        if line.personal_text:
+            name += f" “{line.personal_text}”"
         found.append((f"{name} ({line.sku}) x {quantity}", paid.quantize(Decimal("0.01"))))
     return found
 

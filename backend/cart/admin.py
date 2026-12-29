@@ -13,7 +13,9 @@ class CartAdmin(CSVAdminMixin, ModelAdmin):
 
 @admin.register(CartItem)
 class CartItemAdmin(CSVAdminMixin, ModelAdmin):
-    list_display = ("cart", "variant_id", "quantity", "unit_price_snapshot", "updated_at")
+    list_display = (
+        "cart", "variant_id", "personal_text", "quantity", "unit_price_snapshot", "updated_at",
+    )
 
 
 @admin.register(WishlistItem)

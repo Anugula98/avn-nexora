@@ -151,6 +151,8 @@ def _remind_of_cart(cart_id: int, now: datetime) -> bool:
             and stock.get(item.variant_id, {}).get("status") == "in_stock"
         ):
             detail = f", {variant['title']}" if variant["title"] else ""
+            if item.personal_text and variant["personal_text_label"]:
+                detail += f", “{item.personal_text}”"
             names.append(f"{item.quantity} x {variant['product_name']}{detail}")
     if not names:
         return False

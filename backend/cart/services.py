@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import timedelta
 from decimal import Decimal
 from typing import Any
@@ -43,12 +44,12 @@ def get_existing_cart(request: HttpRequest) -> Cart | None:
     return get_cart_for_owner(session_key=request.session.session_key)
 
 
-def _clean_personal_text(text: str | None, *, kept: str, v_info: dict[str, Any]) -> str:
-    """The text for a personalised product; ``None`` keeps the one the cart already has."""
+def _clean_personal_text(text: str, *, v_info: dict[str, Any]) -> str:
+    """The text for a personalised product; "" for every other product."""
     label = v_info["personal_text_label"]
     if not label:
         return ""
-    cleaned = " ".join((kept if text is None else text).split())
+    cleaned = " ".join(text.split())
     if not cleaned:
         raise ValidationError(
             f"{v_info['product_name']} is made with your text. "
@@ -73,10 +74,19 @@ def missing_personal_text(items: list[dict[str, Any]]) -> str:
     return ""
 
 
+def pieces_by_variant(items: Iterable[tuple[int, int]]) -> dict[int, int]:
+    """All pieces of each variant: with several texts, one product has several cart lines."""
+    pieces: dict[int, int] = {}
+    for variant_id, quantity in items:
+        pieces[variant_id] = pieces.get(variant_id, 0) + quantity
+    return pieces
+
+
 def get_cart_summary(cart: Cart) -> dict[str, Any]:
     """Read cart and re-validate current prices and stock availability."""
     items = list(cart.items.all())
     variant_ids = [item.variant_id for item in items]
+    pieces = pieces_by_variant((item.variant_id, item.quantity) for item in items)
     variants_map = get_variants_by_ids(variant_ids)
     stock_map = get_stock_status_map(variant_ids)
     held = get_held_quantities(cart.owner_key()) if items else {}
@@ -92,9 +102,9 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
 
     prices = get_effective_unit_prices(
         {
-            item.variant_id: (item.quantity, Decimal(str(v_info["price_inr"])))
-            for item in items
-            if (v_info := variants_map.get(item.variant_id)) and v_info["is_active"]
+            variant_id: (quantity, Decimal(str(v_info["price_inr"])))
+            for variant_id, quantity in pieces.items()
+            if (v_info := variants_map.get(variant_id)) and v_info["is_active"]
         },
         user_id=cart.user_id,
     )
@@ -115,7 +125,7 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
 
         s_info = stock_map.get(item.variant_id, {"status": "out_of_stock", "available": 0})
         # The cart's own hold is not "available" any more, not even the last piece it holds itself.
-        holds_enough = held.get(item.variant_id, 0) >= item.quantity
+        holds_enough = held.get(item.variant_id, 0) >= pieces[item.variant_id]
         line_total = current_price * item.quantity
         subtotal += line_total
         if v_info.get("weight_grams"):
@@ -125,6 +135,7 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
 
         serialized_items.append(
             {
+                "line_id": item.pk,
                 "variant_id": item.variant_id,
                 "sku": v_info["sku"],
                 "title": v_info["title"],
@@ -160,43 +171,101 @@ def _delivery_from(weight: int, weight_missing: bool) -> str | None:
     return None if price is None else str(price)
 
 
+def _hold_again(cart: Cart, variant_id: int) -> None:
+    """Hold what the cart still has of a product after one of its lines went."""
+    owner_key = cart.owner_key()
+    lines = CartItem.objects.filter(cart=cart, variant_id=variant_id)
+    left = sum(lines.values_list("quantity", flat=True))
+    if left and not get_held_quantities(owner_key).get(variant_id):
+        return  # its time ran out: checkout takes what is in stock then
+    try:
+        if left:
+            reserve_stock(variant_id=variant_id, owner_key=owner_key, quantity=left)
+            return
+    except ValidationError:
+        pass  # staff took stock away since: taking a line out must still work
+    release_reservation(owner_key=owner_key, variant_id=variant_id)
+
+
 @transaction.atomic
 def add_or_update_cart_item(
-    *, cart: Cart, variant_id: int, quantity: int, personal_text: str | None = None
+    *,
+    cart: Cart,
+    variant_id: int,
+    quantity: int,
+    personal_text: str | None = None,
+    line_id: int | None = None,
 ) -> CartItem:
+    """Put a product in the cart, or set how many of it there are.
+
+    A personalised product has one line per text. ``line_id`` names the line to change; without it
+    the text does, and without a text the only line of that product.
+    """
     if quantity <= 0 or quantity > MAX_ITEM_QUANTITY:
         raise ValidationError(f"Quantity must be between 1 and {MAX_ITEM_QUANTITY}.")
 
     v_info = get_variant_info(variant_id)
     if v_info is None:
         raise ValidationError("Variant not found or inactive.")
-    before = CartItem.objects.filter(cart=cart, variant_id=variant_id).first()
-    text = _clean_personal_text(
-        personal_text, kept=before.personal_text if before else "", v_info=v_info
-    )
+
+    # Two texts added at the same moment must both count for the stock that the cart holds.
+    Cart.objects.select_for_update().get(pk=cart.pk)
+    lines = list(CartItem.objects.filter(cart=cart, variant_id=variant_id))
+    line: CartItem | None = None
+    if line_id is not None:
+        line = next((row for row in lines if row.pk == line_id), None)
+        if line is None:
+            raise ValidationError("This product is no longer in your cart.")
+        text = line.personal_text
+        if v_info["personal_text_label"]:
+            text = _clean_personal_text(text, v_info=v_info)
+    elif personal_text is None and len(lines) > 1 and v_info["personal_text_label"]:
+        raise ValidationError(
+            f"Your cart has {v_info['product_name']} with several texts. Change it in your cart."
+        )
+    else:
+        kept = lines[0].personal_text if lines else ""
+        text = _clean_personal_text(kept if personal_text is None else personal_text, v_info=v_info)
+        line = next((row for row in lines if row.personal_text == text), None)
+
+    # A line without a text, from before the product asked for one, or with a text that it no
+    # longer asks for: the line with the right text takes its place.
+    old = [
+        row.pk for row in lines
+        if line_id is None
+        and row is not line
+        and bool(row.personal_text) != bool(v_info["personal_text_label"])
+    ]
+    CartItem.objects.filter(pk__in=old).delete()
+    others = sum(row.quantity for row in lines if row is not line and row.pk not in old)
+    if others + quantity > MAX_ITEM_QUANTITY:
+        raise ValidationError(
+            f"You can order at most {MAX_ITEM_QUANTITY} of {v_info['product_name']}, "
+            "all texts together."
+        )
 
     reserve_stock(
         variant_id=variant_id,
         owner_key=cart.owner_key(),
-        quantity=quantity,
+        quantity=others + quantity,
     )
 
-    item, _ = CartItem.objects.update_or_create(
-        cart=cart,
-        variant_id=variant_id,
-        defaults={
-            "quantity": quantity,
-            "unit_price_snapshot": Decimal(str(v_info["price_inr"])),
-            "personal_text": text,
-        },
-    )
-    return item
+    if line is None:
+        line = CartItem(cart=cart, variant_id=variant_id)
+    line.quantity = quantity
+    line.unit_price_snapshot = Decimal(str(v_info["price_inr"]))
+    line.personal_text = text
+    line.save()
+    return line
 
 
 @transaction.atomic
-def remove_cart_item(*, cart: Cart, variant_id: int) -> None:
-    CartItem.objects.filter(cart=cart, variant_id=variant_id).delete()
-    release_reservation(owner_key=cart.owner_key(), variant_id=variant_id)
+def remove_cart_item(*, cart: Cart, variant_id: int, line_id: int | None = None) -> None:
+    """Take a product out of the cart: every line of it, or only ``line_id``."""
+    Cart.objects.select_for_update().get(pk=cart.pk)
+    lines = CartItem.objects.filter(cart=cart, variant_id=variant_id)
+    (lines if line_id is None else lines.filter(pk=line_id)).delete()
+    _hold_again(cart, variant_id)
 
 
 @transaction.atomic
@@ -209,10 +278,14 @@ def merge_guest_cart(*, session_key: str | None, user_id: int) -> None:
         return
 
     user_cart, _ = Cart.objects.get_or_create(user_id=user_id)
-    for g_item in guest_cart.items.order_by("variant_id"):  # lock order: inventory.services
-        existing = CartItem.objects.filter(cart=user_cart, variant_id=g_item.variant_id).first()
+    for g_item in guest_cart.items.order_by("variant_id", "pk"):  # lock order: inventory.services
+        lines = list(CartItem.objects.filter(cart=user_cart, variant_id=g_item.variant_id))
+        existing = next(
+            (row for row in lines if g_item.personal_text in ("", row.personal_text)), None
+        )
+        others = sum(row.quantity for row in lines if row is not existing)
         new_qty = min(
-            MAX_ITEM_QUANTITY,
+            MAX_ITEM_QUANTITY - others,
             (existing.quantity if existing else 0) + g_item.quantity,
         )
         release_reservation(owner_key=guest_cart.owner_key(), variant_id=g_item.variant_id)
@@ -222,6 +295,7 @@ def merge_guest_cart(*, session_key: str | None, user_id: int) -> None:
                 variant_id=g_item.variant_id,
                 quantity=new_qty,
                 personal_text=g_item.personal_text or None,
+                line_id=existing.pk if existing else None,
             )
         except ValidationError:
             pass
@@ -271,14 +345,16 @@ def remove_from_wishlist(*, user_id: int, variant_id: int) -> None:
 
 
 @transaction.atomic
-def save_cart_item_for_later(*, cart: Cart, variant_id: int, user_id: int) -> None:
+def save_cart_item_for_later(
+    *, cart: Cart, variant_id: int, user_id: int, line_id: int | None = None
+) -> None:
     if cart.user_id != user_id:
         raise ValidationError("This cart is not linked to your account.")
-    cart_item = cart.items.select_for_update().filter(variant_id=variant_id).first()
-    if cart_item is None:
+    lines = cart.items.filter(variant_id=variant_id)
+    if not (lines if line_id is None else lines.filter(pk=line_id)).exists():
         return
     add_to_wishlist(user_id=user_id, variant_id=variant_id)
-    remove_cart_item(cart=cart, variant_id=variant_id)
+    remove_cart_item(cart=cart, variant_id=variant_id, line_id=line_id)
 
 
 def get_cart_for_owner(
