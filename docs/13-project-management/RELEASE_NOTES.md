@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (new look of invoices, credit notes and emails)
+
+- **Customers:** invoices and credit notes have the shop's mark and colours, a table of products with unit price, and page numbers when there is more than one page. Every email has the matching design, on phones too.
+- **Staff:** the words of the emails did not change, and neither did changes made to them in Django admin. Documents issued before keep their old look. No migrations, no settings to change.
+
 ### 2026-12-29 (fixes from the test order)
 
 - **Customers:** the invoice shows its date, the product names, the buyer's address and the total in words. The credit note also shows the seller, the buyer and the returned products. Documents issued before keep their old look.

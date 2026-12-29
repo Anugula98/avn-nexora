@@ -5,22 +5,18 @@ The first real documents had no date, product names or buyer address, and "INR 1
 
 from __future__ import annotations
 
-import io
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import pytest
 from django.utils import timezone
-from pypdf import PdfReader
 
 from checkout.sellers import get_default_seller
-from invoices.pdf import amount_to_inr_words, render_simple_pdf
+from common.testing import pdf_text
+from invoices.pdf import Column, Document, amount_to_inr_words, render_document
 from invoices.services import issue_credit_note, issue_invoice_for_order
 from shipping.tests.test_shiprocket import _paid_order
-
-
-def _text(pdf: bytes) -> str:
-    return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages)
 
 
 @pytest.mark.parametrize(
@@ -38,14 +34,38 @@ def test_amount_in_words(amount: str, words: str) -> None:
     assert amount_to_inr_words(Decimal(amount)) == words
 
 
-def test_long_documents_wrap_and_continue_on_a_new_page() -> None:
-    pdf = render_simple_pdf([f"Line {n} \u2013 caf\u00e9 (x)" for n in range(120)] + ["word " * 60])
-    pages = PdfReader(io.BytesIO(pdf)).pages
-    assert len(pages) == 3
-    text = _text(pdf)
-    assert "Line 0 \u2013 caf\u00e9 (x)" in text
-    assert "Line 119" in text
-    assert text.count("word") == 60
+def _document(**changes: Any) -> Document:
+    values: dict[str, Any] = {
+        "title": "INVOICE",
+        "number": "INV/26-27/000001",
+        "facts": [("Order", "AVN-1")],
+        "seller_name": "Demo Shop",
+        "seller_lines": ["12 Demo Street"],
+        "parties": [("Billed to", ["Asha", "4 MG Road"])],
+        "columns": [Column("No.", 30), Column("Description", 469)],
+        "rows": [["1", "Spool\nSKU 1"]],
+        "totals": [("Subtotal", "1.00")],
+        "total": ("Total (INR)", "1.00"),
+    }
+    return Document(**{**values, **changes})
+
+
+def test_a_long_document_continues_with_its_table_head_and_page_numbers() -> None:
+    rows = [[str(n), f"Spool {n} \u2013 caf\u00e9\nSKU {n}"] for n in range(1, 61)]
+    text = pdf_text(render_document(_document(rows=rows)))
+    assert "Page 1 of 4" in text and "Page 4 of 4" in text
+    assert text.count("Description") == 4
+    assert all(f"Spool {n} \u2013 caf\u00e9" in text for n in range(1, 61))
+    assert "Page" not in pdf_text(render_document(_document()))  # a single page has no number
+
+
+def test_long_words_and_other_scripts_do_not_break_the_document() -> None:
+    word = "x" * 300
+    names = ["\u0b85\u0b9a\u0bcb\u0b95\u0bcd", word]
+    text = pdf_text(render_document(_document(parties=[("Billed to", names)])))
+    assert "?" in text  # Helvetica has no Tamil letters
+    assert text.count("x") >= 300
+    assert render_document(_document()) == render_document(_document())
 
 
 @pytest.mark.django_db
@@ -59,12 +79,18 @@ def test_invoice_and_credit_note_name_the_day_the_products_and_the_buyer(
     seller.save()
     invoice = issue_invoice_for_order(order_id=_paid_order().pk)
     today = f"{timezone.localdate():%d %B %Y}"
-    text = _text(Path(invoice.pdf_path).read_bytes())
+    text = pdf_text(Path(invoice.pdf_path).read_bytes())
     for part in (
-        f"Invoice Date: {today}",
-        "1. PLA Filament - Black",
-        "PLA-1",
-        "Buyer Address: 4 MG Road, Near Metro, Mysuru, Karnataka 570001",
+        "Invoice date",
+        today,
+        "PLA Filament - Black",
+        "SKU PLA-1",
+        "1,000.00",  # the price of one
+        "1,900.00",  # two of them, less the discount of 100
+        "12 Demo Street, Bengaluru",
+        "4 MG Road",
+        "Near Metro",
+        "Mysuru Karnataka 570001",
         amount_to_inr_words(invoice.total_inr),
     ):
         assert part in text
@@ -75,16 +101,17 @@ def test_invoice_and_credit_note_name_the_day_the_products_and_the_buyer(
         reason="Changed mind",
         items=["PLA Filament - Black (PLA-1) x 1"],
     )
-    text = _text(Path(note.pdf_path).read_bytes())
+    text = pdf_text(Path(note.pdf_path).read_bytes())
     for part in (
-        f"CREDIT NOTE: {note.credit_note_number}",
-        f"Date: {today}",
-        f"Original Invoice: {invoice.invoice_number} of {today}",
+        "CREDIT NOTE",
+        note.credit_note_number,
+        today,
+        invoice.invoice_number,
         "12 Demo Street, Bengaluru",
-        "Buyer Address: 4 MG Road",
+        "4 MG Road",
         "PLA Filament - Black (PLA-1) x 1",
-        "Amount Credited: INR 599.00",
+        "599.00",
         "Rupees Five Hundred Ninety Nine Only",
-        "Reason: Changed mind",
+        "Changed mind",
     ):
         assert part in text

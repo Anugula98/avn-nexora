@@ -69,7 +69,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Function | File | What it does |
 | --- | --- | --- |
 | `amount_to_inr_words` | `invoices/pdf.py` | An amount in words, such as "Rupees One Thousand Two Hundred and Fifty Paise Only". |
-| `render_simple_pdf` | `invoices/pdf.py` | Render a minimal valid PDF 1.4 document from text lines. Long lines wrap; pages are added. |
+| `render_document` | `invoices/pdf.py` | The document as a PDF of as many pages as it needs. |
 | `get_financial_year` | `invoices/services.py` | Return Indian financial year string (April–March), e.g., '2026-27'. |
 | `next_sequential_number` | `invoices/services.py` | Generate gap-free sequential invoice or credit note number under concurrency. |
 | `render_invoice_pdf` | `invoices/services.py` | The invoice as a PDF, from the stored record only, so it can be made again unchanged. |
