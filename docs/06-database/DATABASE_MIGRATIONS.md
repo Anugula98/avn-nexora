@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**191 migrations** in 30 modules.
+**192 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
