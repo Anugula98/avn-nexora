@@ -40,6 +40,8 @@ export function Footer({ groups, published, company }: {
   company?: AboutContactInfo | null;
 }) {
   const shown = policies.filter((item) => published?.includes(item.href.split("/").pop()!));
+  // Only with an answer from the shop: the page has nothing to show without it.
+  if (company?.email) shown.push({ label: "Seller Information", href: "/seller-information" });
   const links = groups?.length ? groups : standardFooter;
   const contact = company?.email ? company : buildContact();
   return (

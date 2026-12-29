@@ -16,7 +16,12 @@ from unfold.widgets import (
 )
 
 from checkout.models import CheckoutSession, Seller, SellerSignature
-from checkout.sellers import AUDITED_FIELDS, save_seller, signature_image
+from checkout.sellers import (
+    AUDITED_FIELDS,
+    legal_name_warnings,
+    save_seller,
+    signature_image,
+)
 from checkout.signature import fetch_picture, prepare_signature
 from common.admin_mixins import CSVAdminMixin
 from common.admin_ops import LockedRecordsMixin, StaffRBACMixin
@@ -52,6 +57,15 @@ FIELD_TEXTS = {
     "address": ("Address", "The full address with PIN code. Shown on the shop and on invoices."),
     "city": ("City", ""),
     "support_hours": ("Support hours", "For example Mon-Sat, 9:30 AM - 6:30 PM."),
+    "complaints_name": (
+        "Complaints contact",
+        "Name and role of the person who handles complaints. The Seller information page shows it "
+        "exactly as written here. Empty: not shown.",
+    ),
+    "complaints_email": (
+        "Email for complaints",
+        "Shown on the Seller information page. Empty: not shown.",
+    ),
     "bank_ifsc": ("IFSC code", "11 characters, on the cheque book or passbook."),
     "bank_name": ("Bank name", ""),
     "bank_city": ("City", ""),
@@ -200,6 +214,7 @@ class SellerAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin)
                     "order_alert_emails",
                     "address",
                     ("city", "support_hours"),
+                    ("complaints_name", "complaints_email"),
                     ("state_name", "state_code"),
                 ),
             },
@@ -264,6 +279,8 @@ class SellerAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin)
         elif form.cleaned_data.get("remove_signature"):
             obj.signature = None
         save_seller(obj, actor=request.user)  # audits the change without the bank details
+        for warning in legal_name_warnings({None: [obj.complaints_name]}, seller=obj):
+            messages.warning(request, warning)
         was_registered = bool(form.initial.get("gstin"))
         if was_registered != bool(obj.gstin):
             messages.warning(

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable, Mapping
 from decimal import Decimal
+from html import unescape
 from typing import Any
 
 from django.db import IntegrityError, transaction
@@ -38,6 +40,8 @@ AUDITED_FIELDS = (
     "order_alert_emails",
     "contact_phone",
     "support_hours",
+    "complaints_name",
+    "complaints_email",
     *PRIVATE_FIELDS,
     "invoice_prefix",
     "credit_note_prefix",
@@ -107,10 +111,14 @@ def hide_legal_name(text: str, seller: Seller, place: str, *, html: bool = False
     a link or an email address.
     ``html``: the text is HTML, so the names in it are escaped.
     """
-    legal, company = seller.legal_name.strip(), seller.company_name
-    if not text or not legal or seller.shows_legal_name(place):
+    if seller.shows_legal_name(place):
         return text
-    if legal.casefold() == company.casefold():
+    return _without_legal_name(text, seller, html=html)
+
+
+def _without_legal_name(text: str, seller: Seller, *, html: bool = False) -> str:
+    legal, company = seller.legal_name.strip(), seller.company_name
+    if not text or not legal or legal.casefold() == company.casefold():
         return text
 
     def pattern(name: str) -> str:
@@ -130,10 +138,15 @@ def hide_legal_name(text: str, seller: Seller, place: str, *, html: bool = False
     )
     name = str(escape(company)) if html else company
     found = re.compile(joined, re.IGNORECASE)
+    only_company = re.compile(shown, re.IGNORECASE)
+
+    def public(match: re.Match[str]) -> str:
+        return match[0] if only_company.fullmatch(match[0]) else name
+
     # Tags stay as they are: a name can be part of a link.
     parts = re.split(r"(<[^>]+>)", text) if html else [text]
     return "".join(
-        part if html and part.startswith("<") else found.sub(lambda _: name, part)
+        part if html and part.startswith("<") else found.sub(public, part)
         for part in parts
     )
 
@@ -141,6 +154,68 @@ def hide_legal_name(text: str, seller: Seller, place: str, *, html: bool = False
 def shown_legal_name(seller: Seller, place: str) -> str:
     """The legal name where staff chose to show it, else empty."""
     return seller.legal_name.strip() if seller.shows_legal_name(place) else ""
+
+
+def legal_name_warnings(
+    texts: Mapping[Any, Iterable[str]], *, seller: Seller | None = None
+) -> list[str]:
+    """What to tell staff who saved a text with the legal name in it. Never stops the saving.
+
+    ``texts``: by the place where customers read them; None where the name is never replaced.
+    """
+    seller = seller or current_seller()
+
+    def named(text: str) -> bool:
+        plain = unescape(re.sub(r"<[^>]+>", " ", text))
+        return _without_legal_name(plain, seller) != plain
+
+    warnings = []
+    for place, values in texts.items():
+        found = [text for text in values if text and named(text)]
+        if not found:
+            continue
+        if place is not None and seller.shows_legal_name(place):
+            label = dict(Seller.LEGAL_NAME_PLACES)[place]
+            warnings.append(
+                "This text contains the seller's legal name. Customers see it, because "
+                f'"{label}" is ticked in Sellers, "Show the legal name in".'
+            )
+        elif place is None or any(
+            named(hide_legal_name(text, seller, place, html="<" in text)) for text in found
+        ):
+            warnings.append(
+                "This text contains the seller's legal name, and customers will see it here. "
+                "Use the company name if they should not."
+            )
+        else:
+            warnings.append(
+                "This text contains the seller's legal name. Customers see the company name "
+                "instead."
+            )
+    return list(dict.fromkeys(warnings))
+
+
+def maker_text(seller: Seller) -> str:
+    """Name and address of the seller as the manufacturer of a product."""
+    company = public_company(Seller.PLACE_PRODUCTS, seller=seller)
+    legal = company["legal_name"]
+    named = legal and legal.casefold() != company["company_name"].casefold()
+    name = f"{company['company_name']} ({legal})" if named else company["company_name"]
+    return ", ".join(part for part in (name, company["address"]) if part)
+
+
+def seller_information() -> dict[str, Any]:
+    """The Seller information page. Never the PAN or the bank account."""
+    seller = current_seller()
+    company = public_company(Seller.PLACE_SELLER, seller=seller)
+    del company["city"]  # part of the address
+    return {
+        **company,
+        "state": seller.state_name,
+        "gst_registered": bool(seller.gstin),
+        "complaints_name": seller.complaints_name.strip(),
+        "complaints_email": seller.complaints_email,
+    }
 
 
 def public_company(place: str = "", *, seller: Seller | None = None) -> dict[str, str]:

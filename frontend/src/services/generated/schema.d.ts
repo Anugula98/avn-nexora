@@ -2662,6 +2662,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cms/seller/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who sells: for the Seller information page. Holds nothing that is not public. */
+        get: operations["cms_seller_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cms/sitemap/": {
         parameters: {
             query?: never;
@@ -4885,6 +4902,8 @@ export interface components {
             dimensions_cm?: string;
             /** @description Where it was made, such as India. The product page shows it. */
             country_of_origin?: string;
+            /** @description Ticked: the product page names the company and address of the seller record as the manufacturer, and follows it when it changes. Not ticked: it shows the text below. */
+            made_by_us?: boolean;
             /** @description Name and full address of who made it. The product page shows it. */
             manufacturer?: string;
             /**
@@ -6929,6 +6948,8 @@ export interface components {
             dimensions_cm?: string;
             /** @description Where it was made, such as India. The product page shows it. */
             country_of_origin?: string;
+            /** @description Ticked: the product page names the company and address of the seller record as the manufacturer, and follows it when it changes. Not ticked: it shows the text below. */
+            made_by_us?: boolean;
             /** @description Name and full address of who made it. The product page shows it. */
             manufacturer?: string;
             /**
@@ -7654,6 +7675,8 @@ export interface components {
             dimensions_cm: string;
             /** @description Where it was made, such as India. The product page shows it. */
             country_of_origin: string;
+            /** @description Ticked: the product page names the company and address of the seller record as the manufacturer, and follows it when it changes. Not ticked: it shows the text below. */
+            made_by_us: boolean;
             /** @description Name and full address of who made it. The product page shows it. */
             manufacturer: string;
             /**
@@ -8332,6 +8355,20 @@ export interface components {
         };
         SavedForModeration: {
             status: string;
+        };
+        /** @description Empty texts are details that staff have not filled in, or chose not to show. */
+        SellerInformation: {
+            company_name: string;
+            legal_name: string;
+            address: string;
+            state: string;
+            email: string;
+            phone: string;
+            support_hours: string;
+            gst_registered: boolean;
+            gstin: string;
+            complaints_name: string;
+            complaints_email: string;
         };
         SellerSettings: {
             legal_name: string;
@@ -14892,6 +14929,25 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    cms_seller_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerInformation"];
                 };
             };
         };

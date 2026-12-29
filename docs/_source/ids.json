@@ -126,6 +126,7 @@
   "GET /api/v1/cms/navigation/": 131,
   "GET /api/v1/cms/pages/<slug:slug>/": 132,
   "GET /api/v1/cms/redirects/resolve/": 133,
+  "GET /api/v1/cms/seller/": 403,
   "GET /api/v1/cms/sitemap/": 134,
   "GET /api/v1/inventory/availability/<int:variant_id>/": 180,
   "GET /api/v1/invoices/": 183,

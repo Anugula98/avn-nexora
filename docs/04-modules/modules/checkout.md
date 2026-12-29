@@ -78,6 +78,9 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `current_seller` | `checkout/sellers.py` | The default seller for reading. Not saved when there is none yet. |
 | `hide_legal_name` | `checkout/sellers.py` | ``text`` with the company name for the legal name, unless staff chose to show it there. |
 | `shown_legal_name` | `checkout/sellers.py` | The legal name where staff chose to show it, else empty. |
+| `legal_name_warnings` | `checkout/sellers.py` | What to tell staff who saved a text with the legal name in it. Never stops the saving. |
+| `maker_text` | `checkout/sellers.py` | Name and address of the seller as the manufacturer of a product. |
+| `seller_information` | `checkout/sellers.py` | The Seller information page. Never the PAN or the bank account. |
 | `public_company` | `checkout/sellers.py` | The company as customers see it, for pages, policies and emails. Read-only. |
 | `order_alert_recipients` | `checkout/sellers.py` | Who hears about a new order: the addresses in the seller's details, or its contact email. |
 | `charges_gst` | `checkout/sellers.py` | Whether the shop adds GST: a seller without a GSTIN is not registered and may not (L-75). |
@@ -119,6 +122,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
 - **Used by:** [b2b](b2b.md), [catalog](catalog.md), [cms](cms.md), [common](common.md), [editorial](editorial.md), [invoices](invoices.md), [notifications](notifications.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [returns](returns.md), [tax](tax.md)
-- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_query_count.py`, `test_checkout_under_load.py`, `test_legal_name_places.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_registration.py`, `test_seller_signature.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
+- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_query_count.py`, `test_checkout_under_load.py`, `test_legal_name_places.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_information.py`, `test_seller_registration.py`, `test_seller_signature.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
 
 <!-- generated:end -->

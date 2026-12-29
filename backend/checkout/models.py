@@ -93,12 +93,14 @@ class Seller(models.Model):
     PLACE_ABOUT = "about"
     PLACE_ORDERS = "orders"
     PLACE_EMAILS = "emails"
+    PLACE_SELLER = "seller"
     PLACE_SEARCH = "search"
     LEGAL_NAME_PLACES = [
         (PLACE_PRODUCTS, "Product pages (manufacturer and packer)"),
         (PLACE_POLICIES, "Policy pages"),
         (PLACE_FOOTER, "Footer of every page"),
         (PLACE_ABOUT, "About and contact page"),
+        (PLACE_SELLER, "Seller information page"),
         (PLACE_ORDERS, "Order and invoice pages"),
         (PLACE_EMAILS, "Emails to customers"),
         (PLACE_SEARCH, "Details for Google (not visible on the page)"),
@@ -141,6 +143,9 @@ class Seller(models.Model):
         validators=[PHONE_VALIDATOR],
     )
     support_hours = models.CharField(max_length=120, blank=True, default="")
+    # db_default: the version before this one adds a seller without them.
+    complaints_name = models.CharField(max_length=160, blank=True, default="", db_default="")
+    complaints_email = models.EmailField(blank=True, default="", db_default="")
     bank_ifsc = models.CharField(
         max_length=11,
         blank=True,

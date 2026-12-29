@@ -20,11 +20,13 @@ from cms.views import (
     PublicNavigationListView,
     PublicPageDetailView,
     PublicRedirectResolveView,
+    PublicSellerInformationView,
     PublicSitemapView,
 )
 
 urlpatterns = [
     path("cms/about/", PublicAboutView.as_view(), name="cms-about"),
+    path("cms/seller/", PublicSellerInformationView.as_view(), name="cms-seller"),
     path("cms/contact/", PublicContactInquiryView.as_view(), name="cms-contact"),
     path("cms/banners/", PublicBannerListView.as_view(), name="cms-banners"),
     path("cms/navigation/", PublicNavigationListView.as_view(), name="cms-navigation"),

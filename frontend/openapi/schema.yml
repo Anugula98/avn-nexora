@@ -5421,6 +5421,23 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/cms/seller/:
+    get:
+      operationId: cms_seller_retrieve
+      description: 'Who sells: for the Seller information page. Holds nothing that
+        is not public.'
+      tags:
+      - cms
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerInformation'
+          description: ''
   /api/v1/cms/sitemap/:
     get:
       operationId: cms_sitemap_retrieve
@@ -9504,6 +9521,11 @@ components:
           type: string
           description: Where it was made, such as India. The product page shows it.
           maxLength: 60
+        made_by_us:
+          type: boolean
+          description: 'Ticked: the product page names the company and address of
+            the seller record as the manufacturer, and follows it when it changes.
+            Not ticked: it shows the text below.'
         manufacturer:
           type: string
           description: Name and full address of who made it. The product page shows
@@ -14896,6 +14918,11 @@ components:
           type: string
           description: Where it was made, such as India. The product page shows it.
           maxLength: 60
+        made_by_us:
+          type: boolean
+          description: 'Ticked: the product page names the company and address of
+            the seller record as the manufacturer, and follows it when it changes.
+            Not ticked: it shows the text below.'
         manufacturer:
           type: string
           description: Name and full address of who made it. The product page shows
@@ -16796,6 +16823,11 @@ components:
           type: string
           description: Where it was made, such as India. The product page shows it.
           maxLength: 60
+        made_by_us:
+          type: boolean
+          description: 'Ticked: the product page names the company and address of
+            the seller record as the manufacturer, and follows it when it changes.
+            Not ticked: it shows the text below.'
         manufacturer:
           type: string
           description: Name and full address of who made it. The product page shows
@@ -16879,6 +16911,7 @@ components:
       - weight_grams
       - dimensions_cm
       - country_of_origin
+      - made_by_us
       - manufacturer
       - packer_importer
       - meta_title
@@ -18753,6 +18786,45 @@ components:
           type: string
       required:
       - status
+    SellerInformation:
+      type: object
+      description: Empty texts are details that staff have not filled in, or chose
+        not to show.
+      properties:
+        company_name:
+          type: string
+        legal_name:
+          type: string
+        address:
+          type: string
+        state:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        support_hours:
+          type: string
+        gst_registered:
+          type: boolean
+        gstin:
+          type: string
+        complaints_name:
+          type: string
+        complaints_email:
+          type: string
+      required:
+      - company_name
+      - legal_name
+      - address
+      - state
+      - email
+      - phone
+      - support_hours
+      - gst_registered
+      - gstin
+      - complaints_name
+      - complaints_email
     SellerSettings:
       type: object
       properties:

@@ -129,6 +129,7 @@ PUBLIC: dict[str, set[str]] = {
     "api/v1/support/kb/suggest/": {"get"},
     # Published CMS content.
     "api/v1/cms/about/": {"get"},
+    "api/v1/cms/seller/": {"get"},
     "api/v1/cms/contact/": {"post"},
     "api/v1/cms/banners/": {"get"},
     "api/v1/cms/navigation/": {"get"},

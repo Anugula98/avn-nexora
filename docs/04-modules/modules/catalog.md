@@ -237,7 +237,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | brands | Activate selected; Deactivate / Archive selected |
 | 3D models | — |
 | categories | Activate selected; Deactivate / Archive selected |
-| products | Activate selected; Deactivate / Archive selected; Duplicate selected products & variants |
+| products | Activate selected; Deactivate / Archive selected; Duplicate selected products & variants; Made by us: tick for selected; Made by us: untick for selected |
 | product variants | Activate selected; Deactivate / Archive selected; Apply percentage discount from MRP / adjust prices; Quick adjust warehouse stock |
 | earlier prices | — |
 | stock alerts | — |

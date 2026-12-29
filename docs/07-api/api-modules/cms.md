@@ -1317,6 +1317,43 @@ Find where an old address now leads.
 
 The schema does not describe the 200 body; see the view.
 
+## API-403 · GET `/api/v1/cms/seller/`
+
+Who sells, for the Seller information page: names, address, contact details, GST registration and the complaints contact.
+
+| | |
+| --- | --- |
+| Access | Public |
+| Authentication | None needed |
+| View | `cms.views.PublicSellerInformationView` |
+| Services | `checkout.sellers.seller_information` |
+| Related tables | `checkout.Seller` |
+| Called by | `frontend/src/services/seller.ts` |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+
+Example 200 response (`SellerInformation`):
+
+```json
+{
+  "company_name": "text",
+  "legal_name": "text",
+  "address": "text",
+  "state": "text",
+  "email": "text",
+  "phone": "text",
+  "support_hours": "text",
+  "gst_registered": true,
+  "gstin": "text",
+  "complaints_name": "text",
+  "complaints_email": "text"
+}
+```
+
 ## API-134 · GET `/api/v1/cms/sitemap/`
 
 List the addresses for the sitemap.
