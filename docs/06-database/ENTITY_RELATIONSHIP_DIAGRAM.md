@@ -1598,7 +1598,7 @@ Money and legal records reference their parents with real foreign keys (`PROTECT
 | `b2b.PurchaseOrderLineItem` | 4 | `b2bpoline_quantity_gt0`, `b2bpoline_unit_price_inr_gte0`, `b2bpoline_line_total_inr_gte0`, `b2bpoline_line_total_matches_qty_x_unit` |
 | `b2b.RFQLineItem` | 2 | `rfqline_target_unit_price_inr_gte0`, `rfqline_quoted_unit_price_inr_gte0` |
 | `b2b.RequestForQuote` | 1 | `rfq_quoted_total_inr_gte0` |
-| `cart.CartItem` | 3 | `cartitem_quantity_gt0`, `cartitem_unit_price_snapshot_gte0`, unique(cart,variant_id) |
+| `cart.CartItem` | 3 | `cartitem_quantity_gt0`, `cartitem_unit_price_snapshot_gte0`, unique(cart,variant_id,personal_text) |
 | `cart.WishlistItem` | 1 | unique(user_id,variant_id) |
 | `catalog.AttributeDefinition` | 1 | unique(product_type,code) |
 | `catalog.AttributeOption` | 1 | unique(attribute,code) |
