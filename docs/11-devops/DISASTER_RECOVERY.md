@@ -34,4 +34,4 @@ At most 15 minutes of data lost, and the shop working again within 1 hour. **Not
 - [ ] Cloudinary backup on
 - [ ] Settings of production kept in a password manager that two people can open
 - [ ] Two people with access to Render, Neon, Cloudinary, Razorpay and the domain
-- [ ] An alert that reaches a person ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011))
+- [x] An alert that reaches a person, proven 2026-12-29 ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011))

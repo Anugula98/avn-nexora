@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 3 P0 and 18 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 3 P0 and 17 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -9,17 +9,17 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 26 |
+| Open | 25 |
 | Open P0 | 3 |
-| Open P1 | 18 |
+| Open P1 | 17 |
 | Open P2 | 2 |
 | Open P3 | 3 |
-| Open, confirmed blockers | 17 |
+| Open, confirmed blockers | 16 |
 | Open, potential blockers that need a check | 4 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 87 |
+| Resolved | 88 |
 | Readiness areas not verified | 3 of 19 |
-| Readiness | 47% (9 of 19 areas pass) |
+| Readiness | 53% (10 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -27,7 +27,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund or parcel has gone through the system, and no order email has arrived yet ([PROD-004](#prod-004)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last.
-3. The server's `.env` is in no backup ([PROD-008](#prod-008)), and nobody is told when the whole server is down ([PROD-011](#prod-011)).
+3. The server's `.env` is in no backup ([PROD-008](#prod-008)), and an outage of the database, the queue or the payments was not rehearsed on it ([PROD-009](#prod-009)).
 4. The stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
@@ -66,14 +66,14 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Application functionality | PASS | Main journeys work in tests; upload of a 3D file seen in a browser on the live shop 2026-12-28 ([PROD-117](#prod-117)); staff workflows ([PROD-081](#prod-081)) and role permissions ([PROD-080](#prod-080)) resolved on 2026-12-18 |
 | Security | FAIL | Tests for rights and access pass. Open: test key in the history ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
-| API reliability | NOT VERIFIED | Tests and local drills pass; no outside check of the server yet ([PROD-011](#prod-011)) |
+| API reliability | PASS | Tests and local drills pass. Sentry checks the live API every minute; stopped and started again on 2026-12-29, it was back after 14 seconds without errors ([PROD-011](#prod-011)) |
 | Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
 | Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | PASS | Checked 2026-12-29: all 9 services of the Oracle server run at avnnexora.com and api.avnnexora.com, `/readyz` answers 200. The live keys count under third-party integrations |
 | Deployment | PASS | 2026-12-29 on the Oracle server: deploy, rollback and deploy again each took under 3 minutes, last `a8be5f6` ([PROD-010](#prod-010)). Going back over a changed database is not rehearsed there |
 | Performance | NOT VERIFIED | Pages and the cart meet every target at 25 visitors on the live server (2026-12-29); checkout under load not tested ([PROD-013](#prod-013)) |
-| Monitoring | FAIL | Sentry mails errors since 2026-12-26; no outside check of the server ([PROD-011](#prod-011)) |
+| Monitoring | NOT VERIFIED | Sentry mails errors since 2026-12-26 and outages of the API since 2026-12-29 ([PROD-011](#prod-011)). A stopped worker or queue is not reported yet ([PROD-009](#prod-009)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
 | Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the server's `.env` is in no backup ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
@@ -104,8 +104,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-006](#prod-006) | No accountant or lawyer has checked the shop | Confirmed blocker | Blocked | Owner |
 | [PROD-007](#prod-007) | No data-protection review | Confirmed blocker | Blocked | Owner |
 | [PROD-008](#prod-008) | No backups and no restore of real size | Confirmed blocker | Blocked | Infrastructure lead |
-| [PROD-009](#prod-009) | Outages were not rehearsed on a server | Confirmed blocker | Blocked | Infrastructure lead |
-| [PROD-011](#prod-011) | Alerts reach nobody | Confirmed blocker | Blocked | Infrastructure lead |
+| [PROD-009](#prod-009) | Outages were not rehearsed on a server | Confirmed blocker | Open | Infrastructure lead |
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
 | [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
@@ -139,6 +138,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | --- | --- | --- | --- |
 | [PROD-005](#prod-005) | No production file storage | P0 | Fixed 2026-12-26 |
 | [PROD-010](#prod-010) | Rollback was not rehearsed on the server | P1 | Fixed 2026-12-29 |
+| [PROD-011](#prod-011) | Alerts reach nobody | P1 | Fixed 2026-12-29 |
 | [PROD-012](#prod-012) | Docker Compose cannot check 3D files | P2 | Fixed 2026-12-21 |
 | [PROD-015](#prod-015) | One-time codes could be used twice | P2 | Fixed 2026-12-14 |
 | [PROD-016](#prod-016) | Where do staff work? | P2 | What is still missing is [PROD-081](#prod-081) |
@@ -431,8 +431,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Drills for database, payment and queue |
 | Acceptance criteria | Each outage raised an alert that reached a person, and the shop recovered |
 | Responsible role | Infrastructure lead |
-| Status | Blocked |
-| Resolution notes | — |
+| Status | Open |
+| Resolution notes | 2026-12-29: a stop of the backend was rehearsed on the live server ([PROD-011](#prod-011)). Still open: the database, the queue and the payments. Sentry's check sees only the API, the database and the cache, so a stopped worker needs an alert of its own |
 
 ### PROD-010
 
@@ -464,7 +464,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Alerts reach nobody |
 | Priority | P1 |
 | Category | Monitoring |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | 15 alert rules exist, but no Prometheus, no routing and no Sentry project. |
 | Business impact | Failures are noticed by customers first |
 | Technical impact | Errors are only in the log |
@@ -477,8 +477,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Cause a test error and stop the API |
 | Acceptance criteria | A person got both messages within 5 minutes |
 | Responsible role | Infrastructure lead |
-| Status | Blocked |
-| Resolution notes | 2026-12-26: `SENTRY_DSN` is set on the Oracle server; a test error from the API reached Sentry and the owner's inbox, without customer data. The shop reports errors from the visitor's browser and from its own server since the same day (`frontend/src/lib/reportError.ts`). The 3D file checker has no way out to the internet, so its errors stay in the server's logs. 2026-12-29: Sentry checks `https://api.avnnexora.com/readyz` every minute and mails the owner after 3 failed checks in a row, on every new outage, and when it works again; a test notification reached the owner's inbox. Still open: stop the API once and see that the mail arrives within 5 minutes (together with [PROD-009](#prod-009)) |
+| Status | Resolved |
+| Resolution notes | 2026-12-26: `SENTRY_DSN` is set on the Oracle server; a test error from the API reached Sentry and the owner's inbox, without customer data. The shop reports errors from the visitor's browser and from its own server since the same day (`frontend/src/lib/reportError.ts`). The 3D file checker has no way out to the internet, so its errors stay in the server's logs. 2026-12-29: Sentry checks `https://api.avnnexora.com/readyz` every minute and mails the owner after 3 failed checks in a row, on every new outage, and when it works again; a test notification reached the owner's inbox. Same day, with the owner's yes: the backend was stopped at 09:46:57 UTC, Sentry reported the outage about 2.5 minutes later, the backend was started at 09:50:18 and answered again after 14 seconds; both mails, down and working again, reached the owner in time. Not covered: a stopped worker or queue ([PROD-009](#prod-009)) |
 
 ### PROD-012
 
