@@ -78,20 +78,21 @@ def notify_customer(event_key: str, recipient: str, **context: Any) -> None:
     transaction.on_commit(partial(_enqueue, log.pk))
 
 
-def alert_shop(order: Any) -> None:
-    """Tell the shop about an order it can start on."""
+def alert_shop(order: Any, event_key: str = EmailTemplate.EVENT_ORDER_ALERT, **extra: str) -> None:
+    """Tell the shop about an order it has to do something for, by default a new one."""
     from checkout.sellers import order_alert_recipients
 
     path = reverse("admin:orders_order_change", args=[order.pk])
     for recipient in order_alert_recipients():
         notify_customer(
-            EmailTemplate.EVENT_ORDER_ALERT,
+            event_key,
             recipient,
             order_number=order.order_number,
             total_inr=order.total_inr,
             customer_name=order.customer_name or "(no name)",
             customer_email=order.customer_email,
             admin_link=f"{settings.PUBLIC_API_ORIGIN or settings.FRONTEND_URL}{path}",
+            **extra,
         )
 
 
@@ -153,6 +154,29 @@ def notify_out_for_delivery(order: Any, occurred_at: datetime) -> None:
     )
     if not today.exists():
         notify_order(EmailTemplate.EVENT_OUT_FOR_DELIVERY, order, **_parcel(order))
+
+
+def notify_failed_delivery(order: Any, occurred_at: datetime, note: str = "") -> None:
+    """Tell the customer and the shop, once per attempt and only while it is still news."""
+    now = timezone.now()
+    if order.status != "shipped" or occurred_at < now - timedelta(hours=24):
+        return
+    told = NotificationLog.objects.filter(
+        event_key__in=(
+            EmailTemplate.EVENT_DELIVERY_FAILED,
+            EmailTemplate.EVENT_DELIVERY_FAILED_ALERT,
+        ),
+        created_at__gte=now - timedelta(hours=12),
+        context__order_number=order.order_number,
+    )
+    if told.exists():
+        return
+    address = getattr(order, "shipping_address", None)
+    note = " ".join(note.split())
+    words = {**_parcel(order), "courier_note": f"\nNote from the courier: {note}" if note else ""}
+    notify_order(EmailTemplate.EVENT_DELIVERY_FAILED, order, **words)
+    phone = address.phone if address else "(no number)"
+    alert_shop(order, EmailTemplate.EVENT_DELIVERY_FAILED_ALERT, customer_phone=phone, **words)
 
 
 def queue_email(*, recipients: Iterable[str], subject: str, body: str) -> None:
