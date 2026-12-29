@@ -64,7 +64,9 @@ async function amount(page: Page, label: string): Promise<number> {
 export async function payWithTestCheckout(page: Page) {
   const verified = page.waitForResponse((r) => r.url().includes("/payments/verify/"));
   await page.getByRole("button", { name: "Simulate successful payment" }).click();
-  await expect(page.getByRole("heading", { name: /Your order is paid/ })).toBeVisible();
+  // The checkout has a page for the paid order; a quotation shows a message in its place.
+  await expect(page.getByRole("heading", { name: /Your order is paid/ })
+    .or(page.getByRole("status").filter({ hasText: "Payment confirmed." }))).toBeVisible();
   return (await (await verified).json()) as { provider_order_id: string; provider_payment_id: string };
 }
 
