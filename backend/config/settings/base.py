@@ -271,6 +271,18 @@ CELERY_BEAT_SCHEDULE = {
         "task": "labelprint.tasks.purge_label_print_data_task",
         "schedule": crontab(hour=4, minute=40),
     },
+    # Signs of life for the alert about a stopped worker (PROD-009). After an outage the old ones
+    # are dropped (expires), so they do not all arrive at once.
+    "file-worker-alive": {
+        "task": "common.tasks.file_worker_alive_task",
+        "schedule": 300.0,
+        "options": {"expires": 240},
+    },
+    "report-alive": {
+        "task": "common.tasks.report_alive_task",
+        "schedule": 300.0,
+        "options": {"expires": 240},
+    },
     "publish-domain-events": {
         "task": "events.tasks.publish_events_task",
         "schedule": 60.0,
@@ -388,6 +400,7 @@ METRICS_TOKEN = os.environ.get("METRICS_TOKEN", "")
 
 CELERY_TASK_ROUTES = {
     "printing.tasks.analyze_model_file": {"queue": "analysis"},
+    "common.tasks.file_worker_alive_task": {"queue": "analysis"},
 }
 
 # Isolated 3D model analysis & ClamAV malware scanning

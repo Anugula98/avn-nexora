@@ -6,6 +6,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (alert when a worker stops)
+
+- **Staff:** Sentry mails the owner when the scheduler or a background worker stops (PROD-009). Before, emails, invoices and payment checks would have stopped without a word. What to do then is in [monitoring](../11-devops/MONITORING_AND_LOGGING.md#is-a-worker-still-alive). No migrations, no settings to change.
+
 ### 2026-12-29 (daily jobs run at a fixed time)
 
 - **Fixed:** the ten daily jobs waited 24 hours from the last start of the scheduler, and every deploy started that wait again. With a deploy a day they never ran: the payment and stock checks and the clean-up of old data. They now run between 4:00 and 4:40 at night, the printer maintenance reminder at 8:00 (Indian time).

@@ -63,6 +63,20 @@ step. Demo data, fake payment provider, Windows. Report:
 Fixed in A4: without Redis a payment hung for 64 seconds and was not recorded; a shop with its
 database down said "No matching products"; jobs lost with Redis were never made up for.
 
+## Is a worker still alive?
+
+Every 5 minutes the scheduler (`celery_beat`) starts two small jobs (`common/tasks.py`):
+
+- `file_worker_alive_task` runs on `analysis_worker` and notes the time in Redis. That worker has no way out to the internet.
+- `report_alive_task` runs on `celery_worker` and tells the Sentry monitor `workers` that all is well.
+
+| What Sentry mails | What stopped | First thing to do |
+| --- | --- | --- |
+| A missed check-in of `workers`, about 15 minutes after the stop | The scheduler, `celery_worker` or Redis | `dc ps`, then `dc logs --tail 50 celery_beat celery_worker redis` |
+| *The 3D file worker (analysis_worker) gives no sign of life*, after 20 to 25 minutes | `analysis_worker`, or its queue is very long | `dc logs --tail 50 analysis_worker` |
+
+The monitor appears in Sentry with the first sign of life. The free plan includes one such monitor, so do not add a second one. Without `SENTRY_DSN` nothing is sent.
+
 ## What is missing
 
-Sentry mails the owner about errors, and about an outage after 3 failed checks of `https://api.avnnexora.com/readyz`, one a minute ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)). A stopped worker, queue or backup raises no alert yet ([PROD-009](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)).
+Sentry mails the owner about errors, and about an outage after 3 failed checks of `https://api.avnnexora.com/readyz`, one a minute ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)). A stopped worker or scheduler is reported as described above, once it is seen on the live server ([PROD-009](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)). A failed backup raises no alert yet.
