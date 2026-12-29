@@ -17,7 +17,7 @@ export interface SpoolPrices {
   /** Such as "PLA+". */
   label: string;
   spool_size: string;
-  rows: { spools: number; price_inr: string; each_inr: string; saving_inr: string; name: string; slug: string }[];
+  rows: { spools: number; price_inr: string; each_inr: string; saving_inr: string; name: string; slug: string; in_stock?: boolean }[];
 }
 
 /** Today's price of one spool and of each pack, or null when the shop sells no such packs. */

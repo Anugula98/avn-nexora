@@ -7,57 +7,67 @@
 <meta name="supported-color-schemes" content="light">
 <title>{{ subject }}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#eef3f6;color:#10202b;font-family:Arial,Helvetica,sans-serif;">
+<body style="margin:0;padding:0;background-color:#eef3f6;color:#10202b;font-family:Inter,'Segoe UI',Arial,Helvetica,sans-serif;">
 <div style="display:none;max-height:0;overflow:hidden;">{{ preview }}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef3f6;">
-<tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#ffffff;border:1px solid #c9d6dd;border-radius:12px;">
-<tr><td style="background-color:#020b18;border-radius:11px 11px 0 0;padding:20px 24px;">
-<a href="{{ shop_url }}" style="color:#22d3f5;font-size:22px;font-weight:bold;text-decoration:none;">{{ company.company_name }}</a>
+<tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#ffffff;border-radius:16px;overflow:hidden;">
+<tr><td style="height:5px;line-height:5px;font-size:1px;background-color:#12d8fb;background-image:linear-gradient(90deg,#12d8fb,#6a5bff);border-radius:16px 16px 0 0;">&nbsp;</td></tr>
+<tr><td style="background-color:#0b1f3a;background-image:linear-gradient(135deg,#0b1f3a 55%,#1d2f6b);padding:26px 32px 30px;">
+<a href="{{ shop_url }}" style="color:#ffffff;font-size:18px;line-height:24px;font-weight:bold;text-decoration:none;">{{ company.company_name }}</a>
+<h1 style="margin:26px 0 0;font-size:28px;line-height:34px;font-weight:bold;color:#ffffff;">{{ heading }}</h1>
+{% if order %}<p style="margin:10px 0 0;font-size:14px;line-height:20px;color:#c4d3e4;">Order <strong style="color:#ffffff;">{{ order.number }}</strong></p>{% endif %}
 </td></tr>
-<tr><td style="padding:28px 24px 4px;">
-<h1 style="margin:0 0 6px;font-size:24px;line-height:30px;color:#10202b;">{{ heading }}</h1>
-{% if order %}<p style="margin:0;font-size:14px;line-height:20px;color:#465a67;">Order {{ order.number }}</p>{% endif %}
-</td></tr>
-{% if steps %}<tr><td style="padding:18px 24px 4px;">
+{% if steps %}<tr><td style="padding:26px 32px 2px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-{% for name, done in steps %}<td width="25%" valign="top" style="padding-right:4px;">
-<div style="height:6px;line-height:6px;font-size:1px;border-radius:3px;background-color:{% if done %}#087a99{% else %}#c9d6dd{% endif %};">&nbsp;</div>
-<div style="padding-top:6px;font-size:12px;line-height:16px;color:{% if done %}#076f8c;font-weight:bold{% else %}#465a67{% endif %};">{% if done %}&#10003; {% endif %}{{ name }}</div>
+{% for name, done in steps %}<td width="25%" align="center" valign="top">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td style="font-size:1px;line-height:1px;"><div style="height:3px;background-color:{% if forloop.first %}#ffffff{% elif done %}#087a99{% else %}#c9d6dd{% endif %};">&nbsp;</div></td>
+<td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;border-radius:14px;font-size:13px;line-height:28px;font-weight:bold;{% if done %}background-color:#087a99;color:#ffffff{% else %}background-color:#e1eaef;color:#465a67{% endif %};">{% if done %}&#10003;{% else %}{{ forloop.counter }}{% endif %}</td>
+<td style="font-size:1px;line-height:1px;"><div style="height:3px;background-color:{% if forloop.last %}#ffffff{% elif done %}#087a99{% else %}#c9d6dd{% endif %};">&nbsp;</div></td>
+</tr></table>
+<div style="padding-top:8px;font-size:12px;line-height:16px;{% if done %}color:#10202b;font-weight:bold{% else %}color:#465a67{% endif %};">{{ name }}</div>
 </td>{% endfor %}
 </tr></table>
 </td></tr>{% endif %}
-<tr><td style="padding:14px 24px 8px;font-size:16px;line-height:24px;color:#10202b;">
-{% if name %}<p style="margin:0 0 14px;">Hello {{ name }},</p>{% endif %}
-{% for block in blocks %}{% if block.url %}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 18px;"><tr><td style="background-color:#087a99;border-radius:8px;">
-<a href="{{ block.url }}" style="display:inline-block;padding:13px 24px;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;">{{ block.label }}</a>
+<tr><td style="padding:26px 32px 10px;font-size:16px;line-height:25px;color:#10202b;">
+{% if name %}<p style="margin:0 0 14px;font-weight:bold;">Hello {{ name }},</p>{% endif %}
+{% for block in blocks %}{% if block.url %}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 20px;"><tr><td style="background-color:#087a99;border-radius:10px;">
+<a href="{{ block.url }}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:16px;line-height:20px;font-weight:bold;text-decoration:none;">{{ block.label }}</a>
 </td></tr></table>
-{% else %}<p style="margin:0 0 14px;overflow-wrap:anywhere;">{{ block.text|urlize|linebreaksbr }}</p>
+{% else %}<p style="margin:0 0 16px;overflow-wrap:anywhere;">{{ block.text|urlize|linebreaksbr }}</p>
 {% endif %}{% endfor %}
 </td></tr>
-{% if show_lines %}<tr><td style="padding:4px 24px 8px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #c9d6dd;">
+{% if show_lines %}<tr><td style="padding:4px 32px 14px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td colspan="2" style="background-color:#0b1f3a;border-radius:8px 0 0 8px;padding:9px 14px;font-size:13px;line-height:18px;font-weight:bold;color:#ffffff;">Your products</td><td align="right" style="background-color:#0b1f3a;border-radius:0 8px 8px 0;padding:9px 14px;font-size:13px;line-height:18px;font-weight:bold;color:#ffffff;">Amount</td></tr>
 {% for line in order.lines %}<tr>
-{% if line.picture %}<td width="64" valign="top" style="padding:12px 12px 12px 0;border-bottom:1px solid #e1eaef;"><img src="{{ line.picture }}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;object-fit:contain;border-radius:8px;border:0;"></td>{% endif %}
-<td{% if not line.picture %} colspan="2"{% endif %} valign="top" style="padding:12px 8px 12px 0;border-bottom:1px solid #e1eaef;font-size:15px;line-height:21px;color:#10202b;"><strong>{{ line.name }}</strong><br><span style="color:#465a67;font-size:13px;">{% if line.detail %}{{ line.detail }}, {% endif %}quantity {{ line.quantity }}</span></td>
-<td align="right" valign="top" style="padding:12px 0;border-bottom:1px solid #e1eaef;font-size:15px;line-height:21px;color:#10202b;white-space:nowrap;">{{ line.total }}</td>
+{% if line.picture %}<td width="64" valign="top" style="padding:14px 12px 14px 14px;border-bottom:1px solid #e1eaef;"><img src="{{ line.picture }}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;object-fit:contain;border-radius:10px;border:0;background-color:#eef3f6;"></td>{% endif %}
+<td{% if not line.picture %} colspan="2"{% endif %} valign="top" style="padding:14px 8px 14px {% if line.picture %}0{% else %}14px{% endif %};border-bottom:1px solid #e1eaef;font-size:15px;line-height:21px;color:#10202b;"><strong>{{ line.name }}</strong><br><span style="color:#465a67;font-size:13px;">{% if line.detail %}{{ line.detail }}, {% endif %}quantity {{ line.quantity }}</span></td>
+<td align="right" valign="top" style="padding:14px 14px 14px 0;border-bottom:1px solid #e1eaef;font-size:15px;line-height:21px;color:#10202b;white-space:nowrap;">{{ line.total }}</td>
 </tr>{% endfor %}
-{% for label, amount in order.totals %}<tr><td colspan="2" style="padding:{% if forloop.first %}12px{% else %}2px{% endif %} 0 2px;font-size:14px;line-height:20px;color:#465a67;">{{ label }}</td><td align="right" style="padding:{% if forloop.first %}12px{% else %}2px{% endif %} 0 2px;font-size:14px;line-height:20px;color:#465a67;white-space:nowrap;">{{ amount }}</td></tr>{% endfor %}
-<tr><td colspan="2" style="padding:8px 0 12px;font-size:17px;line-height:24px;font-weight:bold;color:#10202b;">Total</td><td align="right" style="padding:8px 0 12px;font-size:17px;line-height:24px;font-weight:bold;color:#10202b;white-space:nowrap;">{{ order.total }}</td></tr>
+{% for label, amount in order.totals %}<tr><td colspan="2" align="right" style="padding:{% if forloop.first %}14px{% else %}3px{% endif %} 0 3px;font-size:14px;line-height:20px;color:#465a67;">{{ label }}</td><td align="right" style="padding:{% if forloop.first %}14px{% else %}3px{% endif %} 14px 3px 0;font-size:14px;line-height:20px;color:#10202b;white-space:nowrap;">{{ amount }}</td></tr>{% endfor %}
+<tr><td colspan="3" style="height:10px;line-height:10px;font-size:1px;">&nbsp;</td></tr>
+<tr><td colspan="2" align="right" style="background-color:#d6ecf4;border-radius:8px 0 0 8px;padding:12px 0 12px 14px;font-size:15px;line-height:24px;font-weight:bold;color:#10202b;">Total</td><td align="right" style="background-color:#d6ecf4;border-radius:0 8px 8px 0;padding:12px 14px;font-size:18px;line-height:24px;font-weight:bold;color:#10202b;white-space:nowrap;">{{ order.total }}</td></tr>
 </table>
 </td></tr>{% endif %}
-{% if show_address and order.address %}<tr><td style="padding:4px 24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef3f6;border-radius:8px;"><tr><td style="padding:14px 16px;font-size:14px;line-height:21px;color:#10202b;">
-<strong>Delivery to</strong><br>{% for part in order.address %}{{ part }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
-{% if order.expected %}<br><br><strong>Expected by</strong><br>{{ order.expected|date:"l, j F Y" }}{% endif %}
+{% if show_address and order.address %}<tr><td style="padding:6px 32px 18px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef3f6;border-radius:12px;"><tr>
+<td valign="top" style="padding:16px 18px;font-size:14px;line-height:21px;color:#10202b;"><strong>Delivery to</strong><br>{% for part in order.address %}{{ part }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+{% if order.expected %}<td width="42%" valign="top" style="padding:16px 18px 16px 0;font-size:14px;line-height:21px;color:#10202b;"><strong>Expected by</strong><br>{{ order.expected|date:"l, j F Y" }}</td>{% endif %}
+</tr></table>
+</td></tr>{% endif %}
+{% if not to_the_shop %}<tr><td style="padding:4px 32px 28px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #c9d6dd;border-radius:12px;"><tr><td style="padding:16px 18px;font-size:14px;line-height:21px;color:#465a67;">
+<strong style="color:#10202b;">Need help?</strong><br>Reply to this email{% if company.phone %} or call {{ company.phone }}{% endif %}.{% if company.support_hours %}<br>{{ company.support_hours }}{% endif %}
 </td></tr></table>
 </td></tr>{% endif %}
-{% if not to_the_shop %}<tr><td style="padding:16px 24px 24px;border-top:1px solid #c9d6dd;font-size:13px;line-height:20px;color:#465a67;">
-<strong style="color:#10202b;">Need help?</strong> Reply to this email{% if company.phone %} or call {{ company.phone }}{% endif %}.{% if company.support_hours %}<br>{{ company.support_hours }}{% endif %}<br><br>
-{{ company.company_name }}{% if company.legal_name %} ({{ company.legal_name }}){% endif %}{% if company.address %}<br>{{ company.address }}{% endif %}{% if company.email %}<br><a href="mailto:{{ company.email }}" style="color:#076f8c;">{{ company.email }}</a>{% endif %}
-{% if unsubscribe %}<br><br>You get this email because you shop with us. <a href="{{ unsubscribe }}" style="color:#076f8c;">Unsubscribe</a>{% endif %}
-</td></tr>{% endif %}
 </table>
+{% if not to_the_shop %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;"><tr><td align="center" style="padding:20px 24px 4px;font-size:12px;line-height:19px;color:#465a67;">
+<strong style="color:#10202b;">{{ company.company_name }}{% if company.legal_name %} ({{ company.legal_name }}){% endif %}</strong>{% if company.address %}<br>{{ company.address }}{% endif %}<br>
+{% if company.email %}<a href="mailto:{{ company.email }}" style="color:#076f8c;">{{ company.email }}</a> &nbsp;|&nbsp; {% endif %}<a href="{{ shop_url }}" style="color:#076f8c;">Visit the shop</a>
+{% if unsubscribe %}<br><br>You get this email because you shop with us. <a href="{{ unsubscribe }}" style="color:#076f8c;">Unsubscribe</a>{% endif %}
+</td></tr></table>{% endif %}
 </td></tr>
 </table>
 </body>

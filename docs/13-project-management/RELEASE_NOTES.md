@@ -12,7 +12,20 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Staff, legal name:** *Sellers* has *Show the legal name in*, with seven places to tick. Nothing is ticked at first. The texts of products and policies stay as they were written; the API replaces the name when it sends them. It finds the name as the seller record spells it. An empty company name now shows as AVN Nexora, not as the legal name. The E-Commerce Rules 2020 appear to ask for the legal name on the shop, so ask the lawyer before launch.
 - **Staff, social media:** *CMS & Content > WhatsApp & Social Media* replaces the page in Wagtail. Add any number of pages, put them in order and switch each one on or off. New: Pinterest, Telegram, Threads and *Other*. The pages set before are copied over as active.
 - **Settings:** `NEXT_PUBLIC_SOCIAL_*` is no longer read; it can be removed. The details for Google on the home page now also take the social media pages from the admin.
-- **Technical:** migrations `checkout.0016` (one field) and `editorial.0012` (one table, copies the older links). The older fields stay.
+- **Technical:** migrations `checkout.0016` (one field) and `editorial.0013` (one table, copies the older links). The older fields stay.
+
+### 2026-12-29 (new look of invoices, credit notes and emails)
+
+- **Customers:** invoices and credit notes have the shop's mark and colours, a table of products with unit price, and page numbers when there is more than one page. Every email has the matching design, on phones too.
+- **Staff:** the words of the emails did not change, and neither did changes made to them in Django admin. Documents issued before keep their old look. No migrations, no settings to change.
+
+### 2026-12-29 (fixes from the test order)
+
+- **Customers:** the invoice shows its date, the product names, the buyer's address and the total in words. The credit note also shows the seller, the buyer and the returned products. Documents issued before keep their old look.
+- **Customers:** courier updates use plain words, such as *Parcel registered with the courier* instead of *manifested*.
+- **Fixed:** a return could not be approved when the courier refused the pickup. Staff can now approve it for the customer to send back: the email gives the seller's address and says who pays.
+- **Fixed:** staff screens booked a parcel without a known box as 20x20x20 cm. They now ask for the weight and size on the order's OMS page.
+- **Staff:** the screen for a return names the products and what was paid for them. The seller's address must be filled in. No migrations, no settings to change.
 
 ### 2026-12-29 (fewer database queries, alert for a missing backup)
 

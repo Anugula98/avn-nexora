@@ -22,7 +22,7 @@ def copy_links(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("editorial", "0011_service_active_and_more_photos")]
+    dependencies = [("editorial", "0012_materials_we_print")]
 
     operations = [
         migrations.AlterModelOptions(

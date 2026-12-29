@@ -132,7 +132,14 @@ def order_facts(order_number: str) -> dict[str, Any] | None:
         "lines": [
             {
                 "name": line.name,
-                "detail": line.variant_title,
+                "detail": " · ".join(
+                    part
+                    for part in (
+                        line.variant_title,
+                        f"Your text: {line.personal_text}" if line.personal_text else "",
+                    )
+                    if part
+                ),
                 "quantity": line.quantity,
                 "total": rupees(line.line_total_inr),
                 "picture": _picture(line),

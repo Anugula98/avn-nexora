@@ -274,6 +274,36 @@ describe("product page", () => {
   });
 });
 
+describe("personalised product", () => {
+  const bookmark = { ...tpu, personal_text_label: "Name on the bookmark", personal_text_max: 12 };
+
+  it("asks for the text before it goes into the cart, and sends it", async () => {
+    const calls = mockApi([{ method: "POST", path: "/cart/items/", body: { items: [] } }]);
+    page(bookmark);
+    const box = screen.getByLabelText("Name on the bookmark");
+    expect(box).toHaveAttribute("maxlength", "12");
+    fireEvent.click(within(screen.getByRole("region", { name: "Product" })).getByRole("button", { name: "Add to cart" }));
+    expect(screen.getByText("Write the text first.")).toBeInTheDocument();
+    expect(box).toHaveFocus();
+    expect(calls.some((call) => call.method === "POST")).toBe(false);
+    fireEvent.change(box, { target: { value: " Kavya " } });
+    expect(screen.queryByText("Write the text first.")).toBeNull();
+    fireEvent.click(within(screen.getByRole("region", { name: "Product" })).getByRole("button", { name: "Add to cart" }));
+    await waitFor(() => expect(calls.find((call) => call.path === "/cart/items/")?.body).toEqual({ variant_id: 1, quantity: 1, personal_text: "Kavya" }));
+  });
+
+  it("has a card that leads to the product page, not straight into the cart", () => {
+    render(<ProductCard product={bookmark} />);
+    expect(screen.getByRole("link", { name: /Personalise/ })).toHaveAttribute("href", expect.stringContaining("/products/tpu"));
+    expect(screen.queryByRole("button", { name: /Add/ })).toBeNull();
+  });
+
+  it("shows no text box for other products", () => {
+    page();
+    expect(screen.queryByRole("textbox", { name: "Name on the bookmark" })).toBeNull();
+  });
+});
+
 describe("product details", () => {
   it("places the print settings on their scales", () => {
     const [nozzle, speed, fan, drying] = printSettings(tpu);

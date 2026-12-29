@@ -47,6 +47,16 @@ describe("Corporate orders", () => {
     expect(screen.getByText("Single spool price")).toBeInTheDocument();
   });
 
+  it("offers the biggest pack that is in stock, and an offer for one that is not", () => {
+    mockApi([guest]);
+    const big = { spools: 10, price_inr: "5499.00", each_inr: "549.90", saving_inr: "491.00", name: "PLA+ 10", slug: "pla-10", in_stock: false };
+    render(<CorporateOrders prices={{ ...prices, rows: [...prices.rows, big] }} contact={contact} />);
+    expect(screen.getByRole("link", { name: "View the 5 pack" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^10 spools/ }));
+    expect(screen.getByText(/Out of stock now/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "View the 10 pack" })).toBeNull();
+  });
+
   it("opens the form that the address names", () => {
     mockApi([guest]);
     window.location.hash = "#register-business";

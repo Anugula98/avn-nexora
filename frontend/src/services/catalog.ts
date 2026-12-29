@@ -113,6 +113,9 @@ export interface Product {
   lead_time_days?: number;
   /** Printed after the order, so it never sells out. */
   made_to_order?: boolean;
+  /** Asked before the product goes into the cart, such as "Name on the bookmark". Empty: no text box. */
+  personal_text_label?: string;
+  personal_text_max?: number;
   min_order_quantity?: number;
   weight_grams?: number | null;
   /** Delivery for one item of the lightest variant; null when the courier prices only at checkout. */
@@ -174,6 +177,12 @@ export interface CartItem {
   gst_rate: string;
   line_total_inr: string;
   stock_status: string;
+  product_type?: string;
+  /** Empty without a picture: a filament then shows a spool in `colour_hex`. */
+  image_url?: string;
+  colour_hex?: string;
+  personal_text_label?: string;
+  personal_text?: string;
 }
 
 export interface CartSummary {
@@ -413,10 +422,11 @@ function announceCartChange() {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(CART_CHANGED));
 }
 
-export async function addToCart(variant_id: number, quantity = 1): Promise<CartSummary> {
+/** `personal_text` only for a personalised product; without it the cart keeps the text it has. */
+export async function addToCart(variant_id: number, quantity = 1, personal_text?: string): Promise<CartSummary> {
   const cart = await apiRequest<CartSummary>("/cart/items/", {
     method: "POST",
-    body: JSON.stringify({ variant_id, quantity }),
+    body: JSON.stringify({ variant_id, quantity, personal_text }),
   });
   announceCartChange();
   return cart;

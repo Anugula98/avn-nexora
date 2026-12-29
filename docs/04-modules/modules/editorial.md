@@ -134,6 +134,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [banners](banners.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
 - **Used by:** [banners](banners.md), [cms](cms.md)
-- **Tests** in `backend/editorial/tests/`: `test_editor_blank_rows.py`, `test_home_3d.py`, `test_policy_and_about_pages.py`, `test_scheduled_pages.py`, `test_services_social_menu.py`, `test_social_links.py`, `test_storefront.py`, `test_wagtail_cms.py`
+- **Tests** in `backend/editorial/tests/`: `test_editor_blank_rows.py`, `test_home_3d.py`, `test_materials_we_print.py`, `test_policy_and_about_pages.py`, `test_scheduled_pages.py`, `test_services_social_menu.py`, `test_social_links.py`, `test_storefront.py`, `test_wagtail_cms.py`
 
 <!-- generated:end -->

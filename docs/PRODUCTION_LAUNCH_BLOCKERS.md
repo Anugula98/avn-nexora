@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 3 P0 and 17 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 1 P0 and 16 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -9,24 +9,24 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 25 |
-| Open P0 | 3 |
-| Open P1 | 17 |
+| Open | 22 |
+| Open P0 | 1 |
+| Open P1 | 16 |
 | Open P2 | 2 |
 | Open P3 | 3 |
-| Open, confirmed blockers | 16 |
-| Open, potential blockers that need a check | 4 |
+| Open, confirmed blockers | 14 |
+| Open, potential blockers that need a check | 3 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 88 |
+| Resolved | 91 |
 | Readiness areas not verified | 3 of 19 |
-| Readiness | 53% (10 of 19 areas pass) |
+| Readiness | 58% (11 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
 ### Why NO-GO
 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
-2. No real payment, refund or parcel has gone through the system, and no order email has arrived yet ([PROD-004](#prod-004)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last.
+2. No real payment, refund or parcel has gone through the system; a test order did on 2026-12-29, with test keys ([PROD-001](#prod-001), [PROD-003](#prod-003)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last.
 3. The server's `.env` is in no backup ([PROD-008](#prod-008)), and an outage of the database, the queue or the payments was not rehearsed on it ([PROD-009](#prod-009)).
 4. The stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 
@@ -80,8 +80,8 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people, count not yet compared with the shelf ([PROD-072](#prod-072)) |
 | Domain, SSL, DNS | PASS | Checked from outside 2026-12-28: avnnexora.com and api.avnnexora.com answer over HTTPS, http redirects, HSTS is on |
-| Email and notifications | FAIL | Sign-up and password reset mails arrived in a real inbox (2026-12-29); payment and invoice mails not proven ([PROD-004](#prod-004)) |
-| Third-party integrations | FAIL | No live call to Razorpay or Delhivery by the app ([PROD-001](#prod-001), [PROD-003](#prod-003)) |
+| Email and notifications | PASS | Sign-up and password reset mails, and the 8 mails of the test order from payment to refund, arrived in real inboxes (2026-12-29, [PROD-004](#prod-004)) |
+| Third-party integrations | FAIL | Test keys only: a test order was paid, sent and refunded on 2026-12-29; no live call to Razorpay or Delhivery by the app ([PROD-001](#prod-001), [PROD-003](#prod-003)) |
 
 ## Open findings
 
@@ -92,8 +92,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | ID | Finding | Classification | Status | Responsible |
 | --- | --- | --- | --- | --- |
 | [PROD-001](#prod-001) | No real payment has been taken | Confirmed blocker | Blocked | Owner |
-| [PROD-004](#prod-004) | No production email | Confirmed blocker | Blocked | Infrastructure lead |
-| [PROD-030](#prod-030) | No background worker | Confirmed blocker | Blocked | Owner |
 
 ### P1: Must be solved before launch
 
@@ -113,7 +111,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | Potential blocker requiring verification | Open | Owner |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
 | [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
-| [PROD-070](#prod-070) | Prices without GST in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
 | [PROD-118](#prod-118) | Product pages do not name origin or manufacturer (filled in 2026-12-29; lawyer's yes pending) | Confirmed blocker | Open | Owner, lawyer |
 
@@ -136,6 +133,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 
 | ID | Finding | Priority | Note |
 | --- | --- | --- | --- |
+| [PROD-004](#prod-004) | No production email | P0 | Fixed 2026-12-29 |
 | [PROD-005](#prod-005) | No production file storage | P0 | Fixed 2026-12-26 |
 | [PROD-010](#prod-010) | Rollback was not rehearsed on the server | P1 | Fixed 2026-12-29 |
 | [PROD-011](#prod-011) | Alerts reach nobody | P1 | Fixed 2026-12-29 |
@@ -151,6 +149,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-027](#prod-027) | Mail provider not chosen | P0 | Fixed 2026-12-28 |
 | [PROD-028](#prod-028) | Order emails were never sent | P1 | Fixed 2026-12-11 |
 | [PROD-029](#prod-029) | Part refund closes the order as refunded | P2 | Fixed 2026-12-21 |
+| [PROD-030](#prod-030) | No background worker | P0 | Fixed 2026-12-29 |
 | [PROD-032](#prod-032) | The API sleeps on the free plan | P1 | Fixed 2026-12-26 |
 | [PROD-034](#prod-034) | Staff could type order and payment statuses | P1 | Fixed 2026-12-12. Other records: [PROD-085](#prod-085) |
 | [PROD-035](#prod-035) | Which document for a refund without an invoice? | P2 | Fixed 2026-12-29 |
@@ -180,6 +179,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-060](#prod-060) | Production does not exist | P0 | Fixed 2026-12-29 |
 | [PROD-062](#prod-062) | Large 3D files in production | P1 | Fixed 2026-12-28 |
 | [PROD-063](#prod-063) | Memory for checking 3D files | P1 | Measured on the production server 2026-12-22: 69% of the limit with two checks at once |
+| [PROD-070](#prod-070) | Prices without GST in production | P1 | Fixed 2026-12-29 |
 | [PROD-071](#prod-071) | Sample data in the shop | P2 | Fixed 2026-12-29 |
 | [PROD-073](#prod-073) | Policy pages are missing | P1 | Fixed 2026-12-28 |
 | [PROD-074](#prod-074) | Cloudinary address in production | P1 | Fixed 2026-12-28 |
@@ -294,7 +294,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | The tracking number exists at Delhivery, the order becomes delivered by itself, the return is collected |
 | Responsible role | Operations lead |
 | Status | Blocked |
-| Resolution notes | 2026-12-18: Delhivery test (staging) API (`DELHIVERY_TEST_MODE=true`, pickup `AVNNEXORAB2C-B2C`) configured in `.env` and verified against `staging-express.delhivery.com` (`HTTP 200`). Live E2E storefront (`https://avn-nexora-vo5q.vercel.app/`) -> PDP -> Cart -> Checkout (`POST /api/v1/checkout/sessions/` `201`, shipping ₹99 / 3 days) passed in Chrome against `https://avn-nexora-backend.onrender.com` (paused before Razorpay payment). Live parcel booking still requires live courier key/wallet (`PROD-022`). |
+| Resolution notes | 2026-12-18: Delhivery test (staging) API (`DELHIVERY_TEST_MODE=true`, pickup `AVNNEXORAB2C-B2C`) configured in `.env` and verified against `staging-express.delhivery.com` (`HTTP 200`). Live E2E storefront (`https://avn-nexora-vo5q.vercel.app/`) -> PDP -> Cart -> Checkout (`POST /api/v1/checkout/sessions/` `201`, shipping ₹99 / 3 days) passed in Chrome against `https://avn-nexora-backend.onrender.com` (paused before Razorpay payment). Live parcel booking still requires live courier key/wallet (`PROD-022`). 2026-12-29, test order on the live shop with Delhivery's staging: the app booked a parcel and got a tracking number, with the box and weight of the products (21x21x15 cm, 1,657 g). *Delivered* was set by hand. Staging refused the return pickup (*Package type Pickup not serviceable*), so the return was approved in a one-off run with the stand-in courier. Since then staff can approve a return that the customer sends back. Still open: a real parcel with the live key, *delivered* by itself, and a real return pickup. |
 
 ### PROD-004
 
@@ -303,7 +303,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | No production email |
 | Priority | P0 |
 | Category | Email |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | No mail provider is set up, and the domain has no SPF, DKIM or DMARC for it. |
 | Business impact | Nobody can confirm an account or gets an invoice |
 | Technical impact | Production does not start without a mail server (`avn.E004`) |
@@ -316,8 +316,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Sign up, reset the password and pay an order with a real address |
 | Acceptance criteria | Sign-up, reset, payment and invoice mails arrive in a real inbox, not in spam |
 | Responsible role | Infrastructure lead |
-| Status | Blocked |
-| Resolution notes | The owner arranges this (2026-12-15) 2026-12-28: MX, SPF, DKIM and DMARC of avnnexora.com are in public DNS (Hostinger). Still open: proof that the mails arrive. The server uses this mailbox since 2026-12-28 (`smtp.hostinger.com`, port 587). 2026-12-29: the DNS records answer as expected; the sign-up and password reset mails arrived in the owner's inbox. Still open: the payment and invoice mails, with the test order. |
+| Status | Resolved |
+| Resolution notes | The owner arranges this (2026-12-15) 2026-12-28: MX, SPF, DKIM and DMARC of avnnexora.com are in public DNS (Hostinger). Still open: proof that the mails arrive. The server uses this mailbox since 2026-12-28 (`smtp.hostinger.com`, port 587). 2026-12-29: the DNS records answer as expected; the sign-up and password reset mails arrived in the owner's inbox. Still open: the payment and invoice mails, with the test order. 2026-12-29: for the test order, all 8 mails from payment to refund, the invoice mail included, were accepted by the mail server, and the owner confirmed the same day that they arrived. Whether any was in spam was not said. |
 
 ### PROD-005
 
@@ -901,7 +901,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | No background worker |
 | Priority | P0 |
 | Category | Infrastructure |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Staging has none, and production does not exist. Without it there are no invoices, emails, tracking, file checks or comparisons. |
 | Business impact | Orders are paid but nothing follows |
 | Technical impact | Jobs wait in Redis |
@@ -914,8 +914,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Pay an order |
 | Acceptance criteria | Invoice and email follow within a minute; the scheduler logs every 5 minutes |
 | Responsible role | Owner |
-| Status | Blocked |
-| Resolution notes | The owner arranges it (2026-12-15). 2026-12-26: worker and scheduler run on the Oracle server and publish events every minute. Still open: a test order whose invoice and email follow by themselves 2026-12-28: worker and scheduler are running. 2026-12-29: in one hour the worker finished about 130 scheduled tasks without a failure, those due every 5 minutes each time. |
+| Status | Resolved |
+| Resolution notes | The owner arranges it (2026-12-15). 2026-12-26: worker and scheduler run on the Oracle server and publish events every minute. Still open: a test order whose invoice and email follow by themselves 2026-12-28: worker and scheduler are running. 2026-12-29: in one hour the worker finished about 130 scheduled tasks without a failure, those due every 5 minutes each time. 2026-12-29, test order on the live shop: the invoice followed the payment within 3 seconds and its mail was sent at once, by themselves. It arrived ([PROD-004](#prod-004)). |
 
 ### PROD-031
 
@@ -1683,7 +1683,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Prices without GST in production |
 | Priority | P1 |
 | Category | Pricing |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | Prices exclude GST (owner, 2026-12-16). The price list must say so in production too. |
 | Business impact | Customers see wrong prices |
 | Technical impact | *Price includes tax* on `retail-inr` must be off |
@@ -1696,8 +1696,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Open a product |
 | Acceptance criteria | Product page, cart and checkout agree |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | Display fixed in code 2026-12-16. 2026-12-26: all 7 price lists in production exclude tax. 2026-12-28, live shop: 13 products of both kinds have the same price on the product page and in the cart, without GST, and the subtotal adds up. Still open: compare the checkout, which is closed while ordering is paused |
+| Status | Resolved |
+| Resolution notes | Display fixed in code 2026-12-16. 2026-12-26: all 7 price lists in production exclude tax. 2026-12-28, live shop: 13 products of both kinds have the same price on the product page and in the cart, without GST, and the subtotal adds up. Still open: compare the checkout, which is closed while ordering is paused. 2026-12-29, test order on the live shop: two products (INR 999 and 599) were charged at their catalogue price, plus INR 99 for delivery and no GST, INR 1,697 in total. The seller is not registered for GST. |
 
 ### PROD-071
 

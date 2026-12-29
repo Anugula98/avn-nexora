@@ -18,6 +18,13 @@ class CartItemSerializer(serializers.Serializer):
     gst_rate = serializers.DecimalField(max_digits=5, decimal_places=2)
     line_total_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
     stock_status = serializers.CharField()
+    product_type = serializers.CharField()
+    # Empty without a picture; the shop then draws a spool in this colour.
+    image_url = serializers.CharField(allow_blank=True)
+    colour_hex = serializers.CharField(allow_blank=True)
+    # The label is empty for a product without a text of the customer's own.
+    personal_text_label = serializers.CharField(allow_blank=True)
+    personal_text = serializers.CharField(allow_blank=True)
 
 
 class CartSummarySerializer(serializers.Serializer):

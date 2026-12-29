@@ -121,12 +121,9 @@ export default async function AboutPage() {
           {!!details.length && (
             <dl className="mt-6 grid gap-5">
               {details.map(({ icon: Icon, name, value, href, outside }) => (
-                <div key={name} className="flex items-start gap-4">
-                  <Icon size={24} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <dt className="text-sm text-muted-foreground">{name}</dt>
+                <div key={name} className="relative min-w-0 pl-10">
+                    <dt className="text-sm text-muted-foreground"><Icon size={24} className="absolute left-0 top-0.5 text-primary" aria-hidden="true" />{name}</dt>
                     <dd className="whitespace-pre-line break-words">{href ? <a className="pg-link" href={href} {...(outside && { target: "_blank", rel: "noopener noreferrer" })}>{value}</a> : value}</dd>
-                  </div>
                 </div>
               ))}
             </dl>

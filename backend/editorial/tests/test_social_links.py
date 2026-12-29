@@ -80,7 +80,7 @@ def test_the_migration_copies_the_older_fields_once() -> None:
     row = SocialSettings.objects.create(
         x="https://x.com/avn", instagram="https://www.instagram.com/avn"
     )
-    copy = import_module("editorial.migrations.0012_social_links").copy_links
+    copy = import_module("editorial.migrations.0013_social_links").copy_links
     for _ in range(2):
         copy(apps, None)
     assert [(item["kind"], item["href"]) for item in social_links([])] == [

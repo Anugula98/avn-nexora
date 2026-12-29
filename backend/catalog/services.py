@@ -15,7 +15,19 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.db import connection, transaction
-from django.db.models import Exists, F, Min, OuterRef, Prefetch, Q, QuerySet
+from django.db.models import (
+    Case,
+    Exists,
+    F,
+    IntegerField,
+    Min,
+    OuterRef,
+    Prefetch,
+    Q,
+    QuerySet,
+    Value,
+    When,
+)
 from django.utils.text import slugify
 
 from audit.services import record_audit_event
@@ -81,6 +93,8 @@ def get_variant_info(variant_id: int) -> dict[str, Any] | None:
         "price_inr": variant.price_inr,
         "gst_rate": sales_gst_rate(variant.gst_rate),
         "hsn_code": variant.hsn_code,
+        "personal_text_label": variant.product.personal_text_label,
+        "personal_text_max": variant.product.personal_text_max,
     }
 
 
@@ -114,6 +128,9 @@ def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
             "price_inr": v.price_inr,
             "gst_rate": sales_gst_rate(v.gst_rate, gst=gst),
             "hsn_code": v.hsn_code,
+            "colour_hex": v.colour_hex,
+            "personal_text_label": v.product.personal_text_label,
+            "personal_text_max": v.product.personal_text_max,
             "is_active": v.is_active and v.product.is_active,
             "brand_slug": v.product.brand.slug,
             "category_slug": v.product.category.slug,
@@ -233,6 +250,32 @@ def public_products() -> QuerySet[Product]:
     return products if show_demo else products.filter(is_demo=False)
 
 
+def _name_match(q: str) -> Case:
+    """0 when the name has the words as whole words, so that “pla” finds PLA+ before a planter."""
+    return Case(
+        When(name__iregex=rf"(^|\s){re.escape(q)}([\s+]|$)", then=Value(0)),
+        When(name__icontains=q, then=Value(1)),
+        default=Value(2),
+        output_field=IntegerField(),
+    )
+
+
+def _sold_out() -> Case:
+    """0 when the shop can sell at least one variant now, else 1."""
+    from inventory.services import get_in_stock_variant_ids
+
+    return Case(
+        When(
+            Exists(ProductVariant.objects.filter(
+                product_id=OuterRef("pk"), is_active=True, pk__in=get_in_stock_variant_ids(),
+            )),
+            then=Value(0),
+        ),
+        default=Value(1),
+        output_field=IntegerField(),
+    )
+
+
 def search_products(params: dict[str, Any]) -> QuerySet[Product]:
     """Search and filter active products with bounded prefetches (no N+1)."""
     qs = (
@@ -262,7 +305,6 @@ def search_products(params: dict[str, Any]) -> QuerySet[Product]:
                     )
                 )
                 .distinct()
-                .order_by("-rank", "name")
             )
         else:
             qs = qs.filter(
@@ -300,7 +342,8 @@ def search_products(params: dict[str, Any]) -> QuerySet[Product]:
             if price.is_finite() and 0 <= price <= 9999999999:
                 variant_filters[f"price_inr__{lookup}"] = price
 
-    if str(params.get("in_stock", "")).lower() in ("true", "1", "yes"):
+    only_in_stock = str(params.get("in_stock", "")).lower() in ("true", "1", "yes")
+    if only_in_stock:
         from inventory.services import get_in_stock_variant_ids
 
         variant_filters["pk__in"] = get_in_stock_variant_ids()
@@ -381,6 +424,26 @@ def search_products(params: dict[str, Any]) -> QuerySet[Product]:
         qs = qs.order_by("-created_at", "-pk")
     elif ordering == "name":
         qs = qs.order_by("name", "pk")
+    elif q:
+        # With the filter on, nothing in the list is sold out: no need to look it up again.
+        ranked = ["-rank"] if connection.vendor == "postgresql" else []
+        qs = qs.annotate(
+            name_match=_name_match(q), sold_out=Value(0) if only_in_stock else _sold_out()
+        ).order_by(
+            "name_match", "sold_out", *ranked, "name", "pk"
+        )
+    else:
+        # What can be bought comes first, and of that the filament.
+        not_filament = Case(
+            When(product_type=Product.TYPE_FILAMENT, then=Value(0)),
+            default=Value(1),
+            output_field=IntegerField(),
+        )
+        qs = qs.annotate(
+            sold_out=Value(0) if only_in_stock else _sold_out(), not_filament=not_filament
+        ).order_by(
+            "sold_out", "not_filament", "-created_at", "name", "pk"
+        )
 
     return qs.distinct()
 
@@ -393,6 +456,8 @@ def search_suggestions(query: str, limit: int = 8) -> list[dict[str, str]]:
     products = (
         public_products()
         .filter(Q(name__icontains=q) | Q(variants__sku__icontains=q))
+        .annotate(name_match=_name_match(q), sold_out=_sold_out())
+        .order_by("name_match", "sold_out", "name", "pk")
         .distinct()[:limit]
     )
     return [{"name": p.name, "slug": p.slug, "product_type": p.product_type} for p in products]

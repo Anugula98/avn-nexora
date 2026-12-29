@@ -29,6 +29,11 @@ interface Choice {
   minimum: number;
   quantity: number;
   setQuantity: (quantity: number) => void;
+  /** The customer's own text for a personalised product. */
+  personalText: string;
+  setPersonalText: (text: string) => void;
+  /** How often the customer tried to buy without the text; 0 once there is one. */
+  textMissing: number;
   busy: "cart" | "buy" | null;
   cannotBuy: boolean;
   add: (from: "panel" | "bar" | "buy") => Promise<void>;
@@ -66,6 +71,8 @@ export function ProductChoice({ product, preview = false, children }: {
   const [pickedId, setPickedId] = useState<number | null>(null);
   const minimum = Math.max(1, product.min_order_quantity ?? 1);
   const [quantity, setQuantity] = useState(minimum);
+  const [personalText, setText] = useState("");
+  const [textMissing, setTextMissing] = useState(0);
   const [added, setAdded] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"cart" | "buy" | null>(null);
@@ -97,12 +104,17 @@ export function ProductChoice({ product, preview = false, children }: {
 
   async function add(from: "panel" | "bar" | "buy") {
     if (!selected || busy) return;
+    if (product.personal_text_label && !personalText.trim()) {
+      setAdded(null);
+      setTextMissing((times) => times + 1);
+      return;
+    }
     setBusy(from === "buy" ? "buy" : "cart");
     setError(null);
     setAdded(null);
     const text = `Added ${[product.name, look?.name].filter(Boolean).join(", ")} to cart.`;
     try {
-      await addToCart(selected.id, quantity);
+      await addToCart(selected.id, quantity, product.personal_text_label ? personalText.trim() : undefined);
       if (from === "buy") router?.push("/checkout");
       else if (from === "bar") toast({ text, link: { label: "View cart", href: "/cart" } });
       else setAdded(text);
@@ -115,10 +127,16 @@ export function ProductChoice({ product, preview = false, children }: {
     }
   }
 
+  function setPersonalText(text: string) {
+    setText(text);
+    setTextMissing(0);
+    setAdded(null);
+  }
+
   return (
     <ChoiceContext.Provider value={{
       product, preview, card, variants, selected, look, name: look?.name ?? "", pictures, inStock, select, minimum, quantity, setQuantity,
-      busy, cannotBuy: !hydrated || !inStock, add, added, error, messages, wishlist, hydrated,
+      personalText, setPersonalText, textMissing, busy, cannotBuy: !hydrated || !inStock, add, added, error, messages, wishlist, hydrated,
     }}>
       {children}
     </ChoiceContext.Provider>

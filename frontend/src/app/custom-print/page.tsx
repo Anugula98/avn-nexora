@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const questions = [
-  { id: "material", title: "Which material should I choose?", answer: "PLA+ suits models, prototypes and gifts. PETG suits tough working parts, and ABS suits parts that must handle heat. TPU 95A bends, so it suits cases, seals and grips. Carbon-fibre PLA is the stiffest." },
+  { id: "material", title: "Which material should I choose?", answer: "PLA+ suits models, prototypes and gifts. PETG suits tough working parts. Need another material? Write it in the notes, and we will tell you if we can print it." },
   { id: "infill", title: "What does infill change?", answer: "Infill is how solid the inside is. 20% is enough for display parts. Choose 40% or more when the part carries a load. Open our sample part above and press “Cut open” to see the difference." },
   { id: "layers", title: "Which layer height is best?", answer: "Thin layers look smoother and take longer to print. Thick layers print faster and show more lines." },
   { id: "file", title: "Who can see my file?", answer: "Your file is uploaded when you choose it, so that we can measure it. Only you and our team can open it." },

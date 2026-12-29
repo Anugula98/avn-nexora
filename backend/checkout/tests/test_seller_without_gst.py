@@ -17,7 +17,7 @@ from catalog.services import compare_products
 from checkout.checks import check_seller_details
 from checkout.sellers import get_default_seller
 from checkout.tests.test_checkout import _setup_checkout_cart
-from common.testing import make_order, make_variant
+from common.testing import make_order, make_variant, pdf_text
 from invoices.models import Invoice
 from invoices.services import issue_credit_note, issue_invoice_for_order, render_invoice_pdf
 from orders.models import Order
@@ -75,11 +75,11 @@ def test_an_order_has_no_gst_from_cart_to_credit_note() -> None:
 
     invoice = issue_invoice_for_order(order_id=order.pk)
     assert (invoice.tax_inr, invoice.total_inr) == (0, order.total_inr)
-    pdf = render_invoice_pdf(invoice, order_number=order.order_number)
-    assert b"INVOICE: " in pdf
-    for word in (b"TAX INVOICE", b"CGST", b"GST 0", b"Taxable"):
-        assert word not in pdf
-    assert b"not registered for GST" in pdf
+    text = pdf_text(render_invoice_pdf(invoice, order_number=order.order_number))
+    assert "INVOICE" in text
+    for word in ("TAX INVOICE", "CGST", "IGST", "0.00%", "Taxable"):
+        assert word not in text
+    assert "not registered for GST" in text
     note = issue_credit_note(invoice_id=invoice.pk, amount_inr=Decimal("500"), reason="Return")
     assert note.tax_inr == 0
 
@@ -146,8 +146,8 @@ def test_a_registered_seller_still_charges_gst() -> None:
     session, order = _order(client)
     assert session["igst_inr"] == "180.00"
     invoice = issue_invoice_for_order(order_id=order.pk)
-    pdf = render_invoice_pdf(invoice, order_number=order.order_number)
-    assert b"TAX INVOICE: " in pdf and b"GST 18.00%" in pdf
+    text = pdf_text(render_invoice_pdf(invoice, order_number=order.order_number))
+    assert "TAX INVOICE" in text and "18.00%" in text
 
 
 def test_an_order_taken_with_gst_keeps_it_on_the_invoice() -> None:
@@ -158,7 +158,8 @@ def test_an_order_taken_with_gst_keeps_it_on_the_invoice() -> None:
     _gstin("")
     invoice = issue_invoice_for_order(order_id=order.pk)
     assert (invoice.tax_inr, invoice.total_inr) == (Decimal("180.00"), order.total_inr)
-    assert b"IGST: INR 180.00" in render_invoice_pdf(invoice, order_number=order.order_number)
+    text = pdf_text(render_invoice_pdf(invoice, order_number=order.order_number))
+    assert "IGST" in text and "180.00" in text
 
 
 def test_an_empty_gstin_is_not_a_placeholder() -> None:

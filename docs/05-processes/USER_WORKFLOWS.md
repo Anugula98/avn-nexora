@@ -21,8 +21,8 @@ Staff work in Django admin at `/admin/`. Each role opens its own screens ([scree
 
 | Workflow | Where | Who can do it today |
 | --- | --- | --- |
-| Ship an order | *Orders* → select → *Create shipment* | Order Manager |
-| Approve a return | *Returns* → select → *Approve return* | Order Manager |
+| Ship an order | *Orders* → select → *Create shipment*. A parcel without a known box: OMS → *Manage* → weight and size → *Create Shipment* | Order Manager |
+| Approve a return | *Returns* → select → *Approve return*, with a courier pickup or *customer sends it back* | Order Manager |
 | Inspect and refund | *Returns* → select → *Inspect and refund / reject* | Finance |
 | Retry a refund | *Orders*, filter *refund due* → *Refund cancelled order in full (retry)* | Finance |
 | Work through print jobs | Shop page `/admin/manufacturing` | Manufacturing Operator |

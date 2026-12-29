@@ -6,6 +6,7 @@ import { SignInLink } from "@/components/account/SignInLink";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge, statusLabel } from "@/components/ui/badge";
+import { courierUpdate } from "@/lib/courierUpdate";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Modal } from "@/components/ui/dialog";
@@ -177,7 +178,7 @@ export function OrderDetails({ number }: { number: string }) {
     for (const line of order.lines) {
       if (line.variant_id === null) { missed.push(line.name); continue; }
       try {
-        await addToCart(line.variant_id, line.quantity);
+        await addToCart(line.variant_id, line.quantity, line.personal_text || undefined);
       } catch {
         missed.push(line.name);
       }
@@ -251,11 +252,10 @@ export function OrderDetails({ number }: { number: string }) {
 
   // Build activity feed from courier events when available, else from order status history.
   const activityFeed = shipment && shipment.events.length > 0
-    ? [...shipment.events].reverse().map((e) => ({
-        title: e.courier_status,
-        description: e.description || e.location,
-        at: e.occurred_at,
-      }))
+    ? [...shipment.events].reverse().map((e) => {
+        const { title, detail } = courierUpdate(e);
+        return { title, description: detail, at: e.occurred_at };
+      })
     : [
         ...order.status_history.slice().reverse().map((h) => ({
           title: stageName(h.to_status),
@@ -440,6 +440,7 @@ export function OrderDetails({ number }: { number: string }) {
                         ) : line.name}
                       </p>
                       <p className="text-sm text-slate-400">{line.variant_title && `${line.variant_title} · `}Qty {line.quantity}</p>
+                      {line.personal_text && <p className="break-words text-sm">Your text: <strong>{line.personal_text}</strong></p>}
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2">

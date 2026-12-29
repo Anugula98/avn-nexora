@@ -8,7 +8,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from cart.services import get_cart_summary
+from cart.services import get_cart_summary, missing_personal_text
 from catalog.services import get_variants_by_ids
 from checkout.models import CheckoutSession
 from checkout.sellers import get_default_seller
@@ -64,6 +64,8 @@ def _compute_session_totals(
     items = summary["items"]
     if not items:
         raise ValidationError("Cart is empty.")
+    if problem := missing_personal_text(items):
+        raise ValidationError(problem)
 
     variants_map = get_variants_by_ids([int(i["variant_id"]) for i in items])
 

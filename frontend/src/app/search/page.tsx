@@ -3,6 +3,7 @@ import { CatalogListing, type CatalogParams } from "@/components/catalog/Catalog
 
 export const metadata: Metadata = {
   title: "Search the Catalog | AVN Nexora",
+  description: "Search filament, printed gifts, models and home decor at AVN Nexora.",
   robots: { index: false, follow: true },
 };
 

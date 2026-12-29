@@ -26,6 +26,7 @@ from editorial.models import EditorialHomePage, PolicyPage
 from invoices.services import _seller_name
 from notifications.models import EmailTemplate
 from notifications.services import dispatch_notification
+from orders.models import Order
 
 pytestmark = pytest.mark.django_db
 LEGAL, COMPANY = "Asha Rao", "Asha & Co"
@@ -206,3 +207,16 @@ def test_staff_tick_the_places_and_it_is_logged(client, seller) -> None:
     seller.legal_name_places = ["everywhere"]
     with pytest.raises(ValidationError):
         seller.full_clean()
+
+
+def test_the_email_for_a_return_by_post_names_the_company() -> None:
+    from returns.services import _send_it_back_text
+
+    row = get_default_seller()
+    row.legal_name, row.trade_name = LEGAL, ""
+    row.address = f"{LEGAL}\n1 Test Road"
+    text = _send_it_back_text(Order(order_number="T-1", seller=row), ["Vase"])
+    assert LEGAL not in text
+    assert "AVN Nexora" in text and "1 Test Road" in text
+    row.legal_name_places = ["emails"]
+    assert LEGAL in _send_it_back_text(Order(order_number="T-1", seller=row), ["Vase"])

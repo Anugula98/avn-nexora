@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/states";
 import { formatDate } from "@/lib/date";
 import { getBlogIndex } from "@/services/storefront";
 
-export const metadata: Metadata = { title: "3D Printing Blog | AVN Nexora", alternates: { canonical: "/blog" } };
+export const metadata: Metadata = { title: "3D Printing Blog | AVN Nexora", description: "Tips and news about filament and 3D printing from AVN Nexora in Bengaluru.", alternates: { canonical: "/blog" } };
 
 export default async function BlogPage() {
   const blog = await getBlogIndex();

@@ -304,7 +304,7 @@ export default function AdminOrdersPage() {
               <ul className="divide-y divide-border rounded-md border border-border px-3">
                 {(selected.lines ?? []).map((line) => (
                   <li key={line.id} className="flex justify-between gap-2 py-2">
-                    <span>{line.name}{line.variant_title ? ` (${line.variant_title})` : ""} × {line.quantity}</span>
+                    <span>{line.name}{line.variant_title ? ` (${line.variant_title})` : ""} × {line.quantity}{line.personal_text && <strong className="block break-words">Customer’s text: {line.personal_text}</strong>}</span>
                     <span className="font-medium tabular-nums">{formatPrice(line.line_total_inr)}</span>
                   </li>
                 ))}

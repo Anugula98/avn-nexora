@@ -7,6 +7,7 @@ shipments and the refund itself) and edit payment and refund records by hand.
 
 import uuid
 from decimal import Decimal
+from unittest import mock
 
 import pytest
 from django.contrib import admin
@@ -21,6 +22,7 @@ from catalog.models import Brand, Category, Product, ProductVariant
 from checkout.models import Seller
 from inventory.models import Warehouse
 from inventory.services import adjust_stock, commit_reservation
+from notifications.models import NotificationLog
 from orders.models import Order, OrderAddress, OrderLine
 from payments.models import Payment, PaymentEvent, ReconciliationMismatch, Refund
 from payments.services import initiate_payment, mark_payment_captured
@@ -36,7 +38,13 @@ def _paid_order(tag: str = "a") -> Order:
     brand = Brand.objects.create(name=f"SB-{tag}", slug=f"sb-{tag}")
     cat = Category.objects.create(name=f"SC-{tag}", slug=f"sc-{tag}")
     prod = Product.objects.create(
-        name=f"SP-{tag}", slug=f"sp-{tag}", product_type="printer", brand=brand, category=cat
+        name=f"SP-{tag}",
+        slug=f"sp-{tag}",
+        product_type="printer",
+        brand=brand,
+        category=cat,
+        weight_grams=1200,
+        dimensions_cm="21x21x7.5",
     )
     var = ProductVariant.objects.create(
         product=prod, sku=f"SA-{tag}", title="Std", price_inr=Decimal("1000.00")
@@ -134,6 +142,57 @@ def test_ship_then_deliver_from_order_admin() -> None:
     assert history.filter(actor_email__startswith="staff-").exists()
 
 
+def _without_box(order: Order) -> None:
+    Product.objects.filter(variants=order.lines.get().variant_id).update(dimensions_cm="")
+
+
+def test_booking_without_a_known_box_asks_for_it_instead_of_guessing() -> None:
+    """Test-key round, 2026-12-29: a printed product was about to be booked as 20x20x20 cm."""
+    order = _paid_order()
+    _without_box(order)
+    staff = _staff(ROLE_ORDER_MANAGER)
+    detail = reverse("oms-detail", args=[order.pk])
+
+    page = _act(staff, "orders_order", "create_shipment_action", [order.pk]).content.decode()
+    assert "weight and size of the packed parcel" in page
+    assert detail in page
+    sent = staff.post(reverse("oms-list"), {"action": "ship", "order_id": order.pk})
+    assert (sent.status_code, sent["Location"]) == (302, detail)
+    assert not Shipment.objects.exists()
+
+    form = staff.get(detail).content.decode()
+    assert 'name="weight_grams"' in form
+    assert 'value="1200"' in form
+    assert "Measure this one" in form
+    parcel = {"weight_grams": "1657", "length_cm": "21", "breadth_cm": "21", "height_cm": "15.5"}
+    staff.post(detail, {"action": "ship", **parcel})
+    shipment = Shipment.objects.get(order_id=order.pk)
+    assert (shipment.weight_grams, shipment.dimensions_cm) == (1657, "21x21x15.5")
+    order.refresh_from_db()
+    assert order.status == Order.STATUS_SHIPPED
+
+
+@pytest.mark.parametrize(
+    "wrong", [{"weight_grams": ""}, {"weight_grams": "0"}, {"height_cm": "nan"}, {"length_cm": "0"}]
+)
+def test_a_wrong_parcel_size_books_nothing(wrong: dict[str, str]) -> None:
+    order = _paid_order()
+    parcel = {"weight_grams": "900", "length_cm": "21", "breadth_cm": "21", "height_cm": "8"}
+    _staff(ROLE_ORDER_MANAGER).post(
+        reverse("oms-detail", args=[order.pk]), {"action": "ship", **parcel, **wrong}
+    )
+    assert not Shipment.objects.exists()
+
+
+def test_the_order_list_books_a_known_parcel_with_one_click() -> None:
+    order = _paid_order()
+    _staff(ROLE_ORDER_MANAGER).post(
+        reverse("oms-list"), {"action": "ship", "order_id": order.pk}
+    )
+    shipment = Shipment.objects.get(order_id=order.pk)
+    assert (shipment.weight_grams, shipment.dimensions_cm) == (1200, "21x21x7.5")
+
+
 def test_deliver_refuses_order_that_has_not_shipped() -> None:
     order = _paid_order()
     resp = _act(_staff(ROLE_ORDER_MANAGER), "orders_order", "mark_delivered_action", [order.pk])
@@ -199,6 +258,37 @@ def test_approve_and_partial_refund_from_return_admin() -> None:
     assert req.status == ReturnRequest.STATUS_REFUNDED
     # A part refund leaves the order returned (PROD-029); its payment is partially refunded.
     assert order.status == Order.STATUS_RETURNED
+
+
+def test_a_return_can_be_approved_when_the_courier_does_not_collect_it() -> None:
+    """Test-key round, 2026-12-29: Delhivery refused the pickup, so the return was stuck."""
+    order, req = _delivered_with_return()
+    seller = order.seller
+    seller.address, seller.contact_phone = "12 Demo Street, Bengaluru 560001", "+91 90000 00000"
+    seller.save()
+    staff = _staff(ROLE_ORDER_MANAGER, ROLE_FINANCE)
+    with mock.patch("returns.services.get_shipping_provider") as courier:
+        _act(staff, "returns_returnrequest", "approve_return_customer_sends_action", [req.pk])
+    courier.assert_not_called()
+    req.refresh_from_db()
+    order.refresh_from_db()
+    assert (req.status, req.return_awb) == (ReturnRequest.STATUS_APPROVED, "")
+    assert order.status == Order.STATUS_RETURN_REQUESTED
+    mail = NotificationLog.objects.get(subject__startswith="Return approved")
+    assert mail.recipient == order.customer_email
+    assert "12 Demo Street" in mail.body
+
+    form = _act(staff, "returns_returnrequest", "refund_return_action", [req.pk]).content.decode()
+    assert "SP-r - Std (SA-r) x 1: INR 1180.00" in form  # with GST, as the customer paid it
+
+
+def test_no_return_address_no_approval() -> None:
+    order, req = _delivered_with_return()
+    Seller.objects.filter(pk=order.seller_id).update(address=" ")
+    staff = _staff(ROLE_ORDER_MANAGER)
+    _act(staff, "returns_returnrequest", "approve_return_customer_sends_action", [req.pk])
+    req.refresh_from_db()
+    assert req.status == ReturnRequest.STATUS_REQUESTED
 
 
 def test_refund_action_takes_one_return_at_a_time() -> None:

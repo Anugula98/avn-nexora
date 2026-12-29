@@ -5,6 +5,7 @@ import json
 import logging
 import threading
 import urllib.error
+from collections.abc import Sequence
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
@@ -687,7 +688,7 @@ def paid_order_ids() -> QuerySet[Any, Any]:
     return Payment.objects.filter(status__in=paid).values("order_id")
 
 
-def credit_refund(refund: Refund, *, reason: str) -> None:
+def credit_refund(refund: Refund, *, reason: str, items: Sequence[str] = ()) -> None:
     """Credit note for a refund. Never raises: without one, finance gets an open mismatch.
 
     The money has already moved, so a missing invoice or a failed credit note must not undo the
@@ -701,7 +702,10 @@ def credit_refund(refund: Refund, *, reason: str) -> None:
         try:
             with transaction.atomic():
                 issue_credit_note(
-                    invoice_id=invoice_id, amount_inr=refund.amount_inr, reason=reason
+                    invoice_id=invoice_id,
+                    amount_inr=refund.amount_inr,
+                    reason=reason,
+                    items=items,
                 )
             return
         except Exception:  # noqa: BLE001 - reported below

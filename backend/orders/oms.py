@@ -17,7 +17,25 @@ from accounts.rbac import has_permission
 from orders import services
 from orders.models import Order
 from shipping.models import Shipment
-from shipping.services import create_shipment_for_order
+from shipping.services import create_shipment_for_order, parcel_for
+
+MAX_WEIGHT_GRAMS = 100_000
+MAX_SIDE_CM = 300
+NEEDS_PARCEL = "Type the weight and size of the packed parcel first, then create the shipment."
+
+
+def _parcel_from(post: Any) -> tuple[int, str]:
+    """Weight and box size as staff typed them."""
+    try:
+        weight = int(post.get("weight_grams", ""))
+        sides = [float(post.get(name, "")) for name in ("length_cm", "breadth_cm", "height_cm")]
+    except ValueError:
+        raise ValidationError(NEEDS_PARCEL) from None
+    if not 0 < weight <= MAX_WEIGHT_GRAMS:
+        raise ValidationError("The weight must be between 1 and 100,000 grams.")
+    if not all(1 <= side <= MAX_SIDE_CM for side in sides):  # also refuses "nan"
+        raise ValidationError("Each side of the box must be between 1 and 300 cm.")
+    return weight, "x".join(f"{side:g}" for side in sides)
 
 
 def _require_oms_permission(request: HttpRequest) -> None:
@@ -31,6 +49,9 @@ def oms_list_view(request: HttpRequest) -> HttpResponse:
 
     if request.method == "POST" and request.POST.get("action") == "ship":
         order_id = int(request.POST.get("order_id", "0") or 0)
+        if not all(parcel_for(get_object_or_404(Order, pk=order_id))):
+            messages.error(request, NEEDS_PARCEL)
+            return HttpResponseRedirect(reverse("oms-detail", args=[order_id]))
         try:
             shipment = create_shipment_for_order(order_id=order_id, actor=request.user)
             messages.success(
@@ -119,7 +140,10 @@ def oms_detail_view(request: HttpRequest, order_id: int) -> HttpResponse:
                 messages.success(request, f"Order {order.order_number} details updated.")
 
             elif action == "ship":
-                shipment = create_shipment_for_order(order_id=order.pk, actor=request.user)
+                weight, box = _parcel_from(request.POST)
+                shipment = create_shipment_for_order(
+                    order_id=order.pk, weight_grams=weight, dimensions_cm=box, actor=request.user
+                )
                 messages.success(
                     request,
                     f"Shipment created via {shipment.courier or 'courier'} "
@@ -144,6 +168,8 @@ def oms_detail_view(request: HttpRequest, order_id: int) -> HttpResponse:
         return HttpResponseRedirect(reverse("oms-detail", args=[order.pk]))
 
     latest_shipment = Shipment.objects.filter(order_id=order.pk).first()
+    weight_grams, box = parcel_for(order)
+    length, breadth, height = (*box.split("x"), "", "", "")[:3]
     return render(
         request,
         "oms/order_detail.html",
@@ -151,5 +177,11 @@ def oms_detail_view(request: HttpRequest, order_id: int) -> HttpResponse:
             "order": order,
             "address": getattr(order, "shipping_address", None),
             "shipment": latest_shipment,
+            "weight_grams": weight_grams or "",
+            "box_sides": [
+                ("length_cm", "Length (cm)", length),
+                ("breadth_cm", "Breadth (cm)", breadth),
+                ("height_cm", "Height (cm)", height),
+            ],
         },
     )

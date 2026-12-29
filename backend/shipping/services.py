@@ -85,6 +85,19 @@ def catalogue_box_cm(parcel: list[tuple[OrderLine, int]]) -> str:
     return f"{length:g}x{breadth:g}x{height:g}" if parcel else ""
 
 
+def parcel_for(order: Order) -> tuple[int | None, str]:
+    """Weight and box size known for this order's parcel: None or "" is for staff to fill in.
+
+    A shipment that the courier refused keeps what was entered for it.
+    """
+    earlier = Shipment.objects.filter(order_id=order.pk).first()
+    if earlier is not None:
+        return earlier.weight_grams, earlier.dimensions_cm
+    lines = order.lines.select_related("variant__product")
+    parcel = [(line, line.quantity) for line in lines]
+    return catalogue_weight_grams(parcel), catalogue_box_cm(parcel)
+
+
 def courier_payload(
     order: Order, parcel: list[tuple[OrderLine, int]], *, weight_grams: int, dimensions_cm: str
 ) -> dict[str, Any]:
