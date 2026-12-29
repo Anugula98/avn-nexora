@@ -17,7 +17,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from checkout.models import Seller
-from checkout.sellers import get_default_seller, seller_snapshot
+from checkout.sellers import get_default_seller, seller_snapshot, signature_image
 from checkout.tax import TaxLineInput, calculate_gst_for_lines
 from events.models import EventType
 from events.services import emit
@@ -117,10 +117,17 @@ def _seller_contact(seller: dict[str, Any]) -> str:
     )
 
 
+def _company_name(seller: dict[str, Any]) -> str:
+    return str(seller.get("trade_name") or seller["legal_name"])
+
+
 def _seller_lines(seller: dict[str, Any]) -> list[str]:
     # Invoices from before the seller had contact details keep their old text.
     address = _one_line(seller["address"]) if "contact_email" in seller else ""
-    lines = [address, _seller_tax_number(seller), _seller_contact(seller)]
+    # An invoice must name the legal seller, also when the company has another name.
+    legal = str(seller["legal_name"])
+    owner = f"Legal name: {legal}" if legal != _company_name(seller) else ""
+    lines = [owner, address, _seller_tax_number(seller), _seller_contact(seller)]
     return [line for line in lines if line]
 
 
@@ -197,7 +204,7 @@ def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
                 ("Order", order_number),
                 ("Financial year", invoice.financial_year),
             ],
-            seller_name=_seller_name(seller),
+            seller_name=_company_name(seller),
             seller_lines=_seller_lines(seller),
             parties=_parties(invoice),
             columns=[Column("No.", 30), Column("Description", free), *columns],
@@ -214,6 +221,8 @@ def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
             ],
             thanks="Thank you for your order",
             contact=_seller_contact(seller),
+            signature=signature_image(seller.get("signature_id")),
+            signed_by=_company_name(seller),
         )
     )
 
@@ -448,7 +457,7 @@ def render_credit_note_pdf(note: CreditNote, *, order_number: str, items: Sequen
                 ("Order", order_number),
                 ("Financial year", note.financial_year),
             ],
-            seller_name=_seller_name(seller),
+            seller_name=_company_name(seller),
             seller_lines=_seller_lines(seller),
             parties=_parties(invoice),
             columns=[
@@ -463,6 +472,8 @@ def render_credit_note_pdf(note: CreditNote, *, order_number: str, items: Sequen
                 ("Reason", note.reason),
             ],
             contact=_seller_contact(seller),
+            signature=signature_image(invoice.seller.signature_id),  # signed today
+            signed_by=_company_name(seller),
         )
     )
 

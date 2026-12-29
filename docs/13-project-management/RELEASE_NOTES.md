@@ -9,7 +9,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 ### 2026-12-29 (new look of invoices, credit notes and emails)
 
 - **Customers:** invoices and credit notes have the shop's mark and colours, a table of products with unit price, and page numbers when there is more than one page. Every email has the matching design, on phones too.
-- **Staff:** the words of the emails did not change, and neither did changes made to them in Django admin. Documents issued before keep their old look. No migrations, no settings to change.
+- **Customers:** the phone menu no longer shows "Sign In" to a customer who is signed in, and the sign-in and register pages offer to continue instead of showing their form.
+- **Staff:** the words of the emails did not change, and neither did changes made to them in Django admin. Documents issued before keep their old look.
+- **Signature:** the seller page in Django admin (Invoices) takes a signature as an upload or an https link. The picture is copied into the database, never gets a public address, and appears on invoices and credit notes issued from then on. The heading of a document is the company name; the legal name is in small print below it.
+- **Migration:** `checkout.0016` adds an empty table and an empty column. No settings to change.
 
 ### 2026-12-29 (fixes from the test order)
 
