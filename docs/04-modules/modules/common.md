@@ -149,6 +149,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `give_stock` | `common/testing.py` | Put stock of a variant into a warehouse of its own. |
 | `make_order` | `common/testing.py` | — |
 | `png_file` | `common/testing.py` | An upload that is a real picture; the upload checks refuse anything else. |
+| `pdf_text` | `common/testing.py` | The words of a PDF, as a reader finds them. |
 | `set_transaction_mode` | `common/testing_modes.py` | Switch ATOMIC_REQUESTS for one test. Threads share this dict, so they follow it too. |
 | `find_unguarded_integrity_errors` | `common/transactionguard.py` | — |
 | `find_unguarded_audit_writes` | `common/transactionguard.py` | — |

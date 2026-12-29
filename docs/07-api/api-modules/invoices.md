@@ -156,7 +156,7 @@ Download an invoice PDF with a signed link.
 | Authentication | Signed session cookie |
 | View | `invoices.views.InvoiceDownloadFileView` |
 | Services | `accounts.rbac.has_permission`, `invoices.services.read_invoice_pdf`, `invoices.services.verify_download_token` |
-| Related tables | `invoices.Invoice` |
+| Related tables | `invoices.CreditNote`, `invoices.Invoice` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Parameters**

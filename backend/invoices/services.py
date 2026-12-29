@@ -22,7 +22,8 @@ from checkout.tax import TaxLineInput, calculate_gst_for_lines
 from events.models import EventType
 from events.services import emit
 from invoices.models import CreditNote, Invoice, InvoiceCounter
-from invoices.pdf import amount_to_inr_words, render_simple_pdf
+from invoices.pdf import LEFT, RIGHT, Column, Document, amount_to_inr_words, render_document
+from notifications.design import rupees
 from orders.services import get_order_snapshot_for_invoice
 
 if TYPE_CHECKING:
@@ -106,27 +107,34 @@ def _seller_tax_number(seller: dict[str, Any]) -> str:
     return f"{pan}not registered for GST"
 
 
-def _seller_contact_lines(seller: dict[str, Any]) -> list[str]:
-    if "contact_email" not in seller:
-        return []
-    address = ", ".join(p.strip(" ,") for p in str(seller["address"]).splitlines() if p.strip(" ,"))
-    contact = " | ".join(v for v in (seller["contact_email"], seller["contact_phone"]) if v)
-    return [
-        *([f"Address: {address}"] if address else []),
-        *([f"Contact: {contact}"] if contact else []),
-    ]
+def _one_line(address: object) -> str:
+    return ", ".join(p.strip(" ,") for p in str(address or "").splitlines() if p.strip(" ,"))
 
 
-def _buyer_lines(invoice: Invoice) -> list[str]:
+def _seller_contact(seller: dict[str, Any]) -> str:
+    return " | ".join(
+        str(seller[key]) for key in ("contact_email", "contact_phone") if seller.get(key)
+    )
+
+
+def _seller_lines(seller: dict[str, Any]) -> list[str]:
+    # Invoices from before the seller had contact details keep their old text.
+    address = _one_line(seller["address"]) if "contact_email" in seller else ""
+    lines = [address, _seller_tax_number(seller), _seller_contact(seller)]
+    return [line for line in lines if line]
+
+
+def _parties(invoice: Invoice) -> list[tuple[str, list[str]]]:
     buyer = invoice.buyer_snapshot
-    street = [buyer.get("line1"), buyer.get("line2"), buyer.get("city")]
-    state = f"{buyer.get('state') or ''} {buyer.get('pin_code') or ''}".strip()
-    address = ", ".join(str(part).strip() for part in (*street, state) if part)
+    city = " ".join(str(buyer[key]) for key in ("city", "state", "pin_code") if buyer.get(key))
+    address = [str(buyer[key]).strip() for key in ("line1", "line2") if buyer.get(key)] + [city]
+    gstin = f"GSTIN: {invoice.buyer_gstin}" if invoice.buyer_gstin else "GSTIN: Unregistered"
     return [
-        f"Buyer: {buyer['recipient_name']} ({invoice.customer_email})",
-        *([f"Buyer Address: {address}"] if address else []),
-        f"Place of Supply: {invoice.place_of_supply} | "
-        f"Buyer GSTIN: {invoice.buyer_gstin or 'Unregistered'}",
+        ("Billed to", [buyer["recipient_name"], *address, invoice.customer_email, gstin]),
+        (
+            "Ship to",
+            [buyer["recipient_name"], *address, f"Place of supply: {invoice.place_of_supply}"],
+        ),
     ]
 
 
@@ -134,8 +142,20 @@ def _date(moment: datetime) -> str:
     return f"{timezone.localtime(moment):%d %B %Y}"
 
 
+def _amount(value: object) -> str:
+    """As people write it in India: 1,23,456.00. The headings say that it is in rupees."""
+    return rupees(value).replace("\u20b9", "")
+
+
 def _item_name(name: object, variant: object) -> str:
     return " - ".join(str(part) for part in (name, variant) if part)
+
+
+def _gst_rows(document: Invoice | CreditNote) -> list[tuple[str, str]]:
+    """CGST and SGST within the seller's state, IGST to another state."""
+    if document.igst_inr:
+        return [("IGST", _amount(document.igst_inr))]
+    return [("CGST", _amount(document.cgst_inr)), ("SGST", _amount(document.sgst_inr))]
 
 
 def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
@@ -143,42 +163,59 @@ def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
     seller = invoice.seller_snapshot
     # An order taken before the seller gave up its GSTIN still shows the GST that was paid.
     with_gst = bool(seller["gstin"]) or invoice.tax_inr > 0
-    lines = [
-        f"{'TAX INVOICE' if with_gst else 'INVOICE'}: {invoice.invoice_number}",
-        f"Invoice Date: {_date(invoice.issued_at)}",
-        f"Order Reference: {order_number} | FY: {invoice.financial_year}",
-        f"Seller: {_seller_name(seller)} | {_seller_tax_number(seller)}",
-        *_seller_contact_lines(seller),
-        *_buyer_lines(invoice),
-        "--- Line Items ---",
+    with_discount = invoice.discount_inr > 0
+    columns = [
+        Column("Quantity", 56, right=True),
+        Column("Unit price (INR)", 88, right=True),
+        *([Column("Discount", 60, right=True)] if with_discount else []),
+        *([Column("GST", 48, right=True)] if with_gst else []),
+        Column("Taxable (INR)" if with_gst else "Amount (INR)", 84, right=True),
     ]
+    free = RIGHT - LEFT - 30 - sum(column.width for column in columns)
+    rows = []
     for number, line in enumerate(invoice.lines_snapshot, start=1):
-        amount = (
-            f"Taxable INR {line['taxable_value_inr']} | GST {line['gst_rate']}%"
-            if with_gst
-            else f"INR {line['taxable_value_inr']}"
+        # Invoices from before 2026-12-29 did not keep the price and discount of a line.
+        price, discount = line.get("unit_price_inr"), line.get("discount_inr")
+        rows.append(
+            [
+                str(number),
+                f"{_item_name(line['name'], line.get('variant'))}\n"
+                f"SKU {line['sku']} | HSN {line['hsn_code']}",
+                str(line["quantity"]),
+                _amount(price) if price else "-",
+                *([_amount(discount) if discount else "-"] if with_discount else []),
+                *([f"{line['gst_rate']}%"] if with_gst else []),
+                _amount(line["taxable_value_inr"]),
+            ]
         )
-        lines += [
-            f"{number}. {_item_name(line['name'], line.get('variant'))}",
-            f"{line['sku']} | HSN {line['hsn_code']} | Qty {line['quantity']} | {amount}",
-        ]
-    lines.extend(
-        [
-            "--- Totals ---",
-            *(
-                [
-                    f"CGST: INR {invoice.cgst_inr} | SGST: INR {invoice.sgst_inr} | "
-                    f"IGST: INR {invoice.igst_inr}"
-                ]
-                if with_gst
-                else []
-            ),
-            f"Shipping: INR {invoice.shipping_inr} | Grand Total: INR {invoice.total_inr}",
-            f"Total in Words: {invoice.total_in_words}",
-            f"Note: {seller['invoice_footer']}",
-        ]
+    return render_document(
+        Document(
+            title="TAX INVOICE" if with_gst else "INVOICE",
+            number=invoice.invoice_number,
+            facts=[
+                ("Invoice date", _date(invoice.issued_at)),
+                ("Order", order_number),
+                ("Financial year", invoice.financial_year),
+            ],
+            seller_name=_seller_name(seller),
+            seller_lines=_seller_lines(seller),
+            parties=_parties(invoice),
+            columns=[Column("No.", 30), Column("Description", free), *columns],
+            rows=rows,
+            totals=[
+                ("Subtotal", _amount(invoice.subtotal_inr - invoice.discount_inr)),
+                *(_gst_rows(invoice) if with_gst else []),
+                ("Delivery", _amount(invoice.shipping_inr)),
+            ],
+            total=("Total (INR)", _amount(invoice.total_inr)),
+            notes=[
+                ("Total in words", invoice.total_in_words),
+                *([("Notes", seller["invoice_footer"])] if seller["invoice_footer"] else []),
+            ],
+            thanks="Thank you for your order",
+            contact=_seller_contact(seller),
+        )
     )
-    return render_simple_pdf(lines)
 
 
 def read_invoice_pdf(invoice: Invoice) -> bytes:
@@ -283,6 +320,8 @@ def issue_invoice_for_order(
                 "variant": line["variant_title"],
                 "hsn_code": line["hsn_code"],
                 "quantity": line["quantity"],
+                "unit_price_inr": str(line["unit_price_inr"]),
+                "discount_inr": str(line_disc),
                 "taxable_value_inr": str(taxable),
                 "gst_rate": str(rate),
             }
@@ -392,29 +431,39 @@ def render_credit_note_pdf(note: CreditNote, *, order_number: str, items: Sequen
     """The credit note, with the seller and buyer as they are on its invoice."""
     invoice = note.invoice
     seller = invoice.seller_snapshot
-    return render_simple_pdf(
-        [
-            f"CREDIT NOTE: {note.credit_note_number}",
-            f"Date: {_date(note.issued_at)}",
-            f"Original Invoice: {invoice.invoice_number} of {_date(invoice.issued_at)}",
-            f"Order Reference: {order_number} | FY: {note.financial_year}",
-            f"Seller: {_seller_name(seller)} | {_seller_tax_number(seller)}",
-            *_seller_contact_lines(seller),
-            *_buyer_lines(invoice),
-            *(["--- Returned Items ---", *items] if items else []),
-            "--- Totals ---",
-            *(
-                [
-                    f"CGST: INR {note.cgst_inr} | SGST: INR {note.sgst_inr} | "
-                    f"IGST: INR {note.igst_inr}"
-                ]
-                if note.tax_inr > 0
-                else []
-            ),
-            f"Amount Credited: INR {note.amount_inr:.2f}",
-            f"Amount in Words: {amount_to_inr_words(note.amount_inr)}",
-            f"Reason: {note.reason}",
-        ]
+    rows = items or [f"Credit for invoice {invoice.invoice_number}"]
+    gst = (
+        [("Value without GST", _amount(note.amount_inr - note.tax_inr)), *_gst_rows(note)]
+        if note.tax_inr > 0
+        else []
+    )
+    return render_document(
+        Document(
+            title="CREDIT NOTE",
+            number=note.credit_note_number,
+            facts=[
+                ("Date", _date(note.issued_at)),
+                ("Original invoice", invoice.invoice_number),
+                ("Invoice date", _date(invoice.issued_at)),
+                ("Order", order_number),
+                ("Financial year", note.financial_year),
+            ],
+            seller_name=_seller_name(seller),
+            seller_lines=_seller_lines(seller),
+            parties=_parties(invoice),
+            columns=[
+                Column("No.", 30),
+                Column("Returned products" if items else "Description", RIGHT - LEFT - 30),
+            ],
+            rows=[[str(number), row] for number, row in enumerate(rows, start=1)],
+            totals=gst,
+            total=("Credited (INR)", _amount(note.amount_inr)),
+            notes=[
+                ("Amount in words", amount_to_inr_words(note.amount_inr)),
+                ("Reason", note.reason),
+            ],
+            contact=_seller_contact(seller),
+        )
     )
 
 

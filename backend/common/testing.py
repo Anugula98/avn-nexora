@@ -57,3 +57,10 @@ def png_file(name: str = "picture.png") -> Any:
     data = io.BytesIO()
     Image.new("RGB", (16, 16), color=(6, 182, 212)).save(data, format="PNG")
     return SimpleUploadedFile(name, data.getvalue(), content_type="image/png")
+
+
+def pdf_text(pdf: bytes) -> str:
+    """The words of a PDF, as a reader finds them."""
+    from pypdf import PdfReader
+
+    return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf)).pages)
