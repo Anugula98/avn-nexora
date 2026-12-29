@@ -5,7 +5,8 @@ from datetime import timedelta
 from celery import shared_task
 from django.conf import settings
 
-from payments.models import PaymentEvent
+from common import alarms
+from payments.models import PaymentEvent, ReconciliationMismatch
 from payments.services import (
     expire_unpaid_orders,
     issue_missing_invoices,
@@ -52,7 +53,10 @@ def catch_up_payments_task() -> int:
 
 @shared_task
 def reconcile_payments_task() -> int:
-    return reconcile_payments()
+    found = reconcile_payments()
+    if ReconciliationMismatch.objects.filter(resolved=False).exists():
+        alarms.report("A payment or refund differs from Razorpay: see the payment differences")
+    return found
 
 
 @shared_task

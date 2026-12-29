@@ -8,6 +8,7 @@ from celery import Task, shared_task
 from django.conf import settings
 from django.core.cache import cache
 
+from common import alarms
 from common.models import DeadLetterTask
 
 logger = logging.getLogger(__name__)
@@ -89,12 +90,6 @@ def file_worker_alive_task() -> None:
     cache.set(FILE_WORKER_SEEN, time.time(), timeout=None)
 
 
-def _report_once_a_day(message: str) -> None:
-    """Sentry mails about an error in the log; one every 5 minutes would use up its free plan."""
-    if cache.add(f"reported:{message}", True, timeout=24 * 3600):
-        logger.error(message)
-
-
 @shared_task(ignore_result=True)
 def report_alive_task() -> str:
     """Every 5 minutes: tells Sentry that the scheduler, the queue and both workers work.
@@ -106,11 +101,11 @@ def report_alive_task() -> str:
     status = "ok"
     if now - seen > FILE_WORKER_SILENT_SECONDS:
         status = "error"
-        _report_once_a_day("The 3D file worker (analysis_worker) gives no sign of life")
+        alarms.report("The 3D file worker (analysis_worker) gives no sign of life")
     # A server without scripts/vps/backup.sh never noted one, so nothing is missing there.
     backup = cache.get(BACKUP_DONE)
     if backup is not None and now - backup > BACKUP_MISSING_SECONDS:
-        _report_once_a_day("No backup has succeeded for more than 30 hours")
+        alarms.report("No backup has succeeded for more than 30 hours")
     if getattr(settings, "SENTRY_DSN", ""):
         from sentry_sdk.crons import capture_checkin
 

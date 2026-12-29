@@ -23,6 +23,7 @@ from events.services import emit
 from integrations.payment import (
     FakePaymentProvider,
     PaymentProvider,
+    ProviderPaymentStatus,
     RazorpayPaymentProvider,
     get_payment_provider,
 )
@@ -399,31 +400,48 @@ def expire_unpaid_orders(*, expiry_minutes: int = 30) -> int:
 
 
 def reconcile_payments(*, provider: PaymentProvider | None = None) -> int:
-    """Compare captured local payments against provider records and flag mismatches."""
+    """Compare captured local payments against provider records and flag new mismatches.
+
+    A payment that the provider does not know, such as one made with the test keys, is flagged
+    too and does not stop the check of the others. Each difference is flagged once, not nightly.
+    """
     prov = provider or get_payment_provider()
     captured = list(
         Payment.objects.filter(status=Payment.STATUS_CAPTURED).exclude(provider_payment_id="")
     )
     mismatches = 0
     for payment in captured:
-        remote = prov.fetch_payment(payment.provider_payment_id)
+        try:
+            remote = prov.fetch_payment(payment.provider_payment_id)
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (400, 404):
+                raise  # keys refused or the provider is down: true for every payment
+            remote = ProviderPaymentStatus(payment.provider_payment_id, "not_found", 0)
         local_paise = int(Decimal(str(payment.amount_inr)) * 100)
         if remote.status != "captured" or (
             remote.amount_paise > 0 and remote.amount_paise != local_paise
         ):
-            ReconciliationMismatch.objects.create(
-                payment=payment,
-                local_status=payment.status,
-                provider_status=remote.status,
-                local_amount_paise=local_paise,
-                provider_amount_paise=remote.amount_paise,
-            )
-            mismatches += 1
+            difference = {
+                "payment": payment,
+                "local_status": payment.status,
+                "provider_status": remote.status,
+                "local_amount_paise": local_paise,
+                "provider_amount_paise": remote.amount_paise,
+            }
+            if not ReconciliationMismatch.objects.filter(**difference).exists():
+                ReconciliationMismatch.objects.create(**difference)
+                mismatches += 1
     # Refunds still pending (a webhook was missed, or none can arrive): ask the provider.
     for pending in Refund.objects.filter(status=Refund.STATUS_PENDING).exclude(
         provider_refund_id=""
     ):
-        remote_refund = prov.fetch_refund(pending.provider_refund_id)
+        try:
+            remote_refund = prov.fetch_refund(pending.provider_refund_id)
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (400, 404):
+                raise
+            logger.error("Razorpay does not know the pending refund %s", pending.pk)
+            continue
         if remote_refund.status in (Refund.STATUS_PROCESSED, Refund.STATUS_FAILED):
             apply_refund_status(
                 provider_refund_id=pending.provider_refund_id, status=remote_refund.status

@@ -28,6 +28,17 @@ How to see that the system works, and what each alert means.
   since 2026-12-26, with alerts by email. The shop reports too: the tag `part` says `browser` or
   `shop server`, and `page` says where (`frontend/src/lib/reportError.ts`).
 
+- **Payments, through Sentry:** `backend/common/alarms.py` reports what a customer only sees as "please try again".
+
+| Message in Sentry | First thing to do | At most |
+| --- | --- | --- |
+| Razorpay does not answer | Look at Razorpay's status page. Orders are saved, and customers can pay later | once an hour |
+| Razorpay refuses the shop's keys, or the keys are missing | Compare the keys in `.env` with the Razorpay dashboard: test and live keys do not mix | once an hour |
+| Several payment or shipping webhooks were refused (3 in an hour) | Compare the webhook secret. If it is right, someone is sending false messages; they have no effect | once a day |
+| A payment or refund differs from Razorpay | Django admin, *Reconciliation mismatchs*: settle it with Razorpay, then tick *resolved*. `not_found` is a payment that this Razorpay account does not know, such as one made with the test keys | once a day |
+
+The rules below need Prometheus, which does not run on the Oracle server.
+
 | Failure | Alert |
 | --- | --- |
 | API or PostgreSQL down | `BackendReadinessDown` |

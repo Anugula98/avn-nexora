@@ -79,6 +79,9 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `default_search_fields` | `common/admin_search.py` | Name, code and similar text fields of ``model``; the record number when it has none. |
 | `may_edit_link` | `common/admin_search.py` | Whether ``request.user`` may fill in links on ``model``: on its screen or in an inline. |
 | `use_search_boxes` | `common/admin_search.py` | — |
+| `report` | `common/alarms.py` | — |
+| `payment_provider_failed` | `common/alarms.py` | Razorpay did not answer or refused the shop; without ``error`` its keys are missing. |
+| `webhook_refused` | `common/alarms.py` | A message with a wrong signature or token: a false one, or the shop has the wrong secret. |
 | `check_malware_scanning` | `common/checks.py` | Uploads must be scanned where REQUIRE_MALWARE_SCAN is set (production settings). |
 | `check_cloudinary` | `common/checks.py` | Half-set or unreadable credentials stop uploads; none means files on this disk. |
 | `check_email` | `common/checks.py` | A new customer can sign in only after opening the link in the first email. |
