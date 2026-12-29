@@ -432,7 +432,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Each outage raised an alert that reached a person, and the shop recovered |
 | Responsible role | Infrastructure lead |
 | Status | Open |
-| Resolution notes | 2026-12-29: a stop of the backend was rehearsed on the live server ([PROD-011](#prod-011)). Still open: the database, the queue and the payments. Sentry's check sees only the API, the database and the cache, so the scheduler and both workers now give a sign of life every 5 minutes, and Sentry mails when it stops (`common/tests/test_workers_alive.py`); live with the next deploy, then to be proven by stopping a worker |
+| Resolution notes | 2026-12-29: a stop of the backend was rehearsed on the live server ([PROD-011](#prod-011)). Still open: the database, the queue and the payments. Sentry's check sees only the API, the database and the cache, so the scheduler and both workers now give a sign of life every 5 minutes, and Sentry mails when it stops (`common/tests/test_workers_alive.py`). 2026-12-29, live server: the main worker was stopped at 13:59:49 UTC, Sentry reported it at 14:09, the worker ran again at 14:12:53 and finished all waiting jobs within 40 seconds without an error; both emails reached the owner, and the shop stayed open |
 
 ### PROD-010
 
