@@ -45,7 +45,7 @@ Each "Fixed" has a test in `test_access_by_role.py` that failed before the fix, 
 | --- | --- | --- | --- |
 | 47 HIGH findings in each backend image, in Debian packages that have **no fix** from Debian: util-linux (36), ncurses (4), sqlite (3), systemd (2), acl (1), perl (1) | There is nothing to install. They need a local user who mounts disks or opens crafted files with these tools. The app runs as an ordinary user, does not call them, and uses PostgreSQL, not SQLite. CI fails as soon as a fix exists | Project owner, **approved 2026-12-21** | Monthly; next review by 2027-01-21 |
 
-No other critical or high finding is open. Open medium finding: the test key in git history ([PROD-024](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-024)).
+No other critical or high finding is open. The secret of the test key in git history has expired since 2026-12-30 ([PROD-024](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-024)).
 
 ## Security pass F4 (2026-12-11)
 

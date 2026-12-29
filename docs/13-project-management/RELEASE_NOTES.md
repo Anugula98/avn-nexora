@@ -14,6 +14,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Fixed:** when a price changed during the checkout, the message named the product by a number. It says the name now.
 - **Technical:** the checkout session has `expected_delivery_date`, an order has `can_pay_online`, and starting a payment for an order also answers `amount_paise` and `checkout_key`. No migrations, no settings to change.
 
+### 2026-12-30 (the shop's alarms reach the owner)
+
+- **Fixed:** errors that the shop writes to its log (Razorpay or the courier does not answer, refused webhooks, a missing backup, a refund with an unknown outcome) never reached Sentry. Now they do, and Sentry mails the owner.
+- **Privacy:** ordinary log lines are no longer copied to Sentry, and email addresses in error messages are masked.
+- No migrations, no settings to change.
+
 ### 2026-12-29 (seller information page, manufacturer from the seller record)
 
 - **Customers:** a new page *Seller Information* (`/seller-information`), linked in the footer once the seller has an email address: company name, address, state, email, phone, support hours and whether the shop is registered for GST.

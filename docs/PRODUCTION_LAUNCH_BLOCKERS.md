@@ -9,17 +9,17 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 22 |
+| Open | 21 |
 | Open P0 | 1 |
-| Open P1 | 16 |
+| Open P1 | 15 |
 | Open P2 | 2 |
 | Open P3 | 3 |
-| Open, confirmed blockers | 14 |
+| Open, confirmed blockers | 13 |
 | Open, potential blockers that need a check | 3 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 91 |
+| Resolved | 92 |
 | Readiness areas not verified | 3 of 19 |
-| Readiness | 58% (11 of 19 areas pass) |
+| Readiness | 63% (12 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -64,7 +64,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Area | Result | Evidence |
 | --- | --- | --- |
 | Application functionality | PASS | Main journeys work in tests; upload of a 3D file seen in a browser on the live shop 2026-12-28 ([PROD-117](#prod-117)); staff workflows ([PROD-081](#prod-081)) and role permissions ([PROD-080](#prod-080)) resolved on 2026-12-18 |
-| Security | FAIL | Tests for rights and access pass. Open: test key in the history ([PROD-024](#prod-024)) |
+| Security | PASS | Tests for rights and access pass. The test secret in the public history has expired since 2026-12-30 ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
 | API reliability | PASS | Tests and local drills pass. Sentry checks the live API every minute; stopped and started again on 2026-12-29, it was back after 14 seconds without errors ([PROD-011](#prod-011)) |
 | Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
@@ -106,7 +106,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
 | [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
-| [PROD-024](#prod-024) | A Razorpay test key is in the public git history | Confirmed blocker | Open | Owner |
 | [PROD-025](#prod-025) | Staging is incomplete | Confirmed blocker | Open | Owner, engineering |
 | [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | Potential blocker requiring verification | Open | Owner |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
@@ -145,6 +144,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-020](#prod-020) | Two open choices for page speed | P3 | Decided 2026-12-29 |
 | [PROD-021](#prod-021) | List of API routes was public | P3 | Fixed 2026-12-16 |
 | [PROD-023](#prod-023) | The virus scanner was never tried for real | P1 | Fixed 2026-12-26 |
+| [PROD-024](#prod-024) | A Razorpay test key is in the public git history | P1 | Fixed 2026-12-30 |
 | [PROD-026](#prod-026) | No virus scanner service | P0 | Fixed 2026-12-26 |
 | [PROD-027](#prod-027) | Mail provider not chosen | P0 | Fixed 2026-12-28 |
 | [PROD-028](#prod-028) | Order emails were never sent | P1 | Fixed 2026-12-11 |
@@ -409,7 +409,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A restore from an hour ago was compared and the owner read the result |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. Still open: a safe copy of the server's `.env` (it is in no backup), and the owner reading the result. 2026-12-29: Sentry mails when no backup has succeeded for 30 hours (live since `9481e42`) |
+| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. Still open: a safe copy of the server's `.env` (it is in no backup), and the owner reading the result. 2026-12-29: Sentry is to mail when no backup has succeeded for 30 hours (`9481e42`); 2026-12-30: that message could not reach Sentry, see [PROD-009](#prod-009) |
 
 ### PROD-009
 
@@ -432,7 +432,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Each outage raised an alert that reached a person, and the shop recovered |
 | Responsible role | Infrastructure lead |
 | Status | Open |
-| Resolution notes | 2026-12-29: a stop of the backend was rehearsed on the live server ([PROD-011](#prod-011)). Still open: the database, the queue and the payments. Sentry's check sees only the API, the database and the cache, so the scheduler and both workers now give a sign of life every 5 minutes, and Sentry mails when it stops (`common/tests/test_workers_alive.py`). 2026-12-29, live server: the main worker was stopped at 13:59:49 UTC, Sentry reported it at 14:09, the worker ran again at 14:12:53 and finished all waiting jobs within 40 seconds without an error; both emails reached the owner, and the shop stayed open. Found while preparing the payment outage: when Razorpay did not answer or refused the keys, and when webhooks were refused, only the Prometheus counters knew, and the server has no Prometheus. Now Sentry is told (`payments/tests/test_payment_alarms.py`), with the next deploy. 2026-12-29, live server, database stopped from 17:17:38 to 17:22:37 UTC: the shop said that it is not available right now, each request got its answer within 0.3 s, Sentry reported it in the third minute, and the API was ready 2 s after the start. Queue stopped from 17:24:16 to 17:29:17 UTC: browsing and adding to the cart went on at normal speed, the API was ready at once, and both workers were connected again within 30 s. In both cases all jobs ran again by themselves, and the owner received all four emails (two outages, two recoveries). Still open: the payments |
+| Resolution notes | 2026-12-29: a stop of the backend was rehearsed on the live server ([PROD-011](#prod-011)). Still open: the database, the queue and the payments. Sentry's check sees only the API, the database and the cache, so the scheduler and both workers now give a sign of life every 5 minutes, and Sentry mails when it stops (`common/tests/test_workers_alive.py`). 2026-12-29, live server: the main worker was stopped at 13:59:49 UTC, Sentry reported it at 14:09, the worker ran again at 14:12:53 and finished all waiting jobs within 40 seconds without an error; both emails reached the owner, and the shop stayed open. Found while preparing the payment outage: when Razorpay did not answer or refused the keys, and when webhooks were refused, only the Prometheus counters knew, and the server has no Prometheus. Now Sentry is told (`payments/tests/test_payment_alarms.py`), with the next deploy. 2026-12-29, live server, database stopped from 17:17:38 to 17:22:37 UTC: the shop said that it is not available right now, each request got its answer within 0.3 s, Sentry reported it in the third minute, and the API was ready 2 s after the start. Queue stopped from 17:24:16 to 17:29:17 UTC: browsing and adding to the cart went on at normal speed, the API was ready at once, and both workers were connected again within 30 s. In both cases all jobs ran again by themselves, and the owner received all four emails (two outages, two recoveries). 2026-12-30, live server, Razorpay unreachable for the API from 20:05:19 to 20:07:28 UTC (2026-12-29): the customer read *The order was saved. Retry to reopen payment*, at once, and Razorpay was in use again without a restart. **But the alarm stood only in the server's log.** Version 3 of the Sentry package reports no log errors unless told to, so none of the shop's own alarms (payments, webhooks, courier, missing backup, refunds) could reach anybody; the uptime check, the worker monitor and crashes did. It also copied ordinary log lines to Sentry. Both are corrected (`common/tests/test_outages.py`). Still open: repeat the payment outage after the deploy and see the email |
 
 ### PROD-010
 
@@ -763,7 +763,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | A Razorpay test key is in the public git history |
 | Priority | P1 |
 | Category | Security |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The test key and its secret were committed before F4 and removed from the files later. |
 | Business impact | Strangers can use the test account |
 | Technical impact | No live key was exposed |
@@ -776,8 +776,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Old key is refused |
 | Acceptance criteria | The old secret no longer works |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | The value is not repeated here |
+| Status | Resolved |
+| Resolution notes | The value is not repeated here. 2026-12-30: the owner rotated the secret of the key ending in `qaFt`; Razorpay lists the old one as expired, and the server runs with the new one ([steps](11-devops/RAZORPAY_STEPS.md)). The second key in the history, ending in `3pVA`, stood only in an old document (2026-12-08). The owner has no other Razorpay account, and this one lists `qaFt` as its only key, so there is nothing left to rotate. Whether `3pVA` was ever a working key is not known. The same night a test order on the live shop was paid with the new secret: payment confirmed, all three webhooks accepted, invoice made and three emails sent within 7 s, no errors |
 
 ### PROD-025
 

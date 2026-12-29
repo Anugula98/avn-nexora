@@ -24,7 +24,10 @@ How to see that the system works, and what each alert means.
 - **No Alertmanager routing exists, so these alerts reach nobody yet** (Sentry mails outages of the API instead, [PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
 - **Sentry:** set `SENTRY_DSN` (and `SENTRY_ENVIRONMENT`, for example `staging`). Before A4 the package
   was not installed and the setting was ignored without a word. Request bodies, cookies, headers,
-  query strings, variables and job arguments are never sent (`config/sentry.py`). Live
+  query strings, variables and job arguments are never sent, and email addresses in messages are
+  masked (`config/sentry.py`). Errors in the log are reported too, ordinary log lines are not. From
+  the start until 2026-12-30 it was the other way round: the installed version of Sentry reports no
+  log errors unless told to, so none of the messages below reached anybody. Live
   since 2026-12-26, with alerts by email. The shop reports too: the tag `part` says `browser` or
   `shop server`, and `page` says where (`frontend/src/lib/reportError.ts`).
 
