@@ -34,7 +34,7 @@ for (const [label, width, height] of [["phone", 390, 844], ["desktop", 1440, 900
 
     // Quantity: the total follows.
     await page.goto("/cart");
-    await page.getByRole("group", { name: "Quantity for DEMO-FIL-CYN" }).getByRole("button", { name: "Increase quantity" }).click();
+    await page.getByRole("group", { name: /Quantity for .*Cyan/ }).getByRole("button", { name: "Increase quantity" }).click();
     await expect(page.getByText("₹2,798").first()).toBeVisible();
     await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
 

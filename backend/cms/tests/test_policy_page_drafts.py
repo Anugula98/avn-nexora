@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from django.contrib import admin
@@ -56,3 +57,9 @@ def test_an_exported_page_can_be_imported_again() -> None:
     assert model_admin.import_csv_text(text, None) == (1, [])  # type: ignore[attr-defined]
     page.refresh_from_db()
     assert (page.title, page.slug, page.body) == ("About us", "about-us", "New")
+
+
+def test_a_page_states_how_long_customer_files_are_kept(db: None, settings: Any) -> None:
+    settings.RETENTION_CUSTOMER_FILE_DAYS = 90
+    text = "{{customer_file_retention_days}} days after the case ended."
+    assert fill_policy_values(text) == "90 days after the case ended."

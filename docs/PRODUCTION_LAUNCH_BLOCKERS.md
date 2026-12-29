@@ -547,7 +547,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A purchase works with both; serious problems are fixed |
 | Responsible role | QA lead |
 | Status | Open |
-| Resolution notes | 2026-12-26: a script pressed Tab through 12 live pages, on a desktop and a phone size, up to 110 stops a page, and ran axe. Fixed: on phones the buy bar hid *Notify me*; products and tabs in rows that scroll sideways stayed partly off the screen; the text of sold-out colours ran together. Still open: a person buys something with the keyboard, then with NVDA or TalkBack (needs stock) |
+| Resolution notes | 2026-12-26: a script pressed Tab through 12 live pages, on a desktop and a phone size, up to 110 stops a page, and ran axe. Fixed: on phones the buy bar hid *Notify me*; products and tabs in rows that scroll sideways stayed partly off the screen; the text of sold-out colours ran together. 2026-12-29: the live product page and cart were used with the keyboard only. Fixed: *Add to cart* and other working buttons lost the focus, and messages read out the SKU instead of the product. A browser test now buys as a guest with the keyboard alone, up to the test payment (`frontend/e2e/keyboard_purchase.spec.ts`). Still open: a person buys something with the keyboard, then with NVDA or TalkBack (needs ordering switched on) |
 
 ### PROD-015
 

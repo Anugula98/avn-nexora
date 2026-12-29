@@ -33,6 +33,7 @@ export function DeliveryCheck() {
 
   async function check(event: FormEvent) {
     event.preventDefault();
+    if (checking) return;
     if (!/^\d{6}$/.test(pin)) {
       setAnswer({ tone: "bad", text: "Enter all 6 digits of your PIN code.", load });
       return;
@@ -73,8 +74,8 @@ export function DeliveryCheck() {
           className="h-[2.875rem] w-28 rounded-md border border-border bg-field px-3.5 font-semibold"
         />
         <button
-          type="submit" disabled={!hydrated || checking} aria-busy={checking || undefined}
-          className="inline-flex h-[2.875rem] items-center gap-2 rounded-md border border-primary px-[1.125rem] font-semibold text-primary hover:bg-muted disabled:opacity-60"
+          type="submit" disabled={!hydrated} aria-busy={checking || undefined} aria-disabled={checking || undefined}
+          className="inline-flex h-[2.875rem] items-center gap-2 rounded-md border border-primary px-[1.125rem] font-semibold text-primary hover:bg-muted disabled:opacity-60 aria-busy:opacity-60"
         >
           {checking && <icons.loading size={16} className="animate-spin" aria-hidden="true" />}
           {checking ? "Checking…" : "Check"}

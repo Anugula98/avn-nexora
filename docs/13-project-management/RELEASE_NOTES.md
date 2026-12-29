@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (buying with the keyboard)
+
+- **Fixed (PROD-014):** a button that was working, such as *Add to cart* or *Confirm Order*, lost the keyboard focus, so the next Tab could start in the wrong place. It now keeps the focus and still ignores a second press.
+- **Customers:** messages and the quantity box name the product and colour instead of the SKU. The cart button says *1 item*, not *1 items*.
+- **Staff:** `{{customer_file_retention_days}}` in a policy page shows how long pictures and files of customers are kept. No migrations, no settings to change.
+
 ### 2026-12-29 (old customer files are deleted)
 
 - **Clean-up jobs (PROD-095):** photos of returns, files of support tickets and pictures of personalised orders are deleted 180 days after the case ended. The return, ticket or order itself stays. Files of open cases stay.

@@ -116,7 +116,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex items-center justify-between gap-4 sm:justify-end">
                   <QuantityStepper
-                    label={`Quantity for ${item.sku}`} value={item.quantity} max={MAX_QUANTITY}
+                    label={`Quantity for ${item.product_name}, ${item.title}`} value={item.quantity} max={MAX_QUANTITY}
                     disabled={moving !== null} onChange={(quantity) => void handleQty(item.variant_id, quantity)}
                   />
                   <p className={cn("min-w-24 text-right font-display text-lg font-bold tabular-nums", counting && "opacity-50")}>

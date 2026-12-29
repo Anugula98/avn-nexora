@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { FormEvent } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StatusBadge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
@@ -34,6 +36,30 @@ describe("design rules", () => {
   it("keeps fixed colours out of the shared components", () => {
     const fixed = /#[0-9a-fA-F]{3,8}\b|\b(?:red|green|emerald|amber|cyan|neutral|slate|gray)-\d{2,3}\b/;
     expect(sources.filter((name) => name.startsWith("components/ui/") && fixed.test(read(name)))).toEqual([]);
+  });
+});
+
+describe("Button", () => {
+  it("keeps the keyboard focus while it is loading, and blocks clicks and the form", () => {
+    const onClick = vi.fn();
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    const form = (loading: boolean) => (
+      <form onSubmit={onSubmit}><Button type="submit" loading={loading} onClick={onClick}>Save</Button></form>
+    );
+    const { rerender } = render(form(false));
+    const button = screen.getByRole("button", { name: "Save" });
+    button.focus();
+    rerender(form(true));
+    expect(button).toHaveFocus();
+    expect(button).toBeEnabled(); // browsers take the focus away from a disabled button
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+    rerender(form(false));
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onSubmit).toHaveBeenCalledOnce();
   });
 });
 

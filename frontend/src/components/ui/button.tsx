@@ -5,7 +5,7 @@ import { icons } from "./icons";
 
 /** Every size is at least 44px high. Keyboard focus is drawn by :focus-visible in globals.css. */
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-button text-center text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60",
+  "inline-flex items-center justify-center gap-2 rounded-button text-center text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60 aria-busy:cursor-progress aria-busy:opacity-60",
   {
     variants: {
       variant: {
@@ -37,15 +37,20 @@ export const buttonVariants = cva(
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
-  /** Shows a spinner and blocks another click. Change the text too, for example to "Saving…". */
+  /**
+   * Shows a spinner and blocks another click. Change the text too, for example to "Saving…".
+   * The button is not `disabled`: browsers take the keyboard focus away from a disabled button.
+   */
   loading?: boolean;
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, loading = false, disabled, children, ...props }, ref) => (
+  ({ className, variant, size, loading = false, onClick, children, ...props }, ref) => (
     <button
       ref={ref} className={cn(buttonVariants({ variant, size, className }))}
-      disabled={disabled || loading} aria-busy={loading || undefined} {...props}
+      aria-busy={loading || undefined} aria-disabled={loading || undefined} {...props}
+      // Stopping the click of a submit button also stops the form.
+      onClick={loading ? (event) => event.preventDefault() : onClick}
     >
       {loading && <icons.loading size={16} className="animate-spin" aria-hidden="true" />}
       {children}
