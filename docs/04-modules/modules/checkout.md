@@ -63,6 +63,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | ID | Model | Purpose |
 | --- | --- | --- |
+| DB-180 | [`checkout.SellerSignature`](../../06-database/tables/checkout.md#db-180--checkoutsellersignature) | Signature pictures shown on invoices and credit notes |
 | DB-043 | [`checkout.Seller`](../../06-database/tables/checkout.md#db-043--checkoutseller) | The legal entity on invoices; an empty GSTIN means no GST is charged |
 | DB-095 | [`checkout.CheckoutSession`](../../06-database/tables/checkout.md#db-095--checkoutcheckoutsession) | A calculated checkout that waits for confirmation |
 
@@ -79,10 +80,13 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `charges_gst` | `checkout/sellers.py` | Whether the shop adds GST: a seller without a GSTIN is not registered and may not (L-75). |
 | `sales_gst_rate` | `checkout/sellers.py` | The GST rate to charge and show for a stored rate. ``gst`` saves the lookup in a list. |
 | `seller_snapshot` | `checkout/sellers.py` | What an invoice keeps, so that later edits of the seller never change it. |
+| `signature_image` | `checkout/sellers.py` | The PNG that an invoice with this signature shows. |
 | `save_seller` | `checkout/sellers.py` | Save an edited seller together with its audit row. |
 | `create_checkout_session` | `checkout/services.py` | — |
 | `confirm_checkout_session` | `checkout/services.py` | Re-validate cart, coupon, and stock, then idempotently create the Order. |
 | `purge_old_checkout_sessions` | `checkout/services.py` | Delete checkout sessions (address, e-mail, prices) last changed before ``older_than``. |
+| `prepare_signature` | `checkout/signature.py` | The picture as a small PNG on white, without the empty paper around the signature. |
+| `fetch_picture` | `checkout/signature.py` | The file behind an https link. Follows no redirects: they could lead anywhere. |
 | `purge_old_shopping_data_task` | `checkout/tasks.py` | — |
 | `calculate_gst_for_lines` | `checkout/tax.py` | Compute per-line GST split: CGST+SGST for intra-state, IGST for inter-state. |
 
@@ -112,6 +116,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
 - **Used by:** [b2b](b2b.md), [catalog](catalog.md), [cms](cms.md), [common](common.md), [editorial](editorial.md), [invoices](invoices.md), [notifications](notifications.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [tax](tax.md)
-- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_under_load.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_registration.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
+- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_under_load.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_registration.py`, `test_seller_signature.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
 
 <!-- generated:end -->

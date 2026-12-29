@@ -9,7 +9,7 @@ from typing import Any
 from django.db import IntegrityError, transaction
 
 from audit.services import record_audit_event
-from checkout.models import Seller
+from checkout.models import Seller, SellerSignature
 
 #: Edited values that must not be copied into the audit log.
 PRIVATE_FIELDS = (
@@ -147,8 +147,17 @@ def seller_snapshot(seller: Seller) -> dict[str, Any]:
         "contact_phone": seller.contact_phone,
         "bank_details": seller.bank_details,
         "invoice_footer": seller.invoice_footer,
+        "signature_id": seller.signature_id,
         "requires_professional_review": seller.requires_professional_review,
     }
+
+
+def signature_image(signature_id: int | None) -> bytes | None:
+    """The PNG that an invoice with this signature shows."""
+    if signature_id is None:
+        return None
+    row = SellerSignature.objects.filter(pk=signature_id).first()
+    return bytes(row.image) if row else None
 
 
 @transaction.atomic
@@ -158,7 +167,7 @@ def save_seller(seller: Seller, *, actor: Any) -> Seller:
     seller.save()
     old: dict[str, Any] = {}
     new: dict[str, Any] = {}
-    for name in AUDITED_FIELDS:
+    for name in (*AUDITED_FIELDS, "signature_id"):
         was, now = getattr(before, name), getattr(seller, name)
         if was != now:
             private = name in PRIVATE_FIELDS

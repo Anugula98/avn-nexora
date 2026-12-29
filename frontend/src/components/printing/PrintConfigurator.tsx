@@ -214,7 +214,7 @@ export function PrintConfigurator() {
       const saved = await saveChoices();
       setQuote(await submitQuoteRequest(saved.id, choices.notes));
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) setSignInFirst(true);
+      if (error instanceof ApiError && [401, 403].includes(error.status)) setSignInFirst(true);
       else setSubmitError(reason(error, "Could not send the request. Try again."));
     } finally {
       setBusy("");
