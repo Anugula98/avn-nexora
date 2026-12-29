@@ -25,6 +25,7 @@ Pages on a phone: Lighthouse performance at least 85.
 | 2026-12-27 | Same, 60 buyers at once for the last 20 pieces | Exactly 20 orders, nothing oversold. Every buyer was first told "out of stock" while holding a piece |
 | 2026-12-28 | Same PC, after the fix (one lock order for stock; a cart's own hold counts as in stock) | 25, 60 and 120 visitors: 368 orders, none failed, no deadlock. 60 buyers for 20 pieces: 20 orders at the first click. Old and new code side by side with 40 visitors: about the same speed. The PC was short of memory, so its times are not a measure of the shop |
 | 2026-12-29 | Live Oracle server (2 cores) at `36b0612`, ordering paused, from a home connection; 50 visitors for 2 minutes, pages, product list and cart with printed products | 4,635 requests, no errors. 95% within: home 223 ms, product page 216 ms, cart 382 ms. **Over the target:** product list 455 ms (target 300), add to cart 550 ms (target 400). The start, with all visitors arriving within 10 seconds, is included |
+| 2026-12-29 | Same server and test, 25 visitors, the number the owner expects on a busy day | 2,465 requests, no errors, every target met. 95% within: product list 134 ms, cart 122 ms, add to cart 170 ms, home 118 ms, product page 110 ms. The processor was 26 to 52% busy |
 
 A development server on a PC says nothing about production. Raw files are in `docs/f3_baseline/`.
 
