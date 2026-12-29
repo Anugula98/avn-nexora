@@ -175,6 +175,20 @@ def _returned_lines(order: Order, items: list[dict[str, Any]]) -> list[tuple[Ord
     return found
 
 
+def returned_items(req: ReturnRequest) -> list[tuple[str, Decimal]]:
+    """What comes back, as (product and quantity, what the customer paid for it with GST)."""
+    order = Order.objects.prefetch_related("lines").get(pk=req.order_id)
+    found = []
+    for line, quantity in _returned_lines(order, req.items_json):
+        paid = line.line_total_inr * quantity / line.quantity
+        if order.subtotal_inr:  # its share of the order's discount
+            paid -= order.discount_inr * paid / order.subtotal_inr
+        paid += paid * line.gst_rate / 100
+        name = " - ".join(part for part in (line.name, line.variant_title) if part)
+        found.append((f"{name} ({line.sku}) x {quantity}", paid.quantize(Decimal("0.01"))))
+    return found
+
+
 def _return_payload(req: ReturnRequest) -> dict[str, Any]:
     from shipping.models import Shipment
     from shipping.services import DEFAULT_WEIGHT_GRAMS, catalogue_weight_grams, courier_payload
@@ -196,28 +210,58 @@ def _return_payload(req: ReturnRequest) -> dict[str, Any]:
     }
 
 
+def _send_it_back_text(order: Order, items: list[str]) -> str:
+    """The same rules as the returns policy page."""
+    seller = order.seller
+    return "\n".join(
+        [
+            f"Your return for order {order.order_number} is approved. Please send this back to us:",
+            *items,
+            "",
+            "Send it to:",
+            seller.trade_name or seller.legal_name,
+            seller.address.strip(),
+            *([f"Phone: {seller.contact_phone}"] if seller.contact_phone else []),
+            "",
+            "Pack the product in its original box and write the order number on the parcel. Then "
+            "reply to this email with the courier's name and the tracking number.",
+            "",
+            "If the product is defective, damaged or wrong, we pay for the return: send us the "
+            "courier's receipt too. If you changed your mind, you pay for it.",
+            "",
+            "We check the product when it arrives and then email you about the refund.",
+        ]
+    )
+
+
 @transaction.atomic
 def approve_return_request(
     *,
     return_id: int,
     actor: Any = None,
+    customer_sends: bool = False,
 ) -> ReturnRequest:
     """Approve return, schedule reverse pickup via ShippingProvider, and transition order.
 
-    When the courier refuses, the return stays "requested" and can be approved again.
+    When the courier refuses, the return stays "requested" and can be approved again. With
+    ``customer_sends`` no courier is asked: the email tells the customer where to send the product.
     ``courier_warning`` on the result is something staff still have to do at the courier.
     """
     req = ReturnRequest.objects.select_for_update().get(pk=return_id)
     if req.status != ReturnRequest.STATUS_REQUESTED:
         raise ValidationError("Only requested returns can be approved.")
 
-    order_data = get_order_snapshot_for_invoice(req.order_id)
-    try:
-        ret_ship = get_shipping_provider().create_return(
-            order_data["order_number"], _return_payload(req)
-        )
-    except ShippingProviderError as exc:
-        raise ValidationError(f"Shipment provider error: {exc}") from exc
+    order = Order.objects.select_related("seller").get(pk=req.order_id)
+    ret_ship: dict[str, str] = {"return_awb": ""}
+    if not customer_sends:
+        try:
+            ret_ship = get_shipping_provider().create_return(
+                order.order_number, _return_payload(req)
+            )
+        except ShippingProviderError as exc:
+            raise ValidationError(f"Shipment provider error: {exc}") from exc
+    elif not order.seller.address.strip():
+        raise ValidationError("Fill in the seller's address first: the customer is told to use it.")
     req.courier_warning = ret_ship.get("warning", "")  # type: ignore[attr-defined]
     req.return_awb = ret_ship["return_awb"]
     req.status = ReturnRequest.STATUS_APPROVED
@@ -227,7 +271,7 @@ def approve_return_request(
         req.order_id,
         Order.STATUS_RETURN_REQUESTED,
         actor=actor,
-        reason=f"Return #{req.pk} approved",
+        reason=f"Return #{req.pk} approved{', the customer sends it' if customer_sends else ''}",
     )
     record_audit_event(
         action="update",
@@ -236,9 +280,16 @@ def approve_return_request(
         actor=actor,
         new_values={"status": req.status, "return_awb": req.return_awb},
     )
-    from notifications.events import notify_order
+    from notifications.events import notify_order, queue_email
     from notifications.models import EmailTemplate
 
+    if customer_sends:
+        queue_email(
+            recipients=[order.customer_email],
+            subject=f"Return approved for order {order.order_number}",
+            body=_send_it_back_text(order, [name for name, _ in returned_items(req)]),
+        )
+        return req
     notify_order(
         EmailTemplate.EVENT_RETURN_APPROVED,
         Order.objects.get(pk=req.order_id),
@@ -297,7 +348,11 @@ def inspect_and_decide_return(
         bank_reference=bank_reference,
     )
 
-    credit_refund(refund, reason=notes or f"Return #{req.pk} {decision}")
+    credit_refund(
+        refund,
+        reason=notes or f"Return #{req.pk} {decision}",
+        items=[name for name, _ in returned_items(req)],
+    )
 
     if restock_approved:
         # Lock order: inventory.services.

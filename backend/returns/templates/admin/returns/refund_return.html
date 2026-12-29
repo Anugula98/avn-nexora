@@ -12,7 +12,7 @@
       <dt class="text-base-500">Reason</dt><dd>{{ req.reason }}</dd>
       <dt class="text-base-500">Status</dt><dd>{{ req.get_status_display }}</dd>
       <dt class="text-base-500">Items</dt>
-      <dd>{% for item in req.items_json %}variant {{ item.variant_id }} &times; {{ item.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+      <dd>{% for name, paid in items %}<div>{{ name }}: INR {{ paid }}</div>{% endfor %}</dd>
     </dl>
 
     <form method="post" class="mt-6 space-y-4" id="refund-return-form">

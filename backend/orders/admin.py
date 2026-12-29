@@ -9,7 +9,9 @@ from django.db import transaction
 from django.db.models import Q, QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
 
 from common.admin_mixins import CSVAdminMixin
@@ -198,9 +200,21 @@ class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
         description="Create shipment (marks the order shipped)", permissions=["manage_order"]
     )
     def create_shipment_action(self, request: HttpRequest, queryset: QuerySet[Order]) -> None:
-        from shipping.services import create_shipment_for_order
+        from orders.oms import NEEDS_PARCEL
+        from shipping.services import create_shipment_for_order, parcel_for
 
         for order in queryset:
+            if not all(parcel_for(order)):
+                messages.error(
+                    request,
+                    format_html(
+                        '{}: {} <a href="{}">Open the order in the OMS</a>',
+                        order.order_number,
+                        NEEDS_PARCEL,
+                        reverse("oms-detail", args=[order.pk]),
+                    ),
+                )
+                continue
             try:
                 shipment = create_shipment_for_order(order_id=order.pk, actor=request.user)
             except ValidationError as exc:

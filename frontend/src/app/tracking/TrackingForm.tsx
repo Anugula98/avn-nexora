@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
+import { courierUpdate } from "@/lib/courierUpdate";
 import { formatDate, formatDateTime } from "@/lib/date";
 import { usePolling } from "@/hooks/usePolling";
 import { useSignedIn } from "@/hooks/useSignedIn";
@@ -140,8 +141,8 @@ export function TrackingForm({ initialOrder }: { initialOrder: string }) {
                     {shipment.events.map((event, index) => (
                       <li key={index} className="relative text-sm">
                         <span aria-hidden="true" className="absolute -left-[2.35rem] top-1 size-2.5 rounded-full bg-primary" />
-                        <p className="font-semibold">{event.courier_status}</p>
-                        <p className="text-muted-foreground">{event.description || event.location}</p>
+                        <p className="font-semibold">{courierUpdate(event).title}</p>
+                        <p className="text-muted-foreground">{courierUpdate(event).detail}</p>
                         <time dateTime={event.occurred_at} className="text-muted-foreground">{formatDateTime(event.occurred_at)}</time>
                       </li>
                     ))}

@@ -3,8 +3,8 @@ from __future__ import annotations
 import csv
 import io
 import logging
-import textwrap
 import threading
+from collections.abc import Sequence
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path, PureWindowsPath
@@ -79,13 +79,14 @@ def next_sequential_number(
     return _do_next()
 
 
-def _write_private_pdf(rel_name: str, pdf_bytes: bytes) -> str:
-    """Keep the PDF on this server: not in MEDIA_ROOT, which /media/ serves, nor on Cloudinary."""
-    private_dir = Path(settings.PRIVATE_STORAGE_ROOT) / "invoices"
-    private_dir.mkdir(parents=True, exist_ok=True)
-    dest = private_dir / rel_name
-    dest.write_bytes(pdf_bytes)
-    return str(dest)
+def _private_pdf_path(number: str) -> Path:
+    """On this server: not in MEDIA_ROOT, which /media/ serves, nor on Cloudinary."""
+    return Path(settings.PRIVATE_STORAGE_ROOT) / "invoices" / f"{number.replace('/', '_')}.pdf"
+
+
+def _write_private_pdf(path: Path, pdf_bytes: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(pdf_bytes)
 
 
 def _seller_name(seller: dict[str, Any]) -> str:
@@ -111,9 +112,30 @@ def _seller_contact_lines(seller: dict[str, Any]) -> list[str]:
     address = ", ".join(p.strip(" ,") for p in str(seller["address"]).splitlines() if p.strip(" ,"))
     contact = " | ".join(v for v in (seller["contact_email"], seller["contact_phone"]) if v)
     return [
-        *(textwrap.wrap(f"Address: {address}", 90) if address else []),
+        *([f"Address: {address}"] if address else []),
         *([f"Contact: {contact}"] if contact else []),
     ]
+
+
+def _buyer_lines(invoice: Invoice) -> list[str]:
+    buyer = invoice.buyer_snapshot
+    street = [buyer.get("line1"), buyer.get("line2"), buyer.get("city")]
+    state = f"{buyer.get('state') or ''} {buyer.get('pin_code') or ''}".strip()
+    address = ", ".join(str(part).strip() for part in (*street, state) if part)
+    return [
+        f"Buyer: {buyer['recipient_name']} ({invoice.customer_email})",
+        *([f"Buyer Address: {address}"] if address else []),
+        f"Place of Supply: {invoice.place_of_supply} | "
+        f"Buyer GSTIN: {invoice.buyer_gstin or 'Unregistered'}",
+    ]
+
+
+def _date(moment: datetime) -> str:
+    return f"{timezone.localtime(moment):%d %B %Y}"
+
+
+def _item_name(name: object, variant: object) -> str:
+    return " - ".join(str(part) for part in (name, variant) if part)
 
 
 def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
@@ -123,23 +145,23 @@ def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
     with_gst = bool(seller["gstin"]) or invoice.tax_inr > 0
     lines = [
         f"{'TAX INVOICE' if with_gst else 'INVOICE'}: {invoice.invoice_number}",
+        f"Invoice Date: {_date(invoice.issued_at)}",
         f"Order Reference: {order_number} | FY: {invoice.financial_year}",
         f"Seller: {_seller_name(seller)} | {_seller_tax_number(seller)}",
         *_seller_contact_lines(seller),
-        f"Place of Supply: {invoice.place_of_supply} | "
-        f"Buyer GSTIN: {invoice.buyer_gstin or 'Unregistered'}",
-        f"Buyer: {invoice.buyer_snapshot['recipient_name']} ({invoice.customer_email})",
+        *_buyer_lines(invoice),
         "--- Line Items ---",
     ]
-    lines.extend(
-        f"{line['sku']} | HSN {line['hsn_code']} | Qty {line['quantity']} | "
-        + (
+    for number, line in enumerate(invoice.lines_snapshot, start=1):
+        amount = (
             f"Taxable INR {line['taxable_value_inr']} | GST {line['gst_rate']}%"
             if with_gst
             else f"INR {line['taxable_value_inr']}"
         )
-        for line in invoice.lines_snapshot
-    )
+        lines += [
+            f"{number}. {_item_name(line['name'], line.get('variant'))}",
+            f"{line['sku']} | HSN {line['hsn_code']} | Qty {line['quantity']} | {amount}",
+        ]
     lines.extend(
         [
             "--- Totals ---",
@@ -258,6 +280,7 @@ def issue_invoice_for_order(
             {
                 "sku": line["sku"],
                 "name": line["name"],
+                "variant": line["variant_title"],
                 "hsn_code": line["hsn_code"],
                 "quantity": line["quantity"],
                 "taxable_value_inr": str(taxable),
@@ -287,11 +310,10 @@ def issue_invoice_for_order(
         "total_inr": computed_total,
         "total_in_words": words,
     }
-    pdf_path = _write_private_pdf(
-        f"{inv_number.replace('/', '_')}.pdf",
-        render_invoice_pdf(Invoice(**fields), order_number=order_data["order_number"]),
-    )
-    invoice = Invoice.objects.create(**fields, pdf_path=pdf_path)
+    pdf_path = _private_pdf_path(inv_number)
+    # Saved first: the PDF shows the date of the record. A failed write undoes both.
+    invoice = Invoice.objects.create(**fields, pdf_path=str(pdf_path))
+    _write_private_pdf(pdf_path, render_invoice_pdf(invoice, order_number=order.order_number))
     emit(
         EventType.INVOICE_ISSUED,
         invoice,
@@ -366,15 +388,49 @@ def send_refund_receipt(order: Order, *, amount_inr: Decimal, reference: str) ->
     return True
 
 
+def render_credit_note_pdf(note: CreditNote, *, order_number: str, items: Sequence[str]) -> bytes:
+    """The credit note, with the seller and buyer as they are on its invoice."""
+    invoice = note.invoice
+    seller = invoice.seller_snapshot
+    return render_simple_pdf(
+        [
+            f"CREDIT NOTE: {note.credit_note_number}",
+            f"Date: {_date(note.issued_at)}",
+            f"Original Invoice: {invoice.invoice_number} of {_date(invoice.issued_at)}",
+            f"Order Reference: {order_number} | FY: {note.financial_year}",
+            f"Seller: {_seller_name(seller)} | {_seller_tax_number(seller)}",
+            *_seller_contact_lines(seller),
+            *_buyer_lines(invoice),
+            *(["--- Returned Items ---", *items] if items else []),
+            "--- Totals ---",
+            *(
+                [
+                    f"CGST: INR {note.cgst_inr} | SGST: INR {note.sgst_inr} | "
+                    f"IGST: INR {note.igst_inr}"
+                ]
+                if note.tax_inr > 0
+                else []
+            ),
+            f"Amount Credited: INR {note.amount_inr:.2f}",
+            f"Amount in Words: {amount_to_inr_words(note.amount_inr)}",
+            f"Reason: {note.reason}",
+        ]
+    )
+
+
 @transaction.atomic
 def issue_credit_note(
     *,
     invoice_id: int,
     amount_inr: Decimal,
     reason: str,
+    items: Sequence[str] = (),
 ) -> CreditNote:
-    """Issue a gap-free credit note linked to an existing invoice."""
-    invoice = Invoice.objects.select_related("seller").get(pk=invoice_id)
+    """Issue a gap-free credit note linked to an existing invoice.
+
+    ``items`` are the returned products as the document shows them.
+    """
+    invoice = Invoice.objects.select_related("seller", "order").get(pk=invoice_id)
     if amount_inr <= Decimal("0.00") or amount_inr > invoice.total_inr:
         raise ValidationError("Credit note amount must be between 0 and invoice total.")
 
@@ -388,19 +444,8 @@ def issue_credit_note(
     cn_number = next_sequential_number(
         doc_type=InvoiceCounter.DOC_CREDIT_NOTE, financial_year=fy, seller=invoice.seller
     )
-    pdf_path = _write_private_pdf(
-        f"{cn_number.replace('/', '_')}.pdf",
-        render_simple_pdf(
-            [
-                f"CREDIT NOTE: {cn_number}",
-                f"Original Invoice: {invoice.invoice_number}",
-                f"Amount: INR {amount_inr} | Tax Reversal: INR {tax}",
-                f"Reason: {reason}",
-            ]
-        ),
-    )
-
-    return CreditNote.objects.create(
+    pdf_path = _private_pdf_path(cn_number)
+    note = CreditNote.objects.create(
         credit_note_number=cn_number,
         financial_year=fy,
         invoice=invoice,
@@ -411,8 +456,13 @@ def issue_credit_note(
         igst_inr=igst,
         tax_inr=tax,
         reason=reason[:255],
-        pdf_path=pdf_path,
+        pdf_path=str(pdf_path),
     )
+    _write_private_pdf(
+        pdf_path,
+        render_credit_note_pdf(note, order_number=invoice.order.order_number, items=items),
+    )
+    return note
 
 
 def get_invoice_id_for_order(order_id: int) -> int | None:
