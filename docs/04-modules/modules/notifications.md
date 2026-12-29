@@ -16,6 +16,7 @@ Quote, workshop and support emails use the same queue with their own text (`queu
 
 - Emails for paid, being prepared, shipped, out for delivery, delivered, cancelled, payment not completed, return requested, approved and not accepted, refund, and invoice with its PDF
 - Reminders: review request, forgotten cart, late delivery, quote that ends soon (`notifications/reminders.py`)
+- Failed delivery attempt: an email to the customer and one to the shop
 - Welcome email, and an alert to the shop for every new order
 - Unsubscribe link in review requests and cart reminders
 - One design for all customer emails (`notifications/design.py`); staff edit the words and see a preview
@@ -25,6 +26,7 @@ Quote, workshop and support emails use the same queue with their own text (`queu
 
 - A placed but unpaid order sends no email, because unpaid orders are cancelled after 30 minutes. That cancellation is told.
 - *Out for delivery* is told once a day at most, and only on the day itself.
+- A failed delivery attempt is told once per attempt, and not when the news is older than 24 hours.
 - Reminders go out once, between 10 am and 7 pm, and never for old cases.
 - Only review requests and cart reminders can be unsubscribed; the others are about an order, a quote or the account.
 - Reasons and notes of staff are never in an email.
@@ -79,9 +81,10 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `order_link` | `notifications/events.py` | Where the email's link opens the order. |
 | `notify_order` | `notifications/events.py` | Queue `event_key` for the order's customer once the current transaction commits. |
 | `notify_customer` | `notifications/events.py` | Queue `event_key` with these names filled in once the current transaction commits. |
-| `alert_shop` | `notifications/events.py` | Tell the shop about an order it can start on. |
+| `alert_shop` | `notifications/events.py` | Tell the shop about an order it has to do something for, by default a new one. |
 | `notify_order_status` | `notifications/events.py` | — |
 | `notify_out_for_delivery` | `notifications/events.py` | Once a day at most, and only for news of today: couriers repeat and send updates late. |
+| `notify_failed_delivery` | `notifications/events.py` | Tell the customer and the shop, once per attempt and only while it is still news. |
 | `queue_email` | `notifications/events.py` | Queue an email with its own text, one per recipient, once the transaction commits. |
 | `send_review_requests` | `notifications/reminders.py` | Customers with an account: only they can write a review. |
 | `send_cart_reminders` | `notifications/reminders.py` | Not while ordering is paused: nobody could buy what is in the cart. |

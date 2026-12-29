@@ -123,6 +123,21 @@ DEFAULT_TEMPLATES: dict[str, tuple[str, str]] = {
         "New order {order_number}: ₹{total_inr}",
         "Customer: {customer_name}\nEmail: {customer_email}\n\nOpen the order: {admin_link}",
     ),
+    EmailTemplate.EVENT_DELIVERY_FAILED: (
+        "The courier could not deliver your order {order_number}",
+        "The courier tried to deliver your order and could not.{courier_note}\n\n"
+        "Please check the address below. Is it wrong, or have you changed your phone number? "
+        "Reply to this email today, so that we can tell the courier before the next attempt.\n"
+        "Tracking number (AWB): {awb_number}\n\nTrack your order: {order_link}",
+    ),
+    EmailTemplate.EVENT_DELIVERY_FAILED_ALERT: (
+        "Delivery failed: order {order_number}",
+        "The courier{courier} could not deliver this order.{courier_note}\n"
+        "Tracking number (AWB): {awb_number}\n\n"
+        "Customer: {customer_name}\nPhone: {customer_phone}\nEmail: {customer_email}\n\n"
+        "Call the customer, check the address and the phone number, and tell the courier. After "
+        "a few failed attempts the parcel comes back to you.\n\nOpen the order: {admin_link}",
+    ),
 }
 #: For the preview in Django admin, and the names a template may use.
 SAMPLE_CONTEXT = {
@@ -147,6 +162,8 @@ SAMPLE_CONTEXT = {
     "valid_until": "30 December 2026, 18:00",
     "quote_link": "https://example.com/quotes",
     "admin_link": "https://example.com/admin",
+    "courier_note": "\nNote from the courier: Customer not available",
+    "customer_phone": "+91 90000 00000",
 }
 
 

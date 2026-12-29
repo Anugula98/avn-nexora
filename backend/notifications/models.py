@@ -23,6 +23,8 @@ class EmailTemplate(models.Model):
     EVENT_QUOTE_EXPIRING = "quote_expiring"
     EVENT_WELCOME = "welcome"
     EVENT_ORDER_ALERT = "order_alert"
+    EVENT_DELIVERY_FAILED = "delivery_failed"
+    EVENT_DELIVERY_FAILED_ALERT = "delivery_failed_alert"
 
     EVENT_CHOICES = [
         (EVENT_ORDER_PLACED, "Order Placed"),
@@ -44,6 +46,8 @@ class EmailTemplate(models.Model):
         (EVENT_QUOTE_EXPIRING, "Quote Expiring Soon"),
         (EVENT_WELCOME, "Welcome"),
         (EVENT_ORDER_ALERT, "New Order (to the shop)"),
+        (EVENT_DELIVERY_FAILED, "Delivery Attempt Failed"),
+        (EVENT_DELIVERY_FAILED_ALERT, "Delivery Attempt Failed (to the shop)"),
     ]
 
     event_key = models.CharField(max_length=40, unique=True, choices=EVENT_CHOICES)

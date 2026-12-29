@@ -14,6 +14,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Staff, warning:** saving a product, policy, About text or email with the seller's legal name in it shows a message that says whether customers will see the name. It never stops the saving.
 - **Migrations:** `catalog.0027` and `checkout.0018`, both only add columns with a default. No settings to change.
 
+### 2026-12-29 (emails when a delivery fails)
+
+- **Customers:** when the courier could not deliver, an email says so at once, with the courier's note, the address on the order and a request to reply if the address or phone number is wrong. The tracking page says *The courier could not deliver it* instead of *In transit*.
+- **Staff:** the addresses for new order alerts (*Sellers*) get an email with the customer's phone number and a link to the order. Both texts can be changed or switched off in *Email templates*.
+- **Technical:** Delhivery does not name a failed attempt. A parcel that is *Pending* right after *Dispatched* counts as one. One email per attempt, none for news older than 24 hours. Migration `notifications.0007`.
+
 ### 2026-12-29 (copies of the shop say that they are tests)
 
 - **Visitors:** a copy of the shop on Render or Vercel shows *This is a test shop* with a link to avnnexora.com, and search engines are asked to leave it out. The real shop is unchanged.
