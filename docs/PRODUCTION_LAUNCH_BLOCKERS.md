@@ -777,7 +777,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | The old secret no longer works |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | The value is not repeated here. 2026-12-30: the owner rotated the secret of the key ending in `qaFt`; Razorpay lists the old one as expired, and the server runs with the new one ([steps](11-devops/RAZORPAY_STEPS.md)). Still open: a test payment with the new secret, and the second key in the history, ending in `3pVA`, which this Razorpay account does not show |
+| Resolution notes | The value is not repeated here. 2026-12-30: the owner rotated the secret of the key ending in `qaFt`; Razorpay lists the old one as expired, and the server runs with the new one ([steps](11-devops/RAZORPAY_STEPS.md)). The second key in the history, ending in `3pVA`, stood only in an old document (2026-12-08). The owner has no other Razorpay account, and this one lists `qaFt` as its only key, so there is nothing left to rotate. Whether `3pVA` was ever a working key is not known. Still open: a test payment with the new secret |
 
 ### PROD-025
 
