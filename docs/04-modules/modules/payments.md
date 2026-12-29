@@ -84,7 +84,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `payments_without_invoice` | `payments/services.py` | Captured payments whose order still has no invoice. |
 | `issue_missing_invoices` | `payments/services.py` | Issue invoices whose job was lost. Orders cancelled in the meantime get none. |
 | `expire_unpaid_orders` | `payments/services.py` | Cancel expired pending_payment orders and release stock & coupon redemptions. |
-| `reconcile_payments` | `payments/services.py` | Compare captured local payments against provider records and flag mismatches. |
+| `reconcile_payments` | `payments/services.py` | Compare captured local payments against provider records and flag new mismatches. |
 | `apply_refund_status` | `payments/services.py` | Record the provider's final refund status. False if the refund is not known (yet). |
 | `issue_refund` | `payments/services.py` | Idempotently issue a full or partial refund; never exceed captured payment amount. |
 | `paid_by_bank` | `payments/services.py` | True when the order's money came by bank transfer (so it goes back the same way). |
@@ -131,6 +131,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [common](common.md), [events](events.md), [integrations](integrations.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [promotions](promotions.md), [quotations](quotations.md)
 - **Used by:** [accounting](accounting.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [notifications](notifications.md), [orders](orders.md), [quotations](quotations.md), [returns](returns.md)
-- **Tests** in `backend/payments/tests/`: `test_cancel_refund.py`, `test_e2e_checkout.py`, `test_initiate_access.py`, `test_payments.py`, `test_refund_idempotency.py`, `test_refund_status.py`, `test_webhook_idempotency.py`
+- **Tests** in `backend/payments/tests/`: `test_cancel_refund.py`, `test_e2e_checkout.py`, `test_initiate_access.py`, `test_payment_alarms.py`, `test_payments.py`, `test_refund_idempotency.py`, `test_refund_status.py`, `test_webhook_idempotency.py`
 
 <!-- generated:end -->

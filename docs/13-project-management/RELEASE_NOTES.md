@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (payment failures reach the owner)
+
+- **Alerts:** Sentry is told when Razorpay does not answer, refuses the keys or has none, when several webhooks are refused, and when a payment differs from Razorpay. Before, nobody heard of it ([what to do](../11-devops/MONITORING_AND_LOGGING.md)).
+- **Fixed:** the nightly comparison with Razorpay stopped at the first payment that Razorpay does not know. After the change to live keys, one payment with test keys would have stopped the check of all later ones. It is now flagged once, and the check goes on.
+- No migrations, no settings to change.
+
 ### 2026-12-29 (faster product list)
 
 - **Customers:** the product list is built once and kept for 30 seconds for everyone who is not signed in, so the shop stays quicker with many visitors. A new price or a sold-out product can show in the list up to 30 seconds late; the cart and the checkout always use the current values.

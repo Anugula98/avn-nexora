@@ -16,7 +16,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
-from common import counters
+from common import alarms
 from common.ordering import refuse_while_paused
 from common.queueing import QUEUE_ERRORS
 from integrations.payment import get_checkout_provider
@@ -33,8 +33,8 @@ from payments.tasks import EventNotReadyError, process_payment_event_task
 logger = logging.getLogger(__name__)
 
 
-def payment_unavailable():
-    counters.count(counters.PAYMENT_PROVIDER_ERRORS)
+def payment_unavailable(error: OSError | None = None) -> Response:
+    alarms.payment_provider_failed(error)
     return Response(
         {"detail": "Payment gateway is temporarily unavailable. Please retry."},
         status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -62,8 +62,8 @@ class InitiatePaymentView(APIView):
             payment = services.initiate_payment(order=order)
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
-        except (TimeoutError, OSError):
-            return payment_unavailable()
+        except OSError as exc:  # also timeouts and refusals
+            return payment_unavailable(exc)
         return Response(
             {
                 "provider_order_id": payment.provider_order_id,
@@ -101,8 +101,8 @@ class VerifyPaymentView(APIView):
             )
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
-        except (TimeoutError, OSError):
-            return payment_unavailable()
+        except OSError as exc:  # also timeouts and refusals
+            return payment_unavailable(exc)
         return Response(
             {
                 "status": payment.status,
@@ -125,7 +125,7 @@ class PaymentWebhookView(APIView):
         if prov is None:
             return payment_unavailable()
         if not prov.verify_webhook(raw_body, signature):
-            counters.count(counters.WEBHOOK_REJECTED["payment"])
+            alarms.webhook_refused("payment")
             return Response(
                 {"detail": "Invalid webhook signature."}, status=status.HTTP_400_BAD_REQUEST
             )

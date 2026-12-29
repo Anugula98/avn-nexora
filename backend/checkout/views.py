@@ -17,7 +17,7 @@ from checkout.models import CheckoutSession
 from checkout.response_schemas import ConfirmedCheckoutSerializer
 from checkout.sellers import get_default_seller, save_seller
 from checkout.serializers import CheckoutSessionSerializer, SellerSettingsSerializer
-from common import counters
+from common import alarms
 from common.addresses import clean_delivery_address
 from common.ordering import refuse_while_paused
 from integrations.payment import get_checkout_provider
@@ -75,6 +75,7 @@ class CheckoutSessionConfirmView(APIView):
         refuse_while_paused(request.user)
         provider = get_checkout_provider()
         if provider is None:
+            alarms.payment_provider_failed()
             return Response(
                 {"detail": "Online payment is temporarily unavailable."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -112,8 +113,8 @@ class CheckoutSessionConfirmView(APIView):
             payment = initiate_payment(order=order, provider=provider)
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
-        except (TimeoutError, OSError):
-            counters.count(counters.PAYMENT_PROVIDER_ERRORS)
+        except OSError as exc:  # also timeouts and refusals
+            alarms.payment_provider_failed(exc)
             return Response(
                 {"detail": "The order was saved. Retry to reopen payment."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,

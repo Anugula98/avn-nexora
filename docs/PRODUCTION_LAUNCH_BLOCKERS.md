@@ -73,7 +73,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Infrastructure | PASS | Checked 2026-12-29: all 9 services of the Oracle server run at avnnexora.com and api.avnnexora.com, `/readyz` answers 200. The live keys count under third-party integrations |
 | Deployment | PASS | 2026-12-29 on the Oracle server: deploy, rollback and deploy again each took under 3 minutes, last `a8be5f6` ([PROD-010](#prod-010)). Going back over a changed database is not rehearsed there |
 | Performance | NOT VERIFIED | Pages and the cart meet every target at 25 visitors on the live server (2026-12-29); checkout under load not tested ([PROD-013](#prod-013)) |
-| Monitoring | NOT VERIFIED | Sentry mails errors since 2026-12-26 and outages of the API since 2026-12-29 ([PROD-011](#prod-011)). A stopped worker or queue is not reported yet ([PROD-009](#prod-009)) |
+| Monitoring | NOT VERIFIED | Sentry mails errors since 2026-12-26 and outages of the API since 2026-12-29 ([PROD-011](#prod-011)). A stopped worker is reported too, seen on 2026-12-29; an outage of the database, the queue or the payments is not yet rehearsed there ([PROD-009](#prod-009)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
 | Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the server's `.env` is in no backup ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
@@ -409,7 +409,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A restore from an hour ago was compared and the owner read the result |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. Still open: a safe copy of the server's `.env` (it is in no backup), and the owner reading the result. 2026-12-29: Sentry mails when no backup has succeeded for 30 hours, with the next deploy |
+| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. Still open: a safe copy of the server's `.env` (it is in no backup), and the owner reading the result. 2026-12-29: Sentry mails when no backup has succeeded for 30 hours (live since `9481e42`) |
 
 ### PROD-009
 
@@ -432,7 +432,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Each outage raised an alert that reached a person, and the shop recovered |
 | Responsible role | Infrastructure lead |
 | Status | Open |
-| Resolution notes | 2026-12-29: a stop of the backend was rehearsed on the live server ([PROD-011](#prod-011)). Still open: the database, the queue and the payments. Sentry's check sees only the API, the database and the cache, so the scheduler and both workers now give a sign of life every 5 minutes, and Sentry mails when it stops (`common/tests/test_workers_alive.py`). 2026-12-29, live server: the main worker was stopped at 13:59:49 UTC, Sentry reported it at 14:09, the worker ran again at 14:12:53 and finished all waiting jobs within 40 seconds without an error; both emails reached the owner, and the shop stayed open |
+| Resolution notes | 2026-12-29: a stop of the backend was rehearsed on the live server ([PROD-011](#prod-011)). Still open: the database, the queue and the payments. Sentry's check sees only the API, the database and the cache, so the scheduler and both workers now give a sign of life every 5 minutes, and Sentry mails when it stops (`common/tests/test_workers_alive.py`). 2026-12-29, live server: the main worker was stopped at 13:59:49 UTC, Sentry reported it at 14:09, the worker ran again at 14:12:53 and finished all waiting jobs within 40 seconds without an error; both emails reached the owner, and the shop stayed open. Found while preparing the payment outage: when Razorpay did not answer or refused the keys, and when webhooks were refused, only the Prometheus counters knew, and the server has no Prometheus. Now Sentry is told (`payments/tests/test_payment_alarms.py`), with the next deploy |
 
 ### PROD-010
 
