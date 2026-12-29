@@ -19,12 +19,15 @@ How long data stays, and what removes it. The lifecycle of each table is on its 
 | Uploaded 3D file | 30 days, unless still needed | Hourly job; the row stays, the file goes |
 | Unfinished upload | When its address has expired | Hourly job |
 | Accounting export file | Its expiry date | Cleared; the request stays |
+| Return photo, ticket file, personalised picture | 180 days after the case ended | Daily jobs; the return, ticket or order stays |
+| Guest cart, checkout session | 30 days without change | Daily job |
+| Handled payment webhook | 90 days | Daily job |
 | Saved address | Any time | Customer |
 
 ## What nothing removes today
 
 - Accounts of customers who want to leave ([PROD-091](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-091))
-- Guest carts, checkout sessions, processed events, return photos, personalised pictures and ticket files ([PROD-095](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-095))
+- Business events, the email log and the audit log ([retention policy](../14-compliance/RETENTION_POLICY.md))
 
 ## Path of an order
 

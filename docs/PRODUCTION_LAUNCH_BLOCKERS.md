@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 3 P0 and 19 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-29). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 3 P0 and 18 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -9,24 +9,24 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 30 |
+| Open | 26 |
 | Open P0 | 3 |
-| Open P1 | 19 |
-| Open P2 | 4 |
-| Open P3 | 4 |
-| Open, confirmed blockers | 20 |
+| Open P1 | 18 |
+| Open P2 | 2 |
+| Open P3 | 3 |
+| Open, confirmed blockers | 17 |
 | Open, potential blockers that need a check | 4 |
-| Open, non-blocking improvements | 6 |
-| Resolved | 83 |
+| Open, non-blocking improvements | 5 |
+| Resolved | 87 |
 | Readiness areas not verified | 3 of 19 |
-| Readiness | 42% (8 of 19 areas pass) |
+| Readiness | 47% (9 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
 ### Why NO-GO
 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
-2. No real payment, refund, email or parcel has gone through the system.
+2. No real payment, refund or parcel has gone through the system, and no order email has arrived yet ([PROD-004](#prod-004)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last.
 3. The server's `.env` is in no backup ([PROD-008](#prod-008)), and nobody is told when the whole server is down ([PROD-011](#prod-011)).
 4. The stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 
@@ -71,7 +71,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | PASS | Checked 2026-12-29: all 9 services of the Oracle server run at avnnexora.com and api.avnnexora.com, `/readyz` answers 200. The live keys count under third-party integrations |
-| Deployment | FAIL | Deploys to the Oracle server work, last `36b0612` on 2026-12-29; going back to an older version is not rehearsed ([PROD-010](#prod-010)) |
+| Deployment | PASS | 2026-12-29 on the Oracle server: deploy, rollback and deploy again each took under 3 minutes, last `a8be5f6` ([PROD-010](#prod-010)). Going back over a changed database is not rehearsed there |
 | Performance | NOT VERIFIED | Pages and the cart meet every target at 25 visitors on the live server (2026-12-29); checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Sentry mails errors since 2026-12-26; no outside check of the server ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
@@ -80,7 +80,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people, count not yet compared with the shelf ([PROD-072](#prod-072)) |
 | Domain, SSL, DNS | PASS | Checked from outside 2026-12-28: avnnexora.com and api.avnnexora.com answer over HTTPS, http redirects, HSTS is on |
-| Email and notifications | FAIL | Provider chosen (Hostinger); delivery to a real inbox not proven ([PROD-004](#prod-004)) |
+| Email and notifications | FAIL | Sign-up and password reset mails arrived in a real inbox (2026-12-29); payment and invoice mails not proven ([PROD-004](#prod-004)) |
 | Third-party integrations | FAIL | No live call to Razorpay or Delhivery by the app ([PROD-001](#prod-001), [PROD-003](#prod-003)) |
 
 ## Open findings
@@ -105,7 +105,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-007](#prod-007) | No data-protection review | Confirmed blocker | Blocked | Owner |
 | [PROD-008](#prod-008) | No backups and no restore of real size | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-009](#prod-009) | Outages were not rehearsed on a server | Confirmed blocker | Blocked | Infrastructure lead |
-| [PROD-010](#prod-010) | Rollback was not rehearsed on Render | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-011](#prod-011) | Alerts reach nobody | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
@@ -123,9 +122,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 
 | ID | Finding | Classification | Status | Responsible |
 | --- | --- | --- | --- | --- |
-| [PROD-017](#prod-017) | Support by email is not connected | Confirmed blocker | Blocked | Support lead |
 | [PROD-033](#prod-033) | GST on delivery charges (only once there is a GSTIN) | Non-blocking improvement | Open | Accountant |
-| [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
 | [PROD-119](#prod-119) | Filaments have no photos | Non-blocking improvement | Open | Owner |
 
 ### P3: Improvement
@@ -133,7 +130,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | ID | Finding | Classification | Status | Responsible |
 | --- | --- | --- | --- | --- |
 | [PROD-018](#prod-018) | SMS is not built | Non-blocking improvement | Open | Product owner |
-| [PROD-020](#prod-020) | Two open choices for page speed | Non-blocking improvement | Open | Engineering lead |
 | [PROD-101](#prod-101) | Purchase test on WebKit iPad is unreliable on Windows | Non-blocking improvement | Open | Engineering |
 | [PROD-116](#prod-116) | CI ignores a Pillow advisory that has no fix yet | Non-blocking improvement | Open | Engineering |
 
@@ -142,10 +138,13 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | ID | Finding | Priority | Note |
 | --- | --- | --- | --- |
 | [PROD-005](#prod-005) | No production file storage | P0 | Fixed 2026-12-26 |
+| [PROD-010](#prod-010) | Rollback was not rehearsed on the server | P1 | Fixed 2026-12-29 |
 | [PROD-012](#prod-012) | Docker Compose cannot check 3D files | P2 | Fixed 2026-12-21 |
 | [PROD-015](#prod-015) | One-time codes could be used twice | P2 | Fixed 2026-12-14 |
 | [PROD-016](#prod-016) | Where do staff work? | P2 | What is still missing is [PROD-081](#prod-081) |
+| [PROD-017](#prod-017) | Support by email is not connected | P2 | Decided 2026-12-29 |
 | [PROD-019](#prod-019) | A test database was in git | P3 | Done 2026-12-11 |
+| [PROD-020](#prod-020) | Two open choices for page speed | P3 | Decided 2026-12-29 |
 | [PROD-021](#prod-021) | List of API routes was public | P3 | Fixed 2026-12-16 |
 | [PROD-023](#prod-023) | The virus scanner was never tried for real | P1 | Fixed 2026-12-26 |
 | [PROD-026](#prod-026) | No virus scanner service | P0 | Fixed 2026-12-26 |
@@ -204,6 +203,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-092](#prod-092) | Delivery price ignores the weight | P2 | Fixed 2026-12-20. The price steps and the unused table: [PROD-112](#prod-112) |
 | [PROD-093](#prod-093) | Price lists, tiers and tax mappings do not reach the checkout | P2 | Fixed 2026-12-21 |
 | [PROD-094](#prod-094) | Shipping opens after the first checked print | P2 | Fixed 2026-12-20 |
+| [PROD-095](#prod-095) | Old data is never removed | P2 | Fixed 2026-12-29 |
 | [PROD-096](#prod-096) | Compose for staging does not fit the code | P3 | Fixed 2026-12-21 |
 | [PROD-097](#prod-097) | Some emails can be lost | P2 | Fixed 2026-12-21 |
 | [PROD-098](#prod-098) | Files and lists that are out of date | P3 | Fixed 2026-12-21 |
@@ -438,24 +438,24 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 
 | | |
 | --- | --- |
-| Title | Rollback was not rehearsed on Render |
+| Title | Rollback was not rehearsed on the server |
 | Priority | P1 |
 | Category | Deployment |
-| Classification | Confirmed blocker |
-| Description | Rolling back ran only locally. |
+| Classification | Resolved blocker |
+| Description | Rolling back ran only locally until 2026-12-29. |
 | Business impact | A bad release stays online longer |
-| Technical impact | Render's rollback with a changed database is untested |
-| Evidence | Local rehearsal PASS in 17 s: `docs/a4_evidence/rollback_rehearsal.json` |
+| Technical impact | — |
+| Evidence | Oracle server: workflow run [52473159468](https://github.com/Anugula98/avn-nexora/actions/runs/52473159468). Local rehearsal PASS in 17 s: `docs/a4_evidence/rollback_rehearsal.json` |
 | Affected module | all |
 | Affected file paths | `scripts/ops/rollback_rehearsal.py` |
-| Root cause | Not tried yet |
+| Root cause | Not tried before |
 | Recommended resolution | Deploy, roll back and go forward once |
 | Dependencies | [PROD-060](#prod-060) |
 | Required testing | [TC-108](10-testing/TEST_CASES.md) |
 | Acceptance criteria | Rollback and return worked within 10 minutes |
 | Responsible role | Infrastructure lead |
-| Status | Blocked |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-29, Oracle server, with ordering paused: *Deploy* put `fc3e835` live in 2 min 20 s, then *Rollback* with an empty box brought back `36b0612` in 1 min 7 s. Afterwards all 9 services ran, `/readyz` answered 200, and the main shop pages, the product list and the admin login opened. There were no migrations between the two versions, so going back over a changed database is not covered. Then *Deploy* put `a8be5f6` live in 1 min 29 s, with the same checks passing ([run](https://github.com/Anugula98/avn-nexora/actions/runs/52476754118)) |
 
 ### PROD-011
 
@@ -602,7 +602,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Support by email is not connected |
 | Priority | P2 |
 | Category | Email |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Replies to ticket mails go nowhere. |
 | Business impact | Customers believe they answered |
 | Technical impact | Provider routing and the shared secret are missing |
@@ -615,8 +615,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Reply to a ticket mail |
 | Acceptance criteria | The reply appears in the ticket |
 | Responsible role | Support lead |
-| Status | Blocked |
-| Resolution notes | Until then, mails must not invite replies |
+| Status | Resolved |
+| Resolution notes | Until then, mails must not invite replies. 2026-12-29, decision of the owner: replies go to the mailbox info@avnnexora.com and staff answer from there. Every mail to a customer, ticket mails too, carries that address as its reply address (`notifications/services.py`, `send_email`); the live shop shows the same address. The way into the ticket itself stays built and unused |
 
 ### PROD-018
 
@@ -639,7 +639,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A decision is written down |
 | Responsible role | Product owner |
 | Status | Open |
-| Resolution notes | Not needed for launch |
+| Resolution notes | Not needed for launch. 2026-12-29, owner: launch with email only; SMS may follow after the launch and stays in this list |
 
 ### PROD-019
 
@@ -671,7 +671,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Two open choices for page speed |
 | Priority | P3 |
 | Category | Performance |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | Keep `experimental.inlineCss`? Cache product pages longer? |
 | Business impact | Small |
 | Technical impact | — |
@@ -684,8 +684,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Lighthouse |
 | Acceptance criteria | A decision is written down |
 | Responsible role | Engineering lead |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-29, decided after the load test: both stay as they are. At 25 and 50 visitors the product page answered 95% of requests within 110 and 216 ms, so a longer cache would only make prices and stock older; `inlineCss` stays, because it removed the request that held up the first view on phones (`docs/F3_REPORT.md`) |
 
 ### PROD-021
 
@@ -800,7 +800,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | An order on staging gets its invoice by itself |
 | Responsible role | Owner, engineering |
 | Status | Open |
-| Resolution notes | 2026-12-18: Full staging E2E passed in Chrome (`https://avn-nexora-vo5q.vercel.app/` → `https://avn-nexora-backend.onrender.com`): Storefront → PDP → Cart → Checkout (`POST /api/v1/checkout/sessions/` `201`) → Confirm (`200`, after initial >30s warmup timeouts) → Razorpay test payment (`pay_UDRX9JFigSTc3h`) → Order `AVN-20261218-C640B2FB` (`Paid`, `₹1,297`) visible on `/tracking` and `/orders/AVN-20261218-C640B2FB`. Delhivery test API configured (`AVNNEXORAB2C-B2C`). Still open for background worker (invoice generation), virus scanner, and mail on staging. |
+| Resolution notes | 2026-12-18: Full staging E2E passed in Chrome (`https://avn-nexora-vo5q.vercel.app/` → `https://avn-nexora-backend.onrender.com`): Storefront → PDP → Cart → Checkout (`POST /api/v1/checkout/sessions/` `201`) → Confirm (`200`, after initial >30s warmup timeouts) → Razorpay test payment (`pay_UDRX9JFigSTc3h`) → Order `AVN-20261218-C640B2FB` (`Paid`, `₹1,297`) visible on `/tracking` and `/orders/AVN-20261218-C640B2FB`. Delhivery test API configured (`AVNNEXORAB2C-B2C`). Still open for background worker (invoice generation), virus scanner, and mail on staging. 2026-12-29: production runs on the Oracle server, so this copy is only a test copy. It is still public, takes test payments, and names its own address as the official one to search engines, so customers can land there. Advice to the owner: switch the Render services and the Vercel redirect off; changes are then tested in CI and on a PC. Closed once they are off |
 
 ### PROD-026
 
@@ -2258,7 +2258,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Old data is never removed |
 | Priority | P2 |
 | Category | Data privacy |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Guest carts, checkout sessions, processed events, return photos, personalised pictures and ticket files stay for ever. |
 | Business impact | Privacy; growing cost |
 | Technical impact | No cleanup job |
@@ -2271,8 +2271,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Old test data |
 | Acceptance criteria | Data is gone after the period |
 | Responsible role | Engineering |
-| Status | Open |
-| Resolution notes | 2026-12-21, owner's yes to 30/30/90 days until the review ([PROD-007](#prod-007)) decides: daily jobs delete guest carts untouched for 30 days (their stock holds are released), checkout sessions unchanged for 30 days, and handled payment webhooks older than 90 days; waiting webhooks stay. Periods: `RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS`, `RETENTION_PAYMENT_EVENT_DAYS`. Tested in `checkout/tests/test_retention.py`. Still open: return photos, personalised pictures and ticket files, which wait for the review |
+| Status | Resolved |
+| Resolution notes | 2026-12-21, owner's yes to 30/30/90 days until the review ([PROD-007](#prod-007)) decides: daily jobs delete guest carts untouched for 30 days (their stock holds are released), checkout sessions unchanged for 30 days, and handled payment webhooks older than 90 days; waiting webhooks stay. Periods: `RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS`, `RETENTION_PAYMENT_EVENT_DAYS`. Tested in `checkout/tests/test_retention.py`. 2026-12-29, owner's yes to 180 days until the review decides: daily jobs delete return photos, ticket files and personalised pictures 180 days after the case ended (`RETENTION_CUSTOMER_FILE_DAYS`); the return, ticket or order stays. Tested in `support/tests/test_file_retention.py`. Live with the next deploy |
 
 ### PROD-096
 

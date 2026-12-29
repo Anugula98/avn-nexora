@@ -76,6 +76,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Function | File | What it does |
 | --- | --- | --- |
 | `read_attachment` | `support/services.py` | — |
+| `purge_old_ticket_files` | `support/services.py` | Delete the files of tickets that ended before ``older_than``; the ticket stays. |
 | `validate_ticket_attachment` | `support/services.py` | — |
 | `tickets_for_warranty_claims` | `support/services.py` | The tickets opened about each warranty claim, newest first. |
 | `create_ticket` | `support/services.py` | — |
@@ -92,11 +93,13 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `search_help_articles` | `support/services.py` | — |
 | `get_support_cockpit_report` | `support/services.py` | — |
 | `check_support_sla_breaches` | `support/tasks.py` | — |
+| `purge_old_ticket_files_task` | `support/tasks.py` | — |
 
 ### Scheduled jobs
 
 | Job | Task | Schedule |
 | --- | --- | --- |
+| `purge-old-ticket-files` | `support.tasks.purge_old_ticket_files_task` | every 86400 s |
 | `check-support-deadlines` | `support.tasks.check_support_sla_breaches` | every 900 s |
 
 ### API operations
@@ -144,6 +147,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [notifications](notifications.md), [printing](printing.md)
 - **Used by:** [accounts](accounts.md), [cms](cms.md), [common](common.md), [returns](returns.md)
-- **Tests** in `backend/support/tests/`: `test_admin_workflows.py`, `test_deadlines.py`, `test_help_topics.py`, `test_inbound_secret_setting.py`, `test_inbound_sender.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
+- **Tests** in `backend/support/tests/`: `test_admin_workflows.py`, `test_deadlines.py`, `test_file_retention.py`, `test_help_topics.py`, `test_inbound_secret_setting.py`, `test_inbound_sender.py`, `test_service_requests_kb_reports.py`, `test_support_desk.py`
 
 <!-- generated:end -->

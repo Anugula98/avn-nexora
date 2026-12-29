@@ -28,7 +28,7 @@ The parts and where they run: [deployment architecture](../03-architecture/DEPLO
 4. If the release added migrations, redeploying the old images alone is often enough: the old code ran on the database with an extra nullable column. Reverse the migration only when the old code fails, or later and calmly: reversing **deletes what the new columns and tables hold**. To reverse: first run `python manage.py migrate <app> <previous_migration>` for each app, using the new image, because it still has the migration files. Then redeploy the previous images. F4 showed every app's latest migration can be reversed on seeded data.
 5. If data was damaged: restore the pre-deploy backup into a new database, check it with `restore_drill.py`, then switch `DATABASE_URL`.
 
-Measured on a developer PC on 2026-12-14: 17 seconds in total ([report](../a4_evidence/rollback_rehearsal.json)). Not tried on Render ([PROD-010](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-010)).
+Measured on a developer PC on 2026-12-14: 17 seconds in total ([report](../a4_evidence/rollback_rehearsal.json)). On the Oracle server, 2026-12-29: 1 minute 7 seconds with the *Rollback* workflow, without a changed database ([PROD-010](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-010)).
 
 ## Uploaded files and Cloudinary
 

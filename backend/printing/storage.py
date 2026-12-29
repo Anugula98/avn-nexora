@@ -8,8 +8,9 @@ import shutil
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import IO
+from typing import IO, Any
 
 import cloudinary.uploader
 import cloudinary.utils
@@ -258,3 +259,20 @@ def delete_object(storage_key: str) -> None:
     path = _local_path(storage_key)
     if path.exists():
         path.unlink()
+
+
+def purge_file_rows(rows: Iterable[Any], *, delete: Callable[[str], None] = delete_object) -> int:
+    """Delete each row's stored file and then the row (PROD-095).
+
+    A row whose file could not be deleted stays, so that the next run tries again.
+    """
+    done = 0
+    for row in rows:
+        try:
+            delete(row.storage_key)
+        except Exception:  # noqa: BLE001 - one bad file must not hold up the others
+            logger.warning("Could not delete old file %s", row.storage_key, exc_info=True)
+            continue
+        row.delete()
+        done += 1
+    return done

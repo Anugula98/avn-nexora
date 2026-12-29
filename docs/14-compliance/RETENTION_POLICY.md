@@ -8,8 +8,8 @@
 | Accounts | Kept; can be switched off | Open |
 | Saved addresses | Until the customer deletes them | Open |
 | 3D files | 30 days, setting in Django admin; longer while needed for an order | Open |
-| Personalised pictures and previews | Kept | Open |
-| Return photos, ticket files | Kept | Open |
+| Personalised pictures and previews | Deleted 180 days after the order ended, or after the last change of a design nobody approved (`RETENTION_CUSTOMER_FILE_DAYS`) | Open (180 days for now, owner 2026-12-29) |
+| Return photos, ticket files | Deleted 180 days after the return or ticket ended (`RETENTION_CUSTOMER_FILE_DAYS`); the return and the ticket stay. A copy can stay longer in the backups | Open (180 days for now, owner 2026-12-29) |
 | Guest carts, checkout sessions | Deleted after 30 days without change (`RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS`) | Open (30 days for now, owner 2026-12-21) |
 | "Notify me" email addresses | Kept; deleted with the account of that address | Open |
 | Unsubscribed email addresses | Kept, so that they stay unsubscribed | Open |
