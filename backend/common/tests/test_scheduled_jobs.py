@@ -23,6 +23,12 @@ pytestmark = pytest.mark.django_db
 INDIA = app.timezone
 
 
+@pytest.fixture(autouse=True)
+def _keep_the_connection(monkeypatch: Any) -> None:
+    """The scheduler renews its connection; here that would close the one the test runs on."""
+    monkeypatch.setattr("common.beat.close_old_connections", lambda: None)
+
+
 @pytest.fixture
 def sent(monkeypatch: Any) -> list[str]:
     names: list[str] = []
