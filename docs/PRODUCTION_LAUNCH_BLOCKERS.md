@@ -26,7 +26,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 ### Why NO-GO
 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
-2. No real payment, refund, email or parcel has gone through the system.
+2. No real payment, refund or parcel has gone through the system, and no order email has arrived yet ([PROD-004](#prod-004)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last.
 3. The server's `.env` is in no backup ([PROD-008](#prod-008)), and nobody is told when the whole server is down ([PROD-011](#prod-011)).
 4. The stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 
@@ -71,7 +71,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | PASS | Checked 2026-12-29: all 9 services of the Oracle server run at avnnexora.com and api.avnnexora.com, `/readyz` answers 200. The live keys count under third-party integrations |
-| Deployment | FAIL | Deploys to the Oracle server work, last `36b0612` on 2026-12-29; going back to an older version is not rehearsed ([PROD-010](#prod-010)) |
+| Deployment | FAIL | Deploys to the Oracle server work, last `fc3e835` on 2026-12-29; going back to `36b0612` worked in about a minute the same day, the way forward again is still to be done ([PROD-010](#prod-010)) |
 | Performance | NOT VERIFIED | Pages and the cart meet every target at 25 visitors on the live server (2026-12-29); checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Sentry mails errors since 2026-12-26; no outside check of the server ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
@@ -80,7 +80,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people, count not yet compared with the shelf ([PROD-072](#prod-072)) |
 | Domain, SSL, DNS | PASS | Checked from outside 2026-12-28: avnnexora.com and api.avnnexora.com answer over HTTPS, http redirects, HSTS is on |
-| Email and notifications | FAIL | Provider chosen (Hostinger); delivery to a real inbox not proven ([PROD-004](#prod-004)) |
+| Email and notifications | FAIL | Sign-up and password reset mails arrived in a real inbox (2026-12-29); payment and invoice mails not proven ([PROD-004](#prod-004)) |
 | Third-party integrations | FAIL | No live call to Razorpay or Delhivery by the app ([PROD-001](#prod-001), [PROD-003](#prod-003)) |
 
 ## Open findings
@@ -105,7 +105,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-007](#prod-007) | No data-protection review | Confirmed blocker | Blocked | Owner |
 | [PROD-008](#prod-008) | No backups and no restore of real size | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-009](#prod-009) | Outages were not rehearsed on a server | Confirmed blocker | Blocked | Infrastructure lead |
-| [PROD-010](#prod-010) | Rollback was not rehearsed on Render | Confirmed blocker | Blocked | Infrastructure lead |
+| [PROD-010](#prod-010) | Rollback was not rehearsed on the server (back worked 2026-12-29, forward again is left) | Confirmed blocker | Open | Infrastructure lead |
 | [PROD-011](#prod-011) | Alerts reach nobody | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
@@ -438,24 +438,24 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 
 | | |
 | --- | --- |
-| Title | Rollback was not rehearsed on Render |
+| Title | Rollback was not rehearsed on the server |
 | Priority | P1 |
 | Category | Deployment |
 | Classification | Confirmed blocker |
-| Description | Rolling back ran only locally. |
+| Description | Rolling back ran only locally until 2026-12-29. |
 | Business impact | A bad release stays online longer |
-| Technical impact | Render's rollback with a changed database is untested |
-| Evidence | Local rehearsal PASS in 17 s: `docs/a4_evidence/rollback_rehearsal.json` |
+| Technical impact | — |
+| Evidence | Oracle server: workflow run [52473159468](https://github.com/Anugula98/avn-nexora/actions/runs/52473159468). Local rehearsal PASS in 17 s: `docs/a4_evidence/rollback_rehearsal.json` |
 | Affected module | all |
 | Affected file paths | `scripts/ops/rollback_rehearsal.py` |
-| Root cause | Not tried yet |
+| Root cause | Not tried before |
 | Recommended resolution | Deploy, roll back and go forward once |
 | Dependencies | [PROD-060](#prod-060) |
 | Required testing | [TC-108](10-testing/TEST_CASES.md) |
 | Acceptance criteria | Rollback and return worked within 10 minutes |
 | Responsible role | Infrastructure lead |
-| Status | Blocked |
-| Resolution notes | — |
+| Status | Open |
+| Resolution notes | 2026-12-29, Oracle server, with ordering paused: *Deploy* put `fc3e835` live in 2 min 20 s, then *Rollback* with an empty box brought back `36b0612` in 1 min 7 s. Afterwards all 9 services ran, `/readyz` answered 200, and the main shop pages, the product list and the admin login opened. There were no migrations between the two versions, so going back over a changed database is not covered. Still open: deploy `main` again and check the shop |
 
 ### PROD-011
 
