@@ -118,7 +118,7 @@ def courier_payload(
         if address
         else None,
         "seller": {
-            "name": order.seller.trade_name or order.seller.legal_name,
+            "name": order.seller.company_name,
             "gstin": order.seller.gstin,
         },
         "items": items,

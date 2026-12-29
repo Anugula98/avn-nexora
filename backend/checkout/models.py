@@ -50,6 +50,16 @@ def validate_email_list(value: str) -> None:
             ) from exc
 
 
+#: What customers read while the seller has no company name.
+SHOP_NAME = "AVN Nexora"
+
+
+def validate_legal_name_places(value: Any) -> None:
+    known = {place for place, _ in Seller.LEGAL_NAME_PLACES}
+    if not isinstance(value, list) or any(place not in known for place in value):
+        raise ValidationError("Choose places from the list.")
+
+
 class Seller(models.Model):
     """A legal entity that sells: its details go on invoices and decide the GST split.
 
@@ -66,7 +76,31 @@ class Seller(models.Model):
         (ACCOUNT_OVERDRAFT, "Overdraft or cash credit"),
     ]
 
+    # Where customers may read the legal name. Invoices are not in the list: they always carry it.
+    PLACE_PRODUCTS = "products"
+    PLACE_POLICIES = "policies"
+    PLACE_FOOTER = "footer"
+    PLACE_ABOUT = "about"
+    PLACE_ORDERS = "orders"
+    PLACE_EMAILS = "emails"
+    PLACE_SEARCH = "search"
+    LEGAL_NAME_PLACES = [
+        (PLACE_PRODUCTS, "Product pages (manufacturer and packer)"),
+        (PLACE_POLICIES, "Policy pages"),
+        (PLACE_FOOTER, "Footer of every page"),
+        (PLACE_ABOUT, "About and contact page"),
+        (PLACE_ORDERS, "Order and invoice pages"),
+        (PLACE_EMAILS, "Emails to customers"),
+        (PLACE_SEARCH, "Details for Google (not visible on the page)"),
+    ]
+
     legal_name = models.CharField(max_length=200, default="AVN Nexora")
+    legal_name_places = models.JSONField(
+        default=list,
+        blank=True,
+        validators=[validate_legal_name_places],
+        help_text="Where customers may read the legal name. Empty: nowhere but on invoices.",
+    )
     trade_name = models.CharField(max_length=200, blank=True, default="")
     gstin = models.CharField(
         max_length=15,
@@ -201,8 +235,11 @@ class Seller(models.Model):
 
     @property
     def company_name(self) -> str:
-        """The name customers see. The legal name stays on invoices."""
-        return self.trade_name or self.legal_name
+        """The name customers see. Never the legal name, which has its own setting."""
+        return self.trade_name.strip() or SHOP_NAME
+
+    def shows_legal_name(self, place: str) -> bool:
+        return place in self.legal_name_places
 
     def _bank_text(self) -> str:
         lines = [

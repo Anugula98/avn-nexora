@@ -42,6 +42,7 @@ export default async function AboutPage() {
   const { page, contact, stats = [] } = about;
   const details: ContactRow[] = [
     { icon: icons.corporate, name: "Company", value: contact.company_name ?? "" },
+    { icon: icons.corporate, name: "Legal name", value: contact.legal_names?.about ?? "" },
     ...contactRows(contact),
     { icon: icons.invoices, name: "GSTIN", value: contact.gstin },
   ].filter((item) => item.value);

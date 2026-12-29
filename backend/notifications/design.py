@@ -196,7 +196,7 @@ def html_email(
     return render_to_string(
         "notifications/email.html",
         {
-            "company": public_company(),
+            "company": public_company("emails"),
             "shop_url": settings.FRONTEND_URL,
             "subject": subject,
             "heading": HEADINGS.get(event_key, subject),

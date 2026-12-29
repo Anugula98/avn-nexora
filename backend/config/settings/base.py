@@ -998,6 +998,11 @@ UNFOLD = {
                         "link": "/cms-admin/",
                     },
                     {
+                        "title": "WhatsApp & Social Media",
+                        "icon": "share",
+                        "link": reverse_lazy("admin:editorial_socialsettings_changelist"),
+                    },
+                    {
                         "title": "CMS Pages & Slugs",
                         "icon": "article",
                         "link": reverse_lazy("admin:cms_page_changelist"),

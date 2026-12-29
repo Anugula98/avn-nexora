@@ -155,7 +155,7 @@ services:
           name: avn-prod-api
           envVarKey: SHOP_PROXY_SECRET
       # Optional, add in the dashboard: NEXT_PUBLIC_CONTACT_EMAIL, NEXT_PUBLIC_CONTACT_PHONE,
-      # NEXT_PUBLIC_CONTACT_CITY, NEXT_PUBLIC_GSTIN, NEXT_PUBLIC_SOCIAL_*
+      # NEXT_PUBLIC_CONTACT_CITY, NEXT_PUBLIC_GSTIN
 
   # Job queue and cache. A paid plan, because the free one forgets queued jobs when it restarts.
   - type: keyvalue

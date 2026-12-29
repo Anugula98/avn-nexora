@@ -6,6 +6,14 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (legal name only where staff want it, social media pages in the admin)
+
+- **Customers:** product pages, policies, orders, emails and page details show the company name instead of the seller's legal name. Invoices and refund receipts are unchanged and still carry the legal name.
+- **Staff, legal name:** *Sellers* has *Show the legal name in*, with seven places to tick. Nothing is ticked at first. The texts of products and policies stay as they were written; the API replaces the name when it sends them. It finds the name as the seller record spells it. An empty company name now shows as AVN Nexora, not as the legal name. The E-Commerce Rules 2020 appear to ask for the legal name on the shop, so ask the lawyer before launch.
+- **Staff, social media:** *CMS & Content > WhatsApp & Social Media* replaces the page in Wagtail. Add any number of pages, put them in order and switch each one on or off. New: Pinterest, Telegram, Threads and *Other*. The pages set before are copied over as active.
+- **Settings:** `NEXT_PUBLIC_SOCIAL_*` is no longer read; it can be removed. The details for Google on the home page now also take the social media pages from the admin.
+- **Technical:** migrations `checkout.0016` (one field) and `editorial.0012` (one table, copies the older links). The older fields stay.
+
 ### 2026-12-29 (fewer database queries, alert for a missing backup)
 
 - **Customers:** carts with several products and product pages with many colours load with fewer database queries (PROD-013). A cart of five products needs 11 instead of 19, a product with five colours 19 instead of 31, and neither grows any more. Prices are the same.

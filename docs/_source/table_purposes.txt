@@ -163,7 +163,8 @@ cms.AboutSettings | About page and contact settings | S
 editorial.PolicyPage | Shipping, Returns, Privacy, Terms and Warranty in Wagtail | S Wagtail keeps revisions
 editorial.AboutPage | Text and pictures of the About page in Wagtail | S Wagtail keeps revisions
 editorial.ServicesPage | Services, steps and pictures of the Services page in Wagtail | S Wagtail keeps revisions
-editorial.SocialSettings | WhatsApp button and social media pages, one row, edited in Wagtail | S
+editorial.SocialSettings | WhatsApp button, one row, edited in Django admin with the social media pages | S
+editorial.SocialLink | Social media pages of the shop: order, and active or not | S
 editorial.EditorialHomePage | The home page, header and footer in Wagtail | S Wagtail keeps revisions
 editorial.EditorialPage | Content pages in Wagtail | S Wagtail keeps revisions
 editorial.EditorialBlogIndexPage | The blog overview in Wagtail | S Wagtail keeps revisions

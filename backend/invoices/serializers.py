@@ -5,7 +5,7 @@ from typing import Any
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from checkout.serializers import PublicSellerSerializer
+from checkout.serializers import PublicSellerSerializer, public_seller
 from invoices.models import Invoice
 
 
@@ -29,7 +29,8 @@ class CustomerInvoiceSerializer(serializers.ModelSerializer):
     def get_seller(self, invoice: Invoice) -> dict[str, Any]:
         # The details the invoice was issued with, not the seller's current ones.
         snapshot = invoice.seller_snapshot
-        return {name: snapshot.get(name, "") for name in PublicSellerSerializer.Meta.fields}
+        details = {name: snapshot.get(name, "") for name in PublicSellerSerializer.Meta.fields}
+        return public_seller(details, invoice.seller)
 
 
 class InvoiceDownloadLinkSerializer(serializers.Serializer):

@@ -8,7 +8,7 @@ export function SocialLinks({ items, className }: { items: SocialLink[]; classNa
   return (
     <ul className={`social-links ${className ?? ""}`} aria-label="Social media">
       {items.map((item) => (
-        <li key={item.label}>
+        <li key={item.href}>
           <a
             href={item.follow || item.href} target="_blank" rel="noopener noreferrer" title={item.label}
             aria-label={item.kind === "youtube" ? "Subscribe on YouTube" : item.kind ? `Follow us on ${item.label}` : item.label}

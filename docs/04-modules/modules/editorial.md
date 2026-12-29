@@ -59,7 +59,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | DB-152 | [`editorial.EditorialBlogPostPage`](../../06-database/tables/editorial.md#db-152--editorialeditorialblogpostpage) | Blog posts in Wagtail |
 | DB-170 | [`editorial.PolicyPage`](../../06-database/tables/editorial.md#db-170--editorialpolicypage) | Shipping, Returns, Privacy, Terms and Warranty in Wagtail |
 | DB-175 | [`editorial.ServicesPage`](../../06-database/tables/editorial.md#db-175--editorialservicespage) | Services, steps and pictures of the Services page in Wagtail |
-| DB-176 | [`editorial.SocialSettings`](../../06-database/tables/editorial.md#db-176--editorialsocialsettings) | WhatsApp button and social media pages, one row, edited in Wagtail |
+| DB-176 | [`editorial.SocialSettings`](../../06-database/tables/editorial.md#db-176--editorialsocialsettings) | WhatsApp button, one row, edited in Django admin with the social media pages |
+| DB-180 | [`editorial.SocialLink`](../../06-database/tables/editorial.md#db-180--editorialsociallink) | Social media pages of the shop: order, and active or not |
 | DB-171 | [`editorial.AboutPage`](../../06-database/tables/editorial.md#db-171--editorialaboutpage) | Text and pictures of the About page in Wagtail |
 
 ### Functions
@@ -72,7 +73,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `headings_html` | `editorial/content_pages.py` | — |
 | `text_to_html` | `editorial/content_pages.py` | A policy text from Django admin (“1. Heading”, “- item”, lines) as rich text. |
 | `about_values` | `editorial/content_pages.py` | ABOUT with its lists as the JSON text that a StreamField reads. |
-| `social_links` | `editorial/social.py` | The pages set in Wagtail. ``older`` counts only until someone has saved that setting. |
+| `social_links` | `editorial/social.py` | The active pages, in their order. ``older`` counts only until the setting is saved. |
 | `whatsapp_link` | `editorial/social.py` | The number for wa.me and the first message, or None when there is nothing to show. |
 | `safe_url` | `editorial/storefront.py` | — |
 | `image_payload` | `editorial/storefront.py` | — |
@@ -119,14 +120,20 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | [API-401](../../07-api/api-modules/cms-v2.md#api-401--get-apiv2cmsservices) | GET `/api/v2/cms/services/` | Public (published content) |
 | [API-147](../../07-api/api-modules/cms-v2.md#api-147--get-apiv2cmsstorefront) | GET `/api/v2/cms/storefront/` | Public (published content) |
 
+### Django admin screens
+
+| Screen | Own actions |
+| --- | --- |
+| WhatsApp and social media | — |
+
 ### Commands
 
 `python manage.py seed_storefront`.
 
 ### Dependencies and tests
 
-- **Uses:** [banners](banners.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [banners](banners.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [common](common.md), [inventory](inventory.md), [media_master](media_master.md)
 - **Used by:** [banners](banners.md), [cms](cms.md)
-- **Tests** in `backend/editorial/tests/`: `test_editor_blank_rows.py`, `test_home_3d.py`, `test_policy_and_about_pages.py`, `test_scheduled_pages.py`, `test_services_social_menu.py`, `test_storefront.py`, `test_wagtail_cms.py`
+- **Tests** in `backend/editorial/tests/`: `test_editor_blank_rows.py`, `test_home_3d.py`, `test_policy_and_about_pages.py`, `test_scheduled_pages.py`, `test_services_social_menu.py`, `test_social_links.py`, `test_storefront.py`, `test_wagtail_cms.py`
 
 <!-- generated:end -->

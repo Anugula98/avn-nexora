@@ -7,7 +7,6 @@ from importlib import import_module
 
 import pytest
 from django.apps import apps
-from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from wagtail.images import get_image_model
 from wagtail.images.tests.utils import get_test_image_file
@@ -20,7 +19,7 @@ from cms.policy_values import fill_policy_values
 from common.testing import make_variant
 from editorial.content_pages import SERVICE_ROWS
 from editorial.models import EditorialHomePage, ServicesPage, SocialSettings
-from editorial.social import social_links, whatsapp_link
+from editorial.social import whatsapp_link
 
 Image = get_image_model()
 pytestmark = pytest.mark.django_db
@@ -63,28 +62,6 @@ def test_contacts_in_a_policy_become_links_once() -> None:
         '<a href="tel:+919876543210">+91 98765 43210</a>. '
         '<a href="mailto:x@example.com">x@example.com</a>. PIN 560100.</p>'
     )
-
-
-def test_social_names_become_links_and_youtube_asks_to_subscribe() -> None:
-    row = SocialSettings(instagram="@avnnexora", youtube="avnnexora", x="")
-    row.full_clean()
-    row.save()
-    assert social_links([]) == [
-        {
-            "kind": "instagram",
-            "label": "Instagram",
-            "href": "https://www.instagram.com/avnnexora",
-            "follow": "https://www.instagram.com/avnnexora",
-        },
-        {
-            "kind": "youtube",
-            "label": "YouTube",
-            "href": "https://www.youtube.com/@avnnexora",
-            "follow": "https://www.youtube.com/@avnnexora?sub_confirmation=1",
-        },
-    ]
-    with pytest.raises(ValidationError):
-        SocialSettings(facebook="javascript:alert(1)").full_clean()
 
 
 def test_whatsapp_uses_the_sellers_number_unless_it_has_its_own() -> None:

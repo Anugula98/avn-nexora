@@ -74,6 +74,9 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `get_default_seller` | `checkout/sellers.py` | The seller for new orders; created with placeholder details on first use. |
 | `seller_overview` | `checkout/sellers.py` | For the seller dashboard: who sells, the GST choice and which details are still missing. |
 | `show_phone` | `checkout/sellers.py` | An Indian number as people read it: +91 98765 43210. Any other number stays as typed. |
+| `current_seller` | `checkout/sellers.py` | The default seller for reading. Not saved when there is none yet. |
+| `hide_legal_name` | `checkout/sellers.py` | ``text`` with the company name for the legal name, unless staff chose to show it there. |
+| `shown_legal_name` | `checkout/sellers.py` | The legal name where staff chose to show it, else empty. |
 | `public_company` | `checkout/sellers.py` | The company as customers see it, for pages, policies and emails. Read-only. |
 | `order_alert_recipients` | `checkout/sellers.py` | Who hears about a new order: the addresses in the seller's details, or its contact email. |
 | `charges_gst` | `checkout/sellers.py` | Whether the shop adds GST: a seller without a GSTIN is not registered and may not (L-75). |
@@ -112,6 +115,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
 - **Used by:** [b2b](b2b.md), [catalog](catalog.md), [cms](cms.md), [common](common.md), [editorial](editorial.md), [invoices](invoices.md), [notifications](notifications.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [tax](tax.md)
-- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_under_load.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_registration.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
+- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_under_load.py`, `test_legal_name_places.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_registration.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
 
 <!-- generated:end -->

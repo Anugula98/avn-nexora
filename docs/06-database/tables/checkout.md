@@ -22,6 +22,7 @@ The legal entity on invoices; an empty GSTIN means no GST is charged.
 | --- | --- | --- | --- | --- |
 | `id` | bigint | No | — | primary key |
 | `legal_name` | varchar(200) | No | `'AVN Nexora'` | — |
+| `legal_name_places` | jsonb | No | `list()` | Where customers may read the legal name. Empty: nowhere but on invoices. |
 | `trade_name` | varchar(200) | No | `''` | — |
 | `gstin` | varchar(15) | No | `''` | Leave empty while not registered for GST: the shop then charges no GST. |
 | `pan` | varchar(10) | No | `''` | — |

@@ -26,6 +26,7 @@ from catalog.models import Brand, Category, Product, ProductVariant
 from checkout.models import Seller
 from common.admin_filters import _filtered_fields
 from common.dashboard import attention_items
+from editorial.models import SocialSettings
 from inventory.models import InventoryLevel, Warehouse
 from orders.models import Order, OrderNote
 from promotions.models import Coupon, CouponRedemption
@@ -89,6 +90,8 @@ def test_every_choice_and_switch_can_be_filtered() -> None:
 
 def test_every_list_opens_searches_and_filters(boss: Client) -> None:
     for model, screen in SCREENS:
+        if model is SocialSettings:  # one record: its list leads straight to it
+            continue
         _shown(boss, model)
         _shown(boss, model, q="gold 12")
         for item in screen.list_filter:

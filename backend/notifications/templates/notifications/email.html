@@ -54,7 +54,7 @@
 </td></tr>{% endif %}
 {% if not to_the_shop %}<tr><td style="padding:16px 24px 24px;border-top:1px solid #c9d6dd;font-size:13px;line-height:20px;color:#465a67;">
 <strong style="color:#10202b;">Need help?</strong> Reply to this email{% if company.phone %} or call {{ company.phone }}{% endif %}.{% if company.support_hours %}<br>{{ company.support_hours }}{% endif %}<br><br>
-{{ company.company_name }}{% if company.address %}<br>{{ company.address }}{% endif %}{% if company.email %}<br><a href="mailto:{{ company.email }}" style="color:#076f8c;">{{ company.email }}</a>{% endif %}
+{{ company.company_name }}{% if company.legal_name %} ({{ company.legal_name }}){% endif %}{% if company.address %}<br>{{ company.address }}{% endif %}{% if company.email %}<br><a href="mailto:{{ company.email }}" style="color:#076f8c;">{{ company.email }}</a>{% endif %}
 {% if unsubscribe %}<br><br>You get this email because you shop with us. <a href="{{ unsubscribe }}" style="color:#076f8c;">Unsubscribe</a>{% endif %}
 </td></tr>{% endif %}
 </table>

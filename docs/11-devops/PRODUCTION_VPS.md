@@ -157,7 +157,7 @@ backend's (`api.avnnexora.com`). With the same address in both, one address serv
 | `NEXT_PUBLIC_API_URL` | `https://shop.example.in/api/v1` (the **shop's** address, not the backend's) |
 | `INTERNAL_API_URL` | `https://api.example.in/api/v1`. The shop's security policy allows 3D uploads to this address. Not `http://backend:8000/api/v1` as in the example: production Django refuses the host `backend` and redirects plain http to https, so the shop's pages show "The shop is not available right now" |
 | `NEXT_PUBLIC_GSTIN` | **empty** until you are GST registered |
-| `NEXT_PUBLIC_CONTACT_*`, `NEXT_PUBLIC_SOCIAL_*` | your shop's details |
+| `NEXT_PUBLIC_CONTACT_*` | your shop's details |
 | `CLOUDINARY_URL` and `CLOUDINARY_*` | **empty**, see below |
 | `ALLOW_LOCAL_FILE_STORAGE` | `True` |
 | `CLAMAV_ENABLED` | `True` |

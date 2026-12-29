@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Any
 
 from django.db import IntegrityError, transaction
+from django.utils.html import escape
 
 from audit.services import record_audit_event
 from checkout.models import Seller
@@ -25,6 +26,7 @@ PRIVATE_FIELDS = (
 )
 AUDITED_FIELDS = (
     "legal_name",
+    "legal_name_places",
     "trade_name",
     "gstin",
     "pan",
@@ -92,18 +94,71 @@ def show_phone(value: str) -> str:
     return value.strip()
 
 
-def public_company() -> dict[str, str]:
-    """The company as customers see it, for pages, policies and emails. Read-only."""
-    seller = Seller.objects.filter(is_default=True).first() or Seller()
+def current_seller() -> Seller:
+    """The default seller for reading. Not saved when there is none yet."""
+    return Seller.objects.filter(is_default=True).first() or Seller()
+
+
+def hide_legal_name(text: str, seller: Seller, place: str, *, html: bool = False) -> str:
+    """``text`` with the company name for the legal name, unless staff chose to show it there.
+
+    "Asha Rao, trading as Asha & Co" and "Asha & Co, run by Asha Rao" become "Asha & Co". The
+    name is found as the seller record spells it, in any case and with any spaces, but not inside
+    a link or an email address.
+    ``html``: the text is HTML, so the names in it are escaped.
+    """
+    legal, company = seller.legal_name.strip(), seller.company_name
+    if not text or not legal or seller.shows_legal_name(place):
+        return text
+    if legal.casefold() == company.casefold():
+        return text
+
+    def pattern(name: str) -> str:
+        words = (re.escape(escape(word) if html else word) for word in name.split())
+        return r"(?<![\w@./-])" + r"(?:\s|&nbsp;)+".join(words) + r"(?![\w@/]|[.-]\w)"
+
+    own, shown = pattern(legal), pattern(company)
+    joined = "|".join(
+        (
+            rf"{own},?\s+(?:trading|doing\s+business)\s+as\s+{shown}",
+            rf"{own}\s*\({shown}\)",
+            rf"{shown},?\s+(?:run|owned|operated)\s+by\s+{own}",
+            rf"{shown}\s*\((?:(?:run|owned|operated)\s+by\s+)?{own}\)",
+            shown,  # a company name can hold the legal name: it stays as it is
+            own,
+        )
+    )
+    name = str(escape(company)) if html else company
+    found = re.compile(joined, re.IGNORECASE)
+    # Tags stay as they are: a name can be part of a link.
+    parts = re.split(r"(<[^>]+>)", text) if html else [text]
+    return "".join(
+        part if html and part.startswith("<") else found.sub(lambda _: name, part)
+        for part in parts
+    )
+
+
+def shown_legal_name(seller: Seller, place: str) -> str:
+    """The legal name where staff chose to show it, else empty."""
+    return seller.legal_name.strip() if seller.shows_legal_name(place) else ""
+
+
+def public_company(place: str = "", *, seller: Seller | None = None) -> dict[str, str]:
+    """The company as customers see it, for pages, policies and emails. Read-only.
+
+    ``place``: where it is read. ``legal_name`` is empty unless staff chose that place.
+    """
+    seller = seller or current_seller()
+    address = ", ".join(
+        line.strip(" ,") for line in seller.address.splitlines() if line.strip(" ,")
+    )
     return {
         "company_name": seller.company_name,
-        "legal_name": seller.legal_name,
+        "legal_name": shown_legal_name(seller, place),
         "email": seller.contact_email,
         "phone": show_phone(seller.contact_phone),
         "city": seller.city,
-        "address": ", ".join(
-            line.strip(" ,") for line in seller.address.splitlines() if line.strip(" ,")
-        ),
+        "address": hide_legal_name(address, seller, place),
         "gstin": seller.gstin,
         "support_hours": seller.support_hours,
     }

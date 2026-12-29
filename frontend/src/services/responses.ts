@@ -4,6 +4,7 @@ import type { OrderLine } from "@/components/storefront/ReturnRequestForm";
 
 /** The business that sold the goods, as shown to customers. */
 export interface PublicSeller {
+  /** Empty unless staff chose to show it on order and invoice pages. */
   legal_name: string;
   trade_name?: string;
   gstin?: string;

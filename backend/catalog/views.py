@@ -375,7 +375,8 @@ class AdminProductListCreateView(APIView):
             new_values={"name": product.name, "slug": product.slug, "type": product.product_type},
             ip_address=get_client_ip(request),
         )
-        return Response(ProductDetailSerializer(product).data, status=status.HTTP_201_CREATED)
+        data = ProductDetailSerializer(product, context={"as_stored": True}).data
+        return Response(data, status=status.HTTP_201_CREATED)
 
 
 class AdminProductDetailView(APIView):
@@ -385,7 +386,7 @@ class AdminProductDetailView(APIView):
     @extend_schema(responses=ProductDetailSerializer)
     def get(self, request: Request, product_id: int) -> Response:
         product = get_object_or_404(Product, pk=product_id)
-        return Response(ProductDetailSerializer(product).data)
+        return Response(ProductDetailSerializer(product, context={"as_stored": True}).data)
 
     @extend_schema(request=AdminProductWriteSerializer, responses=ProductDetailSerializer)
     @transaction.atomic
@@ -415,7 +416,7 @@ class AdminProductDetailView(APIView):
             new_values={"name": product.name, "is_active": product.is_active},
             ip_address=get_client_ip(request),
         )
-        return Response(ProductDetailSerializer(product).data)
+        return Response(ProductDetailSerializer(product, context={"as_stored": True}).data)
 
     @extend_schema(responses={204: None})
     @transaction.atomic

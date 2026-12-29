@@ -277,39 +277,20 @@ def _older_contact(about_cfg: AboutSettings | None) -> dict[str, str]:
 
 
 def _older_social(about_cfg: AboutSettings | None) -> list[dict[str, str]]:
-    """Social pages from before they were a setting in Wagtail."""
-    social = _normalize_social_links(about_cfg.social_links if about_cfg else [])
-    if social:
-        return social
-    return [
-        item
-        for item in (
-            {
-                "label": "Instagram",
-                "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_INSTAGRAM")),
-            },
-            {
-                "label": "YouTube",
-                "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_YOUTUBE")),
-            },
-            {
-                "label": "LinkedIn",
-                "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_LINKEDIN")),
-            },
-            {
-                "label": "Facebook",
-                "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_FACEBOOK")),
-            },
-            {"label": "X", "href": _web_url(os.environ.get("NEXT_PUBLIC_SOCIAL_X"))},
-        )
-        if item["href"]
-    ]
+    """Social pages from before they had their own page in the admin."""
+    return _normalize_social_links(about_cfg.social_links if about_cfg else [])
 
 
 def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
     """Build the public About & Contact payload from database records and site configuration."""
     from catalog.spools import range_numbers
-    from checkout.sellers import public_company
+    from checkout.models import Seller
+    from checkout.sellers import (
+        current_seller,
+        hide_legal_name,
+        public_company,
+        shown_legal_name,
+    )
     from cms.policy_values import fill_policy_values
     from cms.wagtail_pages import about_page_payload
     from editorial.social import social_links, whatsapp_link
@@ -319,7 +300,8 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
     page = Page.objects.filter(slug="about", status=Page.STATUS_PUBLISHED).first()
 
     # The seller decides once it has an email. Before that, the older About settings still count.
-    company = public_company()
+    seller = current_seller()
+    company = public_company(Seller.PLACE_ABOUT, seller=seller)
     if company["email"]:
         contact = {name: company[name] for name in ("email", "phone", "city", "address", "gstin")}
         contact["support_hours"] = company["support_hours"]
@@ -339,7 +321,7 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
         (page.body if page and page.body.strip() else "")
         or (about_cfg.story if about_cfg else "")
     )
-    story = fill_policy_values(raw_story) if raw_story else ""
+    story = fill_policy_values(raw_story, place=Seller.PLACE_ABOUT) if raw_story else ""
 
     seo_title = (
         about_page["seo_title"].strip()
@@ -367,6 +349,22 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
 
     stats = range_numbers()
 
+    def public(value: Any, name: str = "") -> Any:
+        """What staff wrote, without the legal name where it may not show."""
+        if isinstance(value, dict):
+            return {key: public(item, key) for key, item in value.items()}
+        if isinstance(value, list):
+            return [public(item, name) for item in value]
+        if isinstance(value, str) and name not in ("src", "srcset", "href", "icon"):
+            html = name.endswith("_html")
+            return hide_legal_name(value, seller, Seller.PLACE_ABOUT, html=html)
+        return value
+
+    title, tagline, subtitle = public([title, tagline, subtitle])
+    seo_title, seo_description = public([seo_title, seo_description])
+    capabilities, highlights = public([capabilities, highlights])
+    about_page = public(about_page)
+
     base = site_url.rstrip("/")
     page_url = f"{base}/about" if base else "/about"
 
@@ -375,6 +373,8 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
         "name": company["company_name"],
         "url": base or "/",
     }
+    if legal_name := shown_legal_name(seller, Seller.PLACE_SEARCH):
+        org["legalName"] = legal_name
     if contact["email"]:
         org["email"] = contact["email"]
     if contact["phone"]:
@@ -412,6 +412,11 @@ def get_about_payload(*, site_url: str = "") -> dict[str, Any]:
         "canonical_url": "/about",
         "contact": {
             "company_name": company["company_name"],
+            # Each place has its own, so that a page never receives a name it may not show.
+            "legal_names": {
+                place: shown_legal_name(seller, place)
+                for place in (Seller.PLACE_FOOTER, Seller.PLACE_ABOUT, Seller.PLACE_SEARCH)
+            },
             **contact,
             "social": social,
             "whatsapp": whatsapp_link(contact["phone"]),
