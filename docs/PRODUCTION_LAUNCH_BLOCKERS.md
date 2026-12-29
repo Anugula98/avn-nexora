@@ -9,17 +9,17 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 22 |
+| Open | 21 |
 | Open P0 | 1 |
-| Open P1 | 16 |
+| Open P1 | 15 |
 | Open P2 | 2 |
 | Open P3 | 3 |
-| Open, confirmed blockers | 14 |
+| Open, confirmed blockers | 13 |
 | Open, potential blockers that need a check | 3 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 91 |
+| Resolved | 92 |
 | Readiness areas not verified | 3 of 19 |
-| Readiness | 58% (11 of 19 areas pass) |
+| Readiness | 63% (12 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -64,7 +64,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Area | Result | Evidence |
 | --- | --- | --- |
 | Application functionality | PASS | Main journeys work in tests; upload of a 3D file seen in a browser on the live shop 2026-12-28 ([PROD-117](#prod-117)); staff workflows ([PROD-081](#prod-081)) and role permissions ([PROD-080](#prod-080)) resolved on 2026-12-18 |
-| Security | FAIL | Tests for rights and access pass. Open: test key in the history ([PROD-024](#prod-024)) |
+| Security | PASS | Tests for rights and access pass. The test secret in the public history has expired since 2026-12-30 ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
 | API reliability | PASS | Tests and local drills pass. Sentry checks the live API every minute; stopped and started again on 2026-12-29, it was back after 14 seconds without errors ([PROD-011](#prod-011)) |
 | Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
@@ -106,7 +106,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
 | [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
-| [PROD-024](#prod-024) | A Razorpay test key is in the public git history | Confirmed blocker | Open | Owner |
 | [PROD-025](#prod-025) | Staging is incomplete | Confirmed blocker | Open | Owner, engineering |
 | [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | Potential blocker requiring verification | Open | Owner |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
@@ -145,6 +144,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-020](#prod-020) | Two open choices for page speed | P3 | Decided 2026-12-29 |
 | [PROD-021](#prod-021) | List of API routes was public | P3 | Fixed 2026-12-16 |
 | [PROD-023](#prod-023) | The virus scanner was never tried for real | P1 | Fixed 2026-12-26 |
+| [PROD-024](#prod-024) | A Razorpay test key is in the public git history | P1 | Fixed 2026-12-30 |
 | [PROD-026](#prod-026) | No virus scanner service | P0 | Fixed 2026-12-26 |
 | [PROD-027](#prod-027) | Mail provider not chosen | P0 | Fixed 2026-12-28 |
 | [PROD-028](#prod-028) | Order emails were never sent | P1 | Fixed 2026-12-11 |
@@ -763,7 +763,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | A Razorpay test key is in the public git history |
 | Priority | P1 |
 | Category | Security |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The test key and its secret were committed before F4 and removed from the files later. |
 | Business impact | Strangers can use the test account |
 | Technical impact | No live key was exposed |
@@ -776,8 +776,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Old key is refused |
 | Acceptance criteria | The old secret no longer works |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | The value is not repeated here. 2026-12-30: the owner rotated the secret of the key ending in `qaFt`; Razorpay lists the old one as expired, and the server runs with the new one ([steps](11-devops/RAZORPAY_STEPS.md)). The second key in the history, ending in `3pVA`, stood only in an old document (2026-12-08). The owner has no other Razorpay account, and this one lists `qaFt` as its only key, so there is nothing left to rotate. Whether `3pVA` was ever a working key is not known. Still open: a test payment with the new secret |
+| Status | Resolved |
+| Resolution notes | The value is not repeated here. 2026-12-30: the owner rotated the secret of the key ending in `qaFt`; Razorpay lists the old one as expired, and the server runs with the new one ([steps](11-devops/RAZORPAY_STEPS.md)). The second key in the history, ending in `3pVA`, stood only in an old document (2026-12-08). The owner has no other Razorpay account, and this one lists `qaFt` as its only key, so there is nothing left to rotate. Whether `3pVA` was ever a working key is not known. The same night a test order on the live shop was paid with the new secret: payment confirmed, all three webhooks accepted, invoice made and three emails sent within 7 s, no errors |
 
 ### PROD-025
 
