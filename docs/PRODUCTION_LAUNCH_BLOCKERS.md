@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 33 |
+| Open | 32 |
 | Open P0 | 3 |
 | Open P1 | 19 |
-| Open P2 | 7 |
+| Open P2 | 6 |
 | Open P3 | 4 |
 | Open, confirmed blockers | 22 |
-| Open, potential blockers that need a check | 5 |
+| Open, potential blockers that need a check | 4 |
 | Open, non-blocking improvements | 6 |
-| Resolved | 80 |
+| Resolved | 81 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 42% (8 of 19 areas pass) |
 
@@ -127,7 +127,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-033](#prod-033) | GST on delivery charges (only once there is a GSTIN) | Non-blocking improvement | Open | Accountant |
 | [PROD-035](#prod-035) | Which document for a refund without an invoice? | Confirmed blocker | Open | Accountant |
 | [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
-| [PROD-071](#prod-071) | Sample data in the shop | Potential blocker requiring verification | Open | Owner |
 | [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
 | [PROD-119](#prod-119) | Filaments have no photos | Non-blocking improvement | Open | Owner |
 
@@ -182,6 +181,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-060](#prod-060) | Production does not exist | P0 | Fixed 2026-12-29 |
 | [PROD-062](#prod-062) | Large 3D files in production | P1 | Fixed 2026-12-28 |
 | [PROD-063](#prod-063) | Memory for checking 3D files | P1 | Measured on the production server 2026-12-22: 69% of the limit with two checks at once |
+| [PROD-071](#prod-071) | Sample data in the shop | P2 | Fixed 2026-12-29 |
 | [PROD-073](#prod-073) | Policy pages are missing | P1 | Fixed 2026-12-28 |
 | [PROD-074](#prod-074) | Cloudinary address in production | P1 | Fixed 2026-12-28 |
 | [PROD-075](#prod-075) | Seller details are placeholders | P0 | Fixed 2026-12-29 |
@@ -1706,7 +1706,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Sample data in the shop |
 | Priority | P2 |
 | Category | Catalogue |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | Sample discounts and the sample finish *Matte* came with old templates. |
 | Business impact | Wrong prices or facts in public |
 | Technical impact | The public price API reads them |
@@ -1719,8 +1719,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Look through every product |
 | Acceptance criteria | No sample value is left |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | 2026-12-22: the import page in Django admin leaves out a row exactly equal to the template's example (stock recount `AVN-PLAP-001` = 12, finish *Matte*, sample tax and exchange-rate rows) and says so; tested in `common/tests/test_import_skips_template_example.py` (4 of 5 tests fail without the fix). Sample rows already imported are not removed: the owner still looks through every product, discount and finish. 2026-12-26: production has no coupons and no finish value. One discount rule is on (5% off from 5 spools) with two quantity prices for `000001-01`: the owner confirms them |
+| Status | Resolved |
+| Resolution notes | 2026-12-22: the import page in Django admin leaves out a row exactly equal to the template's example (stock recount `AVN-PLAP-001` = 12, finish *Matte*, sample tax and exchange-rate rows) and says so; tested in `common/tests/test_import_skips_template_example.py` (4 of 5 tests fail without the fix). Sample rows already imported are not removed: the owner still looks through every product, discount and finish. 2026-12-26: production has no coupons and no finish value. One discount rule is on (5% off from 5 spools) with two quantity prices for `000001-01`: the owner confirms them. 2026-12-29: the rule and both quantity prices are switched off, so every customer pays the normal price; there are no coupons, the only finish is *As printed*, and all 55 products on sale and 9 public pages have no sample text |
 
 ### PROD-072
 
