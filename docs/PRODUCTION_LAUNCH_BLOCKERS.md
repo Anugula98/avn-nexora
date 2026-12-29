@@ -478,7 +478,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A person got both messages within 5 minutes |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | 2026-12-26: `SENTRY_DSN` is set on the Oracle server; a test error from the API reached Sentry and the owner's inbox, without customer data. The shop reports errors from the visitor's browser and from its own server since the same day (`frontend/src/lib/reportError.ts`). The 3D file checker has no way out to the internet, so its errors stay in the server's logs. 2026-12-29: Sentry checks `https://api.avnnexora.com/readyz` every minute and mails the owner after 3 failed checks in a row, on every new outage, and when it works again; a test notification was sent. Still open: stop the API once and see that the mail arrives within 5 minutes (together with [PROD-009](#prod-009)) |
+| Resolution notes | 2026-12-26: `SENTRY_DSN` is set on the Oracle server; a test error from the API reached Sentry and the owner's inbox, without customer data. The shop reports errors from the visitor's browser and from its own server since the same day (`frontend/src/lib/reportError.ts`). The 3D file checker has no way out to the internet, so its errors stay in the server's logs. 2026-12-29: Sentry checks `https://api.avnnexora.com/readyz` every minute and mails the owner after 3 failed checks in a row, on every new outage, and when it works again; a test notification reached the owner's inbox. Still open: stop the API once and see that the mail arrives within 5 minutes (together with [PROD-009](#prod-009)) |
 
 ### PROD-012
 
