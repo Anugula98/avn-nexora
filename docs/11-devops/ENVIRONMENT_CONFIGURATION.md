@@ -52,6 +52,7 @@ Only read while the `label_management` flag is on ([labelprint](../04-modules/mo
 | `SHOW_UNCONNECTED_PRICE_SCREENS` | false | Show price lists, tiers and tax mappings in the admin menu; the checkout does not use them (PROD-093) |
 | `PERSONALISED_PRODUCTS_ENABLED` | false | Take new personalised-product requests; off until they have a price and payment (PROD-099). Also add the shop's menu links back |
 | `RETENTION_GUEST_CART_DAYS`, `RETENTION_CHECKOUT_SESSION_DAYS`, `RETENTION_PAYMENT_EVENT_DAYS` | 30, 30, 90 | Days before the daily clean-up deletes guest carts, checkout sessions and handled payment webhooks (PROD-095) |
+| `PRODUCT_LIST_CACHE_SECONDS` | 30 | How long all visitors who are not signed in get the same finished product list (PROD-013); 0 builds it for every request. The cart and the checkout always use the current price and stock |
 | `RETENTION_CUSTOMER_FILE_DAYS` | 180 | Days after the end of the case before the daily clean-up deletes return photos, ticket files and personalised pictures |
 | `LABEL_SCRIPT_RETENTION_DAYS` | 30 | Days a finished print order keeps its ZPL script; hash, state and audit stay (`purge_label_print_data`, daily) |
 

@@ -82,7 +82,7 @@ Every 5 minutes the scheduler (`celery_beat`) starts two small jobs (`common/tas
 
 | What Sentry mails | What stopped | First thing to do |
 | --- | --- | --- |
-| A missed check-in of `workers`, about 15 minutes after the stop | The scheduler, `celery_worker` or Redis | `dc ps`, then `dc logs --tail 50 celery_beat celery_worker redis` |
+| A missed check-in of `workers`, 10 to 15 minutes after the stop | The scheduler, `celery_worker` or Redis | `dc ps`, then `dc logs --tail 50 celery_beat celery_worker redis` |
 | *The 3D file worker (analysis_worker) gives no sign of life*, after 20 to 25 minutes | `analysis_worker`, or its queue is very long | `dc logs --tail 50 analysis_worker` |
 
 A missing backup is reported the same way: `scripts/vps/backup.sh` notes each success (`manage.py note_backup`), and `report_alive_task` logs *No backup has succeeded for more than 30 hours* once a day, which Sentry mails. Look in `/var/backups/avn/backup.log`. The first note comes with the first backup after the deploy of this version.
@@ -91,4 +91,4 @@ The monitor appears in Sentry with the first sign of life. The free plan include
 
 ## What is missing
 
-Sentry mails the owner about errors, and about an outage after 3 failed checks of `https://api.avnnexora.com/readyz`, one a minute ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)). A stopped worker or scheduler is reported as described above, once it is seen on the live server ([PROD-009](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)).
+Sentry mails the owner about errors, and about an outage after 3 failed checks of `https://api.avnnexora.com/readyz`, one a minute ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)). A stopped worker or scheduler is reported as described above, tested on the live server on 2026-12-29 ([PROD-009](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)).

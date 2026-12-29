@@ -31,6 +31,7 @@ DATABASES = {
     }
 }
 
+PRODUCT_LIST_CACHE_SECONDS = 0  # a test must see its own change at once
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",

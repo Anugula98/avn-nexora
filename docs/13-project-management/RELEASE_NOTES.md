@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (faster product list)
+
+- **Customers:** the product list is built once and kept for 30 seconds for everyone who is not signed in, so the shop stays quicker with many visitors. A new price or a sold-out product can show in the list up to 30 seconds late; the cart and the checkout always use the current values.
+- **Settings:** `PRODUCT_LIST_CACHE_SECONDS` (30; 0 switches it off). No migrations.
+
 ### 2026-12-29 (legal name only where staff want it, social media pages in the admin)
 
 - **Customers:** product pages, policies, orders, emails and page details show the company name instead of the seller's legal name. Invoices and refund receipts are unchanged and still carry the legal name.

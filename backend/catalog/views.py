@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 from typing import Any
 
+from django.conf import settings
+from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Prefetch, Q
@@ -85,6 +88,29 @@ class CategoryListView(APIView):
         return Response(services.get_cached_active_categories())
 
 
+# Lists that many visitors open. A search or a price range is different for nearly everyone, and
+# keeping each of those would only fill the memory.
+SHARED_LIST_FILTERS = {"page", "category", "product_type", "sort", "in_stock"}
+SHARED_LIST_SORTS = {"", "price_asc", "price_desc", "newest", "name"}
+
+
+def _shared_list_key(request: Request) -> str | None:
+    """Where the finished list is kept for all visitors, or None when it must be built anew."""
+    params = request.query_params
+    if (
+        settings.PRODUCT_LIST_CACHE_SECONDS <= 0
+        or request.user.is_authenticated
+        or not set(params) <= SHARED_LIST_FILTERS
+        or any(len(values) > 1 for _, values in params.lists())
+        or params.get("sort", "") not in SHARED_LIST_SORTS
+        or params.get("in_stock", "") not in {"", "1", "true"}
+    ):
+        return None
+    # The whole address, because the links to the next and previous page contain it.
+    address = request.build_absolute_uri()
+    return f"catalog:list:{hashlib.sha256(address.encode()).hexdigest()}"
+
+
 class ProductListView(APIView):
     permission_classes = [AllowAny]
 
@@ -94,6 +120,9 @@ class ProductListView(APIView):
 
     @extend_schema(responses=ProductListSerializer(many=True))
     def get(self, request: Request) -> Response:
+        key = _shared_list_key(request)
+        if key and (kept := cache.get(key)) is not None:
+            return Response(kept)
         qs = services.search_products(dict(request.query_params.items()))
         paginator = PageNumberPagination()
         page = paginator.paginate_queryset(qs, request)
@@ -101,8 +130,12 @@ class ProductListView(APIView):
         stock_map = _build_stock_map_for_products(products)
         serializer = ProductListSerializer(products, many=True, context={"stock_map": stock_map})
         if page is not None:
-            return paginator.get_paginated_response(serializer.data)
-        return Response(serializer.data)
+            response = paginator.get_paginated_response(serializer.data)
+        else:
+            response = Response(serializer.data)
+        if key:
+            cache.set(key, response.data, timeout=settings.PRODUCT_LIST_CACHE_SECONDS)
+        return response
 
 
 class ProductDetailView(APIView):
