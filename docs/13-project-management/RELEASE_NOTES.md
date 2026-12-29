@@ -6,6 +6,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (checkout when the courier is silent)
+
+- **Fixed:** when the courier did not answer, every customer waited up to 30 seconds, and a few of them could stop the shop for everyone. Now the first waits about 8 seconds and the next ones not at all; Sentry tells the owner.
+- **Fixed:** the checkout then charged INR 149 for heavy parcels too. It charges the price for the weight now, as the product page says.
+- **Fixed:** when the total changed between the summary and the payment, for example the delivery charge, the order was made with another total than the customer had seen. The customer is asked first now.
+- **Faster:** fewer database questions for a cart with several products. No migrations, no settings to change.
+
 ### 2026-12-29 (emails when a delivery fails)
 
 - **Customers:** when the courier could not deliver, an email says so at once, with the courier's note, the address on the order and a request to reply if the address or phone number is wrong. The tracking page says *The courier could not deliver it* instead of *In transit*.

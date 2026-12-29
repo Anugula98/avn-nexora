@@ -38,7 +38,11 @@ from orders.models import Order
 from returns.models import ReturnRequest
 from returns.services import approve_return_request
 from shipping.models import Shipment, TrackingEvent
-from shipping.services import create_shipment_for_order, poll_active_shipments
+from shipping.services import (
+    create_shipment_for_order,
+    estimate_delivery_for_pin,
+    poll_active_shipments,
+)
 from shipping.tests.test_shiprocket import StandIn as ShiprocketStandIn
 from shipping.tests.test_shiprocket import _paid_order, _return_for
 
@@ -651,3 +655,37 @@ def test_production_refuses_delhiverys_test_system(delhivery, clean, settings):
     clean.setenv("DELHIVERY_TEST_MODE", "true")
     assert [e.id for e in check_courier(None)] == ["avn.E003"]
     assert isinstance(get_shipping_provider(), UnavailableShippingProvider)
+
+
+def test_a_silent_courier_does_not_keep_every_customer_waiting(delhivery, clean, caplog):
+    """Each customer waited 30 seconds; twelve of them stopped the shop for everybody."""
+    clock, waits = [0.0], []
+
+    def hang(req: Any, timeout: int = 0) -> Any:
+        waits.append(timeout)
+        clock[0] += timeout
+        raise TimeoutError("no answer")
+
+    clean.setattr("shipping.services.time.monotonic", lambda: clock[0])
+    clean.setattr("urllib.request.urlopen", hang)
+
+    first = estimate_delivery_for_pin("570001", weight_grams=4000)
+    assert sum(waits) == 8
+    assert (first["serviceable"], first["shipping_inr"]) == (True, Decimal("189.00"))
+    second = estimate_delivery_for_pin("570002", weight_grams=4000)
+    assert sum(waits) == 8  # the next customer gets our own price at once
+    assert second["shipping_inr"] == Decimal("189.00")
+    assert [r.message for r in caplog.records if r.levelname == "ERROR"] == [
+        "The courier does not answer: customers pay our own delivery price"
+    ]
+
+    clean.setattr("urllib.request.urlopen", delhivery)
+    cache.delete("courier:silent:delhivery")  # a minute later
+    assert estimate_delivery_for_pin("570001")["carrier"] == "Delhivery Standard"
+
+
+def test_a_quick_refusal_does_not_stop_the_courier_for_others(delhivery):
+    delhivery.fail["/c/api/pin-codes/json/"] = (500, {})
+    assert estimate_delivery_for_pin("570001")["carrier"] == "Standard"
+    delhivery.fail.clear()
+    assert estimate_delivery_for_pin("570001")["carrier"] == "Delhivery Standard"

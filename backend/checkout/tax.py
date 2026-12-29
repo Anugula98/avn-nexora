@@ -36,9 +36,10 @@ def calculate_gst_for_lines(
     cgst_total = Decimal("0.00")
     sgst_total = Decimal("0.00")
     igst_total = Decimal("0.00")
-    for line in lines:
-        from tax.services import calculate_gst_breakdown
+    from tax.services import calculate_gst_breakdown, resolve_jurisdiction
 
+    jurisdictions = (resolve_jurisdiction(seller_state), resolve_jurisdiction(buyer_state))
+    for line in lines:
         res = calculate_gst_breakdown(
             amount_inr=line.line_total_inr,
             gst_rate=line.gst_rate,
@@ -46,6 +47,7 @@ def calculate_gst_for_lines(
             seller_state=seller_state,
             buyer_state=buyer_state,
             discount_inr=line.discount_inr,
+            jurisdictions=jurisdictions,
         )
         cgst_total += Decimal(res["cgst_inr"])
         sgst_total += Decimal(res["sgst_inr"]) + Decimal(res["utgst_inr"])

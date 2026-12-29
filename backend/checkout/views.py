@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import prefetch_related_objects
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
@@ -119,6 +120,9 @@ class CheckoutSessionConfirmView(APIView):
                 {"detail": "The order was saved. Retry to reopen payment."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
+        prefetch_related_objects(
+            [order], "lines__variant__product__media_links__media_asset", "status_history"
+        )
         return Response(
             {
                 "order": OrderSerializer(order).data,

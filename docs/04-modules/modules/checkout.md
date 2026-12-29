@@ -25,7 +25,7 @@ A session stores a calculated total and a snapshot of prices. Confirming it chec
 - GST is CGST plus SGST inside the seller's state and IGST outside it ([BR-R04](../../01-business/BUSINESS_RULES.md)).
 - Without a GSTIN on the seller, no GST is charged ([BR-R07](../../01-business/BUSINESS_RULES.md)).
 - The seller form in Django admin asks *Registered for GST* (GSTIN required) or *Not registered* (PAN required; the GSTIN is cleared). The API follows the same rules: one of the two is required, a GSTIN must pass its check digit, and an empty PAN is filled in from the GSTIN.
-- If the courier does not answer, shipping is INR 149 with 5 days ([BR-R12](../../01-business/BUSINESS_RULES.md)).
+- If the courier does not answer within about 8 seconds, shipping is our own price for the weight, at least INR 149, with 5 days ([BR-R12](../../01-business/BUSINESS_RULES.md)).
 - If a price or the stock changed, the customer must agree to the new total.
 
 ## Screens
@@ -119,6 +119,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
 - **Used by:** [b2b](b2b.md), [catalog](catalog.md), [cms](cms.md), [common](common.md), [editorial](editorial.md), [invoices](invoices.md), [notifications](notifications.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [returns](returns.md), [tax](tax.md)
-- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_under_load.py`, `test_legal_name_places.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_registration.py`, `test_seller_signature.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
+- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_query_count.py`, `test_checkout_under_load.py`, `test_legal_name_places.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_registration.py`, `test_seller_signature.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
 
 <!-- generated:end -->

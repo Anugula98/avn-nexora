@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from catalog.models import Brand, Category, Product, ProductVariant
 from checkout.models import Seller
+from integrations.shipping import FakeShippingProvider, ShippingRateQuote
 from inventory.models import Warehouse
 from inventory.services import adjust_stock
 from orders.models import Order
@@ -238,3 +239,43 @@ def test_checkout_refuses_a_bad_state_or_pin_code(field: str, value: str) -> Non
         format="json",
     )
     assert res.status_code == 400
+
+
+def test_a_total_that_changed_since_the_summary_is_shown_before_the_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The courier went down in between: the order had another total than the customer saw."""
+    client = APIClient()
+    variant = _setup_checkout_cart(client)
+    variant.weight_grams = 4000
+    variant.save(update_fields=["weight_grams"])
+    body = {
+        "customer_email": "total@avnnexora.in",
+        "address": {
+            "recipient_name": "T",
+            "phone": "9999999999",
+            "line1": "1st Main",
+            "city": "Bengaluru",
+            "state": "Karnataka",
+            "pin_code": "560001",
+        },
+    }
+    seen = client.post("/api/v1/checkout/sessions/", body, format="json").json()
+    assert seen["shipping_inr"] == "199.00"
+
+    def cheaper(*args: object, **kwargs: object) -> list[ShippingRateQuote]:
+        return [ShippingRateQuote("Fake", Decimal("99.00"), 3)]
+
+    monkeypatch.setattr(FakeShippingProvider, "get_rates", cheaper)
+    confirm = f"/api/v1/checkout/sessions/{seen['session_token']}/confirm/"
+    refused = client.post(confirm, {}, format="json")
+    assert refused.status_code == 409
+    new_total = Decimal(seen["total_inr"]) - 100
+    assert refused.json()["changes"] == [
+        f"The total changed from \u20b9{seen['total_inr']} to \u20b9{new_total}."
+    ]
+    assert Order.objects.count() == 0
+
+    accepted = client.post(confirm, {"acknowledge_changes": True}, format="json")
+    assert accepted.status_code == 200
+    assert Order.objects.get().total_inr == new_total

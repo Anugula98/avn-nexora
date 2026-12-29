@@ -62,6 +62,12 @@ class ShippingProvider(ABC):
 
     # Stored with each shipment, so its tracking stays with the courier that has the parcel.
     code = ""
+    timeout_seconds = 10
+    max_retries = 2
+
+    def hurry(self) -> None:
+        """A customer waits for the answer: give up after about 8 seconds instead of 30."""
+        self.timeout_seconds, self.max_retries = 4, 1
 
     @abstractmethod
     def check_serviceability(self, pin_code: str) -> ServiceabilityResult:
