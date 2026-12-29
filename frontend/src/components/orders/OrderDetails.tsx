@@ -24,6 +24,7 @@ import { ApiError, apiRequest, resolvePublicBackendUrl } from "@/services/api";
 import { addToCart } from "@/services/catalog";
 import type { CustomerInvoice, CustomerOrder, CustomerOrderDetail, TrackingResult } from "@/services/responses";
 import { ItemPicture } from "./ItemPicture";
+import { PayNow } from "./PayNow";
 
 type Shipment = NonNullable<TrackingResult["shipment"]>;
 
@@ -305,6 +306,7 @@ export function OrderDetails({ number }: { number: string }) {
 
         {error && <Alert>{error}</Alert>}
         {notice && <Alert tone="success">{notice}</Alert>}
+        {order.can_pay_online && <PayNow order={order} onPaid={() => void load().catch(() => undefined)} />}
       </div>
 
       {/* 2-Column Responsive Grid */}

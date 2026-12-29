@@ -5407,6 +5407,11 @@ export interface components {
             /** Format: decimal */
             total_inr: string;
             estimated_days: number;
+            /**
+             * Format: date
+             * @description The day the order gets when it is placed today.
+             */
+            readonly expected_delivery_date: string;
             status: components["schemas"]["CheckoutSessionStatusEnum"];
             readonly confirmed_order_id: number | null;
         };
@@ -6006,12 +6011,15 @@ export interface components {
             /** @default  */
             declared_mime_type: string;
         };
+        /** @description What the browser needs to open the payment window. */
         InitiatedPayment: {
             provider_order_id: string;
-            /** Format: decimal */
-            amount_inr: string;
+            amount_paise: number;
             currency: string;
             status: string;
+            checkout_key: string;
+            /** Format: decimal */
+            amount_inr: string;
         };
         InspectPrintJobRequest: {
             passed: boolean;
@@ -6586,6 +6594,8 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
             readonly refunds: components["schemas"]["OrderRefund"][];
+            /** @description Waits for a payment by the customer. A company pays its order by bank transfer. */
+            readonly can_pay_online: boolean;
         };
         /** @description The line as it was sold, plus the product's page and picture as they are now. */
         OrderLine: {

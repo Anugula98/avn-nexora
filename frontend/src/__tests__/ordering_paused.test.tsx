@@ -36,7 +36,7 @@ describe("while ordering is paused", () => {
     mockApi([badges(true)]);
     render(<CheckoutPage />);
     expect(await screen.findByText(/Ordering is paused/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Calculate total/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Continue to review/ })).toBeNull();
   });
 
   it("keeps the cart but takes away the way to the checkout", async () => {
@@ -61,5 +61,5 @@ it("changes nothing while ordering is open", async () => {
   render(<><ThemeProvider><Header /></ThemeProvider><CheckoutPage /></>);
   await act(async () => { await getCartBadges(); });
   expect(screen.queryByText(/Ordering is paused/)).toBeNull();
-  expect(screen.getByRole("button", { name: /Calculate total/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Continue to review/ })).toBeInTheDocument();
 });

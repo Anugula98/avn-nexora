@@ -31,26 +31,27 @@ export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", produ
   await page.goto("/cart");
   await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
   await fillIn(page.getByLabel("Email"), buyer.email);
-  await fillIn(page.getByLabel("Recipient Name"), buyer.name);
-  await fillIn(page.getByLabel("Phone"), buyer.phone);
-  await fillIn(page.getByLabel("Address", { exact: true }), buyer.line1);
+  await fillIn(page.getByLabel("Full name"), buyer.name);
+  await fillIn(page.getByLabel("Mobile number"), buyer.phone);
+  await fillIn(page.getByLabel("Flat, house number and street"), buyer.line1);
   await fillIn(page.getByLabel("City"), buyer.city);
   await page.getByLabel("State").selectOption(buyer.state);
-  await fillIn(page.getByLabel("PIN Code"), buyer.pin);
+  await fillIn(page.getByLabel("PIN code"), buyer.pin);
   if (coupon) await page.getByLabel(/Coupon Code/i).fill(coupon);
-  await page.getByRole("button", { name: /Calculate total/i }).click();
-  const confirm = page.getByRole("button", { name: /Confirm Order/i });
+  await page.getByRole("button", { name: "Continue to review" }).click();
+  const confirm = page.getByRole("button", { name: "Place order and pay" });
   await expect(confirm).toBeVisible();
   const totals = {
     subtotal: await amount(page, "Subtotal"),
     discount: coupon ? await amount(page, "Discount") : 0,
   };
+  const placed = page.waitForResponse((r) => r.url().endsWith("/confirm/") && r.ok());
   await confirm.click();
 
-  await expect(page.getByRole("heading", { name: "Order received" })).toBeVisible();
-  const orderNumber = (await page.locator("span.font-mono").first().textContent())!.trim();
-  const token = (await page.locator("code").first().textContent())!.trim();
-  return { orderNumber, token, totals };
+  await expect(page.getByRole("heading", { name: /^Pay ₹/ })).toBeVisible();
+  const { order } = await (await placed).json();
+  // A guest sees this code after paying.
+  return { orderNumber: order.order_number as string, token: order.lookup_token as string, totals };
 }
 
 /** Reads a "₹1,234.00" amount from the totals row whose label is `label`. */
@@ -63,7 +64,7 @@ async function amount(page: Page, label: string): Promise<number> {
 export async function payWithTestCheckout(page: Page) {
   const verified = page.waitForResponse((r) => r.url().includes("/payments/verify/"));
   await page.getByRole("button", { name: "Simulate successful payment" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Payment confirmed." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Your order is paid/ })).toBeVisible();
   return (await (await verified).json()) as { provider_order_id: string; provider_payment_id: string };
 }
 

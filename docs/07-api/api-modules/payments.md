@@ -53,9 +53,9 @@ Start or resume the payment of an order.
 | Access | Public |
 | Authentication | None needed; with a session, also the `X-CSRFToken` header |
 | View | `payments.views.InitiatePaymentView` |
-| Services | `integrations.payment.get_checkout_provider`, `orders.services.get_order_for_lookup`, `payments.services.initiate_payment` |
+| Services | `integrations.payment.get_checkout_provider`, `integrations.payment.get_payment_provider`, `orders.services.get_order_for_lookup`, `payments.services.checkout_payment_payload`, `payments.services.initiate_payment` |
 | Related tables | `common.FeatureFlag`, `orders.Order`, `payments.Payment` |
-| Called by | No shop page found; staff tool, provider or API only |
+| Called by | `frontend/src/components/orders/PayNow.tsx` |
 
 **Parameters**
 
@@ -88,9 +88,11 @@ Example 200 response (`InitiatedPayment`):
 ```json
 {
   "provider_order_id": "text",
-  "amount_inr": "499.00",
+  "amount_paise": 1,
   "currency": "text",
-  "status": "text"
+  "status": "text",
+  "checkout_key": "text",
+  "amount_inr": "499.00"
 }
 ```
 

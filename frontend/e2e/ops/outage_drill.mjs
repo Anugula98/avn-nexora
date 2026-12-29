@@ -61,13 +61,13 @@ async function addToCart(page) {
 
 async function checkout(page) {
   await page.goto(`${web}/checkout`);
-  for (const [label, value] of [["Email", "drill@example.com"], ["Recipient Name", "DEMO Drill"], ["Phone", "9876543210"], ["City", "Bengaluru"], ["PIN Code", "560001"]])
+  for (const [label, value] of [["Email", "drill@example.com"], ["Full name", "DEMO Drill"], ["Mobile number", "9876543210"], ["City", "Bengaluru"], ["PIN code", "560001"]])
     await page.getByLabel(label).fill(value, { timeout: 20_000 });
   await page.getByLabel("State").selectOption("Karnataka");
-  await page.getByLabel("Address", { exact: true }).fill("10 DEMO Road");
-  await page.getByRole("button", { name: /Calculate total/i }).click();
-  await page.getByRole("button", { name: /Confirm Order/i }).click({ timeout: 40_000 });
-  await page.getByRole("heading", { name: "Order received" }).waitFor({ timeout: 60_000 });
+  await page.getByLabel("Flat, house number and street").fill("10 DEMO Road");
+  await page.getByRole("button", { name: "Continue to review" }).click();
+  await page.getByRole("button", { name: "Place order and pay" }).click({ timeout: 40_000 });
+  await page.getByRole("heading", { name: /^Pay ₹/ }).waitFor({ timeout: 60_000 });
   return (await page.locator("span.font-mono").first().textContent()).trim();
 }
 
@@ -115,7 +115,7 @@ for (const part of parts) {
   await look("pay", customer, async () => {
     if (!(await pay.isVisible())) throw new Error("no payment button");
     await pay.click();
-    await customer.getByRole("status").filter({ hasText: "Payment confirmed." }).waitFor({ timeout: 40_000 });
+    await customer.getByRole("heading", { name: /Your order is paid/ }).waitFor({ timeout: 40_000 });
   });
   const during = health();
   stack("start", part);
@@ -127,7 +127,7 @@ for (const part of parts) {
     await look("pay_again_after_recovery", customer, async () => {
       await sleep(3);
       await pay.click({ timeout: 15_000 });
-      await customer.getByRole("status").filter({ hasText: "Payment confirmed." }).waitFor({ timeout: 40_000 });
+      await customer.getByRole("heading", { name: /Your order is paid/ }).waitFor({ timeout: 40_000 });
     });
     retried = seen.pay_again_after_recovery.outcome;
   }

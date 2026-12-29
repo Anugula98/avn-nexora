@@ -10906,6 +10906,11 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+        expected_delivery_date:
+          type: string
+          format: date
+          description: The day the order gets when it is placed today.
+          readOnly: true
         status:
           $ref: '#/components/schemas/CheckoutSessionStatusEnum'
         confirmed_order_id:
@@ -10927,6 +10932,7 @@ components:
       - shipping_inr
       - total_inr
       - estimated_days
+      - expected_delivery_date
       - status
       - confirmed_order_id
     CheckoutSessionStatusEnum:
@@ -12429,22 +12435,29 @@ components:
       - size_bytes
     InitiatedPayment:
       type: object
+      description: What the browser needs to open the payment window.
       properties:
         provider_order_id:
+          type: string
+        amount_paise:
+          type: integer
+        currency:
+          type: string
+        status:
+          type: string
+        checkout_key:
           type: string
         amount_inr:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
-        currency:
-          type: string
-        status:
-          type: string
       required:
       - provider_order_id
-      - amount_inr
+      - amount_paise
       - currency
       - status
+      - checkout_key
+      - amount_inr
     InspectPrintJobRequest:
       type: object
       properties:
@@ -14055,6 +14068,11 @@ components:
           items:
             $ref: '#/components/schemas/OrderRefund'
           readOnly: true
+        can_pay_online:
+          type: boolean
+          description: Waits for a payment by the customer. A company pays its order
+            by bank transfer.
+          readOnly: true
       required:
       - id
       - order_number
@@ -14077,6 +14095,7 @@ components:
       - created_at
       - updated_at
       - refunds
+      - can_pay_online
     OrderLine:
       type: object
       description: The line as it was sold, plus the product's page and picture as

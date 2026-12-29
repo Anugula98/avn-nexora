@@ -6,6 +6,14 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (new checkout)
+
+- **Customers:** the checkout shows the products with pictures beside every step, saved addresses as cards, the expected delivery date before ordering, and one button per step. On a phone the total and the button stay at the bottom of the screen. While paying there is only a short header and footer.
+- **Customers, payment:** the last step says *Pay* with the amount instead of *Order received*. The customer picks UPI, card, net banking or wallet, and Razorpay's window opens there with the name, email and phone filled in. There are clear messages for a failed payment and for one the bank has not confirmed yet, and a page for the paid order. The page says that an unpaid order is cancelled after 30 minutes.
+- **Customers, orders:** the page of an unpaid order has a *Pay now* button. Company orders do not have it: they are paid by bank transfer.
+- **Fixed:** when a price changed during the checkout, the message named the product by a number. It says the name now.
+- **Technical:** the checkout session has `expected_delivery_date`, an order has `can_pay_online`, and starting a payment for an order also answers `amount_paise` and `checkout_key`. No migrations, no settings to change.
+
 ### 2026-12-29 (seller information page, manufacturer from the seller record)
 
 - **Customers:** a new page *Seller Information* (`/seller-information`), linked in the footer once the seller has an email address: company name, address, state, email, phone, support hours and whether the shop is registered for GST.

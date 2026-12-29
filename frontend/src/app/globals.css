@@ -202,6 +202,10 @@ h1, h2, h3 { font-family: var(--font-display); }
 .store-search-results svg { flex: none; color: var(--accent-text); }
 .store-search-results a:hover, .store-search-results a:focus-visible { background: var(--bg-muted); }
 .store-actions { display: flex; }
+.checkout-card { min-width: 0; border: 1px solid var(--border-subtle); border-radius: 1.125rem; background: var(--bg-surface); }
+.dark .checkout-card { border-color: #234268; background: linear-gradient(#0d2340, #081628); }
+.checkout-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.checkout-bar .bar-button { min-width: 17.5rem; }
 .store-icon { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: var(--radius); position: relative; }
 .store-icon:hover { background: var(--bg-muted); color: var(--accent-text); }
 .store-count { position: absolute; top: 0; right: 0; display: grid; place-items: center; border-radius: 1rem; min-width: 1.1875rem; height: 1.1875rem; padding-inline: 0.3rem; background: var(--accent-primary); color: var(--accent-foreground); font-size: 0.75rem; font-weight: 700; }
@@ -511,7 +515,9 @@ html:has(.menu-drawer[open]) { overflow: hidden; }
   .store-actions { margin-left: auto; }
   body:has(.buy-bar) .toaster { bottom: 5.75rem; }
   /* With the Tab key, the page stops above the buy bar instead of behind it. */
-  html:has(.buy-bar) { scroll-padding-bottom: 6.5rem; }
+  html:has(.buy-bar), html:has(.checkout-bar) { scroll-padding-bottom: 6.5rem; }
+  .checkout-bar { position: sticky; bottom: 0; z-index: 5; margin-inline: calc(var(--store-gutter) * -1); padding: 0.75rem var(--store-gutter); background: var(--bg-surface); border-top: 1px solid var(--border-subtle); }
+  .checkout-bar .bar-button { flex: 1; min-width: 0; }
 }
 @media (max-width: 47.5rem) {
   .store-section[data-layout="split"][data-image="true"] { grid-template-columns: 1fr; }

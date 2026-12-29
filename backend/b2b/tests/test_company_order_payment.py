@@ -20,6 +20,7 @@ from inventory.models import InventoryMovement
 from invoices.models import CreditNote, Invoice
 from notifications.models import NotificationLog
 from orders.models import Order
+from orders.serializers import OrderDetailSerializer
 from orders.services import cancel_order, transition
 from payments.models import Payment, ReconciliationMismatch, Refund
 from payments.services import (
@@ -112,6 +113,17 @@ def test_converting_takes_stock_and_cancelling_returns_it(po, boss, level):
     assert (sale.reference_id, sale.quantity) == (order.order_number, -3)
     cancel_order(order.pk, actor=boss)
     assert _on_hand(level) == 5
+
+
+def test_only_a_shop_order_offers_payment_on_its_page(po, boss):
+    """A company pays by bank transfer, so its order has no payment button."""
+    company = _order(po, boss, terms=PurchaseOrder.TERMS_PREPAID)
+    shop = Order.objects.create(subtotal_inr=Decimal("1.00"), total_inr=Decimal("1.00"))
+    assert OrderDetailSerializer(shop).data["can_pay_online"] is True
+    assert OrderDetailSerializer(company).data["can_pay_online"] is False
+    Order.objects.filter(pk=shop.pk).update(status=Order.STATUS_PAID)
+    shop.refresh_from_db()
+    assert OrderDetailSerializer(shop).data["can_pay_online"] is False
 
 
 def test_too_little_stock_refuses_the_whole_order(po, boss, level):

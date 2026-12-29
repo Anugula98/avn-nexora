@@ -13,6 +13,7 @@ import { CART_CHANGED, getCartBadges } from "@/services/catalog";
 import type { StorefrontLink } from "@/services/storefront";
 import { AnnouncementBar } from "@/components/banners/AnnouncementBar";
 import { Brand } from "./Brand";
+import { CheckoutHeader } from "./CheckoutHeader";
 import { StoreSearch } from "./StoreSearch";
 import { MiniCart } from "./MiniCart";
 import { MenuBar } from "./MenuBar";
@@ -74,6 +75,7 @@ export function Header({
   const ThemeIcon = theme === "dark" ? icons.light : icons.dark;
   const themeLabel = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
 
+  if (pathname === "/checkout" && !orderingPaused) return <CheckoutHeader />;
   return (
     <header className="store-header">
       {orderingPaused && <div role="status"><AnnouncementBar item={{ label: ORDERING_PAUSED_MESSAGE, href: "" }} /></div>}

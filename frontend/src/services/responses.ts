@@ -43,6 +43,9 @@ export interface CustomerOrder {
 export interface CustomerOrderDetail extends CustomerOrder {
   /** Oldest first. A failed refund is left out. */
   refunds: { amount_inr: string; status: "pending" | "processed"; created_at: string }[];
+  /** It waits for a payment by the customer. False for a company order, paid by bank transfer. */
+  can_pay_online: boolean;
+  customer_email: string;
 }
 
 export interface OrderAddress {
@@ -93,7 +96,7 @@ export interface CustomerReturn {
 }
 
 export interface ConfirmedCheckout {
-  order: { order_number: string; total_inr: string; status: string; lookup_token?: string };
+  order: CustomerOrder & { customer_email: string; subtotal_inr: string; lookup_token?: string };
   payment: CheckoutPayment;
 }
 
