@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (the shop's alarms reach the owner)
+
+- **Fixed:** errors that the shop writes to its log (Razorpay or the courier does not answer, refused webhooks, a missing backup, a refund with an unknown outcome) never reached Sentry. Now they do, and Sentry mails the owner.
+- **Privacy:** ordinary log lines are no longer copied to Sentry, and email addresses in error messages are masked.
+- No migrations, no settings to change.
+
 ### 2026-12-29 (checkout when the courier is silent)
 
 - **Fixed:** when the courier did not answer, every customer waited up to 30 seconds, and a few of them could stop the shop for everyone. Now the first waits about 8 seconds and the next ones not at all; Sentry tells the owner.
