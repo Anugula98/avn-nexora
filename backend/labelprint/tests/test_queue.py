@@ -578,10 +578,12 @@ def test_purge_refuses_less_than_a_day_and_the_command_reports(staff_client, age
 
 
 def test_purge_is_scheduled_daily_and_registered(settings) -> None:
+    from celery.schedules import crontab
+
     from config.celery import app
 
     entries = {e["task"]: e["schedule"] for e in settings.CELERY_BEAT_SCHEDULE.values()}
-    assert entries["labelprint.tasks.purge_label_print_data_task"] <= 24 * 3600
+    assert isinstance(entries["labelprint.tasks.purge_label_print_data_task"], crontab)
     app.loader.import_default_modules()
     assert "labelprint.tasks.purge_label_print_data_task" in app.tasks
 

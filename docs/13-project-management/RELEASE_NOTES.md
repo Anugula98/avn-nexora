@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (daily jobs run at a fixed time)
+
+- **Fixed:** the ten daily jobs waited 24 hours from the last start of the scheduler, and every deploy started that wait again. With a deploy a day they never ran: the payment and stock checks and the clean-up of old data. They now run between 4:00 and 4:40 at night, the printer maintenance reminder at 8:00 (Indian time).
+- **Staff:** no migrations, no settings to change.
+
 ### 2026-12-29 (buying with the keyboard)
 
 - **Fixed (PROD-014):** a button that was working, such as *Add to cart* or *Confirm Order*, lost the keyboard focus, so the next Tab could start in the wrong place. It now keeps the focus and still ignores a second press.

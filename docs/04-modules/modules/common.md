@@ -151,7 +151,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Job | Task | Schedule |
 | --- | --- | --- |
-| `check-soft-link-orphans` | `common.tasks.check_soft_link_orphans_task` | every 86400 s |
+| `check-soft-link-orphans` | `common.tasks.check_soft_link_orphans_task` | daily at 04:10 (Indian time) |
 
 ### API operations
 
