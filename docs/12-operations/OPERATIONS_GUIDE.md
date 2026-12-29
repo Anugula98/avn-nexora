@@ -30,6 +30,18 @@ Running the shop day by day. It applies from the first live day; staging has no 
 - Written security exceptions and staff accounts: [security checklist](../09-security/SECURITY_CHECKLIST.md#monthly)
 - Cost and limits at Render, Neon and Cloudinary
 
+## Invoices and refunds
+
+| Case | Document | Who makes it |
+| --- | --- | --- |
+| Paid order | Invoice | The shop, after the payment |
+| Company, prepaid | Invoice after the payment; before that send a quotation | The shop |
+| Company, on credit | Invoice when the order ships, at the latest | The shop |
+| Refund of an order with an invoice | Credit note | The shop |
+| Order cancelled before it got an invoice, seller without GST | Refund receipt by email | The shop |
+| Order cancelled before it got an invoice, seller with GST | GST refund voucher | Finance; the case is in *Reconciliation mismatches* as `credit_note_missing` |
+| Returned goods without an invoice | Find out why the invoice is missing, then a credit note | Finance; same list |
+
 ## Useful commands
 
 Render → service → *Shell*, or `docker compose exec backend …`.

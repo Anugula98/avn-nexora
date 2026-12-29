@@ -6,6 +6,17 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (company invoices and refund receipts)
+
+- **Companies:** the invoice of a prepaid order is ready once the order is paid. An order on credit gets its invoice when it ships, at the latest. A cancelled order gets no first invoice.
+- **Customers:** when an order is cancelled before it got an invoice, a refund receipt comes by email. With GST the case stays listed for finance instead.
+- **Staff:** the rules are in the [operations guide](../12-operations/OPERATIONS_GUIDE.md#invoices-and-refunds). No migrations, no settings to change.
+
+### 2026-12-29 (PAN on the invoice until there is a GSTIN)
+
+- **Customers:** while the seller has no GSTIN, the invoice shows the seller's PAN and *not registered for GST*. With a GSTIN it shows the GSTIN instead, as before.
+- **Staff:** nothing to do. An invoice keeps the seller details of the day it was issued. No migrations, no settings to change.
+
 ### 2026-12-29 (real box size and weight for the courier)
 
 - **Fixed:** a parcel booked without a box size went to the courier as 20x20x20 cm. Stocked products such as filament now use the box size of the product, stacked flat for several pieces. Orders with a printed product still need the size typed in.

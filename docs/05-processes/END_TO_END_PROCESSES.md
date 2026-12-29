@@ -425,7 +425,7 @@ Stop an order before it ships and return the money.
 **When something goes wrong**
 
 - The refund fails: the order stays cancelled, finance sees *refund due* and retries from Django admin.
-- There is no invoice: the refund appears as *credit note missing*.
+- There is no invoice: without GST the customer gets a refund receipt by email; with GST the refund appears as *credit note missing*.
 - Printing has started: staff decide with *Stop print job*.
 
 ```mermaid
@@ -761,7 +761,7 @@ Agree prices and buy with internal approval.
 | Actors | Company member, approver, staff |
 | Before it starts | Verified company. |
 | Input | Products or descriptions, quantities, prices |
-| Result | Shop order, invoice on request |
+| Result | Shop order, invoice |
 | Afterwards | The order has taken the stock. On credit it can be shipped at once; finance records the bank payment. |
 | Permissions | Company members by role; `accounts.manage_order` |
 | Rules | [BR-R28](../01-business/BUSINESS_RULES.md), [BR-R29](../01-business/BUSINESS_RULES.md) |
@@ -776,7 +776,7 @@ Agree prices and buy with internal approval.
 4. The member raises a purchase order.
 5. Within their spending limit it is approved at once, otherwise by an approver.
 6. It is converted into a shop order, which takes the stock.
-7. Prepaid: the company pays within 7 days. On credit: staff ship it, and finance records the payment when it arrives.
+7. Prepaid: the company pays within 7 days and then gets the invoice. On credit: staff ship it, the invoice is issued with the shipment at the latest, and finance records the payment when it arrives.
 
 **Other paths**
 

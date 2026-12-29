@@ -600,7 +600,7 @@ Get the invoice of a company order.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `b2b.views.OrganisationOrderInvoiceView` |
 | Services | `b2b.services.issue_b2b_invoice` |
-| Related tables | `b2b.Organisation`, `b2b.OrganisationMembership`, `checkout.Seller`, `events.DomainEvent`, `invoices.Invoice`, `invoices.InvoiceCounter`, `orders.Order` |
+| Related tables | `b2b.Organisation`, `b2b.OrganisationMembership`, `b2b.PurchaseOrder`, `checkout.Seller`, `events.DomainEvent`, `invoices.Invoice`, `invoices.InvoiceCounter`, `orders.Order` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Parameters**
@@ -617,6 +617,7 @@ Get the invoice of a company order.
 | Status | Meaning |
 | --- | --- |
 | 201 | Created |
+| 400 | The input is invalid, or a business rule refuses the request |
 | 403 | Not signed in, not allowed, or the CSRF token is missing |
 | 404 | Not found, not visible to this caller, or hidden by a feature flag |
 

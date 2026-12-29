@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 32 |
+| Open | 30 |
 | Open P0 | 3 |
 | Open P1 | 19 |
-| Open P2 | 6 |
+| Open P2 | 4 |
 | Open P3 | 4 |
-| Open, confirmed blockers | 22 |
+| Open, confirmed blockers | 20 |
 | Open, potential blockers that need a check | 4 |
 | Open, non-blocking improvements | 6 |
-| Resolved | 81 |
+| Resolved | 83 |
 | Readiness areas not verified | 3 of 19 |
 | Readiness | 42% (8 of 19 areas pass) |
 
@@ -72,7 +72,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | PASS | Checked 2026-12-29: all 9 services of the Oracle server run at avnnexora.com and api.avnnexora.com, `/readyz` answers 200. The live keys count under third-party integrations |
 | Deployment | FAIL | Deploys to the Oracle server work, last `36b0612` on 2026-12-29; going back to an older version is not rehearsed ([PROD-010](#prod-010)) |
-| Performance | NOT VERIFIED | Reading pages meets the target at 25 visitors (2026-12-26); cart and checkout under load not tested ([PROD-013](#prod-013)) |
+| Performance | NOT VERIFIED | Pages and the cart meet every target at 25 visitors on the live server (2026-12-29); checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | FAIL | Sentry mails errors since 2026-12-26; no outside check of the server ([PROD-011](#prod-011)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
 | Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the server's `.env` is in no backup ([PROD-008](#prod-008)) |
@@ -125,8 +125,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | --- | --- | --- | --- | --- |
 | [PROD-017](#prod-017) | Support by email is not connected | Confirmed blocker | Blocked | Support lead |
 | [PROD-033](#prod-033) | GST on delivery charges (only once there is a GSTIN) | Non-blocking improvement | Open | Accountant |
-| [PROD-035](#prod-035) | Which document for a refund without an invoice? | Confirmed blocker | Open | Accountant |
-| [PROD-054](#prod-054) | Invoice before payment | Confirmed blocker | Open | Accountant |
 | [PROD-095](#prod-095) | Old data is never removed | Confirmed blocker | Open | Engineering |
 | [PROD-119](#prod-119) | Filaments have no photos | Non-blocking improvement | Open | Owner |
 
@@ -156,6 +154,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-029](#prod-029) | Part refund closes the order as refunded | P2 | Fixed 2026-12-21 |
 | [PROD-032](#prod-032) | The API sleeps on the free plan | P1 | Fixed 2026-12-26 |
 | [PROD-034](#prod-034) | Staff could type order and payment statuses | P1 | Fixed 2026-12-12. Other records: [PROD-085](#prod-085) |
+| [PROD-035](#prod-035) | Which document for a refund without an invoice? | P2 | Fixed 2026-12-29 |
 | [PROD-036](#prod-036) | A repeated refund could pay twice | P0 | Fixed 2026-12-13 |
 | [PROD-038](#prod-038) | Cancelling did not refund | P0 | Fixed 2026-12-13 |
 | [PROD-039](#prod-039) | Refund form looked failed after it had worked | P3 | Fixed 2026-12-13 |
@@ -173,6 +172,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-051](#prod-051) | File limit of the production Cloudinary account | P1 | Fixed 2026-12-28 |
 | [PROD-052](#prod-052) | Order emails were lost with Redis | P1 | Fixed 2026-12-16. Other mails: [PROD-097](#prod-097) |
 | [PROD-053](#prod-053) | Company admins cannot add members | P3 | Decided 2026-12-21 |
+| [PROD-054](#prod-054) | Invoice before payment | P2 | Fixed 2026-12-29 |
 | [PROD-055](#prod-055) | Admin login skipped two-step login | P0 | Fixed 2026-12-14 |
 | [PROD-056](#prod-056) | Courier requests were incomplete | P1 | Fixed 2026-12-15. The real proof is [PROD-003](#prod-003) |
 | [PROD-057](#prod-057) | Choose where to deliver | P3 | Decided 2026-12-21 |
@@ -317,7 +317,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Sign-up, reset, payment and invoice mails arrive in a real inbox, not in spam |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | The owner arranges this (2026-12-15) 2026-12-28: MX, SPF, DKIM and DMARC of avnnexora.com are in public DNS (Hostinger). Still open: proof that the mails arrive. The server uses this mailbox since 2026-12-28 (`smtp.hostinger.com`, port 587). 2026-12-29: the DNS records answer as expected; the shop's email log is empty, so there is no proof of a delivery yet. |
+| Resolution notes | The owner arranges this (2026-12-15) 2026-12-28: MX, SPF, DKIM and DMARC of avnnexora.com are in public DNS (Hostinger). Still open: proof that the mails arrive. The server uses this mailbox since 2026-12-28 (`smtp.hostinger.com`, port 587). 2026-12-29: the DNS records answer as expected; the sign-up and password reset mails arrived in the owner's inbox. Still open: the payment and invoice mails, with the test order. |
 
 ### PROD-005
 
@@ -363,7 +363,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Both checklists are signed with name and date |
 | Responsible role | Owner |
 | Status | Blocked |
-| Resolution notes | 2026-12-29: the owner sells with the PAN until there is a GSTIN. Ask the accountant first whether goods may be sold to other states without GST registration: section 24 of the CGST Act names sellers between states among those who must register whatever their turnover. The shop takes orders from every state |
+| Resolution notes | 2026-12-29: the owner sells with the PAN until there is a GSTIN. 2026-12-29, decision of the owner: GST registration follows after the launch and is no condition for it; until then the invoice shows the PAN. The accountant advises on the timing, also for sales to other states. Still open: a review of the policy pages and the invoice |
 
 ### PROD-007
 
@@ -1016,11 +1016,11 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Which document for a refund without an invoice? |
 | Priority | P2 |
 | Category | Finance |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | The case is listed for finance, but the right document is not known. |
 | Business impact | Gap in the books |
 | Technical impact | Listed as `credit_note_missing` |
-| Evidence | `payments/tests/` |
+| Evidence | `payments/tests/test_cancel_refund.py` |
 | Affected module | invoices, payments |
 | Affected file paths | `backend/payments/services.py` |
 | Root cause | Tax question |
@@ -1029,8 +1029,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | — |
 | Acceptance criteria | The answer is written into the operations guide |
 | Responsible role | Accountant |
-| Status | Open |
-| Resolution notes | Detection fixed 2026-12-16 |
+| Status | Resolved |
+| Resolution notes | Detection fixed 2026-12-16. 2026-12-29, decision of the owner: a cancelled order that never got an invoice is refunded with an emailed refund receipt (order, amount, date, reference), not a credit note. With GST, or for returned goods without an invoice, it is still listed for finance as `credit_note_missing`; with GST a refund voucher is needed. Written into the [operations guide](12-operations/OPERATIONS_GUIDE.md#invoices-and-refunds). The accountant confirms it with the GST registration |
 
 ### PROD-036
 
@@ -1453,11 +1453,11 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Invoice before payment |
 | Priority | P2 |
 | Category | Tax |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | A company member can get the invoice of an unpaid prepaid order. |
 | Business impact | Tax due without money |
 | Technical impact | — |
-| Evidence | `backend/invoices/services.py` |
+| Evidence | `b2b/tests/test_company_order_payment.py` |
 | Affected module | invoices, b2b |
 | Affected file paths | `backend/invoices/services.py` |
 | Root cause | Needed for credit terms |
@@ -1466,8 +1466,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | — |
 | Acceptance criteria | The rule is agreed and built |
 | Responsible role | Accountant |
-| Status | Open |
-| Resolution notes | 2026-12-21: also decide when a company order on credit gets its invoice. Today it gets one when the payment is recorded, or when the company asks for it. Goods may leave before that |
+| Status | Resolved |
+| Resolution notes | 2026-12-21: also decide when a company order on credit gets its invoice. Today it gets one when the payment is recorded, or when the company asks for it. Goods may leave before that. 2026-12-29, decision of the owner, built: a prepaid company order gets its invoice once it is paid; one on credit gets it when it ships at the latest, and the catch-up job issues a lost one; a cancelled order gets no first invoice. The accountant confirms it with the GST registration |
 
 ### PROD-055
 

@@ -8,7 +8,7 @@ import threading
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path, PureWindowsPath
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
 from django.core import signing
@@ -24,6 +24,9 @@ from events.services import emit
 from invoices.models import CreditNote, Invoice, InvoiceCounter
 from invoices.pdf import amount_to_inr_words, render_simple_pdf
 from orders.services import get_order_snapshot_for_invoice
+
+if TYPE_CHECKING:
+    from orders.models import Order
 
 DOWNLOAD_SALT = "invoices.download"
 DOWNLOAD_MAX_AGE_SECONDS = 300
@@ -94,6 +97,14 @@ def _seller_name(seller: dict[str, Any]) -> str:
     return f"{company} ({legal})"
 
 
+def _seller_tax_number(seller: dict[str, Any]) -> str:
+    """The GSTIN; the PAN while the seller is not registered for GST."""
+    if seller["gstin"]:
+        return f"GSTIN: {seller['gstin']}"
+    pan = f"PAN: {seller['pan']}, " if seller.get("pan") else ""
+    return f"{pan}not registered for GST"
+
+
 def _seller_contact_lines(seller: dict[str, Any]) -> list[str]:
     if "contact_email" not in seller:
         return []
@@ -113,8 +124,7 @@ def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
     lines = [
         f"{'TAX INVOICE' if with_gst else 'INVOICE'}: {invoice.invoice_number}",
         f"Order Reference: {order_number} | FY: {invoice.financial_year}",
-        f"Seller: {_seller_name(seller)} | "
-        + (f"GSTIN: {seller['gstin']}" if seller["gstin"] else "not registered for GST"),
+        f"Seller: {_seller_name(seller)} | {_seller_tax_number(seller)}",
         *_seller_contact_lines(seller),
         f"Place of Supply: {invoice.place_of_supply} | "
         f"Buyer GSTIN: {invoice.buyer_gstin or 'Unregistered'}",
@@ -325,6 +335,35 @@ def ensure_invoices_for_user(user_id: int) -> None:
             issue_invoice_for_order(order_id=oid)
         except Exception:  # noqa: BLE001
             logger.exception("Failed to issue lazy invoice for order %s", oid)
+
+
+def send_refund_receipt(order: Order, *, amount_inr: Decimal, reference: str) -> bool:
+    """Email a receipt for the refund of a cancelled order that never got an invoice (PROD-035).
+
+    A credit note corrects an invoice, so it does not fit here. False when GST is involved: that
+    refund needs a GST refund voucher, which finance makes.
+    """
+    from notifications.events import queue_email
+
+    seller = seller_snapshot(order.seller)
+    if seller["gstin"] or order.tax_inr > 0:
+        return False
+    lines = [
+        "This is your receipt for the refund of a cancelled order. No invoice was issued for it.",
+        "",
+        f"Order: {order.order_number}",
+        f"Amount refunded: ₹{amount_inr}",
+        f"Date: {timezone.localdate():%d %B %Y}",
+        f"Refund reference: {reference}",
+        "Reason: order cancelled",
+        f"Seller: {_seller_name(seller)}, {_seller_tax_number(seller)}",
+    ]
+    queue_email(
+        recipients=[order.customer_email],
+        subject=f"Refund receipt for order {order.order_number}",
+        body="\n".join(lines),
+    )
+    return True
 
 
 @transaction.atomic

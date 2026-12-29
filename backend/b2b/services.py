@@ -857,6 +857,18 @@ def get_company_gstin_for_order(order_id: int) -> str:
     return gstin.first() or ""
 
 
+def _assert_invoice_may_be_issued(order: Order) -> None:
+    """A prepaid order gets its first invoice once it is paid, a cancelled one never (PROD-054)."""
+    from payments.services import paid_order_ids
+
+    if get_invoices_for_order_ids([order.pk]):
+        return
+    if order.status == Order.STATUS_CANCELLED:
+        raise ValidationError("The order is cancelled, so it gets no invoice.")
+    if not is_credit_order(order.pk) and not paid_order_ids().filter(order_id=order.pk).exists():
+        raise ValidationError("The invoice is ready once the order is paid.")
+
+
 def issue_b2b_invoice(*, organisation_id: str, order_id: int, user: Any) -> dict[str, Any]:
     org = assert_organisation_access(organisation_id=organisation_id, user=user)
     member_ids = set(
@@ -867,6 +879,7 @@ def issue_b2b_invoice(*, organisation_id: str, order_id: int, user: Any) -> dict
     order = Order.objects.get(pk=order_id)
     if order.user_id not in member_ids:
         raise PermissionError("Order does not belong to this organisation.")
+    _assert_invoice_may_be_issued(order)
     inv = issue_invoice_for_order(order_id=order_id, buyer_gstin=org.gstin)
     return {
         "invoice_number": inv.invoice_number,

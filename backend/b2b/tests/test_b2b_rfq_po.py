@@ -17,6 +17,7 @@ from common.testing import give_stock
 from events.models import DomainEvent
 from inventory.models import InventoryMovement
 from orders.models import Order
+from payments.services import record_bank_payment
 
 User = get_user_model()
 
@@ -424,11 +425,11 @@ def test_rfq_thread_attachments_spending_limits_b2b_invoice_and_enquiries():
     assert conv.status_code == 200
     order_id = conv.json()["order_id"]
 
-    inv = ctx["c_buyer_a"].post(
-        f"/api/v1/b2b/organisations/{org_id}/orders/{order_id}/invoice/",
-        {},
-        format="json",
-    )
+    invoice_url = f"/api/v1/b2b/organisations/{org_id}/orders/{order_id}/invoice/"
+    # Prepaid: no invoice before the payment (PROD-054)
+    assert ctx["c_buyer_a"].post(invoice_url, {}, format="json").status_code == 400
+    record_bank_payment(order_id=order_id, reference="UTR-1", received_on=timezone.localdate())
+    inv = ctx["c_buyer_a"].post(invoice_url, {}, format="json")
     assert inv.status_code == 201
     assert inv.json()["buyer_gstin"] == "27AABCU9603R1ZM"
 

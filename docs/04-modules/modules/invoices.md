@@ -76,6 +76,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `read_invoice_pdf` | `invoices/services.py` | The stored PDF, or the same one rebuilt when its file is gone (hosts may wipe the disk). |
 | `issue_invoice_for_order` | `invoices/services.py` | Idempotently issue an immutable GST invoice PDF for a paid order. |
 | `ensure_invoices_for_user` | `invoices/services.py` | Issue any missing invoices for a customer's paid orders (e.g. when no worker is running). |
+| `send_refund_receipt` | `invoices/services.py` | Email a receipt for the refund of a cancelled order that never got an invoice (PROD-035). |
 | `issue_credit_note` | `invoices/services.py` | Issue a gap-free credit note linked to an existing invoice. |
 | `get_invoice_id_for_order` | `invoices/services.py` | — |
 | `generate_download_token` | `invoices/services.py` | — |
@@ -106,7 +107,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [events](events.md), [notifications](notifications.md), [orders](orders.md)
-- **Used by:** [accounting](accounting.md), [accounts](accounts.md), [b2b](b2b.md), [notifications](notifications.md), [payments](payments.md), [tax](tax.md)
+- **Used by:** [accounting](accounting.md), [accounts](accounts.md), [b2b](b2b.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [tax](tax.md)
 - **Tests** in `backend/invoices/tests/`: `test_bulk_download.py`, `test_invoices.py`
 
 <!-- generated:end -->

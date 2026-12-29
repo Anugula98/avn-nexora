@@ -19,11 +19,13 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from accounts.rbac import ROLE_FINANCE, ROLE_ORDER_MANAGER
+from checkout.models import Seller
 from integrations.payment import FakePaymentProvider
 from inventory.models import InventoryLevel
 from invoices.models import CreditNote, Invoice
 from invoices.services import issue_invoice_for_order
 from invoices.tasks import issue_invoice_for_order_task
+from notifications.models import NotificationLog
 from orders.models import Order
 from orders.services import cancel_order
 from orders.tests.test_staff_admin import _act, _paid_order, _staff
@@ -105,7 +107,23 @@ def _paid_order_without_invoice() -> Order:
         return _paid_order()
 
 
-def test_refund_without_invoice_tells_finance_that_the_credit_note_is_missing() -> None:
+def test_refund_without_invoice_or_gst_sends_the_customer_a_receipt() -> None:
+    """PROD-035: nothing to credit, so the customer gets a receipt and finance has no open point."""
+    Seller.objects.update(gstin="")
+    order = _paid_order_without_invoice()
+    # The same total without GST: the database checks that the parts add up.
+    Order.objects.filter(pk=order.pk).update(subtotal_inr=Decimal("1180.00"), tax_inr=0)
+    cancel_order(order.pk)
+    refund = Refund.objects.get()
+    [receipt] = NotificationLog.objects.filter(subject__startswith="Refund receipt")
+    assert receipt.recipient == order.customer_email
+    for part in (order.order_number, "₹1180.00", refund.provider_refund_id, "not registered"):
+        assert part in receipt.body
+    assert not CreditNote.objects.exists()
+    assert not ReconciliationMismatch.objects.exists()
+
+
+def test_refund_without_invoice_tells_finance_when_gst_was_paid() -> None:
     order = _paid_order_without_invoice()
     assert not Invoice.objects.filter(order=order).exists()
     cancel_order(order.pk)
