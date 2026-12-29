@@ -111,7 +111,8 @@ def test_refund_without_invoice_or_gst_sends_the_customer_a_receipt() -> None:
     """PROD-035: nothing to credit, so the customer gets a receipt and finance has no open point."""
     Seller.objects.update(gstin="")
     order = _paid_order_without_invoice()
-    Order.objects.filter(pk=order.pk).update(tax_inr=0)
+    # The same total without GST: the database checks that the parts add up.
+    Order.objects.filter(pk=order.pk).update(subtotal_inr=Decimal("1180.00"), tax_inr=0)
     cancel_order(order.pk)
     refund = Refund.objects.get()
     [receipt] = NotificationLog.objects.filter(subject__startswith="Refund receipt")
@@ -124,7 +125,6 @@ def test_refund_without_invoice_or_gst_sends_the_customer_a_receipt() -> None:
 
 def test_refund_without_invoice_tells_finance_when_gst_was_paid() -> None:
     order = _paid_order_without_invoice()
-    Order.objects.filter(pk=order.pk).update(tax_inr=Decimal("180.00"))
     assert not Invoice.objects.filter(order=order).exists()
     cancel_order(order.pk)
     assert Refund.objects.get().amount_inr == Decimal("1180.00")
