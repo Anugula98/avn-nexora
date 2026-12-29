@@ -63,6 +63,7 @@ CELERY_TASK_ALWAYS_EAGER = os.environ.get("E2E_CELERY_EAGER") == "1"
 CELERY_TASK_EAGER_PROPAGATES = CELERY_TASK_ALWAYS_EAGER
 # Redis, as in production: CI serves Django from three processes, and with a cache in each one's
 # memory the request limits count separately. scripts/e2e_stack.py empties it at every start.
+PRODUCT_LIST_CACHE_SECONDS = 0  # a test must see its own change at once
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
