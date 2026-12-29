@@ -10,7 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from audit.services import record_audit_event
-from cart.services import clear_cart_items, get_cart_summary
+from cart.services import clear_cart_items, get_cart_summary, pieces_by_variant
 from catalog.services import get_variants_by_ids
 from common.queueing import enqueue
 from events.models import EventType
@@ -230,11 +230,12 @@ def create_order_from_cart(
 
     from b2b.services import get_effective_unit_prices
 
+    pieces = pieces_by_variant((int(i["variant_id"]), int(i["quantity"])) for i in items)
     unit_prices = get_effective_unit_prices(
         {
-            vid: (int(item["quantity"]), Decimal(str(variants_map[vid]["price_inr"])))
-            for item in items
-            if (vid := int(item["variant_id"])) in variants_map
+            vid: (quantity, Decimal(str(variants_map[vid]["price_inr"])))
+            for vid, quantity in pieces.items()
+            if vid in variants_map
         },
         user_id=user_id,
     )
@@ -263,11 +264,11 @@ def create_order_from_cart(
 
     # Not in cart order: two carts with the same products the other way round would block each
     # other (lock order: inventory.services).
-    for item in sorted(items, key=lambda i: int(i["variant_id"])):
+    for vid, quantity in sorted(pieces.items()):
         commit_reservation(
             owner_key=owner_key,
-            variant_id=int(item["variant_id"]),
-            quantity=int(item["quantity"]),
+            variant_id=vid,
+            quantity=quantity,
             reference_id=order.order_number,
         )
 

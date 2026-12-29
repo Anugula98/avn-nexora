@@ -67,9 +67,10 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `get_or_create_cart` | `cart/services.py` | — |
 | `get_existing_cart` | `cart/services.py` | — |
 | `missing_personal_text` | `cart/services.py` | Why this cart cannot be ordered yet, or "" when every text is there. |
+| `pieces_by_variant` | `cart/services.py` | All pieces of each variant: with several texts, one product has several cart lines. |
 | `get_cart_summary` | `cart/services.py` | Read cart and re-validate current prices and stock availability. |
-| `add_or_update_cart_item` | `cart/services.py` | — |
-| `remove_cart_item` | `cart/services.py` | — |
+| `add_or_update_cart_item` | `cart/services.py` | Put a product in the cart, or set how many of it there are. |
+| `remove_cart_item` | `cart/services.py` | Take a product out of the cart: every line of it, or only ``line_id``. |
 | `merge_guest_cart` | `cart/services.py` | Merge guest session cart items into the authenticated user's cart. |
 | `handle_user_logged_in` | `cart/services.py` | — |
 | `list_wishlist` | `cart/services.py` | — |
@@ -105,6 +106,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [b2b](b2b.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [inventory](inventory.md)
 - **Used by:** [accounts](accounts.md), [checkout](checkout.md), [notifications](notifications.md), [orders](orders.md)
-- **Tests** in `backend/cart/tests/`: `test_cart.py`, `test_delivery_estimate.py`, `test_personal_text.py`, `test_query_count.py`
+- **Tests** in `backend/cart/tests/`: `test_cart.py`, `test_delivery_estimate.py`, `test_personal_text.py`, `test_query_count.py`, `test_several_texts.py`
 
 <!-- generated:end -->

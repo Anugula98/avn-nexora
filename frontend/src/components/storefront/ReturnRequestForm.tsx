@@ -16,6 +16,7 @@ export type OrderLine = {
   variant_id: number | null;
   name: string;
   variant_title: string;
+  personal_text?: string;
   quantity: number;
 };
 
@@ -48,7 +49,7 @@ export function ReturnRequestForm({ order, lines: ordered }: { order: number; li
     const form = new FormData(event.currentTarget);
     const items = lines.flatMap((line) => {
       const quantity = Number(form.get(`qty-${line.id}`));
-      return quantity > 0 ? [{ variant_id: line.variant_id, quantity }] : [];
+      return quantity > 0 ? [{ variant_id: line.variant_id, line_id: line.id, quantity }] : [];
     });
     if (!items.length) {
       setError("Choose at least one item to return.");
@@ -98,7 +99,7 @@ export function ReturnRequestForm({ order, lines: ordered }: { order: number; li
             <legend className="mb-2 text-sm font-semibold">Quantities to return</legend>
             {lines.map((line) => (
               <label key={line.id} className="flex items-center justify-between gap-4 text-sm">
-                <span className="min-w-0">{line.name} · {line.variant_title}</span>
+                <span className="min-w-0">{line.name} · {line.variant_title}{line.personal_text && ` · “${line.personal_text}”`}</span>
                 <Input type="number" inputMode="numeric" name={`qty-${line.id}`} min={0} max={line.quantity} defaultValue={0} className="w-20 shrink-0" />
               </label>
             ))}

@@ -8,6 +8,8 @@ from rest_framework import serializers
 
 
 class CartItemSerializer(serializers.Serializer):
+    # A personalised product has one line per text, so the variant does not name a line.
+    line_id = serializers.IntegerField()
     variant_id = serializers.IntegerField()
     sku = serializers.CharField()
     title = serializers.CharField()

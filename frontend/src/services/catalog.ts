@@ -167,6 +167,8 @@ export interface CompareResult {
 }
 
 export interface CartItem {
+  /** A personalised product has one line per text, so `variant_id` does not name a line. */
+  line_id: number;
   variant_id: number;
   sku: string;
   title: string;
@@ -422,7 +424,7 @@ function announceCartChange() {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(CART_CHANGED));
 }
 
-/** `personal_text` only for a personalised product; without it the cart keeps the text it has. */
+/** `personal_text` only for a personalised product: each text gets its own line in the cart. */
 export async function addToCart(variant_id: number, quantity = 1, personal_text?: string): Promise<CartSummary> {
   const cart = await apiRequest<CartSummary>("/cart/items/", {
     method: "POST",
@@ -432,14 +434,24 @@ export async function addToCart(variant_id: number, quantity = 1, personal_text?
   return cart;
 }
 
-export async function removeFromCart(variant_id: number): Promise<CartSummary> {
-  const cart = await apiRequest<CartSummary>(`/cart/items/${variant_id}/`, { method: "DELETE" });
+/** Sets how many pieces one line of the cart has. */
+export async function setCartQuantity(line: CartItem, quantity: number): Promise<CartSummary> {
+  const cart = await apiRequest<CartSummary>("/cart/items/", {
+    method: "POST",
+    body: JSON.stringify({ variant_id: line.variant_id, line_id: line.line_id, quantity }),
+  });
   announceCartChange();
   return cart;
 }
 
-export async function saveCartItemForLater(variantId: number): Promise<CartSummary> {
-  const cart = await apiRequest<CartSummary>(`/cart/items/${variantId}/save/`, { method: "POST" });
+export async function removeFromCart(line: CartItem): Promise<CartSummary> {
+  const cart = await apiRequest<CartSummary>(`/cart/items/${line.variant_id}/?line=${line.line_id}`, { method: "DELETE" });
+  announceCartChange();
+  return cart;
+}
+
+export async function saveCartItemForLater(line: CartItem): Promise<CartSummary> {
+  const cart = await apiRequest<CartSummary>(`/cart/items/${line.variant_id}/save/?line=${line.line_id}`, { method: "POST" });
   announceCartChange();
   return cart;
 }

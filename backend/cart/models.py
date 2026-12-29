@@ -22,11 +22,12 @@ class CartItem(models.Model):
     quantity = models.PositiveIntegerField(default=1)
     unit_price_snapshot = models.DecimalField(max_digits=12, decimal_places=2)
     # What the customer wants on a personalised product, the same on every piece of this line.
+    # The same product with another text is another line.
     personal_text = models.CharField(max_length=120, blank=True, default="", db_default="")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = [("cart", "variant_id")]
+        unique_together = [("cart", "variant_id", "personal_text")]
         ordering = ["id"]
         constraints = [
             *positive("cartitem", "quantity"),

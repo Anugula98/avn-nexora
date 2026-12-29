@@ -563,7 +563,7 @@ makes for a foreign key or an indexed column.
 
 - `cartitem_quantity_gt0`: CHECK (AND: ('quantity__gt', Decimal('0')))
 - `cartitem_unit_price_snapshot_gte0`: CHECK (AND: ('unit_price_snapshot__gte', Decimal('0')))
-- UNIQUE (cart, variant_id)
+- UNIQUE (cart, variant_id, personal_text)
 
 | Index | Columns |
 | --- | --- |

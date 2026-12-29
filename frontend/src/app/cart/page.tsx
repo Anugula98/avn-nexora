@@ -15,9 +15,12 @@ import { useOrderingPaused } from "@/hooks/useOrderingPaused";
 import { formatPrice, hasGst } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
-import { addToCart, cartDeliveryNote, getCart, removeFromCart, saveCartItemForLater, type CartSummary } from "@/services/catalog";
+import { cartDeliveryNote, getCart, removeFromCart, saveCartItemForLater, setCartQuantity, type CartItem, type CartSummary } from "@/services/catalog";
 
 const MAX_QUANTITY = 10; // the server's limit for one product
+
+/** Tells the lines apart for a screen reader, also when one product is there with several texts. */
+const nameOf = (item: CartItem) => [item.product_name, item.title, item.personal_text].filter(Boolean).join(", ");
 
 export default function CartPage() {
   const [cart, setCart] = useState<CartSummary | null>(null);
@@ -38,17 +41,17 @@ export default function CartPage() {
   }, []);
   useEffect(load, [load]);
 
-  async function handleQty(variantId: number, quantity: number) {
+  async function handleQty(line: CartItem, quantity: number) {
     const before = cart;
     const mine = ++change.current; // after quick clicks only the answer to the last one counts
     setError(null);
     setNotice(null);
     setCounting(true);
     setCart((now) => now && {
-      ...now, items: now.items.map((item) => (item.variant_id === variantId ? { ...item, quantity } : item)),
+      ...now, items: now.items.map((item) => (item.line_id === line.line_id ? { ...item, quantity } : item)),
     });
     try {
-      const updated = await addToCart(variantId, quantity);
+      const updated = await setCartQuantity(line, quantity);
       if (mine === change.current) setCart(updated);
     } catch (err) {
       if (mine !== change.current) return;
@@ -60,10 +63,10 @@ export default function CartPage() {
   }
 
   /** Takes a product out of the cart: removed, or moved to the wishlist. */
-  async function takeOut(variantId: number, act: () => Promise<CartSummary>, done: typeof notice, failed: (err: unknown) => typeof error) {
+  async function takeOut(line: CartItem, act: () => Promise<CartSummary>, done: typeof notice, failed: (err: unknown) => typeof error) {
     setError(null);
     setNotice(null);
-    setMoving(variantId);
+    setMoving(line.line_id);
     try {
       setCart(await act());
       setNotice(done);
@@ -106,7 +109,7 @@ export default function CartPage() {
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <ul aria-label="Products in your cart" className="divide-y divide-border rounded-lg border border-border bg-surface px-4 sm:px-6">
             {cart.items.map((item) => (
-              <li key={item.variant_id} className="grid gap-4 py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+              <li key={item.line_id} className="grid gap-4 py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="flex min-w-0 gap-4">
                   {!item.image_url && item.product_type === "filament" && item.colour_hex ? (
                     <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-md bg-muted"><SpoolPicture colour={item.colour_hex} /></span>
@@ -124,8 +127,8 @@ export default function CartPage() {
                 </div>
                 <div className="flex items-center justify-between gap-4 sm:justify-end">
                   <QuantityStepper
-                    label={`Quantity for ${item.product_name}, ${item.title}`} value={item.quantity} max={MAX_QUANTITY}
-                    disabled={moving !== null} onChange={(quantity) => void handleQty(item.variant_id, quantity)}
+                    label={`Quantity for ${nameOf(item)}`} value={item.quantity} max={MAX_QUANTITY}
+                    disabled={moving !== null} onChange={(quantity) => void handleQty(item, quantity)}
                   />
                   <p className={cn("min-w-24 text-right font-display text-lg font-bold tabular-nums", counting && "opacity-50")}>
                     {formatPrice(item.line_total_inr)}
@@ -135,25 +138,25 @@ export default function CartPage() {
                   <Button
                     variant="ghost" size="sm" disabled={moving !== null}
                     onClick={() => void takeOut(
-                      item.variant_id, () => saveCartItemForLater(item.variant_id),
+                      item, () => saveCartItemForLater(item),
                       { text: "Item moved to your wishlist.", wishlist: true },
                       (err) => err instanceof ApiError && [401, 403].includes(err.status)
                         ? { text: "Sign in to save an item for later.", signIn: true } : { text: "Could not save the item for later." }
                     )}
                   >
                     <icons.wishlist size={16} aria-hidden="true" />
-                    Save for later<span className="sr-only">: {item.product_name}, {item.title}</span>
+                    Save for later<span className="sr-only">: {nameOf(item)}</span>
                   </Button>
                   <Button
                     variant="ghost" size="sm" disabled={moving !== null}
                     onClick={() => void takeOut(
-                      item.variant_id, () => removeFromCart(item.variant_id),
-                      { text: `${item.product_name} removed from your cart.` },
+                      item, () => removeFromCart(item),
+                      { text: `${item.product_name}${item.personal_text ? ` “${item.personal_text}”` : ""} removed from your cart.` },
                       (err) => ({ text: err instanceof ApiError ? err.message : "Could not remove item." })
                     )}
                   >
                     <icons.remove size={16} aria-hidden="true" />
-                    Remove<span className="sr-only">: {item.product_name}, {item.title}</span>
+                    Remove<span className="sr-only">: {nameOf(item)}</span>
                   </Button>
                 </div>
               </li>

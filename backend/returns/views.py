@@ -32,6 +32,10 @@ from returns.models import ReturnPhoto, ReturnRequest
 class ReturnLineInput(serializers.Serializer):
     variant_id = serializers.IntegerField(min_value=1)
     quantity = serializers.IntegerField(min_value=1, max_value=10000)
+    line_id = serializers.IntegerField(
+        min_value=1, required=False,
+        help_text="The order line, when an order has the product several times.",
+    )
 
 
 class ReturnRequestInput(serializers.Serializer):
@@ -186,9 +190,24 @@ class ReturnRequestCreateView(APIView):
         if order is None:
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
         quantities: dict[int | None, int] = {}
-        for line in order.lines.all():
+        on_line = {line.pk: line for line in order.lines.all()}
+        for line in on_line.values():
             quantities[line.variant_id] = quantities.get(line.variant_id, 0) + line.quantity
+        of_line: dict[int, int] = {}
         for item in data["items"]:
+            if line_id := item.get("line_id"):
+                chosen = on_line.get(line_id)
+                of_line[line_id] = of_line.get(line_id, 0) + item["quantity"]
+                if chosen is None or chosen.variant_id != item["variant_id"]:
+                    return Response(
+                        {"detail": "This product is not part of the order."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                if of_line[line_id] > chosen.quantity:
+                    return Response(
+                        {"detail": "A return quantity exceeds the quantity purchased."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
             variant_id = item["variant_id"]
             remaining = quantities.get(variant_id, 0) - item["quantity"]
             if remaining < 0:

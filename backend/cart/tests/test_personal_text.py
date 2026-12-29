@@ -60,8 +60,9 @@ def test_the_cart_keeps_the_text_when_only_the_number_changes(bookmark: ProductV
     )
     item = put(client, bookmark, quantity=3).json()["items"][0]
     assert (item["personal_text"], item["quantity"]) == ("Kavya R", 3)
-    item = put(client, bookmark, personal_text="काव्या").json()["items"][0]
-    assert item["personal_text"] == "काव्या"
+    # Another text is another line.
+    items = put(client, bookmark, personal_text="काव्या").json()["items"]
+    assert [row["personal_text"] for row in items] == ["Kavya R", "काव्या"]
 
 
 def test_a_text_for_another_product_is_dropped(bookmark: ProductVariant) -> None:

@@ -13,8 +13,6 @@ export interface PublicSeller {
 
 /** The last three are as the product is now, and empty for a custom print. */
 export interface CustomerOrderLine extends OrderLine {
-  /** What the customer wrote for a personalised product. */
-  personal_text?: string;
   line_total_inr: string;
   /** Empty when the product is no longer in the shop. */
   product_slug: string;

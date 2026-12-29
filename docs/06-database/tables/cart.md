@@ -56,7 +56,7 @@ A variant and quantity in a cart.
 
 - `cartitem_quantity_gt0`: CHECK (AND: ('quantity__gt', Decimal('0')))
 - `cartitem_unit_price_snapshot_gte0`: CHECK (AND: ('unit_price_snapshot__gte', Decimal('0')))
-- UNIQUE (cart, variant_id)
+- UNIQUE (cart, variant_id, personal_text)
 
 **Soft links** (an ID without a foreign key, checked daily)
 

@@ -33,6 +33,7 @@ Example 200 response (`CartSummary`):
   "cart_id": 1,
   "items": [
     {
+      "line_id": 1,
       "variant_id": 1,
       "sku": "text",
       "title": "text",
@@ -45,8 +46,7 @@ Example 200 response (`CartSummary`):
       "stock_status": "text",
       "product_type": "text",
       "image_url": "text",
-      "colour_hex": "text",
-      "personal_text_label": "text"
+      "colour_hex": "text"
     }
   ],
   "subtotal_inr": "499.00",
@@ -100,7 +100,7 @@ Add a variant to the cart or change its quantity.
 | Related tables | `cart.Cart`, `cart.CartItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `inventory.ReorderRule` |
 | Called by | `frontend/src/services/catalog.ts` |
 
-**Request body**: the schema does not describe it. The code reads `variant_id`, `quantity`, `personal_text`.
+**Request body**: the schema does not describe it. The code reads `variant_id`, `quantity`, `line_id`, `personal_text`.
 
 Example request:
 
@@ -108,6 +108,7 @@ Example request:
 {
   "variant_id": "…",
   "quantity": "…",
+  "line_id": "…",
   "personal_text": "…"
 }
 ```
@@ -126,6 +127,7 @@ Example 200 response (`CartSummary`):
   "cart_id": 1,
   "items": [
     {
+      "line_id": 1,
       "variant_id": 1,
       "sku": "text",
       "title": "text",
@@ -138,8 +140,7 @@ Example 200 response (`CartSummary`):
       "stock_status": "text",
       "product_type": "text",
       "image_url": "text",
-      "colour_hex": "text",
-      "personal_text_label": "text"
+      "colour_hex": "text"
     }
   ],
   "subtotal_inr": "499.00",
@@ -167,6 +168,7 @@ Remove a variant from the cart.
 
 | Name | In | Type | Required | Notes |
 | --- | --- | --- | --- | --- |
+| `line` | query | integer | No | Only this line of the cart. Without it, every line of the product. |
 | `variant_id` | path | integer | Yes | — |
 
 **Responses**
@@ -182,6 +184,7 @@ Example 200 response (`CartSummary`):
   "cart_id": 1,
   "items": [
     {
+      "line_id": 1,
       "variant_id": 1,
       "sku": "text",
       "title": "text",
@@ -194,8 +197,7 @@ Example 200 response (`CartSummary`):
       "stock_status": "text",
       "product_type": "text",
       "image_url": "text",
-      "colour_hex": "text",
-      "personal_text_label": "text"
+      "colour_hex": "text"
     }
   ],
   "subtotal_inr": "499.00",
@@ -223,6 +225,7 @@ Move a cart item to the wishlist.
 
 | Name | In | Type | Required | Notes |
 | --- | --- | --- | --- | --- |
+| `line` | query | integer | No | Only this line of the cart. Without it, every line of the product. |
 | `variant_id` | path | integer | Yes | — |
 
 **Request body**: none described by the schema or read by name.
@@ -242,6 +245,7 @@ Example 200 response (`CartSummary`):
   "cart_id": 1,
   "items": [
     {
+      "line_id": 1,
       "variant_id": 1,
       "sku": "text",
       "title": "text",
@@ -254,8 +258,7 @@ Example 200 response (`CartSummary`):
       "stock_status": "text",
       "product_type": "text",
       "image_url": "text",
-      "colour_hex": "text",
-      "personal_text_label": "text"
+      "colour_hex": "text"
     }
   ],
   "subtotal_inr": "499.00",

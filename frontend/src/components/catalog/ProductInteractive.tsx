@@ -144,7 +144,7 @@ function PersonalText() {
   return (
     <Field
       label={product.personal_text_label}
-      hint={`Up to ${longest} characters. We print it exactly as you write it, on every piece. For a second text, choose another colour or place a second order.`}
+      hint={`Up to ${longest} characters. We print it exactly as you write it, on every piece. For another text, add this one, then write the next one and add it too.`}
       error={textMissing ? "Write the text first." : undefined}
     >
       <Input

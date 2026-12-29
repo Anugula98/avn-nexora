@@ -4336,6 +4336,11 @@ paths:
     delete:
       operationId: cart_items_destroy
       parameters:
+      - in: query
+        name: line
+        schema:
+          type: integer
+        description: Only this line of the cart. Without it, every line of the product.
       - in: path
         name: variant_id
         schema:
@@ -4357,6 +4362,11 @@ paths:
     post:
       operationId: cart_items_save_create
       parameters:
+      - in: query
+        name: line
+        schema:
+          type: integer
+        description: Only this line of the cart. Without it, every line of the product.
       - in: path
         name: variant_id
         schema:
@@ -10632,6 +10642,8 @@ components:
     CartItem:
       type: object
       properties:
+        line_id:
+          type: integer
         variant_id:
           type: integer
         sku:
@@ -10669,6 +10681,7 @@ components:
         personal_text:
           type: string
       required:
+      - line_id
       - variant_id
       - sku
       - title
@@ -18561,6 +18574,10 @@ components:
           type: integer
           maximum: 10000
           minimum: 1
+        line_id:
+          type: integer
+          minimum: 1
+          description: The order line, when an order has the product several times.
       required:
       - quantity
       - variant_id
