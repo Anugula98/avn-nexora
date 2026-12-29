@@ -29,6 +29,7 @@ STEPS_DONE = {
     EmailTemplate.EVENT_ORDER_PROCESSING: 2,
     EmailTemplate.EVENT_ORDER_SHIPPED: 3,
     EmailTemplate.EVENT_OUT_FOR_DELIVERY: 3,
+    EmailTemplate.EVENT_DELIVERY_FAILED: 3,
     EmailTemplate.EVENT_ORDER_DELIVERED: 4,
 }
 HEADINGS = {
@@ -51,11 +52,13 @@ HEADINGS = {
     EmailTemplate.EVENT_QUOTE_EXPIRING: "Your quote ends soon",
     EmailTemplate.EVENT_WELCOME: "Welcome",
     EmailTemplate.EVENT_ORDER_ALERT: "You have a new order",
+    EmailTemplate.EVENT_DELIVERY_FAILED: "The courier could not deliver",
+    EmailTemplate.EVENT_DELIVERY_FAILED_ALERT: "A delivery failed",
 }
 #: Emails that repeat neither the products nor the amounts.
 SHORT = {EmailTemplate.EVENT_INVOICE_READY, EmailTemplate.EVENT_REVIEW_REQUEST}
 #: Emails to the shop itself: no greeting to the customer and no "need help".
-TO_THE_SHOP = {EmailTemplate.EVENT_ORDER_ALERT}
+TO_THE_SHOP = {EmailTemplate.EVENT_ORDER_ALERT, EmailTemplate.EVENT_DELIVERY_FAILED_ALERT}
 #: Emails that say where the parcel goes.
 WITH_ADDRESS = {
     EmailTemplate.EVENT_ORDER_PAID,
@@ -63,6 +66,8 @@ WITH_ADDRESS = {
     EmailTemplate.EVENT_ORDER_SHIPPED,
     EmailTemplate.EVENT_OUT_FOR_DELIVERY,
     EmailTemplate.EVENT_ORDER_ALERT,
+    EmailTemplate.EVENT_DELIVERY_FAILED,
+    EmailTemplate.EVENT_DELIVERY_FAILED_ALERT,
 }
 
 #: Emails that are not about one order.

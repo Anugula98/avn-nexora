@@ -16,7 +16,7 @@ from notifications.design import HEADINGS, _blocks, html_email, rupees
 from notifications.events import notify_order, queue_email
 from notifications.models import EmailTemplate, NotificationLog
 from notifications.services import DEFAULT_TEMPLATES, template_problem
-from orders.models import Order
+from orders.models import Order, OrderAddress
 from orders.services import cancel_order, transition
 from payments.services import expire_unpaid_orders
 from returns.services import (
@@ -142,11 +142,12 @@ def _shipped() -> Order:
     return order
 
 
-def _courier(status: str, key: str, days_ago: int = 0) -> None:
+def _courier(status: str, key: str, days_ago: int = 0, note: str = "") -> None:
     record_tracking_event(
         awb_number="AWB-9",
         courier_status=status,
         event_key=key,
+        description=note,
         occurred_at=timezone.now() - timedelta(days=days_ago),
     )
 
@@ -162,6 +163,62 @@ def test_old_news_from_the_courier_is_not_told(send):
     _shipped()
     send(lambda: _courier("out_for_delivery", "1", days_ago=2))
     assert mail.outbox == []
+
+
+def _alerts_to(address: str) -> None:
+    Seller.objects.update_or_create(
+        is_default=True,
+        defaults={"order_alert_emails": address, "contact_email": ""},
+    )
+
+
+def test_a_failed_delivery_is_told_to_the_customer_and_the_shop_once(send):
+    order = _shipped()
+    OrderAddress.objects.create(
+        order=order,
+        recipient_name="Asha Rao",
+        line1="12 Example Road",
+        city="Bengaluru",
+        state="Karnataka",
+        pin_code="560001",
+        phone="9000000000",
+    )
+    _alerts_to("shop@demo.invalid")
+    note = "Customer not available"
+    send(lambda: (_courier("undelivered", "1", note=note), _courier("Undelivered", "2")))
+    told = {email.to[0]: email for email in mail.outbox}
+    assert len(mail.outbox) == 2
+    customer, shop = told["a@demo.invalid"], told["shop@demo.invalid"]
+    assert customer.subject == f"The courier could not deliver your order {order.order_number}"
+    assert note in customer.body and "AWB-9" in customer.body
+    assert shop.subject == f"Delivery failed: order {order.order_number}"
+    assert note in shop.body and "9000000000" in shop.body and "/orders/order/" in shop.body
+
+
+def test_a_failed_delivery_is_told_once_without_an_address_for_alerts(send):
+    _shipped()
+    _alerts_to("")
+    send(lambda: (_courier("undelivered", "1"), _courier("undelivered-2nd attempt", "2")))
+    assert [email.to for email in mail.outbox] == [["a@demo.invalid"]]
+    assert "Note from the courier" not in mail.outbox[0].body
+
+
+def test_an_old_failed_delivery_or_one_of_a_delivered_order_is_not_told(send):
+    order = _shipped()
+    send(lambda: _courier("undelivered", "1", days_ago=2))
+    assert mail.outbox == []
+    Order.objects.filter(pk=order.pk).update(status=Order.STATUS_DELIVERED)
+    send(lambda: _courier("undelivered", "2"))
+    assert mail.outbox == []
+
+
+def test_the_next_failed_attempt_is_told_again(send):
+    _shipped()
+    _alerts_to("shop@demo.invalid")
+    send(lambda: _courier("undelivered", "1"))
+    NotificationLog.objects.update(created_at=timezone.now() - timedelta(days=1))
+    send(lambda: _courier("undelivered", "2"))
+    assert len(mail.outbox) == 2
 
 
 def test_a_refused_return_is_told_and_not_as_a_delivery(tmp_path, settings, send):
