@@ -13,18 +13,34 @@ import { formatDate } from "@/lib/date";
 import { signInHref } from "@/lib/safeNext";
 import { ApiError } from "@/services/api";
 import { getMyReview, getReviews, sendReview, type MyReview, type RatingSummary, type ReviewList } from "@/services/reviews";
-import { panelClass, panelTitle } from "./ProductSections";
+import { panelTitle } from "./ProductSections";
 import { reviewCount, Stars } from "./Stars";
 import { usePages } from "./usePages";
 
 /** Published reviews of buyers, and the form for one who received this product. */
-export function ProductReviews({ slug, first }: { slug: string; first: ReviewList | null }) {
+export function ProductReviews({ slug, first, ideas = [] }: { slug: string; first: ReviewList | null; ideas?: string[] }) {
   const { rows, hasMore, more, state } = usePages(first, (page) => getReviews(slug, page));
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className={`${panelClass} mt-5 scroll-mt-6 px-7 py-[1.625rem]`}>
+    <section id="reviews" aria-labelledby="reviews-title" className="min-w-0 scroll-mt-6 bg-surface px-5 py-6 wide:px-7">
       <h2 id="reviews-title" className={`${panelTitle} mb-3`}>Reviews</h2>
       {!first && <p className="text-muted-foreground">Reviews could not be loaded. Try again in a minute.</p>}
-      {first?.summary.average === null && <p className="text-muted-foreground">No reviews yet.</p>}
+      {first?.summary.average === null && (
+        <>
+          <p className="text-muted-foreground">No reviews yet.</p>
+          {ideas.length > 0 && (
+            <>
+              <h3 id="review-ideas" className="mb-2 mt-4 font-semibold">Ideas for your review</h3>
+              <ul aria-labelledby="review-ideas" className="grid gap-2">
+                {ideas.map((idea) => (
+                  <li key={idea} className="flex gap-2.5 leading-snug">
+                    <icons.check size={20} className="shrink-0 text-success" aria-hidden="true" />{idea}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      )}
       {first?.summary.average != null && <Summary summary={first.summary} average={first.summary.average} />}
       <WriteReview slug={slug} />
       {rows.length > 0 && (

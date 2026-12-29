@@ -5,23 +5,43 @@ import { useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { icons } from "@/components/ui/icons";
 import { Textarea } from "@/components/ui/textarea";
 import { useSignedIn } from "@/hooks/useSignedIn";
 import { formatDate } from "@/lib/date";
+import type { CommonQuestion } from "@/lib/productDetails";
 import { signInHref } from "@/lib/safeNext";
 import { ApiError } from "@/services/api";
 import { askQuestion, getQuestions, type QuestionList } from "@/services/reviews";
-import { panelClass, panelTitle } from "./ProductSections";
+import { panelTitle } from "./ProductSections";
 import { usePages } from "./usePages";
 
 /** Questions of customers with the shop's answers. A new one shows once it is answered. */
-export function ProductQuestions({ slug, first }: { slug: string; first: QuestionList | null }) {
+export function ProductQuestions({ slug, first, common = [] }: {
+  slug: string;
+  first: QuestionList | null;
+  /** Answered from the product's own specifications. */
+  common?: CommonQuestion[];
+}) {
   const { rows, hasMore, more, state } = usePages(first, (page) => getQuestions(slug, page));
   return (
-    <section id="questions" aria-labelledby="questions-title" className={`${panelClass} mt-5 scroll-mt-6 px-7 py-[1.625rem]`}>
+    <section id="questions" aria-labelledby="questions-title" className="min-w-0 scroll-mt-6 bg-surface px-5 py-6 wide:px-7">
       <h2 id="questions-title" className={`${panelTitle} mb-3`}>Questions and answers</h2>
       {!first && <p className="text-muted-foreground">Questions could not be loaded. Try again in a minute.</p>}
-      {first && rows.length === 0 && <p className="text-muted-foreground">No questions yet.</p>}
+      {common.length > 0 && (
+        <div className="mb-4 divide-y divide-border overflow-hidden rounded-button border border-border">
+          {common.map(({ question, answer }, index) => (
+            <details key={question} name="common-questions" open={index === 0} className="group">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 font-semibold hover:bg-muted focus-visible:outline-offset-[-3px] [&::-webkit-details-marker]:hidden">
+                {question}
+                <icons.down size={20} className="shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <p className="px-4 pb-3.5 text-muted-foreground">{answer}</p>
+            </details>
+          ))}
+        </div>
+      )}
+      {first && rows.length === 0 && <p className="text-muted-foreground">{common.length ? "No questions from customers yet." : "No questions yet."}</p>}
       {rows.length > 0 && (
         <ul aria-label="Answered questions" className="divide-y divide-border">
           {rows.map((row) => (

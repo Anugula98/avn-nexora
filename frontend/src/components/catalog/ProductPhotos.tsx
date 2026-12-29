@@ -5,8 +5,9 @@ import { useRef, useState } from "react";
 import { FallbackImage } from "@/components/media/FallbackImage";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Modal } from "@/components/ui/dialog";
-import { icons } from "@/components/ui/icons";
+import { factIcons, icons } from "@/components/ui/icons";
 import { useCanRun3D } from "@/hooks/useCanRun3D";
+import { quickFacts } from "@/lib/productDetails";
 import { cn } from "@/lib/utils";
 import { resolvePublicBackendUrl } from "@/services/api";
 import type { Turntable } from "@/three/turntable";
@@ -26,12 +27,13 @@ const roundButton =
 
 /** The pictures of the chosen variant and its 3D view. */
 export function ProductPhotos() {
-  const { product, card, look: variant, pictures } = useProductChoice();
+  const { product, preview, card, look: variant, pictures } = useProductChoice();
   const zoom = useRef<HTMLDialogElement>(null);
   const turntable = useRef<Turntable | null>(null);
   // Kept when another colour is chosen: the close-up of red becomes the close-up of black.
   const [picked, setPicked] = useState(0);
   const [wants3D, setWants3D] = useState(false);
+  const [closeUp, setCloseUp] = useState(false);
 
   const index = Math.min(picked, Math.max(0, pictures.length - 1));
   const active = pictures.at(index);
@@ -51,18 +53,35 @@ export function ProductPhotos() {
   }
 
   const thing = product.product_type === "filament" ? "spool" : "product";
+  const facts = preview ? [] : quickFacts(product);
   return (
-    <div className="min-w-0">
-      <div className="relative rounded-[1.125rem] bg-[linear-gradient(120deg,#17cdf4,#2a4d86_45%,#8a4dff)] p-0.5">
-        <div className="relative grid aspect-[6/5] w-full place-items-center overflow-hidden rounded-lg text-muted-foreground [background:var(--stage)]">
+    // On the product page the picture is as high as the buying area beside it.
+    <div className={cn("min-w-0", !preview && "flex flex-col bg-surface")}>
+      <div className={cn("relative", preview ? "rounded-[1.125rem] bg-[linear-gradient(120deg,#17cdf4,#2a4d86_45%,#8a4dff)] p-0.5" : "flex-1")}>
+        <div className={cn(
+          "relative grid aspect-[6/5] w-full place-items-center overflow-hidden text-muted-foreground [background:var(--stage)]",
+          preview ? "rounded-lg" : "wide:aspect-auto wide:h-full wide:min-h-[28rem]",
+        )}>
           {show3D ? (
             <div className="absolute inset-0">
               {glb && can3D ? <ProductViewer3D url={resolvePublicBackendUrl(glb)} name={product.name} /> : card.model && (
                 <>
-                  <MaterialView card={card} variant={variant} drag viewRef={turntable} zoom={1.05} />
+                  <MaterialView card={card} variant={variant} drag viewRef={turntable} zoom={closeUp ? 1.9 : 1.05} />
                   <p className="absolute left-3 top-3 rounded-md bg-surface px-3 py-1 text-sm text-foreground">
                     Illustration, not the exact product
                   </p>
+                  {can3D && !preview && (
+                    <div role="group" aria-label="Size of the picture" className="absolute bottom-3 left-3 flex overflow-hidden rounded-button border border-border bg-surface text-foreground">
+                      {([["Full view", false], ["Close-up", true]] as const).map(([label, close]) => (
+                        <button
+                          key={label} type="button" aria-pressed={closeUp === close} onClick={() => setCloseUp(close)}
+                          className="min-h-11 px-4 text-[0.9375rem] font-semibold hover:bg-muted focus-visible:outline-offset-[-3px] aria-pressed:bg-selected aria-pressed:text-primary"
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {can3D && (
                     <div className="absolute bottom-3 right-3 flex gap-2">
                       {([["Rotate left", icons.left, -STEP], ["Rotate right", icons.right, STEP]] as const).map(([label, Icon, step]) => (
@@ -79,15 +98,17 @@ export function ProductPhotos() {
               )}
             </div>
           ) : photo ? (
-            <button type="button" className="absolute inset-0 cursor-zoom-in focus-visible:outline-offset-[-4px]" aria-label="Enlarge product image" onClick={() => zoom.current?.showModal()}>
-              <FallbackImage
-                src={photo.src} srcSet={photo.srcSet} sizes="(max-width: 900px) 100vw, 690px" alt={alt}
-                width={1200} height={1000} fetchPriority="high"
-                fallback={<icons.noImage size={24} className="mx-auto" aria-hidden="true" />}
-                className={cn("h-full w-full", card.fillFrame || active?.role === "lifestyle" ? "object-cover" : "object-contain")}
-              />
+            <>
+              <button type="button" className="absolute inset-0 cursor-zoom-in focus-visible:outline-offset-[-4px]" aria-label="Enlarge product image" onClick={() => zoom.current?.showModal()}>
+                <FallbackImage
+                  src={photo.src} srcSet={photo.srcSet} sizes="(max-width: 900px) 100vw, 690px" alt={alt}
+                  width={1200} height={1000} fetchPriority="high"
+                  fallback={<icons.noImage size={24} className="mx-auto" aria-hidden="true" />}
+                  className={cn("h-full w-full", card.fillFrame || active?.role === "lifestyle" ? "object-cover" : "object-contain")}
+                />
+              </button>
               {card.printed && active?.is_illustration && <span className="preview-tag">3D preview</span>}
-            </button>
+            </>
           ) : <icons.noImage size={24} aria-hidden="true" />}
         </div>
         {!show3D && pictures.length > 1 && (
@@ -103,7 +124,7 @@ export function ProductPhotos() {
       </div>
 
       {pictures.length > 1 && (
-        <div role="group" aria-label="Pictures" className="mt-3 grid grid-cols-4 gap-3">
+        <div role="group" aria-label="Pictures" className={cn("grid grid-cols-4", preview ? "mt-3 gap-3" : "gap-2 border-t border-border p-3")}>
           {pictures.map((item, at) => (
             <button
               key={item.id} type="button" aria-label={item.alt_text || `Picture ${at + 1}`}
@@ -119,14 +140,32 @@ export function ProductPhotos() {
         </div>
       )}
       {photo && can3D && (
-        <Button variant={show3D ? "default" : "outline"} className="mt-3" aria-pressed={show3D} onClick={() => setWants3D(!wants3D)}>
+        <Button variant={show3D ? "default" : "outline"} className={preview ? "mt-3" : "m-3 self-start"} aria-pressed={show3D} onClick={() => setWants3D(!wants3D)}>
           <icons.view3d size={20} aria-hidden="true" /> View in 3D
         </Button>
       )}
       {!show3D && active?.is_illustration && (
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className={cn("text-sm text-muted-foreground", preview ? "mt-3" : "border-t border-border px-4 py-3")}>
           Pictures are 3D illustrations. The {thing} you receive may look different.
         </p>
+      )}
+
+      {facts.length > 0 && (
+        <ul aria-label="Quick facts" className="flex flex-wrap gap-px border-t border-border bg-border">
+          {facts.map((fact) => {
+            const Icon = fact.code === "max_print_speed" ? factIcons.speed! : factIcons.heat!;
+            return (
+              <li key={fact.code} className="min-w-0 flex-[1_0_calc(50%-1px)] wide:flex-[1_0_0%]">
+                <a href={`#${fact.section}`} className="block h-full bg-surface px-4 py-3.5 hover:bg-muted focus-visible:outline-offset-[-3px]">
+                  <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Icon size={16} className="shrink-0 text-primary" aria-hidden="true" />{fact.name}
+                  </span>
+                  <strong className="mt-0.5 block font-display text-lg font-bold tracking-[-0.02em]">{fact.value}</strong>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       {photo && (

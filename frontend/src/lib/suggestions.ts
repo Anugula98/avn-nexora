@@ -13,15 +13,16 @@ export const goesWith: Record<string, string[]> = {
 const ROW = 4;
 
 /**
- * Two rows of four without repeats. `related`: products of the same type, nearest first. `more`: in
- * turn one of each other kind, filled up with the rest of the same type; only what can be bought.
+ * Twelve products without repeats, what can be bought first. `related`: four of the same type,
+ * nearest first. `more`: up to four of the other kinds in turn, only what can be bought, then the
+ * rest of the same type, up to eight in all.
  */
 export function pickSuggestions(product: Product, sameType: Product[], otherKinds: Product[][]): { related: Product[]; more: Product[] } {
   const same = new Map(sameType.map((item) => [item.id, item]));
   same.delete(product.id);
-  const near = [...same.values()];
   const canBuy = (item: Product) => item.variants.some((variant) => variant.stock_status === "in_stock");
+  const near = [...same.values()].sort((a, b) => Number(canBuy(b)) - Number(canBuy(a)));
   const kinds = otherKinds.map((items) => items.filter(canBuy));
   const inTurn = Array.from({ length: ROW }, (_, place) => kinds.flatMap((items) => items[place] ?? [])).flat();
-  return { related: near.slice(0, ROW), more: [...inTurn, ...near.slice(ROW).filter(canBuy)].slice(0, ROW) };
+  return { related: near.slice(0, ROW), more: [...inTurn.slice(0, ROW), ...near.slice(ROW)].slice(0, 2 * ROW) };
 }
