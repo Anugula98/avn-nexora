@@ -77,7 +77,13 @@ describe("seller details", () => {
   it("leaves out what an unregistered seller does not have", async () => {
     mockApi([{ path: "/orders/AVN-1/", body: { ...order, seller: { ...seller, trade_name: "", gstin: "" } } }]);
     render(<OrderDetails number="AVN-1" />);
-    expect((await screen.findByText(/Sold by/)).textContent).toBe("Sold by DEMO Legal Pvt Ltd");
+    expect((await screen.findByText(/Sold by/)).textContent).toBe("Sold by AVN Nexora (DEMO Legal Pvt Ltd)");
+  });
+
+  it("shows only the company name when the API sends no legal name", async () => {
+    mockApi([{ path: "/orders/AVN-1/", body: { ...order, seller: { ...seller, legal_name: "", gstin: "" } } }]);
+    render(<OrderDetails number="AVN-1" />);
+    expect((await screen.findByText(/Sold by/)).textContent).toBe("Sold by DEMO Shop");
   });
 });
 

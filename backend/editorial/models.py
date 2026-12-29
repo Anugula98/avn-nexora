@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import re
 from typing import Any
+from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
 from django.db import models
 from wagtail import blocks
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.api import APIField
-from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
+from wagtail.contrib.settings.models import BaseGenericSetting
 from wagtail.fields import RichTextField, StreamField
 from wagtail.images.blocks import ImageBlock
 from wagtail.models import Page
@@ -294,18 +295,28 @@ class ServicesPage(Page):
     max_count = 1
 
 
-SOCIAL_NETWORKS = {
-    "instagram": ("Instagram", "https://www.instagram.com/{}"),
-    "youtube": ("YouTube", "https://www.youtube.com/@{}"),
-    "facebook": ("Facebook", "https://www.facebook.com/{}"),
-    "linkedin": ("LinkedIn", "https://www.linkedin.com/company/{}"),
-    "x": ("X", "https://x.com/{}"),
+#: Name, address of a page by its handle, and the sites a link may lead to.
+SOCIAL_NETWORKS: dict[str, tuple[str, str, tuple[str, ...]]] = {
+    "instagram": ("Instagram", "https://www.instagram.com/{}", ("instagram.com",)),
+    "youtube": ("YouTube", "https://www.youtube.com/@{}", ("youtube.com", "youtu.be")),
+    "facebook": ("Facebook", "https://www.facebook.com/{}", ("facebook.com", "fb.com", "fb.me")),
+    "linkedin": (
+        "LinkedIn", "https://www.linkedin.com/company/{}", ("linkedin.com", "lnkd.in"),
+    ),
+    "x": ("X", "https://x.com/{}", ("x.com", "twitter.com")),
+    "pinterest": ("Pinterest", "https://www.pinterest.com/{}", ("pinterest.com", "pin.it")),
+    "telegram": ("Telegram", "https://t.me/{}", ("t.me", "telegram.me")),
+    "threads": ("Threads", "https://www.threads.com/@{}", ("threads.com", "threads.net")),
+    "other": ("Other", "", ()),
 }
 
 
-@register_setting(icon="group", order=100)
 class SocialSettings(BaseGenericSetting):
-    """WhatsApp and the social media pages. The shop shows only what is filled in."""
+    """WhatsApp and the social media pages. Edited in Django admin; the pages are SocialLink rows.
+
+    The five network fields are from before those rows. Nothing reads them any more: migration
+    0012 copied them. They stay so that the version before can still run on this database.
+    """
 
     whatsapp_visible: Any = models.BooleanField(
         "show the WhatsApp button", default=True,
@@ -331,34 +342,87 @@ class SocialSettings(BaseGenericSetting):
     )
     x: Any = models.CharField("X", max_length=200, blank=True, help_text=HANDLE_HELP)
 
-    panels = [
-        MultiFieldPanel(
-            [
-                FieldPanel("whatsapp_visible"),
-                FieldPanel("whatsapp_number"),
-                FieldPanel("whatsapp_message"),
-            ],
-            heading="WhatsApp",
-        ),
-        MultiFieldPanel([FieldPanel(name) for name in SOCIAL_NETWORKS], heading="Social media"),
-    ]
+    class Meta:
+        verbose_name = verbose_name_plural = "WhatsApp and social media"
+
+    def __str__(self) -> str:
+        return "WhatsApp and social media"
+
+
+class SocialLink(models.Model):
+    """One social media page of the shop. Customers see it while it is active."""
+
+    settings: Any = models.ForeignKey(
+        SocialSettings, on_delete=models.CASCADE, related_name="links"
+    )
+    network: Any = models.CharField(
+        max_length=20, choices=[(kind, row[0]) for kind, row in SOCIAL_NETWORKS.items()],
+        help_text="Decides the icon.",
+    )
+    name: Any = models.CharField(
+        max_length=40, blank=True,
+        help_text="Read out for the icon. Empty: the name of the network. Needed for Other.",
+    )
+    address: Any = models.CharField(
+        "page", max_length=200,
+        help_text="The name, such as @avnnexora, or the full https:// link. YouTube also asks "
+        "the visitor to subscribe.",
+    )
+    is_active: Any = models.BooleanField(
+        "active", default=True, help_text="Not ticked: it stays here, hidden from customers.",
+    )
+    position: Any = models.PositiveIntegerField(
+        "order", default=0, help_text="Lower numbers come first. 0 on a new link: last.",
+    )
 
     class Meta:
-        verbose_name = "WhatsApp and social media"
+        ordering = ["position", "pk"]
+        verbose_name = "social media page"
+
+    def __str__(self) -> str:
+        return self.label
+
+    @property
+    def label(self) -> str:
+        return str(self.name.strip() or SOCIAL_NETWORKS[self.network][0])
 
     def clean(self) -> None:
         super().clean()
+        if self.network not in SOCIAL_NETWORKS:
+            return  # the field itself says so
+        network, by_handle, sites = SOCIAL_NETWORKS[self.network]
+        value = self.address.strip()
+        handle = value.removeprefix("@")
+        # "avn.nexora" is a handle, "example.com" is an address without https://.
+        if by_handle and re.fullmatch(r"[\w.-]+", handle) and "." not in handle.rstrip(".")[-4:]:
+            value = by_handle.format(handle)
+        self.address = value
+        try:
+            parts = urlsplit(value)
+            site = parts.hostname or ""
+        except ValueError:
+            parts, site = None, ""
         errors = {}
-        for name, (label, address) in SOCIAL_NETWORKS.items():
-            value = getattr(self, name).strip()
-            handle = value.removeprefix("@")
-            if re.fullmatch(r"[\w.-]+", handle) and "." not in handle.rstrip(".")[-4:]:
-                value = address.format(handle)
-            elif value and not value.startswith("https://"):
-                errors[name] = f"Enter the {label} name, such as @avnnexora, or its https:// link."
-            setattr(self, name, value)
+        if value and (parts is None or parts.scheme != "https" or "." not in site):
+            errors["address"] = (
+                f"Enter the {network} name, such as @avnnexora, or its https:// link."
+                if by_handle
+                else "Enter the full https:// link."
+            )
+        elif value and sites and not any(site == s or site.endswith(f".{s}") for s in sites):
+            errors["address"] = f"This link does not lead to {network}. Check it, or choose Other."
+        if self.network == "other" and not self.name.strip():
+            errors["name"] = "Enter a name for this page."
         if errors:
             raise ValidationError(errors)
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        if self._state.adding and not self.position:
+            last = SocialLink.objects.filter(settings_id=self.settings_id).aggregate(
+                last=models.Max("position")
+            )["last"]
+            self.position = (last or 0) + 1
+        super().save(*args, **kwargs)
 
 
 class AboutPage(Page):

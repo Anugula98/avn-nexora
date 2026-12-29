@@ -51,7 +51,7 @@ export function Footer({ groups, published, company }: {
             <p className="mb-3.5 text-muted-foreground">Imagine. Print. Create.</p>
             <p className="max-w-[18.75rem] text-[0.9375rem] text-muted-foreground">Pay by UPI, card, net banking or wallet through Razorpay.</p>
             <ContactList contact={contact} className="mt-4" />
-            <SocialLinks items={contact.social} className="mt-5" />
+            <SocialLinks items={company?.social ?? []} className="mt-5" />
           </div>
           <nav aria-label="Footer" className="store-footer-columns">
             {links.map((group) => (
@@ -77,6 +77,7 @@ export function Footer({ groups, published, company }: {
         <div className="store-footer-bottom">
           <div className="store-footer-row">
             <p>© {new Date().getFullYear()} {company?.company_name || "AVN Nexora"}</p>
+            {company?.legal_names?.footer && <p>Legal name: {company.legal_names.footer}</p>}
             {contact.gstin && <p>GSTIN: {contact.gstin}</p>}
           </div>
         </div>

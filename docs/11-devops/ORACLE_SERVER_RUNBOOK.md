@@ -108,7 +108,7 @@ The secrets marked *generated* were made on the server and must stay as they are
 | `DELHIVERY_TEST_MODE` | `true` | `false` | step 8 |
 | `ALLOW_FAKE_COURIER` | `True` (needed while Delhivery is in test mode) | **delete the line** | step 8 |
 | `SENTRY_DSN` | empty | the DSN from sentry.io (free plan) | you |
-| `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`, `NEXT_PUBLIC_CONTACT_CITY`, `NEXT_PUBLIC_SOCIAL_*`, `NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD` | empty | the shop's public contact details | you |
+| `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE`, `NEXT_PUBLIC_CONTACT_CITY`, `NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD` | empty | the shop's public contact details | you |
 | `CLOUDINARY_URL`, `SHOP_PROXY_SECRET`, `LABEL_JOB_SIGNING_KEY`, Shiprocket | empty | empty (files stay on the server, no Cloudflare proxy, labels off, Shiprocket later) | nobody |
 
 ## 6. Deploy a new version

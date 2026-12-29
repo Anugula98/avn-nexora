@@ -292,7 +292,8 @@ def test_finance_edits_in_admin_are_audited_and_the_default_flag_is_locked(clien
     url = reverse("admin:checkout_seller_change", args=[seller.pk])
     page = client.get(url)
     assert page.status_code == 200
-    data = {k: v or "" for k, v in page.context["adminform"].form.initial.items()}
+    initial = page.context["adminform"].form.initial
+    data = {k: v if isinstance(v, list) else v or "" for k, v in initial.items()}
     data.update(
         legal_name="Admin Ltd",
         trade_name="Admin Shop",

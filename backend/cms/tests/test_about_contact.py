@@ -25,8 +25,6 @@ def test_public_about_reads_env_fallback_and_live_catalog_stats(monkeypatch):
     monkeypatch.setenv("NEXT_PUBLIC_CONTACT_PHONE", "+91 98765 43210")
     monkeypatch.setenv("NEXT_PUBLIC_CONTACT_CITY", "Bengaluru, India")
     monkeypatch.setenv("NEXT_PUBLIC_GSTIN", "29ABCDE1234F1Z5")
-    monkeypatch.setenv("NEXT_PUBLIC_SOCIAL_LINKEDIN", "https://linkedin.com/company/avn-nexora")
-    monkeypatch.setenv("NEXT_PUBLIC_SOCIAL_X", "not-a-url")
 
     brand = Brand.objects.create(name="AVN Nexora", slug="avn-nexora")
     cat = Category.objects.create(name="Filaments", slug="filaments", is_active=True)
@@ -50,9 +48,7 @@ def test_public_about_reads_env_fallback_and_live_catalog_stats(monkeypatch):
     assert data["contact"]["phone"] == "+91 98765 43210"
     assert data["contact"]["city"] == "Bengaluru, India"
     assert data["contact"]["gstin"] == "29ABCDE1234F1Z5"
-    assert [(row["kind"], row["href"]) for row in data["contact"]["social"]] == [
-        ("linkedin", "https://linkedin.com/company/avn-nexora")
-    ]
+    assert data["contact"]["social"] == []
     assert data["capabilities"] == []
     assert data["highlights"] == []
     assert data["stats"] == []  # its spool weight is not known, so nothing can be counted

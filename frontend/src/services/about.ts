@@ -34,6 +34,8 @@ export interface WhatsAppChat { href: string; number: string; message: string }
 export interface AboutContactInfo {
   /** From the seller details. Missing while an older API still answers. */
   company_name?: string;
+  /** The seller's legal name for each place where staff chose to show it, else empty. */
+  legal_names?: { footer: string; about: string; search: string };
   email: string;
   phone: string;
   city: string;
@@ -106,10 +108,10 @@ export async function getAboutData(): Promise<AboutPayload | null> {
   }
 }
 
-/** The details that the build was given, for when the API does not answer. */
+/** The details that the build was given, for when the API does not answer. No social media pages: only the backend knows which are active. */
 export function buildContact(): AboutContactInfo {
-  const { email, phone, city, gstin, social } = siteDetails();
-  return { email, phone, city, gstin, social, address: "", support_hours: "" };
+  const { email, phone, city, gstin } = siteDetails();
+  return { email, phone, city, gstin, social: [], address: "", support_hours: "" };
 }
 
 /** How to reach us, for the pages that show it. A detail that is not set is empty. */

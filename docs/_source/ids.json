@@ -462,6 +462,7 @@
   "editorial.EditorialPage": 150,
   "editorial.PolicyPage": 170,
   "editorial.ServicesPage": 175,
+  "editorial.SocialLink": 180,
   "editorial.SocialSettings": 176,
   "events.DomainEvent": 41,
   "inventory.GoodsReceipt": 12,

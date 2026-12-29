@@ -381,6 +381,9 @@ RETENTION_CHECKOUT_SESSION_DAYS = int(os.environ.get("RETENTION_CHECKOUT_SESSION
 RETENTION_PAYMENT_EVENT_DAYS = int(os.environ.get("RETENTION_PAYMENT_EVENT_DAYS", "90"))
 # Return photos, ticket files and personalised pictures, after the case ended (owner 2026-12-29).
 RETENTION_CUSTOMER_FILE_DAYS = int(os.environ.get("RETENTION_CUSTOMER_FILE_DAYS", "180"))
+# How long all visitors get the same finished product list (PROD-013); 0 builds it every time.
+# The cart and the checkout always read the current price and stock.
+PRODUCT_LIST_CACHE_SECONDS = int(os.environ.get("PRODUCT_LIST_CACHE_SECONDS", "30"))
 REQUIRE_CLIENT_IP = False  # production: common/checks.py warns when these are missing
 
 # Shared secret the mail provider sends (X-Support-Webhook-Secret) to the inbound-email webhook.
@@ -996,6 +999,11 @@ UNFOLD = {
                         "title": "Wagtail CMS",
                         "icon": "web",
                         "link": "/cms-admin/",
+                    },
+                    {
+                        "title": "WhatsApp & Social Media",
+                        "icon": "share",
+                        "link": reverse_lazy("admin:editorial_socialsettings_changelist"),
                     },
                     {
                         "title": "CMS Pages & Slugs",

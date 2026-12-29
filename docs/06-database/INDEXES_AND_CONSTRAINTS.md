@@ -1533,6 +1533,14 @@ makes for a foreign key or an indexed column.
 | --- | --- |
 | (automatic) | `is_active` |
 
+## editorial
+
+### editorial.SocialLink
+
+| Index | Columns |
+| --- | --- |
+| (automatic) | `settings_id` |
+
 ## banners
 
 ### banners.Banner

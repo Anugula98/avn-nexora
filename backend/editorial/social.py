@@ -17,16 +17,16 @@ def _follow_link(kind: str, href: str) -> str:
 
 
 def social_links(older: list[dict[str, str]]) -> list[dict[str, str]]:
-    """The pages set in Wagtail. ``older`` counts only until someone has saved that setting."""
+    """The active pages, in their order. ``older`` counts only until the setting is saved."""
     settings = SocialSettings.objects.first()
     if settings is None:
-        kinds = {label: kind for kind, (label, _) in SOCIAL_NETWORKS.items()}
+        kinds = {label: kind for kind, (label, *_) in SOCIAL_NETWORKS.items()}
         rows = [(kinds.get(row["label"], ""), row["label"], row["href"]) for row in older]
     else:
         rows = [
-            (kind, label, href)
-            for kind, (label, _) in SOCIAL_NETWORKS.items()
-            if (href := getattr(settings, kind))
+            # No kind for a site without its own icon.
+            ("" if link.network == "other" else link.network, link.label, link.address)
+            for link in settings.links.filter(is_active=True)
         ]
     return [
         {"kind": kind, "label": label, "href": href, "follow": _follow_link(kind, href)}

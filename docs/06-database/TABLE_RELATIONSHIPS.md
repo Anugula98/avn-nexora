@@ -381,6 +381,7 @@ Diagrams: [entity relationship diagram](ENTITY_RELATIONSHIP_DIAGRAM.md).
 | [`editorial.EditorialBlogPostPage`](tables/editorial.md#db-152--editorialeditorialblogpostpage) | `page_ptr_id` | `wagtailcore.Page` | one-to-one, required | CASCADE |
 | [`editorial.PolicyPage`](tables/editorial.md#db-170--editorialpolicypage) | `page_ptr_id` | `wagtailcore.Page` | one-to-one, required | CASCADE |
 | [`editorial.ServicesPage`](tables/editorial.md#db-175--editorialservicespage) | `page_ptr_id` | `wagtailcore.Page` | one-to-one, required | CASCADE |
+| [`editorial.SocialLink`](tables/editorial.md#db-180--editorialsociallink) | `settings_id` | [`editorial.SocialSettings`](tables/editorial.md#db-176--editorialsocialsettings) | many-to-one, required | CASCADE |
 | [`editorial.AboutPage`](tables/editorial.md#db-171--editorialaboutpage) | `page_ptr_id` | `wagtailcore.Page` | one-to-one, required | CASCADE |
 
 ## media_master

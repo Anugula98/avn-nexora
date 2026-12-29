@@ -6,6 +6,19 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (faster product list)
+
+- **Customers:** the product list is built once and kept for 30 seconds for everyone who is not signed in, so the shop stays quicker with many visitors. A new price or a sold-out product can show in the list up to 30 seconds late; the cart and the checkout always use the current values.
+- **Settings:** `PRODUCT_LIST_CACHE_SECONDS` (30; 0 switches it off). No migrations.
+
+### 2026-12-29 (legal name only where staff want it, social media pages in the admin)
+
+- **Customers:** product pages, policies, orders, emails and page details show the company name instead of the seller's legal name. Invoices and refund receipts are unchanged and still carry the legal name.
+- **Staff, legal name:** *Sellers* has *Show the legal name in*, with seven places to tick. Nothing is ticked at first. The texts of products and policies stay as they were written; the API replaces the name when it sends them. It finds the name as the seller record spells it. An empty company name now shows as AVN Nexora, not as the legal name. The E-Commerce Rules 2020 appear to ask for the legal name on the shop, so ask the lawyer before launch.
+- **Staff, social media:** *CMS & Content > WhatsApp & Social Media* replaces the page in Wagtail. Add any number of pages, put them in order and switch each one on or off. New: Pinterest, Telegram, Threads and *Other*. The pages set before are copied over as active.
+- **Settings:** `NEXT_PUBLIC_SOCIAL_*` is no longer read; it can be removed. The details for Google on the home page now also take the social media pages from the admin.
+- **Technical:** migrations `checkout.0017` (one field) and `editorial.0013` (one table, copies the older links). The older fields stay.
+
 ### 2026-12-29 (new look of invoices, credit notes and emails)
 
 - **Customers:** invoices and credit notes have the shop's mark and colours, a table of products with unit price, and page numbers when there is more than one page. Every email has the matching design, on phones too.

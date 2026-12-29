@@ -174,9 +174,19 @@ def _signature() -> str:
     """Who sent the email and how to reach them, from the seller details."""
     from checkout.sellers import public_company
 
-    company = public_company()
+    company = public_company("emails")
+    name = company["company_name"]
+    if company["legal_name"]:
+        name = f"{name} ({company['legal_name']})"
     reach = " | ".join(value for value in (company["email"], company["phone"]) if value)
-    return f"\n\n{company['company_name']}\n{reach}" if reach else ""
+    return f"\n\n{name}\n{reach}" if reach else ""
+
+
+def _public(text: str) -> str:
+    """An email text as saved by staff, without the legal name unless emails may show it."""
+    from checkout.sellers import current_seller, hide_legal_name
+
+    return hide_legal_name(text, current_seller(), "emails")
 
 
 def _shop_name() -> str:
@@ -306,8 +316,8 @@ def dispatch_notification(
     """Render admin-editable template, send email (and optional SMS), and log."""
     tpl = get_or_create_template(event_key)
     values = _context(context)
-    subject = tpl.subject_template.format_map(values)
-    body = tpl.body_template.format_map(values)
+    subject = _public(tpl.subject_template).format_map(values)
+    body = _public(tpl.body_template).format_map(values)
 
     if not tpl.is_active:
         return NotificationLog.objects.create(
@@ -378,8 +388,8 @@ def send_queued_email(log_id: int) -> str:
         log.error_message = ""
         try:
             if tpl is not None:
-                log.subject = tpl.subject_template.format_map(context)[:200]
-                log.body = tpl.body_template.format_map(context)
+                log.subject = _public(tpl.subject_template).format_map(context)[:200]
+                log.body = _public(tpl.body_template).format_map(context)
             unwanted = log.event_key in OPTIONAL and has_opted_out(log.recipient)
             if (tpl is None or tpl.is_active) and not unwanted:
                 if tpl is not None:

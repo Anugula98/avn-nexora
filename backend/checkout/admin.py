@@ -8,6 +8,7 @@ from django.http import HttpRequest
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin
 from unfold.widgets import (
+    UnfoldAdminCheckboxSelectMultipleWidget,
     UnfoldAdminFileFieldWidget,
     UnfoldAdminRadioSelectWidget,
     UnfoldAdminTextInputWidget,
@@ -32,7 +33,14 @@ FIELD_TEXTS = {
     "legal_name": (
         "Legal name",
         "The registered owner, as on the PAN. A sole proprietor enters their own name. "
-        "Printed on invoices in small print below the company name.",
+        "Printed on invoices in small print below the company name. The shop shows it only "
+        "where you tick it below.",
+    ),
+    "legal_name_places": (
+        "Show the legal name in",
+        "Nothing ticked: customers see the company name everywhere, also where a product or "
+        "policy text holds the legal name exactly as written above. Invoices and refund receipts "
+        "always carry it. The law may ask for it on the shop: ask your lawyer.",
     ),
     "order_alert_emails": (
         "New order alerts to",
@@ -68,6 +76,12 @@ class SellerForm(forms.ModelForm):
         help_text="Registered: GST is added to new orders. Not registered: they are sold without "
         "GST. Changing this changes the prices of new orders only: orders already placed "
         "keep their tax.",
+    )
+
+    legal_name_places = forms.MultipleChoiceField(
+        choices=Seller.LEGAL_NAME_PLACES,
+        required=False,
+        widget=UnfoldAdminCheckboxSelectMultipleWidget,
     )
 
     confirm_account_number = forms.CharField(
@@ -181,6 +195,7 @@ class SellerAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin)
                 "A change shows on the shop within a minute.",
                 "fields": (
                     ("trade_name", "legal_name"),
+                    "legal_name_places",
                     ("contact_email", "contact_phone"),
                     "order_alert_emails",
                     "address",

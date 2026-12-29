@@ -63,7 +63,7 @@ def finance(client):
 def _post(client, seller, **changes):
     url = reverse("admin:checkout_seller_change", args=[seller.pk])
     form = client.get(url).context["adminform"].form
-    data = {k: v or "" for k, v in form.initial.items()}
+    data = {k: v if isinstance(v, list) else v or "" for k, v in form.initial.items()}
     return client.post(url, {**data, "tax_registration": "pan", **changes})
 
 
@@ -115,6 +115,8 @@ def test_the_shop_reads_the_seller_and_not_the_older_settings(seller) -> None:
 
 
 def test_policies_and_emails_use_the_seller(seller) -> None:
+    seller.legal_name_places = ["policies"]
+    seller.save()
     text = "{{company_name}} ({{legal_name}}), {{company_address}}: {{company_email}}"
     assert fill_policy_values(text, html=True) == (
         "Asha &amp; Co (Asha Rao), 1 Main Road, Bengaluru 560001: "
