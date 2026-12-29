@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (scheduled jobs in the admin)
+
+- **Staff:** the admin has a page *Scheduled jobs* with every background job, its last and next run and the result. Admins can change the times, within limits that protect payments, stock and the privacy promises. See [monitoring](../11-devops/MONITORING_AND_LOGGING.md#scheduled-jobs-in-the-admin).
+- **Fixed:** a deploy at the time of a daily job skipped that job until the next day. It now runs right after the deploy.
+- **Technical:** one new table, `common_scheduledjob` (migration `common.0009`).
+
 ### 2026-12-29 (alert when a worker stops)
 
 - **Staff:** Sentry mails the owner when the scheduler or a background worker stops (PROD-009). Before, emails, invoices and payment checks would have stopped without a word. What to do then is in [monitoring](../11-devops/MONITORING_AND_LOGGING.md#is-a-worker-still-alive). No migrations, no settings to change.

@@ -229,8 +229,10 @@ CELERY_TASK_PUBLISH_RETRY_POLICY = {
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "Asia/Kolkata"
-# Daily jobs run at a fixed time (Indian time). Never write 86400.0: beat forgets its last runs with
-# every deploy, so an interval of a day starts again and the job never runs.
+# Staff can change these times in Django admin, Scheduled jobs; common/scheduled_jobs.py has the
+# limits. Daily jobs run at a fixed time (Indian time). Never write 86400.0: when the saved last run
+# is missing, a deploy starts an interval of a day again and the job never runs.
+CELERY_BEAT_SCHEDULER = "common.beat.AdminScheduler"
 CELERY_BEAT_SCHEDULE = {
     # Retention (PROD-095; docs/14-compliance/RETENTION_POLICY.md): once a day.
     "purge-old-shopping-data": {
@@ -1088,6 +1090,11 @@ UNFOLD = {
                         "title": "Feature Flags",
                         "icon": "toggle_on",
                         "link": reverse_lazy("admin:common_featureflag_changelist"),
+                    },
+                    {
+                        "title": "Scheduled jobs",
+                        "icon": "schedule",
+                        "link": reverse_lazy("admin:common_scheduledjob_changelist"),
                     },
                 ],
             },

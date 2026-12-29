@@ -66,7 +66,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `publish-domain-events` | `events.tasks.publish_events_task` | every 60 s |
 

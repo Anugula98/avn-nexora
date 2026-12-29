@@ -4,7 +4,7 @@ Work that runs without a person waiting for it. Celery does it, with Redis as th
 
 ## Scheduled jobs
 
-Defined in `CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. `common/tests/test_beat_schedule.py` checks that each one exists.
+Defined in `CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. `common/tests/test_beat_schedule.py` checks that each one exists. These are the normal times; an admin can change them in Django admin, *Scheduled jobs* ([how it works](../11-devops/MONITORING_AND_LOGGING.md#scheduled-jobs-in-the-admin)).
 
 | Job | Every | Task | What it does |
 | --- | --- | --- | --- |

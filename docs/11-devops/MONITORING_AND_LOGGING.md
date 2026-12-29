@@ -63,6 +63,16 @@ step. Demo data, fake payment provider, Windows. Report:
 Fixed in A4: without Redis a payment hung for 64 seconds and was not recorded; a shop with its
 database down said "No matching products"; jobs lost with Redis were never made up for.
 
+## Scheduled jobs in the admin
+
+Django admin, *Scheduled jobs*, lists every background job with its times, last start, result and next start. An admin can change the time: every so many minutes, once a day, or a cron line, in Indian time. The scheduler follows within a minute.
+
+- **Limits:** each job has a longest wait, and most cannot be switched off (`JOBS` in `backend/common/scheduled_jobs.py`). The two signs of life cannot be changed.
+- **Normal times** are in `CELERY_BEAT_SCHEDULE`. *Normal time* in the admin goes back to them. A new job there gets its row with the next migrate.
+- **Database down:** the scheduler (`backend/common/beat.py`) goes on with the times it knows.
+- **Deploy during a daily job's time:** the job runs once, right after the deploy.
+- **Old jobs of a stopped worker:** *Last start* moves on while *Last end* stands still.
+
 ## Is a worker still alive?
 
 Every 5 minutes the scheduler (`celery_beat`) starts two small jobs (`common/tasks.py`):

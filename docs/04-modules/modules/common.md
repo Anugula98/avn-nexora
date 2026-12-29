@@ -62,6 +62,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- | --- |
 | DB-001 | [`common.FeatureFlag`](../../06-database/tables/common.md#db-001--commonfeatureflag) | Switches for optional features, changed by staff without a release |
 | DB-002 | [`common.DeadLetterTask`](../../06-database/tables/common.md#db-002--commondeadlettertask) | Background jobs that failed for good, so that nothing is lost without a trace |
+| DB-179 | [`common.ScheduledJob`](../../06-database/tables/common.md#db-179--commonscheduledjob) | When each background job runs, as staff set it, and how its last run ended |
 
 ### Functions
 
@@ -131,6 +132,14 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `enqueue` | `common/queueing.py` | Queue ``task`` once the transaction has committed, so the worker sees the saved rows. |
 | `get_client_ip` | `common/ratelimit.py` | The visitor's address, from a source the visitor cannot write (docs/SECURITY.md). |
 | `is_rate_limited` | `common/ratelimit.py` | Increment a fixed-window counter in cache and return True if limit is exceeded. |
+| `info` | `common/scheduled_jobs.py` | — |
+| `normal_schedule` | `common/scheduled_jobs.py` | The time from the code. |
+| `parse_cron` | `common/scheduled_jobs.py` | ``minute hour day month weekday``. Raises ValueError with words for staff. |
+| `longest_wait` | `common/scheduled_jobs.py` | The longest time between two runs, in minutes. |
+| `shortest_wait` | `common/scheduled_jobs.py` | The shortest time between two runs, in minutes. |
+| `in_words` | `common/scheduled_jobs.py` | — |
+| `next_run` | `common/scheduled_jobs.py` | When it runs next, after ``last``; a time that has passed means: at once. |
+| `ensure_rows` | `common/scheduled_jobs.py` | After each migrate: one row per job of the code, none for a job that is gone. |
 | `forget_flag` | `common/signals.py` | A flag changed in Django admin works at once, not when its cached value expires. |
 | `record_dead_letter_task` | `common/tasks.py` | — |
 | `check_soft_link_orphans_task` | `common/tasks.py` | Daily integrity sweep over cross-app integer references (see common.integrity). |
@@ -151,7 +160,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `file-worker-alive` | `common.tasks.file_worker_alive_task` | every 300 s |
 | `report-alive` | `common.tasks.report_alive_task` | every 300 s |
@@ -170,6 +179,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- |
 | feature flags | — |
 | dead letter tasks | — |
+| scheduled jobs | — |
 
 ### Commands
 
@@ -179,6 +189,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [checkout](checkout.md), [events](events.md), [integrations](integrations.md), [inventory](inventory.md), [labelprint](labelprint.md), [labels](labels.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [support](support.md), [tax](tax.md)
 - **Used by:** [accounting](accounting.md), [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [cms](cms.md), [editorial](editorial.md), [integrations](integrations.md), [inventory](inventory.md), [invoices](invoices.md), [labelprint](labelprint.md), [labels](labels.md), [manufacturing](manufacturing.md), [media_master](media_master.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [pricing](pricing.md), [printing](printing.md), [promotions](promotions.md), [quotations](quotations.md), [returns](returns.md), [reviews](reviews.md), [shipping](shipping.md), [support](support.md), [tax](tax.md)
-- **Tests** in `backend/common/tests/`: `test_access_by_role.py`, `test_admin_filters.py`, `test_admin_mixins.py`, `test_admin_permissions.py`, `test_admin_search.py`, `test_admin_site_link.py`, `test_api_docs_setting.py`, `test_beat_schedule.py`, `test_client_ip.py`, `test_common.py`, `test_database_settings.py`, `test_f1_schema_integrity.py`, `test_f1_scope_flags.py`, `test_flag_list.py`, `test_hosting_settings.py`, `test_import_skips_template_example.py`, `test_import_templates_match.py`, `test_lock_pattern_guard.py`, `test_locked_statuses.py`, `test_mail_settings.py`, `test_media_service.py`, `test_observability_phase6d.py`, `test_openapi_schema_portable.py`, `test_ordering_paused.py`, `test_outages.py`, `test_performance_reliability_phase6c.py`, `test_permission_matrix.py`, `test_private_files.py`, `test_production_cookies.py`, `test_production_redirect.py`, `test_repair_command.py`, `test_response_contract.py`, `test_seller_dashboard.py`, `test_starter_imports.py`, `test_state_list.py`, `test_transaction_guard.py`, `test_unconnected_price_screens.py`, `test_webhook_secret_check.py`, `test_workers_alive.py`
+- **Tests** in `backend/common/tests/`: `test_access_by_role.py`, `test_admin_filters.py`, `test_admin_mixins.py`, `test_admin_permissions.py`, `test_admin_search.py`, `test_admin_site_link.py`, `test_api_docs_setting.py`, `test_beat_schedule.py`, `test_client_ip.py`, `test_common.py`, `test_database_settings.py`, `test_f1_schema_integrity.py`, `test_f1_scope_flags.py`, `test_flag_list.py`, `test_hosting_settings.py`, `test_import_skips_template_example.py`, `test_import_templates_match.py`, `test_lock_pattern_guard.py`, `test_locked_statuses.py`, `test_mail_settings.py`, `test_media_service.py`, `test_observability_phase6d.py`, `test_openapi_schema_portable.py`, `test_ordering_paused.py`, `test_outages.py`, `test_performance_reliability_phase6c.py`, `test_permission_matrix.py`, `test_private_files.py`, `test_production_cookies.py`, `test_production_redirect.py`, `test_repair_command.py`, `test_response_contract.py`, `test_scheduled_jobs.py`, `test_seller_dashboard.py`, `test_starter_imports.py`, `test_state_list.py`, `test_transaction_guard.py`, `test_unconnected_price_screens.py`, `test_webhook_secret_check.py`, `test_workers_alive.py`
 
 <!-- generated:end -->

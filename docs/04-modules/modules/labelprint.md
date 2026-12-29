@@ -96,7 +96,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `purge-label-print-data` | `labelprint.tasks.purge_label_print_data_task` | daily at 04:40 (Indian time) |
 

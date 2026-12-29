@@ -102,7 +102,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `purge-processed-payment-events` | `payments.tasks.purge_processed_payment_events_task` | daily at 04:20 (Indian time) |
 | `expire-unpaid-orders` | `payments.tasks.expire_unpaid_orders_task` | every 300 s |
