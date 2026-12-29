@@ -63,19 +63,46 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
     list_filter = ("status",)
     search_fields = ("customer_email", "reason", "order__order_number")
     inlines = [ReturnPhotoInline]
-    actions = [*CSVAdminMixin.actions, "approve_return_action", "refund_return_action"]
+    actions = [
+        *CSVAdminMixin.actions,
+        "approve_return_action",
+        "approve_return_customer_sends_action",
+        "refund_return_action",
+    ]
 
     @admin.action(description="Approve return (books reverse pickup)", permissions=["manage_order"])
     def approve_return_action(
         self, request: HttpRequest, queryset: QuerySet[ReturnRequest]
     ) -> None:
+        self._approve(request, queryset, customer_sends=False)
+
+    @admin.action(
+        description="Approve return (customer sends it back, no pickup)",
+        permissions=["manage_order"],
+    )
+    def approve_return_customer_sends_action(
+        self, request: HttpRequest, queryset: QuerySet[ReturnRequest]
+    ) -> None:
+        self._approve(request, queryset, customer_sends=True)
+
+    def _approve(
+        self, request: HttpRequest, queryset: QuerySet[ReturnRequest], *, customer_sends: bool
+    ) -> None:
         from returns.services import approve_return_request
 
         for req in queryset:
             try:
-                req = approve_return_request(return_id=req.pk, actor=request.user)
+                req = approve_return_request(
+                    return_id=req.pk, actor=request.user, customer_sends=customer_sends
+                )
             except ValidationError as exc:
                 messages.error(request, f"Return #{req.pk}: {'; '.join(exc.messages)}")
+                continue
+            if customer_sends:
+                messages.success(
+                    request,
+                    f"Return #{req.pk}: approved. The customer gets an email with your address.",
+                )
                 continue
             messages.success(request, f"Return #{req.pk}: approved, return AWB {req.return_awb}.")
             if warning := getattr(req, "courier_warning", ""):
@@ -86,7 +113,7 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
         self, request: HttpRequest, queryset: QuerySet[ReturnRequest]
     ) -> HttpResponse | None:
         from payments.services import paid_by_bank
-        from returns.services import inspect_and_decide_return
+        from returns.services import inspect_and_decide_return, returned_items
 
         selected = request.POST.getlist(ACTION_CHECKBOX_NAME)
         if len(selected) != 1 or queryset.count() > 1:
@@ -145,6 +172,7 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
             **self.admin_site.each_context(request),
             "opts": self.model._meta,
             "req": req,
+            "items": returned_items(req),
             "paid_by_bank": paid_by_bank(req.order_id),
             "action_checkbox_name": ACTION_CHECKBOX_NAME,
             "title": f"Inspect return #{req.pk} ({req.order.order_number})",

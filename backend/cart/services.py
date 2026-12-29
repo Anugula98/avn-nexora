@@ -88,21 +88,23 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
     weight = 0
     weight_missing = False
 
+    from b2b.services import get_effective_unit_prices
+
+    prices = get_effective_unit_prices(
+        {
+            item.variant_id: (item.quantity, Decimal(str(v_info["price_inr"])))
+            for item in items
+            if (v_info := variants_map.get(item.variant_id)) and v_info["is_active"]
+        },
+        user_id=cart.user_id,
+    )
     for item in items:
         v_info = variants_map.get(item.variant_id)
         if not v_info or not v_info["is_active"]:
             warnings.append(f"Item variant #{item.variant_id} is no longer available.")
             continue
 
-        from b2b.services import get_effective_unit_price
-
-        base_price = Decimal(str(v_info["price_inr"]))
-        current_price = get_effective_unit_price(
-            variant_id=item.variant_id,
-            quantity=item.quantity,
-            base_price_inr=base_price,
-            user_id=cart.user_id,
-        )
+        current_price = prices[item.variant_id]
         if current_price != item.unit_price_snapshot:
             warnings.append(
                 f"Price for {v_info['sku']} updated from ₹{item.unit_price_snapshot} "

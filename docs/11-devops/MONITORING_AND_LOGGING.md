@@ -63,6 +63,32 @@ step. Demo data, fake payment provider, Windows. Report:
 Fixed in A4: without Redis a payment hung for 64 seconds and was not recorded; a shop with its
 database down said "No matching products"; jobs lost with Redis were never made up for.
 
+## Scheduled jobs in the admin
+
+Django admin, *Scheduled jobs*, lists every background job with its times, last start, result and next start. An admin can change the time: every so many minutes, once a day, or a cron line, in Indian time. The scheduler follows within a minute.
+
+- **Limits:** each job has a longest wait, and most cannot be switched off (`JOBS` in `backend/common/scheduled_jobs.py`). The two signs of life cannot be changed.
+- **Normal times** are in `CELERY_BEAT_SCHEDULE`. *Normal time* in the admin goes back to them. A new job there gets its row with the next migrate.
+- **Database down:** the scheduler (`backend/common/beat.py`) goes on with the times it knows.
+- **Deploy during a daily job's time:** the job runs once, right after the deploy.
+- **Old jobs of a stopped worker:** *Last start* moves on while *Last end* stands still.
+
+## Is a worker still alive?
+
+Every 5 minutes the scheduler (`celery_beat`) starts two small jobs (`common/tasks.py`):
+
+- `file_worker_alive_task` runs on `analysis_worker` and notes the time in Redis. That worker has no way out to the internet.
+- `report_alive_task` runs on `celery_worker` and tells the Sentry monitor `workers` that all is well.
+
+| What Sentry mails | What stopped | First thing to do |
+| --- | --- | --- |
+| A missed check-in of `workers`, about 15 minutes after the stop | The scheduler, `celery_worker` or Redis | `dc ps`, then `dc logs --tail 50 celery_beat celery_worker redis` |
+| *The 3D file worker (analysis_worker) gives no sign of life*, after 20 to 25 minutes | `analysis_worker`, or its queue is very long | `dc logs --tail 50 analysis_worker` |
+
+A missing backup is reported the same way: `scripts/vps/backup.sh` notes each success (`manage.py note_backup`), and `report_alive_task` logs *No backup has succeeded for more than 30 hours* once a day, which Sentry mails. Look in `/var/backups/avn/backup.log`. The first note comes with the first backup after the deploy of this version.
+
+The monitor appears in Sentry with the first sign of life. The free plan includes one such monitor, so do not add a second one. Without `SENTRY_DSN` nothing is sent.
+
 ## What is missing
 
-Sentry mails the owner about errors, and about an outage after 3 failed checks of `https://api.avnnexora.com/readyz`, one a minute ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)). A stopped worker, queue or backup raises no alert yet ([PROD-009](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)).
+Sentry mails the owner about errors, and about an outage after 3 failed checks of `https://api.avnnexora.com/readyz`, one a minute ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)). A stopped worker or scheduler is reported as described above, once it is seen on the live server ([PROD-009](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)).

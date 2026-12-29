@@ -228,6 +228,16 @@ def create_order_from_cart(
         pin_code=address_data["pin_code"],
     )
 
+    from b2b.services import get_effective_unit_prices
+
+    unit_prices = get_effective_unit_prices(
+        {
+            vid: (int(item["quantity"]), Decimal(str(variants_map[vid]["price_inr"])))
+            for item in items
+            if (vid := int(item["variant_id"])) in variants_map
+        },
+        user_id=user_id,
+    )
     owner_key = cart.owner_key()
     for item in items:
         vid = int(item["variant_id"])
@@ -236,14 +246,7 @@ def create_order_from_cart(
         if not v or not v["is_active"]:
             raise ValidationError(f"Variant #{vid} is unavailable.")
 
-        from b2b.services import get_effective_unit_price
-
-        unit_price = get_effective_unit_price(
-            variant_id=vid,
-            quantity=qty,
-            base_price_inr=Decimal(str(v["price_inr"])),
-            user_id=user_id,
-        )
+        unit_price = unit_prices[vid]
         OrderLine.objects.create(
             order=order,
             variant_id=vid,

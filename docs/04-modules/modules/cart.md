@@ -105,6 +105,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [b2b](b2b.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [inventory](inventory.md)
 - **Used by:** [accounts](accounts.md), [checkout](checkout.md), [notifications](notifications.md), [orders](orders.md)
-- **Tests** in `backend/cart/tests/`: `test_cart.py`, `test_delivery_estimate.py`, `test_personal_text.py`
+- **Tests** in `backend/cart/tests/`: `test_cart.py`, `test_delivery_estimate.py`, `test_personal_text.py`, `test_query_count.py`
 
 <!-- generated:end -->

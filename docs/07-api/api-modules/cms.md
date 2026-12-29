@@ -1187,7 +1187,7 @@ List published legal pages.
 | Access | Public |
 | Authentication | None needed |
 | View | `cms.views.PublicLegalListView` |
-| Services | `cms.policy_values.fill_policy_values`, `cms.wagtail_pages.policy_pages`, `cms.wagtail_pages.policy_payload` |
+| Services | `cms.policy_values.fill_policy_values`, `cms.policy_values.policy_values`, `cms.wagtail_pages.policy_pages`, `cms.wagtail_pages.policy_payload` |
 | Related tables | `checkout.Seller`, `cms.Page`, `editorial.PolicyPage`, `printing.PrintingStorageSettings`, `returns.ReturnPolicySettings` |
 | Called by | No shop page found; staff tool, provider or API only |
 

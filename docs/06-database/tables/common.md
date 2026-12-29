@@ -50,3 +50,30 @@ Background jobs that failed for good, so that nothing is lost without a trace.
 | `traceback_text` | text | No | `''` | — |
 | `retried` | boolean | No | `False` | — |
 | `created_at` | timestamp with time zone | No | now | — |
+
+## DB-179 · common.ScheduledJob
+
+When each background job runs, as staff set it, and how its last run ended.
+
+| | |
+| --- | --- |
+| Table | `common_scheduledjob` |
+| Primary key | `id` |
+| Owner | `common`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted. One row per job of the code, made by migrate |
+| Points to | — |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `name` | varchar(100) | No | — | unique |
+| `enabled` | boolean | No | `True` | — |
+| `timing` | varchar(10) | No | `'normal'` | one of `normal`, `every`, `daily`, `cron` |
+| `every_minutes` | smallint | Yes | — | — |
+| `daily_at` | time | Yes | — | Indian time, such as 04:15. |
+| `cron` | varchar(100) | No | `''` | Minute, hour, day, month and weekday (0 is Sunday), in Indian time. 30 9 * * 1-5 means 9:30 from Monday to Friday. A day and a weekday must both match. |
+| `changed_at` | timestamp with time zone | No | `now()` | — |
+| `last_started_at` | timestamp with time zone | Yes | — | — |
+| `last_finished_at` | timestamp with time zone | Yes | — | — |
+| `last_failed` | boolean | No | `False` | — |

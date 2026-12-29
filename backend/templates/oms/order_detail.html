@@ -109,6 +109,16 @@
             <form method="post" style="margin-bottom:12px;">
               {% csrf_token %}
               <input type="hidden" name="action" value="ship">
+              <p style="margin:0 0 12px;font-size:13px;color:#94A3B8;">The packed parcel, as the courier measures it.{% if not weight_grams or not box_sides.0.2 %} <strong style="color:#FDE68A;">Measure this one: the catalogue does not have its size.</strong>{% endif %}</p>
+              <div class="full">
+                <label for="id_weight_grams">Weight (grams)</label>
+                <input id="id_weight_grams" type="number" name="weight_grams" min="1" max="100000" step="1" required value="{{ weight_grams|stringformat:'s' }}">
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;align-items:end;">
+                {% for name, text, value in box_sides %}
+                  <div><label for="id_{{ name }}">{{ text }}</label><input id="id_{{ name }}" type="number" name="{{ name }}" min="1" max="300" step="0.1" required value="{{ value }}"></div>
+                {% endfor %}
+              </div>
               <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Create Shipment (Delhivery)</button>
             </form>
           {% endif %}

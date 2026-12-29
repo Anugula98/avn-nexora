@@ -6,6 +6,7 @@ import { SignInLink } from "@/components/account/SignInLink";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge, statusLabel } from "@/components/ui/badge";
+import { courierUpdate } from "@/lib/courierUpdate";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Modal } from "@/components/ui/dialog";
@@ -251,11 +252,10 @@ export function OrderDetails({ number }: { number: string }) {
 
   // Build activity feed from courier events when available, else from order status history.
   const activityFeed = shipment && shipment.events.length > 0
-    ? [...shipment.events].reverse().map((e) => ({
-        title: e.courier_status,
-        description: e.description || e.location,
-        at: e.occurred_at,
-      }))
+    ? [...shipment.events].reverse().map((e) => {
+        const { title, detail } = courierUpdate(e);
+        return { title, description: detail, at: e.occurred_at };
+      })
     : [
         ...order.status_history.slice().reverse().map((h) => ({
           title: stageName(h.to_status),

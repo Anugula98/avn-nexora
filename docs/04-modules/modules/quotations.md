@@ -83,7 +83,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `expire-stale-quotes` | `quotations.tasks.expire_stale_quotes_task` | every 3600 s |
 

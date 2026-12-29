@@ -68,8 +68,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Function | File | What it does |
 | --- | --- | --- |
-| `amount_to_inr_words` | `invoices/pdf.py` | Format INR Decimal amount in words (e.g., 'INR One Thousand Two Hundred Only'). |
-| `render_simple_pdf` | `invoices/pdf.py` | Render a minimal valid PDF 1.4 document from text lines. |
+| `amount_to_inr_words` | `invoices/pdf.py` | An amount in words, such as "Rupees One Thousand Two Hundred and Fifty Paise Only". |
+| `render_simple_pdf` | `invoices/pdf.py` | Render a minimal valid PDF 1.4 document from text lines. Long lines wrap; pages are added. |
 | `get_financial_year` | `invoices/services.py` | Return Indian financial year string (April–March), e.g., '2026-27'. |
 | `next_sequential_number` | `invoices/services.py` | Generate gap-free sequential invoice or credit note number under concurrency. |
 | `render_invoice_pdf` | `invoices/services.py` | The invoice as a PDF, from the stored record only, so it can be made again unchanged. |
@@ -77,6 +77,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `issue_invoice_for_order` | `invoices/services.py` | Idempotently issue an immutable GST invoice PDF for a paid order. |
 | `ensure_invoices_for_user` | `invoices/services.py` | Issue any missing invoices for a customer's paid orders (e.g. when no worker is running). |
 | `send_refund_receipt` | `invoices/services.py` | Email a receipt for the refund of a cancelled order that never got an invoice (PROD-035). |
+| `render_credit_note_pdf` | `invoices/services.py` | The credit note, with the seller and buyer as they are on its invoice. |
 | `issue_credit_note` | `invoices/services.py` | Issue a gap-free credit note linked to an existing invoice. |
 | `get_invoice_id_for_order` | `invoices/services.py` | — |
 | `generate_download_token` | `invoices/services.py` | — |
@@ -108,6 +109,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [events](events.md), [notifications](notifications.md), [orders](orders.md)
 - **Used by:** [accounting](accounting.md), [accounts](accounts.md), [b2b](b2b.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [tax](tax.md)
-- **Tests** in `backend/invoices/tests/`: `test_bulk_download.py`, `test_invoices.py`
+- **Tests** in `backend/invoices/tests/`: `test_bulk_download.py`, `test_documents.py`, `test_invoices.py`
 
 <!-- generated:end -->

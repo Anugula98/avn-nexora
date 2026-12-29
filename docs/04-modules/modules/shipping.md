@@ -74,6 +74,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `delivery_area_problem` | `shipping/areas.py` | Why we do not deliver to this PIN code, or "". No active area means no limit of ours. |
 | `catalogue_weight_grams` | `shipping/services.py` | Weight of these (line, quantity) pairs, or None when the catalogue lacks one. |
 | `catalogue_box_cm` | `shipping/services.py` | The boxes of these (line, quantity) pairs stacked flat, or "" when the catalogue lacks one. |
+| `parcel_for` | `shipping/services.py` | Weight and box size known for this order's parcel: None or "" is for staff to fill in. |
 | `courier_payload` | `shipping/services.py` | What a courier needs to know about a parcel with these (line, quantity) pairs. |
 | `mark_shipment_delivered` | `shipping/services.py` | For a locked shipment that is not delivered yet. |
 | `create_shipment_for_order` | `shipping/services.py` | Create or retry a shipment for a paid/processing order without duplicating. |
@@ -89,7 +90,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Scheduled jobs
 
-| Job | Task | Schedule |
+| Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `poll-shipment-tracking` | `shipping.tasks.poll_shipment_tracking_task` | every 900 s |
 

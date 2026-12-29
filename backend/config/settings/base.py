@@ -229,8 +229,10 @@ CELERY_TASK_PUBLISH_RETRY_POLICY = {
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "Asia/Kolkata"
-# Daily jobs run at a fixed time (Indian time). Never write 86400.0: beat forgets its last runs with
-# every deploy, so an interval of a day starts again and the job never runs.
+# Staff can change these times in Django admin, Scheduled jobs; common/scheduled_jobs.py has the
+# limits. Daily jobs run at a fixed time (Indian time). Never write 86400.0: when the saved last run
+# is missing, a deploy starts an interval of a day again and the job never runs.
+CELERY_BEAT_SCHEDULER = "common.beat.AdminScheduler"
 CELERY_BEAT_SCHEDULE = {
     # Retention (PROD-095; docs/14-compliance/RETENTION_POLICY.md): once a day.
     "purge-old-shopping-data": {
@@ -270,6 +272,18 @@ CELERY_BEAT_SCHEDULE = {
     "purge-label-print-data": {
         "task": "labelprint.tasks.purge_label_print_data_task",
         "schedule": crontab(hour=4, minute=40),
+    },
+    # Signs of life for the alert about a stopped worker (PROD-009). After an outage the old ones
+    # are dropped (expires), so they do not all arrive at once.
+    "file-worker-alive": {
+        "task": "common.tasks.file_worker_alive_task",
+        "schedule": 300.0,
+        "options": {"expires": 240},
+    },
+    "report-alive": {
+        "task": "common.tasks.report_alive_task",
+        "schedule": 300.0,
+        "options": {"expires": 240},
     },
     "publish-domain-events": {
         "task": "events.tasks.publish_events_task",
@@ -388,6 +402,7 @@ METRICS_TOKEN = os.environ.get("METRICS_TOKEN", "")
 
 CELERY_TASK_ROUTES = {
     "printing.tasks.analyze_model_file": {"queue": "analysis"},
+    "common.tasks.file_worker_alive_task": {"queue": "analysis"},
 }
 
 # Isolated 3D model analysis & ClamAV malware scanning
@@ -1075,6 +1090,11 @@ UNFOLD = {
                         "title": "Feature Flags",
                         "icon": "toggle_on",
                         "link": reverse_lazy("admin:common_featureflag_changelist"),
+                    },
+                    {
+                        "title": "Scheduled jobs",
+                        "icon": "schedule",
+                        "link": reverse_lazy("admin:common_scheduledjob_changelist"),
                     },
                 ],
             },
