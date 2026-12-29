@@ -99,7 +99,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Job | Task | Schedule |
 | --- | --- | --- |
-| `purge-old-ticket-files` | `support.tasks.purge_old_ticket_files_task` | every 86400 s |
+| `purge-old-ticket-files` | `support.tasks.purge_old_ticket_files_task` | daily at 04:30 (Indian time) |
 | `check-support-deadlines` | `support.tasks.check_support_sla_breaches` | every 900 s |
 
 ### API operations

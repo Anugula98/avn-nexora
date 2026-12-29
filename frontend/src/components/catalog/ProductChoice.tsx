@@ -96,11 +96,11 @@ export function ProductChoice({ product, preview = false, children }: {
   }
 
   async function add(from: "panel" | "bar" | "buy") {
-    if (!selected) return;
+    if (!selected || busy) return;
     setBusy(from === "buy" ? "buy" : "cart");
     setError(null);
     setAdded(null);
-    const text = `Added ${selected.sku} to cart.`;
+    const text = `Added ${[product.name, look?.name].filter(Boolean).join(", ")} to cart.`;
     try {
       await addToCart(selected.id, quantity);
       if (from === "buy") router?.push("/checkout");
@@ -118,7 +118,7 @@ export function ProductChoice({ product, preview = false, children }: {
   return (
     <ChoiceContext.Provider value={{
       product, preview, card, variants, selected, look, name: look?.name ?? "", pictures, inStock, select, minimum, quantity, setQuantity,
-      busy, cannotBuy: !hydrated || busy !== null || !inStock, add, added, error, messages, wishlist, hydrated,
+      busy, cannotBuy: !hydrated || !inStock, add, added, error, messages, wishlist, hydrated,
     }}>
       {children}
     </ChoiceContext.Provider>

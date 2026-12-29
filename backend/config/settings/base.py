@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import dj_database_url
+from celery.schedules import crontab
 from django.urls import reverse_lazy
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -228,27 +229,29 @@ CELERY_TASK_PUBLISH_RETRY_POLICY = {
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "Asia/Kolkata"
+# Daily jobs run at a fixed time (Indian time). Never write 86400.0: beat forgets its last runs with
+# every deploy, so an interval of a day starts again and the job never runs.
 CELERY_BEAT_SCHEDULE = {
     # Retention (PROD-095; docs/14-compliance/RETENTION_POLICY.md): once a day.
     "purge-old-shopping-data": {
         "task": "checkout.tasks.purge_old_shopping_data_task",
-        "schedule": 86400.0,
+        "schedule": crontab(hour=4, minute=15),
     },
     "purge-processed-payment-events": {
         "task": "payments.tasks.purge_processed_payment_events_task",
-        "schedule": 86400.0,
+        "schedule": crontab(hour=4, minute=20),
     },
     "purge-old-return-photos": {
         "task": "returns.tasks.purge_old_return_photos_task",
-        "schedule": 86400.0,
+        "schedule": crontab(hour=4, minute=25),
     },
     "purge-old-ticket-files": {
         "task": "support.tasks.purge_old_ticket_files_task",
-        "schedule": 86400.0,
+        "schedule": crontab(hour=4, minute=30),
     },
     "purge-old-personalised-pictures": {
         "task": "printing.tasks.purge_old_personalised_pictures_task",
-        "schedule": 86400.0,
+        "schedule": crontab(hour=4, minute=35),
     },
     "cleanup-abandoned-model-files": {
         "task": "printing.tasks.cleanup_abandoned_model_files",
@@ -256,7 +259,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     "check-printer-maintenance-reminders": {
         "task": "manufacturing.tasks.check_printer_maintenance_reminders_task",
-        "schedule": 86400.0,
+        "schedule": crontab(hour=8, minute=0),
     },
     # F1: expired cart holds were never released automatically before this entry.
     "release-expired-stock-reservations": {
@@ -266,7 +269,7 @@ CELERY_BEAT_SCHEDULE = {
     # Label print queue: drop used agent nonces and old scripts of finished print orders.
     "purge-label-print-data": {
         "task": "labelprint.tasks.purge_label_print_data_task",
-        "schedule": 86400.0,
+        "schedule": crontab(hour=4, minute=40),
     },
     "publish-domain-events": {
         "task": "events.tasks.publish_events_task",
@@ -274,11 +277,11 @@ CELERY_BEAT_SCHEDULE = {
     },
     "reconcile-stock-ledger": {
         "task": "inventory.tasks.reconcile_stock_task",
-        "schedule": 86400.0,
+        "schedule": crontab(hour=4, minute=5),
     },
     "check-soft-link-orphans": {
         "task": "common.tasks.check_soft_link_orphans_task",
-        "schedule": 86400.0,
+        "schedule": crontab(hour=4, minute=10),
     },
     # F4: the four jobs below were documented but never scheduled
     # (common/tests/test_beat_schedule.py).
@@ -308,7 +311,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     "reconcile-payments": {
         "task": "payments.tasks.reconcile_payments_task",
-        "schedule": 86400.0,
+        "schedule": crontab(hour=4, minute=0),
     },
     "poll-shipment-tracking": {
         "task": "shipping.tasks.poll_shipment_tracking_task",

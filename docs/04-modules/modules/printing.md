@@ -142,7 +142,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Job | Task | Schedule |
 | --- | --- | --- |
-| `purge-old-personalised-pictures` | `printing.tasks.purge_old_personalised_pictures_task` | every 86400 s |
+| `purge-old-personalised-pictures` | `printing.tasks.purge_old_personalised_pictures_task` | daily at 04:35 (Indian time) |
 | `cleanup-abandoned-model-files` | `printing.tasks.cleanup_abandoned_model_files` | every 3600 s |
 
 ### API operations

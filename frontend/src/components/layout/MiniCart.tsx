@@ -37,7 +37,7 @@ export function MiniCart({ count }: { count: number | undefined }) {
 
   return (
     <>
-      <button type="button" aria-label={count ? `Cart, ${count} items` : "Cart"} className="store-icon" disabled={!hydrated} onClick={showCart}>
+      <button type="button" aria-label={count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart"} className="store-icon" disabled={!hydrated} onClick={showCart}>
         <icons.cart size={20} aria-hidden="true" />
         {!!count && <span className="store-count" aria-hidden="true">{count}</span>}
       </button>

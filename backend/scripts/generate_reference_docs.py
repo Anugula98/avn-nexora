@@ -450,6 +450,13 @@ def catalogue_operations() -> dict[str, list[str]]:
 OPERATIONS = catalogue_operations()
 
 
+def when(schedule: Any) -> str:
+    """A number of seconds, or a crontab with one fixed time a day."""
+    if isinstance(schedule, float):
+        return f"every {int(schedule)} s"
+    return f"daily at {min(schedule.hour):02}:{min(schedule.minute):02} (Indian time)"
+
+
 def module_block(label: str) -> list[str]:
     lines = []
     found = MODELS[label]
@@ -466,7 +473,7 @@ def module_block(label: str) -> list[str]:
         lines += [*functions, ""]
     schedule: dict[str, Any] = settings.CELERY_BEAT_SCHEDULE
     jobs = [
-        f"| `{name}` | `{entry['task']}` | every {int(entry['schedule'])} s |"
+        f"| `{name}` | `{entry['task']}` | {when(entry['schedule'])} |"
         for name, entry in schedule.items()
         if entry["task"].split(".")[0] == label
     ]

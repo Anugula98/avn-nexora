@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from django.conf import settings
 from django.utils.html import escape
 
 from checkout.sellers import public_company
@@ -60,6 +61,7 @@ def _fill(body: str, *, html: bool) -> str:
         "support_hours": company["support_hours"],
         "return_window_days": str(policy.return_window_days),
         "upload_retention_days": str(get_storage_settings().completed_upload_retention_days),
+        "customer_file_retention_days": str(settings.RETENTION_CUSTOMER_FILE_DAYS),
         "warranty_shipping": (
             f"You pay INR {charge:.2f} for shipping for each warranty claim."
             if charge

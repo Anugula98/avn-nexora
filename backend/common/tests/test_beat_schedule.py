@@ -8,7 +8,10 @@ quotes never expired, although docs/DEPLOYMENT.md listed all of them.
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
+
 import pytest
+from celery.schedules import crontab
 from django.conf import settings
 
 from config.celery import app
@@ -34,7 +37,15 @@ REQUIRED = {
 
 def _scheduled() -> dict[str, float]:
     entries: dict[str, dict[str, object]] = settings.CELERY_BEAT_SCHEDULE
-    return {str(e["task"]): float(str(e["schedule"])) for e in entries.values()}
+    return {str(e["task"]): _longest_wait(e["schedule"]) for e in entries.values()}
+
+
+def _longest_wait(schedule: object) -> float:
+    if not isinstance(schedule, crontab):
+        return float(str(schedule))
+    assert len(schedule.hour) == len(schedule.minute) == 1, "one fixed time a day"
+    assert len(schedule.day_of_week) == 7 and len(schedule.day_of_month) == 31
+    return 24 * 3600
 
 
 @pytest.mark.parametrize(("task", "max_interval"), REQUIRED.items())
@@ -48,3 +59,19 @@ def test_every_scheduled_task_exists():
     app.loader.import_default_modules()
     unknown = sorted(t for t in _scheduled() if t not in app.tasks)
     assert not unknown, f"CELERY_BEAT_SCHEDULE names tasks that are not registered: {unknown}"
+
+
+def test_a_deploy_does_not_postpone_the_daily_jobs():
+    """Beat forgets its last runs with every deploy (2026-12-29), so a long interval never ends."""
+    intervals = [e["schedule"] for e in settings.CELERY_BEAT_SCHEDULE.values()]
+    assert max(s for s in intervals if not isinstance(s, crontab)) <= 3600
+
+    schedule = settings.CELERY_BEAT_SCHEDULE["reconcile-payments"]["schedule"]
+    restarted = datetime(2026, 12, 29, 22, 0, tzinfo=app.timezone)  # a deploy in the evening
+    at_night = crontab(
+        hour=schedule._orig_hour,
+        minute=schedule._orig_minute,
+        app=app,
+        nowfun=lambda: restarted + timedelta(hours=7),
+    )
+    assert at_night.is_due(restarted).is_due

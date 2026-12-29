@@ -98,7 +98,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Job | Task | Schedule |
 | --- | --- | --- |
-| `purge-label-print-data` | `labelprint.tasks.purge_label_print_data_task` | every 86400 s |
+| `purge-label-print-data` | `labelprint.tasks.purge_label_print_data_task` | daily at 04:40 (Indian time) |
 
 ### API operations
 

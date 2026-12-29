@@ -21,7 +21,7 @@ How to see that the system works, and what each alert means.
 - **Alert rules:** `infrastructure/observability/prometheus-alerts.yml`, each with the first thing to
   do. `prometheus-alerts.test.yml` proves which alert fires for which failure; CI runs both with
   `promtool`.
-- **No Alertmanager routing exists, so these alerts reach nobody yet** (launch gate [PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
+- **No Alertmanager routing exists, so these alerts reach nobody yet** (Sentry mails outages of the API instead, [PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
 - **Sentry:** set `SENTRY_DSN` (and `SENTRY_ENVIRONMENT`, for example `staging`). Before A4 the package
   was not installed and the setting was ignored without a word. Request bodies, cookies, headers,
   query strings, variables and job arguments are never sent (`config/sentry.py`). Live
@@ -65,4 +65,4 @@ database down said "No matching products"; jobs lost with Redis were never made 
 
 ## What is missing
 
-Nobody receives alerts today ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)). The smallest useful setup is a Sentry project with mail alerts, and an outside check of `/readyz` every minute.
+Sentry mails the owner about errors, and about an outage after 3 failed checks of `https://api.avnnexora.com/readyz`, one a minute ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)). A stopped worker, queue or backup raises no alert yet ([PROD-009](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)).

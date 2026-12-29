@@ -19,7 +19,7 @@ How well the system must work. "Evidence" says what was measured, where and when
 | NFR-013 | Security | No known high or critical vulnerability with a fix in packages or images | 2026-12-17: `npm audit` 0, `pip-audit` none. Images are checked in CI | Met; 47 findings without a fix need the owner's approval |
 | NFR-014 | Privacy | Logs, error reports and metrics hold no passwords, card data or personal data | Scan of 7,638 log lines and 645 columns, 2026-12-14 | Met |
 | NFR-015 | Privacy | Customer files open only with permission and an expiring link | Automated tests | Met |
-| NFR-016 | Monitoring | Every critical failure raises an alert that reaches a person | 15 alert rules pass their tests. Nobody receives them | Not met ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)) |
+| NFR-016 | Monitoring | Every critical failure raises an alert that reaches a person | Sentry mails the owner about errors and an outage of the API (proven 2026-12-29); a stopped worker or queue is not reported | Partly met ([PROD-009](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)) |
 | NFR-017 | Correctness | Money uses decimals and rounds half up; totals are checked by the database | Automated tests | Met |
 | NFR-018 | Maintainability | Types, lint and at least 80% backend test coverage in CI | `--cov-fail-under=80` in `backend/pyproject.toml` | Met; four modules are not counted ([technical debt](../13-project-management/TECHNICAL_DEBT.md)) |
 | NFR-019 | Scale | Two copies of the API can run side by side | Sessions, cache and limits are in Redis and PostgreSQL | Built; not tested with several copies |

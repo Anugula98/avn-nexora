@@ -104,10 +104,10 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Job | Task | Schedule |
 | --- | --- | --- |
-| `purge-processed-payment-events` | `payments.tasks.purge_processed_payment_events_task` | every 86400 s |
+| `purge-processed-payment-events` | `payments.tasks.purge_processed_payment_events_task` | daily at 04:20 (Indian time) |
 | `expire-unpaid-orders` | `payments.tasks.expire_unpaid_orders_task` | every 300 s |
 | `catch-up-payments` | `payments.tasks.catch_up_payments_task` | every 300 s |
-| `reconcile-payments` | `payments.tasks.reconcile_payments_task` | every 86400 s |
+| `reconcile-payments` | `payments.tasks.reconcile_payments_task` | daily at 04:00 (Indian time) |
 
 ### API operations
 

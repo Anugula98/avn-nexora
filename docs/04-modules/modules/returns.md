@@ -86,7 +86,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Job | Task | Schedule |
 | --- | --- | --- |
-| `purge-old-return-photos` | `returns.tasks.purge_old_return_photos_task` | every 86400 s |
+| `purge-old-return-photos` | `returns.tasks.purge_old_return_photos_task` | daily at 04:25 (Indian time) |
 
 ### API operations
 

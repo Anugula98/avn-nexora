@@ -50,7 +50,7 @@ export default function WishlistPage() {
       await addToCart(item.variant_id, 1);
       await removeFromWishlist(item.variant_id);
     }, "Could not move to cart.");
-    if (moved) toast({ text: `Added ${item.sku} to cart.`, link: { label: "View cart", href: "/cart" } });
+    if (moved) toast({ text: `Added ${item.product_name}, ${item.title} to cart.`, link: { label: "View cart", href: "/cart" } });
   }
 
   return (

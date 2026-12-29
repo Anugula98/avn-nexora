@@ -176,7 +176,7 @@ in that session on PostgreSQL 17.4.
 - **Prometheus `/metrics`:**
   - Requires `METRICS_TOKEN`. Prometheus must send `Authorization: Bearer <token>`. The endpoint answers 404 when no token is set; before F4 it was open to anyone.
   - Reports orders, failed payments, failed payment attempts (new), dead-letter tasks, print queue depth, SLA breaches, Celery broker reachability (new) and queue depth per Celery queue (new).
-  - 15 alert rules, listed under [monitoring](../11-devops/MONITORING_AND_LOGGING.md) and tested in CI. The scrape configuration is `infrastructure/observability/prometheus.yml`. **No Alertmanager routing is in the repository** (launch gate [PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
+  - 15 alert rules, listed under [monitoring](../11-devops/MONITORING_AND_LOGGING.md) and tested in CI. The scrape configuration is `infrastructure/observability/prometheus.yml`. **No Alertmanager routing is in the repository**; Sentry mails outages of the API ([PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
 
 ### Razorpay local end-to-end run (2026-12-11)
 

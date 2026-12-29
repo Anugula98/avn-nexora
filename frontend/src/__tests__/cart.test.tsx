@@ -59,7 +59,7 @@ describe("cart page", () => {
     render(<CartPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Increase quantity" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Only 2 left.");
-    expect(screen.getByRole("textbox", { name: "Quantity for PLA-BLK" })).toHaveValue("2");
+    expect(screen.getByRole("textbox", { name: "Quantity for PLA+ Filament, Black" })).toHaveValue("2");
   });
 
   it("removes a product, says so and shows the empty cart", async () => {

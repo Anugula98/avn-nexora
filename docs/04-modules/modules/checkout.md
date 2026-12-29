@@ -90,7 +90,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Job | Task | Schedule |
 | --- | --- | --- |
-| `purge-old-shopping-data` | `checkout.tasks.purge_old_shopping_data_task` | every 86400 s |
+| `purge-old-shopping-data` | `checkout.tasks.purge_old_shopping_data_task` | daily at 04:15 (Indian time) |
 
 ### API operations
 

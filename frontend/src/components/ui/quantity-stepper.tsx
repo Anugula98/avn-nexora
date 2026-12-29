@@ -11,7 +11,7 @@ const buttonClass = "grid size-11 shrink-0 place-items-center rounded-md hover:b
  * leaves the box, and is kept between `min` and `max`.
  */
 export function QuantityStepper({ label, value, onChange, min = 1, max, disabled = false, className }: {
-  /** Says what is counted, such as "Quantity for PLA-BLK-1". */
+  /** Says what is counted, such as "Quantity for PLA+ Filament, Black". */
   label: string;
   value: number;
   onChange: (quantity: number) => void;

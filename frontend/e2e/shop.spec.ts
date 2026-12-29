@@ -20,5 +20,5 @@ test("browse -> search -> open product -> pick variant -> add to cart", async ({
 
   // 5. Add to cart
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Added DEMO-FIL-CYN to cart" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /Added .*eSUN PLA\+.*Cyan to cart/i })).toBeVisible();
 });
