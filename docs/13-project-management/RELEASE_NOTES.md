@@ -6,6 +6,14 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-29 (seller information page, manufacturer from the seller record)
+
+- **Customers:** a new page *Seller Information* (`/seller-information`), linked in the footer once the seller has an email address: company name, address, state, email, phone, support hours and whether the shop is registered for GST.
+- **Staff, products:** a new tick *Made by us* on *Shipping & Warranty*. Ticked, the product page takes the manufacturer's name and address from the seller record and follows it when it changes. The text in *Manufacturer* stays stored and shows again without the tick. The product list has actions to tick or untick many products, and the product file has the column `made_by_us` at the end.
+- **Staff, seller:** optional *Complaints contact* and *Email for complaints*; empty ones are not shown. *Show the legal name in* has one more place, *Seller information page*, not ticked at first.
+- **Staff, warning:** saving a product, policy, About text or email with the seller's legal name in it shows a message that says whether customers will see the name. It never stops the saving.
+- **Migrations:** `catalog.0027` and `checkout.0018`, both only add columns with a default. No settings to change.
+
 ### 2026-12-29 (copies of the shop say that they are tests)
 
 - **Visitors:** a copy of the shop on Render or Vercel shows *This is a test shop* with a link to avnnexora.com, and search engines are asked to leave it out. The real shop is unchanged.

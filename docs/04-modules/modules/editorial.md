@@ -94,6 +94,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `published_blog` | `editorial/storefront.py` | — |
 | `published_services` | `editorial/storefront.py` | — |
 | `publish_scheduled_pages_task` | `editorial/tasks.py` | Publish and expire Wagtail pages whose date has come. |
+| `warn_about_the_legal_name` | `editorial/wagtail_hooks.py` | — |
 
 ### Scheduled jobs
 

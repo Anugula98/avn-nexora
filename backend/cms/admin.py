@@ -1,6 +1,11 @@
-from django.contrib import admin
+from typing import Any
+
+from django.contrib import admin, messages
+from django.http import HttpRequest
 from unfold.admin import ModelAdmin
 
+from checkout.models import Seller
+from checkout.sellers import legal_name_warnings
 from cms.models import AboutSettings, Banner, BlogPost, NavigationItem, Page, RedirectRule
 from common.admin_mixins import CSVAdminMixin
 
@@ -26,6 +31,15 @@ class PageAdmin(CSVAdminMixin, ModelAdmin):
     list_filter = ("page_type", "status", "requires_professional_review")
     search_fields = ("title", "slug", "body")
     prepopulated_fields = {"slug": ("title",)}
+
+    def save_model(self, request: HttpRequest, obj: Page, form: Any, change: bool) -> None:
+        super().save_model(request, obj, form, change)
+        texts = {
+            Seller.PLACE_POLICIES: [obj.body],
+            None: [obj.title, obj.seo_title, obj.seo_description],
+        }
+        for warning in legal_name_warnings(texts):
+            messages.warning(request, warning)
 
 
 @admin.register(BlogPost)
@@ -60,3 +74,9 @@ class AboutSettingsAdmin(CSVAdminMixin, ModelAdmin):
         "support_hours",
         "social_links",
     )
+
+    def save_model(self, request: HttpRequest, obj: AboutSettings, form: Any, change: bool) -> None:
+        super().save_model(request, obj, form, change)
+        texts = [value for value in form.cleaned_data.values() if isinstance(value, str)]
+        for warning in legal_name_warnings({Seller.PLACE_ABOUT: texts}):
+            messages.warning(request, warning)

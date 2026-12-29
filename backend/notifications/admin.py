@@ -2,7 +2,7 @@ from typing import Any
 
 from django import forms
 from django.conf import settings
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
@@ -10,6 +10,8 @@ from django.utils.html import format_html
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from unfold.admin import ModelAdmin
 
+from checkout.models import Seller
+from checkout.sellers import legal_name_warnings
 from common.admin_mixins import CSVAdminMixin
 from notifications.design import WITHOUT_ORDER, html_email, sample_order
 from notifications.models import EmailOptOut, EmailTemplate, NotificationLog
@@ -53,6 +55,12 @@ class EmailTemplateAdmin(CSVAdminMixin, ModelAdmin):
             "is_active": "Without the tick this email is not sent to anybody.",
         }
         return super().get_form(request, obj, **kwargs)
+
+    def save_model(self, request: HttpRequest, obj: EmailTemplate, form: Any, change: bool) -> None:
+        super().save_model(request, obj, form, change)
+        texts = {Seller.PLACE_EMAILS: [obj.subject_template, obj.body_template]}
+        for warning in legal_name_warnings(texts):
+            messages.warning(request, warning)
 
     def get_urls(self) -> list[Any]:
         return [

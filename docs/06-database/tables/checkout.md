@@ -53,6 +53,8 @@ The legal entity on invoices; an empty GSTIN means no GST is charged.
 | `order_alert_emails` | varchar(500) | No | `''` | — |
 | `contact_phone` | varchar(20) | No | `''` | — |
 | `support_hours` | varchar(120) | No | `''` | — |
+| `complaints_name` | varchar(160) | No | `''` | — |
+| `complaints_email` | varchar(254) | No | `''` | — |
 | `bank_ifsc` | varchar(11) | No | `''` | — |
 | `bank_name` | varchar(120) | No | `''` | — |
 | `bank_city` | varchar(120) | No | `''` | — |

@@ -118,6 +118,7 @@ A product page: text, pictures, type, warranty and weight.
 | `weight_grams` | integer | Yes | — | — |
 | `dimensions_cm` | varchar(64) | No | `''` | — |
 | `country_of_origin` | varchar(60) | No | `''` | Where it was made, such as India. The product page shows it. |
+| `made_by_us` | boolean | No | `False` | Ticked: the product page names the company and address of the seller record as the manufacturer, and follows it when it changes. Not ticked: it shows the text below. |
 | `manufacturer` | varchar(300) | No | `''` | Name and full address of who made it. The product page shows it. |
 | `packer_importer` | varchar(300) | No | `''` | Name and full address of who packed or imported it, when that is not the manufacturer. |
 | `is_featured` | boolean | No | `False` | index |

@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission, has_permission
 from audit.services import record_audit_event
+from checkout.sellers import seller_information
 from cms.models import AboutSettings, Banner, BlogPost, NavigationItem, Page, RedirectRule
 from cms.policy_values import fill_policy_values, policy_values
 from cms.serializers import (
@@ -23,6 +24,7 @@ from cms.serializers import (
     NavigationItemSerializer,
     PageSerializer,
     RedirectRuleSerializer,
+    SellerInformationSerializer,
 )
 from cms.services import (
     build_page_structured_data,
@@ -142,6 +144,17 @@ class PublicAboutView(APIView):
         return Response(
             get_about_payload(site_url=settings.FRONTEND_URL), status=status.HTTP_200_OK
         )
+
+
+class PublicSellerInformationView(APIView):
+    """Who sells: for the Seller information page. Holds nothing that is not public."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=SellerInformationSerializer)
+    def get(self, request: Request) -> Response:
+        data = SellerInformationSerializer(seller_information()).data
+        return Response(data, status=status.HTTP_200_OK)
 
 
 class PublicContactInquiryView(APIView):

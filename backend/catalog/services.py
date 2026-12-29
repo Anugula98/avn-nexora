@@ -641,6 +641,7 @@ VARIANT_SHIPPING_COLUMNS = (
     "variant_image_is_illustration",
 )
 PRODUCT_ORIGIN_COLUMNS = ("country_of_origin", "manufacturer", "packer_importer")
+PRODUCT_MAKER_COLUMN = "made_by_us"
 _TRUE_CELLS = {"1", "true", "yes"}
 _FALSE_CELLS = {"0", "false", "no"}
 
@@ -720,10 +721,11 @@ def _order_values(row: dict[str, Any]) -> dict[str, Any]:
     for column in ("weight_grams", "lead_time_days"):
         if cell := (row.get(column) or "").strip():
             values[column] = _whole_number(cell, column)
-    if cell := (row.get("made_to_order") or "").strip().lower():
-        if cell not in _TRUE_CELLS | _FALSE_CELLS:
-            raise ValueError(f"made_to_order must be true or false (got {cell!r}).")
-        values["made_to_order"] = cell in _TRUE_CELLS
+    for column in ("made_to_order", PRODUCT_MAKER_COLUMN):
+        if cell := (row.get(column) or "").strip().lower():
+            if cell not in _TRUE_CELLS | _FALSE_CELLS:
+                raise ValueError(f"{column} must be true or false (got {cell!r}).")
+            values[column] = cell in _TRUE_CELLS
     return values
 
 
@@ -754,6 +756,7 @@ def export_products_csv() -> str:
             *PRODUCT_ORDER_COLUMNS,
             *VARIANT_SHIPPING_COLUMNS,
             *PRODUCT_ORIGIN_COLUMNS,
+            PRODUCT_MAKER_COLUMN,
         ]
     )
     variants = ProductVariant.objects.select_related(
@@ -783,6 +786,7 @@ def export_products_csv() -> str:
                 *product_order_cells(v.product, v),
                 *variant_shipping_cells(v),
                 *(getattr(v.product, column) for column in PRODUCT_ORIGIN_COLUMNS),
+                "true" if v.product.made_by_us else "false",
             ]
         )
     return output.getvalue()

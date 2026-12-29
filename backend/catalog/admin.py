@@ -57,6 +57,7 @@ from catalog.models import (
     VerificationStatusChoices,
 )
 from catalog.services import (
+    PRODUCT_MAKER_COLUMN,
     PRODUCT_ORDER_COLUMNS,
     PRODUCT_ORIGIN_COLUMNS,
     PRODUCT_TEXT_COLUMNS,
@@ -67,6 +68,8 @@ from catalog.services import (
     variant_shipping_cells,
     variants_for_sale_without_stock,
 )
+from checkout.models import Seller
+from checkout.sellers import legal_name_warnings
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
 from common.media_service import MediaService, MediaServiceError
 from inventory.services import (
@@ -662,6 +665,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "is_active",
         "is_bundle",
         "is_demo",
+        "made_by_us",
         "brand",
         "category",
     )
@@ -680,6 +684,8 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "activate_selected",
         "deactivate_selected",
         "duplicate_products",
+        "mark_made_by_us",
+        "mark_not_made_by_us",
     ]
     actions_list = list(CSVAdminMixin.actions_list)
     actions_detail = [
@@ -710,6 +716,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         *PRODUCT_ORDER_COLUMNS,
         *VARIANT_SHIPPING_COLUMNS,
         *PRODUCT_ORIGIN_COLUMNS,
+        PRODUCT_MAKER_COLUMN,
     ]
     csv_sample_row = [
         "bambu-lab-p1s",
@@ -746,6 +753,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
         "China",
         "Bambu Lab, Shenzhen, China",
         "",
+        "false",
     ]
     csv_filename_prefix = "products"
     fieldsets = (
@@ -788,6 +796,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                     ("warranty_months", "min_order_quantity"),
                     ("weight_grams", "dimensions_cm"),
                     "country_of_origin",
+                    "made_by_us",
                     "manufacturer",
                     "packer_importer",
                 ),
@@ -855,6 +864,8 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             v.colour_hex if v else "",
             *product_order_cells(obj, v),
             *variant_shipping_cells(v),
+            *(getattr(obj, column) for column in PRODUCT_ORIGIN_COLUMNS),
+            "true" if obj.made_by_us else "false",
         ]
 
     def import_csv_text(self, csv_text: str, request: HttpRequest) -> tuple[int, list[str]]:
@@ -896,6 +907,7 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
                 weight_grams=src.weight_grams,
                 dimensions_cm=src.dimensions_cm,
                 country_of_origin=src.country_of_origin,
+                made_by_us=src.made_by_us,
                 manufacturer=src.manufacturer,
                 packer_importer=src.packer_importer,
                 is_featured=False,
@@ -999,6 +1011,53 @@ class ProductAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
             self._clone_product(src)
             cloned += 1
         messages.success(request, f"Duplicated {cloned} product(s) (saved as inactive drafts).")
+
+    @admin.action(description="Made by us: tick for selected", permissions=["change"])
+    def mark_made_by_us(self, request: HttpRequest, queryset: QuerySet[Product]) -> None:
+        self._set_maker(request, queryset, True)
+
+    @admin.action(description="Made by us: untick for selected", permissions=["change"])
+    def mark_not_made_by_us(self, request: HttpRequest, queryset: QuerySet[Product]) -> None:
+        self._set_maker(request, queryset, False)
+
+    @transaction.atomic
+    def _set_maker(self, request: HttpRequest, queryset: QuerySet[Product], ours: bool) -> None:
+        slugs = list(
+            Product.objects.filter(pk__in=queryset.values("pk"))
+            .exclude(made_by_us=ours)
+            .values_list("slug", flat=True)
+        )
+        Product.objects.filter(slug__in=slugs).update(made_by_us=ours, updated_at=timezone.now())
+        if slugs:
+            record_audit_event(
+                action="update",
+                model_name="catalog.Product",
+                object_id="bulk",
+                actor=request.user,
+                new_values={"made_by_us": ours, "products": sorted(slugs)},
+            )
+        messages.success(request, f"Changed {len(slugs)} product(s).")
+
+    def save_model(self, request: HttpRequest, obj: Product, form: Any, change: bool) -> None:
+        super().save_model(request, obj, form, change)
+        texts = {
+            Seller.PLACE_PRODUCTS: [
+                "" if obj.made_by_us else obj.manufacturer,  # not shown when made by us
+                obj.packer_importer,
+            ],
+            None: [
+                obj.name,
+                obj.short_description,
+                obj.description_heading,
+                obj.description,
+                obj.key_features,
+                *(str(item) for item in obj.highlights or []),
+                obj.meta_title,
+                obj.meta_description,
+            ],
+        }
+        for warning in legal_name_warnings(texts):
+            messages.warning(request, warning)
 
     @admin.display(description="Code", ordering="first_sku")
     def product_code(self, obj: Product) -> str:

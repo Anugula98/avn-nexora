@@ -1622,6 +1622,7 @@ Create a product.
 | `weight_grams` | integer | No | at least 0; at most 2147483647 |
 | `dimensions_cm` | string | No | at most 64 characters |
 | `country_of_origin` | string | No | at most 60 characters |
+| `made_by_us` | boolean | No | — |
 | `manufacturer` | string | No | at most 300 characters |
 | `packer_importer` | string | No | at most 300 characters |
 | `is_featured` | boolean | No | — |
@@ -1777,6 +1778,7 @@ Change a product.
 | `weight_grams` | integer | No | at least 0; at most 2147483647 |
 | `dimensions_cm` | string | No | at most 64 characters |
 | `country_of_origin` | string | No | at most 60 characters |
+| `made_by_us` | boolean | No | — |
 | `manufacturer` | string | No | at most 300 characters |
 | `packer_importer` | string | No | at most 300 characters |
 | `is_featured` | boolean | No | — |

@@ -35,7 +35,13 @@ from catalog.models import (
 # --- Schema-only serializers -------------------------------------------------------------
 # Describe the dicts returned by SerializerMethodFields so the OpenAPI schema (and the typed
 # frontend client generated from it) knows their shape. Never used to (de)serialize data.
-from checkout.sellers import charges_gst, current_seller, hide_legal_name, sales_gst_rate
+from checkout.sellers import (
+    charges_gst,
+    current_seller,
+    hide_legal_name,
+    maker_text,
+    sales_gst_rate,
+)
 from integrations.shipping import delivery_estimate
 from media_master.models import MediaLink
 
@@ -542,6 +548,7 @@ class ProductDetailSerializer(ProductListSerializer):
             "weight_grams",
             "dimensions_cm",
             "country_of_origin",
+            "made_by_us",
             "manufacturer",
             "packer_importer",
             "meta_title",
@@ -559,8 +566,10 @@ class ProductDetailSerializer(ProductListSerializer):
         data = super().to_representation(instance)
         if self.context.get("as_stored"):
             return data
-        if data["manufacturer"] or data["packer_importer"]:
+        if instance.made_by_us or data["manufacturer"] or data["packer_importer"]:
             seller = current_seller()
+            if instance.made_by_us:
+                data["manufacturer"] = maker_text(seller)
             for name in ("manufacturer", "packer_importer"):
                 data[name] = hide_legal_name(data[name], seller, seller.PLACE_PRODUCTS)
         return data
@@ -615,6 +624,7 @@ class AdminProductWriteSerializer(serializers.ModelSerializer):
             "weight_grams",
             "dimensions_cm",
             "country_of_origin",
+            "made_by_us",
             "manufacturer",
             "packer_importer",
             "is_featured",
