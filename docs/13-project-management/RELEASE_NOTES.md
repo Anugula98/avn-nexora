@@ -6,8 +6,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
-### 2026-12-30 (two corrections in the policy texts)
+### 2026-12-30 (dark pattern check, two corrections in the policy texts)
 
+- **Customers:** *Save this address to my account* is no longer ticked in advance, in the checkout and on quotations.
+- **Customers:** the footer links the *Fair Shopping Declaration* once staff publish it.
 - **Staff, policies:** the texts of `prepare_policies` match what is published: free delivery no longer needs a coupon code, and 8 years for order records is the shop's own choice. No migrations, no settings to change.
 
 ### 2026-12-30 (GST registration and the rules of 2027)

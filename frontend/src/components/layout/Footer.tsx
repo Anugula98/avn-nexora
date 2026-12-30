@@ -30,6 +30,7 @@ const policies = [
   { label: "Warranty Policy", href: "/legal/warranty" },
   { label: "Privacy Policy", href: "/legal/privacy" },
   { label: "Terms & Conditions", href: "/legal/terms" },
+  { label: "Fair Shopping Declaration", href: "/legal/fair-shopping" },
 ];
 
 function policyLinks(published?: string[] | null, company?: AboutContactInfo | null): StorefrontLink[] {
