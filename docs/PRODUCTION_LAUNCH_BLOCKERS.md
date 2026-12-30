@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 20 |
+| Open | 19 |
 | Open P0 | 1 |
-| Open P1 | 14 |
+| Open P1 | 13 |
 | Open P2 | 2 |
 | Open P3 | 3 |
-| Open, confirmed blockers | 12 |
+| Open, confirmed blockers | 11 |
 | Open, potential blockers that need a check | 3 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 93 |
+| Resolved | 94 |
 | Readiness areas not verified | 2 of 19 |
 | Readiness | 68% (13 of 19 areas pass) |
 
@@ -28,7 +28,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund or parcel has gone through the system; a test order did on 2026-12-29, with test keys ([PROD-001](#prod-001), [PROD-003](#prod-003)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last ([every step](11-devops/FINAL_TEST_AND_LAUNCH.md)).
 3. The server's `.env` is in no backup ([PROD-008](#prod-008)).
-4. The stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
+4. The published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
 
@@ -78,7 +78,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the server's `.env` is in no backup ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
-| Operational readiness | FAIL | Guides exist; no named people, count not yet compared with the shelf ([PROD-072](#prod-072)) |
+| Operational readiness | FAIL | Guides exist; no named people. The stock count matches the shelf since 2026-12-30 ([PROD-072](#prod-072)) |
 | Domain, SSL, DNS | PASS | Checked from outside 2026-12-28: avnnexora.com and api.avnnexora.com answer over HTTPS, http redirects, HSTS is on |
 | Email and notifications | PASS | Sign-up and password reset mails, and the 8 mails of the test order from payment to refund, arrived in real inboxes (2026-12-29, [PROD-004](#prod-004)) |
 | Third-party integrations | FAIL | Test keys only: a test order was paid, sent and refunded on 2026-12-29; no live call to Razorpay or Delhivery by the app ([PROD-001](#prod-001), [PROD-003](#prod-003)) |
@@ -109,7 +109,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | Potential blocker requiring verification | Open | Owner |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
 | [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
-| [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
 | [PROD-118](#prod-118) | Product pages do not name origin or manufacturer (filled in 2026-12-29; lawyer's yes pending) | Confirmed blocker | Open | Owner, lawyer |
 
 ### P2: Solve soon after launch, or before the feature is used
@@ -181,6 +180,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-063](#prod-063) | Memory for checking 3D files | P1 | Measured on the production server 2026-12-22: 69% of the limit with two checks at once |
 | [PROD-070](#prod-070) | Prices without GST in production | P1 | Fixed 2026-12-29 |
 | [PROD-071](#prod-071) | Sample data in the shop | P2 | Fixed 2026-12-29 |
+| [PROD-072](#prod-072) | Stock has not been counted | P1 | Fixed 2026-12-30 |
 | [PROD-073](#prod-073) | Policy pages are missing | P1 | Fixed 2026-12-28 |
 | [PROD-074](#prod-074) | Cloudinary address in production | P1 | Fixed 2026-12-28 |
 | [PROD-075](#prod-075) | Seller details are placeholders | P0 | Fixed 2026-12-29 |
@@ -1729,7 +1729,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Stock has not been counted |
 | Priority | P1 |
 | Category | Inventory |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Every quantity in the shop must come from a count. |
 | Business impact | Sales of goods that are not there |
 | Technical impact | A blank count is now skipped, not saved as 0 |
@@ -1742,8 +1742,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Compare 10 products |
 | Acceptance criteria | Shop and shelf agree |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | The import fault was fixed 2026-12-16. 2026-12-29: the owner's count was imported (`count_ref` `2026-12-29-owner-count`: 17 options with 66 spools, 76 options with 0). The live shop shows the same: 17 filament options in stock, 76 sold out; printed products are printed to order. Still open: the owner compares 10 products with the shelf |
+| Status | Resolved |
+| Resolution notes | The import fault was fixed 2026-12-16. 2026-12-29: the owner's count was imported (`count_ref` `2026-12-29-owner-count`: 17 options with 66 spools, 76 options with 0). The live shop shows the same: 17 filament options in stock, 76 sold out; printed products are printed to order. 2026-12-30: the owner compared 10 products with the shelf, all 10 matched |
 
 ### PROD-073
 

@@ -15,9 +15,10 @@ already paid still reaches its order.
 
 - [ ] A safe copy of the server's settings is in the password manager
       ([PROD-008](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-008)).
-- [ ] 10 products compared with the shelf ([PROD-072](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-072)).
-- [ ] iPhone on mobile data: one wrong password, then sign in and open a few pages. The same sign-in
-      in Firefox ([PROD-031](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-031),
+- [x] 10 products compared with the shelf, all matched on 2026-12-30
+      ([PROD-072](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-072)).
+- [ ] iPhone on mobile data: one wrong password, then sign in and open a few pages (done
+      2026-12-30). The same sign-in in Firefox, and a look at both entries in the audit log ([PROD-031](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-031),
       [PROD-061](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-061)).
 - [ ] The accountant and the lawyer have answered
       ([PROD-006](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-006),
