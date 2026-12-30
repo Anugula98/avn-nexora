@@ -2,13 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Picture } from "@/components/account/Picture";
-import { SpoolPicture } from "@/components/catalog/SpoolPicture";
+import { ProductPicture } from "@/components/account/ProductPicture";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FreeDelivery } from "@/components/ui/free-delivery";
-import { icons, productTypeIcons } from "@/components/ui/icons";
+import { icons } from "@/components/ui/icons";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
@@ -110,9 +109,7 @@ export default function CartPage() {
             {cart.items.map((item) => (
               <li key={item.line_id} className="grid gap-4 py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <div className="flex min-w-0 gap-4">
-                  {!item.image_url && item.product_type === "filament" && item.colour_hex ? (
-                    <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-md bg-muted"><SpoolPicture colour={item.colour_hex} /></span>
-                  ) : <Picture src={item.image_url} icon={productTypeIcons[item.product_type ?? ""] ?? icons.orders} />}
+                  <ProductPicture src={item.image_url} type={item.product_type} colour={item.colour_hex} />
                   <div className="min-w-0">
                   <Link href={`/products/${encodeURIComponent(item.product_slug)}`} className="font-display text-lg font-bold leading-snug hover:text-primary">
                     {item.product_name}

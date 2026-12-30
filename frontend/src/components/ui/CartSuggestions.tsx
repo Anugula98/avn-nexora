@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Picture } from "@/components/account/Picture";
-import { mapProduct } from "@/components/catalog/mapProduct";
+import { ProductPicture } from "@/components/account/ProductPicture";
+import { mapProduct, NEUTRAL_COLOUR } from "@/components/catalog/mapProduct";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { icons, productTypeIcons } from "@/components/ui/icons";
 import { formatPrice } from "@/lib/price";
 import { besideType } from "@/lib/suggestions";
 import { cn } from "@/lib/utils";
@@ -18,6 +17,8 @@ interface Suggestion {
   name: string;
   type: string;
   image: string;
+  /** A filament without a picture shows a spool in this colour. */
+  colour: string;
   price: string;
   many: boolean;
   /** Only for a product without anything to choose. */
@@ -34,7 +35,7 @@ async function find(added: CartItem, inCart: Set<string>): Promise<{ title: stri
     return {
       title: "Goes well with this",
       items: goesWell.map((item) => ({
-        slug: item.slug, name: item.name, type: item.product_type, image: item.image_url,
+        slug: item.slug, name: item.name, type: item.product_type, image: item.image_url, colour: item.colour_hex || NEUTRAL_COLOUR,
         price: item.min_price_inr, many: false, variantId: item.default_variant_id,
       })),
     };
@@ -53,6 +54,7 @@ async function find(added: CartItem, inCart: Set<string>): Promise<{ title: stri
       const prices = card.variants.map((variant) => Number(variant.price));
       return {
         slug: item.slug, name: item.name, type: item.product_type, image: card.photo?.src ?? "",
+        colour: (card.variants.find((variant) => variant.inStock) ?? card.variants[0]).hex ?? NEUTRAL_COLOUR,
         price: String(Math.min(...prices)), many: new Set(prices).size > 1,
         variantId: item.variants.length === 1 && !item.personal_text_label ? item.variants[0].id : null,
       };
@@ -94,7 +96,7 @@ export function CartSuggestions({ cart, added }: { cart: CartSummary; added: Car
         {found.items.map((item, index) => (
           // On a phone one is enough: the popup must not cover the page.
           <li key={item.slug} className={cn("items-center gap-3", index ? "hidden sm:flex" : "flex")}>
-            <Picture small src={item.image} icon={productTypeIcons[item.type] ?? icons.orders} />
+            <ProductPicture small src={item.image} type={item.type} colour={item.colour} />
             <div className="min-w-0 flex-1">
               <Link href={`/products/${encodeURIComponent(item.slug)}`} className="line-clamp-2 font-semibold hover:text-primary hover:underline">{item.name}</Link>
               <p className="text-muted-foreground">{item.many && "From "}{formatPrice(item.price)}</p>

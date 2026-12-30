@@ -1,5 +1,5 @@
-import { Picture } from "@/components/account/Picture";
-import { icons, productTypeIcons } from "@/components/ui/icons";
+import { ProductPicture } from "@/components/account/ProductPicture";
+import { NEUTRAL_COLOUR } from "@/components/catalog/mapProduct";
 import { isOrderingPaused } from "@/lib/ordering";
 import { formatPrice } from "@/lib/price";
 import type { CartSummary } from "@/services/catalog";
@@ -17,8 +17,8 @@ export function cartToast(cart: CartSummary, variantId: number, name: Name, quie
   const pieces = lines.reduce((sum, line) => sum + line.quantity, 0);
   toast({
     text: addedText(name),
-    note: pieces ? `${pieces} in your cart. Cart total: ${formatPrice(cart.subtotal_inr)}` : undefined,
-    picture: pieces ? <Picture src={lines[0].image_url} icon={productTypeIcons[lines[0].product_type ?? ""] ?? icons.orders} /> : undefined,
+    note: pieces ? `${pieces} of this in your cart. Cart total: ${formatPrice(cart.subtotal_inr)}` : undefined,
+    picture: pieces ? <ProductPicture src={lines[0].image_url} type={lines[0].product_type} colour={lines[0].colour_hex || NEUTRAL_COLOUR} /> : undefined,
     link: { label: "View cart", href: "/cart" },
     action: isOrderingPaused() ? undefined : { label: "Checkout", href: "/checkout" },
     more: pieces ? <CartSuggestions cart={cart} added={lines[0]} /> : undefined,

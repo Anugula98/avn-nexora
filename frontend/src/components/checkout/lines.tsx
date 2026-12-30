@@ -1,6 +1,4 @@
-import { Picture } from "@/components/account/Picture";
-import { SpoolPicture } from "@/components/catalog/SpoolPicture";
-import { icons, productTypeIcons } from "@/components/ui/icons";
+import { ProductPicture } from "@/components/account/ProductPicture";
 import { formatPrice } from "@/lib/price";
 import type { CartItem } from "@/services/catalog";
 import type { CustomerOrderLine } from "@/services/responses";
@@ -37,9 +35,7 @@ export function Lines({ lines }: { lines: SummaryLine[] }) {
     <ul aria-label="Products" className="space-y-4">
       {lines.map((line) => (
         <li key={line.key} className="flex items-center gap-3.5">
-          {!line.image && line.type === "filament" && line.colour ? (
-            <span className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-md bg-muted"><SpoolPicture colour={line.colour} /></span>
-          ) : <Picture src={line.image} icon={productTypeIcons[line.type] ?? icons.orders} />}
+          <ProductPicture src={line.image} type={line.type} colour={line.colour} />
           <div className="min-w-0 flex-1">
             <p className="break-words font-semibold">{line.name}</p>
             <p className="break-words text-sm text-muted-foreground">{detail(line.detail, `quantity ${line.quantity}`)}</p>
