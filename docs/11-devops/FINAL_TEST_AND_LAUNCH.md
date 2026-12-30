@@ -19,7 +19,7 @@ already paid still reaches its order.
       ([PROD-072](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-072)).
 - [x] Sign-in on an iPhone with mobile data and in Firefox, both on 2026-12-30
       ([PROD-031](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-031)).
-- [ ] *Audit Logs* in Django admin show the right visitor address for the iPhone's two sign-ins
+- [x] The audit log shows the right visitor address, from home and from mobile data (2026-12-30)
       ([PROD-061](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-061)).
 - [ ] The accountant and the lawyer have answered
       ([PROD-006](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-006),

@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 18 |
+| Open | 17 |
 | Open P0 | 1 |
-| Open P1 | 12 |
+| Open P1 | 11 |
 | Open P2 | 2 |
 | Open P3 | 3 |
 | Open, confirmed blockers | 11 |
-| Open, potential blockers that need a check | 2 |
+| Open, potential blockers that need a check | 1 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 95 |
+| Resolved | 96 |
 | Readiness areas not verified | 1 of 19 |
 | Readiness | 74% (14 of 19 areas pass) |
 
@@ -107,7 +107,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
 | [PROD-025](#prod-025) | Staging is incomplete | Confirmed blocker | Open | Owner, engineering |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
-| [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-118](#prod-118) | Product pages do not name origin or manufacturer (filled in 2026-12-29; lawyer's yes pending) | Confirmed blocker | Open | Owner, lawyer |
 
 ### P2: Solve soon after launch, or before the feature is used
@@ -176,6 +175,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-058](#prod-058) | No second confirmation email | P2 | Fixed 2026-12-15 |
 | [PROD-059](#prod-059) | Production could start without email | P1 | Fixed 2026-12-15 |
 | [PROD-060](#prod-060) | Production does not exist | P0 | Fixed 2026-12-29 |
+| [PROD-061](#prod-061) | Visitor addresses in production | P1 | Fixed 2026-12-30 |
 | [PROD-062](#prod-062) | Large 3D files in production | P1 | Fixed 2026-12-28 |
 | [PROD-063](#prod-063) | Memory for checking 3D files | P1 | Measured on the production server 2026-12-22: 69% of the limit with two checks at once |
 | [PROD-070](#prod-070) | Prices without GST in production | P1 | Fixed 2026-12-29 |
@@ -1614,7 +1614,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Visitor addresses in production |
 | Priority | P1 |
 | Category | Security |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | Limits and audit log need Render to pass on the real address. |
 | Business impact | All customers share one limit, or limits can be avoided |
 | Technical impact | Two settings, easy to get wrong without a message |
@@ -1627,8 +1627,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Step 7 |
 | Acceptance criteria | Both entries show the right address |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server: a failed login from a PC on home broadband is in the audit log with that PC's address, the same as nginx's access log; forged `X-Real-IP` and `X-Forwarded-For` headers were ignored (nginx overwrites them). 2026-12-30: the wrong and the right sign-in of an iPhone on mobile data reached nginx with another address than the home connection. Still to do: see that address in the audit log |
+| Status | Resolved |
+| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server: a failed login from a PC on home broadband is in the audit log with that PC's address, the same as nginx's access log; forged `X-Real-IP` and `X-Forwarded-For` headers were ignored (nginx overwrites them). 2026-12-30: the wrong and the right sign-in of an iPhone on mobile data reached nginx with another address than the home connection. Checked in the audit log the same day: both entries of the iPhone hold the address nginx saw, and the sign-ins from the home connection hold that one |
 
 ### PROD-062
 
