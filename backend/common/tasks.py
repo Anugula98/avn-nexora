@@ -17,8 +17,8 @@ FILE_WORKER_SEEN = "alive:analysis-worker"
 #: One check of a 3D file takes up to 90 seconds, so a few files in a row are no reason to worry.
 FILE_WORKER_SILENT_SECONDS = 20 * 60
 BACKUP_DONE = "backup:done"
-#: Backups run every night, and before each deploy.
-BACKUP_MISSING_SECONDS = 30 * 3600
+#: Backups run every 4 hours, and before each deploy: two in a row are missing.
+BACKUP_MISSING_SECONDS = 10 * 3600
 #: Sentry creates the monitor from this with the first sign of life (PROD-009). Times in minutes.
 ALIVE_MONITOR: Any = {
     "schedule": {"type": "interval", "value": 5, "unit": "minute"},
@@ -105,7 +105,7 @@ def report_alive_task() -> str:
     # A server without scripts/vps/backup.sh never noted one, so nothing is missing there.
     backup = cache.get(BACKUP_DONE)
     if backup is not None and now - backup > BACKUP_MISSING_SECONDS:
-        alarms.report("No backup has succeeded for more than 30 hours")
+        alarms.report("No backup has succeeded for more than 10 hours")
     if getattr(settings, "SENTRY_DSN", ""):
         from sentry_sdk.crons import capture_checkin
 
