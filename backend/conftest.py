@@ -27,7 +27,11 @@ def _force_login_includes_the_login_code(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
-    """On SQLite, skip tests that commit for real: they check row locks and concurrency."""
+    """On SQLite, skip what it cannot do: row locks, concurrency, and exact money in constraints.
+
+    SQLite keeps decimals as floating point, so a right sum such as 29.97 + 29.97 + 0.00 can
+    fail a constraint. PostgreSQL is exact, and runs all of these tests.
+    """
     if connection.vendor != "sqlite":
         return
     skip = pytest.mark.skip(reason="Transactional/concurrency test: needs PostgreSQL")
@@ -35,3 +39,5 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
         marker = item.get_closest_marker("django_db")
         if marker is not None and marker.kwargs.get("transaction"):
             item.add_marker(skip)
+        elif item.get_closest_marker("exact_money"):
+            item.add_marker(pytest.mark.skip(reason="Exact money in constraints: needs PostgreSQL"))

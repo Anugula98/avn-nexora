@@ -82,6 +82,7 @@ django_settings_module = "config.settings.development"
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["tests.py", "test_*.py", "*_tests.py"]
 addopts = "--strict-markers -q"
+markers = ["exact_money: constraints on sums of money, which SQLite does not add up exactly"]
 
 [tool.coverage.run]
 source = [

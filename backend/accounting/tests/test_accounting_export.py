@@ -168,6 +168,7 @@ def _month(at) -> None:
     at(5, month=12)
 
 
+@pytest.mark.exact_money
 def test_totals_match_the_invoices_and_credit_notes_to_the_paisa(at) -> None:
     _month(at)
     data = _read(files.build_zip(_export(_user(ROLE_FINANCE))))
@@ -199,6 +200,7 @@ def test_totals_match_the_invoices_and_credit_notes_to_the_paisa(at) -> None:
             assert D(rows[-1][column]) == sum((D(r[column]) for r in rows[:-1]), D(0))
 
 
+@pytest.mark.exact_money
 def test_gst_summary_is_by_rate_and_place_of_supply(at) -> None:
     _month(at)
     rows = _read(files.build_zip(_export(_user(ROLE_FINANCE))))["gst_summary"][:-1]
@@ -224,6 +226,7 @@ def test_gst_summary_is_by_rate_and_place_of_supply(at) -> None:
     )
 
 
+@pytest.mark.exact_money
 def test_payments_refunds_and_gateway_reconciliation(at) -> None:
     _month(at)
     ReconciliationMismatch.objects.create(
@@ -267,12 +270,14 @@ def test_a_payment_counts_on_the_day_the_money_arrived(at) -> None:
     assert _read(files.build_zip(export))["payments"][0]["payment_date"] == "2026-11-01"
 
 
+@pytest.mark.exact_money
 def test_text_from_customers_cannot_run_as_a_formula_and_unicode_survives(at) -> None:
     _month(at)
     content = files.build_zip(_export(_user(ROLE_FINANCE)))
     assert _read(content)["sales_register"][0]["buyer_name"] == "'=1+1 Śrī"
 
 
+@pytest.mark.exact_money
 def test_files_that_disagree_are_not_handed_out(at, monkeypatch) -> None:
     _month(at)
     monkeypatch.setattr(files, "_by_rate", lambda invoice: {"18.00": [D(1)] * 4})
