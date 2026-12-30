@@ -316,8 +316,9 @@ into the findings in the [launch blockers](PRODUCTION_LAUNCH_BLOCKERS.md).
 - **Oracle may reclaim an idle free server.** For accounts on the free plan only, Oracle can take back
   a server that stays nearly idle for 7 days ([Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)).
   The virus scanner keeps memory use up, but Pay As You Go (step 1) removes the risk.
-- **One server.** If it fails, the shop is down until it is restored from the off-site backup. Rehearse
-  that once ([PROD-009](PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)).
+- **One server.** If it fails, the shop is down until it is restored from the off-site backup. The
+  database was restored from there on 2026-12-29; setting up a whole new server was never rehearsed, and
+  it needs the safe copy of the settings ([PROD-008](PRODUCTION_LAUNCH_BLOCKERS.md#prod-008)).
 - **Rehearsal running, not launched.** The first try by hand (2026-12-22, free trial account,
   Hyderabad) stopped at *Out of capacity*. The `avn-nexora-prod` stack's Plan succeeded on 2026-12-22.
   Its first Apply (2026-12-22, 09:55 UTC) created the network, subnet, internet gateway and route

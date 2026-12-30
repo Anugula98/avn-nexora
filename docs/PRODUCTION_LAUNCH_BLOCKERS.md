@@ -9,17 +9,17 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 21 |
+| Open | 20 |
 | Open P0 | 1 |
-| Open P1 | 15 |
+| Open P1 | 14 |
 | Open P2 | 2 |
 | Open P3 | 3 |
-| Open, confirmed blockers | 13 |
+| Open, confirmed blockers | 12 |
 | Open, potential blockers that need a check | 3 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 92 |
-| Readiness areas not verified | 3 of 19 |
-| Readiness | 63% (12 of 19 areas pass) |
+| Resolved | 93 |
+| Readiness areas not verified | 2 of 19 |
+| Readiness | 68% (13 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -27,7 +27,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund or parcel has gone through the system; a test order did on 2026-12-29, with test keys ([PROD-001](#prod-001), [PROD-003](#prod-003)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last.
-3. The server's `.env` is in no backup ([PROD-008](#prod-008)), and an outage of the payments was not rehearsed on it ([PROD-009](#prod-009)).
+3. The server's `.env` is in no backup ([PROD-008](#prod-008)).
 4. The stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
@@ -73,7 +73,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Infrastructure | PASS | Checked 2026-12-29: all 9 services of the Oracle server run at avnnexora.com and api.avnnexora.com, `/readyz` answers 200. The live keys count under third-party integrations |
 | Deployment | PASS | 2026-12-29 on the Oracle server: deploy, rollback and deploy again each took under 3 minutes, last `a8be5f6` ([PROD-010](#prod-010)). Going back over a changed database is not rehearsed there |
 | Performance | NOT VERIFIED | Pages, the product list and the cart meet every target at 25 and at 50 visitors on the live server (2026-12-29); checkout under load not tested ([PROD-013](#prod-013)) |
-| Monitoring | NOT VERIFIED | Sentry mails errors since 2026-12-26 and outages of the API since 2026-12-29 ([PROD-011](#prod-011)). Outages of a worker, the database and the queue are reported too, seen on 2026-12-29; an outage of the payments is not yet rehearsed there ([PROD-009](#prod-009)) |
+| Monitoring | PASS | Sentry mails errors since 2026-12-26 and outages of the API since 2026-12-29 ([PROD-011](#prod-011)). Outages of a worker, the database, the queue and the payments are reported too, each seen on the live server by 2026-12-30 ([PROD-009](#prod-009)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
 | Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the server's `.env` is in no backup ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
@@ -102,7 +102,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-006](#prod-006) | No accountant or lawyer has checked the shop | Confirmed blocker | Blocked | Owner |
 | [PROD-007](#prod-007) | No data-protection review | Confirmed blocker | Blocked | Owner |
 | [PROD-008](#prod-008) | No backups and no restore of real size | Confirmed blocker | Blocked | Infrastructure lead |
-| [PROD-009](#prod-009) | Outages were not rehearsed on a server | Confirmed blocker | Open | Infrastructure lead |
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
 | [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
@@ -134,6 +133,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | --- | --- | --- | --- |
 | [PROD-004](#prod-004) | No production email | P0 | Fixed 2026-12-29 |
 | [PROD-005](#prod-005) | No production file storage | P0 | Fixed 2026-12-26 |
+| [PROD-009](#prod-009) | Outages were not rehearsed on a server | P1 | Fixed 2026-12-30 |
 | [PROD-010](#prod-010) | Rollback was not rehearsed on the server | P1 | Fixed 2026-12-29 |
 | [PROD-011](#prod-011) | Alerts reach nobody | P1 | Fixed 2026-12-29 |
 | [PROD-012](#prod-012) | Docker Compose cannot check 3D files | P2 | Fixed 2026-12-21 |
@@ -418,7 +418,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Outages were not rehearsed on a server |
 | Priority | P1 |
 | Category | Reliability |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Drills ran only on a developer PC. |
 | Business impact | Longer outages |
 | Technical impact | Alerts and recovery on Render are unproved |
@@ -431,8 +431,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Drills for database, payment and queue |
 | Acceptance criteria | Each outage raised an alert that reached a person, and the shop recovered |
 | Responsible role | Infrastructure lead |
-| Status | Open |
-| Resolution notes | 2026-12-29: a stop of the backend was rehearsed on the live server ([PROD-011](#prod-011)). Still open: the database, the queue and the payments. Sentry's check sees only the API, the database and the cache, so the scheduler and both workers now give a sign of life every 5 minutes, and Sentry mails when it stops (`common/tests/test_workers_alive.py`). 2026-12-29, live server: the main worker was stopped at 13:59:49 UTC, Sentry reported it at 14:09, the worker ran again at 14:12:53 and finished all waiting jobs within 40 seconds without an error; both emails reached the owner, and the shop stayed open. Found while preparing the payment outage: when Razorpay did not answer or refused the keys, and when webhooks were refused, only the Prometheus counters knew, and the server has no Prometheus. Now Sentry is told (`payments/tests/test_payment_alarms.py`), with the next deploy. 2026-12-29, live server, database stopped from 17:17:38 to 17:22:37 UTC: the shop said that it is not available right now, each request got its answer within 0.3 s, Sentry reported it in the third minute, and the API was ready 2 s after the start. Queue stopped from 17:24:16 to 17:29:17 UTC: browsing and adding to the cart went on at normal speed, the API was ready at once, and both workers were connected again within 30 s. In both cases all jobs ran again by themselves, and the owner received all four emails (two outages, two recoveries). 2026-12-30, live server, Razorpay unreachable for the API from 20:05:19 to 20:07:28 UTC (2026-12-29): the customer read *The order was saved. Retry to reopen payment*, at once, and Razorpay was in use again without a restart. **But the alarm stood only in the server's log.** Version 3 of the Sentry package reports no log errors unless told to, so none of the shop's own alarms (payments, webhooks, courier, missing backup, refunds) could reach anybody; the uptime check, the worker monitor and crashes did. It also copied ordinary log lines to Sentry. Both are corrected (`common/tests/test_outages.py`). Still open: repeat the payment outage after the deploy and see the email |
+| Status | Resolved |
+| Resolution notes | 2026-12-29: a stop of the backend was rehearsed on the live server ([PROD-011](#prod-011)). Still open: the database, the queue and the payments. Sentry's check sees only the API, the database and the cache, so the scheduler and both workers now give a sign of life every 5 minutes, and Sentry mails when it stops (`common/tests/test_workers_alive.py`). 2026-12-29, live server: the main worker was stopped at 13:59:49 UTC, Sentry reported it at 14:09, the worker ran again at 14:12:53 and finished all waiting jobs within 40 seconds without an error; both emails reached the owner, and the shop stayed open. Found while preparing the payment outage: when Razorpay did not answer or refused the keys, and when webhooks were refused, only the Prometheus counters knew, and the server has no Prometheus. Now Sentry is told (`payments/tests/test_payment_alarms.py`), with the next deploy. 2026-12-29, live server, database stopped from 17:17:38 to 17:22:37 UTC: the shop said that it is not available right now, each request got its answer within 0.3 s, Sentry reported it in the third minute, and the API was ready 2 s after the start. Queue stopped from 17:24:16 to 17:29:17 UTC: browsing and adding to the cart went on at normal speed, the API was ready at once, and both workers were connected again within 30 s. In both cases all jobs ran again by themselves, and the owner received all four emails (two outages, two recoveries). 2026-12-30, live server, Razorpay unreachable for the API from 20:05:19 to 20:07:28 UTC (2026-12-29): the customer read *The order was saved. Retry to reopen payment*, at once, and Razorpay was in use again without a restart. **But the alarm stood only in the server's log.** Version 3 of the Sentry package reports no log errors unless told to, so none of the shop's own alarms (payments, webhooks, courier, missing backup, refunds) could reach anybody; the uptime check, the worker monitor and crashes did. It also copied ordinary log lines to Sentry. Both are corrected (`common/tests/test_outages.py`). 2026-12-30, live server with the correction (`51e717e`), Razorpay unreachable from 06:04:32 to 06:07:09 UTC: the customer read the same message, the alarm was in Sentry within a minute and its email reached the owner; then the same order was paid without a restart, with invoice and three emails. All outages are rehearsed: API, worker, database, queue and payments |
 
 ### PROD-010
 
@@ -731,7 +731,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | No `avn.E003` |
 | Responsible role | Operations lead |
 | Status | Blocked |
-| Resolution notes | 2026-12-28: the production server still uses the fake courier (`avn.W003`) and Delhivery's test mode. |
+| Resolution notes | 2026-12-28: the production server still uses the fake courier (`avn.W003`) and Delhivery's test mode. 2026-12-29: Delhivery's test system refused 5 of 18 tried PIN codes, all large cities (560001, 110001, 500001, 122001, 682001). Check these again with the live key before launch |
 
 ### PROD-023
 
