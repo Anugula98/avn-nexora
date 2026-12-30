@@ -131,6 +131,31 @@ describe("checkout with saved addresses", () => {
     await waitFor(() => expect(orderSent(calls)).toEqual({ acknowledge_changes: false }));
   });
 
+  it("edits a saved address, for this order and in the account", async () => {
+    const calls = mockApi([...routes, { method: "PATCH", path: "/auth/addresses/1/", body: {} }]);
+    render(<CheckoutPage />);
+    const edit = await screen.findByRole("button", { name: "Edit Home" });
+    fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: "buyer@demo.invalid" } });
+    fireEvent.click(edit);
+    expect(screen.getByRole("radio", { name: /^Home/ })).toBeChecked();
+    expect(screen.getByRole("heading", { name: "Edit “Home”" })).toHaveFocus();
+    const street = () => screen.getByLabelText(STREET);
+    expect(street()).toHaveValue("1 DEMO Road");
+    fireEvent.change(street(), { target: { value: "wrong" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel changes" }));
+    expect(screen.queryByLabelText(STREET)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit Home" }));
+    expect(street()).toHaveValue("1 DEMO Road");
+    fireEvent.change(street(), { target: { value: "2 DEMO Road" } });
+    expect(calls.some((call) => call.path === "/checkout/sessions/")).toBe(false); // neither button sends the form
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    await screen.findByRole("heading", { name: "Check your order" });
+    const sent = (path: string) => calls.find((call) => call.path === path && call.method !== "GET")?.body;
+    expect(sent("/auth/addresses/1/")).toMatchObject({ line1: "2 DEMO Road" });
+    expect(sent("/checkout/sessions/")).toMatchObject({ address: { line1: "2 DEMO Road" } });
+  });
+
   it("offers to save a new address and sends the choice with the order", async () => {
     const calls = mockApi(routes);
     render(<CheckoutPage />);

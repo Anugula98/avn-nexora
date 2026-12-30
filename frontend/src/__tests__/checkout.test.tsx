@@ -138,7 +138,12 @@ describe("payment", () => {
     await payNow();
     expect(screen.getByRole("link", { name: "View your order" })).toHaveAttribute("href", "/orders/AVN-1001");
     expect(screen.queryByText("lk-9")).not.toBeInTheDocument();
-    expect(screen.getByText("Printing")).toBeInTheDocument();
+    // The same stages as on the order page.
+    const progress = within(screen.getByRole("list", { name: "Order progress" }));
+    expect(progress.getAllByRole("listitem").map((step) => step.querySelector("p")!.textContent))
+      .toEqual(["Order placed", "Payment confirmed", "Packed & Processed", "Shipped", "Delivered"]);
+    expect(progress.getByText("Payment confirmed").closest("li")).toHaveAttribute("aria-current", "step");
+    expect(progress.getByText(/^Expected: /)).toBeInTheDocument();
   });
 
   it("shows a guest the tracking code and offers an account", async () => {

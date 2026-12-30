@@ -6,10 +6,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { icons, type LucideIcon } from "@/components/ui/icons";
 import { formatLongDate } from "@/lib/date";
 import { formatPrice } from "@/lib/price";
-import { cn } from "@/lib/utils";
 import { SIGNUP_EMAIL_KEY } from "@/services/auth";
 import type { ConfirmedCheckout } from "@/services/responses";
-import { fromOrder, isPrinted, Lines } from "./lines";
+import { OrderProgress } from "@/components/orders/OrderProgress";
+import { fromOrder, Lines } from "./lines";
 import { TotalLine, TotalRows } from "./OrderSummary";
 
 type Order = ConfirmedCheckout["order"];
@@ -48,36 +48,17 @@ export function GuestCode({ code }: { code: string }) {
   );
 }
 
-function Progress({ printed, delivery }: { printed: boolean; delivery: string }) {
-  const stages = [
-    ["Paid", "Just now"],
-    printed ? ["Printing", "Made for you"] : ["Packing", "In our workshop"],
-    ["Sent", "We email the tracking number"],
-    ["Delivered", delivery ? `By ${delivery}` : "The date follows"],
-  ];
-  return (
-    <ol aria-label="What happens next" className="grid wide:grid-cols-4">
-      {stages.map(([name, text], index) => (
-        <li key={name} className="relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 pb-5 last:pb-0 wide:block wide:pb-0 wide:pr-4">
-          {index < stages.length - 1 && (
-            <span aria-hidden="true" className="absolute bottom-0 left-[0.9375rem] top-8 w-0.5 bg-border wide:bottom-auto wide:left-10 wide:right-2 wide:top-[0.9375rem] wide:h-0.5 wide:w-auto" />
-          )}
-          <span className={cn(
-            "row-span-2 grid size-8 place-items-center rounded-full border-2 wide:mb-2.5",
-            index === 0 ? "border-success bg-success text-success-foreground" : "border-input bg-field",
-          )}>
-            {index === 0 && <icons.check size={16} strokeWidth={2.6} aria-label="Done" />}
-          </span>
-          <p className="font-semibold">{name}</p>
-          <p className="text-sm text-muted-foreground">{text}</p>
-        </li>
-      ))}
-    </ol>
-  );
-}
+/**
+ * The order was sent with the answer to "Place order", before the payment. The shop has confirmed the
+ * payment since, so the progress shows it like the order page does.
+ */
+const asPaid = (order: Order, paidAt: string): Order => ({
+  ...order, status: "paid", status_history: [...order.status_history, { to_status: "paid", created_at: paidAt }],
+});
 
 /** The page after a confirmed payment. */
 export function PaidOrder({ order, signedIn, heading }: { order: Order; signedIn: boolean; heading: React.Ref<HTMLHeadingElement> }) {
+  const [paidAt] = useState(() => new Date().toISOString());
   const lines = order.lines.map(fromOrder);
   const address = order.shipping_address;
   const delivery = formatLongDate(order.expected_delivery_date);
@@ -107,7 +88,7 @@ export function PaidOrder({ order, signedIn, heading }: { order: Order; signedIn
             <Link href="/shop" className={buttonVariants({ variant: "outline", size: "lg" })}>Continue shopping</Link>
           </div>
         </div>
-        <Progress printed={isPrinted(lines)} delivery={delivery} />
+        <OrderProgress order={asPaid(order, paidAt)} />
       </section>
 
       {!signedIn && (

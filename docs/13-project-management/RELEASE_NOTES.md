@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (edit an address in the checkout, same order stages)
+
+- **Customers:** each saved address in the checkout has an *Edit* button. The changed address is used for the order and saved to the account.
+- **Customers:** the page after paying shows the same stages as the order page: Order placed, Payment confirmed, Packed & Processed, Shipped, Delivered.
+
 ### 2026-12-30 (backup every 4 hours)
 
 - **Server:** the backup runs every 4 hours instead of once a night (changed on the server, not by a deploy).

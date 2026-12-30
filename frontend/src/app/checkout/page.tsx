@@ -25,7 +25,7 @@ import { formatLongDate } from "@/lib/date";
 import { formatPrice } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError, apiRequest } from "@/services/api";
-import { type Address, getMe } from "@/services/auth";
+import { type Address, getMe, updateAddress } from "@/services/auth";
 import { CART_CHANGED, getCart, getCartBadges, type CartSummary } from "@/services/catalog";
 import type { Schema } from "@/services/contract/agreement";
 import type { ConfirmedCheckout } from "@/services/responses";
@@ -53,6 +53,7 @@ export default function CheckoutPage() {
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState<DeliveryAddress>(EMPTY);
   const [chosenId, setChosenId] = useState<Address["id"] | null>(null);
+  const [editing, setEditing] = useState(false); // the chosen saved address
   const [couponCode, setCouponCode] = useState("");
   const [cart, setCart] = useState<CartSummary | null>(null);
 
@@ -71,7 +72,8 @@ export default function CheckoutPage() {
   const emailEdited = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const problem = useRef<HTMLDivElement>(null);
-  const { addresses: saved, error: savedError } = useSavedAddresses(signedIn, (addresses) => {
+  const editHeading = useRef<HTMLHeadingElement>(null);
+  const { addresses: saved, error: savedError, refresh } = useSavedAddresses(signedIn, (addresses) => {
     const preferred = addresses.find((entry) => entry.is_default);
     if (preferred && !edited.current) choose(preferred);
   });
@@ -114,13 +116,25 @@ export default function CheckoutPage() {
     window.scrollTo?.(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, [step]);
+  // The fields open below the cards: go there.
+  useEffect(() => { if (editing) editHeading.current?.focus(); }, [editing, chosenId]);
   // The button is far below the message.
   useEffect(() => { if (error || changes.length) problem.current?.scrollIntoView?.({ block: "center" }); }, [error, changes]);
 
-  function choose(entry?: Address) {
+  function choose(entry?: Address, edit = false) {
     setChosenId(entry?.id ?? null);
+    setEditing(edit);
+    setError(null);
     // The name and the phone number are often the same for a new address.
     setAddress((now) => (entry ? deliveryAddress(entry) : { ...EMPTY, recipient_name: now.recipient_name, phone: now.phone }));
+  }
+
+  /** Puts the changed address in the account too, so that the next order has it. */
+  async function saveChanges() {
+    if (!chosen) return;
+    await updateAddress(chosen.id, address);
+    await refresh();
+    setEditing(false);
   }
 
   const calculate = (coupon: string) => apiRequest<CheckoutSessionData>("/checkout/sessions/", {
@@ -133,6 +147,7 @@ export default function CheckoutPage() {
     setError(null);
     setBusy(true);
     try {
+      if (editing) await saveChanges();
       setSession(await calculate(couponCode));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not calculate checkout totals.");
@@ -248,9 +263,18 @@ export default function CheckoutPage() {
                 {savedError && !saved && (
                   <p role="status" className="text-sm text-muted-foreground">Your saved addresses could not be loaded. You can still type the address.</p>
                 )}
-                {!!saved?.length && <SavedAddressChoice saved={saved} chosen={chosen} onChoose={choose} />}
-                {!chosen && (
+                {!!saved?.length && <SavedAddressChoice saved={saved} chosen={chosen} onChoose={choose} onEdit={(entry) => choose(entry, true)} />}
+                {(!chosen || editing) && (
                   <>
+                    {chosen && (
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-border pt-4">
+                        <div>
+                          <h3 ref={editHeading} tabIndex={-1} className="text-lg font-bold outline-none">Edit “{chosen.label}”</h3>
+                          <p className="text-sm text-muted-foreground">Your changes are saved to your account when you continue.</p>
+                        </div>
+                        <Button type="button" variant="ghost" size="sm" className="text-primary underline underline-offset-4" onClick={() => choose(chosen)}>Cancel changes</Button>
+                      </div>
+                    )}
                     <Field label="Full name">
                       <Input id="chk-name" autoComplete="name" required value={address.recipient_name} onChange={(e) => change({ recipient_name: e.target.value })} />
                     </Field>
@@ -282,7 +306,7 @@ export default function CheckoutPage() {
                 )}
               </section>
               <ActionBar label="Before delivery" total={cart ? formatPrice(cart.subtotal_inr) : undefined}>
-                <Button type="submit" size="lg" variant="cart" className="bar-button" loading={busy}>{busy ? "Calculating…" : "Continue to review"}</Button>
+                <Button type="submit" size="lg" variant="cart" className="bar-button" loading={busy}>{busy ? "Calculating…" : editing ? "Save and continue" : "Continue to review"}</Button>
                 <Link href="/cart" className="hidden min-h-11 items-center font-semibold text-primary underline underline-offset-4 wide:inline-flex">Back to cart</Link>
               </ActionBar>
             </form>
