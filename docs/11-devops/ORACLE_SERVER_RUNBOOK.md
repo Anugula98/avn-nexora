@@ -23,7 +23,7 @@ in this repository: it is public.
 | Settings and secrets | `/opt/avn/.env` (mode 600, owner `avn`). Never copy it into git, chat or email |
 | Settings before the rehearsal | `/opt/avn/.env.before-rehearsal` (mode 600) |
 | Certificate | `/etc/letsencrypt/live/shop/` (name `shop` whatever the domain), renews by itself |
-| Backups | `/var/backups/avn/` (`db-<time>.dump`, `files-<time>.tgz`, `backup.log`), every night at 02:30 India time |
+| Backups | `/var/backups/avn/` (`db-<time>.dump`, `files-<time>.tgz`, `backup.log`), every 4 hours: 02:30, 06:30, 10:30, 14:30, 18:30 and 22:30 India time |
 | Deploy history | `/opt/avn/deploy-history.log` |
 | Services (Docker) | `postgres`, `redis`, `clamav`, `migrate` (runs once per deploy), `backend`, `celery_worker`, `celery_beat`, `analysis_worker`, `frontend`, `nginx` |
 | Data (Docker volumes) | `avn_postgres_data` (database), `avn_media_files` and `avn_private_files` (uploads), `avn_redis_data`, `avn_clamav_db` |
@@ -222,8 +222,11 @@ Set up on 2026-12-22: `/var/backups/avn` (owner `avn`, mode 700) and this line i
 `crontab -l`:
 
 ```cron
-0 21 * * * bash /opt/avn/scripts/vps/backup.sh >> /var/backups/avn/backup.log 2>&1
+0 1-21/4 * * * bash /opt/avn/scripts/vps/backup.sh >> /var/backups/avn/backup.log 2>&1
 ```
+
+It runs every 4 hours since 2026-12-30 (the server's clock is UTC); before that, once a night. If the
+server is lost, up to 4 hours of data are lost with it.
 
 The first run wrote a 988 KB database dump and the uploads archive. Until the off-server copy below
 is set up, `backup.log` warns `no RCLONE_REMOTE, the copies are only on this server`: one lost disk
@@ -264,7 +267,7 @@ Restore drill (every 3 months, into a separate test database): [VPS step 10](PRO
 
 | How often | What |
 | --- | --- |
-| By itself | Ubuntu security updates, certificate renewal (twice a day check), nightly backup, virus signatures |
+| By itself | Ubuntu security updates, certificate renewal (twice a day check), a backup every 4 hours, virus signatures |
 | Every week | `df -h /`, `tail /var/backups/avn/backup.log`, the bucket has new files |
 | Every month | as `ubuntu`: `sudo apt update && sudo apt upgrade -y`, then `sudo reboot` at a quiet hour; afterwards `dc ps` |
 | Every 3 months | The restore drill |

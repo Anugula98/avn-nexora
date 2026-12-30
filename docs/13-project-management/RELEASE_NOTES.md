@@ -20,6 +20,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 - **Customers:** each saved address in the checkout has an *Edit* button. The changed address is used for the order and saved to the account.
 - **Customers:** the page after paying shows the same stages as the order page: Order placed, Payment confirmed, Packed & Processed, Shipped, Delivered.
+
+### 2026-12-30 (backup every 4 hours)
+
+- **Server:** the backup runs every 4 hours instead of once a night (changed on the server, not by a deploy).
+- **Staff:** Sentry mails the owner when no backup has succeeded for 10 hours (before: 30).
 - No migrations, no settings to change.
 
 ### 2026-12-30 (where social media links show, and a weekly check of them)
