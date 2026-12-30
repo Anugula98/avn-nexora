@@ -9,17 +9,17 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 20 |
+| Open | 16 |
 | Open P0 | 1 |
-| Open P1 | 14 |
+| Open P1 | 10 |
 | Open P2 | 2 |
 | Open P3 | 3 |
-| Open, confirmed blockers | 12 |
-| Open, potential blockers that need a check | 3 |
+| Open, confirmed blockers | 10 |
+| Open, potential blockers that need a check | 1 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 93 |
-| Readiness areas not verified | 2 of 19 |
-| Readiness | 68% (13 of 19 areas pass) |
+| Resolved | 97 |
+| Readiness areas not verified | 1 of 19 |
+| Readiness | 79% (15 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -27,8 +27,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund or parcel has gone through the system; a test order did on 2026-12-29, with test keys ([PROD-001](#prod-001), [PROD-003](#prod-003)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last ([every step](11-devops/FINAL_TEST_AND_LAUNCH.md)).
-3. The server's `.env` is in no backup ([PROD-008](#prod-008)).
-4. The stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
+3. The published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
 
@@ -67,18 +66,18 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Security | PASS | Tests for rights and access pass. The test secret in the public history has expired since 2026-12-30 ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
 | API reliability | PASS | Tests and local drills pass. Sentry checks the live API every minute; stopped and started again on 2026-12-29, it was back after 14 seconds without errors ([PROD-011](#prod-011)) |
-| Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
-| Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
+| Frontend reliability | PASS | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); sign-in on the real address works in Safari on an iPhone and in Firefox (2026-12-30, [PROD-031](#prod-031)) |
+| Authentication | PASS | Sign-in, two-step login and reset are covered by tests. Checked live in Safari and Firefox on 2026-12-30 ([PROD-031](#prod-031)) |
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | PASS | Checked 2026-12-29: all 9 services of the Oracle server run at avnnexora.com and api.avnnexora.com, `/readyz` answers 200. The live keys count under third-party integrations |
 | Deployment | PASS | 2026-12-29 on the Oracle server: deploy, rollback and deploy again each took under 3 minutes, last `a8be5f6` ([PROD-010](#prod-010)). Going back over a changed database is not rehearsed there |
 | Performance | NOT VERIFIED | Pages, the product list and the cart meet every target at 25 and at 50 visitors on the live server (2026-12-29); checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | PASS | Sentry mails errors since 2026-12-26 and outages of the API since 2026-12-29 ([PROD-011](#prod-011)). Outages of a worker, the database, the queue and the payments are reported too, each seen on the live server by 2026-12-30 ([PROD-009](#prod-009)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
-| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the server's `.env` is in no backup ([PROD-008](#prod-008)) |
+| Backup and disaster recovery | PASS | Backups every 4 hours since 2026-12-30 (before: nightly), restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the owner keeps a copy of the server's `.env` since 2026-12-30. The owner read the result of the restore ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
-| Operational readiness | FAIL | Guides exist; no named people, count not yet compared with the shelf ([PROD-072](#prod-072)) |
+| Operational readiness | FAIL | Guides exist; no named people. The stock count matches the shelf since 2026-12-30 ([PROD-072](#prod-072)) |
 | Domain, SSL, DNS | PASS | Checked from outside 2026-12-28: avnnexora.com and api.avnnexora.com answer over HTTPS, http redirects, HSTS is on |
 | Email and notifications | PASS | Sign-up and password reset mails, and the 8 mails of the test order from payment to refund, arrived in real inboxes (2026-12-29, [PROD-004](#prod-004)) |
 | Third-party integrations | FAIL | Test keys only: a test order was paid, sent and refunded on 2026-12-29; no live call to Razorpay or Delhivery by the app ([PROD-001](#prod-001), [PROD-003](#prod-003)) |
@@ -101,15 +100,11 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-003](#prod-003) | The app has never booked a real parcel | Confirmed blocker | Blocked | Operations lead |
 | [PROD-006](#prod-006) | No accountant or lawyer has checked the shop | Confirmed blocker | Blocked | Owner |
 | [PROD-007](#prod-007) | No data-protection review | Confirmed blocker | Blocked | Owner |
-| [PROD-008](#prod-008) | No backups and no restore of real size | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
 | [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
 | [PROD-025](#prod-025) | Staging is incomplete | Confirmed blocker | Open | Owner, engineering |
-| [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | Potential blocker requiring verification | Open | Owner |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
-| [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
-| [PROD-072](#prod-072) | Stock has not been counted | Confirmed blocker | Open | Owner |
 | [PROD-118](#prod-118) | Product pages do not name origin or manufacturer (filled in 2026-12-29; lawyer's yes pending) | Confirmed blocker | Open | Owner, lawyer |
 
 ### P2: Solve soon after launch, or before the feature is used
@@ -133,6 +128,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | --- | --- | --- | --- |
 | [PROD-004](#prod-004) | No production email | P0 | Fixed 2026-12-29 |
 | [PROD-005](#prod-005) | No production file storage | P0 | Fixed 2026-12-26 |
+| [PROD-008](#prod-008) | No backups and no restore of real size | P1 | Fixed 2026-12-30 |
 | [PROD-009](#prod-009) | Outages were not rehearsed on a server | P1 | Fixed 2026-12-30 |
 | [PROD-010](#prod-010) | Rollback was not rehearsed on the server | P1 | Fixed 2026-12-29 |
 | [PROD-011](#prod-011) | Alerts reach nobody | P1 | Fixed 2026-12-29 |
@@ -150,6 +146,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-028](#prod-028) | Order emails were never sent | P1 | Fixed 2026-12-11 |
 | [PROD-029](#prod-029) | Part refund closes the order as refunded | P2 | Fixed 2026-12-21 |
 | [PROD-030](#prod-030) | No background worker | P0 | Fixed 2026-12-29 |
+| [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | P1 | Fixed 2026-12-30 |
 | [PROD-032](#prod-032) | The API sleeps on the free plan | P1 | Fixed 2026-12-26 |
 | [PROD-034](#prod-034) | Staff could type order and payment statuses | P1 | Fixed 2026-12-12. Other records: [PROD-085](#prod-085) |
 | [PROD-035](#prod-035) | Which document for a refund without an invoice? | P2 | Fixed 2026-12-29 |
@@ -177,10 +174,12 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-058](#prod-058) | No second confirmation email | P2 | Fixed 2026-12-15 |
 | [PROD-059](#prod-059) | Production could start without email | P1 | Fixed 2026-12-15 |
 | [PROD-060](#prod-060) | Production does not exist | P0 | Fixed 2026-12-29 |
+| [PROD-061](#prod-061) | Visitor addresses in production | P1 | Fixed 2026-12-30 |
 | [PROD-062](#prod-062) | Large 3D files in production | P1 | Fixed 2026-12-28 |
 | [PROD-063](#prod-063) | Memory for checking 3D files | P1 | Measured on the production server 2026-12-22: 69% of the limit with two checks at once |
 | [PROD-070](#prod-070) | Prices without GST in production | P1 | Fixed 2026-12-29 |
 | [PROD-071](#prod-071) | Sample data in the shop | P2 | Fixed 2026-12-29 |
+| [PROD-072](#prod-072) | Stock has not been counted | P1 | Fixed 2026-12-30 |
 | [PROD-073](#prod-073) | Policy pages are missing | P1 | Fixed 2026-12-28 |
 | [PROD-074](#prod-074) | Cloudinary address in production | P1 | Fixed 2026-12-28 |
 | [PROD-075](#prod-075) | Seller details are placeholders | P0 | Fixed 2026-12-29 |
@@ -395,7 +394,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | No backups and no restore of real size |
 | Priority | P1 |
 | Category | Backup |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | No scheduled backup exists for production. |
 | Business impact | All orders could be lost |
 | Technical impact | Target is 15 minutes of data loss and 1 hour to restore; nothing provides it |
@@ -408,8 +407,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | [TC-109](10-testing/TEST_CASES.md) |
 | Acceptance criteria | A restore from an hour ago was compared and the owner read the result |
 | Responsible role | Infrastructure lead |
-| Status | Blocked |
-| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. Still open: a safe copy of the server's `.env` (it is in no backup), and the owner reading the result. 2026-12-29: Sentry is to mail when no backup has succeeded for 30 hours (`9481e42`); 2026-12-30: that message could not reach Sentry, see [PROD-009](#prod-009) |
+| Status | Resolved |
+| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. 2026-12-30: the owner stored a copy of the server's `.env` in their password manager; it must be renewed after every change, also with the live keys. Same day: the owner read the result of the restore and chose a backup every 4 hours instead of once a night. Changed on the live server at 07:17 UTC; the test run succeeded and its copy is in the bucket. So up to 4 hours of data can be lost, not the 15 minutes first aimed at. 2026-12-29: Sentry is to mail when no backup has succeeded for 30 hours (`9481e42`); 2026-12-30: that message could not reach Sentry, see [PROD-009](#prod-009) |
 
 ### PROD-009
 
@@ -924,7 +923,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Login in Safari and Firefox on the real address |
 | Priority | P1 |
 | Category | Frontend |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | If the shop is built with the API's address, these browsers do not keep the session. |
 | Business impact | Many phone customers cannot sign in |
 | Technical impact | Cookies of another site are blocked |
@@ -937,8 +936,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | [TC-104](10-testing/TEST_CASES.md) in both browsers |
 | Acceptance criteria | Sign-in lasts over several pages |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | — |
+| Status | Resolved |
+| Resolution notes | 2026-12-30, avnnexora.com, iPhone with Safari on mobile data: one wrong password was refused, the right one signed in, and the account, orders, invoices, returns and wishlist pages opened afterwards. Same day, Firefox 162 on Windows: one wrong password was refused, the right one signed in, and the account page stayed signed in over all six page loads in the next 40 seconds. A later load without a sign-in came from an empty browser storage (all files were fetched anew), such as a new private window |
 
 ### PROD-032
 
@@ -1614,7 +1613,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Visitor addresses in production |
 | Priority | P1 |
 | Category | Security |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | Limits and audit log need Render to pass on the real address. |
 | Business impact | All customers share one limit, or limits can be avoided |
 | Technical impact | Two settings, easy to get wrong without a message |
@@ -1627,8 +1626,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Step 7 |
 | Acceptance criteria | Both entries show the right address |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server: a failed login from a PC on home broadband is in the audit log with that PC's address, the same as nginx's access log; forged `X-Real-IP` and `X-Forwarded-For` headers were ignored (nginx overwrites them). Still to do: the same from mobile data |
+| Status | Resolved |
+| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server: a failed login from a PC on home broadband is in the audit log with that PC's address, the same as nginx's access log; forged `X-Real-IP` and `X-Forwarded-For` headers were ignored (nginx overwrites them). 2026-12-30: the wrong and the right sign-in of an iPhone on mobile data reached nginx with another address than the home connection. Checked in the audit log the same day: both entries of the iPhone hold the address nginx saw, and the sign-ins from the home connection hold that one |
 
 ### PROD-062
 
@@ -1729,7 +1728,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Stock has not been counted |
 | Priority | P1 |
 | Category | Inventory |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | Every quantity in the shop must come from a count. |
 | Business impact | Sales of goods that are not there |
 | Technical impact | A blank count is now skipped, not saved as 0 |
@@ -1742,8 +1741,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Compare 10 products |
 | Acceptance criteria | Shop and shelf agree |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | The import fault was fixed 2026-12-16. 2026-12-29: the owner's count was imported (`count_ref` `2026-12-29-owner-count`: 17 options with 66 spools, 76 options with 0). The live shop shows the same: 17 filament options in stock, 76 sold out; printed products are printed to order. Still open: the owner compares 10 products with the shelf |
+| Status | Resolved |
+| Resolution notes | The import fault was fixed 2026-12-16. 2026-12-29: the owner's count was imported (`count_ref` `2026-12-29-owner-count`: 17 options with 66 spools, 76 options with 0). The live shop shows the same: 17 filament options in stock, 76 sold out; printed products are printed to order. 2026-12-30: the owner compared 10 products with the shelf, all 10 matched |
 
 ### PROD-073
 

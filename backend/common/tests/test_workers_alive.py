@@ -53,7 +53,7 @@ def test_a_missing_backup_is_reported_once_a_day(caplog: Any) -> None:
     assert reports() == 0  # a server without the backup script
     call_command("note_backup")
     assert reports() == 0
-    cache.set(tasks.BACKUP_DONE, time.time() - 31 * 3600, timeout=None)
+    cache.set(tasks.BACKUP_DONE, time.time() - 11 * 3600, timeout=None)
     assert (reports(), reports()) == (1, 0)
 
 

@@ -13,12 +13,14 @@ already paid still reaches its order.
 
 ## 1. Before the final test
 
-- [ ] A safe copy of the server's settings is in the password manager
+- [x] A safe copy of the server's settings is in the password manager (2026-12-30)
       ([PROD-008](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-008)).
-- [ ] 10 products compared with the shelf ([PROD-072](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-072)).
-- [ ] iPhone on mobile data: one wrong password, then sign in and open a few pages. The same sign-in
-      in Firefox ([PROD-031](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-031),
-      [PROD-061](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-061)).
+- [x] 10 products compared with the shelf, all matched on 2026-12-30
+      ([PROD-072](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-072)).
+- [x] Sign-in on an iPhone with mobile data and in Firefox, both on 2026-12-30
+      ([PROD-031](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-031)).
+- [x] The audit log shows the right visitor address, from home and from mobile data (2026-12-30)
+      ([PROD-061](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-061)).
 - [ ] The accountant and the lawyer have answered
       ([PROD-006](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-006),
       [PROD-007](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-007),
