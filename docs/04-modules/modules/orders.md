@@ -99,6 +99,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | [API-218](../../07-api/api-modules/orders.md#api-218--post-apiv1adminordersintorder_idtransition) | POST `/api/v1/admin/orders/<int:order_id>/transition/` | Staff: `accounts.manage_order` |
 | [API-219](../../07-api/api-modules/orders.md#api-219--get-apiv1orders) | GET `/api/v1/orders/` | Signed in |
 | [API-220](../../07-api/api-modules/orders.md#api-220--get-apiv1ordersstrorder_number) | GET `/api/v1/orders/<str:order_number>/` | Public |
+| [API-404](../../07-api/api-modules/orders.md#api-404--put-apiv1ordersstrorder_numberaddress) | PUT `/api/v1/orders/<str:order_number>/address/` | Signed in |
 | [API-221](../../07-api/api-modules/orders.md#api-221--post-apiv1ordersstrorder_numbercancel) | POST `/api/v1/orders/<str:order_number>/cancel/` | Signed in |
 
 ### Django admin screens
