@@ -153,6 +153,7 @@ Each of the 29 areas has a page in `07-api/api-modules/`, linked from the [API c
 | [PRODUCTION_ORACLE_CLOUD.md](PRODUCTION_ORACLE_CLOUD.md) | Production on Oracle Cloud's free server, click by click, with every address and download. Server built and running a rehearsal; not launched. |
 | [PRODUCTION_RENDER.md](11-devops/PRODUCTION_RENDER.md) | Launch status |
 | [ORACLE_SERVER_RUNBOOK.md](11-devops/ORACLE_SERVER_RUNBOOK.md) | Running the Oracle server step by step: sign in, change a setting, deploy, roll back, backups, the switch to the real domain, troubleshooting. |
+| [FINAL_TEST_AND_LAUNCH.md](11-devops/FINAL_TEST_AND_LAUNCH.md) | The last steps in order: before the test, the full test with test keys, the live keys, one real order, opening the shop, and what to do when something is wrong. |
 | [RAZORPAY_STEPS.md](11-devops/RAZORPAY_STEPS.md) | Every command to change the Razorpay secret, check it, and switch to live payments; a safe copy of the settings. |
 | [PRODUCTION_VPS.md](11-devops/PRODUCTION_VPS.md) | Running the whole shop on one rented Linux server with Docker Compose. Not run on a real server yet. |
 | [STAGING_RENDER.md](11-devops/STAGING_RENDER.md) | Production has its own page and file |

@@ -26,7 +26,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 ### Why NO-GO
 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
-2. No real payment, refund or parcel has gone through the system; a test order did on 2026-12-29, with test keys ([PROD-001](#prod-001), [PROD-003](#prod-003)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last.
+2. No real payment, refund or parcel has gone through the system; a test order did on 2026-12-29, with test keys ([PROD-001](#prod-001), [PROD-003](#prod-003)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last ([every step](11-devops/FINAL_TEST_AND_LAUNCH.md)).
 3. The server's `.env` is in no backup ([PROD-008](#prod-008)).
 4. The stock count is not yet compared with the shelf, and the published policy pages have no professional review ([PROD-006](#prod-006)).
 

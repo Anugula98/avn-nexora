@@ -145,6 +145,11 @@ way the old code cannot read, restore the backup the deploy took just before, as
 
 ## 8. Launch day: from the rehearsal address to the real domain
 
+> **Do not run this list on the live server any more.** The shop moved to avnnexora.com on 2026-12-28,
+> and its database holds the real products, stock, pages and accounts. What is left (the live keys, the
+> last tests, opening the shop) is in [Final test and launch](FINAL_TEST_AND_LAUNCH.md). The list stays
+> here for moving to another address or building a new server.
+
 Do it in this order. Steps marked **you** need your accounts or passwords.
 
 `<domain>` is `avnnexora.com`: the shop. `api.avnnexora.com` is the backend: staff sign in at
@@ -199,16 +204,9 @@ Do it in this order. Steps marked **you** need your accounts or passwords.
    `EMAIL_HOST_PASSWORD` (of the mailbox `info@<domain>`), `RAZORPAY_KEY_ID` and
    `RAZORPAY_KEY_SECRET` (live), `DELHIVERY_API_KEY` and `DELHIVERY_PICKUP_LOCATION` (live),
    `SENTRY_DSN`, the other `NEXT_PUBLIC_CONTACT_*` values.
-6. **Wipe the rehearsal data**, so test orders, test customers and test invoice numbers do not reach
-   production. This deletes the database and the uploaded files for good; take a last backup first
-   in case you want to look at it later:
-
-   ```sh
-   cd /opt/avn && bash scripts/vps/backup.sh
-   dc down
-   docker volume rm avn_postgres_data avn_media_files avn_private_files
-   ```
-
+6. **Never delete the data of the live server.** During the rehearsal its database was emptied here,
+   with commands that are no longer in this guide. Test orders are refunded or cancelled in Django admin
+   instead ([final test, section 2](FINAL_TEST_AND_LAUNCH.md#2-the-full-test-with-test-keys)).
 7. **Deploy** (rebuilds the shop with the domain): `bash scripts/vps/deploy.sh`.
 8. **you**: create the admin account again ([step 4](#4-your-admin-account)), fill in the seller
    details (email `info@<domain>`: the shop, policies and invoices show the seller's email), turn on `courier_delhivery`, import the catalogue.
