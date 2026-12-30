@@ -17,6 +17,16 @@ flowchart LR
     I -- No --> J[Roll back]
 ```
 
+## Branches
+
+| Branch | For | Host | State on 2026-12-30 |
+| --- | --- | --- | --- |
+| `main` | Production, avnnexora.com | Oracle server | In use; *Deploy* is started by hand |
+| `release/staging` | Test before production | Vercel, planned | Branch exists, nothing builds from it yet |
+| `release/dev` | Development | Render, planned | Branch exists, nothing builds from it yet |
+
+CI runs for pull requests to `main` and for `main` only, not for the two release branches yet ([PROD-025](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-025)).
+
 ## What is built
 
 | Image | From | Starts |
