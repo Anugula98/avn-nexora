@@ -69,7 +69,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `missing_personal_text` | `cart/services.py` | Why this cart cannot be ordered yet, or "" when every text is there. |
 | `pieces_by_variant` | `cart/services.py` | All pieces of each variant: with several texts, one product has several cart lines. |
 | `get_cart_summary` | `cart/services.py` | Read cart and re-validate current prices and stock availability. |
-| `add_or_update_cart_item` | `cart/services.py` | Put a product in the cart, or set how many of it there are. |
+| `add_or_update_cart_item` | `cart/services.py` | Set how many of a product there are, or with ``add`` put that many more in the cart. |
 | `remove_cart_item` | `cart/services.py` | Take a product out of the cart: every line of it, or only ``line_id``. |
 | `merge_guest_cart` | `cart/services.py` | Merge guest session cart items into the authenticated user's cart. |
 | `handle_user_logged_in` | `cart/services.py` | — |

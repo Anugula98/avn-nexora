@@ -18,7 +18,7 @@ Read the cart with current prices and stock.
 | View | `cart.views.CartView` |
 | Services | `cart.services.get_cart_summary`, `cart.services.get_or_create_cart` |
 | Related tables | `cart.Cart`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryReservation`, `inventory.ReorderRule` |
-| Called by | `frontend/src/app/checkout/page.tsx`, `frontend/src/app/wishlist/page.tsx`, `frontend/src/components/catalog/ProductCard.tsx`, `frontend/src/components/catalog/ProductChoice.tsx`, `frontend/src/components/catalog/ProductInteractive.tsx`, `frontend/src/components/compatibility/FrequentlyBoughtTogether.tsx`, `frontend/src/components/contact/WhatsAppButton.tsx`, `frontend/src/components/layout/Footer.tsx`, `frontend/src/components/layout/MiniCart.tsx`, `frontend/src/components/orders/OrderDetails.tsx`, `frontend/src/services/catalog.ts` |
+| Called by | `frontend/src/app/checkout/page.tsx`, `frontend/src/components/catalog/ProductInteractive.tsx`, `frontend/src/components/contact/WhatsAppButton.tsx`, `frontend/src/components/layout/Footer.tsx`, `frontend/src/components/layout/MiniCart.tsx`, `frontend/src/components/orders/OrderDetails.tsx`, `frontend/src/components/ui/cartToast.tsx`, `frontend/src/services/catalog.ts` |
 
 **Responses**
 
@@ -100,7 +100,7 @@ Add a variant to the cart or change its quantity.
 | Related tables | `cart.Cart`, `cart.CartItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `inventory.ReorderRule` |
 | Called by | `frontend/src/services/catalog.ts` |
 
-**Request body**: the schema does not describe it. The code reads `variant_id`, `quantity`, `line_id`, `personal_text`.
+**Request body**: the schema does not describe it. The code reads `variant_id`, `quantity`, `line_id`, `personal_text`, `add`.
 
 Example request:
 
@@ -109,7 +109,8 @@ Example request:
   "variant_id": "…",
   "quantity": "…",
   "line_id": "…",
-  "personal_text": "…"
+  "personal_text": "…",
+  "add": "…"
 }
 ```
 
