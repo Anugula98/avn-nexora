@@ -101,8 +101,10 @@ Only when every other [launch blocker](../PRODUCTION_LAUNCH_BLOCKERS.md) is clos
 scp -i $HOME\.ssh\avn_oracle.key avn@<server IP>:/opt/avn/.env $HOME\avn-settings.txt
 ```
 
-Store the file in your password manager as an attachment, open it there once to see that it is
-complete, and then delete the copy on the PC:
+Store the file in your password manager as an attachment. Without attachments (Bitwarden's free plan),
+paste it into two notes, half of the lines each: one note is too short for all of it. Open them once to
+see that everything is there. Then delete the copy on the PC, and clear the clipboard with Windows key
++ V, *Clear all*:
 
 ```powershell
 Remove-Item $HOME\avn-settings.txt

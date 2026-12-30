@@ -27,7 +27,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund or parcel has gone through the system; a test order did on 2026-12-29, with test keys ([PROD-001](#prod-001), [PROD-003](#prod-003)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last ([every step](11-devops/FINAL_TEST_AND_LAUNCH.md)).
-3. The server's `.env` is in no backup ([PROD-008](#prod-008)).
+3. The owner has not yet read the result of the restore, or accepted that up to a day of data can be lost ([PROD-008](#prod-008)).
 4. The published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
@@ -75,7 +75,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Performance | NOT VERIFIED | Pages, the product list and the cart meet every target at 25 and at 50 visitors on the live server (2026-12-29); checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | PASS | Sentry mails errors since 2026-12-26 and outages of the API since 2026-12-29 ([PROD-011](#prod-011)). Outages of a worker, the database, the queue and the payments are reported too, each seen on the live server by 2026-12-30 ([PROD-009](#prod-009)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
-| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the server's `.env` is in no backup ([PROD-008](#prod-008)) |
+| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the owner keeps a copy of the server's `.env` since 2026-12-30. The owner's word on the restore is open ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people. The stock count matches the shelf since 2026-12-30 ([PROD-072](#prod-072)) |
@@ -409,7 +409,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | A restore from an hour ago was compared and the owner read the result |
 | Responsible role | Infrastructure lead |
 | Status | Blocked |
-| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. Still open: a safe copy of the server's `.env` (it is in no backup), and the owner reading the result. 2026-12-29: Sentry is to mail when no backup has succeeded for 30 hours (`9481e42`); 2026-12-30: that message could not reach Sentry, see [PROD-009](#prod-009) |
+| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. 2026-12-30: the owner stored a copy of the server's `.env` in their password manager; it must be renewed after every change, also with the live keys. Backups run once a night, so up to a day of data can be lost, not the 15 minutes first aimed at. Still open: the owner reads the result of the restore and says whether a day is acceptable. 2026-12-29: Sentry is to mail when no backup has succeeded for 30 hours (`9481e42`); 2026-12-30: that message could not reach Sentry, see [PROD-009](#prod-009) |
 
 ### PROD-009
 

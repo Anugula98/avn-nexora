@@ -13,7 +13,7 @@ already paid still reaches its order.
 
 ## 1. Before the final test
 
-- [ ] A safe copy of the server's settings is in the password manager
+- [x] A safe copy of the server's settings is in the password manager (2026-12-30)
       ([PROD-008](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-008)).
 - [x] 10 products compared with the shelf, all matched on 2026-12-30
       ([PROD-072](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-072)).
