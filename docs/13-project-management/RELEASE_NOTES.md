@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (edit an address in the checkout, same order stages)
+
+- **Customers:** each saved address in the checkout has an *Edit* button. The changed address is used for the order and saved to the account.
+- **Customers:** the page after paying shows the same stages as the order page: Order placed, Payment confirmed, Packed & Processed, Shipped, Delivered.
+- No migrations, no settings to change.
+
 ### 2026-12-30 (adding to the cart)
 
 - **Fixed:** pressing *Add to cart* again set the number back to 1. Now it adds to what is in the cart, up to 10 pieces of a product. At the limit, or without enough stock, the message says how many the cart already has.
