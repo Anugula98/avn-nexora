@@ -19,6 +19,7 @@ from inventory.services import (
     release_reservation,
     reserve_stock,
 )
+from shipping.areas import free_delivery_from
 
 MAX_ITEM_QUANTITY = 10
 
@@ -156,6 +157,7 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
     if problem := missing_personal_text(serialized_items):
         warnings.append(problem)
 
+    free_from = free_delivery_from() if serialized_items else None
     return {
         "cart_id": cart.pk,
         "items": serialized_items,
@@ -163,6 +165,7 @@ def get_cart_summary(cart: Cart) -> dict[str, Any]:
         "warnings": warnings,
         # The same weight rule as checkout: an item without a weight makes it at least 1 kg.
         "delivery_from_inr": _delivery_from(weight, weight_missing) if serialized_items else None,
+        "free_delivery_from_inr": str(free_from) if free_from is not None else None,
     }
 
 

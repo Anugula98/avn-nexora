@@ -21,6 +21,7 @@ const order = (changes: Partial<CustomerOrderDetail> = {}): CustomerOrderDetail 
   status_history: [{ to_status: "paid", created_at: "2026-12-14T10:05:00Z" }],
   refunds: [],
   can_pay_online: false,
+  can_change_address: false,
   customer_email: "buyer@demo.invalid",
   ...changes,
 });
@@ -66,6 +67,7 @@ describe("order steps", () => {
 });
 
 describe("one order", () => {
+  const home = { recipient_name: "DEMO Buyer", phone: "9000000000", line1: "1 DEMO Road", city: "Pune", state: "Maharashtra", pin_code: "411018" };
   it("lets the customer pay an order that is still unpaid, and only then", async () => {
     const calls = mockApi([
       { path: "/orders/AVN-1/", body: order({ status: "pending_payment", status_history: [], can_pay_online: true }) }, tracking(),
@@ -81,6 +83,29 @@ describe("one order", () => {
     render(<OrderDetails number="AVN-1" />);
     await screen.findByRole("heading", { level: 1, name: "Order AVN-1" });
     expect(screen.queryByRole("button", { name: /Pay now/ })).not.toBeInTheDocument();
+  });
+
+  it("changes the delivery address until the order is packed", async () => {
+    const calls = mockApi([
+      { path: "/orders/AVN-1/", body: order({ can_change_address: true, shipping_address: home }) }, tracking(),
+      { method: "PUT", path: "/orders/AVN-1/address/", body: order({ can_change_address: true, shipping_address: { ...home, line1: "2 NEW Road" } }) },
+    ]);
+    render(<OrderDetails number="AVN-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Change address" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Change the delivery address" }));
+    expect(dialog.getByLabelText("Address")).toHaveValue("1 DEMO Road");
+    fireEvent.change(dialog.getByLabelText("Address"), { target: { value: "2 NEW Road" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Save address" }));
+    expect(await screen.findByText("The delivery address is changed.")).toBeInTheDocument();
+    expect(calls.find((call) => call.method === "PUT")?.body).toEqual({ ...home, line2: "", line1: "2 NEW Road" });
+    expect(screen.getByText("2 NEW Road")).toBeInTheDocument();
+  });
+
+  it("offers no new address for a packed order", async () => {
+    mockApi([{ path: "/orders/AVN-1/", body: order({ status: "processing", shipping_address: home }) }, tracking()]);
+    render(<OrderDetails number="AVN-1" />);
+    await screen.findByText("1 DEMO Road");
+    expect(screen.queryByRole("button", { name: "Change address" })).not.toBeInTheDocument();
   });
 
   it("puts the items back in the cart with Order again", async () => {

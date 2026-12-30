@@ -6895,6 +6895,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrderDetail'
           description: ''
+  /api/v1/orders/{order_number}/address/:
+    put:
+      operationId: orders_address_update
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryAddressRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeliveryAddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeliveryAddressRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
   /api/v1/orders/{order_number}/cancel/:
     post:
       operationId: orders_cancel_create
@@ -10741,12 +10773,18 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           nullable: true
+        free_delivery_from_inr:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
       required:
       - cart_id
       - items
       - subtotal_inr
       - warnings
       - delivery_from_inr
+      - free_delivery_from_inr
     Category:
       type: object
       properties:
@@ -11835,6 +11873,45 @@ components:
         * `range` - Range
         * `json` - JSON
         * `url` - URL
+    DeliveryAddressRequest:
+      type: object
+      description: A complete delivery address from the customer, by the same rules
+        as at checkout.
+      properties:
+        recipient_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        line1:
+          type: string
+          minLength: 1
+          maxLength: 255
+        line2:
+          type: string
+          maxLength: 255
+        city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        state:
+          type: string
+          minLength: 1
+          maxLength: 100
+        pin_code:
+          type: string
+          minLength: 1
+          maxLength: 6
+      required:
+      - city
+      - line1
+      - phone
+      - pin_code
+      - recipient_name
+      - state
     DeliveryEstimate:
       type: object
       properties:
@@ -14073,6 +14150,9 @@ components:
           description: Waits for a payment by the customer. A company pays its order
             by bank transfer.
           readOnly: true
+        can_change_address:
+          type: boolean
+          readOnly: true
       required:
       - id
       - order_number
@@ -14096,6 +14176,7 @@ components:
       - updated_at
       - refunds
       - can_pay_online
+      - can_change_address
     OrderLine:
       type: object
       description: The line as it was sold, plus the product's page and picture as

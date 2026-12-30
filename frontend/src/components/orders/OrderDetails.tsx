@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { ApiError, apiRequest, resolvePublicBackendUrl } from "@/services/api";
 import { addToCart } from "@/services/catalog";
 import type { CustomerInvoice, CustomerOrderDetail, TrackingResult } from "@/services/responses";
+import { ChangeAddress } from "./ChangeAddress";
 import { ItemPicture } from "./ItemPicture";
 import { isOnItsWay, OrderProgress } from "./OrderProgress";
 import { PayNow } from "./PayNow";
@@ -375,6 +376,9 @@ export function OrderDetails({ number }: { number: string }) {
                   <span className="block">{address.city}, {address.state} {address.pin_code}</span>
                   <span className="mt-2 block text-slate-400">Phone {address.phone}</span>
                 </address>
+                {order.can_change_address && (
+                  <ChangeAddress order={order} onChanged={(changed) => { setOrder(changed); setNotice("The delivery address is changed."); }} />
+                )}
               </div>
             </section>
           )}
@@ -388,7 +392,7 @@ export function OrderDetails({ number }: { number: string }) {
                 ))}
                 {saved > 0 && <Amount label="Discount" value={saved} minus />}
                 {Number(order.tax_inr) > 0 && <Amount label="GST" value={order.tax_inr} />}
-                <Amount label="Shipping" value={order.shipping_inr} />
+                <Amount label="Shipping" value={order.shipping_inr} free />
                 <div className="flex items-baseline justify-between gap-4 border-t border-dashed border-slate-700 pt-4 text-white">
                   <dt className="text-base font-bold">Total</dt>
                   <dd className="font-display text-xl font-bold tabular-nums">{formatPrice(order.total_inr)}</dd>
@@ -460,11 +464,18 @@ export function OrderDetails({ number }: { number: string }) {
   );
 }
 
-function Amount({ label, note, value, minus = false }: { label: string; note?: string; value: string | number; minus?: boolean }) {
+function Amount({ label, note, value, minus = false, free = false }: {
+  label: string;
+  note?: string;
+  value: string | number;
+  minus?: boolean;
+  /** Nothing to pay is "Free" instead of ₹0. */
+  free?: boolean;
+}) {
   return (
     <div className={minus ? "flex justify-between gap-4 font-semibold text-emerald-400" : "flex justify-between gap-4"}>
       <dt className="min-w-0 break-words">{label}{note}</dt>
-      <dd className="shrink-0 tabular-nums">{minus && "-"}{formatPrice(value)}</dd>
+      <dd className="shrink-0 tabular-nums">{minus && "-"}{free && !Number(value) ? "Free" : formatPrice(value)}</dd>
     </div>
   );
 }

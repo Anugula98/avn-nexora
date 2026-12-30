@@ -539,6 +539,64 @@ def get_order_snapshot_for_invoice(order_id: int) -> dict[str, Any]:
     }
 
 
+def can_change_address(order: Order) -> bool:
+    """Until the order is packed. A company's order goes where its purchase order says."""
+    from b2b.services import get_company_order_terms
+    from shipping.models import Shipment
+
+    return (
+        order.status in (Order.STATUS_PENDING_PAYMENT, Order.STATUS_PAID)
+        and not Shipment.objects.filter(order_id=order.pk).exists()
+        and order.pk not in get_company_order_terms([order.pk])
+    )
+
+
+def change_delivery_address(*, order: Order, address: dict[str, str], actor: Any) -> Order:
+    """The customer sends an order somewhere else. The price stays; the expected day may move."""
+    from shipping.services import estimate_delivery_for_pin, order_lead_time_days, parcel_for
+
+    too_late = "This order is already being packed. Please contact us to change the address."
+    if not can_change_address(order):
+        raise ValidationError(too_late)
+    old = order.shipping_address
+    if order.tax_inr and address["state"] != old.state:  # the kind of GST depends on the state
+        raise ValidationError(
+            "The state of this order cannot be changed any more. Please contact us, "
+            "or cancel the order and place it again."
+        )
+    data: dict[str, Any] = {"shipping_address": address}
+    if address["pin_code"] != old.pin_code:
+        # Asks the courier, so before the order is locked.
+        estimate = estimate_delivery_for_pin(
+            address["pin_code"],
+            weight_grams=parcel_for(order)[0] or 1000,
+            lead_time_days=order_lead_time_days(order),
+        )
+        if not estimate["serviceable"]:
+            raise ValidationError(estimate["reason"])
+        data["estimated_days"] = estimate["estimated_days"]
+        data["expected_delivery_date"] = estimate["expected_delivery_date"]
+    before = ", ".join(
+        part
+        for part in (
+            old.recipient_name, old.phone, old.line1, old.line2, old.city,
+            f"{old.state} {old.pin_code}",
+        )
+        if part
+    )
+    with transaction.atomic():
+        locked = Order.objects.select_for_update(of=("self",)).get(pk=order.pk)
+        if not can_change_address(locked):  # packed in the meantime
+            raise ValidationError(too_late)
+        updated = update_order_details(order_id=order.pk, data=data, actor=actor)
+        add_order_note(
+            order_id=order.pk,
+            body=f"The customer changed the delivery address. It was: {before}",
+            actor=actor,
+        )
+    return updated
+
+
 @transaction.atomic
 def update_order_details(
     *,

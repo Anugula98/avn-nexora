@@ -6,6 +6,16 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (five improvements to cart, orders and emails)
+
+- **Customers, emails:** order emails name the same five stages as the order page: Order placed, Payment confirmed, Packed & Processed, Shipped, Delivered.
+- **Customers, small cart:** the cart that opens from the header has + and - for each product, and *Remove*.
+- **Customers, popup:** after adding a product, the popup suggests one or two others: what staff linked under compatibility (*Goes well with this*), or else a mix of products in stock (*You may also like*).
+- **Customers, orders:** *Change address* on the order page, until the order is packed or the parcel is booked. The price stays, the delivery date can move. Not for company orders. With GST on the order the state cannot change. An invoice that was already issued keeps the first address.
+- **Staff, orders:** an address that the customer changed leaves a staff note with the old address, and an entry in the audit log.
+- **Staff, free delivery:** *Delivery Settings* in the admin has *Free delivery from (₹)*. It is empty, so nothing is free until staff enter an amount. The cart then says how much is missing, and the checkout charges nothing from that amount on. The value counts before coupons.
+- **Migrations:** `shipping.0007`, which only adds a table. No settings to change on the server.
+
 ### 2026-12-30 (edit an address in the checkout, same order stages)
 
 - **Customers:** each saved address in the checkout has an *Edit* button. The changed address is used for the order and saved to the account.

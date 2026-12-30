@@ -194,10 +194,19 @@ export interface CartSummary {
   warnings: string[];
   /** Delivery for the cart's weight with our courier; null when it is priced only at checkout. */
   delivery_from_inr?: string | null;
+  /** Delivery is free from this subtotal on; null when it never is. */
+  free_delivery_from_inr?: string | null;
+}
+
+/** How many rupees are missing for free delivery: 0 when it is free, null when the shop never sends for free. */
+export function missingForFreeDelivery(cart: CartSummary): number | null {
+  const from = Number(cart.free_delivery_from_inr);
+  return from > 0 ? Math.max(0, from - Number(cart.subtotal_inr)) : null;
 }
 
 /** "Delivery ₹229, confirmed at checkout" for a cart, or the plain checkout note without a price. */
 export function cartDeliveryNote(cart: CartSummary, gst: boolean): string {
+  if (missingForFreeDelivery(cart) === 0) return `Delivery is free.${gst ? " GST is added at checkout." : ""}`;
   const extras = gst ? "GST is" : "";
   if (cart.delivery_from_inr) {
     const price = formatPrice(cart.delivery_from_inr);
@@ -408,6 +417,9 @@ export async function compareProductsApi(ids: number[]): Promise<CompareResult> 
 export async function getCart(): Promise<CartSummary> {
   return apiRequest("/cart/", { method: "GET" });
 }
+
+/** The server's limit for one product in an order. */
+export const MAX_QUANTITY = 10;
 
 export const CART_CHANGED = "avn-cart-changed";
 

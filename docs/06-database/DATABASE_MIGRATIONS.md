@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**198 migrations** in 30 modules.
+**199 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -57,7 +57,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | quotations | 4 | `0004_f1_db_constraints` |
 | returns | 9 | `0009_remove_warrantyclaim_support_ticket_id` |
 | reviews | 1 | `0001_initial` |
-| shipping | 6 | `0006_deliveryarea` |
+| shipping | 7 | `0007_delivery_settings` |
 | support | 5 | `0005_add_help_answers` |
 | tax | 3 | `0003_f1_db_constraints` |
 

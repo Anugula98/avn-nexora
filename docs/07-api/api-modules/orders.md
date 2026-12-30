@@ -275,7 +275,7 @@ List the customer's orders.
 | Authentication | Signed session cookie |
 | View | `orders.views.CustomerOrderListView` |
 | Related tables | `orders.Order` |
-| Called by | `frontend/src/app/account/returns/page.tsx`, `frontend/src/app/orders/page.tsx`, `frontend/src/app/tracking/TrackingForm.tsx`, `frontend/src/components/account/OrderLink.tsx`, `frontend/src/components/account/accountPages.ts`, `frontend/src/components/checkout/PaidOrder.tsx`, `frontend/src/components/layout/menu.ts`, `frontend/src/components/orders/OrderDetails.tsx` |
+| Called by | `frontend/src/app/account/returns/page.tsx`, `frontend/src/app/orders/page.tsx`, `frontend/src/app/tracking/TrackingForm.tsx`, `frontend/src/components/account/OrderLink.tsx`, `frontend/src/components/account/accountPages.ts`, `frontend/src/components/checkout/PaidOrder.tsx`, `frontend/src/components/layout/menu.ts`, `frontend/src/components/orders/ChangeAddress.tsx`, `frontend/src/components/orders/OrderDetails.tsx` |
 
 **Responses**
 
@@ -339,6 +339,87 @@ Read one order: its owner, or a guest with the order's email or token.
 | Status | Meaning |
 | --- | --- |
 | 200 | Success |
+| 404 | Not found, not visible to this caller, or hidden by a feature flag |
+
+Example 200 response (`OrderDetail`):
+
+```json
+{
+  "id": 1,
+  "order_number": "text",
+  "lookup_token": "text",
+  "customer_name": "text",
+  "customer_email": "customer@example.com",
+  "channel": "text",
+  "seller": {
+    "legal_name": "text",
+    "trade_name": "text",
+    "gstin": "text",
+    "state_name": "text",
+    "address": "text"
+  },
+  "status": "pending_payment",
+  "subtotal_inr": "499.00",
+  "discount_inr": "499.00",
+  "tax_inr": "499.00",
+  "shipping_inr": "499.00",
+  "total_inr": "499.00",
+  "estimated_days": 1
+}
+```
+
+## API-404 · PUT `/api/v1/orders/<str:order_number>/address/`
+
+Change the delivery address of the customer's own order, until it is packed.
+
+| | |
+| --- | --- |
+| Access | Signed in |
+| Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
+| View | `orders.views.OrderAddressView` |
+| Services | `orders.services.change_delivery_address` |
+| Related tables | `audit.AuditLog`, `orders.Order`, `orders.OrderNote` |
+| Called by | `frontend/src/components/orders/ChangeAddress.tsx` |
+
+**Parameters**
+
+| Name | In | Type | Required | Notes |
+| --- | --- | --- | --- | --- |
+| `order_number` | path | string | Yes | — |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `recipient_name` | string | Yes | at most 150 characters; at least 1 characters |
+| `phone` | string | Yes | at most 20 characters; at least 1 characters |
+| `line1` | string | Yes | at most 255 characters; at least 1 characters |
+| `line2` | string | No | at most 255 characters |
+| `city` | string | Yes | at most 100 characters; at least 1 characters |
+| `state` | string | Yes | at most 100 characters; at least 1 characters |
+| `pin_code` | string | Yes | at most 6 characters; at least 1 characters |
+
+Example request:
+
+```json
+{
+  "recipient_name": "text",
+  "phone": "text",
+  "line1": "text",
+  "line2": "text",
+  "city": "text",
+  "state": "text",
+  "pin_code": "text"
+}
+```
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 400 | The input is invalid, or a business rule refuses the request |
+| 403 | Not signed in, not allowed, or the CSRF token is missing |
 | 404 | Not found, not visible to this caller, or hidden by a feature flag |
 
 Example 200 response (`OrderDetail`):

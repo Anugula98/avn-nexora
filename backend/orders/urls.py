@@ -21,6 +21,11 @@ urlpatterns = [
         name="order-cancel",
     ),
     path(
+        "orders/<str:order_number>/address/",
+        views.OrderAddressView.as_view(),
+        name="order-address",
+    ),
+    path(
         "admin/orders/<int:order_id>/transition/",
         views.AdminOrderTransitionView.as_view(),
         name="admin-order-transition",

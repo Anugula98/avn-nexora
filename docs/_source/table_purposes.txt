@@ -83,6 +83,7 @@ shipping.ShipmentItem | What is in a parcel | T
 shipping.TrackingEvent | Courier scans, stored once each | T
 shipping.ShippingRate | Own flat shipping rates per PIN prefix | S
 shipping.DeliveryArea | PIN codes the shop delivers to; none active means no limit of ours | S
+shipping.DeliverySettings | From which value of the products delivery is free (one record) | S
 invoices.InvoiceCounter | The last used invoice and credit note number per seller and year | T
 invoices.Invoice | An issued invoice with frozen seller, buyer and line details | L
 invoices.CreditNote | An issued credit note for an invoice | L A database trigger keeps the sum within the invoice total

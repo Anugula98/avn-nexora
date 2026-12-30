@@ -45,6 +45,8 @@ export interface CustomerOrderDetail extends CustomerOrder {
   refunds: { amount_inr: string; status: "pending" | "processed"; created_at: string }[];
   /** It waits for a payment by the customer. False for a company order, paid by bank transfer. */
   can_pay_online: boolean;
+  /** Until the order is packed, and not for a company order. */
+  can_change_address: boolean;
   customer_email: string;
 }
 

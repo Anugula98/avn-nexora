@@ -7,6 +7,7 @@ import { SpoolPicture } from "@/components/catalog/SpoolPicture";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FreeDelivery } from "@/components/ui/free-delivery";
 import { icons, productTypeIcons } from "@/components/ui/icons";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
@@ -15,9 +16,7 @@ import { useOrderingPaused } from "@/hooks/useOrderingPaused";
 import { formatPrice, hasGst } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
-import { cartDeliveryNote, getCart, removeFromCart, saveCartItemForLater, setCartQuantity, type CartItem, type CartSummary } from "@/services/catalog";
-
-const MAX_QUANTITY = 10; // the server's limit for one product
+import { cartDeliveryNote, getCart, MAX_QUANTITY, removeFromCart, saveCartItemForLater, setCartQuantity, type CartItem, type CartSummary } from "@/services/catalog";
 
 /** Tells the lines apart for a screen reader, also when one product is there with several texts. */
 const nameOf = (item: CartItem) => [item.product_name, item.title, item.personal_text].filter(Boolean).join(", ");
@@ -169,6 +168,7 @@ export default function CartPage() {
               <span>Subtotal</span>
               <strong className={cn("font-display text-2xl tabular-nums", counting && "opacity-50")}>{formatPrice(cart.subtotal_inr)}</strong>
             </p>
+            <FreeDelivery cart={cart} />
             <p className="text-sm text-muted-foreground">
               {cartDeliveryNote(cart, cart.items.some((item) => hasGst(item.gst_rate)))}
             </p>

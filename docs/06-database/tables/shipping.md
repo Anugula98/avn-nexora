@@ -132,3 +132,26 @@ PIN codes the shop delivers to; none active means no limit of ours.
 | `pin_prefix` | varchar(6) | No | — | unique; 560034 is one PIN code, 560 is every PIN code that starts with 560. |
 | `name` | varchar(80) | No | `''` | — |
 | `is_active` | boolean | No | `True` | — |
+
+## DB-181 · shipping.DeliverySettings
+
+From which value of the products delivery is free (one record).
+
+| | |
+| --- | --- |
+| Table | `shipping_deliverysettings` |
+| Primary key | `id` |
+| Owner | `shipping`: other modules go through its services |
+| Lifecycle | Setup data. Kept; switched off or archived instead of deleted |
+| Points to | — |
+| Used by | — |
+
+| Column | Type | Null | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `id` | bigint | No | — | primary key |
+| `free_from_inr` | numeric(10, 2) | Yes | — | Products in the cart worth this much or more are delivered free. The cart tells customers how much is missing. The value counts before any coupon. Empty: never free. |
+| `updated_at` | timestamp with time zone | No | now | set on every save |
+
+**Constraints**
+
+- `deliveryset_free_from_inr_gt0`: CHECK (AND: ('free_from_inr__gt', Decimal('0')))

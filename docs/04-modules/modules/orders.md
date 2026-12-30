@@ -85,6 +85,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `cancel_order` | `orders/services.py` | Cancel an order before shipment and restore committed stock exactly once. |
 | `get_order_for_lookup` | `orders/services.py` | Resolve an order only if authenticated owner, matching email, or matching token. |
 | `get_order_snapshot_for_invoice` | `orders/services.py` | Return full order + lines + address snapshot for invoicing without exposing models. |
+| `can_change_address` | `orders/services.py` | Until the order is packed. A company's order goes where its purchase order says. |
+| `change_delivery_address` | `orders/services.py` | The customer sends an order somewhere else. The price stays; the expected day may move. |
 | `update_order_details` | `orders/services.py` | Update editable OMS order fields (customer name, delivery estimate, shipping address). |
 
 ### API operations
@@ -114,6 +116,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [inventory](inventory.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [payments](payments.md), [shipping](shipping.md)
 - **Used by:** [accounts](accounts.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [reviews](reviews.md), [shipping](shipping.md)
-- **Tests** in `backend/orders/tests/`: `test_admin_order_edit.py`, `test_guest_orders_join_account.py`, `test_guest_token.py`, `test_order_pictures.py`, `test_orders.py`, `test_sales_channel.py`, `test_staff_admin.py`, `test_staff_email_privacy.py`
+- **Tests** in `backend/orders/tests/`: `test_admin_order_edit.py`, `test_change_address.py`, `test_guest_orders_join_account.py`, `test_guest_token.py`, `test_order_pictures.py`, `test_orders.py`, `test_sales_channel.py`, `test_staff_admin.py`, `test_staff_email_privacy.py`
 
 <!-- generated:end -->

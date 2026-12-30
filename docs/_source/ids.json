@@ -402,6 +402,7 @@
   "POST /api/v1/wishlist/": 352,
   "PUT /api/v1/cms/admin/about/": 357,
   "PUT /api/v1/labels/templates/<int:pk>/draft/": 388,
+  "PUT /api/v1/orders/<str:order_number>/address/": 404,
   "PUT /api/v1/printing/files/<uuid:file_id>/direct-upload/": 260
  },
  "DB": {
@@ -565,6 +566,7 @@
   "reviews.ProductQuestion": 173,
   "reviews.ProductReview": 172,
   "shipping.DeliveryArea": 105,
+  "shipping.DeliverySettings": 181,
   "shipping.Shipment": 101,
   "shipping.ShipmentItem": 102,
   "shipping.ShippingRate": 104,

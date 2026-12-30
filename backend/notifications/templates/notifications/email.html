@@ -20,13 +20,13 @@
 </td></tr>
 {% if steps %}<tr><td style="padding:26px 32px 2px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-{% for name, done in steps %}<td width="25%" align="center" valign="top">
+{% for name, done in steps %}<td width="20%" align="center" valign="top">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td style="font-size:1px;line-height:1px;"><div style="height:3px;background-color:{% if forloop.first %}#ffffff{% elif done %}#087a99{% else %}#c9d6dd{% endif %};">&nbsp;</div></td>
 <td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;border-radius:14px;font-size:13px;line-height:28px;font-weight:bold;{% if done %}background-color:#087a99;color:#ffffff{% else %}background-color:#e1eaef;color:#465a67{% endif %};">{% if done %}&#10003;{% else %}{{ forloop.counter }}{% endif %}</td>
 <td style="font-size:1px;line-height:1px;"><div style="height:3px;background-color:{% if forloop.last %}#ffffff{% elif done %}#087a99{% else %}#c9d6dd{% endif %};">&nbsp;</div></td>
 </tr></table>
-<div style="padding-top:8px;font-size:12px;line-height:16px;{% if done %}color:#10202b;font-weight:bold{% else %}color:#465a67{% endif %};">{{ name }}</div>
+<div style="padding:8px 2px 0;font-size:11px;line-height:15px;{% if done %}color:#10202b;font-weight:bold{% else %}color:#465a67{% endif %};">{{ name }}</div>
 </td>{% endfor %}
 </tr></table>
 </td></tr>{% endif %}

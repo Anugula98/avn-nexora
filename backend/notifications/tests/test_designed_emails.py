@@ -88,7 +88,8 @@ def test_the_order_email_shows_the_order_and_the_shop(send, settings):
     assert "₹5,499.00" in page
     assert order.order_number in page
     assert "Asha &lt;b&gt;" in page and "<b>" not in page  # a name cannot add code
-    assert page.count("&#10003;") == 1  # one step done: confirmed
+    assert page.count("&#10003;") == 2  # order placed and payment confirmed
+    assert "Packed &amp; Processed" in page
     assert ">See your order</a>" in page
     assert "help@shop.example" in message.reply_to
     assert "info@shop.example" in message.from_email and "info@shop.example" != message.from_email

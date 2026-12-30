@@ -12,12 +12,15 @@ interface ToastMessage {
   note?: string;
   picture?: ReactNode;
   action?: { label: string; href: string };
+  /** Below the buttons; the message then stays longer. */
+  more?: ReactNode;
   /** Not for screen readers: the page itself says the same. */
   quiet?: boolean;
 }
 
 const EVENT = "avn-toast";
 const SHOWN_MS = 6000;
+const SHOWN_WITH_MORE_MS = 12000;
 
 /** A short confirmation, such as "Added to cart". Errors stay on the page: use Alert for them. */
 export function toast(message: ToastMessage) {
@@ -39,7 +42,7 @@ export function Toaster() {
   // It waits while the pointer or the keyboard focus is on it.
   useEffect(() => {
     if (!shown || held) return;
-    const timer = setTimeout(() => setShown(null), SHOWN_MS);
+    const timer = setTimeout(() => setShown(null), shown.more ? SHOWN_WITH_MORE_MS : SHOWN_MS);
     return () => clearTimeout(timer);
   }, [shown, held]);
 
@@ -80,6 +83,7 @@ export function Toaster() {
               <Link href={shown.action.href} onClick={close} className={buttonVariants({ variant: "cart" })}>{shown.action.label}</Link>
             </div>
           )}
+          {shown.more}
         </div>
       )}
     </div>
