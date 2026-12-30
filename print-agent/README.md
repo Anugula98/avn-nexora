@@ -49,6 +49,6 @@ Follow `docs/abms/windows_pilot_checklist.md` on one PC and one printer before a
 * **Not a Windows service.** A service needs a library that was not available offline. It runs as a
   console program started by a scheduled task. A service wrapper is future work.
 * **Not code-signed.** Sign `printagent.exe` before deploying it; Windows SmartScreen and antivirus will complain otherwise.
-* **ZPL on real printers** is untested: print the seven starter templates on each model and check them
+* **ZPL on real printers** is untested: print the eight starter templates on each model and check them
   (size, gap, barcode scanning with your scanner).
 * No automatic updates. The version is shown by `printagent version`.

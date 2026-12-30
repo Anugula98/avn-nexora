@@ -148,7 +148,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [common](common.md), [inventory](inventory.md)
-- **Used by:** [common](common.md), [labelprint](labelprint.md)
+- **Used by:** [checkout](checkout.md), [common](common.md), [labelprint](labelprint.md)
 - **Tests** in `backend/labels/tests/`: `test_admin_nav.py`, `test_labels.py`, `test_scan.py`, `test_zpl.py`
 
 <!-- generated:end -->

@@ -120,10 +120,14 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | sellers | — |
 | checkout sessions | — |
 
+### Commands
+
+`python manage.py prepare_launch`.
+
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [editorial](editorial.md), [integrations](integrations.md), [labels](labels.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
 - **Used by:** [b2b](b2b.md), [catalog](catalog.md), [cms](cms.md), [common](common.md), [editorial](editorial.md), [invoices](invoices.md), [notifications](notifications.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [returns](returns.md), [tax](tax.md)
-- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_query_count.py`, `test_checkout_under_load.py`, `test_gst_2027.py`, `test_legal_name_places.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_information.py`, `test_seller_registration.py`, `test_seller_signature.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
+- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_query_count.py`, `test_checkout_under_load.py`, `test_gst_2027.py`, `test_legal_name_places.py`, `test_prepare_launch.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_information.py`, `test_seller_registration.py`, `test_seller_signature.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
 
 <!-- generated:end -->

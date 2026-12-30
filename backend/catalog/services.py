@@ -5,7 +5,7 @@ import io
 import re
 import uuid
 from collections.abc import Iterable
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -144,6 +144,10 @@ def get_variants_by_ids(variant_ids: list[int]) -> dict[int, dict[str, Any]]:
     }
 
 
+def _with_gst(price: Decimal, rate: Decimal) -> Decimal:
+    return (price * (100 + sales_gst_rate(rate)) / 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
 def get_variant_label_data(variant_id: int) -> dict[str, Any] | None:
     """What a printed label needs for one variant, or None if it does not exist.
 
@@ -166,7 +170,8 @@ def get_variant_label_data(variant_id: int) -> dict[str, Any] | None:
         "variant_name": variant.title,
         "hsn_code": variant.hsn_code,
         "mrp_inr": variant.mrp_inr,
-        "selling_price_inr": variant.effective_price_inr,
+        # What a customer pays: the MRP on the label must not be below it.
+        "selling_price_inr": _with_gst(variant.effective_price_inr, variant.gst_rate),
         "is_active": variant.is_active and variant.product.is_active,
     }
 

@@ -6,6 +6,15 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (ready for the lawyer: one command, a legal label, no box ticked beforehand)
+
+- **Staff, launch:** `python manage.py prepare_launch --complaints-name "..." --complaints-email "..."` shows the legal name on product, policy, seller and order pages and in the footer, saves the contact for complaints, adds the label template `legal-100x150`, saves the policy texts as drafts and lists what is still open: GSTIN, policies to publish, MRP, HSN, texts that sound like a toy. `--check` only lists and changes nothing. `--fill-mrp` gives products without an MRP their price with GST as MRP; settle the prices first. Safe to run again: what staff changed stays.
+- **Staff, labels:** *Package label with all legal details* (100 x 150 mm) has every detail of Rule 6 of the Legal Metrology (Packaged Commodities) Rules in letters of 2.5 mm or more. New field: *Unit sale price*. A label is refused when the MRP is below the price with GST (before: without GST).
+- **Customers, product page:** the MRP also shows when it is the same as the price.
+- **Customers, checkout and quotations:** *Save this address to my account* is no longer ticked beforehand.
+- **Catalogue files:** the filament texts no longer name toys as a use. Import them again, or change the texts in the admin.
+- No migrations, no settings to change.
+
 ### 2026-12-30 (GST registration and the rules of 2027)
 
 - **Customers, prices:** every price includes GST first; the price before GST stands below it for companies. The price filter counts with GST. A discount is measured from the lowest price of the 30 days before, never from MRP. While the seller has no GSTIN, nothing mentions GST, as before.

@@ -167,7 +167,7 @@ function PriceLines() {
       <p className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5 text-muted-foreground">
         <strong className={cn("font-display font-bold tracking-tight text-foreground", preview ? "text-3xl" : "text-[2.5rem]", "leading-none")}>{formatPrice(full)}</strong>
         {hasGst(rate) && <span>incl. GST</span>}
-        {Number(mrp) > full && <span>MRP {formatPrice(mrp!)} (incl. of all taxes)</span>}
+        {Number(mrp) >= full && <span>MRP {formatPrice(mrp!)} (incl. of all taxes)</span>}
         {discount > 0 && <span className="font-semibold text-success">You save {formatPrice(priceWithGst(prior!, rate) - full)} ({discount}%)</span>}
       </p>
       <BeforeGst amount={price} gstRate={rate} className="mt-2 text-[0.9375rem]" />

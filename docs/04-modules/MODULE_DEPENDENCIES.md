@@ -30,7 +30,9 @@ graph LR
     catalog --> notifications
     checkout --> cart
     checkout --> catalog
+    checkout --> editorial
     checkout --> integrations
+    checkout --> labels
     checkout --> orders
     checkout --> payments
     checkout --> promotions
@@ -149,16 +151,16 @@ graph LR
 | [banners](modules/banners.md) | editorial | cms, editorial |
 | [cart](modules/cart.md) | b2b, catalog, common, integrations, inventory, shipping | accounts, checkout, notifications, orders |
 | [catalog](modules/catalog.md) | accounts, audit, checkout, common, integrations, inventory, media_master, notifications | accounts, b2b, cart, checkout, cms, common, editorial, inventory, labels, media_master, notifications, orders, pricing, returns, reviews, tax |
-| [checkout](modules/checkout.md) | accounts, audit, cart, catalog, common, integrations, orders, payments, promotions, shipping, tax | b2b, catalog, cms, common, editorial, invoices, notifications, orders, pricing, quotations, returns, tax |
+| [checkout](modules/checkout.md) | accounts, audit, cart, catalog, common, editorial, integrations, labels, orders, payments, promotions, shipping, tax | b2b, catalog, cms, common, editorial, invoices, notifications, orders, pricing, quotations, returns, tax |
 | [cms](modules/cms.md) | accounts, audit, banners, catalog, checkout, common, editorial, printing, returns, support | editorial |
 | [common](modules/common.md) | accounts, audit, catalog, checkout, events, integrations, inventory, labelprint, labels, manufacturing, media_master, orders, payments, pricing, support, tax | accounting, accounts, audit, b2b, cart, catalog, checkout, cms, editorial, integrations, inventory, invoices, labelprint, labels, manufacturing, media_master, notifications, orders, payments, pricing, printing, promotions, quotations, returns, reviews, shipping, support, tax |
-| [editorial](modules/editorial.md) | accounts, audit, banners, catalog, checkout, cms, common, inventory, media_master | banners, cms |
+| [editorial](modules/editorial.md) | accounts, audit, banners, catalog, checkout, cms, common, inventory, media_master | banners, checkout, cms |
 | [events](modules/events.md) | — | b2b, common, inventory, invoices, manufacturing, orders, payments, quotations, returns, shipping |
 | [integrations](modules/integrations.md) | common | cart, catalog, checkout, common, notifications, payments, quotations, returns, shipping |
 | [inventory](modules/inventory.md) | accounts, audit, catalog, common, events | b2b, cart, catalog, common, editorial, labels, manufacturing, notifications, orders, returns |
 | [invoices](modules/invoices.md) | accounts, audit, b2b, checkout, common, events, notifications, orders, tax | accounting, accounts, b2b, notifications, orders, payments, tax |
 | [labelprint](modules/labelprint.md) | accounts, audit, common, labels | common |
-| [labels](modules/labels.md) | accounts, audit, catalog, common, inventory | common, labelprint |
+| [labels](modules/labels.md) | accounts, audit, catalog, common, inventory | checkout, common, labelprint |
 | [manufacturing](modules/manufacturing.md) | accounts, audit, common, events, inventory, notifications, orders, pricing, printing, quotations, shipping | common, orders, payments, shipping |
 | [media_master](modules/media_master.md) | accounts, audit, catalog, common | catalog, common, editorial |
 | [notifications](modules/notifications.md) | accounts, audit, cart, catalog, checkout, common, integrations, inventory, invoices, orders, payments, quotations, reviews, shipping | accounts, catalog, invoices, manufacturing, orders, payments, quotations, returns, shipping, support |
@@ -197,6 +199,7 @@ These pairs depend on each other, mostly through imports inside functions. They 
 - `catalog` and `media_master`
 - `catalog` and `notifications`
 - `checkout` and `common`
+- `checkout` and `editorial`
 - `checkout` and `orders`
 - `checkout` and `tax`
 - `cms` and `editorial`

@@ -23,14 +23,16 @@ Nothing here is ticked yet. Write name and date next to each tick.
 - [ ] Retention periods
 - [ ] Contracts with providers that handle customer data
 - [ ] What may not be printed
+- [ ] Self-audit for dark patterns: [evidence of 2026-12-30](DARK_PATTERN_AUDIT.md)
 
 ## Owner
 
 - [ ] Real GSTIN entered in *Sellers*, only after the registration certificate is there
-- [ ] Legal name ticked for product pages, footer, seller information, policies and orders
+- [ ] `python manage.py prepare_launch` run with the contact for complaints, and its list of open points empty (`--check`)
+- [ ] Legal name seen on product pages, footer, seller information, policies and orders
 - [ ] The five policy drafts read and published; the *Fair Shopping Declaration* only after the audit
 - [ ] Self-audit for dark patterns done; National Consumer Helpline partnership applied for (from 1 January 2027)
-- [ ] Labels with all details; registered as packer with Legal Metrology within 90 days
+- [ ] Labels with all details (template `legal-100x150`), MRP set for every product; registered as packer with Legal Metrology within 90 days
 
 - [ ] Razorpay's security questionnaire
 - [ ] Business registration and licences for selling online

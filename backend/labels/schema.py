@@ -27,6 +27,7 @@ VARIABLES: dict[str, str] = {
     "barcode": "Barcode value",
     "mrp": "Maximum retail price (inclusive of all taxes)",
     "selling_price": "Selling price",
+    "unit_sale_price": "Unit sale price (per kg or per piece)",
     "net_quantity": "Net quantity",
     "manufacturer_name": "Manufacturer",
     "packer_name": "Packer",
