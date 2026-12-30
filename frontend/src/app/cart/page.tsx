@@ -12,7 +12,7 @@ import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { useOrderingPaused } from "@/hooks/useOrderingPaused";
-import { formatPrice, hasGst } from "@/lib/price";
+import { formatPrice, gstSuffix, priceWithGst, sumWithGst } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import { cartDeliveryNote, getCart, MAX_QUANTITY, removeFromCart, saveCartItemForLater, setCartQuantity, type CartItem, type CartSummary } from "@/services/catalog";
@@ -117,7 +117,7 @@ export default function CartPage() {
                   <p className="mt-1 break-words text-sm text-muted-foreground">{item.title} · SKU {item.sku}</p>
                   {item.personal_text && <p className="mt-1 break-words text-sm">Your text: <strong>{item.personal_text}</strong></p>}
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {formatPrice(item.unit_price_inr)} each{hasGst(item.gst_rate) && ` + ${Number(item.gst_rate)}% GST`}
+                    {formatPrice(priceWithGst(item.unit_price_inr, item.gst_rate))}{gstSuffix(item.gst_rate)} each
                   </p>
                   </div>
                 </div>
@@ -127,7 +127,7 @@ export default function CartPage() {
                     disabled={moving !== null} onChange={(quantity) => void handleQty(item, quantity)}
                   />
                   <p className={cn("min-w-24 text-right font-display text-lg font-bold tabular-nums", counting && "opacity-50")}>
-                    {formatPrice(item.line_total_inr)}
+                    {formatPrice(priceWithGst(item.line_total_inr, item.gst_rate))}
                   </p>
                 </div>
                 <div className="-ml-3 flex flex-wrap sm:col-span-2">
@@ -162,12 +162,12 @@ export default function CartPage() {
           <Card className="space-y-4 lg:sticky lg:top-4">
             <h2 className="text-xl font-bold">Summary</h2>
             <p className="flex items-baseline justify-between gap-4">
-              <span>Subtotal</span>
-              <strong className={cn("font-display text-2xl tabular-nums", counting && "opacity-50")}>{formatPrice(cart.subtotal_inr)}</strong>
+              <span>Subtotal{cart.items.some((item) => Number(item.gst_rate) > 0) && " incl. GST"}</span>
+              <strong className={cn("font-display text-2xl tabular-nums", counting && "opacity-50")}>{formatPrice(sumWithGst(cart.items))}</strong>
             </p>
             <FreeDelivery cart={cart} />
             <p className="text-sm text-muted-foreground">
-              {cartDeliveryNote(cart, cart.items.some((item) => hasGst(item.gst_rate)))}
+              {cartDeliveryNote(cart)}
             </p>
             {orderingPaused
               ? <Alert tone="info">Ordering is paused for now. Your cart stays here.</Alert>

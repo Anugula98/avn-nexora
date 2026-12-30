@@ -6,6 +6,19 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (GST registration and the rules of 2027)
+
+- **Customers, prices:** every price includes GST first; the price before GST stands below it for companies. The price filter counts with GST. A discount is measured from the lowest price of the 30 days before, never from MRP. While the seller has no GSTIN, nothing mentions GST, as before.
+- **Customers, GST on delivery ([PROD-033](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-033)):** delivery has the rate of the goods, in the checkout, quotations, invoices and the accounting export. Orders from before keep what was paid.
+- **Customers, consent:** an order, an account and a print request need a tick for *18 or older* and the terms.
+- **Customers, support:** a new ticket sends the customer its number and a copy.
+- **Invoices:** the legal seller stands below the company name in the same size; reverse charge and the state code of the place of supply are shown. Custom prints have HSN 3926.
+- **Staff, policies:** `python manage.py prepare_policies` puts the 2027 texts into Wagtail as drafts. Read and publish each one. `{{gst_statement}}` follows the GSTIN.
+- **Staff, retention:** ended tickets go after 730 days (`RETENTION_SUPPORT_TICKET_DAYS`), internet addresses in the audit log after 365 (`RETENTION_SECURITY_LOG_DAYS`).
+- **Safety:** with a made-up GSTIN such as `29XXXXX0000X1Z4` and Razorpay's live keys, ordering stays paused.
+- **Free delivery:** the amount in *Delivery Settings* counts with GST, as customers see it in the cart.
+- **Migrations:** `editorial.0015` and `shipping.0008` (help texts only).
+
 ### 2026-12-30 (two details in the cart popup)
 
 - **Customers, popup:** a filament without a picture shows as a spool in its colour, as in the cart, not as an icon.

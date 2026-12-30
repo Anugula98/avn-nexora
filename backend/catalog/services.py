@@ -340,7 +340,10 @@ def search_products(params: dict[str, Any]) -> QuerySet[Product]:
             except InvalidOperation:
                 continue
             if price.is_finite() and 0 <= price <= 9999999999:
-                variant_filters[f"price_inr__{lookup}"] = price
+                # Customers see and type prices with GST.
+                variant_filters[f"price_inr__{lookup}"] = (
+                    price * 100 / (100 + F("gst_rate")) if charges_gst() else price
+                )
 
     only_in_stock = str(params.get("in_stock", "")).lower() in ("true", "1", "yes")
     if only_in_stock:

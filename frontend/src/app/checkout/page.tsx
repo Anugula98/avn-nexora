@@ -22,7 +22,7 @@ import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { useOrderingPaused } from "@/hooks/useOrderingPaused";
 import { formatLongDate } from "@/lib/date";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, sumWithGst } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError, apiRequest } from "@/services/api";
 import { type Address, getMe, updateAddress } from "@/services/auth";
@@ -65,6 +65,8 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const [notAccepted, setNotAccepted] = useState(false);
   const [saveAddress, setSaveAddress] = useState(true);
   const router = useRouter();
   const orderingPaused = useOrderingPaused();
@@ -175,6 +177,7 @@ export default function CheckoutPage() {
 
   async function placeOrder() {
     if (!session) return;
+    if (!accepted) return setNotAccepted(true);
     setError(null);
     setBusy(true);
     try {
@@ -305,7 +308,7 @@ export default function CheckoutPage() {
                   <Checkbox checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)}>Save this address to my account</Checkbox>
                 )}
               </section>
-              <ActionBar label="Before delivery" total={cart ? formatPrice(cart.subtotal_inr) : undefined}>
+              <ActionBar label="Before delivery" total={cart ? formatPrice(sumWithGst(cart.items)) : undefined}>
                 <Button type="submit" size="lg" variant="cart" className="bar-button" loading={busy}>{busy ? "Calculating…" : editing ? "Save and continue" : "Continue to review"}</Button>
                 <Link href="/cart" className="hidden min-h-11 items-center font-semibold text-primary underline underline-offset-4 wide:inline-flex">Back to cart</Link>
               </ActionBar>
@@ -342,13 +345,19 @@ export default function CheckoutPage() {
                   <p className="text-muted-foreground">{address.phone}</p>
                 </Info>
               </section>
+              <div className={cn(CARD, "py-2 sm:py-3")}>
+                <Checkbox
+                  checked={accepted} aria-invalid={notAccepted || undefined} aria-describedby={notAccepted ? "accept-problem" : undefined}
+                  onChange={(e) => { setAccepted(e.target.checked); setNotAccepted(false); }}
+                >
+                  I am 18 or older, and I accept the <PolicyLink href="/legal/terms">Terms &amp; Conditions</PolicyLink> and the <PolicyLink href="/legal/returns">Returns &amp; Refunds Policy</PolicyLink>.
+                </Checkbox>
+                {notAccepted && <p id="accept-problem" role="alert" className="pb-2 text-sm font-semibold text-danger">Tick the box to place the order.</p>}
+              </div>
               <ActionBar label="Total" total={total ?? undefined}>
                 <Button size="lg" variant="cart" className="bar-button" loading={busy} onClick={placeOrder}>
                   {busy ? "Placing the order…" : changes.length ? "Accept new total and pay" : "Place order and pay"}
                 </Button>
-                <p className="flex-1 basis-60 text-sm text-muted-foreground">
-                  By placing the order you accept our <PolicyLink href="/legal/terms">Terms &amp; Conditions</PolicyLink> and <PolicyLink href="/legal/returns">Returns &amp; Refunds Policy</PolicyLink>.
-                </p>
               </ActionBar>
             </>
           )}
@@ -368,7 +377,7 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        <OrderSummary lines={lines} subtotal={cart?.subtotal_inr ?? "0"} totals={totals} totalLabel={order ? "To pay" : session ? "Total" : "Before delivery"}>
+        <OrderSummary lines={lines} subtotal={cart ? sumWithGst(cart.items).toFixed(2) : "0"} totals={totals} totalLabel={order ? "To pay" : session ? "Total" : "Before delivery"}>
           {!order && (
             <CouponBox key={step} applied={session?.coupon_code ?? ""} code={couponCode} onCode={setCouponCode} onApply={applyCoupon} checksLater={!session} />
           )}

@@ -113,8 +113,9 @@ class DeliverySettings(models.Model):
         decimal_places=2,
         null=True,
         blank=True,
-        help_text="Products in the cart worth this much or more are delivered free. The cart tells "
-        "customers how much is missing. The value counts before any coupon. Empty: never free.",
+        help_text="Products in the cart worth this much or more, with GST, are delivered free. "
+        "The cart tells customers how much is missing. The value counts before any coupon. "
+        "Empty: never free.",
     )
     updated_at = models.DateTimeField(auto_now=True)
 

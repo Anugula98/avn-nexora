@@ -192,7 +192,7 @@ def test_a_coupon_and_gst_are_counted_once(cart, kind, value, total) -> None:
     assert taxable == Decimal(total)
     rate = placed.lines.all()[0].gst_rate
     assert rate > 0
-    assert abs(placed.tax_inr - taxable * rate / 100) <= Decimal("0.02")
+    assert abs(placed.tax_inr - (taxable + placed.shipping_inr) * rate / 100) <= Decimal("0.02")
     assert placed.total_inr == taxable + placed.tax_inr + placed.shipping_inr
 
 

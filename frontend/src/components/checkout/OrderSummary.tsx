@@ -28,10 +28,14 @@ export function Row({ label, value, className }: { label: string; value: string;
 /** What the order costs. Without `totals`, before the address is known, only the products count. */
 export function TotalRows({ subtotal, totals }: { subtotal: string; totals?: Totals | null }) {
   const more = (amount?: string) => Number(amount) > 0;
+  const before = totals && more(totals.tax_inr) ? " before GST" : "";
   return (
     <div className="space-y-2 border-t border-border pt-4">
-      <Row label="Subtotal" value={formatPrice(totals?.subtotal_inr ?? subtotal)} />
+      <Row label={`Subtotal${before}`} value={formatPrice(totals?.subtotal_inr ?? subtotal)} />
       {totals && more(totals.discount_inr) && <Row label="Discount" value={`-${formatPrice(totals.discount_inr)}`} className="text-success" />}
+      {totals ? <Row label={`Delivery${before}`} value={Number(totals.shipping_inr) ? formatPrice(totals.shipping_inr) : "Free"} /> : (
+        <div className="flex justify-between gap-4"><span>Delivery</span><span className="text-muted-foreground">After your PIN code</span></div>
+      )}
       {totals && (more(totals.cgst_inr) || more(totals.sgst_inr) ? (
         <>
           <Row label="CGST" value={formatPrice(totals.cgst_inr!)} className="text-muted-foreground" />
@@ -39,9 +43,6 @@ export function TotalRows({ subtotal, totals }: { subtotal: string; totals?: Tot
         </>
       ) : more(totals.igst_inr) ? <Row label="IGST" value={formatPrice(totals.igst_inr!)} className="text-muted-foreground" />
         : more(totals.tax_inr) && <Row label="GST" value={formatPrice(totals.tax_inr)} className="text-muted-foreground" />)}
-      {totals ? <Row label="Delivery" value={Number(totals.shipping_inr) ? formatPrice(totals.shipping_inr) : "Free"} /> : (
-        <div className="flex justify-between gap-4"><span>Delivery</span><span className="text-muted-foreground">After your PIN code</span></div>
-      )}
     </div>
   );
 }

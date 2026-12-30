@@ -17,6 +17,7 @@ test("a new customer asks for the verification email again", async ({ page }, in
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Phone").fill("9876543210");
   await page.getByLabel(/^Password/).fill(password);
+  await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
   await again.click();

@@ -125,6 +125,21 @@ def purge_old_ticket_files(*, older_than: timedelta) -> int:
     )
 
 
+def purge_old_tickets(*, older_than: timedelta) -> int:
+    """Delete tickets with their messages that ended before ``older_than``.
+
+    A ticket whose files are still there waits for ``purge_old_ticket_files``.
+    """
+    old = SupportTicket.objects.filter(
+        status__in=(SupportTicket.STATUS_RESOLVED, SupportTicket.STATUS_CLOSED),
+        updated_at__lt=timezone.now() - older_than,
+        attachments__isnull=True,
+    )
+    count = old.count()
+    old.delete()
+    return count
+
+
 def validate_ticket_attachment(*, file_name: str, payload: bytes) -> str:
     clean_name = Path(file_name or "").name.strip()
     if not clean_name:
@@ -212,7 +227,31 @@ def create_ticket(
             "priority": priority,
         },
     )
+    _send_ticket_copy(ticket, body.strip())
     return ticket
+
+
+def _send_ticket_copy(ticket: SupportTicket, body: str) -> None:
+    """The complaint as recorded, with its number.
+
+    E-Commerce Rules 2020, rule 4(5): a copy from 1 January 2027, and an answer in these times.
+    """
+    if not ticket.customer_email:
+        return
+    queue_email(
+        recipients=[ticket.customer_email],
+        subject=f"We received your message ({ticket.ticket_number})",
+        body="\n\n".join(
+            [
+                f"Your ticket number is {ticket.ticket_number}.",
+                "If this is a complaint, we confirm it within 48 hours and settle it within "
+                "one month.",
+                "This is what we recorded:",
+                f"Subject: {ticket.subject}",
+                body,
+            ]
+        ),
+    )
 
 
 def list_customer_tickets(*, user: Any) -> list[SupportTicket]:

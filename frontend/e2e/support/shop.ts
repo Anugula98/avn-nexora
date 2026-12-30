@@ -42,10 +42,11 @@ export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", produ
   const confirm = page.getByRole("button", { name: "Place order and pay" });
   await expect(confirm).toBeVisible();
   const totals = {
-    subtotal: await amount(page, "Subtotal"),
+    subtotal: await amount(page, /^Subtotal/),
     discount: coupon ? await amount(page, "Discount") : 0,
   };
   const placed = page.waitForResponse((r) => r.url().endsWith("/confirm/") && r.ok());
+  await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
   await confirm.click();
 
   await expect(page.getByRole("heading", { name: /^Pay ₹/ })).toBeVisible();
@@ -55,7 +56,7 @@ export async function guestCheckout(page: Page, buyer: Buyer, coupon = "", produ
 }
 
 /** Reads a "₹1,234.00" amount from the totals row whose label is `label`. */
-async function amount(page: Page, label: string): Promise<number> {
+async function amount(page: Page, label: string | RegExp): Promise<number> {
   const row = page.locator("div").filter({ has: page.getByText(label, { exact: true }) }).last();
   const text = (await row.textContent()) ?? "";
   return Number(text.replace(/[^0-9.]/g, ""));

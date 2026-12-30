@@ -2683,7 +2683,7 @@ List filter values with their counts.
 | Authentication | None needed |
 | View | `catalog.views.ProductFacetsView` |
 | Services | `catalog.attribute_services.get_dynamic_attribute_facets`, `catalog.services.public_products`, `catalog.services.search_products` |
-| Related tables | `catalog.AttributeDefinition`, `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductTypeAttribute`, `catalog.ProductVariant` |
+| Related tables | `catalog.AttributeDefinition`, `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductTypeAttribute`, `catalog.ProductVariant`, `checkout.Seller` |
 | Called by | `frontend/src/services/catalog.ts` |
 
 **Parameters**
@@ -2711,7 +2711,7 @@ List, search, filter and sort products.
 | Authentication | None needed |
 | View | `catalog.views.ProductListView` |
 | Services | `catalog.services.search_products` |
-| Related tables | `catalog.AttributeDefinition`, `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductVariant`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.ReorderRule` |
+| Related tables | `catalog.AttributeDefinition`, `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.ReorderRule` |
 | Called by | `frontend/src/services/api.ts`, `frontend/src/services/catalog.ts`, `frontend/src/services/reviews.ts` |
 
 **Parameters**
@@ -3106,7 +3106,7 @@ List what one spool costs, and what a pack saves.
 | Authentication | None needed |
 | View | `catalog.views.SpoolPricesView` |
 | Services | `catalog.spools.spool_prices` |
-| Related tables | `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductVariant`, `inventory.InventoryLevel` |
+| Related tables | `catalog.AttributeValue`, `catalog.Product`, `catalog.ProductVariant`, `checkout.Seller`, `inventory.InventoryLevel` |
 | Called by | `frontend/src/services/help.ts` |
 
 **Responses**

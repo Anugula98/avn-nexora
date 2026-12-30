@@ -1,5 +1,5 @@
 import { ProductPicture } from "@/components/account/ProductPicture";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, priceWithGst } from "@/lib/price";
 import type { CartItem } from "@/services/catalog";
 import type { CustomerOrderLine } from "@/services/responses";
 
@@ -9,6 +9,7 @@ export interface SummaryLine {
   name: string;
   detail: string;
   quantity: number;
+  /** With GST. */
   total: string;
   image: string;
   type: string;
@@ -19,12 +20,12 @@ const detail = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(
 
 export const fromCart = (item: CartItem): SummaryLine => ({
   key: item.line_id, name: item.product_name, detail: detail(item.title, item.personal_text && `“${item.personal_text}”`),
-  quantity: item.quantity, total: item.line_total_inr, image: item.image_url ?? "", type: item.product_type ?? "", colour: item.colour_hex ?? "",
+  quantity: item.quantity, total: priceWithGst(item.line_total_inr, item.gst_rate).toFixed(2), image: item.image_url ?? "", type: item.product_type ?? "", colour: item.colour_hex ?? "",
 });
 
 export const fromOrder = (line: CustomerOrderLine): SummaryLine => ({
   key: line.id, name: line.name, detail: detail(line.variant_title, line.personal_text && `“${line.personal_text}”`),
-  quantity: line.quantity, total: line.line_total_inr, image: line.image_url, type: line.product_type, colour: "",
+  quantity: line.quantity, total: priceWithGst(line.line_total_inr, line.gst_rate).toFixed(2), image: line.image_url, type: line.product_type, colour: "",
 });
 
 /** Filament lies ready; everything else that we print is made after the payment. */

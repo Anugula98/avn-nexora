@@ -46,6 +46,7 @@ for (const [label, width, height] of [["phone", 390, 844], ["desktop", 1440, 900
     await page.getByLabel("State").selectOption(buyer.state);
     await page.getByLabel("PIN code").fill(buyer.pin);
     await page.getByRole("button", { name: "Continue to review" }).click();
+    await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
     await page.getByRole("button", { name: "Place order and pay" }).click();
     await expect(page.getByRole("heading", { name: /^Pay ₹/ })).toBeVisible({ timeout: 20_000 });
     await payWithTestCheckout(page);

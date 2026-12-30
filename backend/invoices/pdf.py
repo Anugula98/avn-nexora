@@ -81,6 +81,8 @@ class Document:
     totals: Sequence[tuple[str, str]]
     total: tuple[str, str]
     notes: Sequence[tuple[str, str]] = field(default_factory=tuple)
+    #: The legal seller, below the company name and in the same size.
+    seller_owner: str = ""
     thanks: str = ""
     contact: str = ""
     #: A PNG, and the words below it.
@@ -213,17 +215,23 @@ class _Painter:
     def first_header(self) -> None:
         doc = self.document
         seller = [part for line in doc.seller_lines for part in _wrap(line, REGULAR, 8.5, 285)]
-        height = max(102 + 12 * len(seller) + 12, 92 + 16 * len(doc.facts) + 12)
+        below = 22 if doc.seller_owner else 0
+        height = max(102 + below + 12 * len(seller) + 12, 92 + 16 * len(doc.facts) + 12)
         bottom = HEIGHT - height
         self.box(0, bottom, WIDTH, height, NAVY)
         self.curves(bottom)
         self.mark(LEFT, HEIGHT - 32, 1.0)
         name = doc.seller_name
         size = 17.0
-        while size > 9 and stringWidth(_printable(name), BOLD, size) > 245:
+        while size > 9 and any(
+            stringWidth(_printable(text), BOLD, size) > 245 for text in (name, doc.seller_owner)
+        ):
             size -= 0.5
         self.text(LEFT + 46, HEIGHT - 55, name, size=size, font=BOLD, color=WHITE)
-        y = HEIGHT - 96
+        self.text(
+            LEFT + 46, HEIGHT - 55 - below, doc.seller_owner, size=size, font=BOLD, color=WHITE
+        )
+        y = HEIGHT - 96 - below
         for line in seller:
             self.text(LEFT, y, line, size=8.5, color=ON_NAVY)
             y -= 12

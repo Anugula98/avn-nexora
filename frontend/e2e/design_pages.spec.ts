@@ -141,6 +141,7 @@ test("registering shows the shop's own reasons; a reset says the same for any ad
   await page.getByLabel("Email").fill(`common-${Date.now()}@demo.avnnexora.invalid`);
   await page.getByLabel("Phone").fill("+91 98765 43210");
   await page.getByLabel("Password", { exact: true }).fill("password1234");
+  await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText(/too common/)).toBeVisible();
   await expect(page.getByLabel("Password", { exact: true })).toBeFocused();

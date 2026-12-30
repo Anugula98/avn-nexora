@@ -251,6 +251,14 @@ CELERY_BEAT_SCHEDULE = {
         "task": "support.tasks.purge_old_ticket_files_task",
         "schedule": crontab(hour=4, minute=30),
     },
+    "purge-old-tickets": {
+        "task": "support.tasks.purge_old_tickets_task",
+        "schedule": crontab(hour=4, minute=40),
+    },
+    "forget-old-internet-addresses": {
+        "task": "audit.tasks.forget_old_internet_addresses_task",
+        "schedule": crontab(hour=4, minute=45),
+    },
     "purge-old-personalised-pictures": {
         "task": "printing.tasks.purge_old_personalised_pictures_task",
         "schedule": crontab(hour=4, minute=35),
@@ -386,6 +394,10 @@ RETENTION_CHECKOUT_SESSION_DAYS = int(os.environ.get("RETENTION_CHECKOUT_SESSION
 RETENTION_PAYMENT_EVENT_DAYS = int(os.environ.get("RETENTION_PAYMENT_EVENT_DAYS", "90"))
 # Return photos, ticket files and personalised pictures, after the case ended (owner 2026-12-29).
 RETENTION_CUSTOMER_FILE_DAYS = int(os.environ.get("RETENTION_CUSTOMER_FILE_DAYS", "180"))
+# Ended support tickets, and internet addresses in the audit log. Never below one year for the
+# addresses: DPDP Rules 2025, rule 6(1)(e).
+RETENTION_SUPPORT_TICKET_DAYS = int(os.environ.get("RETENTION_SUPPORT_TICKET_DAYS", "730"))
+RETENTION_SECURITY_LOG_DAYS = int(os.environ.get("RETENTION_SECURITY_LOG_DAYS", "365"))
 # How long all visitors get the same finished product list (PROD-013); 0 builds it every time.
 # The cart and the checkout always read the current price and stock.
 PRODUCT_LIST_CACHE_SECONDS = int(os.environ.get("PRODUCT_LIST_CACHE_SECONDS", "30"))

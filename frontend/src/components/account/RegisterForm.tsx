@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { ResendVerification } from "@/components/storefront/ResendVerification";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -34,6 +35,7 @@ export function RegisterForm({ next, policies }: { next: string; policies: strin
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [adult, setAdult] = useState(false);
   const [registered, setRegistered] = useState("");
   const [busy, setBusy] = useState(false);
   const { form, fields, message, setErrors } = useFormErrors();
@@ -44,6 +46,7 @@ export function RegisterForm({ next, policies }: { next: string; policies: strin
     const wrong = { name: checks.name(name), email: checks.email(email), phone: checks.phone(phone), password: checks.newPassword(password) };
     setErrors(wrong);
     if (Object.values(wrong).some(Boolean)) return;
+    if (!adult) return setErrors({}, "Tick the box to confirm that you are 18 or older.");
     setBusy(true);
     try {
       await registerUser({ email: email.trim(), password, full_name: name.trim(), phone: phone.trim() });
@@ -95,13 +98,10 @@ export function RegisterForm({ next, policies }: { next: string; policies: strin
         <div aria-hidden="true" className="-mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
           <div className={`h-full rounded-full ${long ? "bg-success" : "bg-warning"}`} style={{ width: `${Math.min(100, password.length * 10)}%` }} />
         </div>
+        <Checkbox checked={adult} onChange={(e) => setAdult(e.target.checked)}>
+          I am 18 or older{!!links.length && <>, and I accept the {links.map(([slug, label], index) => <span key={slug}>{index > 0 && " and "}<Link href={`/legal/${slug}`} target="_blank" className="pg-link underline">{label}</Link></span>)}</>}.
+        </Checkbox>
         <Button type="submit" size="lg" variant="cart" disabled={!hydrated} loading={busy}>{busy ? "Creating your account…" : "Create account"}</Button>
-        {!!links.length && (
-          <p className="text-sm text-muted-foreground">
-            By creating an account you accept our{" "}
-            {links.map(([slug, label], index) => <span key={slug}>{index > 0 && " and "}<Link href={`/legal/${slug}`} className="pg-link underline">{label}</Link></span>)}.
-          </p>
-        )}
       </form>
       <p className="text-muted-foreground">Already have an account? <Link href={signIn} className="pg-link inline-flex min-h-11 items-center">Sign in</Link></p>
     </>

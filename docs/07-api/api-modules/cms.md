@@ -1141,7 +1141,7 @@ Submit a public contact inquiry.
 | Authentication | None needed; with a session, also the `X-CSRFToken` header |
 | View | `cms.views.PublicContactInquiryView` |
 | Services | `support.services.create_ticket` |
-| Related tables | `audit.AuditLog`, `support.SupportTicket`, `support.TicketAssignmentRule`, `support.TicketMessage` |
+| Related tables | `audit.AuditLog`, `notifications.NotificationLog`, `support.SupportTicket`, `support.TicketAssignmentRule`, `support.TicketMessage` |
 | Called by | `frontend/src/services/about.ts` |
 
 **Request body** (`application/json`)

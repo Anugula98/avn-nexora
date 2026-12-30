@@ -10,7 +10,6 @@ and are left out of the diagram.
 graph LR
     accounting --> invoices
     accounting --> payments
-    accounting --> tax
     b2b --> catalog
     b2b --> checkout
     b2b --> events
@@ -57,6 +56,7 @@ graph LR
     invoices --> events
     invoices --> notifications
     invoices --> orders
+    invoices --> tax
     labelprint --> labels
     labels --> catalog
     labels --> inventory
@@ -142,7 +142,7 @@ graph LR
 
 | Module | Uses | Used by |
 | --- | --- | --- |
-| [accounting](modules/accounting.md) | accounts, audit, common, invoices, payments, tax | — |
+| [accounting](modules/accounting.md) | accounts, audit, common, invoices, payments | — |
 | [accounts](modules/accounts.md) | audit, cart, catalog, common, invoices, notifications, orders, printing, quotations, reviews, support | accounting, b2b, catalog, checkout, cms, common, editorial, inventory, invoices, labelprint, labels, manufacturing, media_master, notifications, orders, payments, pricing, printing, promotions, quotations, returns, shipping, support, tax |
 | [audit](modules/audit.md) | common | accounting, accounts, b2b, catalog, checkout, cms, common, editorial, inventory, invoices, labelprint, labels, manufacturing, media_master, notifications, orders, payments, pricing, printing, promotions, quotations, returns, reviews, shipping, support, tax |
 | [b2b](modules/b2b.md) | accounts, audit, catalog, checkout, common, events, inventory, invoices, orders, payments | cart, invoices, orders, payments, pricing, shipping |
@@ -156,7 +156,7 @@ graph LR
 | [events](modules/events.md) | — | b2b, common, inventory, invoices, manufacturing, orders, payments, quotations, returns, shipping |
 | [integrations](modules/integrations.md) | common | cart, catalog, checkout, common, notifications, payments, quotations, returns, shipping |
 | [inventory](modules/inventory.md) | accounts, audit, catalog, common, events | b2b, cart, catalog, common, editorial, labels, manufacturing, notifications, orders, returns |
-| [invoices](modules/invoices.md) | accounts, audit, b2b, checkout, common, events, notifications, orders | accounting, accounts, b2b, notifications, orders, payments, tax |
+| [invoices](modules/invoices.md) | accounts, audit, b2b, checkout, common, events, notifications, orders, tax | accounting, accounts, b2b, notifications, orders, payments, tax |
 | [labelprint](modules/labelprint.md) | accounts, audit, common, labels | common |
 | [labels](modules/labels.md) | accounts, audit, catalog, common, inventory | common, labelprint |
 | [manufacturing](modules/manufacturing.md) | accounts, audit, common, events, inventory, notifications, orders, pricing, printing, quotations, shipping | common, orders, payments, shipping |
@@ -172,7 +172,7 @@ graph LR
 | [reviews](modules/reviews.md) | audit, catalog, common, orders | accounts, notifications |
 | [shipping](modules/shipping.md) | accounts, audit, b2b, common, events, integrations, manufacturing, notifications, orders | cart, checkout, manufacturing, notifications, orders, quotations, returns |
 | [support](modules/support.md) | accounts, audit, common, notifications, printing | accounts, cms, common, returns |
-| [tax](modules/tax.md) | accounts, audit, catalog, checkout, common, invoices | accounting, checkout, common, pricing |
+| [tax](modules/tax.md) | accounts, audit, catalog, checkout, common, invoices | checkout, common, invoices, pricing |
 
 ## Modules that import each other
 
@@ -213,6 +213,7 @@ These pairs depend on each other, mostly through imports inside functions. They 
 - `common` and `tax`
 - `invoices` and `notifications`
 - `invoices` and `orders`
+- `invoices` and `tax`
 - `manufacturing` and `orders`
 - `manufacturing` and `shipping`
 - `notifications` and `orders`

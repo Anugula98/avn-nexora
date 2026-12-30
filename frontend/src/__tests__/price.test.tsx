@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ProductCard } from "@/components/catalog/ProductCard";
-import { discountFromMrp, gstSuffix, priceWithGst } from "@/lib/price";
+import { gstSuffix, priceWithGst, reduction, sumWithGst } from "@/lib/price";
 import { ProductInteractive } from "@/components/catalog/ProductInteractive";
 import type { Product } from "@/services/catalog";
 
@@ -17,13 +17,19 @@ describe("prices before and with GST", () => {
     expect(priceWithGst(price, rate)).toBe(full);
   });
 
-  it("measures the discount from MRP to the price with GST", () => {
-    expect(discountFromMrp("599.00", "18.00", "1299.00")).toBe(46);
-    expect(discountFromMrp("599.00", "18.00", "650.00")).toBe(0);
-    expect(discountFromMrp("599.00", "18.00", null)).toBe(0);
+  it("measures a reduction from the earlier price, never from MRP", () => {
+    expect(reduction("599.00", "799.00")).toBe(25);
+    expect(reduction("599.00", "599.00")).toBe(0);
+    expect(reduction("599.00", null)).toBe(0);
   });
 
-  it("shows both prices on a product card", () => {
+  it("adds up cart lines with GST to the paisa", () => {
+    expect(sumWithGst([
+      { line_total_inr: "599.00", gst_rate: "18.00" }, { line_total_inr: "649.00", gst_rate: "18.00" },
+    ])).toBe(1472.64);
+  });
+
+  it("shows the full price first on a product card, and no discount from MRP", () => {
     render(<ProductCard product={{
       id: 1, name: "PLA+", slug: "pla", product_type: "filament", brand_name: "AVN", category_name: "PLA",
       short_description: "", media: [],
@@ -33,9 +39,11 @@ describe("prices before and with GST", () => {
         stock_status: "in_stock", low_stock_count: null,
       }],
     } as unknown as Product} />);
-    expect(screen.getByText("+ GST")).toBeInTheDocument();
-    expect(screen.getByText("₹706.82 incl. GST")).toBeInTheDocument();
-    expect(screen.getByText("46% off")).toBeInTheDocument();
+    expect(screen.getByText("₹706.82").tagName).toBe("STRONG");
+    expect(screen.getByText("incl. GST")).toBeInTheDocument();
+    expect(screen.getByText("₹599 + 18% GST")).toBeInTheDocument();
+    expect(screen.getByText("MRP ₹1,299 (incl. of all taxes)")).toBeInTheDocument();
+    expect(screen.queryByText(/% off/)).not.toBeInTheDocument();
   });
 
   // The API sends 0 while the seller is not registered for GST (launch gate L-75).
@@ -52,7 +60,7 @@ describe("prices before and with GST", () => {
     const { container } = render(<><ProductCard product={product} /><ProductInteractive product={product} /></>);
     expect(container).not.toHaveTextContent(/GST/);
     expect(screen.getAllByText("₹599")).toHaveLength(2); // the card and the product
-    expect(gstSuffix("18.00")).toBe(" + GST");
+    expect(gstSuffix("18.00")).toBe(" incl. GST");
     expect(gstSuffix("0.00")).toBe("");
   });
 });
@@ -77,13 +85,8 @@ describe("the lowest price beside a discount", () => {
     expect(screen.getAllByText("Lowest price in the 30 days before: ₹799")).toHaveLength(2);
   });
 
-  it("names the price itself when it never changed", () => {
-    show({ prior_price_inr: null });
-    expect(screen.getAllByText("Lowest price in the last 30 days: ₹649")).toHaveLength(2);
-  });
-
-  it("says nothing without a discount", () => {
-    show({ mrp_inr: null, prior_price_inr: "799.00" });
-    expect(screen.queryByText(/Lowest price/)).not.toBeInTheDocument();
+  it.each([null, "599.00"])("says nothing without a reduction (before: %s)", (prior) => {
+    show({ prior_price_inr: prior });
+    expect(screen.queryByText(/Lowest price|% off|You save/)).not.toBeInTheDocument();
   });
 });

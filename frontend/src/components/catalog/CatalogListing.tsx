@@ -143,7 +143,7 @@ export async function CatalogListing({
             <Choose name="material" label="Material" options={material} value={filters.material} />
             <Choose name="colour" label="Colour" options={colour} value={filters.colour} />
             <FromTo
-              label={gst ? "Price before GST (₹)" : "Price (₹)"} from={{ name: "min_price", value: filters.min_price }}
+              label={gst ? "Price incl. GST (₹)" : "Price (₹)"} from={{ name: "min_price", value: filters.min_price }}
               to={{ name: "max_price", value: filters.max_price }}
             />
             <Choose name="brand" label="Brand" any="All brands" options={bySlug(brands)} value={filters.brand} />

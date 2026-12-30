@@ -18,17 +18,24 @@ from django.utils import timezone
 
 from checkout.models import Seller
 from checkout.sellers import get_default_seller, seller_snapshot, signature_image
-from checkout.tax import TaxLineInput, calculate_gst_for_lines
+from checkout.tax import (
+    TaxBreakdown,
+    TaxLineInput,
+    calculate_gst_for_lines,
+    delivery_by_rate,
+)
 from events.models import EventType
 from events.services import emit
 from invoices.models import CreditNote, Invoice, InvoiceCounter
 from invoices.pdf import LEFT, RIGHT, Column, Document, amount_to_inr_words, render_document
 from notifications.design import rupees
 from orders.services import get_order_snapshot_for_invoice
+from tax.states import GST_STATES, state_key
 
 if TYPE_CHECKING:
     from orders.models import Order
 
+PAISA = Decimal("0.01")
 DOWNLOAD_SALT = "invoices.download"
 DOWNLOAD_MAX_AGE_SECONDS = 300
 
@@ -121,14 +128,50 @@ def _company_name(seller: dict[str, Any]) -> str:
     return str(seller.get("trade_name") or seller["legal_name"])
 
 
+def _seller_owner(seller: dict[str, Any]) -> str:
+    """The legal seller, when the company has another name.
+
+    An invoice shows both names in the same size (E-Commerce Rules 2020, rule 4(14), from
+    1 January 2027).
+    """
+    legal = str(seller["legal_name"])
+    return legal if legal != _company_name(seller) else ""
+
+
 def _seller_lines(seller: dict[str, Any]) -> list[str]:
     # Invoices from before the seller had contact details keep their old text.
     address = _one_line(seller["address"]) if "contact_email" in seller else ""
-    # An invoice must name the legal seller, also when the company has another name.
-    legal = str(seller["legal_name"])
-    owner = f"Legal name: {legal}" if legal != _company_name(seller) else ""
-    lines = [owner, address, _seller_tax_number(seller), _seller_contact(seller)]
+    lines = [address, _seller_tax_number(seller), _seller_contact(seller)]
     return [line for line in lines if line]
+
+
+def place_of_supply(raw: str) -> str:
+    """ "29-Karnataka" for every way the state was written: rule 46 asks for name and code."""
+    key = state_key(raw)
+    for code, name in GST_STATES.items():
+        if name.lower() == key:
+            return f"{code}-{name}"
+    return raw
+
+
+def taxed_delivery(invoice: Invoice) -> dict[Decimal, Decimal]:
+    """The delivery charge by GST rate; empty when no GST was charged on it."""
+    goods = [
+        (Decimal(line["taxable_value_inr"]), Decimal(line["gst_rate"]))
+        for line in invoice.lines_snapshot
+    ]
+    on_goods = sum(
+        ((value * rate / 100).quantize(PAISA, ROUND_HALF_UP) for value, rate in goods),
+        Decimal("0.00"),
+    )
+    if not invoice.shipping_inr or invoice.tax_inr <= on_goods + PAISA:
+        return {}  # PAISA: a discount split over lines can be that much off
+    return delivery_by_rate(invoice.shipping_inr, goods)
+
+
+def _delivery_label(invoice: Invoice) -> str:
+    rates = [f"{rate.normalize():f}%" for rate in taxed_delivery(invoice)]
+    return f"Delivery (GST {' and '.join(rates)})" if rates else "Delivery"
 
 
 def _parties(invoice: Invoice) -> list[tuple[str, list[str]]]:
@@ -140,7 +183,11 @@ def _parties(invoice: Invoice) -> list[tuple[str, list[str]]]:
         ("Billed to", [buyer["recipient_name"], *address, invoice.customer_email, gstin]),
         (
             "Ship to",
-            [buyer["recipient_name"], *address, f"Place of supply: {invoice.place_of_supply}"],
+            [
+                buyer["recipient_name"],
+                *address,
+                f"Place of supply: {place_of_supply(invoice.place_of_supply)}",
+            ],
         ),
     ]
 
@@ -203,16 +250,18 @@ def render_invoice_pdf(invoice: Invoice, *, order_number: str) -> bytes:
                 ("Invoice date", _date(invoice.issued_at)),
                 ("Order", order_number),
                 ("Financial year", invoice.financial_year),
+                *([("Reverse charge", "No")] if with_gst else []),
             ],
             seller_name=_company_name(seller),
+            seller_owner=_seller_owner(seller),
             seller_lines=_seller_lines(seller),
             parties=_parties(invoice),
             columns=[Column("No.", 30), Column("Description", free), *columns],
             rows=rows,
             totals=[
                 ("Subtotal", _amount(invoice.subtotal_inr - invoice.discount_inr)),
+                (_delivery_label(invoice), _amount(invoice.shipping_inr)),
                 *(_gst_rows(invoice) if with_gst else []),
-                ("Delivery", _amount(invoice.shipping_inr)),
             ],
             total=("Total (INR)", _amount(invoice.total_inr)),
             notes=[
@@ -304,11 +353,21 @@ def issue_invoice_for_order(
             )
         )
 
-    tax_breakdown = calculate_gst_for_lines(
-        lines=tax_inputs,
-        seller_state=str(seller["state_code"]),
-        buyer_state=buyer_state,
-    )
+    def gst(on_delivery: Decimal) -> TaxBreakdown:
+        return calculate_gst_for_lines(
+            lines=tax_inputs,
+            seller_state=str(seller["state_code"]),
+            buyer_state=buyer_state,
+            shipping_inr=on_delivery,
+        )
+
+    tax_breakdown = gst(shipping)
+    paid = Decimal(str(order_data["tax_inr"]))
+    if shipping and tax_breakdown.total_tax_inr != paid:
+        # An order from before delivery was taxed: invoice what the customer paid.
+        goods_only = gst(Decimal("0.00"))
+        if goods_only.total_tax_inr == paid:
+            tax_breakdown = goods_only
     computed_total = subtotal - discount + tax_breakdown.total_tax_inr + shipping
 
     inv_number = next_sequential_number(
@@ -458,6 +517,7 @@ def render_credit_note_pdf(note: CreditNote, *, order_number: str, items: Sequen
                 ("Financial year", note.financial_year),
             ],
             seller_name=_company_name(seller),
+            seller_owner=_seller_owner(seller),
             seller_lines=_seller_lines(seller),
             parties=_parties(invoice),
             columns=[

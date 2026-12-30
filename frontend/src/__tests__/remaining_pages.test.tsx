@@ -43,7 +43,7 @@ describe("compare page", () => {
     expect(await screen.findByRole("rowheader", { name: "Nozzle (°C)" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Your choice (2 of 4)" })).toBeInTheDocument();
     expect(window.location.search).toBe("?ids=1,2");
-    expect(screen.getByText("₹1,299 + GST")).toBeInTheDocument();
+    expect(screen.getByText("₹1,532.82 incl. GST")).toBeInTheDocument();
     expect(screen.getByText("₹1,299")).toBeInTheDocument(); // the rate 0: GST is not mentioned
     fireEvent.click(screen.getByRole("button", { name: "Remove PLA+" }));
     expect(screen.queryByRole("table")).not.toBeInTheDocument();

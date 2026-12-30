@@ -391,8 +391,8 @@ export function OrderDetails({ number }: { number: string }) {
                   <Amount key={line.id} label={line.name} note={line.quantity > 1 ? ` × ${line.quantity}` : ""} value={line.line_total_inr} />
                 ))}
                 {saved > 0 && <Amount label="Discount" value={saved} minus />}
-                {Number(order.tax_inr) > 0 && <Amount label="GST" value={order.tax_inr} />}
                 <Amount label="Shipping" value={order.shipping_inr} free />
+                {Number(order.tax_inr) > 0 && <Amount label="GST" value={order.tax_inr} />}
                 <div className="flex items-baseline justify-between gap-4 border-t border-dashed border-slate-700 pt-4 text-white">
                   <dt className="text-base font-bold">Total</dt>
                   <dd className="font-display text-xl font-bold tabular-nums">{formatPrice(order.total_inr)}</dd>

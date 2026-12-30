@@ -119,7 +119,17 @@ def _compute_session_totals(
         estimated_days = 5
     subtotal_inr = Decimal(str(summary["subtotal_inr"]))
     free_from = free_delivery_from()
-    if free_from is not None and subtotal_inr >= free_from:  # before any coupon, as in the cart
+    # Before any coupon and with GST, as the cart shows it.
+    with_gst = sum(
+        (
+            (
+                Decimal(str(i["line_total_inr"])) * (100 + Decimal(str(i["gst_rate"]))) / 100
+            ).quantize(Decimal("0.01"), ROUND_HALF_UP)
+            for i in items
+        ),
+        Decimal("0.00"),
+    )
+    if free_from is not None and with_gst >= free_from:
         shipping_inr = Decimal("0.00")
     # The parcel leaves when the slowest product is ready.
     slowest = max(int(variants_map[int(i["variant_id"])]["lead_time_days"]) for i in items)
@@ -169,6 +179,7 @@ def _compute_session_totals(
         lines=tax_lines,
         seller_state=seller.state_code,
         buyer_state=buyer_state,
+        shipping_inr=shipping_inr,
     )
 
     total_inr = subtotal_inr - discount_inr + tax.total_tax_inr + shipping_inr

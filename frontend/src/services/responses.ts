@@ -14,7 +14,9 @@ export interface PublicSeller {
 
 /** The last three are as the product is now, and empty for a custom print. */
 export interface CustomerOrderLine extends OrderLine {
+  /** Before GST. */
   line_total_inr: string;
+  gst_rate: string;
   /** Empty when the product is no longer in the shop. */
   product_slug: string;
   product_type: string;

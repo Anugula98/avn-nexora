@@ -21,7 +21,7 @@ export function SpoolPacks({ prices, onAsk }: { prices: SpoolPrices; onAsk: () =
     <section className="store-width pg-section pg-bulk" aria-labelledby="spool-packs">
       <div className="flex flex-col justify-center">
         <h2 id="spool-packs">More spools, less per spool</h2>
-        <p className="mb-5 mt-3 text-muted-foreground">{size} spools of {label} at today’s shop prices.</p>
+        <p className="mb-5 mt-3 text-muted-foreground">{size} spools of {label} at today’s full shop prices.</p>
         <div role="group" aria-label="Number of spools" className="grid gap-2.5">
           {rows.map((item) => (
             <button key={item.spools} type="button" className="pg-pack" aria-pressed={item.spools === selected} onClick={() => setSelected(item.spools)}>

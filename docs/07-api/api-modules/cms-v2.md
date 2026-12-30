@@ -278,7 +278,7 @@ Read the published home page, header and footer.
 | Authentication | None needed |
 | View | `editorial.storefront.published_storefront` |
 | Services | `editorial.storefront.storefront_payload` |
-| Related tables | `catalog.AttributeDefinition`, `catalog.AttributeValue`, `catalog.Brand`, `catalog.Category`, `catalog.Product`, `catalog.ProductVariant`, `common.FeatureFlag`, `editorial.EditorialHomePage`, `editorial.EditorialPage`, `inventory.InventoryLevel`, `inventory.ReorderRule`, `media_master.MediaLink` |
+| Related tables | `catalog.AttributeDefinition`, `catalog.AttributeValue`, `catalog.Brand`, `catalog.Category`, `catalog.Product`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `editorial.EditorialHomePage`, `editorial.EditorialPage`, `inventory.InventoryLevel`, `inventory.ReorderRule`, `media_master.MediaLink` |
 | Called by | No shop page found; staff tool, provider or API only |
 
 **Responses**

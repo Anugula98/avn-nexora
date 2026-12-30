@@ -58,8 +58,16 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 | Function | File | What it does |
 | --- | --- | --- |
+| `forget_old_internet_addresses` | `audit/services.py` | Empty the internet address and browser of old entries; who did what stays. |
 | `record_audit_event` | `audit/services.py` | Create an append-only audit log entry. |
 | `list_audit_logs` | `audit/services.py` | Return recent audit log entries as serializable dicts. |
+| `forget_old_internet_addresses_task` | `audit/tasks.py` | — |
+
+### Scheduled jobs
+
+| Job | Task | Normal time (staff can change it) |
+| --- | --- | --- |
+| `forget-old-internet-addresses` | `audit.tasks.forget_old_internet_addresses_task` | daily at 04:45 (Indian time) |
 
 ### Django admin screens
 

@@ -17,7 +17,14 @@ class OrderingPausedError(APIException):
 
 
 def ordering_paused(user: Any) -> bool:
-    """Whether this visitor cannot order. Staff still can, to try a payment before reopening."""
+    """Whether this visitor cannot order. Staff still can, to try a payment before reopening.
+
+    With live payment keys nobody can order while the seller has a made-up GSTIN.
+    """
+    from checkout.sellers import sample_gstin_takes_money
+
+    if sample_gstin_takes_money():
+        return True
     if getattr(user, "is_authenticated", False) and getattr(user, "is_staff", False):
         return False
     return is_enabled("ordering_paused")

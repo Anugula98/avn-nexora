@@ -84,6 +84,16 @@ def policy_values() -> PolicyValues:
         "company_phone": company["phone"],
         "company_address": company["address"],
         "support_hours": company["support_hours"],
+        "complaints_name": seller.complaints_name.strip() or company["company_name"],
+        "complaints_email": seller.complaints_email or company["email"],
+        # These follow the GSTIN: entering it changes the policy pages too.
+        "gst_statement": (
+            f"We are registered for GST (GSTIN {seller.gstin}). Prices for private buyers "
+            "include GST."
+            if seller.gstin
+            else "We are not registered for GST, so we do not charge it."
+        ),
+        "gst_delivery_statement": "The charge we show includes GST." if seller.gstin else "",
         "return_window_days": str(policy.return_window_days),
         "upload_retention_days": str(get_storage_settings().completed_upload_retention_days),
         "customer_file_retention_days": str(settings.RETENTION_CUSTOMER_FILE_DAYS),

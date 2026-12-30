@@ -83,6 +83,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `seller_information` | `checkout/sellers.py` | The Seller information page. Never the PAN or the bank account. |
 | `public_company` | `checkout/sellers.py` | The company as customers see it, for pages, policies and emails. Read-only. |
 | `order_alert_recipients` | `checkout/sellers.py` | Who hears about a new order: the addresses in the seller's details, or its contact email. |
+| `sample_gstin_takes_money` | `checkout/sellers.py` | A made-up GSTIN with Razorpay's live keys: customers would pay GST to nobody. |
 | `charges_gst` | `checkout/sellers.py` | Whether the shop adds GST: a seller without a GSTIN is not registered and may not (L-75). |
 | `sales_gst_rate` | `checkout/sellers.py` | The GST rate to charge and show for a stored rate. ``gst`` saves the lookup in a list. |
 | `seller_snapshot` | `checkout/sellers.py` | What an invoice keeps, so that later edits of the seller never change it. |
@@ -94,6 +95,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `prepare_signature` | `checkout/signature.py` | The picture as a small PNG on white, without the empty paper around the signature. |
 | `fetch_picture` | `checkout/signature.py` | The file behind an https link. Follows no redirects: they could lead anywhere. |
 | `purge_old_shopping_data_task` | `checkout/tasks.py` | — |
+| `delivery_by_rate` | `checkout/tax.py` | The delivery charge by GST rate, to the paisa (PROD-033). |
 | `calculate_gst_for_lines` | `checkout/tax.py` | Compute per-line GST split: CGST+SGST for intra-state, IGST for inter-state. |
 
 ### Scheduled jobs
@@ -122,6 +124,6 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [cart](cart.md), [catalog](catalog.md), [common](common.md), [integrations](integrations.md), [orders](orders.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md), [tax](tax.md)
 - **Used by:** [b2b](b2b.md), [catalog](catalog.md), [cms](cms.md), [common](common.md), [editorial](editorial.md), [invoices](invoices.md), [notifications](notifications.md), [orders](orders.md), [pricing](pricing.md), [quotations](quotations.md), [returns](returns.md), [tax](tax.md)
-- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_query_count.py`, `test_checkout_under_load.py`, `test_legal_name_places.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_information.py`, `test_seller_registration.py`, `test_seller_signature.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
+- **Tests** in `backend/checkout/tests/`: `test_checkout.py`, `test_checkout_query_count.py`, `test_checkout_under_load.py`, `test_gst_2027.py`, `test_legal_name_places.py`, `test_retention.py`, `test_seller.py`, `test_seller_company.py`, `test_seller_information.py`, `test_seller_registration.py`, `test_seller_signature.py`, `test_seller_without_gst.py`, `test_weight_and_exclusions.py`
 
 <!-- generated:end -->

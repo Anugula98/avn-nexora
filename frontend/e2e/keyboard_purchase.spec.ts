@@ -47,6 +47,8 @@ test("a guest buys with the keyboard alone (PROD-014)", async ({ page }) => {
   await page.keyboard.type(buyer.state);
   await expect(state.locator("option:checked")).toHaveText(buyer.state);
   await press(page, page.getByRole("button", { name: "Continue to review" }));
+  await tabTo(page, page.getByRole("checkbox", { name: /I am 18 or older/ }));
+  await page.keyboard.press("Space");
   await press(page, page.getByRole("button", { name: "Place order and pay" }));
   await expect(page.getByRole("heading", { name: /^Pay ₹/ })).toBeVisible();
   await press(page, page.getByRole("button", { name: "Simulate successful payment" }));

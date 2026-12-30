@@ -38,6 +38,10 @@ ALLOWED_TRANSITIONS: dict[str, set[str]] = {
 }
 
 
+#: Custom prints are plastic goods that we make from our own material (GST 18%).
+CUSTOM_PRINT_HSN = "3926"
+
+
 def get_default_channel() -> SalesChannel:
     """The channel of an order that names none: the website."""
     channel, _ = SalesChannel.objects.get_or_create(
@@ -347,7 +351,7 @@ def create_order_from_quote(
         quantity=quantity,
         unit_price_inr=unit_price,
         gst_rate=gst_rate,
-        hsn_code="998899",
+        hsn_code=CUSTOM_PRINT_HSN,
         line_total_inr=subtotal_inr,
     )
     OrderStatusHistory.objects.create(

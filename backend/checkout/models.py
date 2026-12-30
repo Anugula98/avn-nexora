@@ -14,6 +14,8 @@ from common.db_constraints import non_negative
 from tax.states import GST_STATES, state_key
 
 GSTIN_PATTERN = re.compile(r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$")
+#: The fourth letter of a PAN: person, company, firm, trust, association and so on.
+PAN_HOLDER_TYPES = tuple("ABCFGHJLPT")
 _GSTIN_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
@@ -28,6 +30,14 @@ def gstin_check_digit_ok(gstin: str) -> bool:
         total += product // 36 + product % 36
         factor = 1 if factor == 2 else 2
     return gstin[-1] == _GSTIN_CHARS[(36 - total % 36) % 36]
+
+
+def is_sample_gstin(gstin: str) -> bool:
+    """A made-up GSTIN for trying out the shop, such as 29XXXXX0000X1Z4.
+
+    It passes the check digit, but no PAN has such a holder type (its fourth letter) or 0000.
+    """
+    return bool(gstin) and (gstin[5:6] not in PAN_HOLDER_TYPES or gstin[7:11] == "0000")
 
 
 def generate_session_token() -> str:

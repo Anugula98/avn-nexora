@@ -26,6 +26,12 @@ Nothing here is ticked yet. Write name and date next to each tick.
 
 ## Owner
 
+- [ ] Real GSTIN entered in *Sellers*, only after the registration certificate is there
+- [ ] Legal name ticked for product pages, footer, seller information, policies and orders
+- [ ] The five policy drafts read and published; the *Fair Shopping Declaration* only after the audit
+- [ ] Self-audit for dark patterns done; National Consumer Helpline partnership applied for (from 1 January 2027)
+- [ ] Labels with all details; registered as packer with Legal Metrology within 90 days
+
 - [ ] Razorpay's security questionnaire
 - [ ] Business registration and licences for selling online
 - [ ] Right to use product pictures, brand names and 3D models

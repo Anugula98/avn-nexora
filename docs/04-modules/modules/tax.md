@@ -139,7 +139,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [invoices](invoices.md)
-- **Used by:** [accounting](accounting.md), [checkout](checkout.md), [common](common.md), [pricing](pricing.md)
+- **Used by:** [checkout](checkout.md), [common](common.md), [invoices](invoices.md), [pricing](pricing.md)
 - **Tests** in `backend/tax/tests/`: `test_tax_system.py`
 
 <!-- generated:end -->

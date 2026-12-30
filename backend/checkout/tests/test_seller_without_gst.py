@@ -144,10 +144,13 @@ def test_a_registered_seller_still_charges_gst() -> None:
     _setup_checkout_cart(client)
     _gstin("29AABCA0000A1Z5")
     session, order = _order(client)
-    assert session["igst_inr"] == "180.00"
+    assert session["igst_inr"] == "197.82"  # 18% of 1000 and of 99 delivery
     invoice = issue_invoice_for_order(order_id=order.pk)
     text = pdf_text(render_invoice_pdf(invoice, order_number=order.order_number))
     assert "TAX INVOICE" in text and "18.00%" in text
+    assert "Delivery (GST 18%)" in text and "Reverse charge" in text
+    assert "27-Maharashtra" in text  # rule 46: the place of supply with its code
+    assert invoice.total_inr == order.total_inr
 
 
 def test_an_order_taken_with_gst_keeps_it_on_the_invoice() -> None:
@@ -157,9 +160,9 @@ def test_an_order_taken_with_gst_keeps_it_on_the_invoice() -> None:
     _, order = _order(client)
     _gstin("")
     invoice = issue_invoice_for_order(order_id=order.pk)
-    assert (invoice.tax_inr, invoice.total_inr) == (Decimal("180.00"), order.total_inr)
+    assert (invoice.tax_inr, invoice.total_inr) == (Decimal("197.82"), order.total_inr)
     text = pdf_text(render_invoice_pdf(invoice, order_number=order.order_number))
-    assert "IGST" in text and "180.00" in text
+    assert "IGST" in text and "197.82" in text
 
 
 def test_an_empty_gstin_is_not_a_placeholder() -> None:

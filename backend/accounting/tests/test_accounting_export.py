@@ -210,11 +210,11 @@ def test_gst_summary_is_by_rate_and_place_of_supply(at) -> None:
     }
     here, there = "29-Karnataka", "27-Maharashtra"
     # 100.01 off 1000.00 is 33.34 a line, one paisa too much in total.
-    assert found["invoice", here, "18.00"] == ("299.99", "27.00", "27.00", "0.00")
-    assert found["invoice", here, "12.00"] == ("299.99", "18.00", "18.00", "0.00")
-    assert found["invoice", here, "5.00"] == ("300.00", "7.50", "7.50", "0.00")
+    assert found["invoice", here, "18.00"] == ("332.99", "29.97", "29.97", "0.00")
+    assert found["invoice", here, "12.00"] == ("332.99", "19.98", "19.98", "0.00")
+    assert found["invoice", here, "5.00"] == ("333.00", "8.33", "8.32", "0.00")
     assert found["invoice", here, "rounding"] == ("0.01", "0.00", "0.00", "0.00")
-    assert found["invoice", here, "shipping"] == ("99.00", "0.00", "0.00", "0.00")
+    assert ("invoice", here, "shipping") not in found  # delivery has the rates of the goods
     # "maharashtra" and "27" are one place.
     assert found["invoice", there, "18.00"] == ("999.99", "0.00", "0.00", "180.00")
     assert found["invoice", there, "0.00"] == ("50.00", "0.00", "0.00", "0.00")

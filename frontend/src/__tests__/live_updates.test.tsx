@@ -37,9 +37,9 @@ describe("live stock", () => {
   it("corrects a cached page at once and again after 30 seconds", async () => {
     mockApi([api({ price_inr: "850.00", low_stock_count: 2 })]);
     render(<ProductInteractive product={product} />);
-    expect(screen.getByText("₹900")).toBeInTheDocument();
+    expect(screen.getByText("₹1,062")).toBeInTheDocument();
     await pass(0);
-    expect(screen.getByText("₹850")).toBeInTheDocument();
+    expect(screen.getByText("₹1,003")).toBeInTheDocument();
     expect(screen.getByText(/Only 2 left/)).toBeInTheDocument();
 
     mockApi([api({ stock_status: "out_of_stock" })]);

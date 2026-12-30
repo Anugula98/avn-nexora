@@ -86,6 +86,9 @@ it("puts each reason of the shop next to its own box", async () => {
   type("Phone", "+91 98765 43210");
   type("Password", "password123");
   click("Create account");
+  expect(screen.getByText("Tick the box to confirm that you are 18 or older.")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("checkbox", { name: /I am 18 or older/ }));
+  click("Create account");
   expect(await screen.findByText("An account with this email already exists.")).toBeInTheDocument();
   expect(screen.getByLabelText("Email")).toHaveAccessibleDescription("An account with this email already exists.");
   expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("This password is too common.");
