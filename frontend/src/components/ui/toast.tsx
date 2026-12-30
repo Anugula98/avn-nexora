@@ -70,17 +70,15 @@ export function Toaster() {
               </p>
               {shown.note && <p className="mt-1 text-muted-foreground">{shown.note}</p>}
             </div>
-            {shown.link && !shown.action && (
-              <Link href={shown.link.href} onClick={close} className="shrink-0 py-3 font-semibold text-primary underline">{shown.link.label}</Link>
-            )}
             <button type="button" aria-label="Dismiss message" onClick={close} className={buttonVariants({ variant: "ghost", size: "icon", className: "shrink-0 self-start" })}>
               <icons.close size={16} aria-hidden="true" />
             </button>
           </div>
-          {shown.action && (
-            <div className="grid grid-cols-2 gap-3 pb-2 pr-2 pt-3">
+          {/* Always below the text: beside it, a phone has no room left for the words. */}
+          {(shown.link || shown.action) && (
+            <div className="grid auto-cols-fr grid-flow-col gap-3 pb-2 pr-2 pt-3">
               {shown.link && <Link href={shown.link.href} onClick={close} className={buttonVariants({ variant: "outline" })}>{shown.link.label}</Link>}
-              <Link href={shown.action.href} onClick={close} className={buttonVariants({ variant: "cart" })}>{shown.action.label}</Link>
+              {shown.action && <Link href={shown.action.href} onClick={close} className={buttonVariants({ variant: "cart" })}>{shown.action.label}</Link>}
             </div>
           )}
           {shown.more}
