@@ -103,6 +103,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | [API-220](../../07-api/api-modules/orders.md#api-220--get-apiv1ordersstrorder_number) | GET `/api/v1/orders/<str:order_number>/` | Public |
 | [API-404](../../07-api/api-modules/orders.md#api-404--put-apiv1ordersstrorder_numberaddress) | PUT `/api/v1/orders/<str:order_number>/address/` | Signed in |
 | [API-221](../../07-api/api-modules/orders.md#api-221--post-apiv1ordersstrorder_numbercancel) | POST `/api/v1/orders/<str:order_number>/cancel/` | Signed in |
+| [API-405](../../07-api/api-modules/orders.md#api-405--get-apiv1ordersunpaid) | GET `/api/v1/orders/unpaid/` | Public |
+| [API-406](../../07-api/api-modules/orders.md#api-406--post-apiv1ordersunpaidback-to-cart) | POST `/api/v1/orders/unpaid/back-to-cart/` | Public |
 
 ### Django admin screens
 
