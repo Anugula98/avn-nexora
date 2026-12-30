@@ -1,6 +1,6 @@
 # Production launch blockers
 
-**Recommendation: NO-GO** (2026-12-30). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 1 P0 and 10 P1 findings are open.
+**Recommendation: NO-GO** (2026-12-30). The shop is public at avnnexora.com with ordering paused; no live payment or parcel has been proven, and 1 P0 and 9 P1 findings are open.
 
 This is the only list of launch blockers. Do not keep another one. Numbers PROD-001 to PROD-079 are the former items L-01 to L-79; PROD-064 to PROD-069 were never used. PROD-080 and later were found in the review of 2026-12-17.
 
@@ -11,12 +11,12 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | Findings in total | 113 |
 | Open | 16 |
 | Open P0 | 1 |
-| Open P1 | 10 |
-| Open P2 | 2 |
+| Open P1 | 9 |
+| Open P2 | 3 |
 | Open P3 | 3 |
-| Open, confirmed blockers | 10 |
+| Open, confirmed blockers | 9 |
 | Open, potential blockers that need a check | 1 |
-| Open, non-blocking improvements | 5 |
+| Open, non-blocking improvements | 6 |
 | Resolved | 97 |
 | Readiness areas not verified | 1 of 19 |
 | Readiness | 79% (15 of 19 areas pass) |
@@ -103,7 +103,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
 | [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
-| [PROD-025](#prod-025) | Staging is incomplete | Confirmed blocker | Open | Owner, engineering |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
 | [PROD-118](#prod-118) | Product pages do not name origin or manufacturer (filled in 2026-12-29; lawyer's yes pending) | Confirmed blocker | Open | Owner, lawyer |
 
@@ -111,6 +110,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 
 | ID | Finding | Classification | Status | Responsible |
 | --- | --- | --- | --- | --- |
+| [PROD-025](#prod-025) | Staging is incomplete (after the launch) | Non-blocking improvement | Open | Owner, engineering |
 | [PROD-033](#prod-033) | GST on delivery charges (only once there is a GSTIN) | Non-blocking improvement | Open | Accountant |
 | [PROD-119](#prod-119) | Filaments have no photos | Non-blocking improvement | Open | Owner |
 
@@ -783,9 +783,9 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | | |
 | --- | --- |
 | Title | Staging is incomplete |
-| Priority | P1 |
+| Priority | P2 |
 | Category | Infrastructure |
-| Classification | Confirmed blocker |
+| Classification | Non-blocking improvement |
 | Description | The shop and API run on Render, but without worker, real mail, scanner and courier. |
 | Business impact | Problems show up only in production |
 | Technical impact | Jobs never run there |
@@ -799,7 +799,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | An order on staging gets its invoice by itself |
 | Responsible role | Owner, engineering |
 | Status | Open |
-| Resolution notes | 2026-12-18: Full staging E2E passed in Chrome (`https://avn-nexora-vo5q.vercel.app/` → `https://avn-nexora-backend.onrender.com`): Storefront → PDP → Cart → Checkout (`POST /api/v1/checkout/sessions/` `201`) → Confirm (`200`, after initial >30s warmup timeouts) → Razorpay test payment (`pay_UDRX9JFigSTc3h`) → Order `AVN-20261218-C640B2FB` (`Paid`, `₹1,297`) visible on `/tracking` and `/orders/AVN-20261218-C640B2FB`. Delhivery test API configured (`AVNNEXORAB2C-B2C`). Still open for background worker (invoice generation), virus scanner, and mail on staging. 2026-12-29: production runs on the Oracle server, so this copy is only a test copy. It is still public, takes test payments, and names its own address as the official one to search engines, so customers can land there. 2026-12-29, decision of the owner: the copies stay, with a new job: branch `release/dev` on Render for development, `release/staging` on Vercel for staging, `main` on the Oracle server for production; more security and branch rules follow once the open findings are fixed. Both branches exist since 2026-12-30, made from `main`; no host builds from them yet. So that nobody takes a copy for the shop, a shop on an address of Render or Vercel now says that it is a test shop, links to avnnexora.com, and asks search engines to leave it out (`frontend/src/__tests__/test_site.test.tsx`). Seen on 2026-12-30: the shop on Render shows the notice and sends `X-Robots-Tag: noindex, nofollow`; the Vercel address only forwards to it. Still open: point each host at its branch, and give staging what the next sentence says. Vercel can only serve the shop itself: staging also needs an API with a database and worker of its own |
+| Resolution notes | 2026-12-18: Full staging E2E passed in Chrome (`https://avn-nexora-vo5q.vercel.app/` → `https://avn-nexora-backend.onrender.com`): Storefront → PDP → Cart → Checkout (`POST /api/v1/checkout/sessions/` `201`) → Confirm (`200`, after initial >30s warmup timeouts) → Razorpay test payment (`pay_UDRX9JFigSTc3h`) → Order `AVN-20261218-C640B2FB` (`Paid`, `₹1,297`) visible on `/tracking` and `/orders/AVN-20261218-C640B2FB`. Delhivery test API configured (`AVNNEXORAB2C-B2C`). Still open for background worker (invoice generation), virus scanner, and mail on staging. 2026-12-29: production runs on the Oracle server, so this copy is only a test copy. It is still public, takes test payments, and names its own address as the official one to search engines, so customers can land there. 2026-12-29, decision of the owner: the copies stay, with a new job: branch `release/dev` on Render for development, `release/staging` on Vercel for staging, `main` on the Oracle server for production; more security and branch rules follow once the open findings are fixed. Both branches exist since 2026-12-30, made from `main`; no host builds from them yet. So that nobody takes a copy for the shop, a shop on an address of Render or Vercel now says that it is a test shop, links to avnnexora.com, and asks search engines to leave it out (`frontend/src/__tests__/test_site.test.tsx`). Seen on 2026-12-30: the shop on Render shows the notice and sends `X-Robots-Tag: noindex, nofollow`; the Vercel address only forwards to it. Still open: point each host at its branch, and give staging what the next sentence says. Vercel can only serve the shop itself: staging also needs an API with a database and worker of its own 2026-12-30, decision of the owner: the full staging setup follows after the launch, so P1 became P2. The full test before the launch runs on the Oracle server with test keys and does not need staging |
 
 ### PROD-026
 
