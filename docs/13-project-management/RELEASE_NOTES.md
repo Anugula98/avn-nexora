@@ -12,6 +12,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Staff, weekly check:** early on Mondays the shop opens every active link and notes the result next to it. *Page not found* also shows on the admin home. The check never switches a link off. Instagram, Facebook, X and Pinterest do not tell robots whether a page exists, so they always show *Could not be checked*.
 - **Migrations:** `editorial.0014`, which only adds columns. The job *Check social media links* can be moved or switched off in *Scheduled jobs*.
 
+### 2026-12-30 (adding to the cart)
+
+- **Fixed:** pressing *Add to cart* again set the number back to 1. Now it adds to what is in the cart, up to 10 pieces of a product. At the limit, or without enough stock, the message says how many the cart already has.
+- **Customers:** after adding, a popup says *Added [product] successfully to the cart*, with the picture, how many the cart has now, the cart total, and buttons to the cart and the checkout.
+- *Buy now* still orders exactly the chosen number. No migrations, no settings to change.
+
 ### 2026-12-30 (new checkout)
 
 - **Customers:** the checkout shows the products with pictures beside every step, saved addresses as cards, the expected delivery date before ordering, and one button per step. On a phone the total and the button stay at the bottom of the screen. While paying there is only a short header and footer.

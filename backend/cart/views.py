@@ -86,6 +86,7 @@ class CartItemAddUpdateView(APIView):
             services.add_or_update_cart_item(
                 cart=cart, variant_id=variant_id, quantity=quantity,
                 personal_text=None if text is None else str(text), line_id=line_id,
+                add=request.data.get("add") is True,
             )
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)

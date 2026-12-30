@@ -289,7 +289,7 @@ describe("personalised product", () => {
     fireEvent.change(box, { target: { value: " Kavya " } });
     expect(screen.queryByText("Write the text first.")).toBeNull();
     fireEvent.click(within(screen.getByRole("region", { name: "Product" })).getByRole("button", { name: "Add to cart" }));
-    await waitFor(() => expect(calls.find((call) => call.path === "/cart/items/")?.body).toEqual({ variant_id: 1, quantity: 1, personal_text: "Kavya" }));
+    await waitFor(() => expect(calls.find((call) => call.path === "/cart/items/")?.body).toEqual({ variant_id: 1, quantity: 1, personal_text: "Kavya", add: true }));
   });
 
   it("has a card that leads to the product page, not straight into the cart", () => {

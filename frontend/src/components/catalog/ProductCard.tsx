@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
 import { Price } from "@/components/ui/price";
 import { Swatches } from "@/components/ui/swatches";
-import { toast } from "@/components/ui/toast";
+import { cartToast } from "@/components/ui/cartToast";
 import { useCanRun3D } from "@/hooks/useCanRun3D";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useWishlist } from "@/hooks/useWishlist";
@@ -69,8 +69,8 @@ export function ProductCard({ product, compact = false, list = false, simple = f
     setBusy(true);
     setCartError(null);
     try {
-      await addToCart(selected.id, card.minQuantity);
-      toast({ text: `Added ${selected.name} (${selected.sku}) to cart.`, link: { label: "View cart", href: "/cart" } });
+      const cart = await addToCart(selected.id, card.minQuantity);
+      cartToast(cart, selected.id, [card.title, card.hasColours && selected.name]);
     } catch (error) {
       setCartError(error instanceof ApiError ? error.message : "Could not add to cart.");
     } finally {
