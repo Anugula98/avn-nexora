@@ -95,7 +95,9 @@ describe("product card", () => {
   });
 
   it("changes the 3D colour, SKU, price and stock with the swatch, and adds that variant to the cart", async () => {
-    mocks.addToCart.mockResolvedValue({});
+    mocks.addToCart.mockResolvedValue({
+      subtotal_inr: "2800.00", items: [{ line_id: 1, variant_id: 2, quantity: 4, image_url: "", product_type: "filament" }],
+    });
     const { container } = render(<><ProductCard product={product({ min_order_quantity: 2, variants: [
       variant(1), variant(2, { price_inr: "700.00" }), variant(3, { stock_status: "out_of_stock" }),
     ] })} /><Toaster /></>);
@@ -105,7 +107,10 @@ describe("product card", () => {
     expect(container.querySelector("article")).toHaveAttribute("data-sku", "SKU-2");
     expect(screen.getByText("₹700")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
-    await screen.findByText(/Added Colour 2 \(SKU-2\) to cart/);
+    await screen.findByText(/^Added .+, Colour 2 successfully to the cart\.$/);
+    expect(screen.getByText("4 in your cart. Cart total: ₹2,800")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View cart" })).toHaveAttribute("href", "/cart");
+    expect(screen.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
     expect(mocks.addToCart).toHaveBeenCalledWith(2, 2);
 
     fireEvent.click(screen.getByRole("button", { name: "Colour 3, out of stock" }));

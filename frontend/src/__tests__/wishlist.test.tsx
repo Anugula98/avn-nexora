@@ -23,7 +23,7 @@ describe("wishlist page", () => {
     expect(await screen.findByText("₹1,299")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Move to cart" }));
     expect(await screen.findByText("Your wishlist is empty.")).toBeInTheDocument();
-    expect(calls.find((call) => call.method === "POST")?.body).toEqual({ variant_id: 7, quantity: 1 });
+    expect(calls.find((call) => call.method === "POST")?.body).toEqual({ variant_id: 7, quantity: 1, add: true });
   });
 
   it("keeps the product and says why when the cart refuses it", async () => {
