@@ -6,6 +6,8 @@
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
 <title>{{ subject }}</title>
+{# Phones: the stages and the products need the width. Mail apps that skip this show the wide margins. #}
+<style>@media (max-width:480px){.tight{padding-left:6px !important;padding-right:6px !important}}</style>
 </head>
 <body style="margin:0;padding:0;background-color:#eef3f6;color:#10202b;font-family:Inter,'Segoe UI',Arial,Helvetica,sans-serif;">
 <div style="display:none;max-height:0;overflow:hidden;">{{ preview }}</div>
@@ -18,7 +20,7 @@
 <h1 style="margin:26px 0 0;font-size:28px;line-height:34px;font-weight:bold;color:#ffffff;">{{ heading }}</h1>
 {% if order %}<p style="margin:10px 0 0;font-size:14px;line-height:20px;color:#c4d3e4;">Order <strong style="color:#ffffff;">{{ order.number }}</strong></p>{% endif %}
 </td></tr>
-{% if steps %}<tr><td style="padding:26px 32px 2px;">
+{% if steps %}<tr><td class="tight" style="padding:26px 32px 2px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 {% for name, done in steps %}<td width="20%" align="center" valign="top">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
@@ -38,7 +40,7 @@
 {% else %}<p style="margin:0 0 16px;overflow-wrap:anywhere;">{{ block.text|urlize|linebreaksbr }}</p>
 {% endif %}{% endfor %}
 </td></tr>
-{% if show_lines %}<tr><td style="padding:4px 32px 14px;">
+{% if show_lines %}<tr><td class="tight" style="padding:4px 32px 14px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 <tr><td colspan="2" style="background-color:#0b1f3a;border-radius:8px 0 0 8px;padding:9px 14px;font-size:13px;line-height:18px;font-weight:bold;color:#ffffff;">Your products</td><td align="right" style="background-color:#0b1f3a;border-radius:0 8px 8px 0;padding:9px 14px;font-size:13px;line-height:18px;font-weight:bold;color:#ffffff;">Amount</td></tr>
 {% for line in order.lines %}<tr>
