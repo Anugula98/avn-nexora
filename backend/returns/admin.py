@@ -8,7 +8,7 @@ from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
 from unfold.admin import ModelAdmin, TabularInline
 
 from accounts.rbac import has_permission
@@ -62,6 +62,7 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
     list_display = ("order", "customer_email", "reason", "status", "refund_amount_inr")
     list_filter = ("status",)
     search_fields = ("customer_email", "reason", "order__order_number")
+    exclude = ("items_json",)  # numbers only: what_comes_back says it in words
     inlines = [ReturnPhotoInline]
     actions = [
         *CSVAdminMixin.actions,
@@ -69,6 +70,18 @@ class ReturnRequestAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, Mode
         "approve_return_customer_sends_action",
         "refund_return_action",
     ]
+
+    def get_readonly_fields(self, request: HttpRequest | None, obj: Any = None) -> list[str]:
+        shown = [name for name in super().get_readonly_fields(request, obj) if name != "items_json"]
+        return ["what_comes_back", *shown]
+
+    @admin.display(description="What comes back")
+    def what_comes_back(self, obj: ReturnRequest) -> str:
+        from returns.services import returned_items
+
+        return format_html_join(
+            "", "<div>{}: paid ₹{}</div>", ((name, paid) for name, paid in returned_items(obj))
+        ) or "-"
 
     @admin.action(description="Approve return (books reverse pickup)", permissions=["manage_order"])
     def approve_return_action(

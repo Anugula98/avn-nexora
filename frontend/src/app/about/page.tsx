@@ -128,7 +128,7 @@ export default async function AboutPage() {
               ))}
             </dl>
           )}
-          <SocialLinks items={contact.social} className="mt-7" />
+          <SocialLinks place="about" items={contact.social} className="mt-7" />
         </div>
         <ContactInquiryForm />
       </section>

@@ -100,6 +100,9 @@ def attention_items(request: HttpRequest) -> list[dict[str, Any]]:
             "refund",
             "status__exact=failed",
         )
+    if _may(request, "accounts.manage_content"):
+        gone = rows("editorial.SocialLink", is_active=True, check_result="missing")
+        add("Social media links to a missing page", gone, "editorial", "socialsettings", "")
     if _may(request, "accounts.manage_support"):
         ticket_model = apps.get_model("support", "SupportTicket")
         still_open = ticket_model.objects.exclude(status__in=("resolved", "closed"))

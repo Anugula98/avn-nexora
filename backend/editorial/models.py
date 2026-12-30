@@ -371,9 +371,22 @@ class SocialLink(models.Model):
     is_active: Any = models.BooleanField(
         "active", default=True, help_text="Not ticked: it stays here, hidden from customers.",
     )
+    # db_default: the version before this one adds links without these columns.
+    in_footer: Any = models.BooleanField("footer", default=True, db_default=True)
+    on_about: Any = models.BooleanField("about page", default=True, db_default=True)
+    on_support: Any = models.BooleanField("support page", default=False, db_default=False)
     position: Any = models.PositiveIntegerField(
         "order", default=0, help_text="Lower numbers come first. 0 on a new link: last.",
     )
+    #: What the weekly check found (editorial/link_check.py). It never switches a link off.
+    OPENS, MISSING, UNKNOWN = "opens", "missing", "unknown"
+    check_result: Any = models.CharField(
+        max_length=10, blank=True, default="", db_default="", editable=False,
+        choices=[
+            (OPENS, "Opens"), (MISSING, "Page not found"), (UNKNOWN, "Could not be checked"),
+        ],
+    )
+    checked_at: Any = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["position", "pk"]
@@ -385,6 +398,11 @@ class SocialLink(models.Model):
     @property
     def label(self) -> str:
         return str(self.name.strip() or SOCIAL_NETWORKS[self.network][0])
+
+    @property
+    def places(self) -> list[str]:
+        shown = {"footer": self.in_footer, "about": self.on_about, "support": self.on_support}
+        return [place for place, ticked in shown.items() if ticked]
 
     def clean(self) -> None:
         super().clean()
@@ -422,6 +440,8 @@ class SocialLink(models.Model):
                 last=models.Max("position")
             )["last"]
             self.position = (last or 0) + 1
+        elif not SocialLink.objects.filter(pk=self.pk, address=self.address).exists():
+            self.check_result, self.checked_at = "", None  # that was about the old address
         super().save(*args, **kwargs)
 
 

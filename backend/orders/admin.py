@@ -381,8 +381,8 @@ class OrderAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
 @admin.register(OrderLine)
 class OrderLineAdmin(LockedRecordsMixin, StaffRBACMixin, CSVAdminMixin, ModelAdmin):
     view_permissions = ("accounts.manage_order", "accounts.manage_finance")
-    list_display = ("order", "sku", "name", "variant_title", "quantity")
-    search_fields = ("sku", "name", "order__order_number")
+    list_display = ("order", "sku", "name", "variant_title", "personal_text", "quantity")
+    search_fields = ("sku", "name", "personal_text", "order__order_number")
 
 
 @admin.register(OrderNote)

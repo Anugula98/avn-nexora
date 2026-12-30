@@ -12,6 +12,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Customers:** the page after paying shows the same stages as the order page: Order placed, Payment confirmed, Packed & Processed, Shipped, Delivered.
 - No migrations, no settings to change.
 
+### 2026-12-30 (where social media links show, and a weekly check of them)
+
+- **Staff, places:** each social media page has ticks for *Footer*, *About page* and *Support page*. Pages that exist keep the footer and the About page, so nothing changes until somebody edits them.
+- **Staff, weekly check:** early on Mondays the shop opens every active link and notes the result next to it. *Page not found* also shows on the admin home. The check never switches a link off. Instagram, Facebook, X and Pinterest do not tell robots whether a page exists, so they always show *Could not be checked*.
+- **Migrations:** `editorial.0014`, which only adds columns. The job *Check social media links* can be moved or switched off in *Scheduled jobs*.
+
 ### 2026-12-30 (adding to the cart)
 
 - **Fixed:** pressing *Add to cart* again set the number back to 1. Now it adds to what is in the cart, up to 10 pieces of a product. At the limit, or without enough stock, the message says how many the cart already has.

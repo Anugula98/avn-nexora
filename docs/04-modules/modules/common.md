@@ -132,6 +132,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `private_file_link` | `common/private_files.py` | — |
 | `check_private_file_token` | `common/private_files.py` | — |
 | `private_file_response` | `common/private_files.py` | — |
+| `public_address` | `common/public_web.py` | The address of a server on the internet; refuses our own network (SSRF). |
 | `enqueue` | `common/queueing.py` | Queue ``task`` once the transaction has committed, so the worker sees the saved rows. |
 | `get_client_ip` | `common/ratelimit.py` | The visitor's address, from a source the visitor cannot write (docs/SECURITY.md). |
 | `is_rate_limited` | `common/ratelimit.py` | Increment a fixed-window counter in cache and return True if limit is exceeded. |

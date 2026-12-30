@@ -20,6 +20,7 @@ import { ACCOUNT_POLL_MS, withLatest } from "@/lib/accountRecords";
 import { apiRequest } from "@/services/api";
 import type { HelpArticle, SupportTicket } from "@/services/responses";
 import { ContactList } from "@/components/contact/ContactList";
+import { SocialLinks } from "@/components/contact/SocialLinks";
 import type { AboutContactInfo } from "@/services/about";
 
 /** By the icon that staff choose for a topic in Wagtail (HelpTopic.icon). */
@@ -206,6 +207,7 @@ export function SupportCenter({ answers, contact }: { answers: HelpArticle[]; co
           {(contact.email || contact.support_hours || signedIn === false) && (
             <section className="pg-box grid gap-1 p-6" aria-label="Contact">
               <ContactList contact={contact} />
+              <SocialLinks place="support" items={contact.social} className="mt-3" />
               {signedIn === false && (
                 <p className="flex min-h-11 items-center gap-3">
                   <icons.account size={20} className="shrink-0 text-primary" aria-hidden="true" />
