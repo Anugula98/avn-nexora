@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { icons } from "@/components/ui/icons";
-import { toast } from "@/components/ui/toast";
+import { cartToast } from "@/components/ui/cartToast";
 import { useHydrated } from "@/hooks/useHydrated";
 import { formatPrice, gstSuffix } from "@/lib/price";
 import { ApiError } from "@/services/api";
@@ -25,9 +25,9 @@ export function FrequentlyBoughtTogether({ items }: { items: CompatibleProductIt
     setBusyId(item.id);
     setError(null);
     try {
-      await addToCart(item.default_variant_id, 1);
+      const cart = await addToCart(item.default_variant_id, 1);
       setAddedIds((ids) => [...ids, item.id]);
-      toast({ text: `Added ${item.name} to cart.`, link: { label: "View cart", href: "/cart" } });
+      cartToast(cart, item.default_variant_id, [item.name]);
     } catch (problem) {
       setError(`${item.name}: ${problem instanceof ApiError ? problem.message : "could not be added to the cart."}`);
     } finally {

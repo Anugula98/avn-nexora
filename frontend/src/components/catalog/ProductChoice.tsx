@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import {
   createContext, useContext, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject,
 } from "react";
-import { toast } from "@/components/ui/toast";
+import { addedText, cartToast } from "@/components/ui/cartToast";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useLiveStock } from "@/hooks/useLiveStock";
 import { useWishlist } from "@/hooks/useWishlist";
@@ -113,12 +113,16 @@ export function ProductChoice({ product, preview = false, children }: {
     setError(null);
     setAdded(null);
     const own = product.personal_text_label ? `“${personalText.trim()}”` : "";
-    const text = `Added ${[product.name, look?.name, own].filter(Boolean).join(", ")} to cart.`;
+    const name = [product.name, look?.name, own];
     try {
-      await addToCart(selected.id, quantity, product.personal_text_label ? personalText.trim() : undefined);
+      const cart = await addToCart(selected.id, quantity, product.personal_text_label ? personalText.trim() : undefined, from !== "buy");
       if (from === "buy") router?.push("/checkout");
-      else if (from === "bar") toast({ text, link: { label: "View cart", href: "/cart" } });
-      else setAdded(text);
+      else {
+        // Beside the button the message is on the page too: the popup must not be read out twice.
+        // The quick view covers the popup, so there the message is all.
+        if (from === "panel") setAdded(addedText(name));
+        if (!preview) cartToast(cart, selected.id, name, from === "panel");
+      }
     } catch (problem) {
       setError(problem instanceof ApiError ? problem.message : "Could not add to cart.");
       // The button at the bottom of the screen can be far from the message.

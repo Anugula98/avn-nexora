@@ -195,8 +195,9 @@ def add_or_update_cart_item(
     quantity: int,
     personal_text: str | None = None,
     line_id: int | None = None,
+    add: bool = False,
 ) -> CartItem:
-    """Put a product in the cart, or set how many of it there are.
+    """Set how many of a product there are, or with ``add`` put that many more in the cart.
 
     A personalised product has one line per text. ``line_id`` names the line to change; without it
     the text does, and without a text the only line of that product.
@@ -238,17 +239,33 @@ def add_or_update_cart_item(
     ]
     CartItem.objects.filter(pk__in=old).delete()
     others = sum(row.quantity for row in lines if row is not line and row.pk not in old)
+    already = others + (line.quantity if line else 0)
+    if add and line:
+        quantity += line.quantity
+    if add and already and others + quantity > MAX_ITEM_QUANTITY:
+        raise ValidationError(
+            f"Your cart already has {already} of {v_info['product_name']}. "
+            f"You can order at most {MAX_ITEM_QUANTITY} at a time."
+        )
     if others + quantity > MAX_ITEM_QUANTITY:
         raise ValidationError(
             f"You can order at most {MAX_ITEM_QUANTITY} of {v_info['product_name']}, "
             "all texts together."
         )
 
-    reserve_stock(
-        variant_id=variant_id,
-        owner_key=cart.owner_key(),
-        quantity=others + quantity,
-    )
+    try:
+        reserve_stock(
+            variant_id=variant_id,
+            owner_key=cart.owner_key(),
+            quantity=others + quantity,
+        )
+    except ValidationError as exc:
+        if not (add and already):
+            raise
+        raise ValidationError(
+            f"There is not enough stock for more. Your cart already has {already} of "
+            f"{v_info['product_name']}."
+        ) from exc
 
     if line is None:
         line = CartItem(cart=cart, variant_id=variant_id)

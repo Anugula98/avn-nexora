@@ -20,5 +20,12 @@ test("browse -> search -> open product -> pick variant -> add to cart", async ({
 
   // 5. Add to cart
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: /Added .*eSUN PLA\+.*Cyan to cart/i })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /Added .*eSUN PLA\+.*Cyan successfully to the cart/i })).toBeVisible();
+  const popup = page.locator(".toaster");
+  await expect(popup).toContainText("1 in your cart");
+
+  // 6. A second time: one more, not one again
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await expect(popup).toContainText("2 in your cart");
+  await expect(page.getByRole("button", { name: "Cart, 2 items" })).toBeVisible();
 });

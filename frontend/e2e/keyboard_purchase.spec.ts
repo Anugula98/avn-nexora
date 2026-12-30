@@ -31,7 +31,7 @@ test("a guest buys with the keyboard alone (PROD-014)", async ({ page }) => {
 
   const add = page.getByRole("button", { name: "Add to cart", exact: true }).first();
   await press(page, add);
-  await expect(page.getByRole("status").filter({ hasText: /Added .*eSUN PLA\+.* to cart/i })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /Added .*eSUN PLA\+.* to the cart/i })).toBeVisible();
   await expect(add).toBeFocused(); // the focus must not get lost while the button works
   await press(page, page.getByRole("link", { name: "View cart" }).first());
   await press(page, page.getByRole("link", { name: /Proceed to Checkout/i }));
