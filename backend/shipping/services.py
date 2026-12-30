@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -14,12 +15,15 @@ from django.utils.dateparse import parse_datetime
 
 from audit.services import record_audit_event
 from b2b.services import is_credit_order
+from common import alarms
 from events.models import EventType
 from events.services import emit
 from integrations.shipping import (
     COURIERS,
+    ServiceabilityResult,
     ShippingProvider,
     ShippingProviderError,
+    ShippingRateQuote,
     box_size,
     delivery_price_for_weight,
     get_shipping_provider,
@@ -35,6 +39,9 @@ logger = logging.getLogger(__name__)
 DEFAULT_WEIGHT_GRAMS = 1000
 DEFAULT_BOX_CM = "20x20x20"
 SUNDAY = 6
+#: A courier that let a customer wait this long and then failed is not asked for a while.
+COURIER_SLOW_SECONDS = 2
+COURIER_PAUSE_SECONDS = 60
 
 COURIER_TO_ORDER_STATUS: dict[str, str] = {
     "picked_up": Order.STATUS_SHIPPED,
@@ -469,6 +476,39 @@ def days_until_sent(business_days: int, start: date | None = None) -> int:
     return (day - first).days
 
 
+def ask_courier(
+    provider: ShippingProvider, pin_code: str, *, weight_grams: int
+) -> tuple[ServiceabilityResult, list[ShippingRateQuote]]:
+    """Whether the courier goes there and for how much, while a customer waits.
+
+    Raises OSError when it does not answer. The server handles only a few requests at a time, so
+    customers who all wait for a silent courier would stop the shop for everyone: after a slow
+    failure the courier is left alone for a minute.
+    """
+    silent = f"courier:silent:{provider.code}"
+    if cache.get(silent):
+        raise ShippingProviderError("The courier did not answer a moment ago.")
+    provider.hurry()
+    started = time.monotonic()
+    try:
+        service = provider.check_serviceability(pin_code)
+        rates = provider.get_rates(pin_code, weight_grams) if service.serviceable else []
+    except OSError:  # also timeouts and refusals
+        if time.monotonic() - started >= COURIER_SLOW_SECONDS:
+            cache.set(silent, True, timeout=COURIER_PAUSE_SECONDS)
+            alarms.report(
+                "The courier does not answer: customers pay our own delivery price",
+                every_seconds=alarms.HOUR,
+            )
+        raise
+    return service, rates
+
+
+def price_without_courier(weight_grams: int) -> Decimal:
+    """Our own price for the weight, never less than the flat charge."""
+    return max(Decimal("149.00"), delivery_price_for_weight(weight_grams))
+
+
 def estimate_delivery_for_pin(
     pin_code: str,
     *,
@@ -490,7 +530,7 @@ def estimate_delivery_for_pin(
         }
     prov = provider or get_shipping_provider()
     try:
-        svc = prov.check_serviceability(cleaned)
+        svc, rates = ask_courier(prov, cleaned, weight_grams=max(1, weight_grams))
         if not svc.serviceable:
             return {
                 "pin_code": cleaned,
@@ -501,14 +541,12 @@ def estimate_delivery_for_pin(
                 "shipping_inr": None,
                 "carrier": "",
             }
-        rates = prov.get_rates(cleaned, weight_grams=max(1, weight_grams))
         shipping_inr = rates[0].rate_inr if rates else Decimal("0.00")
         transit_days = rates[0].estimated_days if rates else svc.estimated_days
         carrier = rates[0].carrier if rates else ""
         reason = svc.reason
-    except (TimeoutError, OSError):
-        # Courier unreachable: charge our own price for the weight, never less.
-        shipping_inr = max(Decimal("149.00"), delivery_price_for_weight(weight_grams))
+    except OSError:
+        shipping_inr = price_without_courier(weight_grams)
         transit_days = 5
         carrier = "Standard"
         reason = "Estimated standard delivery"

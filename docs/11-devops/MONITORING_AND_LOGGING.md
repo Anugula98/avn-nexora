@@ -24,7 +24,10 @@ How to see that the system works, and what each alert means.
 - **No Alertmanager routing exists, so these alerts reach nobody yet** (Sentry mails outages of the API instead, [PROD-011](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-011)).
 - **Sentry:** set `SENTRY_DSN` (and `SENTRY_ENVIRONMENT`, for example `staging`). Before A4 the package
   was not installed and the setting was ignored without a word. Request bodies, cookies, headers,
-  query strings, variables and job arguments are never sent (`config/sentry.py`). Live
+  query strings, variables and job arguments are never sent, and email addresses in messages are
+  masked (`config/sentry.py`). Errors in the log are reported too, ordinary log lines are not. From
+  the start until 2026-12-30 it was the other way round: the installed version of Sentry reports no
+  log errors unless told to, so none of the messages below reached anybody. Live
   since 2026-12-26, with alerts by email. The shop reports too: the tag `part` says `browser` or
   `shop server`, and `page` says where (`frontend/src/lib/reportError.ts`).
 
@@ -33,6 +36,7 @@ How to see that the system works, and what each alert means.
 | Message in Sentry | First thing to do | At most |
 | --- | --- | --- |
 | Razorpay does not answer | Look at Razorpay's status page. Orders are saved, and customers can pay later | once an hour |
+| The courier does not answer | Look at Delhivery's status. Customers can go on buying and pay our own delivery price | once an hour |
 | Razorpay refuses the shop's keys, or the keys are missing | Compare the keys in `.env` with the Razorpay dashboard: test and live keys do not mix | once an hour |
 | Several payment or shipping webhooks were refused (3 in an hour) | Compare the webhook secret. If it is right, someone is sending false messages; they have no effect | once a day |
 | A payment or refund differs from Razorpay | Django admin, *Reconciliation mismatchs*: settle it with Razorpay, then tick *resolved*. `not_found` is a payment that this Razorpay account does not know, such as one made with the test keys | once a day |

@@ -1,9 +1,9 @@
 import {
   ArrowDownToLine, ArrowRight, Box, Building2, Check, CreditCard, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleCheck, CircleDashed,
-  CircleHelp, Clock, Cog, Download, ExternalLink, Eye, FileText, FlaskConical, Gauge, GitCompare, Headphones, Heart, Hexagon, ImageOff, Info, LayoutGrid,
+  CircleHelp, Clock, Cog, Download, ExternalLink, Eye, FileText, FlaskConical, Gauge, GitCompare, Headphones, Heart, Hexagon, ImageOff, Info, Landmark, LayoutGrid,
   List, LoaderCircle, LockKeyhole, Mail, MapPin, Maximize, Menu, Minimize, Minus, Moon, Package, Pause, PenTool, Phone, Play, Plug, Plus,
-  Printer, ReceiptIndianRupee, RotateCcw, RotateCcwSquare, RotateCwSquare, Rotate3d, Ruler, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Sparkles, Spool, Star, Sun,
-  Thermometer, Trash2, TriangleAlert, Truck, Undo2, Upload, UserRound, Waves, Weight, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
+  Printer, ReceiptIndianRupee, RotateCcw, RotateCcwSquare, RotateCwSquare, Rotate3d, Ruler, ScanLine, Search, Shapes, ShieldCheck, ShoppingCart, SlidersHorizontal, Smartphone, Sparkles, Spool, Star, Sun,
+  Thermometer, Trash2, TriangleAlert, Truck, Undo2, Upload, UserRound, Wallet, Waves, Weight, Wrench, X, ZoomIn, ZoomOut, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -38,6 +38,9 @@ export const icons = {
   support: Headphones,
   securePayment: LockKeyhole,
   payment: CreditCard,
+  upi: Smartphone,
+  bank: Landmark,
+  wallet: Wallet,
   account: UserRound,
 
   // Pictures and 3D

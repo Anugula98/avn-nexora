@@ -12,7 +12,7 @@ from cart.services import get_cart_summary, missing_personal_text, pieces_by_var
 from catalog.services import get_variants_by_ids
 from checkout.models import CheckoutSession
 from checkout.sellers import get_default_seller
-from checkout.tax import TaxLineInput, calculate_gst_for_lines
+from checkout.tax import PAISA, TaxLineInput, calculate_gst_for_lines
 from integrations.shipping import ShippingProvider, get_shipping_provider
 from orders.models import Order
 from orders.services import create_order_from_cart
@@ -23,7 +23,12 @@ from promotions.services import (
     redeem_coupon,
 )
 from shipping.areas import delivery_area_problem
-from shipping.services import DEFAULT_WEIGHT_GRAMS, days_until_sent
+from shipping.services import (
+    DEFAULT_WEIGHT_GRAMS,
+    ask_courier,
+    days_until_sent,
+    price_without_courier,
+)
 
 
 class CheckoutChangedError(Exception):
@@ -102,18 +107,15 @@ def _compute_session_totals(
 
     if problem := delivery_area_problem(pin_code):
         raise ValidationError(problem)
+    weight_grams = _cart_weight_grams(items, variants_map)
     try:
-        svc = shipping_provider.check_serviceability(pin_code)
+        svc, rates = ask_courier(shipping_provider, pin_code, weight_grams=weight_grams)
         if not svc.serviceable:
             raise ValidationError(svc.reason)
-        rates = shipping_provider.get_rates(
-            pin_code, weight_grams=_cart_weight_grams(items, variants_map)
-        )
         shipping_inr = rates[0].rate_inr if rates else Decimal("0.00")
         estimated_days = rates[0].estimated_days if rates else svc.estimated_days
-    except (TimeoutError, OSError):
-        # Graceful degradation: fall back to configured flat-rate shipping when provider is down
-        shipping_inr = Decimal("149.00")
+    except OSError:  # the courier is down: the same price as on the product page
+        shipping_inr = price_without_courier(weight_grams)
         estimated_days = 5
     # The parcel leaves when the slowest product is ready.
     slowest = max(int(variants_map[int(i["variant_id"])]["lead_time_days"]) for i in items)
@@ -173,6 +175,7 @@ def _compute_session_totals(
             "price_inr": str(i["unit_price_inr"]),
             "stock_status": str(i["stock_status"]),
             "quantity": pieces[int(i["variant_id"])],
+            "name": ", ".join(filter(None, (str(i["product_name"]), str(i["title"])))),
         }
         for i in items
     }
@@ -267,16 +270,23 @@ def confirm_checkout_session(
         changes: list[str] = []
         for vid, new_info in new_snap.items():
             old_info = old_snap.get(vid)
+            name = new_info["name"]
             if not old_info:
-                changes.append(f"Item #{vid} was added to cart.")
+                changes.append(f"{name} was added to the cart.")
             else:
                 if old_info["price_inr"] != new_info["price_inr"]:
                     changes.append(
-                        f"Price for variant #{vid} changed from ₹{old_info['price_inr']} "
+                        f"{name}: the price changed from ₹{old_info['price_inr']} "
                         f"to ₹{new_info['price_inr']}."
                     )
                 if new_info["stock_status"] != "in_stock":
-                    changes.append(f"Variant #{vid} is out of stock.")
+                    changes.append(f"{name} is out of stock.")
+
+        # For example the delivery charge, when the courier went down or came back in between.
+        if not changes and totals["total_inr"].quantize(PAISA) != session.total_inr:
+            changes.append(
+                f"The total changed from ₹{session.total_inr} to ₹{totals['total_inr']}."
+            )
 
         if changes and not acknowledge_changes:
             session.subtotal_inr = totals["subtotal_inr"]
@@ -287,6 +297,7 @@ def confirm_checkout_session(
             session.tax_inr = totals["tax_inr"]
             session.shipping_inr = totals["shipping_inr"]
             session.total_inr = totals["total_inr"]
+            session.estimated_days = totals["estimated_days"]
             session.price_snapshot = new_snap
             session.save()
             changed_error = CheckoutChangedError(changes, session)

@@ -39,15 +39,15 @@ for (const [label, width, height] of [["phone", 390, 844], ["desktop", 1440, 900
     await page.getByRole("link", { name: /Proceed to Checkout/i }).click();
 
     await page.getByLabel("Email").fill(buyer.email);
-    await page.getByLabel("Recipient Name").fill(buyer.name);
-    await page.getByLabel("Phone").fill(buyer.phone);
-    await page.getByLabel("Address", { exact: true }).fill(buyer.line1);
+    await page.getByLabel("Full name").fill(buyer.name);
+    await page.getByLabel("Mobile number").fill(buyer.phone);
+    await page.getByLabel("Flat, house number and street").fill(buyer.line1);
     await page.getByLabel("City").fill(buyer.city);
     await page.getByLabel("State").selectOption(buyer.state);
-    await page.getByLabel("PIN Code").fill(buyer.pin);
-    await page.getByRole("button", { name: /Calculate total/i }).click();
-    await page.getByRole("button", { name: /Confirm Order/i }).click();
-    await expect(page.getByRole("heading", { name: "Order received" })).toBeVisible({ timeout: 20_000 });
+    await page.getByLabel("PIN code").fill(buyer.pin);
+    await page.getByRole("button", { name: "Continue to review" }).click();
+    await page.getByRole("button", { name: "Place order and pay" }).click();
+    await expect(page.getByRole("heading", { name: /^Pay ₹/ })).toBeVisible({ timeout: 20_000 });
     await payWithTestCheckout(page);
   });
 }

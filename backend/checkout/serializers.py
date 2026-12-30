@@ -1,7 +1,9 @@
 from copy import copy
+from datetime import date, timedelta
 from typing import Any
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils import timezone
 from rest_framework import serializers
 
 from checkout.models import SHOP_NAME, CheckoutSession, Seller
@@ -28,6 +30,8 @@ def public_seller(details: dict[str, Any], seller: Seller) -> dict[str, Any]:
 
 
 class CheckoutSessionSerializer(serializers.ModelSerializer):
+    expected_delivery_date = serializers.SerializerMethodField()
+
     class Meta:
         model = CheckoutSession
         fields = [
@@ -45,9 +49,14 @@ class CheckoutSessionSerializer(serializers.ModelSerializer):
             "shipping_inr",
             "total_inr",
             "estimated_days",
+            "expected_delivery_date",
             "status",
             "confirmed_order_id",
         ]
+
+    def get_expected_delivery_date(self, session: CheckoutSession) -> date:
+        """The day the order gets when it is placed today."""
+        return timezone.localdate() + timedelta(days=session.estimated_days)
 
 
 class PublicSellerSerializer(serializers.ModelSerializer):

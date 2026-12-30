@@ -13,11 +13,8 @@ class CheckoutPaymentSerializer(serializers.Serializer):
     checkout_key = serializers.CharField(allow_blank=True)
 
 
-class InitiatedPaymentSerializer(serializers.Serializer):
-    provider_order_id = serializers.CharField()
+class InitiatedPaymentSerializer(CheckoutPaymentSerializer):
     amount_inr = serializers.DecimalField(max_digits=12, decimal_places=2)
-    currency = serializers.CharField()
-    status = serializers.CharField()
 
 
 class VerifiedPaymentSerializer(serializers.Serializer):

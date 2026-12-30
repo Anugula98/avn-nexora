@@ -20,6 +20,8 @@ const order = (changes: Partial<CustomerOrderDetail> = {}): CustomerOrderDetail 
   shipping_address: { recipient_name: "DEMO Buyer", phone: "9876543210", line1: "1 DEMO Road", city: "Bengaluru", state: "Karnataka", pin_code: "560001" },
   status_history: [{ to_status: "paid", created_at: "2026-12-14T10:05:00Z" }],
   refunds: [],
+  can_pay_online: false,
+  customer_email: "buyer@demo.invalid",
   ...changes,
 });
 const tracking = (shipment: object | null = null) => ({ path: "/orders/AVN-1/tracking/", body: { order_number: "AVN-1", order_status: "paid", shipment } });
@@ -64,6 +66,23 @@ describe("order steps", () => {
 });
 
 describe("one order", () => {
+  it("lets the customer pay an order that is still unpaid, and only then", async () => {
+    const calls = mockApi([
+      { path: "/orders/AVN-1/", body: order({ status: "pending_payment", status_history: [], can_pay_online: true }) }, tracking(),
+      { method: "POST", path: "/payments/orders/AVN-1/initiate/", body: { provider_order_id: "order_1", amount_paise: 124700, currency: "INR", status: "created", checkout_key: "fake_e2e" } },
+    ]);
+    const { unmount } = render(<OrderDetails number="AVN-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Pay now, ₹1,247" }));
+    expect(await screen.findByRole("button", { name: "Simulate successful payment" })).toBeInTheDocument();
+    expect(calls.some((call) => call.path === "/payments/orders/AVN-1/initiate/")).toBe(true);
+    unmount();
+
+    mockApi([{ path: "/orders/AVN-1/", body: order() }, tracking()]);
+    render(<OrderDetails number="AVN-1" />);
+    await screen.findByRole("heading", { level: 1, name: "Order AVN-1" });
+    expect(screen.queryByRole("button", { name: /Pay now/ })).not.toBeInTheDocument();
+  });
+
   it("puts the items back in the cart with Order again", async () => {
     const calls = mockApi([
       { path: "/orders/AVN-1/", body: order() }, tracking(),

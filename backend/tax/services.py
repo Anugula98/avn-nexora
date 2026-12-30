@@ -293,7 +293,7 @@ def _build_resolved_payload(
     }
 
 
-def _resolve_jurisdiction(state_code_or_name: str) -> TaxJurisdiction | None:
+def resolve_jurisdiction(state_code_or_name: str) -> TaxJurisdiction | None:
     val = (state_code_or_name or "").strip()
     if not val:
         return None
@@ -313,8 +313,12 @@ def calculate_gst_breakdown(
     buyer_state: str = "Karnataka",
     tax_treatment: str = TaxTreatmentChoices.TAXABLE,
     discount_inr: Decimal = Decimal("0.00"),
+    jurisdictions: tuple[TaxJurisdiction | None, TaxJurisdiction | None] | None = None,
 ) -> dict[str, Any]:
-    """Compute Decimal-exact GST breakdown (inclusive/exclusive, CGST/SGST/UTGST/IGST, Cess)."""
+    """Compute Decimal-exact GST breakdown (inclusive/exclusive, CGST/SGST/UTGST/IGST, Cess).
+
+    ``jurisdictions``: the seller's and the buyer's, when the caller has many lines for them.
+    """
     gross_after_discount = max(
         Decimal("0.00"), Decimal(str(amount_inr)) - Decimal(str(discount_inr))
     )
@@ -340,8 +344,10 @@ def calculate_gst_breakdown(
         cess_amount = round_paisa(taxable_amount * cess / HUNDRED) if cess > 0 else Decimal("0.00")
         final_total = round_paisa(taxable_amount + gst_amount + cess_amount)
 
-    seller_jur = _resolve_jurisdiction(seller_state)
-    buyer_jur = _resolve_jurisdiction(buyer_state)
+    seller_jur, buyer_jur = jurisdictions or (
+        resolve_jurisdiction(seller_state),
+        resolve_jurisdiction(buyer_state),
+    )
     if seller_jur and buyer_jur:
         same_state = seller_jur.state_code == buyer_jur.state_code
         is_utgst = (

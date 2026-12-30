@@ -15,7 +15,7 @@ What must hold, and how each point is checked. Design: [security architecture](.
 | SEC-009 | Uploads are checked for type, size and viruses before use | Implemented; no test with a real scanner | `printing/tests/test_printing_analysis.py` |
 | SEC-010 | Customer files are private and opened only through short-lived links or with a login | Implemented | `common/tests/test_private_files.py` |
 | SEC-011 | Only HTTPS in production, with HSTS and secure cookies | Implemented, not checked in production | `manage.py check --deploy` in CI |
-| SEC-012 | No secret in the repository | One test key remains in the git history | [PROD-024](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-024) |
+| SEC-012 | No secret in the repository | One test key remains in the git history; its secret has expired since 2026-12-30 | [PROD-024](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-024) |
 | SEC-013 | No personal data in error reports, metrics and events | Implemented | `common/tests/test_outages.py`, `events/tests/test_events.py` |
 | SEC-014 | Important changes are in an audit log that nobody can edit | Implemented in the application | [Audit logging](AUDIT_LOGGING.md) |
 | SEC-015 | No known hole with a fix in libraries or images | Checked in CI | `pip-audit`, `npm audit`, Trivy |

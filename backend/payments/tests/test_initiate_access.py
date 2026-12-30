@@ -45,3 +45,6 @@ def test_the_order_token_still_starts_a_payment_with_the_fake_provider():
     )
     assert res.status_code == 200
     assert res.json()["amount_inr"] == "700.00"
+    assert res.json()["amount_paise"] == 70000
+    # Without real keys there is no payment window to open.
+    assert res.json()["checkout_key"] == ""

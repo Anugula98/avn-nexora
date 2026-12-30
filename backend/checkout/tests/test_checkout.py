@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from catalog.models import Brand, Category, Product, ProductVariant
 from checkout.models import Seller
+from integrations.shipping import FakeShippingProvider, ShippingRateQuote
 from inventory.models import Warehouse
 from inventory.services import adjust_stock
 from orders.models import Order
@@ -138,6 +139,9 @@ def test_price_change_blocks_silent_confirm_and_double_confirm_is_idempotent() -
     )
     assert sess_res.status_code == 201
     token = sess_res.json()["session_token"]
+    in_days = timedelta(days=sess_res.json()["estimated_days"])
+    promised = sess_res.json()["expected_delivery_date"]
+    assert promised == (timezone.localdate() + in_days).isoformat()
 
     # Price changes before confirm
     var.price_inr = Decimal("1200.00")
@@ -145,7 +149,9 @@ def test_price_change_blocks_silent_confirm_and_double_confirm_is_idempotent() -
 
     conflict = client.post(f"/api/v1/checkout/sessions/{token}/confirm/", {}, format="json")
     assert conflict.status_code == 409
-    assert len(conflict.json()["changes"]) == 1
+    [change] = conflict.json()["changes"]
+    assert change.startswith(var.product.name)
+    assert change.endswith("the price changed from ₹1000.00 to ₹1200.00.")
     assert Order.objects.count() == 0
 
     # Acknowledge changes -> creates 1 order; second confirm returns same order
@@ -155,6 +161,7 @@ def test_price_change_blocks_silent_confirm_and_double_confirm_is_idempotent() -
         format="json",
     )
     assert ok1.status_code == 200
+    assert ok1.json()["order"]["expected_delivery_date"] == promised
     ok2 = client.post(
         f"/api/v1/checkout/sessions/{token}/confirm/",
         {"acknowledge_changes": True},
@@ -238,3 +245,43 @@ def test_checkout_refuses_a_bad_state_or_pin_code(field: str, value: str) -> Non
         format="json",
     )
     assert res.status_code == 400
+
+
+def test_a_total_that_changed_since_the_summary_is_shown_before_the_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The courier went down in between: the order had another total than the customer saw."""
+    client = APIClient()
+    variant = _setup_checkout_cart(client)
+    variant.weight_grams = 4000
+    variant.save(update_fields=["weight_grams"])
+    body = {
+        "customer_email": "total@avnnexora.in",
+        "address": {
+            "recipient_name": "T",
+            "phone": "9999999999",
+            "line1": "1st Main",
+            "city": "Bengaluru",
+            "state": "Karnataka",
+            "pin_code": "560001",
+        },
+    }
+    seen = client.post("/api/v1/checkout/sessions/", body, format="json").json()
+    assert seen["shipping_inr"] == "199.00"
+
+    def cheaper(*args: object, **kwargs: object) -> list[ShippingRateQuote]:
+        return [ShippingRateQuote("Fake", Decimal("99.00"), 3)]
+
+    monkeypatch.setattr(FakeShippingProvider, "get_rates", cheaper)
+    confirm = f"/api/v1/checkout/sessions/{seen['session_token']}/confirm/"
+    refused = client.post(confirm, {}, format="json")
+    assert refused.status_code == 409
+    new_total = Decimal(seen["total_inr"]) - 100
+    assert refused.json()["changes"] == [
+        f"The total changed from \u20b9{seen['total_inr']} to \u20b9{new_total}."
+    ]
+    assert Order.objects.count() == 0
+
+    accepted = client.post(confirm, {"acknowledge_changes": True}, format="json")
+    assert accepted.status_code == 200
+    assert Order.objects.get().total_inr == new_total

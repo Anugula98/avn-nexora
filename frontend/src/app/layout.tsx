@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./pages.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { FooterSwitch } from "@/components/layout/FooterSwitch";
 import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { CheckoutFooter, Footer } from "@/components/layout/Footer";
 import { TestSiteNotice } from "@/components/layout/TestSiteNotice";
 import { WhatsAppButton } from "@/components/contact/WhatsAppButton";
 import { Toaster } from "@/components/ui/toast";
@@ -36,7 +37,9 @@ export default async function RootLayout({
           {isTestSite() && <TestSiteNotice />}
           <Header navigation={storefront?.navigation} productTypes={storefront?.productTypes} announcement={bannerAnnouncement(banners) ?? storefront?.announcement[0]} />
           <main id="main-content" tabIndex={-1} className="store-width flex-1 w-full py-8">{children}</main>
-          <Footer groups={storefront?.footer} published={policies} company={company} />
+          <FooterSwitch checkout={<CheckoutFooter published={policies} company={company} />}>
+            <Footer groups={storefront?.footer} published={policies} company={company} />
+          </FooterSwitch>
           <WhatsAppButton chat={company?.whatsapp} siteUrl={process.env.NEXT_PUBLIC_SITE_URL} />
           <Toaster />
         </ThemeProvider>

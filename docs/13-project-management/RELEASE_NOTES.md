@@ -12,6 +12,20 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Staff, weekly check:** early on Mondays the shop opens every active link and notes the result next to it. *Page not found* also shows on the admin home. The check never switches a link off. Instagram, Facebook, X and Pinterest do not tell robots whether a page exists, so they always show *Could not be checked*.
 - **Migrations:** `editorial.0014`, which only adds columns. The job *Check social media links* can be moved or switched off in *Scheduled jobs*.
 
+### 2026-12-30 (new checkout)
+
+- **Customers:** the checkout shows the products with pictures beside every step, saved addresses as cards, the expected delivery date before ordering, and one button per step. On a phone the total and the button stay at the bottom of the screen. While paying there is only a short header and footer.
+- **Customers, payment:** the last step says *Pay* with the amount instead of *Order received*. The customer picks UPI, card, net banking or wallet, and Razorpay's window opens there with the name, email and phone filled in. There are clear messages for a failed payment and for one the bank has not confirmed yet, and a page for the paid order. The page says that an unpaid order is cancelled after 30 minutes.
+- **Customers, orders:** the page of an unpaid order has a *Pay now* button. Company orders do not have it: they are paid by bank transfer.
+- **Fixed:** when a price changed during the checkout, the message named the product by a number. It says the name now.
+- **Technical:** the checkout session has `expected_delivery_date`, an order has `can_pay_online`, and starting a payment for an order also answers `amount_paise` and `checkout_key`. No migrations, no settings to change.
+
+### 2026-12-30 (the shop's alarms reach the owner)
+
+- **Fixed:** errors that the shop writes to its log (Razorpay or the courier does not answer, refused webhooks, a missing backup, a refund with an unknown outcome) never reached Sentry. Now they do, and Sentry mails the owner.
+- **Privacy:** ordinary log lines are no longer copied to Sentry, and email addresses in error messages are masked.
+- No migrations, no settings to change.
+
 ### 2026-12-29 (seller information page, manufacturer from the seller record)
 
 - **Customers:** a new page *Seller Information* (`/seller-information`), linked in the footer once the seller has an email address: company name, address, state, email, phone, support hours and whether the shop is registered for GST.
@@ -19,6 +33,13 @@ What changed, newest first. Nothing has been released to production yet; the ent
 - **Staff, seller:** optional *Complaints contact* and *Email for complaints*; empty ones are not shown. *Show the legal name in* has one more place, *Seller information page*, not ticked at first.
 - **Staff, warning:** saving a product, policy, About text or email with the seller's legal name in it shows a message that says whether customers will see the name. It never stops the saving.
 - **Migrations:** `catalog.0027` and `checkout.0018`, both only add columns with a default. No settings to change.
+
+### 2026-12-29 (checkout when the courier is silent)
+
+- **Fixed:** when the courier did not answer, every customer waited up to 30 seconds, and a few of them could stop the shop for everyone. Now the first waits about 8 seconds and the next ones not at all; Sentry tells the owner.
+- **Fixed:** the checkout then charged INR 149 for heavy parcels too. It charges the price for the weight now, as the product page says.
+- **Fixed:** when the total changed between the summary and the payment, for example the delivery charge, the order was made with another total than the customer had seen. The customer is asked first now.
+- **Faster:** fewer database questions for a cart with several products. No migrations, no settings to change.
 
 ### 2026-12-29 (emails when a delivery fails)
 
