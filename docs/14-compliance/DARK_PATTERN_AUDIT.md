@@ -22,4 +22,19 @@ State of the code: 2026-12-30. This is the evidence, not the declaration. The ow
 
 **Ask the lawyer:** reminders about a cart go to customers with a confirmed email until they unsubscribe. Is that enough consent under the DPDP Act, or must they agree first?
 
+## Before signing
+
+Home, a product page and the cart were seen on avnnexora.com on 2026-12-30. Ordering was paused, so look at the rest in the [final test](../11-devops/FINAL_TEST_AND_LAUNCH.md):
+
+- [ ] Delivery, review and payment steps of the checkout, as a guest and signed in
+- [ ] The form for a new account
+- [ ] A cart reminder and a review request as they arrive, with the unsubscribe link
+
+Then fill in the date and who checked it in the *Fair Shopping Declaration*, and publish it. Delete the line about the National Consumer Helpline until the partnership is confirmed. The footer shows the link by itself once the page is published.
+
+## To keep it true
+
+- Publish critical reviews too. Reject a review only when it is false, abusive or unlawful.
+- Name a product group *Best sellers* only when the sales figures show it.
+
 **Repeat** each year, and after a change to the checkout, the cart, the prices or the emails.

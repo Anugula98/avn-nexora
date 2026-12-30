@@ -6,6 +6,11 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (link to the Fair Shopping Declaration, two corrections in the policy texts)
+
+- **Customers:** the footer links the *Fair Shopping Declaration* once staff publish it.
+- **Staff, policies:** the texts of `prepare_policies` match what is published: free delivery no longer needs a coupon code, and 8 years for order records is the shop's own choice. No migrations, no settings to change.
+
 ### 2026-12-30 (ready for the lawyer: one command, a legal label, no box ticked beforehand)
 
 - **Staff, launch:** `python manage.py prepare_launch --complaints-name "..." --complaints-email "..."` shows the legal name on product, policy, seller and order pages and in the footer, saves the contact for complaints, adds the label template `legal-100x150`, saves the policy texts as drafts and lists what is still open: GSTIN, policies to publish, MRP, HSN, texts that sound like a toy. `--check` only lists and changes nothing. `--fill-mrp` gives products without an MRP their price with GST as MRP; settle the prices first. Safe to run again: what staff changed stays.
