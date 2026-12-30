@@ -33,11 +33,11 @@ How data is saved and brought back. For large losses see [disaster recovery](DIS
 
   | | Target | Needs |
   | --- | --- | --- |
-  | Most data that may be lost (RPO) | 15 minutes | Continuous backup by the database host (point-in-time restore). A nightly dump alone can lose a day |
+  | Most data that may be lost (RPO) | 4 hours (owner, 2026-12-30; before: 15 minutes) | A dump every 4 hours, copied off the server. 15 minutes would need continuous backup of the database |
   | Time until the shop works again (RTO) | 1 hour | Someone who is reached by the alert, and access to the database host |
 
-  The older 30-minute RTO assumed a person already at the keyboard. **Nothing implements the RPO
-  yet:** check the point-in-time restore window of the database plan.
+  The older 30-minute RTO assumed a person already at the keyboard. The Oracle server
+  meets the RPO since 2026-12-30 ([runbook, section 9](ORACLE_SERVER_RUNBOOK.md#9-backups)).
 - **Files:** invoices can be rebuilt from the database. Customer models, photos and attachments
   cannot: with Cloudinary, turn on its backup; with a disk, back up `PRIVATE_STORAGE_ROOT`.
 

@@ -9,17 +9,17 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 17 |
+| Open | 16 |
 | Open P0 | 1 |
-| Open P1 | 11 |
+| Open P1 | 10 |
 | Open P2 | 2 |
 | Open P3 | 3 |
-| Open, confirmed blockers | 11 |
+| Open, confirmed blockers | 10 |
 | Open, potential blockers that need a check | 1 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 96 |
+| Resolved | 97 |
 | Readiness areas not verified | 1 of 19 |
-| Readiness | 74% (14 of 19 areas pass) |
+| Readiness | 79% (15 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -27,8 +27,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund or parcel has gone through the system; a test order did on 2026-12-29, with test keys ([PROD-001](#prod-001), [PROD-003](#prod-003)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last ([every step](11-devops/FINAL_TEST_AND_LAUNCH.md)).
-3. The owner has not yet read the result of the restore, or accepted that up to a day of data can be lost ([PROD-008](#prod-008)).
-4. The published policy pages have no professional review ([PROD-006](#prod-006)).
+3. The published policy pages have no professional review ([PROD-006](#prod-006)).
 
 ### What has to happen first
 
@@ -75,7 +74,7 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Performance | NOT VERIFIED | Pages, the product list and the cart meet every target at 25 and at 50 visitors on the live server (2026-12-29); checkout under load not tested ([PROD-013](#prod-013)) |
 | Monitoring | PASS | Sentry mails errors since 2026-12-26 and outages of the API since 2026-12-29 ([PROD-011](#prod-011)). Outages of a worker, the database, the queue and the payments are reported too, each seen on the live server by 2026-12-30 ([PROD-009](#prod-009)) |
 | Logging | PASS | JSON logs without secrets, scanned on 2026-12-14 |
-| Backup and disaster recovery | FAIL | Nightly backups since 2026-12-22, restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the owner keeps a copy of the server's `.env` since 2026-12-30. The owner's word on the restore is open ([PROD-008](#prod-008)) |
+| Backup and disaster recovery | PASS | Backups every 4 hours since 2026-12-30 (before: nightly), restored and compared 2026-12-26; copies off the server since 2026-12-28, one restored from there; the owner keeps a copy of the server's `.env` since 2026-12-30. The owner read the result of the restore ([PROD-008](#prod-008)) |
 | Data privacy | FAIL | Export and deletion workflow implemented ([PROD-091](#prod-091)); data-protection review still open ([PROD-007](#prod-007)) |
 | Testing | PASS | All 11 CI jobs passed on commit `ef56d7a` on 2026-12-17 (run [50052152547](https://github.com/Anugula98/avn-nexora/actions/runs/50052152547)): backend, shop, browsers, build and scans. Load and live tests count under their own areas |
 | Operational readiness | FAIL | Guides exist; no named people. The stock count matches the shelf since 2026-12-30 ([PROD-072](#prod-072)) |
@@ -101,7 +100,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-003](#prod-003) | The app has never booked a real parcel | Confirmed blocker | Blocked | Operations lead |
 | [PROD-006](#prod-006) | No accountant or lawyer has checked the shop | Confirmed blocker | Blocked | Owner |
 | [PROD-007](#prod-007) | No data-protection review | Confirmed blocker | Blocked | Owner |
-| [PROD-008](#prod-008) | No backups and no restore of real size | Confirmed blocker | Blocked | Infrastructure lead |
 | [PROD-013](#prod-013) | Capacity is unknown | Confirmed blocker | Open | Engineering lead |
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
 | [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
@@ -130,6 +128,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | --- | --- | --- | --- |
 | [PROD-004](#prod-004) | No production email | P0 | Fixed 2026-12-29 |
 | [PROD-005](#prod-005) | No production file storage | P0 | Fixed 2026-12-26 |
+| [PROD-008](#prod-008) | No backups and no restore of real size | P1 | Fixed 2026-12-30 |
 | [PROD-009](#prod-009) | Outages were not rehearsed on a server | P1 | Fixed 2026-12-30 |
 | [PROD-010](#prod-010) | Rollback was not rehearsed on the server | P1 | Fixed 2026-12-29 |
 | [PROD-011](#prod-011) | Alerts reach nobody | P1 | Fixed 2026-12-29 |
@@ -395,7 +394,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | No backups and no restore of real size |
 | Priority | P1 |
 | Category | Backup |
-| Classification | Confirmed blocker |
+| Classification | Resolved blocker |
 | Description | No scheduled backup exists for production. |
 | Business impact | All orders could be lost |
 | Technical impact | Target is 15 minutes of data loss and 1 hour to restore; nothing provides it |
@@ -408,8 +407,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | [TC-109](10-testing/TEST_CASES.md) |
 | Acceptance criteria | A restore from an hour ago was compared and the owner read the result |
 | Responsible role | Infrastructure lead |
-| Status | Blocked |
-| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. 2026-12-30: the owner stored a copy of the server's `.env` in their password manager; it must be renewed after every change, also with the live keys. Backups run once a night, so up to a day of data can be lost, not the 15 minutes first aimed at. Still open: the owner reads the result of the restore and says whether a day is acceptable. 2026-12-29: Sentry is to mail when no backup has succeeded for 30 hours (`9481e42`); 2026-12-30: that message could not reach Sentry, see [PROD-009](#prod-009) |
+| Status | Resolved |
+| Resolution notes | The owner checks this personally. 2026-12-26, Oracle server: the newest nightly backup was restored into a throwaway database in 16 s; all 223 tables had the same row counts as the live one. 2026-12-28: backups run nightly and before each deploy, and are copied to a private Oracle bucket ([runbook, section 9](11-devops/ORACLE_SERVER_RUNBOOK.md)); the first copy was downloaded and equals the original. 2026-12-29: the copy `db-20261228T173851Z` was downloaded from the bucket and restored into a throwaway database in 10 s without errors. 2026-12-30: the owner stored a copy of the server's `.env` in their password manager; it must be renewed after every change, also with the live keys. Same day: the owner read the result of the restore and chose a backup every 4 hours instead of once a night. Changed on the live server at 07:17 UTC; the test run succeeded and its copy is in the bucket. So up to 4 hours of data can be lost, not the 15 minutes first aimed at. 2026-12-29: Sentry is to mail when no backup has succeeded for 30 hours (`9481e42`); 2026-12-30: that message could not reach Sentry, see [PROD-009](#prod-009) |
 
 ### PROD-009
 

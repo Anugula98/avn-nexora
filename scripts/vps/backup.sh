@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Backs up the VPS production stack: the database and the uploaded files (docs/11-devops/PRODUCTION_VPS.md).
-# Run from cron every night and by deploy.sh before every deploy.
+# Run from cron every 4 hours and by deploy.sh before every deploy.
 #
 # Settings, optional, in /etc/default/avn-backup:
 #   BACKUP_DIR=/var/backups/avn       where the copies are kept on this server
@@ -43,7 +43,7 @@ else
   echo "backup: WARNING no RCLONE_REMOTE, the copies are only on this server" >&2
 fi
 
-# For the alert when no backup succeeded for 30 hours (common/tasks.py). It must not fail a backup.
+# For the alert when no backup succeeded for 10 hours (common/tasks.py). It must not fail a backup.
 "${DC[@]}" exec -T backend python manage.py note_backup < /dev/null \
   || echo "backup: WARNING could not note this backup for the alert" >&2
 

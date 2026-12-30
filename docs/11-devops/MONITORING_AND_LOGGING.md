@@ -100,7 +100,7 @@ Every 5 minutes the scheduler (`celery_beat`) starts two small jobs (`common/tas
 | A missed check-in of `workers`, 10 to 15 minutes after the stop | The scheduler, `celery_worker` or Redis | `dc ps`, then `dc logs --tail 50 celery_beat celery_worker redis` |
 | *The 3D file worker (analysis_worker) gives no sign of life*, after 20 to 25 minutes | `analysis_worker`, or its queue is very long | `dc logs --tail 50 analysis_worker` |
 
-A missing backup is reported the same way: `scripts/vps/backup.sh` notes each success (`manage.py note_backup`), and `report_alive_task` logs *No backup has succeeded for more than 30 hours* once a day, which Sentry mails. Look in `/var/backups/avn/backup.log`. The first note comes with the first backup after the deploy of this version.
+A missing backup is reported the same way: `scripts/vps/backup.sh` notes each success (`manage.py note_backup`), and `report_alive_task` logs *No backup has succeeded for more than 10 hours* once a day, which Sentry mails. Look in `/var/backups/avn/backup.log`. The first note comes with the first backup after the deploy of this version.
 
 The monitor appears in Sentry with the first sign of life. The free plan includes one such monitor, so do not add a second one. Without `SENTRY_DSN` nothing is sent.
 
