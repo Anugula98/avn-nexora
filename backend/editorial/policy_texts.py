@@ -73,7 +73,7 @@ POLICY_TEXTS: dict[str, tuple[str, str]] = {
 <p>If you write to us on WhatsApp, WhatsApp (Meta) handles your number, messages and photos under its own privacy policy. We use them only to answer you. You can always use email instead.</p>
 <h2>5. How long we keep it</h2>
 <ul>
-<li>Orders, invoices and payment records: 8 years after the end of the financial year, as tax law requires.</li>
+<li>Orders, invoices and payment records: 8 years after the end of the financial year. This covers the shorter periods that tax law sets.</li>
 <li>Account data: until you delete your account or ask us to, unless the law requires us to keep it.</li>
 <li>Uploaded 3D files: {{upload_retention_days}} days, or longer while an open quote or order needs them.</li>
 <li>Pictures for personalised products, photos of returns and files you send to support: {{customer_file_retention_days}} days after the order or case ended.</li>
@@ -107,7 +107,7 @@ POLICY_TEXTS: dict[str, tuple[str, str]] = {
 <h2>3. Delivery time</h2>
 <p>Most orders arrive 5 to 10 days after you place them. The time depends on what you order and where you live. Checkout shows the date for your PIN code. If your order arrives later than that date, you may return it for a full refund, unless events outside our control caused the delay.</p>
 <h2>4. Charges</h2>
-<p>The shipping charge depends on the weight of your order and your PIN code. You see it at checkout before you pay. {{gst_delivery_statement}} When we have a free-shipping offer, it works with a coupon code.</p>
+<p>The shipping charge depends on the weight of your order and your PIN code. You see it at checkout before you pay. {{gst_delivery_statement}} If delivery is free for your order, checkout shows it before you pay.</p>
 <h2>5. Tracking</h2>
 <p>We email you when your order ships, with the tracking number. You can also see it under your order in your account, or on our Track Order page.</p>
 <h2>6. Damaged or incomplete parcels</h2>

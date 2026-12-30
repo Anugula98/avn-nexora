@@ -6,6 +6,10 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (two corrections in the policy texts)
+
+- **Staff, policies:** the texts of `prepare_policies` match what is published: free delivery no longer needs a coupon code, and 8 years for order records is the shop's own choice. No migrations, no settings to change.
+
 ### 2026-12-30 (GST registration and the rules of 2027)
 
 - **Customers, prices:** every price includes GST first; the price before GST stands below it for companies. The price filter counts with GST. A discount is measured from the lowest price of the 30 days before, never from MRP. While the seller has no GSTIN, nothing mentions GST, as before.

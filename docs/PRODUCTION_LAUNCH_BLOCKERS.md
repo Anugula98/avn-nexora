@@ -362,7 +362,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Both checklists are signed with name and date |
 | Responsible role | Owner |
 | Status | Blocked |
-| Resolution notes | 2026-12-29: the owner sells with the PAN until there is a GSTIN. 2026-12-29, decision of the owner: GST registration follows after the launch and is no condition for it; until then the invoice shows the PAN. The accountant advises on the timing, also for sales to other states. Still open: a review of the policy pages and the invoice |
+| Resolution notes | 2026-12-29: the owner sells with the PAN until there is a GSTIN. 2026-12-29, decision of the owner: GST registration follows after the launch and is no condition for it; until then the invoice shows the PAN. The accountant advises on the timing, also for sales to other states. 2026-12-30: the owner published the 2027 texts of terms, privacy, shipping, returns and warranty after a check by Claude against the code and published summaries of the rules, which is no legal advice. The E-Commerce Rules as amended also ask every shop, from 1 January 2027, for a yearly self-audit on dark patterns with a certificate on show, and for partnership with the National Consumer Helpline; both are missing, and the *Fair Shopping Declaration* stays a draft until then. Still open: a review of the policy pages and the invoice by professionals |
 
 ### PROD-007
 
