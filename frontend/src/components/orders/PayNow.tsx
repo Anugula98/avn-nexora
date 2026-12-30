@@ -11,7 +11,15 @@ import { ApiError, apiRequest } from "@/services/api";
 import type { CustomerOrderDetail } from "@/services/responses";
 
 /** For an order that was placed but not paid, for example because the customer closed the checkout. */
-export function PayNow({ order, onPaid }: { order: CustomerOrderDetail; onPaid: () => void }) {
+export function PayNow({ order, onPaid, text, children }: {
+  order: CustomerOrderDetail;
+  onPaid: () => void;
+  /** Instead of the usual explanation. */
+  text?: string;
+  /** Other things to do with the order. They go away while a payment is being checked. */
+  children?: React.ReactNode;
+}) {
+  const [waiting, setWaiting] = useState(false);
   const [payment, setPayment] = useState<CheckoutPayment | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -22,7 +30,7 @@ export function PayNow({ order, onPaid }: { order: CustomerOrderDetail; onPaid: 
     setBusy(true);
     setError("");
     try {
-      setPayment(await apiRequest<CheckoutPayment>(`/payments/orders/${encodeURIComponent(order.order_number)}/initiate/`, { method: "POST", body: "{}" }));
+      setPayment(await apiRequest<CheckoutPayment>(`/payments/orders/${encodeURIComponent(order.order_number)}/initiate/`, { method: "POST", body: JSON.stringify({ token: order.lookup_token }) }));
     } catch (failure) {
       setError(failure instanceof ApiError ? failure.message : "The payment could not start.");
     } finally {
@@ -31,11 +39,11 @@ export function PayNow({ order, onPaid }: { order: CustomerOrderDetail; onPaid: 
   }
 
   return (
-    <section aria-labelledby="pay-now" className="rounded-xl border border-amber-500/50 bg-[#151E2B] p-5">
+    <section aria-labelledby="pay-now" className="rounded-xl border border-amber-500/50 bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <h2 id="pay-now" className="text-lg font-bold text-white">This order is not paid yet</h2>
-          <p className="mt-1 text-sm text-slate-300">We start on it as soon as you pay. Unpaid orders are cancelled 30 minutes after they were placed.</p>
+          <h2 id="pay-now" className="text-lg font-bold">This order is not paid yet</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{text ?? "We start on it as soon as you pay. Unpaid orders are cancelled 30 minutes after they were placed."}</p>
         </div>
         {!payment && !paused && (
           <Button variant="cart" size="lg" loading={busy} onClick={start}>
@@ -49,11 +57,12 @@ export function PayNow({ order, onPaid }: { order: CustomerOrderDetail; onPaid: 
       {payment && (
         <div className="mt-4">
           <PaymentCheckout
-            startNow payment={payment} onPaid={onPaid}
+            startNow payment={payment} onPaid={onPaid} onWaiting={setWaiting}
             customer={address ? { name: address.recipient_name, email: order.customer_email, contact: address.phone } : undefined}
           />
         </div>
       )}
+      {!waiting && children}
     </section>
   );
 }

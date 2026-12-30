@@ -23,6 +23,7 @@ from common.addresses import clean_delivery_address
 from common.ordering import refuse_while_paused
 from integrations.payment import get_checkout_provider
 from orders.serializers import OrderSerializer
+from orders.services import UNPAID_ORDER_KEY
 from payments.services import checkout_payment_payload, initiate_payment
 
 
@@ -106,6 +107,8 @@ class CheckoutSessionConfirmView(APIView):
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
 
+        # The cart page finds the order again if the customer leaves before paying.
+        request.session[UNPAID_ORDER_KEY] = order.order_number
         if request.data.get("save_address") is True:
             session = CheckoutSession.objects.get(session_token=session_token)
             remember_delivery_address(user=request.user, address_data=session.address_json)
