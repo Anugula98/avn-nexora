@@ -108,7 +108,7 @@ describe("product card", () => {
     expect(screen.getByText("₹700")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
     await screen.findByText(/^Added .+, Colour 2 successfully to the cart\.$/);
-    expect(screen.getByText("4 in your cart. Cart total: ₹2,800")).toBeInTheDocument();
+    expect(screen.getByText("4 of this in your cart. Cart total: ₹2,800")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View cart" })).toHaveAttribute("href", "/cart");
     expect(screen.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
     expect(mocks.addToCart).toHaveBeenCalledWith(2, 2);

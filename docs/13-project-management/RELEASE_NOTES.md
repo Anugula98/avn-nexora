@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (two details in the cart popup)
+
+- **Customers, popup:** a filament without a picture shows as a spool in its colour, as in the cart, not as an icon.
+- **Customers, popup:** the count says *1 of this in your cart*, because the cart can hold other products too.
+- No migrations, no settings to change.
+
 ### 2026-12-30 (five improvements to cart, orders and emails)
 
 - **Customers, emails:** order emails name the same five stages as the order page: Order placed, Payment confirmed, Packed & Processed, Shipped, Delivered.

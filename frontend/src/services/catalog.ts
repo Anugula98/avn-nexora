@@ -352,6 +352,7 @@ export interface CompatibleProductItem {
   min_price_inr: string;
   gst_rate: string;
   default_variant_id: number | null;
+  colour_hex?: string;
   relationship: string;
   compatibility_status: "compatible" | "potential_compatible" | "incompatible" | "unknown";
   is_verified: boolean;

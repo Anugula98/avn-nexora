@@ -65,13 +65,15 @@ describe("the popup after adding", () => {
   const compatible = (items: object[]) => ({ path: "/catalog/products/demo-stand/compatible/", body: { product_slug: "demo-stand", verified_compatible: items } });
   const linked = {
     id: 9, name: "DEMO Filament", slug: "demo-filament", product_type: "filament", brand_name: "", image_url: "",
-    min_price_inr: "800.00", gst_rate: "0.00", default_variant_id: 90,
+    min_price_inr: "800.00", gst_rate: "0.00", default_variant_id: 90, colour_hex: "#112233",
   };
 
   it("suggests what staff linked to the product, and adds it", async () => {
     const calls = mockApi([compatible([linked]), { method: "POST", path: "/cart/items/", body: cart([line(), line({ line_id: 2, variant_id: 90, quantity: 1 })], { subtotal_inr: "1400.00" }) }]);
     show(cart([line()]));
     expect(await screen.findByText("Goes well with this")).toBeInTheDocument();
+    expect(document.querySelector<HTMLElement>(".spool-picture")?.style.getPropertyValue("--filament")).toBe("#112233");
+    expect(screen.getByText("2 of this in your cart. Cart total: ₹600")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Add/ }));
     expect(await screen.findByText("Added DEMO Filament successfully to the cart.")).toBeInTheDocument();
     expect(calls.find((call) => call.method === "POST")?.body).toEqual({ variant_id: 90, quantity: 1, add: true });

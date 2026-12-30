@@ -448,6 +448,7 @@ def _product_card_payload(
         "product_type": product.product_type,
         "brand_name": product.brand.name,
         "image_url": product.thumbnail_url or product.image_url,
+        "colour_hex": first_variant.colour_hex if first_variant else "",
         "min_price_inr": str(first_variant.effective_price_inr) if first_variant else "0.00",
         "gst_rate": str(sales_gst_rate(first_variant.gst_rate)) if first_variant else "0.00",
         "default_variant_id": first_variant.pk if first_variant else None,
