@@ -98,7 +98,7 @@ Nobody has confirmed these in writing.
 | --- | --- | --- |
 | Tax or legal text is wrong | Penalties, wrong invoices | Review by an accountant and a lawyer ([PROD-006](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-006)) |
 | The first live courier call fails | Orders cannot ship | One order to the owner's own address before opening ([PROD-003](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-003)) |
-| The background worker stops | No invoices, emails or refund checks | An alert of its own is still missing ([PROD-009](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)) |
+| The background worker stops | No invoices, emails or refund checks | Sentry mails the owner within about 10 minutes, tested 2026-12-29 ([PROD-009](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-009)) |
 | Data is lost | Orders and invoices gone | Continuous backup and a tested restore ([PROD-008](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-008)) |
 | Staff share the superuser account | No control over who did what | Fix the role permissions ([PROD-080](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-080)) |
 
