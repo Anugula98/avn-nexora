@@ -12,7 +12,7 @@ import { Card } from "@/components/ui/card";
 import { icons, productTypeIcons } from "@/components/ui/icons";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState, SignInNeeded } from "@/components/ui/states";
-import { toast } from "@/components/ui/toast";
+import { cartToast } from "@/components/ui/cartToast";
 import { formatPrice, gstSuffix } from "@/lib/price";
 import { ApiError } from "@/services/api";
 import { addToCart, getWishlist, removeFromWishlist, type WishlistItem } from "@/services/catalog";
@@ -46,11 +46,11 @@ export default function WishlistPage() {
   }
 
   async function handleMoveToCart(item: WishlistItem) {
-    const moved = await takeOff(item.variant_id, async () => {
-      await addToCart(item.variant_id, 1);
+    await takeOff(item.variant_id, async () => {
+      const cart = await addToCart(item.variant_id, 1);
+      cartToast(cart, item.variant_id, [item.product_name, item.title]);
       await removeFromWishlist(item.variant_id);
     }, "Could not move to cart.");
-    if (moved) toast({ text: `Added ${item.product_name}, ${item.title} to cart.`, link: { label: "View cart", href: "/cart" } });
   }
 
   return (

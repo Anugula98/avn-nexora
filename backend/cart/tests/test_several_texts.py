@@ -217,3 +217,27 @@ def test_a_return_names_the_text_that_comes_back(cart, bookmark) -> None:  # noq
     assert ask(ravi, 1).status_code == 201
     [(name, _)] = returned_items(ReturnRequest.objects.get())
     assert "“Ravi”" in name and name.endswith("x 1")
+
+
+def test_adding_again_adds_and_does_not_start_again(cart, bookmark) -> None:  # noqa: F811
+    """The shop's button: a second press is one more piece, up to the most for one order."""
+    assert put(cart, bookmark, personal_text="Kavya", add=True).status_code == 200
+    put(cart, bookmark, personal_text="Asha", quantity=2, add=True)
+    assert lines(cart) == {"Kavya": 2, "Ravi": 2, "Asha": 2}
+    refused = put(cart, bookmark, personal_text="Kavya", quantity=5, add=True)
+    assert refused.status_code == 400
+    assert f"already has 6 of {bookmark.product.name}" in refused.json()["detail"]
+    assert lines(cart) == {"Kavya": 2, "Ravi": 2, "Asha": 2}
+
+
+def test_adding_more_than_the_stock_says_what_the_cart_has(stocked: ProductVariant) -> None:
+    client = APIClient()
+    level = InventoryLevel.objects.get()
+    level.quantity_on_hand = 2
+    level.save()
+    body = {"variant_id": stocked.pk, "quantity": 1, "add": True, "personal_text": "Kavya"}
+    for _ in range(2):
+        assert client.post("/api/v1/cart/items/", body, format="json").status_code == 200
+    refused = client.post("/api/v1/cart/items/", body, format="json")
+    assert refused.status_code == 400 and "already has 2 of" in refused.json()["detail"]
+    assert lines(client) == {"Kavya": 2}

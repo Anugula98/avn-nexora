@@ -92,7 +92,7 @@ describe("one order", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Order again/ }));
     await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/cart"));
     expect(calls.filter((call) => call.path === "/cart/items/").map((call) => call.body)).toEqual([
-      { variant_id: 1, quantity: 1 }, { variant_id: 2, quantity: 2 },
+      { variant_id: 1, quantity: 1, add: true }, { variant_id: 2, quantity: 2, add: true },
     ]);
   });
 

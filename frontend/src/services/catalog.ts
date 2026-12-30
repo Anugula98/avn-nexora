@@ -424,11 +424,14 @@ function announceCartChange() {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(CART_CHANGED));
 }
 
-/** `personal_text` only for a personalised product: each text gets its own line in the cart. */
-export async function addToCart(variant_id: number, quantity = 1, personal_text?: string): Promise<CartSummary> {
+/**
+ * Puts more pieces in the cart, on top of what is there. `personal_text` only for a personalised
+ * product: each text gets its own line. Buy now passes `add` false: it orders exactly `quantity`.
+ */
+export async function addToCart(variant_id: number, quantity = 1, personal_text?: string, add = true): Promise<CartSummary> {
   const cart = await apiRequest<CartSummary>("/cart/items/", {
     method: "POST",
-    body: JSON.stringify({ variant_id, quantity, personal_text }),
+    body: JSON.stringify({ variant_id, quantity, personal_text, add }),
   });
   announceCartChange();
   return cart;
