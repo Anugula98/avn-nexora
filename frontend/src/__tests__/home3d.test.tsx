@@ -64,9 +64,9 @@ afterEach(() => {
 });
 
 describe("product mapping", () => {
-  it("measures the discount from MRP to the price with GST", () => {
+  it("keeps the MRP but takes no discount from it", () => {
     const [first] = mapProduct(product()).variants;
-    expect(first).toMatchObject({ price: 599, gstRate: 18, mrp: 1299, discount: 46 });
+    expect(first).toMatchObject({ price: 599, gstRate: 18, mrp: 1299, discount: 0 });
   });
 
   it("keeps variants without a colour value and tells repeated colours apart", () => {
@@ -96,7 +96,7 @@ describe("product card", () => {
 
   it("changes the 3D colour, SKU, price and stock with the swatch, and adds that variant to the cart", async () => {
     mocks.addToCart.mockResolvedValue({
-      subtotal_inr: "2800.00", items: [{ line_id: 1, variant_id: 2, quantity: 4, image_url: "", product_type: "filament" }],
+      subtotal_inr: "2800.00", items: [{ line_id: 1, variant_id: 2, quantity: 4, line_total_inr: "2800.00", gst_rate: "18.00", image_url: "", product_type: "filament" }],
     });
     const { container } = render(<><ProductCard product={product({ min_order_quantity: 2, variants: [
       variant(1), variant(2, { price_inr: "700.00" }), variant(3, { stock_status: "out_of_stock" }),
@@ -105,10 +105,10 @@ describe("product card", () => {
     fireEvent.click(screen.getByRole("button", { name: "Colour 2" }));
     expect(mocks.view.setColor).toHaveBeenLastCalledWith("#000002");
     expect(container.querySelector("article")).toHaveAttribute("data-sku", "SKU-2");
-    expect(screen.getByText("₹700")).toBeInTheDocument();
+    expect(screen.getByText("₹826")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
     await screen.findByText(/^Added .+, Colour 2 successfully to the cart\.$/);
-    expect(screen.getByText("4 of this in your cart. Cart total: ₹2,800")).toBeInTheDocument();
+    expect(screen.getByText("4 of this in your cart. Cart total: ₹3,304")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View cart" })).toHaveAttribute("href", "/cart");
     expect(screen.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
     expect(mocks.addToCart).toHaveBeenCalledWith(2, 2);
@@ -143,7 +143,7 @@ describe("product card", () => {
       variant(1, { colour: "", price_inr: "900.00", stock_status: "out_of_stock" }), variant(2, { colour: "", price_inr: "700.00" }),
     ] })} />);
     expect(screen.getByText("From")).toBeInTheDocument();
-    expect(screen.getByText("₹700")).toBeInTheDocument();
+    expect(screen.getByText("₹826")).toBeInTheDocument();
     expect(screen.getByText("In stock")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Add to cart/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /View options/ })).toHaveAttribute("href", "/products/pla-matte");

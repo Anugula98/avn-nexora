@@ -168,6 +168,7 @@ def _month(at) -> None:
     at(5, month=12)
 
 
+@pytest.mark.exact_money
 def test_totals_match_the_invoices_and_credit_notes_to_the_paisa(at) -> None:
     _month(at)
     data = _read(files.build_zip(_export(_user(ROLE_FINANCE))))
@@ -199,6 +200,7 @@ def test_totals_match_the_invoices_and_credit_notes_to_the_paisa(at) -> None:
             assert D(rows[-1][column]) == sum((D(r[column]) for r in rows[:-1]), D(0))
 
 
+@pytest.mark.exact_money
 def test_gst_summary_is_by_rate_and_place_of_supply(at) -> None:
     _month(at)
     rows = _read(files.build_zip(_export(_user(ROLE_FINANCE))))["gst_summary"][:-1]
@@ -210,11 +212,11 @@ def test_gst_summary_is_by_rate_and_place_of_supply(at) -> None:
     }
     here, there = "29-Karnataka", "27-Maharashtra"
     # 100.01 off 1000.00 is 33.34 a line, one paisa too much in total.
-    assert found["invoice", here, "18.00"] == ("299.99", "27.00", "27.00", "0.00")
-    assert found["invoice", here, "12.00"] == ("299.99", "18.00", "18.00", "0.00")
-    assert found["invoice", here, "5.00"] == ("300.00", "7.50", "7.50", "0.00")
+    assert found["invoice", here, "18.00"] == ("332.99", "29.97", "29.97", "0.00")
+    assert found["invoice", here, "12.00"] == ("332.99", "19.98", "19.98", "0.00")
+    assert found["invoice", here, "5.00"] == ("333.00", "8.33", "8.32", "0.00")
     assert found["invoice", here, "rounding"] == ("0.01", "0.00", "0.00", "0.00")
-    assert found["invoice", here, "shipping"] == ("99.00", "0.00", "0.00", "0.00")
+    assert ("invoice", here, "shipping") not in found  # delivery has the rates of the goods
     # "maharashtra" and "27" are one place.
     assert found["invoice", there, "18.00"] == ("999.99", "0.00", "0.00", "180.00")
     assert found["invoice", there, "0.00"] == ("50.00", "0.00", "0.00", "0.00")
@@ -224,6 +226,7 @@ def test_gst_summary_is_by_rate_and_place_of_supply(at) -> None:
     )
 
 
+@pytest.mark.exact_money
 def test_payments_refunds_and_gateway_reconciliation(at) -> None:
     _month(at)
     ReconciliationMismatch.objects.create(
@@ -267,12 +270,14 @@ def test_a_payment_counts_on_the_day_the_money_arrived(at) -> None:
     assert _read(files.build_zip(export))["payments"][0]["payment_date"] == "2026-11-01"
 
 
+@pytest.mark.exact_money
 def test_text_from_customers_cannot_run_as_a_formula_and_unicode_survives(at) -> None:
     _month(at)
     content = files.build_zip(_export(_user(ROLE_FINANCE)))
     assert _read(content)["sales_register"][0]["buyer_name"] == "'=1+1 Śrī"
 
 
+@pytest.mark.exact_money
 def test_files_that_disagree_are_not_handed_out(at, monkeypatch) -> None:
     _month(at)
     monkeypatch.setattr(files, "_by_rate", lambda invoice: {"18.00": [D(1)] * 4})

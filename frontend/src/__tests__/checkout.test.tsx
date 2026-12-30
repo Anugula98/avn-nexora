@@ -75,11 +75,24 @@ function fillAndContinue() {
 }
 
 const summary = () => within(screen.getByRole("complementary", { name: "Your order" }));
-const placeOrder = async () => fireEvent.click(await screen.findByRole("button", { name: "Place order and pay" }));
+const placeOrder = async () => {
+  const pay = await screen.findByRole("button", { name: "Place order and pay" });
+  fireEvent.click(screen.getByRole("checkbox", { name: /I am 18 or older/ }));
+  fireEvent.click(pay);
+};
 
 afterEach(() => { vi.unstubAllGlobals(); delete (window as { Razorpay?: unknown }).Razorpay; });
 
 describe("the steps", () => {
+  it("places no order before the customer accepts the terms", async () => {
+    const calls = mockApi([guestBadges, cart, calculated]);
+    render(<CheckoutPage />);
+    fillAndContinue();
+    fireEvent.click(await screen.findByRole("button", { name: "Place order and pay" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Tick the box to place the order.");
+    expect(calls.some((call) => call.path.endsWith("/confirm/"))).toBe(false);
+  });
+
   it("shows the products from the start, and the delivery date before the order is placed", async () => {
     mockApi([guestBadges, cart, calculated]);
     render(<CheckoutPage />);
@@ -217,7 +230,7 @@ describe("checkout totals and GST split", () => {
     expect(box.queryByText("IGST")).not.toBeInTheDocument();
     expect(box.getAllByText("₹81")).toHaveLength(2);
     expect(box.getByText("-₹100")).toBeInTheDocument();
-    expect(box.getByText("Delivery").nextSibling).toHaveTextContent("₹50");
+    expect(box.getByText("Delivery before GST").nextSibling).toHaveTextContent("₹50");
     const post = calls.find((c) => c.method === "POST" && c.path === "/checkout/sessions/");
     expect(post?.body).toMatchObject({ address: { pin_code: "560001", state: "Karnataka" } });
   });

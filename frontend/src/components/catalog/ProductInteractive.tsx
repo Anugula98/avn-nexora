@@ -10,8 +10,8 @@ import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { useOrderingPaused } from "@/hooks/useOrderingPaused";
-import { LowestPrice } from "@/components/ui/price";
-import { discountFromMrp, formatPrice, hasGst, priceWithGst } from "@/lib/price";
+import { BeforeGst, LowestPrice } from "@/components/ui/price";
+import { formatPrice, hasGst, priceWithGst, reduction } from "@/lib/price";
 import { keepClear } from "@/lib/keepClear";
 import { packLine, featuresOf } from "@/lib/productDetails";
 import { cn } from "@/lib/utils";
@@ -158,26 +158,23 @@ function PersonalText() {
 function PriceLines() {
   const { product, preview, selected } = useProductChoice();
   const { price_inr: price, gst_rate: rate, mrp_inr: mrp, prior_price_inr: prior } = selected!;
-  const discount = discountFromMrp(price, rate, mrp);
+  const full = priceWithGst(price, rate);
+  const discount = reduction(price, prior);
   const pack = packLine(product, selected!);
   const delivery = product.delivery_from_inr;
   return (
     <div aria-live="polite">
       <p className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5 text-muted-foreground">
-        <strong className={cn("font-display font-bold tracking-tight text-foreground", preview ? "text-3xl" : "text-[2.5rem]", "leading-none")}>{formatPrice(price)}</strong>
-        {hasGst(rate) && <span>+ GST</span>}
-        {discount > 0 && mrp && (
-          <>
-            <span>MRP <s>{formatPrice(mrp)}</s></span>
-            <span className="font-semibold text-success">You save {formatPrice(Number(mrp) - priceWithGst(price, rate))} ({discount}%)</span>
-          </>
-        )}
+        <strong className={cn("font-display font-bold tracking-tight text-foreground", preview ? "text-3xl" : "text-[2.5rem]", "leading-none")}>{formatPrice(full)}</strong>
+        {hasGst(rate) && <span>incl. GST</span>}
+        {Number(mrp) > full && <span>MRP {formatPrice(mrp!)} (incl. of all taxes)</span>}
+        {discount > 0 && <span className="font-semibold text-success">You save {formatPrice(priceWithGst(prior!, rate) - full)} ({discount}%)</span>}
       </p>
-      {hasGst(rate) && <p className="mt-2 text-[0.9375rem] text-muted-foreground">{formatPrice(priceWithGst(price, rate))} incl. GST</p>}
-      {discount > 0 && <LowestPrice amount={price} prior={prior} gstRate={rate} className="mt-2 text-[0.9375rem]" />}
+      <BeforeGst amount={price} gstRate={rate} className="mt-2 text-[0.9375rem]" />
+      {discount > 0 && <LowestPrice prior={prior!} gstRate={rate} className="mt-2 text-[0.9375rem]" />}
       {(pack || delivery) && (
         <p className="mt-2.5 text-[0.9375rem] text-muted-foreground">
-          {[pack, delivery && `Delivery from ${formatPrice(delivery)}`].filter(Boolean).map((text) => `${text}.`).join(" ")}
+          {[pack, delivery && `Delivery from ${formatPrice(priceWithGst(delivery, rate))}`].filter(Boolean).map((text) => `${text}.`).join(" ")}
         </p>
       )}
       {preview && <p className="mt-2 text-sm text-muted-foreground">SKU: <span className="font-semibold text-foreground">{selected!.sku}</span></p>}

@@ -1,18 +1,19 @@
 """How many spools a product holds, and what one spool costs in a pack.
 
-Read only: it repeats the prices of the shop and never sets one.
+Read only: it repeats the prices of the shop, with GST, and never sets one.
 """
 
 from __future__ import annotations
 
 import re
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from django.db.models import Prefetch
 
 from catalog.models import AttributeValue, Product, ProductVariant
 from catalog.services import public_products
+from checkout.sellers import charges_gst, sales_gst_rate
 from inventory.services import get_in_stock_variant_ids
 
 _PACK_WEIGHT = re.compile(r"\(\s*(\d+)\s*[×x]\s*([^)]+?)\s*spools?\s*\)", re.IGNORECASE)
@@ -58,7 +59,14 @@ def _label(product: Product) -> str:
 
 
 def _lowest_price(product: Product) -> Decimal | None:
-    prices = [variant.effective_price_inr for variant in product.variants.all()]
+    """With GST, as customers pay it."""
+    gst = charges_gst()
+    prices = [
+        (v.effective_price_inr * (100 + sales_gst_rate(v.gst_rate, gst=gst)) / 100).quantize(
+            Decimal("0.01"), ROUND_HALF_UP
+        )
+        for v in product.variants.all()
+    ]
     return min(prices) if prices else None
 
 

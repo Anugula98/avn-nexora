@@ -217,7 +217,10 @@ def send_manual_quote(
         gst_rate_percent = Decimal("0.00")
     subtotal = _round_inr(final_subtotal_inr)
     shipping = _round_inr(shipping_inr)
-    gst_amount = _round_inr(subtotal * (gst_rate_percent / HUNDRED))
+    # Delivery has the rate of the goods. Rounded apart, as on the invoice.
+    gst_amount = _round_inr(subtotal * (gst_rate_percent / HUNDRED)) + _round_inr(
+        shipping * (gst_rate_percent / HUNDRED)
+    )
     total = _round_inr(subtotal + gst_amount + shipping)
 
     settings_obj = QuotationSettings.get_solo()

@@ -45,6 +45,7 @@ it("offers the email again after signing up, for the address that signed up", as
   type(/^Email/, "new@example.com");
   type(/^Phone/, "9876543210");
   type(/^Password/, "long-enough-password");
+  fireEvent.click(screen.getByRole("checkbox", { name: /I am 18 or older/ }));
   fireEvent.click(screen.getByRole("button", { name: "Create account" }));
   await screen.findByRole("heading", { name: "Check your email" });
   fireEvent.click(button()!);

@@ -114,7 +114,9 @@ describe("checkout with saved addresses", () => {
   async function confirm() {
     fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: "buyer@demo.invalid" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
-    return screen.findByRole("button", { name: "Place order and pay" });
+    const pay = await screen.findByRole("button", { name: "Place order and pay" });
+    fireEvent.click(screen.getByRole("checkbox", { name: /I am 18 or older/ }));
+    return pay;
   }
 
   /** What was sent with the order. Not simply the last request: a slow page can still ask for something after it. */

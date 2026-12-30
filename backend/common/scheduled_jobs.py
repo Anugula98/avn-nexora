@@ -103,6 +103,12 @@ JOBS: dict[str, Job] = {
     "purge-old-ticket-files": Job(
         "Delete old support files", "Keeps the promise of the privacy page.", DAY
     ),
+    "purge-old-tickets": Job(
+        "Delete old support messages", "Keeps the promise of the privacy page.", DAY
+    ),
+    "forget-old-internet-addresses": Job(
+        "Forget old internet addresses", "Keeps the promise of the privacy page.", DAY
+    ),
     "purge-old-personalised-pictures": Job(
         "Delete old customer pictures", "Keeps the promise of the privacy page.", DAY
     ),

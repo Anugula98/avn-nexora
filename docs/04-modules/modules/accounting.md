@@ -79,7 +79,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [invoices](invoices.md), [payments](payments.md), [tax](tax.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md), [invoices](invoices.md), [payments](payments.md)
 - **Used by:** no other module
 - **Tests** in `backend/accounting/tests/`: `test_accounting_export.py`
 

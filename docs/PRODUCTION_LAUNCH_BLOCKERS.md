@@ -9,15 +9,15 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 16 |
+| Open | 15 |
 | Open P0 | 1 |
 | Open P1 | 9 |
-| Open P2 | 3 |
+| Open P2 | 2 |
 | Open P3 | 3 |
 | Open, confirmed blockers | 9 |
 | Open, potential blockers that need a check | 1 |
-| Open, non-blocking improvements | 6 |
-| Resolved | 97 |
+| Open, non-blocking improvements | 5 |
+| Resolved | 98 |
 | Readiness areas not verified | 1 of 19 |
 | Readiness | 79% (15 of 19 areas pass) |
 
@@ -111,7 +111,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | ID | Finding | Classification | Status | Responsible |
 | --- | --- | --- | --- | --- |
 | [PROD-025](#prod-025) | Staging is incomplete (after the launch) | Non-blocking improvement | Open | Owner, engineering |
-| [PROD-033](#prod-033) | GST on delivery charges (only once there is a GSTIN) | Non-blocking improvement | Open | Accountant |
 | [PROD-119](#prod-119) | Filaments have no photos | Non-blocking improvement | Open | Owner |
 
 ### P3: Improvement
@@ -149,6 +148,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | P1 | Fixed 2026-12-30 |
 | [PROD-032](#prod-032) | The API sleeps on the free plan | P1 | Fixed 2026-12-26 |
 | [PROD-034](#prod-034) | Staff could type order and payment statuses | P1 | Fixed 2026-12-12. Other records: [PROD-085](#prod-085) |
+| [PROD-033](#prod-033) | GST on delivery charges | P2 | Fixed 2026-12-30 |
 | [PROD-035](#prod-035) | Which document for a refund without an invoice? | P2 | Fixed 2026-12-29 |
 | [PROD-036](#prod-036) | A repeated refund could pay twice | P0 | Fixed 2026-12-13 |
 | [PROD-038](#prod-038) | Cancelling did not refund | P0 | Fixed 2026-12-13 |
@@ -969,7 +969,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | GST on delivery charges |
 | Priority | P2 |
 | Category | Tax |
-| Classification | Non-blocking improvement |
+| Classification | Resolved blocker |
 | Description | Delivery is charged without GST. With goods it usually has the rate of the goods. |
 | Business impact | Wrong tax after registration |
 | Technical impact | The rule is fixed in the checkout |
@@ -982,8 +982,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | Order in both states |
 | Acceptance criteria | The accountant agrees with a sample invoice |
 | Responsible role | Accountant |
-| Status | Open |
-| Resolution notes | Has no effect while there is no GSTIN. 2026-12-29, decision of the owner: no launch blocker. Settle it before a GSTIN is entered |
+| Status | Resolved |
+| Resolution notes | Has no effect while there is no GSTIN. 2026-12-29, decision of the owner: no launch blocker. Settle it before a GSTIN is entered. 2026-12-30, built for the rules of 2027: delivery has the rate of the goods; with several rates it is split by value. The accountant confirms it with a sample invoice |
 
 ### PROD-034
 

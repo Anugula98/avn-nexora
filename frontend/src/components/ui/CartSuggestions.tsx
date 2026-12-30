@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ProductPicture } from "@/components/account/ProductPicture";
 import { mapProduct, NEUTRAL_COLOUR } from "@/components/catalog/mapProduct";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, priceWithGst } from "@/lib/price";
 import { besideType } from "@/lib/suggestions";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
@@ -19,7 +19,8 @@ interface Suggestion {
   image: string;
   /** A filament without a picture shows a spool in this colour. */
   colour: string;
-  price: string;
+  /** With GST. */
+  price: number;
   many: boolean;
   /** Only for a product without anything to choose. */
   variantId: number | null;
@@ -36,7 +37,7 @@ async function find(added: CartItem, inCart: Set<string>): Promise<{ title: stri
       title: "Goes well with this",
       items: goesWell.map((item) => ({
         slug: item.slug, name: item.name, type: item.product_type, image: item.image_url, colour: item.colour_hex || NEUTRAL_COLOUR,
-        price: item.min_price_inr, many: false, variantId: item.default_variant_id,
+        price: priceWithGst(item.min_price_inr, item.gst_rate), many: false, variantId: item.default_variant_id,
       })),
     };
   }
@@ -51,11 +52,11 @@ async function find(added: CartItem, inCart: Set<string>): Promise<{ title: stri
     title: "You may also like",
     items: mixed.slice(0, SHOWN).map((item) => {
       const card = mapProduct(item);
-      const prices = card.variants.map((variant) => Number(variant.price));
+      const prices = card.variants.map((variant) => priceWithGst(variant.price, variant.gstRate));
       return {
         slug: item.slug, name: item.name, type: item.product_type, image: card.photo?.src ?? "",
         colour: (card.variants.find((variant) => variant.inStock) ?? card.variants[0]).hex ?? NEUTRAL_COLOUR,
-        price: String(Math.min(...prices)), many: new Set(prices).size > 1,
+        price: Math.min(...prices), many: new Set(prices).size > 1,
         variantId: item.variants.length === 1 && !item.personal_text_label ? item.variants[0].id : null,
       };
     }),

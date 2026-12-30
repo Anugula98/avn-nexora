@@ -77,6 +77,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | --- | --- | --- |
 | `read_attachment` | `support/services.py` | — |
 | `purge_old_ticket_files` | `support/services.py` | Delete the files of tickets that ended before ``older_than``; the ticket stays. |
+| `purge_old_tickets` | `support/services.py` | Delete tickets with their messages that ended before ``older_than``. |
 | `validate_ticket_attachment` | `support/services.py` | — |
 | `tickets_for_warranty_claims` | `support/services.py` | The tickets opened about each warranty claim, newest first. |
 | `create_ticket` | `support/services.py` | — |
@@ -94,12 +95,14 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `get_support_cockpit_report` | `support/services.py` | — |
 | `check_support_sla_breaches` | `support/tasks.py` | — |
 | `purge_old_ticket_files_task` | `support/tasks.py` | — |
+| `purge_old_tickets_task` | `support/tasks.py` | — |
 
 ### Scheduled jobs
 
 | Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `purge-old-ticket-files` | `support.tasks.purge_old_ticket_files_task` | daily at 04:30 (Indian time) |
+| `purge-old-tickets` | `support.tasks.purge_old_tickets_task` | daily at 04:40 (Indian time) |
 | `check-support-deadlines` | `support.tasks.check_support_sla_breaches` | every 900 s |
 
 ### API operations

@@ -193,7 +193,8 @@ class PolicyPage(Page):
             "These show the current details of the seller: {{company_name}}, {{legal_name}}, "
             "{{company_email}}, {{company_phone}}, {{company_address}} and {{support_hours}}. "
             "{{return_window_days}}, {{upload_retention_days}} and {{warranty_shipping}} show the "
-            "current setting from Django admin."
+            "current setting from Django admin. {{gst_statement}} follows the seller's GSTIN, and "
+            "{{complaints_name}} and {{complaints_email}} the complaints contact."
         ),
     )
 

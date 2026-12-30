@@ -1,4 +1,4 @@
-import { discountFromMrp } from "@/lib/price";
+import { priceWithGst, reduction } from "@/lib/price";
 import { resolvePublicBackendUrl } from "@/services/api";
 import type { Product, ProductVariant } from "@/services/catalog";
 
@@ -106,7 +106,6 @@ export function picturesOf(product: Product, variantId?: number): Product["media
 }
 
 function mapVariant(variant: ProductVariant, product: Product, repeated: Set<string>): CardVariant {
-  const discount = discountFromMrp(variant.price_inr, variant.gst_rate, variant.mrp_inr);
   return {
     id: variant.id,
     sku: variant.sku,
@@ -114,9 +113,9 @@ function mapVariant(variant: ProductVariant, product: Product, repeated: Set<str
     hex: HEX.test(variant.colour_hex) ? variant.colour_hex : null,
     price: Number(variant.price_inr),
     gstRate: Number(variant.gst_rate),
-    mrp: discount > 0 ? Number(variant.mrp_inr) : null,
+    mrp: Number(variant.mrp_inr) > priceWithGst(variant.price_inr, variant.gst_rate) ? Number(variant.mrp_inr) : null,
     prior: variant.prior_price_inr ? Number(variant.prior_price_inr) : null,
-    discount,
+    discount: reduction(variant.price_inr, variant.prior_price_inr),
     inStock: variant.stock_status === "in_stock",
     photo: photoOf(product.media.find((media) => media.variant_id === variant.id)),
   };

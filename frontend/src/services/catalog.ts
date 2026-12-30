@@ -1,5 +1,5 @@
 import { setOrderingPaused } from "@/lib/ordering";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, gstSuffix, priceWithGst, sumWithGst } from "@/lib/price";
 import { apiRequest, apiUrl } from "./api";
 
 export interface Brand {
@@ -194,25 +194,24 @@ export interface CartSummary {
   warnings: string[];
   /** Delivery for the cart's weight with our courier; null when it is priced only at checkout. */
   delivery_from_inr?: string | null;
-  /** Delivery is free from this subtotal on; null when it never is. */
+  /** Delivery is free from this subtotal on, with GST; null when it never is. */
   free_delivery_from_inr?: string | null;
 }
 
 /** How many rupees are missing for free delivery: 0 when it is free, null when the shop never sends for free. */
 export function missingForFreeDelivery(cart: CartSummary): number | null {
   const from = Number(cart.free_delivery_from_inr);
-  return from > 0 ? Math.max(0, from - Number(cart.subtotal_inr)) : null;
+  return from > 0 ? Math.max(0, Math.round((from - sumWithGst(cart.items)) * 100) / 100) : null;
 }
 
 /** "Delivery ₹229, confirmed at checkout" for a cart, or the plain checkout note without a price. */
-export function cartDeliveryNote(cart: CartSummary, gst: boolean): string {
-  if (missingForFreeDelivery(cart) === 0) return `Delivery is free.${gst ? " GST is added at checkout." : ""}`;
-  const extras = gst ? "GST is" : "";
+export function cartDeliveryNote(cart: CartSummary): string {
+  if (missingForFreeDelivery(cart) === 0) return "Delivery is free.";
   if (cart.delivery_from_inr) {
-    const price = formatPrice(cart.delivery_from_inr);
-    return `Delivery about ${price} for this weight, confirmed at checkout.${extras ? ` ${extras} added at checkout.` : ""}`;
+    const rate = Math.max(0, ...cart.items.map((item) => Number(item.gst_rate))); // delivery has the rate of the goods
+    return `Delivery about ${formatPrice(priceWithGst(cart.delivery_from_inr, rate))}${gstSuffix(rate)} for this weight, confirmed at checkout.`;
   }
-  return `${gst ? "GST and shipping are" : "Shipping is"} added at checkout.`;
+  return "Shipping is added at checkout.";
 }
 
 export interface CartBadges {

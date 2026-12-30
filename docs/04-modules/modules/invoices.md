@@ -72,6 +72,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `render_document` | `invoices/pdf.py` | The document as a PDF of as many pages as it needs. |
 | `get_financial_year` | `invoices/services.py` | Return Indian financial year string (April–March), e.g., '2026-27'. |
 | `next_sequential_number` | `invoices/services.py` | Generate gap-free sequential invoice or credit note number under concurrency. |
+| `place_of_supply` | `invoices/services.py` | "29-Karnataka" for every way the state was written: rule 46 asks for name and code. |
+| `taxed_delivery` | `invoices/services.py` | The delivery charge by GST rate; empty when no GST was charged on it. |
 | `render_invoice_pdf` | `invoices/services.py` | The invoice as a PDF, from the stored record only, so it can be made again unchanged. |
 | `read_invoice_pdf` | `invoices/services.py` | The stored PDF, or the same one rebuilt when its file is gone (hosts may wipe the disk). |
 | `issue_invoice_for_order` | `invoices/services.py` | Idempotently issue an immutable GST invoice PDF for a paid order. |
@@ -107,7 +109,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [events](events.md), [notifications](notifications.md), [orders](orders.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [events](events.md), [notifications](notifications.md), [orders](orders.md), [tax](tax.md)
 - **Used by:** [accounting](accounting.md), [accounts](accounts.md), [b2b](b2b.md), [notifications](notifications.md), [orders](orders.md), [payments](payments.md), [tax](tax.md)
 - **Tests** in `backend/invoices/tests/`: `test_bulk_download.py`, `test_documents.py`, `test_invoices.py`
 

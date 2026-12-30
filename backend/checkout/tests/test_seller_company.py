@@ -22,6 +22,7 @@ from invoices.services import (
     _company_name,
     _seller_lines,
     _seller_name,
+    _seller_owner,
     _seller_tax_number,
 )
 from notifications.services import dispatch_notification
@@ -130,17 +131,17 @@ def test_policies_and_emails_use_the_seller(seller) -> None:
 def test_the_invoice_names_the_company_and_the_legal_seller(seller) -> None:
     kept = seller_snapshot(seller)
     assert _seller_name(kept) == "Asha & Co (Asha Rao)"
-    owner, tax_number = "Legal name: Asha Rao", _seller_tax_number(kept)
-    assert _company_name(kept) == "Asha & Co"
+    tax_number = _seller_tax_number(kept)
+    # Two names in one size (E-Commerce Rules 2020, rule 4(14)).
+    assert (_company_name(kept), _seller_owner(kept)) == ("Asha & Co", "Asha Rao")
     assert _seller_lines(kept) == [
-        "Legal name: Asha Rao",
         "1 Main Road, Bengaluru 560001",
         tax_number,
         "shop@example.com | +91 98765 43210",
     ]
     for name in ("contact_email", "contact_phone"):  # an invoice from before
         kept.pop(name)
-    assert (_seller_name(kept), _seller_lines(kept)) == ("Asha Rao", [owner, tax_number])
+    assert (_seller_name(kept), _seller_lines(kept)) == ("Asha Rao", [tax_number])
 
 
 def test_the_invoice_shows_the_pan_until_there_is_a_gstin(seller) -> None:

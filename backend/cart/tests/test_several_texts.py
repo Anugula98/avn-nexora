@@ -174,6 +174,7 @@ def test_the_pack_price_counts_all_texts(cart, bookmark) -> None:  # noqa: F811
     assert {line.unit_price_inr for line in order(cart).lines.all()} == {Decimal("150")}
 
 
+@pytest.mark.exact_money
 @pytest.mark.parametrize(("kind", "value", "total"), [
     (Coupon.TYPE_PERCENTAGE, "10", "537.30"), (Coupon.TYPE_FIXED, "100", "497.00"),
 ])
@@ -192,7 +193,7 @@ def test_a_coupon_and_gst_are_counted_once(cart, kind, value, total) -> None:
     assert taxable == Decimal(total)
     rate = placed.lines.all()[0].gst_rate
     assert rate > 0
-    assert abs(placed.tax_inr - taxable * rate / 100) <= Decimal("0.02")
+    assert abs(placed.tax_inr - (taxable + placed.shipping_inr) * rate / 100) <= Decimal("0.02")
     assert placed.total_inr == taxable + placed.tax_inr + placed.shipping_inr
 
 

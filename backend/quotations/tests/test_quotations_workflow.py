@@ -171,7 +171,7 @@ def test_full_quotation_to_paid_job_and_invoice(
         )
     assert send_res.status_code == 200
     assert send_res.json()["status"] == QuoteRequest.STATUS_QUOTED
-    assert send_res.json()["final_total_inr"] == "1260.00"
+    assert send_res.json()["final_total_inr"] == "1274.40"  # 18% also on the delivery of 80.00
     assert len(mail.outbox) == 1
 
     # 4. Customer requests revision, manager re-quotes, customer accepts

@@ -1,35 +1,40 @@
 import { cn } from "@/lib/utils";
-import { discountFromMrp, formatPrice, gstSuffix, hasGst, priceWithGst } from "@/lib/price";
+import { formatPrice, hasGst, priceWithGst, reduction } from "@/lib/price";
 
 /**
  * Goes with every price reduction (E-Commerce Rules 2020, rule 4(13), from 1 January 2027).
- * Without an earlier price the product never cost anything else, so its lowest price is this one.
+ * All prices here are before GST, as the catalogue has them, and shown with it.
  */
-export function LowestPrice({ amount, prior, gstRate, className }: {
-  amount: number | string;
+export function LowestPrice({ prior, gstRate, className }: {
   /** The lowest price in the 30 days before the present one began. */
-  prior?: number | string | null;
+  prior: number | string;
   gstRate: number | string;
   className?: string;
 }) {
   return (
     <p className={cn("text-sm text-muted-foreground", className)}>
-      {prior ? "Lowest price in the 30 days before" : "Lowest price in the last 30 days"}:{" "}
-      {formatPrice(prior || amount)}{gstSuffix(gstRate)}
+      Lowest price in the 30 days before: {formatPrice(priceWithGst(prior, gstRate))}
     </p>
   );
 }
 
+/** For companies, which get the GST back. Nothing while the seller is not registered. */
+export function BeforeGst({ amount, gstRate, className }: { amount: number | string; gstRate: number | string; className?: string }) {
+  if (!hasGst(gstRate)) return null;
+  return <p className={cn("text-sm text-muted-foreground", className)}>{formatPrice(amount)} + {Number(gstRate)}% GST</p>;
+}
+
 /**
- * A catalogue price, which is before GST: the price, MRP, discount, and what it comes to with GST.
- * The rate is 0 while the seller is not registered for GST; then GST is not mentioned.
+ * A catalogue price: what the customer pays with GST, then the MRP, a reduction, and the price
+ * before GST. The rate is 0 while the seller is not registered; then GST is not mentioned.
  */
 export function Price({ amount, gstRate, mrp, prior, from = false, showDiscount = true, size = "default", className }: {
+  /** Before GST. */
   amount: number | string;
   gstRate: number | string;
   /** MRP includes all taxes. It is shown only when it is above the price with GST. */
   mrp?: number | string | null;
-  /** The lowest price in the 30 days before this one; shown together with a discount. */
+  /** The lowest price in the 30 days before this one, before GST. */
   prior?: number | string | null;
   /** For several prices: "From ₹1,299". */
   from?: boolean;
@@ -38,26 +43,21 @@ export function Price({ amount, gstRate, mrp, prior, from = false, showDiscount 
   size?: "default" | "large";
   className?: string;
 }) {
-  const discount = discountFromMrp(amount, gstRate, mrp);
+  const full = priceWithGst(amount, gstRate);
+  const discount = reduction(amount, prior);
   return (
     <div className={className}>
       <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
         {from && <span>From </span>}
         <strong className={cn("font-display font-bold text-foreground", size === "large" ? "text-3xl" : "text-xl")}>
-          {formatPrice(amount)}
+          {formatPrice(full)}
         </strong>{" "}
-        {hasGst(gstRate) && <span>+ GST</span>}{" "}
-        {discount > 0 && mrp && (
-          <>
-            <span>MRP <s>{formatPrice(mrp)}</s></span>{" "}
-            {showDiscount && <span className="font-semibold text-success">{discount}% off</span>}
-          </>
-        )}
+        {hasGst(gstRate) && <span>incl. GST</span>}{" "}
+        {discount > 0 && showDiscount && <span className="font-semibold text-success">{discount}% off</span>}
       </p>{" "}
-      {hasGst(gstRate) && (
-        <p className="mt-1 text-sm text-muted-foreground">{formatPrice(priceWithGst(amount, gstRate))} incl. GST</p>
-      )}
-      {discount > 0 && <LowestPrice amount={amount} prior={prior} gstRate={gstRate} className="mt-1" />}
+      {Number(mrp) > full && <p className="mt-1 text-sm text-muted-foreground">MRP {formatPrice(mrp!)} (incl. of all taxes)</p>}{" "}
+      <BeforeGst amount={amount} gstRate={gstRate} className="mt-1" />
+      {discount > 0 && prior && <LowestPrice prior={prior} gstRate={gstRate} className="mt-1" />}
     </div>
   );
 }

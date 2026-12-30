@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { icons } from "@/components/ui/icons";
 import { formatDate } from "@/lib/date";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, gstSuffix, priceWithGst } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError, apiRequest, withQuery } from "@/services/api";
 import type { DeliveryEstimate } from "@/services/responses";
@@ -11,12 +11,12 @@ import { useProductChoice } from "./ProductChoice";
 
 type Answer = { tone: "good" | "bad"; text: string; load: string };
 
-function describe(estimate: DeliveryEstimate): string {
+function describe(estimate: DeliveryEstimate, gstRate: string): string {
   const { expected_delivery_date: date, estimated_days: days, shipping_inr: cost } = estimate;
   const time = days ? `${days} ${days === 1 ? "day" : "days"}` : "";
   const arrival = date ? `Arrives by ${formatDate(date)}${time && ` (${time})`}.`
     : time ? `Arrives in about ${time}.` : `We deliver to ${estimate.pin_code}.`;
-  return `${arrival}${cost ? ` Shipping ${formatPrice(cost)}.` : ""}`;
+  return `${arrival}${cost ? ` Shipping ${formatPrice(priceWithGst(cost, gstRate))}${gstSuffix(gstRate)}.` : ""}`;
 }
 
 /** Stock, the time to send it, and the delivery date for a PIN code. */
@@ -46,7 +46,7 @@ export function DeliveryCheck() {
         weight_grams: weight ? weight * quantity : undefined,
       }));
       setAnswer(estimate.serviceable
-        ? { tone: "good", text: describe(estimate), load }
+        ? { tone: "good", text: describe(estimate, selected?.gst_rate ?? "0"), load }
         : { tone: "bad", text: estimate.reason || `We cannot deliver to ${pin}.`, load });
     } catch (failure) {
       setAnswer({

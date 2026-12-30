@@ -892,7 +892,7 @@ Open a support ticket.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `support.views.CustomerTicketListCreateView` |
 | Services | `support.services.create_ticket` |
-| Related tables | `audit.AuditLog`, `support.SupportTicket`, `support.TicketAssignmentRule`, `support.TicketMessage` |
+| Related tables | `audit.AuditLog`, `notifications.NotificationLog`, `support.SupportTicket`, `support.TicketAssignmentRule`, `support.TicketMessage` |
 | Called by | `frontend/src/components/support/SupportCenter.tsx` |
 
 **Request body** (`application/json`)

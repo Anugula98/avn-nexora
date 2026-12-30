@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Iterable, Mapping
 from decimal import Decimal
@@ -12,7 +13,7 @@ from django.db import IntegrityError, transaction
 from django.utils.html import escape
 
 from audit.services import record_audit_event
-from checkout.models import Seller, SellerSignature
+from checkout.models import Seller, SellerSignature, is_sample_gstin
 
 #: Edited values that must not be copied into the audit log.
 PRIVATE_FIELDS = (
@@ -246,6 +247,12 @@ def order_alert_recipients() -> list[str]:
         return []
     chosen = [part.strip() for part in seller.order_alert_emails.split(",") if part.strip()]
     return list(dict.fromkeys(chosen)) or [seller.contact_email]
+
+
+def sample_gstin_takes_money() -> bool:
+    """A made-up GSTIN with Razorpay's live keys: customers would pay GST to nobody."""
+    key = os.environ.get("RAZORPAY_KEY_ID", "").strip()
+    return key.startswith("rzp_live_") and is_sample_gstin(current_seller().gstin)
 
 
 def charges_gst() -> bool:

@@ -8,7 +8,7 @@ Rules the software enforces today. "Setting" means staff can change the value in
 | BR-R02 | Superusers and the roles Super Admin, Admin, Finance, Order Manager, Quotation Manager and Support Agent must use two-step login. Each code works once | Code | `accounts/rbac.py`, `accounts/two_step.py` |
 | BR-R03 | Audit entries cannot be changed or deleted in the application | Code | `audit/models.py` |
 | BR-R04 | GST is split into CGST and SGST inside the seller's state, and is IGST outside it | Code | `checkout/tax.py` |
-| BR-R05 | Catalogue prices exclude GST. The shop shows this and adds GST at checkout (owner, 2026-12-16) | Code | `checkout/services.py` |
+| BR-R05 | Catalogue prices are stored without GST. Customers always see the price with GST first (rules of 2027, 2026-12-30; replaces 2026-12-16) | Code | `checkout/services.py` |
 | BR-R06 | Money is calculated in decimals and rounded half up to the paisa | Code | `checkout/tax.py`, `pricing/calculator.py` |
 | BR-R07 | While the seller has no GSTIN, no GST is charged or shown, and the document is called *INVOICE*. The seller needs a GSTIN or a PAN; a GSTIN must pass its check digit (owner, 2026-12-21) | Setting: *Sellers*, GST registration | `checkout/services.py`, `invoices/services.py` |
 | BR-R08 | A coupon counts as used when the order is placed. Cancelling before payment gives it back | Code | `promotions/services.py` |
@@ -38,7 +38,6 @@ Rules the software enforces today. "Setting" means staff can change the value in
 
 ## Decisions still needed
 
-- GST on the shipping charge ([PROD-033](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-033))
 - Prefix of the invoice number: `INV` is used now, at most 3 characters ([PROD-047](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-047))
 - When a company order on credit gets its invoice ([PROD-054](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-054))
 - Order status after a partial refund ([PROD-029](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-029))

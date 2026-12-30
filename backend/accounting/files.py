@@ -21,8 +21,8 @@ from django.utils import timezone
 
 from accounting.models import AccountingExport
 from invoices.models import CreditNote, Invoice
+from invoices.services import place_of_supply, taxed_delivery
 from payments.models import Payment, ReconciliationMismatch, Refund
-from tax.states import GST_STATES, state_key
 
 INDIA = ZoneInfo("Asia/Kolkata")
 PAISA = Decimal("0.01")
@@ -49,14 +49,14 @@ COLUMNS: dict[str, dict[str, str]] = {
         "cgst_inr": "CGST",
         "sgst_inr": "SGST or UTGST",
         "igst_inr": "IGST",
-        "tax_inr": "CGST + SGST + IGST",
+        "tax_inr": "CGST + SGST + IGST, also on shipping",
         "shipping_inr": "Shipping charged, without GST",
         "total_inr": "Invoice total",
     },
     "gst_summary": {
         "document_type": "invoice or credit_note (credit notes are negative)",
         "place_of_supply": "State code and name",
-        "gst_rate": "GST percent; 'shipping' or 'rounding' for amounts that have no rate",
+        "gst_rate": "GST percent, delivery included; 'shipping' or 'rounding': no rate",
         "taxable_inr": "Value without GST",
         "cgst_inr": "CGST",
         "sgst_inr": "SGST or UTGST",
@@ -179,15 +179,6 @@ def _day(moment: datetime) -> str:
     return moment.astimezone(INDIA).date().isoformat()
 
 
-def _place(raw: str) -> str:
-    """ "29-Karnataka" for every way the state was written."""
-    key = state_key(raw)
-    for code, name in GST_STATES.items():
-        if name.lower() == key:
-            return f"{code}-{name}"
-    return raw
-
-
 def _share(amount: Decimal, weights: list[Decimal]) -> list[Decimal]:
     """Split an amount in proportion, so that the parts add up to it exactly."""
     total = sum(weights, ZERO)
@@ -205,18 +196,23 @@ def _by_rate(invoice: Invoice) -> dict[str, list[Decimal]]:
     def add(rate: str, *parts: Decimal) -> None:
         result[rate] = [a + b for a, b in zip(result[rate], parts, strict=True)]
 
-    for line in invoice.lines_snapshot:
-        # As tax.services.calculate_gst_breakdown does it for each line.
-        taxable, rate = Decimal(line["taxable_value_inr"]), Decimal(line["gst_rate"])
+    def add_taxed(taxable: Decimal, rate: Decimal) -> None:
         tax = (taxable * rate / 100).quantize(PAISA, rounding=ROUND_HALF_UP)
         if invoice.igst_inr:
             add(f"{rate:.2f}", taxable, ZERO, ZERO, tax)
         else:
             cgst = (tax / 2).quantize(PAISA, rounding=ROUND_HALF_UP)
             add(f"{rate:.2f}", taxable, cgst, tax - cgst, ZERO)
+
+    for line in invoice.lines_snapshot:
+        # As tax.services.calculate_gst_breakdown does it for each line.
+        add_taxed(Decimal(line["taxable_value_inr"]), Decimal(line["gst_rate"]))
+    delivery = taxed_delivery(invoice)
+    for rate, part in delivery.items():
+        add_taxed(part, rate)
     # The invoice decides. A discount split over lines can be a paisa off; show it, don't hide it.
     actual = (
-        invoice.subtotal_inr - invoice.discount_inr,
+        invoice.subtotal_inr - invoice.discount_inr + sum(delivery.values(), ZERO),
         invoice.cgst_inr,
         invoice.sgst_inr,
         invoice.igst_inr,
@@ -225,7 +221,7 @@ def _by_rate(invoice: Invoice) -> dict[str, list[Decimal]]:
     rounding = [a - f for a, f in zip(actual, found, strict=True)]
     if any(rounding):
         add("rounding", *rounding)
-    if invoice.shipping_inr:
+    if invoice.shipping_inr and not delivery:
         add("shipping", invoice.shipping_inr, ZERO, ZERO, ZERO)
     return result
 
@@ -235,7 +231,7 @@ def _gst_summary(records: Records) -> Iterable[dict[str, Any]]:
 
     def add(document: str, invoice: Invoice, rates: dict[str, list[Decimal]]) -> None:
         for rate, parts in rates.items():
-            key = (document, _place(invoice.place_of_supply), rate)
+            key = (document, place_of_supply(invoice.place_of_supply), rate)
             groups[key] = [a + b for a, b in zip(groups[key], parts, strict=True)]
 
     for invoice in records.invoices:
@@ -318,7 +314,7 @@ def build_rows(records: Records) -> dict[str, list[dict[str, Any]]]:
                 "order_number": i.order.order_number,
                 "buyer_name": i.buyer_snapshot.get("recipient_name", ""),
                 "buyer_gstin": i.buyer_gstin,
-                "place_of_supply": _place(i.place_of_supply),
+                "place_of_supply": place_of_supply(i.place_of_supply),
                 "subtotal_inr": i.subtotal_inr,
                 "discount_inr": i.discount_inr,
                 "taxable_inr": i.subtotal_inr - i.discount_inr,
@@ -366,7 +362,7 @@ def build_rows(records: Records) -> dict[str, list[dict[str, Any]]]:
                 "invoice_date": _day(c.invoice.issued_at),
                 "order_number": c.order.order_number,
                 "buyer_gstin": c.invoice.buyer_gstin,
-                "place_of_supply": _place(c.invoice.place_of_supply),
+                "place_of_supply": place_of_supply(c.invoice.place_of_supply),
                 "value_inr": c.amount_inr - c.tax_inr,
                 "cgst_inr": c.cgst_inr,
                 "sgst_inr": c.sgst_inr,
@@ -382,7 +378,7 @@ def build_rows(records: Records) -> dict[str, list[dict[str, Any]]]:
                 "invoice_number": i.invoice_number,
                 "invoice_date": _day(i.issued_at),
                 "order_number": i.order.order_number,
-                "place_of_supply": _place(i.place_of_supply),
+                "place_of_supply": place_of_supply(i.place_of_supply),
                 "shipping_inr": i.shipping_inr,
             }
             for i in records.invoices

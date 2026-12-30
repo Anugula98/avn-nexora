@@ -209,3 +209,22 @@ def test_support_ticket_email_thread_sla_attachments_and_isolation(
     breached_list = c_agent.get("/api/v1/support/admin/tickets/?breached=true").json()
     assert len(breached_list) == 1
     assert breached_list[0]["id"] == ticket_id
+
+
+@pytest.mark.django_db
+def test_the_customer_gets_a_copy_of_the_complaint() -> None:
+    """E-Commerce Rules 2020, rule 4(5), from 1 January 2027."""
+    from notifications.models import NotificationLog
+    from support.services import create_ticket
+
+    ticket = create_ticket(
+        customer=None,
+        customer_email="buyer@example.com",
+        subject="Wrong colour",
+        category="product",
+        body="I ordered black and got white.",
+    )
+    copy = NotificationLog.objects.get(recipient="buyer@example.com")
+    assert ticket.ticket_number in copy.subject
+    for part in (ticket.ticket_number, "48 hours", "Wrong colour", "ordered black and got white"):
+        assert part in copy.body

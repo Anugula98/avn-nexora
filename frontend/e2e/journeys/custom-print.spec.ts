@@ -46,6 +46,7 @@ test("upload → preview → configure → quote → accept → pay → job → 
   const quantity = page.getByRole("textbox", { name: "Quantity" });
   await quantity.fill("2");
   await quantity.press("Tab");
+  await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
   await page.getByRole("button", { name: "Request a quotation" }).click();
   const quoteNumber = (await page.getByText(/requested\. We will check your model/).locator("strong").textContent())!.trim();
   await page.getByRole("link", { name: "See your quotation" }).click();

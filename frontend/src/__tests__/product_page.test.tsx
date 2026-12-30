@@ -85,7 +85,8 @@ describe("product page", () => {
   it("changes pictures, price, SKU, description picture and address with the colour", () => {
     page();
     expect(within(buy()).getByText("₹1,499")).toBeInTheDocument();
-    expect(within(buy()).getByText("You save ₹1,800 (55%)")).toBeInTheDocument();
+    expect(within(buy()).getByText("MRP ₹3,299 (incl. of all taxes)")).toBeInTheDocument();
+    expect(within(buy()).queryByText(/You save/)).not.toBeInTheDocument(); // it never cost more
     expect(within(buy()).getByText("1 kg spool, 1.75 mm. Delivery from ₹99.")).toBeInTheDocument();
     expect(screen.getByText(/Pictures are 3D illustrations/)).toBeInTheDocument();
 

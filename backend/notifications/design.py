@@ -128,9 +128,9 @@ def order_facts(order_number: str) -> dict[str, Any] | None:
     totals = [("Subtotal", rupees(order.subtotal_inr))]
     if order.discount_inr:
         totals.append(("Discount", f"-{rupees(order.discount_inr)}"))
+    totals.append(("Delivery", rupees(order.shipping_inr) if order.shipping_inr else "Free"))
     if order.tax_inr:
         totals.append(("GST", rupees(order.tax_inr)))
-    totals.append(("Delivery", rupees(order.shipping_inr) if order.shipping_inr else "Free"))
     address = getattr(order, "shipping_address", None)
     return {
         "number": order.order_number,

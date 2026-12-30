@@ -1,8 +1,26 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+
 from audit.models import AuditLog
+
+
+def forget_old_internet_addresses(*, older_than: timedelta) -> int:
+    """Empty the internet address and browser of old entries; who did what stays.
+
+    The one change that the append-only log allows: the privacy page promises it.
+    """
+    return (
+        models.QuerySet(AuditLog)
+        .filter(created_at__lt=timezone.now() - older_than)
+        .exclude(Q(ip_address__isnull=True) & Q(user_agent=""))
+        .update(ip_address=None, user_agent="")
+    )
 
 
 def record_audit_event(

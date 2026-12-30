@@ -10,7 +10,7 @@ const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/orders" }));
 
 const line = (id: number, changes: Partial<CustomerOrderLine> = {}): CustomerOrderLine => ({
-  id, variant_id: id, name: `DEMO spool ${id}`, variant_title: "Black", quantity: 1, line_total_inr: "599.00",
+  id, variant_id: id, name: `DEMO spool ${id}`, variant_title: "Black", quantity: 1, line_total_inr: "599.00", gst_rate: "0.00",
   product_slug: `spool-${id}`, product_type: "filament", image_url: "", ...changes,
 });
 const order = (changes: Partial<CustomerOrderDetail> = {}): CustomerOrderDetail => ({

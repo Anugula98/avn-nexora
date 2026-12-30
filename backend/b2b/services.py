@@ -35,7 +35,7 @@ from events.services import emit
 from inventory.services import commit_reservation
 from invoices.services import get_invoices_for_order_ids, issue_invoice_for_order
 from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory
-from orders.services import emit_order_placed, list_orders_for_user_ids
+from orders.services import CUSTOM_PRINT_HSN, emit_order_placed, list_orders_for_user_ids
 
 GSTIN_REGEX = re.compile(r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$")
 PIN_REGEX = re.compile(r"^\d{6}$")
@@ -783,7 +783,7 @@ def convert_purchase_order_to_order(
             quantity=line.quantity,
             unit_price_inr=line.unit_price_inr,
             gst_rate=gst_rates[line.pk],
-            hsn_code=variant["hsn_code"] if variant else "9988",
+            hsn_code=variant["hsn_code"] if variant else CUSTOM_PRINT_HSN,
             line_total_inr=line.line_total_inr,
         )
 

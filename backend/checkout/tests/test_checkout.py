@@ -68,8 +68,9 @@ def test_same_state_and_cross_state_gst_with_discount() -> None:
 
     # Same-state (Karnataka):
     # Subtotal = 1000.00, Discount = 100.00 -> Taxable = 900.00
-    # GST 18% = 162.00 -> CGST 81.00 + SGST 81.00, IGST 0.00
-    # Shipping = 99.00 -> Total = 900.00 + 162.00 + 99.00 = 1161.00
+    # Shipping = 99.00, taxed like the goods
+    # GST 18% = 162.00 + 17.82 = 179.82 -> CGST 89.91 + SGST 89.91, IGST 0.00
+    # Total = 900.00 + 99.00 + 179.82 = 1178.82
     intra_res = client.post(
         "/api/v1/checkout/sessions/",
         {
@@ -88,12 +89,12 @@ def test_same_state_and_cross_state_gst_with_discount() -> None:
     )
     assert intra_res.status_code == 201
     intra = intra_res.json()
-    assert intra["cgst_inr"] == "81.00"
-    assert intra["sgst_inr"] == "81.00"
+    assert intra["cgst_inr"] == "89.91"
+    assert intra["sgst_inr"] == "89.91"
     assert intra["igst_inr"] == "0.00"
-    assert intra["total_inr"] == "1161.00"
+    assert intra["total_inr"] == "1178.82"
 
-    # Cross-state (Maharashtra): IGST = 162.00, CGST = 0.00, SGST = 0.00
+    # Cross-state (Maharashtra): IGST = 179.82, CGST = 0.00, SGST = 0.00
     inter_res = client.post(
         "/api/v1/checkout/sessions/",
         {
@@ -114,8 +115,8 @@ def test_same_state_and_cross_state_gst_with_discount() -> None:
     inter = inter_res.json()
     assert inter["cgst_inr"] == "0.00"
     assert inter["sgst_inr"] == "0.00"
-    assert inter["igst_inr"] == "162.00"
-    assert inter["total_inr"] == "1161.00"
+    assert inter["igst_inr"] == "179.82"
+    assert inter["total_inr"] == "1178.82"
 
 
 def test_price_change_blocks_silent_confirm_and_double_confirm_is_idempotent() -> None:

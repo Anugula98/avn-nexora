@@ -11,7 +11,7 @@ import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { Loading, SkeletonRows } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useOrderingPaused } from "@/hooks/useOrderingPaused";
-import { formatPrice, hasGst } from "@/lib/price";
+import { formatPrice, priceWithGst, sumWithGst } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import {
@@ -92,7 +92,7 @@ export function MiniCart({ count }: { count: number | undefined }) {
                   </Link>
                   <p className="mt-1 break-words text-sm text-muted-foreground">{[item.title, item.personal_text && `“${item.personal_text}”`].filter(Boolean).join(", ")}</p>
                 </div>
-                <span className={cn("text-right font-display font-bold tabular-nums", counting && "opacity-50")}>{formatPrice(item.line_total_inr)}</span>
+                <span className={cn("text-right font-display font-bold tabular-nums", counting && "opacity-50")}>{formatPrice(priceWithGst(item.line_total_inr, item.gst_rate))}</span>
                 <QuantityStepper
                   label={`Quantity for ${nameOf(item)}`} value={item.quantity} max={MAX_QUANTITY}
                   onChange={(quantity) => void update(item, quantity)}
@@ -112,11 +112,11 @@ export function MiniCart({ count }: { count: number | undefined }) {
           <div className="space-y-3 py-4">
             <FreeDelivery cart={cart} />
             <p className="flex items-baseline justify-between gap-4">
-              <span>Subtotal</span>
-              <strong className={cn("font-display text-xl tabular-nums", counting && "opacity-50")}>{formatPrice(cart.subtotal_inr)}</strong>
+              <span>Subtotal{cart.items.some((item) => Number(item.gst_rate) > 0) && " incl. GST"}</span>
+              <strong className={cn("font-display text-xl tabular-nums", counting && "opacity-50")}>{formatPrice(sumWithGst(cart.items))}</strong>
             </p>
             <p className="text-sm text-muted-foreground">
-              {cartDeliveryNote(cart, cart.items.some((item) => hasGst(item.gst_rate)))}
+              {cartDeliveryNote(cart)}
             </p>
           </div>
         )}

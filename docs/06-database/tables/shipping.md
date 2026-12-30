@@ -149,7 +149,7 @@ From which value of the products delivery is free (one record).
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `id` | bigint | No | — | primary key |
-| `free_from_inr` | numeric(10, 2) | Yes | — | Products in the cart worth this much or more are delivered free. The cart tells customers how much is missing. The value counts before any coupon. Empty: never free. |
+| `free_from_inr` | numeric(10, 2) | Yes | — | Products in the cart worth this much or more, with GST, are delivered free. The cart tells customers how much is missing. The value counts before any coupon. Empty: never free. |
 | `updated_at` | timestamp with time zone | No | now | set on every save |
 
 **Constraints**

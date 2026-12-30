@@ -20,6 +20,7 @@ test("guest checkout up to payment step", async ({ page }) => {
   await page.getByRole("button", { name: "Continue to review" }).click();
 
   await expect(page.getByRole("button", { name: "Place order and pay" })).toBeVisible();
+  await page.getByRole("checkbox", { name: /I am 18 or older/ }).check();
   await page.getByRole("button", { name: "Place order and pay" }).click();
   await expect(page.getByRole("heading", { name: /^Pay ₹/ })).toBeVisible();
 });

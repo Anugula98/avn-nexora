@@ -13,7 +13,7 @@ from django.db import DatabaseError, transaction
 
 
 def _placeholders() -> list[str]:
-    from checkout.models import Seller
+    from checkout.models import Seller, is_sample_gstin
 
     placeholder = Seller()
     seller = Seller.objects.filter(is_default=True).first() or placeholder
@@ -23,7 +23,7 @@ def _placeholders() -> list[str]:
         if getattr(seller, name) in ("", getattr(placeholder, name))
     ]
     # An empty GSTIN is an answer: not registered for GST.
-    if seller.gstin == "29AABCA0000A1Z5":
+    if is_sample_gstin(seller.gstin):
         unset.append("gstin")
     if seller.requires_professional_review:
         unset.append("professional review")

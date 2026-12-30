@@ -98,9 +98,9 @@ describe("QuantityStepper", () => {
 });
 
 describe("Price", () => {
-  it("uses Indian grouping and measures the discount from the price with GST", () => {
-    const { container } = render(<Price amount="2811.00" gstRate="18.00" mrp="5999.00" />);
-    expect(container).toHaveTextContent("₹2,811 + GST MRP ₹5,999 45% off ₹3,316.98 incl. GST");
+  it("uses Indian grouping and shows the price with GST first", () => {
+    const { container } = render(<Price amount="2811.00" gstRate="18.00" mrp="5999.00" prior="3000.00" />);
+    expect(container).toHaveTextContent("₹3,316.98 incl. GST 6% off MRP ₹5,999 (incl. of all taxes) ₹2,811 + 18% GST");
   });
 
   it("hides an MRP that is no higher than the price", () => {

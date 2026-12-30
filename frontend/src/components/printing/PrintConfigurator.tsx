@@ -90,6 +90,7 @@ export function PrintConfigurator() {
   const [printerId, setPrinterId] = useState(0);
   const [busy, setBusy] = useState<"quote" | "estimate" | "">("");
   const [submitError, setSubmitError] = useState("");
+  const [mayPrint, setMayPrint] = useState(false);
   const [signInFirst, setSignInFirst] = useState(false);
   const [quote, setQuote] = useState<QuoteRequestDto | null>(null);
   const [estimate, setEstimate] = useState<{ total?: string } | null>(null);
@@ -209,6 +210,7 @@ export function PrintConfigurator() {
     if (!modelFile) return;
     setSubmitError("");
     if (signedIn === false) return setSignInFirst(true);
+    if (!mayPrint) return setSubmitError("Tick the box to confirm that we may print this file.");
     setBusy("quote");
     try {
       const saved = await saveChoices();
@@ -463,6 +465,11 @@ export function PrintConfigurator() {
                     : grams ? `${aboutGrams(grams * quantity)} of filament in all` : "We work out the weight when we check your model."}
               </span>
             </p>
+            {modelFile && !quote && (
+              <Checkbox checked={mayPrint} onChange={(event) => { setMayPrint(event.target.checked); setSubmitError(""); }}>
+                I am 18 or older. I own this design or may have it printed, and it is not something you <Link href="/legal/terms" target="_blank" className="underline">do not print</Link>.
+              </Checkbox>
+            )}
             {submitError && <Alert>{submitError}</Alert>}
             {signInFirst && modelFile && (
               <Alert tone="info">

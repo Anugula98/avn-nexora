@@ -20,8 +20,8 @@ describe("cart page", () => {
     render(<CartPage />);
     const row = within(await screen.findByRole("list", { name: "Products in your cart" })).getByRole("listitem");
     expect(within(row).getByRole("link", { name: "PLA+ Filament" })).toHaveAttribute("href", "/products/pla-plus");
-    expect(row).toHaveTextContent("₹1,299 each + 18% GST");
-    expect(row).toHaveTextContent("₹2,598");
+    expect(row).toHaveTextContent("₹1,532.82 incl. GST each");
+    expect(row).toHaveTextContent("₹3,065.64");
     expect(screen.getByText("2 items")).toBeInTheDocument();
     expect(screen.getByText("DEMO price changed.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Proceed to Checkout" })).toHaveAttribute("href", "/checkout");
@@ -74,7 +74,7 @@ describe("cart page", () => {
     ]);
     render(<CartPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Increase quantity" }));
-    expect(await screen.findAllByText("₹3,897")).toHaveLength(2);
+    expect(await screen.findAllByText("₹4,598.46")).toHaveLength(2);
     expect(calls.find((call) => call.method === "POST")?.body).toEqual({ variant_id: 7, line_id: 70, quantity: 3 });
   });
 

@@ -137,7 +137,7 @@ def test_documents_show_the_company_name_and_the_signature(tmp_path: Path, setti
         content = Path(path).read_bytes()
         text = pdf_text(content)
         assert "Demo Prints" in text and "Demo Prints (" not in text
-        assert "Legal name: Asha Rao" in text  # the law asks for the seller's name
+        assert "Asha Rao" in text  # the law asks for the seller's name
         assert "For Demo Prints" in text and "Authorised signatory" in text
         assert len(PdfReader(io.BytesIO(content)).pages[0].images) == 1
 

@@ -26,7 +26,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 
 <!-- generated:start -->
 
-**199 migrations** in 30 modules.
+**201 migrations** in 30 modules.
 
 | Module | Migrations | Latest |
 | --- | ---: | --- |
@@ -40,7 +40,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | checkout | 18 | `0018_maker_and_complaints` |
 | cms | 2 | `0002_aboutsettings` |
 | common | 9 | `0009_scheduled_jobs` |
-| editorial | 14 | `0014_link_places_and_check` |
+| editorial | 15 | `0015_policy_text_help` |
 | events | 1 | `0001_initial` |
 | inventory | 6 | `0006_f1_db_constraints` |
 | invoices | 8 | `0008_seller_required` |
@@ -57,7 +57,7 @@ Every module's migrations were undone and applied again locally on 2026-12-11 ([
 | quotations | 4 | `0004_f1_db_constraints` |
 | returns | 9 | `0009_remove_warrantyclaim_support_ticket_id` |
 | reviews | 1 | `0001_initial` |
-| shipping | 7 | `0007_delivery_settings` |
+| shipping | 8 | `0008_free_from_with_gst` |
 | support | 5 | `0005_add_help_answers` |
 | tax | 3 | `0003_f1_db_constraints` |
 

@@ -105,7 +105,7 @@ Shipping, Returns, Privacy, Terms and Warranty in Wagtail.
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `page_ptr_id` | integer | No | — | primary key; → `wagtailcore.Page`, on delete CASCADE; index |
-| `policy_text` | text | No | — | Replace everything in [square brackets] and have it checked before you publish. These show the current details of the seller: {{company_name}}, {{legal_name}}, {{company_email}}, {{company_phone}}, {{company_address}} and {{support_hours}}. {{return_window_days}}, {{upload_retention_days}} and {{warranty_shipping}} show the current setting from Django admin. |
+| `policy_text` | text | No | — | Replace everything in [square brackets] and have it checked before you publish. These show the current details of the seller: {{company_name}}, {{legal_name}}, {{company_email}}, {{company_phone}}, {{company_address}} and {{support_hours}}. {{return_window_days}}, {{upload_retention_days}} and {{warranty_shipping}} show the current setting from Django admin. {{gst_statement}} follows the seller's GSTIN, and {{complaints_name}} and {{complaints_email}} the complaints contact. |
 
 ## DB-175 · editorial.ServicesPage
 

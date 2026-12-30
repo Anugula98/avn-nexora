@@ -66,7 +66,8 @@ async function checkout(page) {
   await page.getByLabel("State").selectOption("Karnataka");
   await page.getByLabel("Flat, house number and street").fill("10 DEMO Road");
   await page.getByRole("button", { name: "Continue to review" }).click();
-  await page.getByRole("button", { name: "Place order and pay" }).click({ timeout: 40_000 });
+  await page.getByRole("checkbox", { name: /I am 18 or older/ }).check({ timeout: 40_000 });
+  await page.getByRole("button", { name: "Place order and pay" }).click();
   await page.getByRole("heading", { name: /^Pay ₹/ }).waitFor({ timeout: 60_000 });
   return (await page.locator("span.font-mono").first().textContent()).trim();
 }
