@@ -30,6 +30,7 @@ from editorial.models import SocialSettings
 from inventory.models import InventoryLevel, Warehouse
 from orders.models import Order, OrderNote
 from promotions.models import Coupon, CouponRedemption
+from shipping.models import DeliverySettings
 from support.models import SupportTicket
 
 pytestmark = pytest.mark.django_db
@@ -90,7 +91,7 @@ def test_every_choice_and_switch_can_be_filtered() -> None:
 
 def test_every_list_opens_searches_and_filters(boss: Client) -> None:
     for model, screen in SCREENS:
-        if model is SocialSettings:  # one record: its list leads straight to it
+        if model in (SocialSettings, DeliverySettings):  # one record: its list leads straight to it
             continue
         _shown(boss, model)
         _shown(boss, model, q="gold 12")

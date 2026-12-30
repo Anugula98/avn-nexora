@@ -102,3 +102,26 @@ class DeliveryArea(models.Model):
 
     def __str__(self) -> str:
         return f"{self.pin_prefix} {self.name}".strip()
+
+
+class DeliverySettings(models.Model):
+    """The shop's own delivery rules. One record; without it nothing is free."""
+
+    free_from_inr = models.DecimalField(
+        "Free delivery from (₹)",
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Products in the cart worth this much or more are delivered free. The cart tells "
+        "customers how much is missing. The value counts before any coupon. Empty: never free.",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Delivery settings"
+        verbose_name_plural = "Delivery settings"
+        constraints = [*positive("deliveryset", "free_from_inr")]
+
+    def __str__(self) -> str:
+        return f"Free delivery from ₹{self.free_from_inr}" if self.free_from_inr else "Never free"

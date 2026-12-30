@@ -66,12 +66,14 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | DB-103 | [`shipping.TrackingEvent`](../../06-database/tables/shipping.md#db-103--shippingtrackingevent) | Courier scans, stored once each |
 | DB-104 | [`shipping.ShippingRate`](../../06-database/tables/shipping.md#db-104--shippingshippingrate) | Own flat shipping rates per PIN prefix |
 | DB-105 | [`shipping.DeliveryArea`](../../06-database/tables/shipping.md#db-105--shippingdeliveryarea) | PIN codes the shop delivers to; none active means no limit of ours |
+| DB-181 | [`shipping.DeliverySettings`](../../06-database/tables/shipping.md#db-181--shippingdeliverysettings) | From which value of the products delivery is free (one record) |
 
 ### Functions
 
 | Function | File | What it does |
 | --- | --- | --- |
 | `delivery_area_problem` | `shipping/areas.py` | Why we do not deliver to this PIN code, or "". No active area means no limit of ours. |
+| `free_delivery_from` | `shipping/areas.py` | From which value of the products delivery is free; None when it never is. |
 | `catalogue_weight_grams` | `shipping/services.py` | Weight of these (line, quantity) pairs, or None when the catalogue lacks one. |
 | `catalogue_box_cm` | `shipping/services.py` | The boxes of these (line, quantity) pairs stacked flat, or "" when the catalogue lacks one. |
 | `parcel_for` | `shipping/services.py` | Weight and box size known for this order's parcel: None or "" is for staff to fill in. |
@@ -115,11 +117,12 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | tracking events | — |
 | shipping rates | — |
 | delivery areas | — |
+| Delivery settings | — |
 
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [common](common.md), [events](events.md), [integrations](integrations.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md)
-- **Used by:** [checkout](checkout.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [quotations](quotations.md), [returns](returns.md)
+- **Used by:** [cart](cart.md), [checkout](checkout.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [orders](orders.md), [quotations](quotations.md), [returns](returns.md)
 - **Tests** in `backend/shipping/tests/`: `test_delhivery.py`, `test_delivery_areas.py`, `test_delivery_dates.py`, `test_parcel_size.py`, `test_shipping.py`, `test_shiprocket.py`
 
 <!-- generated:end -->

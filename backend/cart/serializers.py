@@ -36,6 +36,10 @@ class CartSummarySerializer(serializers.Serializer):
     warnings = serializers.ListField(child=serializers.CharField())
     # Delhivery's price for the cart's weight; null when the courier prices only at checkout.
     delivery_from_inr = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)
+    # Delivery is free from this subtotal on; null when it never is.
+    free_delivery_from_inr = serializers.DecimalField(
+        max_digits=10, decimal_places=2, allow_null=True
+    )
 
 
 class CartBadgesSerializer(serializers.Serializer):

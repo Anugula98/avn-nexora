@@ -3,6 +3,7 @@ import { icons, productTypeIcons } from "@/components/ui/icons";
 import { isOrderingPaused } from "@/lib/ordering";
 import { formatPrice } from "@/lib/price";
 import type { CartSummary } from "@/services/catalog";
+import { CartSuggestions } from "./CartSuggestions";
 import { toast } from "./toast";
 
 /** The parts of a product's name, such as the product and its colour. Empty ones are left out. */
@@ -20,6 +21,7 @@ export function cartToast(cart: CartSummary, variantId: number, name: Name, quie
     picture: pieces ? <Picture src={lines[0].image_url} icon={productTypeIcons[lines[0].product_type ?? ""] ?? icons.orders} /> : undefined,
     link: { label: "View cart", href: "/cart" },
     action: isOrderingPaused() ? undefined : { label: "Checkout", href: "/checkout" },
+    more: pieces ? <CartSuggestions cart={cart} added={lines[0]} /> : undefined,
     quiet,
   });
 }

@@ -932,6 +932,11 @@ UNFOLD = {
                         "link": reverse_lazy("admin:shipping_deliveryarea_changelist"),
                     },
                     {
+                        "title": "Delivery Settings",
+                        "icon": "redeem",
+                        "link": reverse_lazy("admin:shipping_deliverysettings_changelist"),
+                    },
+                    {
                         "title": "Return and Warranty Settings",
                         "icon": "tune",
                         "link": reverse_lazy("admin:returns_returnpolicysettings_changelist"),

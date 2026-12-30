@@ -17,7 +17,7 @@ Read the cart with current prices and stock.
 | Authentication | None needed |
 | View | `cart.views.CartView` |
 | Services | `cart.services.get_cart_summary`, `cart.services.get_or_create_cart` |
-| Related tables | `cart.Cart`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryReservation`, `inventory.ReorderRule` |
+| Related tables | `cart.Cart`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryReservation`, `inventory.ReorderRule`, `shipping.DeliverySettings` |
 | Called by | `frontend/src/app/checkout/page.tsx`, `frontend/src/components/catalog/ProductInteractive.tsx`, `frontend/src/components/contact/WhatsAppButton.tsx`, `frontend/src/components/layout/Footer.tsx`, `frontend/src/components/layout/MiniCart.tsx`, `frontend/src/components/orders/OrderDetails.tsx`, `frontend/src/components/ui/cartToast.tsx`, `frontend/src/services/catalog.ts` |
 
 **Responses**
@@ -53,7 +53,8 @@ Example 200 response (`CartSummary`):
   "warnings": [
     "text"
   ],
-  "delivery_from_inr": "499.00"
+  "delivery_from_inr": "499.00",
+  "free_delivery_from_inr": "499.00"
 }
 ```
 
@@ -97,7 +98,7 @@ Add a variant to the cart or change its quantity.
 | Authentication | None needed; with a session, also the `X-CSRFToken` header |
 | View | `cart.views.CartItemAddUpdateView` |
 | Services | `cart.services.add_or_update_cart_item`, `cart.services.get_cart_summary`, `cart.services.get_or_create_cart` |
-| Related tables | `cart.Cart`, `cart.CartItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `inventory.ReorderRule` |
+| Related tables | `cart.Cart`, `cart.CartItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `inventory.ReorderRule`, `shipping.DeliverySettings` |
 | Called by | `frontend/src/services/catalog.ts` |
 
 **Request body**: the schema does not describe it. The code reads `variant_id`, `quantity`, `line_id`, `personal_text`, `add`.
@@ -148,7 +149,8 @@ Example 200 response (`CartSummary`):
   "warnings": [
     "text"
   ],
-  "delivery_from_inr": "499.00"
+  "delivery_from_inr": "499.00",
+  "free_delivery_from_inr": "499.00"
 }
 ```
 
@@ -162,7 +164,7 @@ Remove a variant from the cart.
 | Authentication | None needed; with a session, also the `X-CSRFToken` header |
 | View | `cart.views.CartItemDeleteView` |
 | Services | `cart.services.get_cart_summary`, `cart.services.get_or_create_cart`, `cart.services.remove_cart_item` |
-| Related tables | `cart.Cart`, `cart.CartItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `inventory.ReorderRule` |
+| Related tables | `cart.Cart`, `cart.CartItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `inventory.ReorderRule`, `shipping.DeliverySettings` |
 | Called by | `frontend/src/services/catalog.ts` |
 
 **Parameters**
@@ -205,7 +207,8 @@ Example 200 response (`CartSummary`):
   "warnings": [
     "text"
   ],
-  "delivery_from_inr": "499.00"
+  "delivery_from_inr": "499.00",
+  "free_delivery_from_inr": "499.00"
 }
 ```
 
@@ -219,7 +222,7 @@ Move a cart item to the wishlist.
 | Authentication | Signed session cookie; with a session, also the `X-CSRFToken` header |
 | View | `cart.views.CartItemSaveForLaterView` |
 | Services | `cart.services.get_cart_summary`, `cart.services.get_or_create_cart`, `cart.services.save_cart_item_for_later` |
-| Related tables | `cart.Cart`, `cart.CartItem`, `cart.WishlistItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryReservation`, `inventory.ReorderRule` |
+| Related tables | `cart.Cart`, `cart.CartItem`, `cart.WishlistItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryReservation`, `inventory.ReorderRule`, `shipping.DeliverySettings` |
 | Called by | `frontend/src/services/catalog.ts` |
 
 **Parameters**
@@ -266,6 +269,7 @@ Example 200 response (`CartSummary`):
   "warnings": [
     "text"
   ],
-  "delivery_from_inr": "499.00"
+  "delivery_from_inr": "499.00",
+  "free_delivery_from_inr": "499.00"
 }
 ```

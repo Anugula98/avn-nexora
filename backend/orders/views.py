@@ -16,6 +16,7 @@ from orders import services
 from orders.models import Order
 from orders.serializers import (
     AdminOrderUpdateSerializer,
+    DeliveryAddressSerializer,
     OrderDetailSerializer,
     OrderSerializer,
 )
@@ -97,6 +98,28 @@ class OrderCancelView(APIView):
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         return Response(OrderSerializer(updated).data)
+
+
+class OrderAddressView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=DeliveryAddressSerializer, responses=OrderDetailSerializer)
+    def put(self, request: Request, order_number: str) -> Response:
+        order = get_object_or_404(
+            Order.objects.select_related("shipping_address"),
+            order_number=order_number,
+            user_id=request.user.pk,
+            shipping_address__isnull=False,
+        )
+        serializer = DeliveryAddressSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            updated = services.change_delivery_address(
+                order=order, address=serializer.validated_data, actor=request.user
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(OrderDetailSerializer(updated).data)
 
 
 class AdminOrderTransitionView(APIView):

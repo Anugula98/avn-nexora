@@ -22,15 +22,16 @@ URL = r"https?://\S+"
 #: "Track it: https://..." on a line of its own becomes a button with those words.
 BUTTON = re.compile(rf"^(?:(?P<label>[^:\n]{{1,60}}):\s*)?(?P<url>{URL})$")
 
-STEPS = ("Confirmed", "Preparing", "Shipped", "Delivered")
+#: The same names as on the order page of the shop (frontend OrderProgress.tsx).
+STEPS = ("Order placed", "Payment confirmed", "Packed & Processed", "Shipped", "Delivered")
 #: How many steps are done when the email of this kind goes out.
 STEPS_DONE = {
-    EmailTemplate.EVENT_ORDER_PAID: 1,
-    EmailTemplate.EVENT_ORDER_PROCESSING: 2,
-    EmailTemplate.EVENT_ORDER_SHIPPED: 3,
-    EmailTemplate.EVENT_OUT_FOR_DELIVERY: 3,
-    EmailTemplate.EVENT_DELIVERY_FAILED: 3,
-    EmailTemplate.EVENT_ORDER_DELIVERED: 4,
+    EmailTemplate.EVENT_ORDER_PAID: 2,
+    EmailTemplate.EVENT_ORDER_PROCESSING: 3,
+    EmailTemplate.EVENT_ORDER_SHIPPED: 4,
+    EmailTemplate.EVENT_OUT_FOR_DELIVERY: 4,
+    EmailTemplate.EVENT_DELIVERY_FAILED: 4,
+    EmailTemplate.EVENT_ORDER_DELIVERED: 5,
 }
 HEADINGS = {
     EmailTemplate.EVENT_ORDER_PLACED: "We have your order",

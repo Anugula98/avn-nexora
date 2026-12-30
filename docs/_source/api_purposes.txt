@@ -194,6 +194,7 @@ PublicVariantMediaResolveView | Find the pictures of a variant.
 CustomerOrderListView | List the customer's orders.
 OrderDetailLookupView | Read one order: its owner, or a guest with the order's email or token.
 OrderCancelView | Cancel an order that has not shipped, and refund it if it was paid.
+OrderAddressView | Change the delivery address of the customer's own order, until it is packed.
 OrderTrackingView | GET=Track an order's parcel ; POST=Track an order's parcel as a guest, with the email in the body
 InitiatePaymentView | Start or resume the payment of an order.
 VerifyPaymentView | Check the payment signature after checkout and mark the order paid.

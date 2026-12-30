@@ -9,6 +9,7 @@ from catalog.models import Brand, Category, Product, ProductVariant
 from common.flags import set_flag
 from inventory.models import Warehouse
 from inventory.services import adjust_stock
+from shipping.models import DeliverySettings
 
 pytestmark = pytest.mark.django_db
 
@@ -69,3 +70,31 @@ def test_no_estimate_when_another_courier_prices_at_checkout(monkeypatch):
     assert client.get("/api/v1/catalog/products/other/").json()["delivery_from_inr"] is None
     cart = client.post("/api/v1/cart/items/", {"variant_id": var.pk, "quantity": 1}, format="json")
     assert cart.json()["delivery_from_inr"] is None
+
+
+ADDRESS = {
+    "recipient_name": "Asha", "phone": "9876543210", "line1": "1 Test Street",
+    "city": "Bengaluru", "state": "Karnataka", "pin_code": "560001",
+}
+
+
+@pytest.mark.parametrize(
+    ("free_from", "shipping"), [(None, "99.00"), ("1000.01", "99.00"), ("1000.00", "0.00")]
+)
+def test_delivery_is_free_from_the_value_that_staff_set(free_from, shipping):
+    DeliverySettings.objects.create(free_from_inr=free_from)
+    var = _variant("free", 400)
+    client = APIClient()
+    cart = client.post("/api/v1/cart/items/", {"variant_id": var.pk, "quantity": 2}, format="json")
+    assert cart.json()["free_delivery_from_inr"] == free_from
+    body = {"customer_email": "a@demo.invalid", "address": ADDRESS}
+    session = client.post("/api/v1/checkout/sessions/", body, format="json")
+    assert session.status_code == 201, session.json()
+    assert session.json()["shipping_inr"] == shipping
+
+
+def test_without_a_setting_delivery_is_never_free():
+    var = _variant("paid", 400)
+    body = {"variant_id": var.pk, "quantity": 2}
+    cart = APIClient().post("/api/v1/cart/items/", body, format="json")
+    assert cart.json()["free_delivery_from_inr"] is None

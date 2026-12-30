@@ -10,6 +10,9 @@ export const goesWith: Record<string, string[]> = {
   scanner: ["printer", "accessory"],
 };
 
+/** The other kinds of product to suggest after one went into the cart. */
+export const besideType = (type: string) => (type === "printed_product" ? ["filament"] : ["printed_product", ...(goesWith[type] ?? []).slice(0, 1)]);
+
 const ROW = 4;
 
 /**

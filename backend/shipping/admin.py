@@ -1,9 +1,20 @@
+from typing import Any
+
 from django.contrib import admin
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import redirect
 from unfold.admin import ModelAdmin
 
 from common.admin_mixins import ActiveToggleMixin, CSVAdminMixin
 from common.admin_ops import LockedRecordsMixin
-from shipping.models import DeliveryArea, Shipment, ShipmentItem, ShippingRate, TrackingEvent
+from shipping.models import (
+    DeliveryArea,
+    DeliverySettings,
+    Shipment,
+    ShipmentItem,
+    ShippingRate,
+    TrackingEvent,
+)
 
 
 @admin.register(Shipment)
@@ -37,3 +48,19 @@ class DeliveryAreaAdmin(ActiveToggleMixin, CSVAdminMixin, ModelAdmin):
     list_display = ("pin_prefix", "name", "is_active")
     list_filter = ("is_active",)
     search_fields = ("pin_prefix", "name")
+
+
+@admin.register(DeliverySettings)
+class DeliverySettingsAdmin(ModelAdmin):
+    """One record: staff add it once and change it from then on."""
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return super().has_add_permission(request) and not DeliverySettings.objects.exists()
+
+    def changelist_view(self, request: HttpRequest, extra_context: Any = None) -> HttpResponse:
+        if not self.has_view_permission(request):
+            return super().changelist_view(request, extra_context)  # refuses
+        first = DeliverySettings.objects.first()
+        if first is None:
+            return redirect("admin:shipping_deliverysettings_add")
+        return redirect("admin:shipping_deliverysettings_change", first.pk)

@@ -39,7 +39,7 @@ export function TotalRows({ subtotal, totals }: { subtotal: string; totals?: Tot
         </>
       ) : more(totals.igst_inr) ? <Row label="IGST" value={formatPrice(totals.igst_inr!)} className="text-muted-foreground" />
         : more(totals.tax_inr) && <Row label="GST" value={formatPrice(totals.tax_inr)} className="text-muted-foreground" />)}
-      {totals ? <Row label="Delivery" value={formatPrice(totals.shipping_inr)} /> : (
+      {totals ? <Row label="Delivery" value={Number(totals.shipping_inr) ? formatPrice(totals.shipping_inr) : "Free"} /> : (
         <div className="flex justify-between gap-4"><span>Delivery</span><span className="text-muted-foreground">After your PIN code</span></div>
       )}
     </div>

@@ -22,7 +22,7 @@ from promotions.services import (
     get_coupon_by_code,
     redeem_coupon,
 )
-from shipping.areas import delivery_area_problem
+from shipping.areas import delivery_area_problem, free_delivery_from
 from shipping.services import (
     DEFAULT_WEIGHT_GRAMS,
     ask_courier,
@@ -117,6 +117,10 @@ def _compute_session_totals(
     except OSError:  # the courier is down: the same price as on the product page
         shipping_inr = price_without_courier(weight_grams)
         estimated_days = 5
+    subtotal_inr = Decimal(str(summary["subtotal_inr"]))
+    free_from = free_delivery_from()
+    if free_from is not None and subtotal_inr >= free_from:  # before any coupon, as in the cart
+        shipping_inr = Decimal("0.00")
     # The parcel leaves when the slowest product is ready.
     slowest = max(int(variants_map[int(i["variant_id"])]["lead_time_days"]) for i in items)
     estimated_days += days_until_sent(slowest)
@@ -167,7 +171,6 @@ def _compute_session_totals(
         buyer_state=buyer_state,
     )
 
-    subtotal_inr = Decimal(str(summary["subtotal_inr"]))
     total_inr = subtotal_inr - discount_inr + tax.total_tax_inr + shipping_inr
     pieces = pieces_by_variant((int(i["variant_id"]), int(i["quantity"])) for i in items)
     snapshot = {

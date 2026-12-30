@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from checkout.serializers import PublicSellerSerializer
+from common.addresses import clean_delivery_address
 from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory
 
 
@@ -115,9 +117,10 @@ class OrderDetailSerializer(OrderSerializer):
 
     refunds = serializers.SerializerMethodField()
     can_pay_online = serializers.SerializerMethodField()
+    can_change_address = serializers.SerializerMethodField()
 
     class Meta(OrderSerializer.Meta):
-        fields = [*OrderSerializer.Meta.fields, "refunds", "can_pay_online"]
+        fields = [*OrderSerializer.Meta.fields, "refunds", "can_pay_online", "can_change_address"]
         read_only_fields = fields
 
     def get_can_pay_online(self, order: Order) -> bool:
@@ -128,6 +131,11 @@ class OrderDetailSerializer(OrderSerializer):
             order.status == Order.STATUS_PENDING_PAYMENT
             and order.pk not in get_company_order_terms([order.pk])
         )
+
+    def get_can_change_address(self, order: Order) -> bool:
+        from orders.services import can_change_address
+
+        return hasattr(order, "shipping_address") and can_change_address(order)
 
     @extend_schema_field(OrderRefundSerializer(many=True))
     def get_refunds(self, order: Order) -> list[dict]:
@@ -150,6 +158,20 @@ class AdminOrderAddressUpdateSerializer(serializers.Serializer):
     city = serializers.CharField(max_length=100, required=False)
     state = serializers.CharField(max_length=100, required=False)
     pin_code = serializers.RegexField(r"^\d{6}$", required=False)
+
+
+class DeliveryAddressSerializer(serializers.ModelSerializer):
+    """A complete delivery address from the customer, by the same rules as at checkout."""
+
+    class Meta:
+        model = OrderAddress
+        fields = OrderAddressSerializer.Meta.fields
+
+    def validate(self, attrs: dict[str, str]) -> dict[str, str]:
+        try:
+            return clean_delivery_address({"line2": "", **attrs})
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"detail": exc.message}) from exc
 
 
 class AdminOrderUpdateSerializer(serializers.Serializer):

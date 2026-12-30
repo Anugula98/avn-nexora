@@ -3511,6 +3511,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{order_number}/address/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["orders_address_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{order_number}/cancel/": {
         parameters: {
             query?: never;
@@ -5347,6 +5363,8 @@ export interface components {
             warnings: string[];
             /** Format: decimal */
             delivery_from_inr: string | null;
+            /** Format: decimal */
+            free_delivery_from_inr: string | null;
         };
         Category: {
             readonly id: number;
@@ -5757,6 +5775,16 @@ export interface components {
          * @enum {string}
          */
         DataTypeEnum: "text" | "integer" | "decimal" | "boolean" | "single_select" | "multi_select" | "range" | "json" | "url";
+        /** @description A complete delivery address from the customer, by the same rules as at checkout. */
+        DeliveryAddressRequest: {
+            recipient_name: string;
+            phone: string;
+            line1: string;
+            line2?: string;
+            city: string;
+            state: string;
+            pin_code: string;
+        };
         DeliveryEstimate: {
             pin_code: string;
             serviceable: boolean;
@@ -6596,6 +6624,7 @@ export interface components {
             readonly refunds: components["schemas"]["OrderRefund"][];
             /** @description Waits for a payment by the customer. A company pays its order by bank transfer. */
             readonly can_pay_online: boolean;
+            readonly can_change_address: boolean;
         };
         /** @description The line as it was sold, plus the product's page and picture as they are now. */
         OrderLine: {
@@ -16377,6 +16406,33 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+        };
+    };
+    orders_address_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryAddressRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeliveryAddressRequest"];
+                "multipart/form-data": components["schemas"]["DeliveryAddressRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
