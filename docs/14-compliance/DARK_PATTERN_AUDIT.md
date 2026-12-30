@@ -11,7 +11,7 @@ State of the code: 2026-12-30. This is the evidence, not the declaration. The ow
 | Confirm shaming | No | Buttons to leave a step are plain: *Continue shopping*, *Remove* |
 | Forced action | No | Orders work without an account. They need the terms and the age, nothing else |
 | Subscription trap | No | The shop sells no subscriptions. Accounts can be deleted under *Privacy* |
-| Interface interference | No | No box is ticked beforehand. *Save this address* is, until the version with `prepare_launch` is live |
+| Interface interference | No | No box is ticked beforehand. *Save this address* was, until 2026-12-30 |
 | Bait and switch | No | The product and the price in the cart are those of the order. A change needs the customer's yes |
 | Drip pricing | No | Prices include GST. Delivery is named on the product page and shown before paying |
 | Disguised advertisement | No | The shop shows no advertising by others |

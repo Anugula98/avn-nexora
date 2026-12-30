@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (work on the live catalogue, no code)
+
+- **Products:** all 55 on sale are marked *made by us*, so the manufacturer follows the seller record. 11 texts no longer sound like a toy; figures sold with paints say *for ages 14 and over*.
+- **MRP and GST rate:** the 110 printed variants on sale have 18% instead of 0%, and the price plus 18% as MRP. Prices are unchanged, and customers pay no GST while there is no GSTIN.
+- **Before `prepare_launch --fill-mrp`:** check the GST rate of the variants. The command adds the stored rate; with 0% the MRP is only the price.
+
 ### 2026-12-30 (an unpaid order on the cart page)
 
 - **Customers, cart:** placing an order empties the cart. Who comes back without paying now sees the order on the cart page, with *Pay now* and *Change order*. *Change order* cancels the unpaid order and puts its products back in the cart. It also works without an account, in the same browser. An order that was paid in the meantime is never cancelled this way. Custom prints and company orders keep their own pages.

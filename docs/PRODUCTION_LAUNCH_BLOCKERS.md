@@ -27,7 +27,7 @@ The percentage only shows progress. It never allows a launch: one open P0 or P1 
 
 1. The shop runs on its own domain, but it still uses test keys for payment and courier ([PROD-001](#prod-001), [PROD-022](#prod-022)). Ordering is paused with the flag `ordering_paused` since 2026-12-28.
 2. No real payment, refund or parcel has gone through the system; a test order did on 2026-12-29, with test keys ([PROD-001](#prod-001), [PROD-003](#prod-003)). By the owner's order of work, test keys stay until the open findings are fixed; then comes one full test, and the live keys last ([every step](11-devops/FINAL_TEST_AND_LAUNCH.md)).
-3. The published policy pages have no professional review ([PROD-006](#prod-006)).
+3. The published policy pages have no professional review, and the accountant has not said whether the shop may sell to other states before GST registration ([PROD-006](#prod-006)).
 
 ### What has to happen first
 
@@ -362,7 +362,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Both checklists are signed with name and date |
 | Responsible role | Owner |
 | Status | Blocked |
-| Resolution notes | 2026-12-29: the owner sells with the PAN until there is a GSTIN. 2026-12-29, decision of the owner: GST registration follows after the launch and is no condition for it; until then the invoice shows the PAN. The accountant advises on the timing, also for sales to other states. 2026-12-30: the owner published the 2027 texts of terms, privacy, shipping, returns and warranty after a check by Claude against the code and published summaries of the rules, which is no legal advice. The E-Commerce Rules as amended also ask every shop, from 1 January 2027, for a yearly self-audit on dark patterns with a certificate on show, and for partnership with the National Consumer Helpline; both are missing, and the *Fair Shopping Declaration* stays a draft until then. Still open: a review of the policy pages and the invoice by professionals |
+| Resolution notes | 2026-12-29: the owner sells with the PAN until there is a GSTIN. 2026-12-29, decision of the owner: GST registration follows after the launch and is no condition for it; until then the invoice shows the PAN. The accountant advises on the timing, also for sales to other states. 2026-12-30: the owner published the 2027 texts of terms, privacy, shipping, returns and warranty after a check by Claude against the code and published summaries of the rules, which is no legal advice. The E-Commerce Rules as amended also ask every shop, from 1 January 2027, for a yearly self-audit on dark patterns with a certificate on show, and for partnership with the National Consumer Helpline; both are missing, and the *Fair Shopping Declaration* stays a draft until then. Still open: a review of the policy pages and the invoice by professionals. 2026-12-30: questions for the accountant and the lawyer and the application to the helpline are written and with the owner; no answer yet. **First question to the accountant:** section 24 of the CGST Act generally asks for registration before selling taxable goods to other states, whatever the turnover. If that applies, the owner registers before the launch or sells inside Karnataka only until then; this may change the decision of 2026-12-29 |
 
 ### PROD-007
 
@@ -2800,7 +2800,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Every product on sale shows the agreed details |
 | Responsible role | Owner, lawyer |
 | Status | Open |
-| Resolution notes | 2026-12-28: the fields are built and the product page shows them. 2026-12-29: the owner says that their own business makes all products, filaments too, in India; all 55 products on sale are of the brand AVN Nexora. The fields are live at `36b0612` and filled in: all 55 products on sale give India and the same manufacturer, no packer or importer. A later change of the seller record does not reach the products by itself. Still open: the lawyer's yes, also for the spool labels and boxes |
+| Resolution notes | 2026-12-28: the fields are built and the product page shows them. 2026-12-29: the owner says that their own business makes all products, filaments too, in India; all 55 products on sale are of the brand AVN Nexora. The fields are live at `36b0612` and filled in: all 55 products on sale give India and the same manufacturer, no packer or importer. 2026-12-30: all 55 products on sale are marked *made by us*, so name, legal name and address follow the seller record; India as origin. The 110 printed variants on sale had no MRP and a stored GST rate of 0%; they now have 18% and the price plus 18% as MRP, compared before and after: no price changed. The texts of 11 products no longer sound like a toy. Still open: the accountant's yes to rates, HSN codes (`000044-01` has 9405) and rounding of the MRP; the lawyer's yes, also for the spool labels and boxes, and whether the Ganesha paint kit and figures sold with paints need a BIS licence |
 
 ### PROD-119
 
