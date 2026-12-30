@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from cart.serializers import CartSummarySerializer
 from checkout.serializers import PublicSellerSerializer
 from common.addresses import clean_delivery_address
 from orders.models import Order, OrderAddress, OrderLine, OrderStatusHistory
@@ -181,3 +182,12 @@ class AdminOrderUpdateSerializer(serializers.Serializer):
     )
     expected_delivery_date = serializers.DateField(required=False, allow_null=True)
     shipping_address = AdminOrderAddressUpdateSerializer(required=False)
+
+
+class UnpaidOrderSerializer(serializers.Serializer):
+    order = OrderDetailSerializer(allow_null=True)
+
+
+class ReturnedToCartSerializer(serializers.Serializer):
+    cart = CartSummarySerializer()
+    missed = serializers.ListField(child=serializers.CharField())

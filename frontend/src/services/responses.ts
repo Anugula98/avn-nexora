@@ -50,6 +50,8 @@ export interface CustomerOrderDetail extends CustomerOrder {
   /** Until the order is packed, and not for a company order. */
   can_change_address: boolean;
   customer_email: string;
+  /** Opens the order without an account. */
+  lookup_token: string;
 }
 
 export interface OrderAddress {

@@ -83,6 +83,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `get_order_by_id` | `orders/services.py` | — |
 | `list_orders_for_user_ids` | `orders/services.py` | Return summary orders placed by the given user IDs (for B2B org isolation). |
 | `cancel_order` | `orders/services.py` | Cancel an order before shipment and restore committed stock exactly once. |
+| `get_unpaid_order` | `orders/services.py` | The newest order that still waits for an online payment by this visitor. |
+| `return_order_to_cart` | `orders/services.py` | Cancel an unpaid order and put its products back in the cart. |
 | `get_order_for_lookup` | `orders/services.py` | Resolve an order only if authenticated owner, matching email, or matching token. |
 | `get_order_snapshot_for_invoice` | `orders/services.py` | Return full order + lines + address snapshot for invoicing without exposing models. |
 | `can_change_address` | `orders/services.py` | Until the order is packed. A company's order goes where its purchase order says. |
@@ -115,8 +117,8 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 
 ### Dependencies and tests
 
-- **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [inventory](inventory.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [payments](payments.md), [shipping](shipping.md)
+- **Uses:** [accounts](accounts.md), [audit](audit.md), [b2b](b2b.md), [cart](cart.md), [catalog](catalog.md), [checkout](checkout.md), [common](common.md), [events](events.md), [inventory](inventory.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [payments](payments.md), [promotions](promotions.md), [shipping](shipping.md)
 - **Used by:** [accounts](accounts.md), [b2b](b2b.md), [checkout](checkout.md), [common](common.md), [invoices](invoices.md), [manufacturing](manufacturing.md), [notifications](notifications.md), [payments](payments.md), [quotations](quotations.md), [returns](returns.md), [reviews](reviews.md), [shipping](shipping.md)
-- **Tests** in `backend/orders/tests/`: `test_admin_order_edit.py`, `test_change_address.py`, `test_guest_orders_join_account.py`, `test_guest_token.py`, `test_order_pictures.py`, `test_orders.py`, `test_sales_channel.py`, `test_staff_admin.py`, `test_staff_email_privacy.py`
+- **Tests** in `backend/orders/tests/`: `test_admin_order_edit.py`, `test_change_address.py`, `test_guest_orders_join_account.py`, `test_guest_token.py`, `test_order_pictures.py`, `test_orders.py`, `test_sales_channel.py`, `test_staff_admin.py`, `test_staff_email_privacy.py`, `test_unpaid_order.py`
 
 <!-- generated:end -->

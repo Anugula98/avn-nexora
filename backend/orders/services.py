@@ -7,10 +7,17 @@ from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from audit.services import record_audit_event
-from cart.services import clear_cart_items, get_cart_summary, pieces_by_variant
+from cart.models import Cart
+from cart.services import (
+    add_or_update_cart_item,
+    clear_cart_items,
+    get_cart_summary,
+    pieces_by_variant,
+)
 from catalog.services import get_variants_by_ids
 from common.queueing import enqueue
 from events.models import EventType
@@ -24,6 +31,9 @@ from orders.models import (
     OrderStatusHistory,
     SalesChannel,
 )
+
+#: The session key with the number of the order that this browser placed last.
+UNPAID_ORDER_KEY = "unpaid_order"
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     Order.STATUS_PENDING_PAYMENT: {Order.STATUS_PAID, Order.STATUS_CANCELLED},
@@ -451,7 +461,12 @@ def cancel_order(
     if order.status == Order.STATUS_CANCELLED:
         return order
 
+    unpaid = order.status == Order.STATUS_PENDING_PAYMENT
     order = transition(order.pk, Order.STATUS_CANCELLED, actor=actor, reason=reason)
+    if unpaid:  # the customer can use the coupon for the next order
+        from promotions.services import release_coupon_redemption
+
+        release_coupon_redemption(order_id=order.pk)
     for line in order.lines.order_by("variant_id", "pk"):  # lock order: inventory.services
         if line.variant_id is None:  # quote/custom line: never took catalogue stock
             continue
@@ -467,6 +482,56 @@ def cancel_order(
 
     transaction.on_commit(lambda: auto_refund_cancelled_order(order.pk))
     return order
+
+
+def get_unpaid_order(*, user: Any = None, order_number: str = "") -> Order | None:
+    """The newest order that still waits for an online payment by this visitor.
+
+    ``order_number``: the order that this browser placed, kept in its session, also for guests.
+    """
+    from b2b.services import company_order_ids
+
+    mine = Q(order_number=order_number) if order_number else Q(pk__in=[])
+    if user is not None and getattr(user, "is_authenticated", False):
+        mine |= Q(user_id=user.pk)
+    return (
+        Order.objects.filter(mine, status=Order.STATUS_PENDING_PAYMENT)
+        .exclude(pk__in=company_order_ids(on_credit=True))
+        .exclude(pk__in=company_order_ids(on_credit=False))
+        .select_related("shipping_address", "channel", "seller")
+        .prefetch_related("lines__variant__product__media_links__media_asset", "status_history")
+        .order_by("-created_at", "-pk")
+        .first()
+    )
+
+
+@transaction.atomic
+def return_order_to_cart(*, order_id: int, cart: Cart, actor: Any = None) -> list[str]:
+    """Cancel an unpaid order and put its products back in the cart.
+
+    Returns the names of what could not go back. Refuses an order that was paid in the meantime.
+    """
+    order = Order.objects.select_for_update().get(pk=order_id)
+    if order.status != Order.STATUS_PENDING_PAYMENT:
+        raise ValidationError("This order no longer waits for payment, so it was not changed.")
+    lines = list(order.lines.order_by("variant_id", "pk"))  # lock order: inventory.services
+    if any(line.variant_id is None for line in lines):
+        raise ValidationError("A custom print cannot go back to the cart.")
+    cancel_order(order.pk, actor=actor, reason="Customer changed the order before paying")
+    missed = []
+    for line in lines:
+        try:
+            with transaction.atomic():
+                add_or_update_cart_item(
+                    cart=cart,
+                    variant_id=int(line.variant_id or 0),
+                    quantity=line.quantity,
+                    personal_text=line.personal_text or None,
+                    add=True,
+                )
+        except ValidationError:
+            missed.append(line.name)
+    return missed
 
 
 def get_order_for_lookup(

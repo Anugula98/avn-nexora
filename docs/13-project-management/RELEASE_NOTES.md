@@ -6,6 +6,12 @@ What changed, newest first. Nothing has been released to production yet; the ent
 
 ## Not yet released
 
+### 2026-12-30 (an unpaid order on the cart page)
+
+- **Customers, cart:** placing an order empties the cart. Who comes back without paying now sees the order on the cart page, with *Pay now* and *Change order*. *Change order* cancels the unpaid order and puts its products back in the cart. It also works without an account, in the same browser. An order that was paid in the meantime is never cancelled this way. Custom prints and company orders keep their own pages.
+- **Fixed, coupons:** a coupon on an unpaid order can be used again when the customer or staff cancel the order. Before, only the automatic cancelling after 30 minutes gave it back.
+- No migrations, no settings to change.
+
 ### 2026-12-30 (link to the Fair Shopping Declaration, two corrections in the policy texts)
 
 - **Customers:** the footer links the *Fair Shopping Declaration* once staff publish it.
