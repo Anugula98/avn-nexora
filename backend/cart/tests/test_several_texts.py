@@ -6,6 +6,8 @@ from datetime import timedelta
 from decimal import Decimal
 
 import pytest
+from django.test import Client
+from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -217,6 +219,17 @@ def test_a_return_names_the_text_that_comes_back(cart, bookmark) -> None:  # noq
     assert ask(ravi, 1).status_code == 201
     [(name, _)] = returned_items(ReturnRequest.objects.get())
     assert "“Ravi”" in name and name.endswith("x 1")
+
+    # Staff read the text before they approve, not only the numbers of the order line.
+    staff = Client()
+    staff.force_login(User.objects.create_superuser(email="staff@example.com", password="x"))
+    row = ReturnRequest.objects.get()
+    page = staff.get(reverse("admin:returns_returnrequest_change", args=[row.pk]))
+    assert page.status_code == 200
+    assert "“Ravi”" in page.content.decode() and "“Kavya”" not in page.content.decode()
+    assert "line_id" not in page.content.decode()
+    found = staff.get(reverse("admin:orders_orderline_changelist"), {"q": "Ravi"})
+    assert "Ravi" in found.content.decode() and "Kavya" not in found.content.decode()
 
 
 def test_adding_again_adds_and_does_not_start_again(cart, bookmark) -> None:  # noqa: F811

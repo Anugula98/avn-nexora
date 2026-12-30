@@ -340,6 +340,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "editorial.tasks.publish_scheduled_pages_task",
         "schedule": 300.0,
     },
+    # Does each social media link still lead to a page?
+    "check-social-links": {
+        "task": "editorial.tasks.check_social_links_task",
+        "schedule": crontab(hour=4, minute=40, day_of_week=1),
+    },
     "expire-stale-quotes": {
         "task": "quotations.tasks.expire_stale_quotes_task",
         "schedule": 3600.0,

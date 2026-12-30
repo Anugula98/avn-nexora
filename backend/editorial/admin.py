@@ -8,6 +8,8 @@ from django.contrib import admin
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect
+from django.utils import timezone
+from django.utils.formats import date_format
 from unfold.admin import ModelAdmin, TabularInline
 
 from accounts.rbac import has_permission
@@ -41,7 +43,18 @@ class ContentStaffMixin:
 class SocialLinkInline(ContentStaffMixin, TabularInline):
     model = SocialLink
     extra = 0
-    fields = ("network", "name", "address", "is_active", "position")
+    fields = (
+        "network", "name", "address", "is_active", "in_footer", "on_about", "on_support",
+        "position", "last_check",
+    )
+    readonly_fields = ("last_check",)
+
+    @admin.display(description="Weekly check")
+    def last_check(self, obj: SocialLink) -> str:
+        if not obj.checked_at:
+            return "Not yet"
+        day = date_format(timezone.localtime(obj.checked_at), "j M Y")
+        return f"{obj.get_check_result_display()}, {day}"
 
 
 def _described(settings: SocialSettings) -> dict[str, Any]:
@@ -50,7 +63,7 @@ def _described(settings: SocialSettings) -> dict[str, Any]:
             settings.whatsapp_visible, settings.whatsapp_number, settings.whatsapp_message,
         ],
         "pages": [
-            [link.label, link.address, link.is_active, link.position]
+            [link.label, link.address, link.is_active, link.position, link.places]
             for link in SocialLink.objects.filter(settings=settings)
         ],
     }
@@ -67,6 +80,18 @@ class SocialSettingsAdmin(ContentStaffMixin, ModelAdmin):
             {
                 "description": "A change shows on the shop within a minute.",
                 "fields": ("whatsapp_visible", "whatsapp_number", "whatsapp_message"),
+            },
+        ),
+        (
+            "Social media pages",
+            {
+                "description": (
+                    "Below: tick where each active link shows. The weekly check only tells you "
+                    "what it found. \"Page not found\": the link leads nowhere, so correct it or "
+                    "switch it off. \"Could not be checked\" is normal for Instagram, "
+                    "Facebook, X and Pinterest: they do not tell robots whether a page exists."
+                ),
+                "fields": (),
             },
         ),
     )

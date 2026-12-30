@@ -2,8 +2,12 @@ import { createElement } from "react";
 import { socialIcon } from "@/components/ui/social-icons";
 import type { SocialLink } from "@/services/about";
 
-/** Round buttons to the shop's social pages. YouTube's link also asks to subscribe. */
-export function SocialLinks({ items, className }: { items: SocialLink[]; className?: string }) {
+/** Without places, from an older API, a link shows where it always did. */
+const USUAL = ["footer", "about"];
+
+/** Round buttons to the social pages that staff chose for this place. YouTube's link also asks to subscribe. */
+export function SocialLinks({ items: all, place, className }: { items: SocialLink[]; place: "footer" | "about" | "support"; className?: string }) {
+  const items = all.filter((item) => (item.places ?? USUAL).includes(place));
   if (!items.length) return null;
   return (
     <ul className={`social-links ${className ?? ""}`} aria-label="Social media">

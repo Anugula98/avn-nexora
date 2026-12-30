@@ -34,6 +34,7 @@ REQUIRED = {
     "common.tasks.report_alive_task": 5 * 60,
     "editorial.tasks.publish_scheduled_pages_task": 5 * 60,
     "catalog.tasks.send_stock_alerts_task": 15 * 60,
+    "editorial.tasks.check_social_links_task": 7 * 24 * 3600,
 }
 
 
@@ -45,9 +46,9 @@ def _scheduled() -> dict[str, float]:
 def _longest_wait(schedule: object) -> float:
     if not isinstance(schedule, crontab):
         return float(str(schedule))
-    assert len(schedule.hour) == len(schedule.minute) == 1, "one fixed time a day"
-    assert len(schedule.day_of_week) == 7 and len(schedule.day_of_month) == 31
-    return 24 * 3600
+    assert len(schedule.hour) == len(schedule.minute) == 1, "one fixed time a day or a week"
+    assert len(schedule.day_of_week) in (1, 7) and len(schedule.day_of_month) == 31
+    return 24 * 3600 * (7 if len(schedule.day_of_week) == 1 else 1)
 
 
 @pytest.mark.parametrize(("task", "max_interval"), REQUIRED.items())

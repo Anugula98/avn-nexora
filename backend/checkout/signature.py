@@ -8,18 +8,16 @@ from __future__ import annotations
 
 import http.client
 import io
-import ipaddress
-import socket
-import ssl
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
 from PIL import Image, ImageChops, ImageOps
 
+from common.public_web import PinnedConnection, public_address
+
 MAX_BYTES = 3 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 SIZE = (900, 360)
-TIMEOUT_SECONDS = 10
 #: From this brightness (0 to 255) on, a spot is paper.
 PAPER = 195
 
@@ -52,30 +50,6 @@ def prepare_signature(payload: bytes) -> bytes:
     return out.getvalue()
 
 
-def _public_address(host: str) -> str:
-    """The address of a server on the internet; refuses our own network (SSRF)."""
-    try:
-        found = {str(info[4][0]) for info in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)}
-    except (OSError, UnicodeError) as exc:
-        raise ValidationError("The address of this link was not found.") from exc
-    if not found or not all(ipaddress.ip_address(address).is_global for address in found):
-        raise ValidationError("This link does not lead to a public website.")
-    return sorted(found, key=lambda address: ":" in address)[0]  # IPv4 first
-
-
-class _PinnedConnection(http.client.HTTPSConnection):
-    """Connects to the address that was checked, whatever the name leads to a moment later."""
-
-    def __init__(self, host: str, address: str) -> None:
-        self._context_ = ssl.create_default_context()
-        super().__init__(host, timeout=TIMEOUT_SECONDS, context=self._context_)
-        self._address = address
-
-    def connect(self) -> None:
-        plain = socket.create_connection((self._address, 443), TIMEOUT_SECONDS)
-        self.sock = self._context_.wrap_socket(plain, server_hostname=self.host)
-
-
 def fetch_picture(url: str) -> bytes:
     """The file behind an https link. Follows no redirects: they could lead anywhere."""
     try:
@@ -85,7 +59,7 @@ def fetch_picture(url: str) -> bytes:
         raise ValidationError("This link is not valid.") from exc
     if parts.scheme != "https" or not parts.hostname or port not in (None, 443) or parts.username:
         raise ValidationError("Use a link that starts with https://")
-    connection = _PinnedConnection(parts.hostname, _public_address(parts.hostname))
+    connection = PinnedConnection(parts.hostname, public_address(parts.hostname))
     path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
     try:
         connection.request("GET", path, headers={"User-Agent": "shop", "Accept": "image/*"})

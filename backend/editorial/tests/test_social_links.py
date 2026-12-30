@@ -14,6 +14,9 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from accounts.rbac import ROLE_CONTENT_EDITOR, ROLE_FINANCE, ensure_rbac_groups
 from audit.models import AuditLog
+from common import dashboard
+from common.public_web import PinnedConnection
+from editorial import link_check
 from editorial.models import SocialLink, SocialSettings
 from editorial.social import social_links
 
@@ -135,3 +138,124 @@ def test_content_staff_edit_everything_on_one_page(client) -> None:
 def test_other_staff_may_not_open_it(client) -> None:
     _login(client, ROLE_FINANCE)
     assert client.get(reverse("admin:editorial_socialsettings_changelist")).status_code == 403
+
+
+def test_staff_choose_where_a_link_shows() -> None:
+    settings = SocialSettings.objects.create()
+    link = _add(settings, "instagram", "avn")
+    assert _public()[0]["places"] == ["footer", "about"]  # as before there was a choice
+    link.in_footer, link.on_support = False, True
+    link.save()
+    assert _public()[0]["places"] == ["about", "support"]
+    link.on_about = link.on_support = False
+    link.save()
+    assert _public() == []
+
+
+def _answers(monkeypatch, pages: dict[str, tuple[int, str]]) -> list[str]:
+    """The internet, made up: address -> status and redirect."""
+    opened: list[str] = []
+
+    def request(self, method, path, headers) -> None:
+        opened.append(f"https://{self.host}{path}")
+
+    class Answer:
+        def __init__(self, status: int, target: str) -> None:
+            self.status, self.target = status, target
+
+        def getheader(self, name: str) -> str:
+            return self.target
+
+    monkeypatch.setattr(link_check, "public_address", lambda host: "93.184.216.34")
+    monkeypatch.setattr(PinnedConnection, "request", request)
+    monkeypatch.setattr(PinnedConnection, "getresponse", lambda self: Answer(*pages[opened[-1]]))
+    return opened
+
+
+@pytest.mark.parametrize(
+    ("pages", "result"),
+    [
+        ({"https://a.example/us": (200, "")}, "opens"),
+        ({"https://a.example/us": (404, "")}, "missing"),
+        ({"https://a.example/us": (410, "")}, "missing"),
+        ({"https://a.example/us": (429, "")}, "unknown"),
+        ({"https://a.example/us": (999, "")}, "unknown"),  # LinkedIn, to robots
+        ({"https://a.example/us": (301, "/we"), "https://a.example/we": (200, "")}, "opens"),
+        (
+            {
+                "https://a.example/us": (302, "https://b.example/x?y=1"),
+                "https://b.example/x?y=1": (404, ""),
+            },
+            "missing",
+        ),
+        ({"https://a.example/us": (302, "/accounts/login/?next=/us")}, "unknown"),
+        ({"https://a.example/us": (302, "http://a.example/us")}, "unknown"),
+        ({"https://a.example/us": (302, "/us")}, "unknown"),  # round in circles
+    ],
+)
+def test_what_an_answer_means(monkeypatch, pages, result) -> None:
+    opened = _answers(monkeypatch, pages)
+    assert link_check.check("https://a.example/us") == result
+    assert len(opened) <= link_check.MOST_REDIRECTS + 1
+
+
+def test_the_check_never_opens_our_own_network(monkeypatch) -> None:
+    monkeypatch.setattr(PinnedConnection, "request", lambda *a, **k: pytest.fail("opened"))
+    for address in ("https://127.0.0.1/", "https://10.0.0.5/x", "https://a.example:8443/"):
+        assert link_check.check(address) == "unknown"
+
+
+def test_the_weekly_check_notes_the_result_and_changes_nothing_else(monkeypatch, rf) -> None:
+    settings = SocialSettings.objects.create()
+    gone = _add(settings, "other", "https://a.example/gone", name="Forum")
+    hidden = _add(settings, "other", "https://a.example/off", name="Old", is_active=False)
+    _answers(monkeypatch, {"https://a.example/gone": (404, "")})
+    assert link_check.check_active_links() == {"missing": 1}
+    gone.refresh_from_db()
+    hidden.refresh_from_db()
+    assert (gone.check_result, gone.is_active) == ("missing", True)
+    assert gone.checked_at is not None
+    assert (hidden.check_result, hidden.checked_at) == ("", None)
+
+    request = rf.get("/")
+    request.user = User.objects.create_superuser(email="s@example.com", password="x-2026-Pass")
+    label = "Social media links to a missing page"
+    assert label in [item["label"] for item in dashboard.attention_items(request)]
+    gone.position = 9
+    gone.save()
+    assert gone.check_result == "missing"
+    gone.address = "https://a.example/new"
+    gone.save()
+    gone.refresh_from_db()
+    assert (gone.check_result, gone.checked_at) == ("", None)
+    assert label not in [item["label"] for item in dashboard.attention_items(request)]
+
+
+def test_a_network_that_answers_for_every_address_proves_nothing(monkeypatch) -> None:
+    settings = SocialSettings.objects.create()
+    instagram, youtube = _add(settings, "instagram", "avn"), _add(settings, "youtube", "avn")
+    _answers(monkeypatch, {instagram.address: (200, ""), youtube.address: (200, "")})
+    assert link_check.check_active_links() == {"unknown": 1, "opens": 1}
+    instagram.refresh_from_db()
+    assert instagram.check_result == "unknown"
+
+
+def test_staff_see_the_result_next_to_the_link(client) -> None:
+    _login(client, ROLE_CONTENT_EDITOR)
+    settings = SocialSettings.objects.create()
+    link = _add(settings, "instagram", "avn")
+    url = reverse("admin:editorial_socialsettings_change", args=[settings.pk])
+    assert "Not yet" in client.get(url).content.decode()
+    SocialLink.objects.update(check_result="missing", checked_at="2026-12-28T00:00:00Z")
+    page = client.get(url).content.decode()
+    assert "Page not found, 28 Dec 2026" in page
+    assert "they do not tell robots" in page
+    row = {
+        "id": link.pk, "settings": settings.pk, "network": "instagram", "name": "",
+        "address": link.address, "is_active": "on", "on_support": "on", "position": 1,
+    }
+    assert client.post(url, _form(row, initial=1)).status_code == 302
+    link.refresh_from_db()
+    assert link.places == ["support"]
+    entry = AuditLog.objects.filter(model_name="editorial.SocialSettings").latest("pk")
+    assert entry.new_values["pages"][0][-1] == ["support"]
