@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ProductPicture } from "@/components/account/ProductPicture";
+import { UnpaidOrder } from "@/components/orders/UnpaidOrder";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -93,6 +94,7 @@ export default function CartPage() {
           {notice.text} {notice.wishlist && <Link href="/wishlist">View wishlist</Link>}
         </Alert>
       )}
+      <UnpaidOrder onReturned={setCart} />
       {cart?.warnings.map((warning, index) => <Alert key={index} tone="warning">{warning}</Alert>)}
 
       {!cart ? (

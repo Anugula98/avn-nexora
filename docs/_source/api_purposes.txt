@@ -192,6 +192,8 @@ SpoolListCreateView | GET=List material spools ; POST=Register a spool and take 
 CustomerPrivateMediaUploadView | Upload a private customer file.
 PublicVariantMediaResolveView | Find the pictures of a variant.
 CustomerOrderListView | List the customer's orders.
+UnpaidOrderView | Read the visitor's own order that still waits for payment, or null.
+UnpaidOrderToCartView | Cancel that unpaid order and put its products back in the cart.
 OrderDetailLookupView | Read one order: its owner, or a guest with the order's email or token.
 OrderCancelView | Cancel an order that has not shipped, and refund it if it was paid.
 OrderAddressView | Change the delivery address of the customer's own order, until it is packed.

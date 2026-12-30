@@ -10,6 +10,12 @@ urlpatterns = [
         views.AdminOrderDetailView.as_view(),
         name="admin-order-detail",
     ),
+    path("orders/unpaid/", views.UnpaidOrderView.as_view(), name="order-unpaid"),
+    path(
+        "orders/unpaid/back-to-cart/",
+        views.UnpaidOrderToCartView.as_view(),
+        name="order-unpaid-to-cart",
+    ),
     path(
         "orders/<str:order_number>/",
         views.OrderDetailLookupView.as_view(),

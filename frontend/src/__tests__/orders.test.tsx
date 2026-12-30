@@ -23,6 +23,7 @@ const order = (changes: Partial<CustomerOrderDetail> = {}): CustomerOrderDetail 
   can_pay_online: false,
   can_change_address: false,
   customer_email: "buyer@demo.invalid",
+  lookup_token: "TOKEN-1",
   ...changes,
 });
 const tracking = (shipment: object | null = null) => ({ path: "/orders/AVN-1/tracking/", body: { order_number: "AVN-1", order_status: "paid", shipment } });
@@ -76,7 +77,7 @@ describe("one order", () => {
     const { unmount } = render(<OrderDetails number="AVN-1" />);
     fireEvent.click(await screen.findByRole("button", { name: "Pay now, ₹1,247" }));
     expect(await screen.findByRole("button", { name: "Simulate successful payment" })).toBeInTheDocument();
-    expect(calls.some((call) => call.path === "/payments/orders/AVN-1/initiate/")).toBe(true);
+    expect(calls.find((call) => call.path === "/payments/orders/AVN-1/initiate/")?.body).toEqual({ token: "TOKEN-1" });
     unmount();
 
     mockApi([{ path: "/orders/AVN-1/", body: order() }, tracking()]);

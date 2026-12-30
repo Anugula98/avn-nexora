@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.rbac import RBACPermission
+from cart.services import get_cart_summary, get_or_create_cart
 from orders import services
 from orders.models import Order
 from orders.serializers import (
@@ -19,6 +20,8 @@ from orders.serializers import (
     DeliveryAddressSerializer,
     OrderDetailSerializer,
     OrderSerializer,
+    ReturnedToCartSerializer,
+    UnpaidOrderSerializer,
 )
 
 
@@ -60,6 +63,50 @@ class AdminOrderListView(APIView):
                 | Q(customer_name__icontains=q)
             )
         return Response(OrderSerializer(qs[:100], many=True).data)
+
+
+def _unpaid_order(request: Request) -> Order | None:
+    return services.get_unpaid_order(
+        user=request.user, order_number=str(request.session.get(services.UNPAID_ORDER_KEY, ""))
+    )
+
+
+class UnpaidOrderView(APIView):
+    """The order that this visitor placed but has not paid, for the cart page."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=UnpaidOrderSerializer)
+    def get(self, request: Request) -> Response:
+        order = _unpaid_order(request)
+        return Response(
+            {"order": OrderDetailSerializer(order).data if order else None},
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+
+class UnpaidOrderToCartView(APIView):
+    """Cancels the unpaid order and puts its products back in the cart."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=ReturnedToCartSerializer)
+    def post(self, request: Request) -> Response:
+        order = _unpaid_order(request)
+        # The number says which order the customer saw: another tab may have placed a new one.
+        if order is None or order.order_number != str(request.data.get("order_number", "")):
+            return Response(
+                {"detail": "This order no longer waits for payment, so it was not changed."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        cart = get_or_create_cart(request._request)
+        try:
+            missed = services.return_order_to_cart(
+                order_id=order.pk, cart=cart, actor=request.user
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": exc.message}, status=status.HTTP_409_CONFLICT)
+        return Response({"cart": get_cart_summary(cart), "missed": missed})
 
 
 class OrderDetailLookupView(APIView):

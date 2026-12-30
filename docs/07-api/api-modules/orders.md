@@ -324,7 +324,7 @@ Read one order: its owner, or a guest with the order's email or token.
 | View | `orders.views.OrderDetailLookupView` |
 | Services | `orders.services.get_order_for_lookup` |
 | Related tables | `orders.Order` |
-| Called by | `frontend/src/app/orders/page.tsx`, `frontend/src/components/account/OrderLink.tsx`, `frontend/src/components/checkout/PaidOrder.tsx`, `frontend/src/components/orders/OrderDetails.tsx` |
+| Called by | `frontend/src/app/orders/page.tsx`, `frontend/src/components/account/OrderLink.tsx`, `frontend/src/components/checkout/PaidOrder.tsx`, `frontend/src/components/orders/OrderDetails.tsx`, `frontend/src/components/orders/UnpaidOrder.tsx` |
 
 **Parameters**
 
@@ -599,5 +599,105 @@ Example 200 response (`OrderTracking`):
       {}
     ]
   }
+}
+```
+
+## API-405 · GET `/api/v1/orders/unpaid/`
+
+Read the visitor's own order that still waits for payment, or null.
+
+| | |
+| --- | --- |
+| Access | Public |
+| Authentication | None needed |
+| View | `orders.views.UnpaidOrderView` |
+| Related tables | `orders.Order` |
+| Called by | `frontend/src/components/orders/UnpaidOrder.tsx` |
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+
+Example 200 response (`UnpaidOrder`):
+
+```json
+{
+  "order": {
+    "id": 1,
+    "order_number": "text",
+    "lookup_token": "text",
+    "customer_name": "text",
+    "customer_email": "customer@example.com",
+    "channel": "text",
+    "seller": {
+      "legal_name": "text",
+      "trade_name": "text",
+      "gstin": "text",
+      "state_name": "text",
+      "address": "text"
+    },
+    "status": "pending_payment",
+    "subtotal_inr": "499.00",
+    "discount_inr": "499.00",
+    "tax_inr": "499.00",
+    "shipping_inr": "499.00",
+    "total_inr": "499.00",
+    "estimated_days": 1
+  }
+}
+```
+
+## API-406 · POST `/api/v1/orders/unpaid/back-to-cart/`
+
+Cancel that unpaid order and put its products back in the cart.
+
+| | |
+| --- | --- |
+| Access | Public |
+| Authentication | None needed; with a session, also the `X-CSRFToken` header |
+| View | `orders.views.UnpaidOrderToCartView` |
+| Services | `cart.services.get_cart_summary`, `cart.services.get_or_create_cart`, `orders.services.return_order_to_cart` |
+| Related tables | `cart.Cart`, `cart.CartItem`, `catalog.ProductVariant`, `checkout.Seller`, `common.FeatureFlag`, `inventory.InventoryLevel`, `inventory.InventoryMovement`, `inventory.InventoryReservation`, `inventory.ReorderRule`, `inventory.Warehouse`, `orders.Order`, `orders.OrderStatusHistory`, `shipping.DeliverySettings` |
+| Called by | `frontend/src/components/orders/UnpaidOrder.tsx` |
+
+**Request body**: the schema does not describe it. The code reads `order_number`.
+
+Example request:
+
+```json
+{
+  "order_number": "…"
+}
+```
+
+**Responses**
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Success |
+| 400 | The input is invalid, or a business rule refuses the request |
+| 409 | The price or stock changed; the client must confirm the new values |
+
+Example 200 response (`ReturnedToCart`):
+
+```json
+{
+  "cart": {
+    "cart_id": 1,
+    "items": [
+      {}
+    ],
+    "subtotal_inr": "499.00",
+    "warnings": [
+      "text"
+    ],
+    "delivery_from_inr": "499.00",
+    "free_delivery_from_inr": "499.00"
+  },
+  "missed": [
+    "text"
+  ]
 }
 ```

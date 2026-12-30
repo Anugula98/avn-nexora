@@ -90,7 +90,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 ### Dependencies and tests
 
 - **Uses:** [accounts](accounts.md), [audit](audit.md), [common](common.md)
-- **Used by:** [checkout](checkout.md), [payments](payments.md)
+- **Used by:** [checkout](checkout.md), [orders](orders.md), [payments](payments.md)
 - **Tests** in `backend/promotions/tests/`: `test_promotions.py`
 
 <!-- generated:end -->

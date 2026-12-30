@@ -3559,6 +3559,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/unpaid/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The order that this visitor placed but has not paid, for the cart page. */
+        get: operations["orders_unpaid_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/unpaid/back-to-cart/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Cancels the unpaid order and puts its products back in the cart. */
+        post: operations["orders_unpaid_back_to_cart_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/payments/orders/{order_number}/initiate/": {
         parameters: {
             query?: never;
@@ -8351,6 +8385,10 @@ export interface components {
             /** @description No longer accepted. Upload photos to /returns/{id}/photos/ instead. */
             photo_urls?: string[];
         };
+        ReturnedToCart: {
+            cart: components["schemas"]["CartSummary"];
+            missed: string[];
+        };
         ReviewInputRequest: {
             rating: number;
             title?: string;
@@ -9093,6 +9131,9 @@ export interface components {
             /** @default  */
             quote_notes: string;
             is_paid?: boolean | null;
+        };
+        UnpaidOrder: {
+            order: components["schemas"]["OrderDetail"] | null;
         };
         /**
          * @description * `pending` - Pending
@@ -16527,6 +16568,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderTracking"];
+                };
+            };
+        };
+    };
+    orders_unpaid_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnpaidOrder"];
+                };
+            };
+        };
+    };
+    orders_unpaid_back_to_cart_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+                "application/x-www-form-urlencoded": {
+                    [key: string]: unknown;
+                };
+                "multipart/form-data": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnedToCart"];
                 };
             };
         };

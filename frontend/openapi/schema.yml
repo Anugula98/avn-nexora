@@ -7016,6 +7016,53 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrderTracking'
           description: ''
+  /api/v1/orders/unpaid/:
+    get:
+      operationId: orders_unpaid_retrieve
+      description: The order that this visitor placed but has not paid, for the cart
+        page.
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnpaidOrder'
+          description: ''
+  /api/v1/orders/unpaid/back-to-cart/:
+    post:
+      operationId: orders_unpaid_back_to_cart_create
+      description: Cancels the unpaid order and puts its products back in the cart.
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnedToCart'
+          description: ''
   /api/v1/payments/orders/{order_number}/initiate/:
     post:
       operationId: payments_orders_initiate_create
@@ -18766,6 +18813,18 @@ components:
       - items
       - order_id
       - reason
+    ReturnedToCart:
+      type: object
+      properties:
+        cart:
+          $ref: '#/components/schemas/CartSummary'
+        missed:
+          type: array
+          items:
+            type: string
+      required:
+      - cart
+      - missed
     ReviewInputRequest:
       type: object
       properties:
@@ -20782,6 +20841,15 @@ components:
           nullable: true
       required:
       - to_status
+    UnpaidOrder:
+      type: object
+      properties:
+        order:
+          allOf:
+          - $ref: '#/components/schemas/OrderDetail'
+          nullable: true
+      required:
+      - order
     UploadStatusEnum:
       enum:
       - pending

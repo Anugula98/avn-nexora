@@ -105,6 +105,9 @@ PUBLIC: dict[str, set[str]] = {
     "api/v1/shipping/estimate/": {"get"},
     # Guest order access: needs the order's email or lookup token (orders.services).
     "api/v1/orders/<str:order_number>/": {"get"},
+    # Only the order in the visitor's own session or account (orders/tests/test_unpaid_order.py).
+    "api/v1/orders/unpaid/": {"get"},
+    "api/v1/orders/unpaid/back-to-cart/": {"post"},
     "api/v1/orders/<str:order_number>/tracking/": {"get", "post"},
     "api/v1/payments/orders/<str:order_number>/initiate/": {"post"},
     "api/v1/payments/verify/": {"post"},  # Razorpay signature check

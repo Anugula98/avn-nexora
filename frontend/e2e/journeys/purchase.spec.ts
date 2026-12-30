@@ -38,3 +38,24 @@ test("guest browse → cart → checkout → pay → shipped → delivered", asy
   await expect(page.getByText(/^delivered$/i).first()).toBeVisible();
   expect(policyReports, "the content security policy would block nothing").toEqual([]);
 });
+
+test("guest leaves before paying → takes the order back to the cart → orders again and pays", async ({ page }) => {
+  const buyer = demoBuyer("comeback");
+  const order = await guestCheckout(page, buyer);
+  await page.goto("/cart");
+  await expect(page.getByRole("heading", { name: "This order is not paid yet" })).toBeVisible();
+  await expect(page.getByText(new RegExp(order.orderNumber))).toBeVisible();
+  await page.getByRole("button", { name: "Change order" }).click();
+  await expect(page.getByText(/its products are back in your cart/)).toBeVisible();
+  await expect(page.getByRole("list", { name: "Products in your cart" }).getByRole("listitem")).toHaveCount(1);
+
+  // The same again, and now paid from the cart page.
+  await guestCheckout(page, buyer);
+  await page.goto("/cart");
+  await page.getByRole("button", { name: /^Pay now/ }).click();
+  await page.getByRole("button", { name: "Simulate successful payment" }).click();
+  await expect(page.getByText(/^Thank you\. Order .* is paid\.$/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Your cart is empty.")).toBeVisible();
+  await expect(page.getByText("This order is not paid yet")).toBeHidden();
+});
