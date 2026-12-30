@@ -938,7 +938,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Sign-in lasts over several pages |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | — |
+| Resolution notes | 2026-12-30, avnnexora.com, iPhone with Safari on mobile data: one wrong password was refused, the right one signed in, and the account, orders, invoices, returns and wishlist pages opened afterwards. Still open: the same in Firefox (the server's log shows no sign-in from it yet) |
 
 ### PROD-032
 
@@ -1628,7 +1628,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Acceptance criteria | Both entries show the right address |
 | Responsible role | Owner |
 | Status | Open |
-| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server: a failed login from a PC on home broadband is in the audit log with that PC's address, the same as nginx's access log; forged `X-Real-IP` and `X-Forwarded-For` headers were ignored (nginx overwrites them). Still to do: the same from mobile data |
+| Resolution notes | Fixed in code 2026-12-15. 2026-12-22 on the Oracle server: a failed login from a PC on home broadband is in the audit log with that PC's address, the same as nginx's access log; forged `X-Real-IP` and `X-Forwarded-For` headers were ignored (nginx overwrites them). 2026-12-30: the wrong and the right sign-in of an iPhone on mobile data reached nginx with another address than the home connection. Still to do: see that address in the audit log |
 
 ### PROD-062
 
