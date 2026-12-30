@@ -32,6 +32,29 @@ const policies = [
   { label: "Terms & Conditions", href: "/legal/terms" },
 ];
 
+function policyLinks(published?: string[] | null, company?: AboutContactInfo | null): StorefrontLink[] {
+  const shown = policies.filter((item) => published?.includes(item.href.split("/").pop()!));
+  // Only with an answer from the shop: the page has nothing to show without it.
+  if (company?.email) shown.push({ label: "Seller Information", href: "/seller-information" });
+  return shown;
+}
+
+/** While paying: help and the policies, nothing else. They open in a new tab, so the typed address stays. */
+export function CheckoutFooter({ published, company }: { published?: string[] | null; company?: AboutContactInfo | null }) {
+  const contact = company?.email ? company : buildContact();
+  const link = "inline-flex min-h-11 items-center hover:text-foreground hover:underline";
+  return (
+    <footer className="border-t border-border text-sm text-muted-foreground">
+      <div className="store-width flex flex-wrap items-center gap-x-6 py-5">
+        {contact.phone && <a className={link} href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>Need help? {contact.phone}</a>}
+        {policyLinks(published, company).map((item) => (
+          <a key={item.href} className={link} href={item.href} target="_blank" rel="noopener">{item.label}<span className="sr-only"> (opens a new tab)</span></a>
+        ))}
+      </div>
+    </footer>
+  );
+}
+
 export function Footer({ groups, published, company }: {
   groups?: StorefrontLink[];
   /** The policies that can be read now. Null when the shop could not ask: then no link shows. */
@@ -39,9 +62,7 @@ export function Footer({ groups, published, company }: {
   /** The seller details. Without them, what the build was given shows. */
   company?: AboutContactInfo | null;
 }) {
-  const shown = policies.filter((item) => published?.includes(item.href.split("/").pop()!));
-  // Only with an answer from the shop: the page has nothing to show without it.
-  if (company?.email) shown.push({ label: "Seller Information", href: "/seller-information" });
+  const shown = policyLinks(published, company);
   const links = groups?.length ? groups : standardFooter;
   const contact = company?.email ? company : buildContact();
   return (

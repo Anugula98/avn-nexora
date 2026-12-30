@@ -114,10 +114,20 @@ class OrderDetailSerializer(OrderSerializer):
     """One order with its refunds. Lists leave them out: they would cost a query per order."""
 
     refunds = serializers.SerializerMethodField()
+    can_pay_online = serializers.SerializerMethodField()
 
     class Meta(OrderSerializer.Meta):
-        fields = [*OrderSerializer.Meta.fields, "refunds"]
+        fields = [*OrderSerializer.Meta.fields, "refunds", "can_pay_online"]
         read_only_fields = fields
+
+    def get_can_pay_online(self, order: Order) -> bool:
+        """Waits for a payment by the customer. A company pays its order by bank transfer."""
+        from b2b.services import get_company_order_terms
+
+        return (
+            order.status == Order.STATUS_PENDING_PAYMENT
+            and order.pk not in get_company_order_terms([order.pk])
+        )
 
     @extend_schema_field(OrderRefundSerializer(many=True))
     def get_refunds(self, order: Order) -> list[dict]:

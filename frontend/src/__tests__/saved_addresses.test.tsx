@@ -8,8 +8,8 @@ import { STATES } from "@/components/address/states";
 import type { Address } from "@/services/auth";
 import { mockApi } from "@/test/mockApi";
 
-// The checkout page opens the order's page after payment.
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/checkout" }));
+const router = vi.hoisted(() => ({ push: () => undefined, replace: () => undefined }));
+vi.mock("next/navigation", () => ({ useRouter: () => router, usePathname: () => "/checkout" }));
 
 const home: Address = {
   id: 1, label: "Home", recipient_name: "DEMO Buyer", phone: "9000000000", line1: "1 DEMO Road", line2: "Flat 2",
@@ -101,9 +101,10 @@ describe("state dropdown", () => {
 });
 
 describe("checkout with saved addresses", () => {
+  const STREET = "Flat, house number and street";
   const session = {
     session_token: "tok-1", subtotal_inr: "1.00", discount_inr: "0.00", cgst_inr: "0.00", sgst_inr: "0.00",
-    igst_inr: "0.00", tax_inr: "0.00", shipping_inr: "0.00", total_inr: "1.00", estimated_days: 3,
+    igst_inr: "0.00", tax_inr: "0.00", shipping_inr: "0.00", total_inr: "1.00", coupon_code: "", expected_delivery_date: "2027-01-08",
   };
   const routes = [
     signedIn, list,
@@ -112,8 +113,8 @@ describe("checkout with saved addresses", () => {
   ];
   async function confirm() {
     fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: "buyer@demo.invalid" } });
-    fireEvent.click(screen.getByRole("button", { name: /Calculate total/ }));
-    return screen.findByRole("button", { name: /Confirm Order/ });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to review" }));
+    return screen.findByRole("button", { name: "Place order and pay" });
   }
 
   /** What was sent with the order. Not simply the last request: a slow page can still ask for something after it. */
@@ -122,8 +123,9 @@ describe("checkout with saved addresses", () => {
   it("fills in the default address and does not offer to save it again", async () => {
     const calls = mockApi(routes);
     render(<CheckoutPage />);
-    await waitFor(() => expect(screen.getByLabelText("Address")).toHaveValue("1 DEMO Road"));
-    expect(screen.getByLabelText("Saved delivery address")).toHaveValue("1");
+    await waitFor(() => expect(screen.getByRole("radio", { name: /^Home/ })).toBeChecked());
+    expect(screen.queryByLabelText(STREET)).not.toBeInTheDocument(); // nothing to type
+    expect(screen.getByLabelText("Mobile number")).toHaveValue("9000000000");
     fireEvent.click(await confirm());
     expect(screen.queryByLabelText(/Save this address/)).not.toBeInTheDocument();
     await waitFor(() => expect(orderSent(calls)).toEqual({ acknowledge_changes: false }));
@@ -132,11 +134,16 @@ describe("checkout with saved addresses", () => {
   it("offers to save a new address and sends the choice with the order", async () => {
     const calls = mockApi(routes);
     render(<CheckoutPage />);
-    await waitFor(() => expect(screen.getByLabelText("Address")).toHaveValue("1 DEMO Road"));
-    fireEvent.change(screen.getByLabelText("Address"), { target: { value: "9 NEW Road" } });
-    const button = await confirm();
+    await waitFor(() => expect(screen.getByRole("radio", { name: /^Home/ })).toBeChecked());
+    fireEvent.click(screen.getByRole("radio", { name: /^A new address/ }));
+    const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    expect(screen.getByLabelText(STREET)).toHaveValue("");
+    expect(screen.getByLabelText("Full name")).toHaveValue("DEMO Buyer");
+    type(STREET, "9 NEW Road");
+    type("PIN code", "411018");
+    type("City", "Pune");
     expect(screen.getByLabelText(/Save this address/)).toBeChecked();
-    fireEvent.click(button);
+    fireEvent.click(await confirm());
     await waitFor(() => expect(orderSent(calls)).toEqual({ acknowledge_changes: false, save_address: true }));
   });
 
@@ -145,15 +152,15 @@ describe("checkout with saved addresses", () => {
     render(<CheckoutPage />);
     expect(screen.getByLabelText("State")).toHaveValue("");
     await waitFor(() => expect(screen.getByLabelText("Email")).toHaveValue("me@demo.invalid"));
-    fireEvent.change(screen.getByLabelText("PIN Code"), { target: { value: "411018" } });
+    fireEvent.change(screen.getByLabelText("PIN code"), { target: { value: "411018" } });
     expect(screen.getByLabelText("State")).toHaveValue("Maharashtra");
   });
 
   it("never overwrites what the customer already typed", async () => {
     mockApi(routes);
     render(<CheckoutPage />);
-    fireEvent.change(screen.getByLabelText("Address"), { target: { value: "Typed first" } });
-    expect(await screen.findByLabelText("Saved delivery address")).toHaveValue("");
-    expect(screen.getByLabelText("Address")).toHaveValue("Typed first");
+    fireEvent.change(screen.getByLabelText(STREET), { target: { value: "Typed first" } });
+    expect(await screen.findByRole("radio", { name: /^A new address/ })).toBeChecked();
+    expect(screen.getByLabelText(STREET)).toHaveValue("Typed first");
   });
 });

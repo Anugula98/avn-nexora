@@ -3,31 +3,38 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { stateAfterPinChange } from "@/components/address/pinState";
+import { StateSelect } from "@/components/address/StateSelect";
+import { type DeliveryAddress, deliveryAddress, findSaved, useSavedAddresses } from "@/components/address/useSavedAddresses";
+import { ActionBar } from "@/components/checkout/ActionBar";
+import { CouponBox } from "@/components/checkout/CouponBox";
+import { fromCart, fromOrder, isPrinted } from "@/components/checkout/lines";
+import { OrderSummary } from "@/components/checkout/OrderSummary";
+import { AddressText, GuestCode, Info, PaidOrder } from "@/components/checkout/PaidOrder";
+import { SavedAddressChoice } from "@/components/checkout/SavedAddressChoice";
+import { Steps } from "@/components/checkout/Steps";
+import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/components/ui/field";
 import { icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { useOrderingPaused } from "@/hooks/useOrderingPaused";
+import { formatLongDate } from "@/lib/date";
 import { formatPrice } from "@/lib/price";
 import { cn } from "@/lib/utils";
 import { ApiError, apiRequest } from "@/services/api";
+import { type Address, getMe } from "@/services/auth";
+import { CART_CHANGED, getCart, getCartBadges, type CartSummary } from "@/services/catalog";
 import type { Schema } from "@/services/contract/agreement";
-import { PaymentCheckout } from "@/components/storefront/PaymentCheckout";
-import { SavedAddressSelect } from "@/components/address/SavedAddressSelect";
-import { stateAfterPinChange } from "@/components/address/pinState";
-import { StateSelect } from "@/components/address/StateSelect";
-import { type DeliveryAddress, deliveryAddress, findSaved, useSavedAddresses } from "@/components/address/useSavedAddresses";
-import { getMe, SIGNUP_EMAIL_KEY } from "@/services/auth";
 import type { ConfirmedCheckout } from "@/services/responses";
-import { CART_CHANGED, getCartBadges } from "@/services/catalog";
 
 // Derived from the backend contract (POST /checkout/sessions/ returns CheckoutSession).
 type CheckoutSessionData = Pick<
   Schema["CheckoutSession"],
   | "session_token"
+  | "coupon_code"
   | "subtotal_inr"
   | "discount_inr"
   | "cgst_inr"
@@ -36,70 +43,41 @@ type CheckoutSessionData = Pick<
   | "tax_inr"
   | "shipping_inr"
   | "total_inr"
-  | "estimated_days"
+  | "expected_delivery_date"
 >;
 
-const STEPS = ["Delivery", "Review", "Payment"];
-
-function Steps({ current }: { current: number }) {
-  return (
-    <ol aria-label="Checkout steps" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-      {STEPS.map((name, index) => (
-        <li
-          key={name} aria-current={index === current ? "step" : undefined}
-          className={cn("flex items-center gap-2", index === current ? "font-semibold" : "text-muted-foreground")}
-        >
-          {index > 0 && <icons.right size={16} className="mr-1 hidden text-muted-foreground sm:block" aria-hidden="true" />}
-          <span className={cn("grid size-7 place-items-center rounded-full border", index <= current ? "border-primary text-primary" : "border-input")}>
-            {index < current ? <icons.done size={16} aria-label="Done" /> : index + 1}
-          </span>
-          {name}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function Row({ label, value, muted = false }: { label: string; value: string; muted?: boolean }) {
-  return (
-    <div className={cn("flex items-baseline justify-between gap-4", muted && "text-muted-foreground")}>
-      <span>{label}</span>
-      <span className="tabular-nums">{value}</span>
-    </div>
-  );
-}
+const EMPTY: DeliveryAddress = { recipient_name: "", phone: "", line1: "", line2: "", city: "", state: "", pin_code: "" };
+const CARD = "checkout-card p-4 sm:p-6";
 
 export default function CheckoutPage() {
   const [email, setEmail] = useState("");
-  const [recipientName, setRecipientName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [line1, setLine1] = useState("");
-  const [line2, setLine2] = useState("");
-  const [city, setCity] = useState("");
-  const [stateName, setStateName] = useState("");
-  const [pinCode, setPinCode] = useState("");
+  const [address, setAddress] = useState<DeliveryAddress>(EMPTY);
+  const [chosenId, setChosenId] = useState<Address["id"] | null>(null);
   const [couponCode, setCouponCode] = useState("");
+  const [cart, setCart] = useState<CartSummary | null>(null);
 
   const [session, setSession] = useState<CheckoutSessionData | null>(null);
   const [changes, setChanges] = useState<string[]>([]);
   const [confirmed, setConfirmed] = useState<ConfirmedCheckout | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const [paid, setPaid] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [saveAddress, setSaveAddress] = useState(true);
   const router = useRouter();
   const orderingPaused = useOrderingPaused();
-  const [saveAddress, setSaveAddress] = useState(true);
   const edited = useRef(false);
   const emailEdited = useRef(false);
-  const received = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const problem = useRef<HTMLDivElement>(null);
   const { addresses: saved, error: savedError } = useSavedAddresses(signedIn, (addresses) => {
-    const preferred = addresses.find((address) => address.is_default);
-    if (preferred && !edited.current) fillAddress(deliveryAddress(preferred));
+    const preferred = addresses.find((entry) => entry.is_default);
+    if (preferred && !edited.current) choose(preferred);
   });
-  const current: DeliveryAddress = {
-    recipient_name: recipientName, phone, line1, line2, city, state: stateName, pin_code: pinCode,
-  };
-  const canSave = signedIn && !!saved && !findSaved(saved, current);
+  const chosen = saved?.find((entry) => entry.id === chosenId);
+  const canSave = signedIn && !!saved && !chosen && !findSaved(saved, address);
+  const change = (values: Partial<DeliveryAddress>) => setAddress((now) => ({ ...now, ...values }));
 
   useEffect(() => {
     let active = true;
@@ -123,34 +101,39 @@ export default function CheckoutPage() {
     };
   }, [router]);
 
-  // The form is gone after the order: take screen readers and the keyboard to the new heading.
-  useEffect(() => { if (confirmed) received.current?.focus(); }, [confirmed]);
+  // The products beside the form. The checkout also works without them.
+  const showCart = () => getCart().then(setCart, () => undefined);
+  useEffect(() => { void showCart(); }, []);
 
-  function fillAddress(address: DeliveryAddress) {
-    setRecipientName(address.recipient_name);
-    setPhone(address.phone);
-    setLine1(address.line1);
-    setLine2(address.line2);
-    setCity(address.city);
-    setStateName(address.state);
-    setPinCode(address.pin_code);
+  // Each step replaces the one before: take screen readers and the keyboard to its heading.
+  const step = paid ? "paid" : confirmed ? "payment" : session ? "review" : "delivery";
+  const shown = useRef(step);
+  useEffect(() => {
+    if (shown.current === step) return;
+    shown.current = step;
+    window.scrollTo?.(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [step]);
+  // The button is far below the message.
+  useEffect(() => { if (error || changes.length) problem.current?.scrollIntoView?.({ block: "center" }); }, [error, changes]);
+
+  function choose(entry?: Address) {
+    setChosenId(entry?.id ?? null);
+    // The name and the phone number are often the same for a new address.
+    setAddress((now) => (entry ? deliveryAddress(entry) : { ...EMPTY, recipient_name: now.recipient_name, phone: now.phone }));
   }
 
-  async function handleCalculate(e: React.FormEvent) {
+  const calculate = (coupon: string) => apiRequest<CheckoutSessionData>("/checkout/sessions/", {
+    method: "POST",
+    body: JSON.stringify({ customer_email: email, coupon_code: coupon, address }),
+  });
+
+  async function toReview(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setChanges([]);
     setBusy(true);
     try {
-      const res = await apiRequest<CheckoutSessionData>("/checkout/sessions/", {
-        method: "POST",
-        body: JSON.stringify({
-          customer_email: email,
-          coupon_code: couponCode,
-          address: current,
-        }),
-      });
-      setSession(res);
+      setSession(await calculate(couponCode));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not calculate checkout totals.");
     } finally {
@@ -158,7 +141,24 @@ export default function CheckoutPage() {
     }
   }
 
-  async function handleConfirm(acknowledgeChanges = false) {
+  function toDelivery() {
+    setSession(null);
+    setChanges([]);
+    setError(null);
+  }
+
+  /** On the review step: the total with this code, or why the code does not work. */
+  async function applyCoupon(code: string): Promise<string> {
+    try {
+      setSession(await calculate(code));
+      setChanges([]);
+      return "";
+    } catch (err) {
+      return err instanceof ApiError ? err.message : "The code could not be checked.";
+    }
+  }
+
+  async function placeOrder() {
     if (!session) return;
     setError(null);
     setBusy(true);
@@ -168,19 +168,19 @@ export default function CheckoutPage() {
         {
           method: "POST",
           body: JSON.stringify({
-            acknowledge_changes: acknowledgeChanges,
+            acknowledge_changes: changes.length > 0,
             ...(canSave && saveAddress ? { save_address: true } : {}),
           }),
         }
       );
+      setChanges([]);
       setConfirmed(res);
-      if (typeof window !== "undefined") window.dispatchEvent(new Event(CART_CHANGED));
+      window.dispatchEvent(new Event(CART_CHANGED));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409 && err.details) {
         setChanges((err.details.changes as string[]) || []);
-        if (err.details.session) {
-          setSession(err.details.session as CheckoutSessionData);
-        }
+        if (err.details.session) setSession(err.details.session as CheckoutSessionData);
+        void showCart(); // with the new prices
       } else {
         setError(err instanceof ApiError ? err.message : "Could not confirm order.");
       }
@@ -189,65 +189,11 @@ export default function CheckoutPage() {
     }
   }
 
-  if (confirmed) {
-    const { order, payment } = confirmed;
-    const orderPage = `/orders/${encodeURIComponent(order.order_number)}`;
-    // A signed-in customer goes on to the order's own page; a guest keeps this page and its code.
-    const openOrder = () => { if (signedIn) window.setTimeout(() => router.push(orderPage), 1500); };
-    return (
-      <div className="mx-auto max-w-xl space-y-6 py-4 md:py-8">
-        <Steps current={2} />
-        <Card className="space-y-6">
-          <div className="flex items-start gap-4">
-            <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-muted text-primary"><icons.orders size={24} aria-hidden="true" /></span>
-            <div className="min-w-0">
-              <h1 ref={received} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none md:text-3xl">Order received</h1>
-              <p className="mt-1 text-muted-foreground">
-                Order <span className="break-all font-mono font-bold text-foreground">{order.order_number}</span>
-              </p>
-            </div>
-          </div>
-          <p className="flex items-baseline justify-between gap-4 border-y border-border py-4">
-            <span>Total</span>
-            <strong className="font-display text-2xl tabular-nums">{formatPrice(order.total_inr)}</strong>
-          </p>
-          <PaymentCheckout payment={payment} onPaid={openOrder} />
-          {order.lookup_token && (
-            <div className="rounded-md bg-muted p-4 text-sm">
-              <p className="font-semibold">Guest tracking code</p>
-              <code className="mt-1 block select-all break-all text-base">{order.lookup_token}</code>
-              <p className="mt-2 text-muted-foreground">Keep this code. You need it, with your email address, to track this order.</p>
-            </div>
-          )}
-          {!signedIn && (
-            <div className="rounded-md border border-border p-4 text-sm">
-              <p className="font-semibold">Create an account</p>
-              <p className="mt-1 text-muted-foreground">
-                Use {email || "the same email"} and confirm it: this order then appears under your orders, without the code.
-              </p>
-              <Link
-                href="/register"
-                onClick={() => { try { sessionStorage.setItem(SIGNUP_EMAIL_KEY, email); } catch { /* private mode */ } }}
-                className={cn(buttonVariants({ variant: "outline" }), "mt-3")}
-              >
-                Create an account
-              </Link>
-            </div>
-          )}
-          <div className="flex flex-wrap gap-3">
-            {signedIn ? (
-              <Link href={orderPage} className={buttonVariants({ variant: "outline" })}>View your order</Link>
-            ) : (
-              <Link href={`/tracking?order=${encodeURIComponent(order.order_number)}`} className={buttonVariants({ variant: "outline" })}>Track this order</Link>
-            )}
-            <Link href="/shop" className={buttonVariants({ variant: "ghost" })}>Continue shopping</Link>
-          </div>
-        </Card>
-      </div>
-    );
+  if (confirmed && paid) {
+    return <div className="mx-auto max-w-6xl"><PaidOrder order={confirmed.order} signedIn={signedIn} heading={heading} /></div>;
   }
 
-  if (orderingPaused) {
+  if (orderingPaused && !confirmed) {
     return (
       <div className="mx-auto max-w-xl space-y-6 py-4">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Checkout</h1>
@@ -257,126 +203,158 @@ export default function CheckoutPage() {
     );
   }
 
+  const order = confirmed?.order;
+  const lines = order ? order.lines.map(fromOrder) : cart?.items.map(fromCart) ?? [];
+  const totals = order ?? session;
+  const total = totals && formatPrice(totals.total_inr);
+  const delivery = formatLongDate(session?.expected_delivery_date);
+  const title = (text: string, note: React.ReactNode) => (
+    <div>
+      <h1 ref={heading} tabIndex={-1} className="text-3xl font-bold tracking-tight outline-none md:text-4xl">{text}</h1>
+      <p className="mt-2 text-muted-foreground">{note}</p>
+    </div>
+  );
+  const changeButton = (what: string) => (
+    <Button variant="ghost" size="sm" className="shrink-0 text-primary underline underline-offset-4" onClick={toDelivery} aria-label={`Change ${what}`}>Change</Button>
+  );
+
   return (
-    <div className="space-y-6 py-4">
-      <div className="space-y-4">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Checkout</h1>
-        <Steps current={session ? 1 : 0} />
-      </div>
-      {error && <Alert>{error}</Alert>}
-      {changes.length > 0 && (
-        <Alert tone="warning">
-          <p className="font-semibold">Cart prices or stock changed:</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            {changes.map((c, i) => (
-              <li key={i}>{c}</li>
-            ))}
-          </ul>
-          <Button type="button" className="mt-3" onClick={() => handleConfirm(true)} loading={busy}>
-            Accept Updated Totals &amp; Continue to Payment
-          </Button>
-        </Alert>
-      )}
-
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <Card>
-          <form onSubmit={handleCalculate} onChange={() => { edited.current = true; setSession(null); setChanges([]); }} className="space-y-8">
-            <section className="space-y-4">
-              <div>
+    <div className="mx-auto max-w-6xl space-y-6 wide:space-y-8">
+      <Steps current={["delivery", "review", "payment"].indexOf(step)} />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 wide:grid-cols-[minmax(0,1fr)_24.5rem] wide:gap-8">
+        <div className="min-w-0 space-y-6">
+          {step === "delivery" && (
+            <form
+              onSubmit={toReview} className="space-y-6"
+              onChange={() => { edited.current = true; }}
+            >
+              {title("Where should we send it?", signedIn ? "The address is on the parcel, so please check it." : (
+                <>You can order without an account. <Link href="/login?next=/checkout" className="font-semibold text-primary underline underline-offset-4">Sign in</Link> to use a saved address.</>
+              ))}
+              <div ref={problem}>{error && <Alert>{error}</Alert>}</div>
+              <section className={cn(CARD, "space-y-4")}>
                 <h2 className="text-xl font-bold">Contact</h2>
-                <p className="mt-1 text-sm text-muted-foreground">You can order without an account.</p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Email">
-                  <Input id="chk-email" type="email" autoComplete="email" required value={email} onChange={(e) => { emailEdited.current = true; setEmail(e.target.value); }} />
-                </Field>
-                <Field label="Phone">
-                  <Input id="chk-phone" type="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
-                </Field>
-              </div>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-xl font-bold">Delivery address</h2>
-              <SavedAddressSelect saved={saved} error={savedError} current={current} onSelect={fillAddress} />
-              <Field label="Recipient Name">
-                <Input id="chk-name" autoComplete="name" required value={recipientName} onChange={(e) => setRecipientName(e.target.value)} />
-              </Field>
-              <Field label="Address">
-                <Input id="chk-line1" required autoComplete="address-line1" value={line1} onChange={(e) => setLine1(e.target.value)} />
-              </Field>
-              <Field label="Apartment, suite or landmark (optional)">
-                <Input id="chk-line2" autoComplete="address-line2" value={line2} onChange={(e) => setLine2(e.target.value)} />
-              </Field>
-              <div className="grid gap-4 sm:grid-cols-3">
-                <Field label="PIN Code">
-                  <Input id="chk-pin" required pattern="[1-9][0-9]{5}" title="6 digits, not starting with 0" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pinCode} onChange={(e) => { setStateName(stateAfterPinChange(pinCode, e.target.value, stateName)); setPinCode(e.target.value); }} />
-                </Field>
-                <Field label="City">
-                  <Input id="chk-city" autoComplete="address-level2" required value={city} onChange={(e) => setCity(e.target.value)} />
-                </Field>
-                <Field label="State">
-                  <StateSelect id="chk-state" required value={stateName} onChange={(e) => setStateName(e.target.value)} />
-                </Field>
-              </div>
-            </section>
-
-            <Field label="Coupon Code (optional)" className="sm:max-w-sm">
-              <Input id="chk-coupon" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
-            </Field>
-            <Button type="submit" size="lg" variant={session ? "outline" : "default"} className="w-full" loading={busy && !session}>
-              {busy && !session ? "Calculating…" : "Calculate total"}
-            </Button>
-          </form>
-        </Card>
-
-        <Card className="lg:sticky lg:top-4">
-          <CardHeader>
-            <CardTitle>Order Summary</CardTitle>
-            {session && <CardDescription>Check the total, then confirm your order.</CardDescription>}
-          </CardHeader>
-          {!session ? (
-            <p className="text-sm text-muted-foreground">
-              Enter your delivery address and PIN code to see the shipping charge and the total.
-            </p>
-          ) : (
-            <div className="space-y-3">
-              <Row label="Subtotal" value={formatPrice(session.subtotal_inr)} />
-              {Number(session.discount_inr) > 0 && (
-                <div className="flex items-baseline justify-between gap-4 text-success">
-                  <span>Discount</span>
-                  <span className="tabular-nums">-{formatPrice(session.discount_inr)}</span>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Email" hint="Your confirmation goes here.">
+                    <Input id="chk-email" type="email" autoComplete="email" required value={email} onChange={(e) => { emailEdited.current = true; setEmail(e.target.value); }} />
+                  </Field>
+                  <Field label="Mobile number" hint="The courier calls this number.">
+                    <Input id="chk-phone" type="tel" autoComplete="tel" required value={address.phone} onChange={(e) => change({ phone: e.target.value })} />
+                  </Field>
                 </div>
-              )}
-              {Number(session.cgst_inr) > 0 || Number(session.sgst_inr) > 0 ? (
-                <>
-                  <Row label="CGST" value={formatPrice(session.cgst_inr)} muted />
-                  <Row label="SGST" value={formatPrice(session.sgst_inr)} muted />
-                </>
-              ) : Number(session.igst_inr) > 0 && (
-                <Row label="IGST" value={formatPrice(session.igst_inr)} muted />
-              )}
-              <Row label={`Shipping (est. ${session.estimated_days} days)`} value={formatPrice(session.shipping_inr)} />
-              <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
-                <span className="text-lg font-bold">Total</span>
-                <strong className="font-display text-2xl tabular-nums">{formatPrice(session.total_inr)}</strong>
-              </div>
-              {canSave && (
-                <Checkbox checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)}>
-                  Save this address to my account
-                </Checkbox>
-              )}
-              <Button type="button" size="lg" className="w-full" loading={busy} onClick={() => handleConfirm(false)}>
-                Confirm Order &amp; Proceed to Payment
-              </Button>
-              <p className="flex items-start gap-2 text-sm text-muted-foreground">
-                <icons.securePayment size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-                You pay on the next step, by UPI, card, net banking or wallet through Razorpay.
-              </p>
-            </div>
+              </section>
+              <section className={cn(CARD, "space-y-4")}>
+                <h2 className="text-xl font-bold">Delivery address</h2>
+                {savedError && !saved && (
+                  <p role="status" className="text-sm text-muted-foreground">Your saved addresses could not be loaded. You can still type the address.</p>
+                )}
+                {!!saved?.length && <SavedAddressChoice saved={saved} chosen={chosen} onChoose={choose} />}
+                {!chosen && (
+                  <>
+                    <Field label="Full name">
+                      <Input id="chk-name" autoComplete="name" required value={address.recipient_name} onChange={(e) => change({ recipient_name: e.target.value })} />
+                    </Field>
+                    <Field label="Flat, house number and street">
+                      <Input id="chk-line1" required autoComplete="address-line1" value={address.line1} onChange={(e) => change({ line1: e.target.value })} />
+                    </Field>
+                    <Field label="Area or landmark (optional)">
+                      <Input id="chk-line2" autoComplete="address-line2" value={address.line2} onChange={(e) => change({ line2: e.target.value })} />
+                    </Field>
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <Field label="PIN code">
+                        <Input
+                          id="chk-pin" required pattern="[1-9][0-9]{5}" title="6 digits, not starting with 0" inputMode="numeric" autoComplete="postal-code" maxLength={6}
+                          value={address.pin_code}
+                          onChange={(e) => change({ pin_code: e.target.value, state: stateAfterPinChange(address.pin_code, e.target.value, address.state) })}
+                        />
+                      </Field>
+                      <Field label="City">
+                        <Input id="chk-city" autoComplete="address-level2" required value={address.city} onChange={(e) => change({ city: e.target.value })} />
+                      </Field>
+                      <Field label="State">
+                        <StateSelect id="chk-state" required value={address.state} onChange={(e) => change({ state: e.target.value })} />
+                      </Field>
+                    </div>
+                  </>
+                )}
+                {canSave && (
+                  <Checkbox checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)}>Save this address to my account</Checkbox>
+                )}
+              </section>
+              <ActionBar label="Before delivery" total={cart ? formatPrice(cart.subtotal_inr) : undefined}>
+                <Button type="submit" size="lg" variant="cart" className="bar-button" loading={busy}>{busy ? "Calculating…" : "Continue to review"}</Button>
+                <Link href="/cart" className="hidden min-h-11 items-center font-semibold text-primary underline underline-offset-4 wide:inline-flex">Back to cart</Link>
+              </ActionBar>
+            </form>
           )}
-        </Card>
+
+          {step === "review" && (
+            <>
+              {title("Check your order", "Nothing is charged yet. You pay on the next step.")}
+              <div ref={problem} className="space-y-4 empty:hidden">
+                {error && <Alert>{error}</Alert>}
+                {changes.length > 0 && (
+                  <Alert tone="warning">
+                    <p className="font-semibold">Something changed while you were shopping</p>
+                    <ul className="mt-1 space-y-1">{changes.map((text) => <li key={text}>{text}</li>)}</ul>
+                    <p className="mt-1">The new total is <strong>{total}</strong>.</p>
+                  </Alert>
+                )}
+              </div>
+              {delivery && (
+                <section className={cn(CARD, "flex items-center gap-5")}>
+                  <icons.delivery size={24} className="size-9 shrink-0 text-primary" aria-hidden="true" />
+                  <div>
+                    <p className="text-muted-foreground">Expected delivery</p>
+                    <h2 className="text-2xl font-bold tracking-tight">By {delivery}</h2>
+                    <p className="text-muted-foreground">{isPrinted(lines) ? "We print your items first, then the courier brings them." : "This is an estimate and can change."}</p>
+                  </div>
+                </section>
+              )}
+              <section className="checkout-card px-4 py-1 sm:px-6">
+                <Info icon={icons.location} title="Deliver to" action={changeButton("delivery address")}><AddressText address={address} /></Info>
+                <Info icon={icons.mail} title="Contact" action={changeButton("contact details")}>
+                  <p>{email}</p>
+                  <p className="text-muted-foreground">{address.phone}</p>
+                </Info>
+              </section>
+              <ActionBar label="Total" total={total ?? undefined}>
+                <Button size="lg" variant="cart" className="bar-button" loading={busy} onClick={placeOrder}>
+                  {busy ? "Placing the order…" : changes.length ? "Accept new total and pay" : "Place order and pay"}
+                </Button>
+                <p className="flex-1 basis-60 text-sm text-muted-foreground">
+                  By placing the order you accept our <PolicyLink href="/legal/terms">Terms &amp; Conditions</PolicyLink> and <PolicyLink href="/legal/returns">Returns &amp; Refunds Policy</PolicyLink>.
+                </p>
+              </ActionBar>
+            </>
+          )}
+
+          {step === "payment" && confirmed && (
+            <>
+              {title(waiting ? "Checking your payment" : `Pay ${total}`, (
+                <>Order <span className="break-all font-mono font-semibold text-foreground">{confirmed.order.order_number}</span> is saved. We start on it as soon as you pay.</>
+              ))}
+              <PaymentCheckout
+                choose payment={confirmed.payment} onWaiting={setWaiting} onPaid={() => setPaid(true)}
+                customer={{ name: address.recipient_name, email, contact: address.phone }}
+              />
+              {/* Without the paid page, this code is the only way back to the order. */}
+              {!signedIn && confirmed.order.lookup_token && (waiting || !confirmed.payment.checkout_key) && <GuestCode code={confirmed.order.lookup_token} />}
+            </>
+          )}
+        </div>
+
+        <OrderSummary lines={lines} subtotal={cart?.subtotal_inr ?? "0"} totals={totals} totalLabel={order ? "To pay" : session ? "Total" : "Before delivery"}>
+          {!order && (
+            <CouponBox key={step} applied={session?.coupon_code ?? ""} code={couponCode} onCode={setCouponCode} onApply={applyCoupon} checksLater={!session} />
+          )}
+        </OrderSummary>
       </div>
     </div>
   );
+}
+
+/** In a new tab, so that the checkout stays as it is. */
+function PolicyLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return <a href={href} target="_blank" rel="noopener" className="font-semibold text-primary underline underline-offset-4">{children}<span className="sr-only"> (opens a new tab)</span></a>;
 }

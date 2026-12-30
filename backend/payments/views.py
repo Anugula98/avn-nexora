@@ -19,7 +19,7 @@ from accounts.rbac import RBACPermission
 from common import alarms
 from common.ordering import refuse_while_paused
 from common.queueing import QUEUE_ERRORS
-from integrations.payment import get_checkout_provider
+from integrations.payment import get_checkout_provider, get_payment_provider
 from orders.services import get_order_for_lookup
 from payments import services
 from payments.models import ReconciliationMismatch
@@ -58,18 +58,17 @@ class InitiatePaymentView(APIView):
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
         if getattr(settings, "REQUIRE_RAZORPAY", False) and get_checkout_provider() is None:
             return payment_unavailable()
+        provider = get_payment_provider()
         try:
-            payment = services.initiate_payment(order=order)
+            payment = services.initiate_payment(order=order, provider=provider)
         except DjangoValidationError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_400_BAD_REQUEST)
         except OSError as exc:  # also timeouts and refusals
             return payment_unavailable(exc)
         return Response(
             {
-                "provider_order_id": payment.provider_order_id,
+                **services.checkout_payment_payload(payment, provider),
                 "amount_inr": str(payment.amount_inr),
-                "currency": payment.currency,
-                "status": payment.status,
             },
             status=status.HTTP_200_OK,
         )

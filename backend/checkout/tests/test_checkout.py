@@ -139,6 +139,9 @@ def test_price_change_blocks_silent_confirm_and_double_confirm_is_idempotent() -
     )
     assert sess_res.status_code == 201
     token = sess_res.json()["session_token"]
+    in_days = timedelta(days=sess_res.json()["estimated_days"])
+    promised = sess_res.json()["expected_delivery_date"]
+    assert promised == (timezone.localdate() + in_days).isoformat()
 
     # Price changes before confirm
     var.price_inr = Decimal("1200.00")
@@ -146,7 +149,9 @@ def test_price_change_blocks_silent_confirm_and_double_confirm_is_idempotent() -
 
     conflict = client.post(f"/api/v1/checkout/sessions/{token}/confirm/", {}, format="json")
     assert conflict.status_code == 409
-    assert len(conflict.json()["changes"]) == 1
+    [change] = conflict.json()["changes"]
+    assert change.startswith(var.product.name)
+    assert change.endswith("the price changed from ₹1000.00 to ₹1200.00.")
     assert Order.objects.count() == 0
 
     # Acknowledge changes -> creates 1 order; second confirm returns same order
@@ -156,6 +161,7 @@ def test_price_change_blocks_silent_confirm_and_double_confirm_is_idempotent() -
         format="json",
     )
     assert ok1.status_code == 200
+    assert ok1.json()["order"]["expected_delivery_date"] == promised
     ok2 = client.post(
         f"/api/v1/checkout/sessions/{token}/confirm/",
         {"acknowledge_changes": True},

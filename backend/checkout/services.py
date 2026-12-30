@@ -175,6 +175,7 @@ def _compute_session_totals(
             "price_inr": str(i["unit_price_inr"]),
             "stock_status": str(i["stock_status"]),
             "quantity": pieces[int(i["variant_id"])],
+            "name": ", ".join(filter(None, (str(i["product_name"]), str(i["title"])))),
         }
         for i in items
     }
@@ -269,16 +270,17 @@ def confirm_checkout_session(
         changes: list[str] = []
         for vid, new_info in new_snap.items():
             old_info = old_snap.get(vid)
+            name = new_info["name"]
             if not old_info:
-                changes.append(f"Item #{vid} was added to cart.")
+                changes.append(f"{name} was added to the cart.")
             else:
                 if old_info["price_inr"] != new_info["price_inr"]:
                     changes.append(
-                        f"Price for variant #{vid} changed from ₹{old_info['price_inr']} "
+                        f"{name}: the price changed from ₹{old_info['price_inr']} "
                         f"to ₹{new_info['price_inr']}."
                     )
                 if new_info["stock_status"] != "in_stock":
-                    changes.append(f"Variant #{vid} is out of stock.")
+                    changes.append(f"{name} is out of stock.")
 
         # For example the delivery charge, when the courier went down or came back in between.
         if not changes and totals["total_inr"].quantize(PAISA) != session.total_inr:
@@ -295,6 +297,7 @@ def confirm_checkout_session(
             session.tax_inr = totals["tax_inr"]
             session.shipping_inr = totals["shipping_inr"]
             session.total_inr = totals["total_inr"]
+            session.estimated_days = totals["estimated_days"]
             session.price_snapshot = new_snap
             session.save()
             changed_error = CheckoutChangedError(changes, session)
