@@ -67,7 +67,7 @@ export default function CheckoutPage() {
   const [signedIn, setSignedIn] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [notAccepted, setNotAccepted] = useState(false);
-  const [saveAddress, setSaveAddress] = useState(false); // never ticked for the customer (DARK_PATTERN_AUDIT.md)
+  const [saveAddress, setSaveAddress] = useState(false);
   const router = useRouter();
   const orderingPaused = useOrderingPaused();
   const edited = useRef(false);

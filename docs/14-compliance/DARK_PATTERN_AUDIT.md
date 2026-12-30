@@ -1,45 +1,40 @@
-# Dark pattern audit
+# Self-audit for dark patterns
 
-Yearly check of the shop for the 13 practices in the Guidelines for Prevention and Regulation of Dark Patterns, 2023. The E-Commerce Rules as amended in 2026, rule 4(15), ask for it from 1 January 2027, with a certificate shown prominently in the shop. **This is not legal advice, and the owner has not signed it yet.**
+Checked against the 13 practices in Annexure 1 of the Guidelines for Prevention and Regulation of Dark Patterns, 2023. Rule 4(15) of the Consumer Protection (E-Commerce) Rules, 2020 asks for it once a year from 1 January 2027.
 
-## Audit of 2026-12-30
+State of the code: 2026-12-30. This is the evidence, not the declaration. The owner checks it on the live shop, signs it, and publishes the *Fair Shopping Declaration* with date and name.
 
-Done by Claude in the code (`d7389a2`) and on avnnexora.com, for the owner to check and sign.
+| Practice | Found | Evidence |
+|---|---|---|
+| False urgency | No | *Only N left in stock* is the counted stock (`low_stock_count`). There is no countdown and no "others are looking at this" |
+| Basket sneaking | No | Only the customer's click adds to the cart. The popup after adding suggests products and adds nothing |
+| Confirm shaming | No | Buttons to leave a step are plain: *Continue shopping*, *Remove* |
+| Forced action | No | Orders work without an account. They need the terms and the age, nothing else |
+| Subscription trap | No | The shop sells no subscriptions. Accounts can be deleted under *Privacy* |
+| Interface interference | No | No box is ticked beforehand. *Save this address* is, until the version with `prepare_launch` is live |
+| Bait and switch | No | The product and the price in the cart are those of the order. A change needs the customer's yes |
+| Drip pricing | No | Prices include GST. Delivery is named on the product page and shown before paying |
+| Disguised advertisement | No | The shop shows no advertising by others |
+| Nagging | No | At most one cart reminder in 30 days, with a link to unsubscribe |
+| Trick wording | No | The boxes to tick say in one sentence what the customer agrees to |
+| SaaS billing | No | The shop sells no software subscription |
+| Rogue malware | No | No downloads or pop-ups that imitate a warning |
 
-| Practice | Result | What was seen |
-| --- | --- | --- |
-| False urgency | None found | No countdown, no number of pieces left, no "others are looking" |
-| Basket sneaking | None found | Only the customer adds products. No donation, insurance or other extra |
-| Confirm shaming | None found | Neutral buttons: *Keep the order*, *Yes, cancel it* |
-| Forced action | None found | Guests can order without an account; nothing asks for an app or a newsletter |
-| Subscription trap | Does not apply | The shop sells no subscription |
-| Interface interference | **Fixed** | *Save this address to my account* was ticked in advance. The box for age and terms was never ticked in advance |
-| Bait and switch | None found | Sold-out products say so; drawn pictures are marked as illustrations |
-| Drip pricing | None found | The product page says *Delivery from*, the cart gives an amount for the weight, the total stands before payment. No other fees |
-| Disguised advertisement | None found | No adverts or paid places. Reviews come only from customers who received the product |
-| Nagging | None found | One cart reminder in 30 days at most and one review request per order, each with an unsubscribe link |
-| Trick question | None found | Plain questions with one meaning |
-| SaaS billing | Does not apply | The shop sells no software |
-| Rogue malware | None found | No downloads apart from invoices and own data; error alerts and a virus scanner run on the server |
+**Ask the lawyer:** reminders about a cart go to customers with a confirmed email until they unsubscribe. Is that enough consent under the DPDP Act, or must they agree first?
 
-## Still to see before signing
+## Before signing
 
-Ordering was paused, so these were read in the code only. Look at them in the [final test](../11-devops/FINAL_TEST_AND_LAUNCH.md):
+Home, a product page and the cart were seen on avnnexora.com on 2026-12-30. Ordering was paused, so look at the rest in the [final test](../11-devops/FINAL_TEST_AND_LAUNCH.md):
 
 - [ ] Delivery, review and payment steps of the checkout, as a guest and signed in
 - [ ] The form for a new account
 - [ ] A cart reminder and a review request as they arrive, with the unsubscribe link
 
-## Rules to keep it true
+Then fill in the date and who checked it in the *Fair Shopping Declaration*, and publish it. Delete the line about the National Consumer Helpline until the partnership is confirmed. The footer shows the link by itself once the page is published.
+
+## To keep it true
 
 - Publish critical reviews too. Reject a review only when it is false, abusive or unlawful.
-- No countdowns, "only a few left" or crossed-out prices that are not true.
-- A new tick box starts empty, unless the law or safety needs it.
 - Name a product group *Best sellers* only when the sales figures show it.
 
-## Signing
-
-1. Finish the open points above.
-2. In the page editor, open *Fair Shopping Declaration*. Fill in the date and who checked it. Delete the line about the National Consumer Helpline partnership until it is confirmed.
-3. Publish it. The footer then shows the link by itself.
-4. Repeat the audit each year and after large changes of the checkout, and add a section here.
+**Repeat** each year, and after a change to the checkout, the cart, the prices or the emails.

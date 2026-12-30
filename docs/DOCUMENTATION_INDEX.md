@@ -186,8 +186,8 @@ Each of the 29 areas has a page in `07-api/api-modules/`, linked from the [API c
 | Document | Content |
 | --- | --- |
 | [COMPLIANCE_CHECKLIST.md](14-compliance/COMPLIANCE_CHECKLIST.md) | Nothing here is ticked yet. |
+| [DARK_PATTERN_AUDIT.md](14-compliance/DARK_PATTERN_AUDIT.md) | Evidence for each of the 13 practices, checked once a year |
 | [COMPLIANCE_OVERVIEW.md](14-compliance/COMPLIANCE_OVERVIEW.md) | Which rules matter for a shop in India and what the software does for them. |
-| [DARK_PATTERN_AUDIT.md](14-compliance/DARK_PATTERN_AUDIT.md) | Yearly check of the shop for the 13 dark patterns, with the results. |
 | [DATA_PRIVACY.md](14-compliance/DATA_PRIVACY.md) | What we collect, why, and what customers can ask for. |
 | [RETENTION_POLICY.md](14-compliance/RETENTION_POLICY.md) | Draft. |
 

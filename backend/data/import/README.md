@@ -20,7 +20,7 @@ copies. Rows are matched by `code` (or by `name` / `label` where a screen has no
 Materials come first: colours, layer heights, infill and finishes name the materials they fit
 in their `materials` column, as codes separated by `|` (for example `pla|petg`).
 
-`label_templates.csv` holds the seven starter templates and five more (two A4 sheets, a shelf
+`label_templates.csv` holds seven of the eight starter templates (not `legal-100x150`, which `prepare_launch` adds) and five more (two A4 sheets, a shelf
 price tag, a QR label and a batch label). Each row is checked like a template saved in the
 Label Studio and published when `publish` is `yes`; a changed layout becomes a new version.
 

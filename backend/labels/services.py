@@ -43,6 +43,7 @@ MAX_DECLARATION_LENGTH = 200
 # Values a person types for a job. Everything else on a label comes from the catalogue.
 DECLARATION_KEYS = (
     "net_quantity",
+    "unit_sale_price",
     "manufacturer_name",
     "packer_name",
     "importer_name",
@@ -89,6 +90,7 @@ SAMPLE_DATA: dict[str, str] = {
     "mrp": "999.00",
     "selling_price": "899.00",
     "net_quantity": "1 kg",
+    "unit_sale_price": "\u20b9 999.00 per kg",
     "manufacturer_name": "Sample Manufacturer Pvt Ltd",
     "packer_name": "Sample Packer",
     "importer_name": "",

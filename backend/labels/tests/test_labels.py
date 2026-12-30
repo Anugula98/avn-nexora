@@ -271,8 +271,8 @@ def test_nothing_to_publish_and_empty_layouts_are_refused(staff) -> None:
         services.publish_template(template=t, actor=staff)
 
 
-def test_starter_templates_are_the_seven_presets_and_all_render() -> None:
-    assert len(ensure_starter_templates()) == 7 and ensure_starter_templates() == []
+def test_starter_templates_are_the_presets_and_all_render() -> None:
+    assert len(ensure_starter_templates()) == 8 and ensure_starter_templates() == []
     assert {s["category"] for s in STARTERS} == {
         "barcode",
         "mrp",

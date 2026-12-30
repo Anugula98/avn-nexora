@@ -169,7 +169,7 @@ describe("checkout with saved addresses", () => {
     type(STREET, "9 NEW Road");
     type("PIN code", "411018");
     type("City", "Pune");
-    expect(screen.getByLabelText(/Save this address/)).not.toBeChecked();
+    expect(screen.getByLabelText(/Save this address/)).not.toBeChecked(); // never ticked beforehand
     fireEvent.click(screen.getByLabelText(/Save this address/));
     fireEvent.click(await confirm());
     await waitFor(() => expect(orderSent(calls)).toEqual({ acknowledge_changes: false, save_address: true }));

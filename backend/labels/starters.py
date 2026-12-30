@@ -1,4 +1,4 @@
-"""The seven starter templates (docs/abms): sizes are presets, not legal dimensions."""
+"""The eight starter templates (docs/abms): sizes are presets, not legal dimensions."""
 
 from __future__ import annotations
 
@@ -98,6 +98,33 @@ STARTERS: list[dict[str, Any]] = [
             _t("batch", 4, 33, 45, 4, "Batch {{batch_number}}  {{month_year}}", 7),
             _bc("bc", 52, 25, 44, 15, "ean13"),
             _t("coo", 4, 41, 92, 4, "Made in {{country_of_origin}}  {{customer_care}}", 6),
+        ),
+    },
+    {
+        # Every detail of Rule 6 of the Legal Metrology (Packaged Commodities) Rules. All of it in
+        # capitals of 2.5 mm or more (10 pt): Rule 7 asks that for a box side of 100 to 500 cm2.
+        "code": "legal-100x150",
+        "name": "Package label with all legal details",
+        "category": "mrp",
+        "w": 100,
+        "h": 150,
+        "layout": _layout(
+            _t("brand", 4, 4, 92, 7, "{{brand_name}}", 14, bold=True),
+            _t("name", 4, 12, 92, 11, "{{product_name}}", 12, bold=True, wrap=True),
+            _t("var", 4, 23.5, 92, 5, "{{variant_name}}", 10.5),
+            _t("qty", 4, 33, 92, 7, "NET QUANTITY: {{net_quantity}}", 14, bold=True),
+            _t("mrp", 4, 45, 92, 7, "MRP \u20b9 {{mrp}} (INCL. OF ALL TAXES)", 12, bold=True),
+            _t("unit", 4, 52.5, 92, 5, "UNIT SALE PRICE: {{unit_sale_price}}", 10.5),
+            _t("date", 4, 58.5, 92, 5, "MFD.: {{month_year}}   BATCH: {{batch_number}}", 10.5),
+            _t("coo", 4, 64.5, 92, 5, "COUNTRY OF ORIGIN: {{country_of_origin}}", 10.5),
+            _t("made", 4, 71, 92, 5, "MANUFACTURED BY:", 10.5, bold=True),
+            _t("maker", 4, 76, 92, 17, "{{manufacturer_name}}", 10.5, wrap=True),
+            _t("packed", 4, 94, 92, 5, "PACKED AND SOLD BY:", 10.5, bold=True),
+            _t("packer", 4, 99, 92, 17, "{{packer_name}}", 10.5, wrap=True),
+            _t("care", 4, 117, 92, 5, "CONSUMER COMPLAINTS:", 10.5, bold=True),
+            _t("contact", 4, 122, 92, 11, "{{customer_care}}", 10.5, wrap=True),
+            _bc("bc", 4, 134, 50, 13, "ean13"),
+            _t("sku", 57, 138, 39, 5, "{{sku}}", 10.5),
         ),
     },
     {
