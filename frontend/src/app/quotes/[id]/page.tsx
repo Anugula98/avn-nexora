@@ -55,7 +55,7 @@ export default function QuoteDetailPage() {
     pin_code: "",
   });
 
-  const [saveAddress, setSaveAddress] = useState(true);
+  const [saveAddress, setSaveAddress] = useState(false);
   const edited = useRef(false);
   const { addresses: saved, error: savedError } = useSavedAddresses(quote?.status === "accepted", (addresses) => {
     const preferred = addresses.find((entry) => entry.is_default);
