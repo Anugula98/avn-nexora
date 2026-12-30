@@ -115,7 +115,7 @@ Do not rely on a publish date in the future: nothing starts it.
 | *Seller information* page (`/seller-information`, linked in the footer) | *Sellers* | It shows the company name, address, state, email, phone, support hours, GST status and, if filled in, the *Complaints contact* and *Email for complaints*. Never the PAN or the bank account |
 | Manufacturer on product pages | *Products*, *Made by us*; for many at once the actions *Made by us: tick for selected* and *untick for selected* | Ticked: name and address come from *Sellers* and follow it. Not ticked: the text in *Manufacturer* |
 | Where customers may read the legal name | *Sellers*, *Show the legal name in* | Nothing ticked: only on invoices and refund receipts. The law may ask for it on the shop: ask the lawyer ([PROD-118](../PRODUCTION_LAUNCH_BLOCKERS.md#prod-118)). When you save a product, policy, About text or email with the name in it, a yellow message says whether customers will see it |
-| WhatsApp button, social media pages | *CMS & Content* → *WhatsApp & Social Media* | Each page has an order and can be switched off |
+| WhatsApp button, social media pages | *CMS & Content* → *WhatsApp & Social Media* | Each page has an order and can be switched off. *Footer*, *About page* and *Support page* decide where it shows. *Weekly check* tells whether the link still leads to a page; *Page not found* also shows on the admin home. *Could not be checked* is normal for Instagram, Facebook, X and Pinterest, which do not tell robots whether a page exists |
 
 ## Staff accounts (Admin)
 

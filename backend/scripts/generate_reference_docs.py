@@ -451,10 +451,14 @@ OPERATIONS = catalogue_operations()
 
 
 def when(schedule: Any) -> str:
-    """A number of seconds, or a crontab with one fixed time a day."""
+    """A number of seconds, or a crontab with one fixed time a day or a week."""
     if isinstance(schedule, float):
         return f"every {int(schedule)} s"
-    return f"daily at {min(schedule.hour):02}:{min(schedule.minute):02} (Indian time)"
+    day = "daily"
+    if len(schedule.day_of_week) == 1:
+        names = ("Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays")
+        day = names[min(schedule.day_of_week)]
+    return f"{day} at {min(schedule.hour):02}:{min(schedule.minute):02} (Indian time)"
 
 
 def module_block(label: str) -> list[str]:

@@ -27,6 +27,8 @@ export interface SocialLink {
   kind?: string;
   /** Where the button leads: for YouTube, the channel with its Subscribe question. */
   follow?: string;
+  /** The pages where staff want it. Missing while an older API still answers. */
+  places?: string[];
 }
 
 export interface WhatsAppChat { href: string; number: string; message: string }

@@ -23,6 +23,7 @@ Defined in `CELERY_BEAT_SCHEDULE` in `backend/config/settings/base.py`. `common/
 | `reconcile-stock-ledger` | 1 day | `inventory.tasks.reconcile_stock_task` | Compares stock with the ledger; corrects nothing |
 | `check-printer-maintenance-reminders` | 1 day | `manufacturing.tasks.check_printer_maintenance_reminders_task` | Reminds staff of printer maintenance |
 | `check-soft-link-orphans` | 1 day | `common.tasks.check_soft_link_orphans_task` | Finds numbers that point to a deleted record |
+| `check-social-links` | 1 week | `editorial.tasks.check_social_links_task` | Opens each active social media link and notes whether its page is still there; switches nothing off |
 
 `support.tasks.check_support_sla_breaches` can also be started through the API.
 

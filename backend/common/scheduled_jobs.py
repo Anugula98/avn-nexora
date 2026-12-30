@@ -75,6 +75,13 @@ JOBS: dict[str, Job] = {
     "publish-scheduled-pages": Job(
         "Publish planned pages", "Opens and closes pages on the date you gave them.", DAY
     ),
+    "check-social-links": Job(
+        "Check social media links",
+        "Opens each active link and tells staff when its page is gone.",
+        31 * DAY,
+        shortest=DAY,
+        optional=True,
+    ),
     "check-printer-maintenance-reminders": Job(
         "Printer maintenance",
         "Reminds staff of printers that are due for care.",

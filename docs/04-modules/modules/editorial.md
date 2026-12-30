@@ -73,7 +73,9 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `headings_html` | `editorial/content_pages.py` | — |
 | `text_to_html` | `editorial/content_pages.py` | A policy text from Django admin (“1. Heading”, “- item”, lines) as rich text. |
 | `about_values` | `editorial/content_pages.py` | ABOUT with its lists as the JSON text that a StreamField reads. |
-| `social_links` | `editorial/social.py` | The active pages, in their order. ``older`` counts only until the setting is saved. |
+| `check` | `editorial/link_check.py` | — |
+| `check_active_links` | `editorial/link_check.py` | Looks at every active link and notes the result next to it. Changes nothing else. |
+| `social_links` | `editorial/social.py` | The active pages that show somewhere, in their order. |
 | `whatsapp_link` | `editorial/social.py` | The number for wa.me and the first message, or None when there is nothing to show. |
 | `safe_url` | `editorial/storefront.py` | — |
 | `image_payload` | `editorial/storefront.py` | — |
@@ -94,6 +96,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | `published_blog` | `editorial/storefront.py` | — |
 | `published_services` | `editorial/storefront.py` | — |
 | `publish_scheduled_pages_task` | `editorial/tasks.py` | Publish and expire Wagtail pages whose date has come. |
+| `check_social_links_task` | `editorial/tasks.py` | Opens each active social media link and notes whether its page is still there. |
 | `warn_about_the_legal_name` | `editorial/wagtail_hooks.py` | — |
 
 ### Scheduled jobs
@@ -101,6 +104,7 @@ This part is generated from the code by `backend/scripts/generate_reference_docs
 | Job | Task | Normal time (staff can change it) |
 | --- | --- | --- |
 | `publish-scheduled-pages` | `editorial.tasks.publish_scheduled_pages_task` | every 300 s |
+| `check-social-links` | `editorial.tasks.check_social_links_task` | Mondays at 04:40 (Indian time) |
 
 ### API operations
 

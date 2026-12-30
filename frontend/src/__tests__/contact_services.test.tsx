@@ -29,7 +29,7 @@ it("gives every contact detail the link that opens it", () => {
 });
 
 it("asks to subscribe on YouTube and only opens the page elsewhere", () => {
-  render(<SocialLinks items={[
+  render(<SocialLinks place="footer" items={[
     { kind: "youtube", label: "YouTube", href: "https://www.youtube.com/@demo", follow: "https://www.youtube.com/@demo?sub_confirmation=1" },
     { kind: "instagram", label: "Instagram", href: "https://www.instagram.com/demo" },
   ]} />);

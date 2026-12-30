@@ -18,6 +18,7 @@ from audit.models import AuditLog
 from checkout import signature
 from checkout.models import Seller, SellerSignature
 from checkout.sellers import get_default_seller, seller_snapshot, signature_image
+from common import public_web
 
 pytestmark = pytest.mark.django_db
 
@@ -123,8 +124,8 @@ def test_wrong_input_is_refused(post, seller, changes, message) -> None:
 )
 def test_a_link_into_our_own_network_is_never_opened(monkeypatch, address) -> None:
     found = [(0, 0, 0, "", ("93.184.216.34", 443)), (0, 0, 0, "", (address, 443))]
-    monkeypatch.setattr(signature.socket, "getaddrinfo", lambda *a, **k: found)
-    monkeypatch.setattr(signature.socket, "create_connection", lambda *a: pytest.fail("opened"))
+    monkeypatch.setattr(public_web.socket, "getaddrinfo", lambda *a, **k: found)
+    monkeypatch.setattr(public_web.socket, "create_connection", lambda *a: pytest.fail("opened"))
     with pytest.raises(ValidationError, match="public website"):
         signature.fetch_picture("https://inside.example/sign.png")
 
@@ -146,9 +147,9 @@ def test_the_connection_uses_the_checked_address_and_no_redirect(monkeypatch) ->
     def request(self: Any, *args: Any, **kwargs: Any) -> None:
         opened.append((self.host, self._address))
 
-    monkeypatch.setattr(signature, "_public_address", lambda host: "93.184.216.34")
-    monkeypatch.setattr(signature._PinnedConnection, "request", request)
-    monkeypatch.setattr(signature._PinnedConnection, "getresponse", lambda self: Answer())
+    monkeypatch.setattr(signature, "public_address", lambda host: "93.184.216.34")
+    monkeypatch.setattr(signature.PinnedConnection, "request", request)
+    monkeypatch.setattr(signature.PinnedConnection, "getresponse", lambda self: Answer())
     with pytest.raises(ValidationError, match="does not open a picture"):
         signature.fetch_picture("https://a.example/sign.png")
     assert opened == [("a.example", "93.184.216.34")]
