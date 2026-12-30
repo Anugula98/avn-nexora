@@ -9,17 +9,17 @@ This is the only list of launch blockers. Do not keep another one. Numbers PROD-
 | | Number |
 | --- | --- |
 | Findings in total | 113 |
-| Open | 19 |
+| Open | 18 |
 | Open P0 | 1 |
-| Open P1 | 13 |
+| Open P1 | 12 |
 | Open P2 | 2 |
 | Open P3 | 3 |
 | Open, confirmed blockers | 11 |
-| Open, potential blockers that need a check | 3 |
+| Open, potential blockers that need a check | 2 |
 | Open, non-blocking improvements | 5 |
-| Resolved | 94 |
-| Readiness areas not verified | 2 of 19 |
-| Readiness | 68% (13 of 19 areas pass) |
+| Resolved | 95 |
+| Readiness areas not verified | 1 of 19 |
+| Readiness | 74% (14 of 19 areas pass) |
 
 The percentage only shows progress. It never allows a launch: one open P0 or P1 is enough for NO-GO.
 
@@ -67,8 +67,8 @@ The launch becomes possible when no P0 or P1 is open **and** the owner has perso
 | Security | PASS | Tests for rights and access pass. The test secret in the public history has expired since 2026-12-30 ([PROD-024](#prod-024)) |
 | Database integrity | PASS | Constraints, triggers and locks tested on PostgreSQL; `makemigrations --check` clean on 2026-12-17 |
 | API reliability | PASS | Tests and local drills pass. Sentry checks the live API every minute; stopped and started again on 2026-12-29, it was back after 14 seconds without errors ([PROD-011](#prod-011)) |
-| Frontend reliability | NOT VERIFIED | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); Safari on the real address open ([PROD-031](#prod-031)) |
-| Authentication | PASS | Sign-in, two-step login and reset are covered by tests. The live check belongs to [PROD-031](#prod-031) |
+| Frontend reliability | PASS | 271 unit tests, types and lint pass (2026-12-17). Browser journeys pass in CI in Chromium, Firefox and WebKit (2026-12-17); sign-in on the real address works in Safari on an iPhone and in Firefox (2026-12-30, [PROD-031](#prod-031)) |
+| Authentication | PASS | Sign-in, two-step login and reset are covered by tests. Checked live in Safari and Firefox on 2026-12-30 ([PROD-031](#prod-031)) |
 | Authorization | PASS | The API refuses by default, tested for every route. Django admin roles tested per role without superuser ([PROD-080](#prod-080)) on 2026-12-18 |
 | Infrastructure | PASS | Checked 2026-12-29: all 9 services of the Oracle server run at avnnexora.com and api.avnnexora.com, `/readyz` answers 200. The live keys count under third-party integrations |
 | Deployment | PASS | 2026-12-29 on the Oracle server: deploy, rollback and deploy again each took under 3 minutes, last `a8be5f6` ([PROD-010](#prod-010)). Going back over a changed database is not rehearsed there |
@@ -106,7 +106,6 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-014](#prod-014) | Nobody has used the shop with a keyboard or screen reader | Confirmed blocker | Open | QA lead |
 | [PROD-022](#prod-022) | No live courier account | Confirmed blocker | Blocked | Operations lead |
 | [PROD-025](#prod-025) | Staging is incomplete | Confirmed blocker | Open | Owner, engineering |
-| [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | Potential blocker requiring verification | Open | Owner |
 | [PROD-037](#prod-037) | The live webhook must point to the right address | Potential blocker requiring verification | Open | Owner |
 | [PROD-061](#prod-061) | Visitor addresses in production | Potential blocker requiring verification | Open | Owner |
 | [PROD-118](#prod-118) | Product pages do not name origin or manufacturer (filled in 2026-12-29; lawyer's yes pending) | Confirmed blocker | Open | Owner, lawyer |
@@ -149,6 +148,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | [PROD-028](#prod-028) | Order emails were never sent | P1 | Fixed 2026-12-11 |
 | [PROD-029](#prod-029) | Part refund closes the order as refunded | P2 | Fixed 2026-12-21 |
 | [PROD-030](#prod-030) | No background worker | P0 | Fixed 2026-12-29 |
+| [PROD-031](#prod-031) | Login in Safari and Firefox on the real address | P1 | Fixed 2026-12-30 |
 | [PROD-032](#prod-032) | The API sleeps on the free plan | P1 | Fixed 2026-12-26 |
 | [PROD-034](#prod-034) | Staff could type order and payment statuses | P1 | Fixed 2026-12-12. Other records: [PROD-085](#prod-085) |
 | [PROD-035](#prod-035) | Which document for a refund without an invoice? | P2 | Fixed 2026-12-29 |
@@ -924,7 +924,7 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Title | Login in Safari and Firefox on the real address |
 | Priority | P1 |
 | Category | Frontend |
-| Classification | Potential blocker requiring verification |
+| Classification | Resolved blocker |
 | Description | If the shop is built with the API's address, these browsers do not keep the session. |
 | Business impact | Many phone customers cannot sign in |
 | Technical impact | Cookies of another site are blocked |
@@ -937,8 +937,8 @@ Sorted by priority. The responsible roles are proposals until the owner names pe
 | Required testing | [TC-104](10-testing/TEST_CASES.md) in both browsers |
 | Acceptance criteria | Sign-in lasts over several pages |
 | Responsible role | Owner |
-| Status | Open |
-| Resolution notes | 2026-12-30, avnnexora.com, iPhone with Safari on mobile data: one wrong password was refused, the right one signed in, and the account, orders, invoices, returns and wishlist pages opened afterwards. Still open: the same in Firefox (the server's log shows no sign-in from it yet) |
+| Status | Resolved |
+| Resolution notes | 2026-12-30, avnnexora.com, iPhone with Safari on mobile data: one wrong password was refused, the right one signed in, and the account, orders, invoices, returns and wishlist pages opened afterwards. Same day, Firefox 162 on Windows: one wrong password was refused, the right one signed in, and the account page stayed signed in over all six page loads in the next 40 seconds. A later load without a sign-in came from an empty browser storage (all files were fetched anew), such as a new private window |
 
 ### PROD-032
 
